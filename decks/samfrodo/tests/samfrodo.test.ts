@@ -18,6 +18,12 @@ import {
 import { playCombat } from '../combat';
 import { finishWithMasterDrain } from '../drain-finish';
 
+/** The combat step as the turn plays it: its beginning-of-combat triggers (Sam's Food), then our combat. */
+function playCombatStep(game: SamFrodoGame): void {
+  game.enterStep('combat');
+  playCombat(game);
+}
+
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
 
@@ -192,7 +198,7 @@ export function runSamFrodoTests(): boolean {
 
   // Gollum: connects (skulk); at the end step, opponents he has hit lose the life we gained this turn
   game = board([GOLLUM]);
-  playCombat(game);
+  playCombatStep(game);
   game.gainLife(3);
   game.endStep();
   check(
@@ -202,13 +208,13 @@ export function runSamFrodoTests(): boolean {
   );
   check(
     "... Gollum's next attack goes to a new opponent",
-    (game.startTurn(), playCombat(game), game.gollumHit),
+    (game.startTurn(), playCombatStep(game), game.gollumHit),
     [true, true, false],
   );
 
   // Frodo with Sam: Sam's Food at combat, eat it ({1} with Sam) for 3 life, the Ring tempts us, Frodo connects
   game = board([FRODO, SAM]);
-  playCombat(game);
+  playCombatStep(game);
   check('Frodo + Sam: the Ring tempts once', game.ringTempts, 1);
   check('... Frodo deals 1', game.life, [39, 40, 40]);
 
@@ -216,7 +222,7 @@ export function runSamFrodoTests(): boolean {
   game = board([FRODO, SAM]);
   game.ringTempts = 3;
   const hand0 = game.hand.length;
-  playCombat(game);
+  playCombatStep(game);
   check(
     "Ring tempted 4 times: Frodo's hit drains 3 each",
     game.life,

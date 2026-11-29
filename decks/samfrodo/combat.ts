@@ -1,12 +1,10 @@
-import { FOOD, FRODO, GOLLUM, SAM, isHalfling } from './cards';
+import { FOOD, FRODO, GOLLUM, isHalfling } from './cards';
 import type { SamFrodoGame } from './game';
 import { Permanent } from '../../engine/game/game-types';
 
 // ================================================================ combat
 /** Goldfish combat: only Frodo (for the Ring) and Gollum (for its end-step drain) attack, unless everything kills the table. */
 export function playCombat(game: SamFrodoGame): void {
-  game.phase = 'combat';
-  if (game.isOnBattlefield(SAM)) game.createTokenGroup([FOOD]); // Sam: at the beginning of combat on your turn
   if (game.checkKill() === 2) return;
   if (game.inArena()) {
     playPodCombat(game);

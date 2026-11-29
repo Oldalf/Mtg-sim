@@ -1,15 +1,15 @@
 # Mike (Vnwxt, Verbose Host): deck plan
 
-Mono-blue card draw, bracket 2–3. "Mike" is the nickname (Mike Wazowski: one eye, tiny, with 20+ cards in hand). Run it with `npm run sim -- mike` (see the root README). Engine notes: the root `PLAN.md`; phases: the root `ROADMAP.md` (this is phase 4).
+Mono-blue card draw, bracket 2â€“3. "Mike" is the nickname (Mike Wazowski: one eye, tiny, with 20+ cards in hand). Run it with `npm run sim -- mike` (see the root README). Engine notes: the root `PLAN.md`; phases: the root `ROADMAP.md` (this is phase 4).
 
 - **Lists:** `decklist.txt` is the list as Pontus first gave it (2026-11-09). The other files in `lists/` are test lists. `logs/` holds his real games.
-- **Pontus's goals:** a fun, consistent deck that protects itself and has answers, but isn't oppressive; win around turn 10–11 on average. The draw plan is a gimmick first (a tiny creature holding 20+ cards), the win conditions second.
+- **Pontus's goals:** a fun, consistent deck that protects itself and has answers, but isn't oppressive; win around turn 10â€“11 on average. The draw plan is a gimmick first (a tiny creature holding 20+ cards), the win conditions second.
 
 ## Files
 
 - `cards.ts`: the card names and facts about them. `game.ts`: `MikeGame` (state, win checks, drawing and speed, combat, spells). `candidates.ts`: what the AI may do now, with a score. `actions.ts`: what some abilities do. `index.ts`: deck registration and --diag / --hands measures. `mulligan.ts`, `config.ts`, `tests/`. Rogue's Passage is an engine card rule (`abilities.ts`: 'unblockable' until end of turn; U1b step 5a, 2026-11-29). It now taps itself before its {4} is paid, so it no longer makes {C} toward its own cost: 3 of 600 regress seeds changed, at most 0.1 point over 4,000 games; Pontus accepted the re-recorded baseline.
 
-U1b step 2 (2026-11-26): Shoreline Looter, Looter il-Kor, Roil Cartographer, Mystic Sanctuary's return and Flux are engine card rules (`engine/card-rules/`); Mike's choices for them are `instantOrSorceryToPutOnTop` and `handCardsToDiscardAndRedraw` in `game.ts`. The rest of Mike's cards wait for engine pieces (the root `PLAN.md`, U1b step 5a).
+U1b step 5a (2026-11-29): Loyal Drake's draw is an engine card rule (`onBeginningOfCombat`): it now comes as combat begins, before Hand of Vecna counts the hand (2 of 600 regress seeds; 4,000 games at most 0.1 point; the baseline was re-recorded). U1b step 2 (2026-11-26): Shoreline Looter, Looter il-Kor, Roil Cartographer, Mystic Sanctuary's return and Flux are engine card rules (`engine/card-rules/`); Mike's choices for them are `instantOrSorceryToPutOnTop` and `handCardsToDiscardAndRedraw` in `game.ts`. The rest of Mike's cards wait for engine pieces (the root `PLAN.md`, U1b step 5a).
 
 ## How the deck wins (Pontus)
 
@@ -22,7 +22,7 @@ U1b step 2 (2026-11-26): Shoreline Looter, Looter il-Kor, Roil Cartographer, Mys
 ## Simulation rules (agreed 2026-11-09)
 
 - 3 goldfish opponents at 40 life, 92-card libraries, no interaction. Opponents' cards in logs are ignored. The simulator never plays on opponents' turns (instant-speed value, such as Spectral Sailor's flash, isn't counted).
-- **Win:** any of — the mill (a draw from an empty library with Maniac or Jace on the battlefield), the Toad attacking with 20+ cards in hand or 20 counters, or all three opponents at 0 life. Second measure: first opponent dead.
+- **Win:** any of â€” the mill (a draw from an empty library with Maniac or Jace on the battlefield), the Toad attacking with 20+ cards in hand or 20 counters, or all three opponents at 0 life. Second measure: first opponent dead.
 - **Drawing:** Vnwxt at max speed ("draw two instead") and Teferi stack: one effect draw gives 4 cards with both, the draw step gives 3. Every card actually drawn triggers the payoffs (Crawler, Seas, Skymage, Oneirophage, Wizard Class level 3), twice with Krang. The second card each turn makes a Spawn (Messenger) or Faerie (Mystic) and a counter on Krang.
 - **Drawing from an empty library:** win (Maniac / Jace) first, then Ormos (five counters), then Living Conundrum (skip), else we lose.
 - **Safety rule for the AI:** without a win piece, Conundrum or Ormos on the battlefield, it stops drawing with 3 cards left in the library (`keep_library`). With one of them it may draw everything.
@@ -49,12 +49,12 @@ Sensitivity (8,000 games, win by turn 9 / 10 / 11):
 | Setting | Result |
 |---|---|
 | default | 59.6 / 83.3 / 94.5 |
-| old mulligan rule (keep 2–5 lands) | 58.1 / 82.6 / 94.1 (the deck's rule is +1.5 by turn 9, within noise) |
+| old mulligan rule (keep 2â€“5 lands) | 58.1 / 82.6 / 94.1 (the deck's rule is +1.5 by turn 9, within noise) |
 | Maniac / Jace only when the library is at 14 or less (`maniac_early=0`) | 54.2 / 79.4 / 92.6; mill wins 6% instead of 14% |
 | planner off | 43.0 / 70.5 / 87.8 (the planner is worth about 16 points by turn 10) |
 | `speed_free=1` (an opponent loses life every turn of ours) | 74.3 / 91.8 / 98.0 |
 
-So the simulator's AI is about a turn faster than the turn 10–11 Pontus expects. His game 1 (a human with a draw-heavy start and some slow choices) was won on turn 11–12.
+So the simulator's AI is about a turn faster than the turn 10â€“11 Pontus expects. His game 1 (a human with a draw-heavy start and some slow choices) was won on turn 11â€“12.
 
 ## Pontus's game 1 (`logs/game1_t11_mill.txt`)
 
@@ -69,8 +69,8 @@ Drew the entire library on turn 11 (Slick Imitator copying a big Pull from Tomor
 ## Fblthp, Impossibly Lost (8,000 games each, in place of a weak draw card)
 
 Pontus is considering it for more card draw. Swapped for each of seven draw cards: win by turn 9 / 10 vs the original 57.8 / 82.6:
-- Shielded Aether Thief +2.2 / +1.7; Roil Cartographer +2.0 / +1.5; Strix Lookout +1.7 / +1.2; Wizard Class +1.6 / +0.8; Consider +0.6 / +0.4; Tune the Narrative −0.1 / −0.1; Treasure Cruise −0.8 / 0.0.
-- All within noise (about ±2), so Fblthp is roughly neutral to slightly positive: it is best in place of Shielded Aether Thief or Roil Cartographer. Test lists: `lists/fblthp_for_*.txt`.
+- Shielded Aether Thief +2.2 / +1.7; Roil Cartographer +2.0 / +1.5; Strix Lookout +1.7 / +1.2; Wizard Class +1.6 / +0.8; Consider +0.6 / +0.4; Tune the Narrative âˆ’0.1 / âˆ’0.1; Treasure Cruise âˆ’0.8 / 0.0.
+- All within noise (about Â±2), so Fblthp is roughly neutral to slightly positive: it is best in place of Shielded Aether Thief or Roil Cartographer. Test lists: `lists/fblthp_for_*.txt`.
 
 ## Not modelled / open
 
@@ -101,6 +101,6 @@ Pontus didn't like the first round's swap candidates, so Fblthp replaced Mischie
 | Roil Cartographer | 64.6 (+2.1) | 86.4 (+1.3) | 95.5 (+0.5) | 32.7 |
 | Krang | 64.2 (+1.7) | 86.3 (+1.2) | 95.2 (+0.2) | 34.1 |
 
-All four are about +1.5 to +2 by turn 9 and +1 by turn 10: at the edge of the noise (about ±2), the same size as the first round, so Fblthp is a small plus in place of any of them and none of the four is clearly the best cut. Krang's swap shifts wins from damage (39.5% -> 35.7%) to mill and Toad; Krang is also the doubler for Crawler and Seas, which this goldfish model counts only through those wins.
+All four are about +1.5 to +2 by turn 9 and +1 by turn 10: at the edge of the noise (about Â±2), the same size as the first round, so Fblthp is a small plus in place of any of them and none of the four is clearly the best cut. Krang's swap shifts wins from damage (39.5% -> 35.7%) to mill and Toad; Krang is also the doubler for Crawler and Seas, which this goldfish model counts only through those wins.
 
 Pensive Professor's increment is the engine's card rule (DnD's version) since U1b step 4 (2026-11-26): a spell with more mana than its power or toughness gives it a counter and a card.

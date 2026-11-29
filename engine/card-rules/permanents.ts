@@ -269,6 +269,13 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    names: ['Loyal Drake'],
+    // lieutenant
+    onBeginningOfCombat(game) {
+      if (game.controlsCommander()) game.draw(1);
+    },
+  },
+  {
     names: ['Woe Strider'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: its escape is Meren's own (candidates.ts).
     onEnter(game) {

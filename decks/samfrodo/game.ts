@@ -42,6 +42,7 @@ import { playCombat } from './combat';
 import { farmerCottonEnters, onPermanentDied } from './triggers';
 import { endStepTriggerOf } from '../../engine/card-rules/card-rules';
 import { CardDef } from '../../engine/cards/cards';
+import type { TurnStep } from '../../engine/game/game-core';
 import {
   Candidate,
   Evasion,
@@ -410,6 +411,10 @@ export class SamFrodoGame extends CreatureDeckGame {
     for (const permanent of this.battlefield.slice())
       if (permanent.card.name !== GWAIHIR) endStepTriggerOf(this, permanent);
     this.checkKill();
+  }
+  /** The combat phase begins before its triggers (Sam's Food), so they see it. */
+  override onEnterStep(step: TurnStep): void {
+    if (step === 'combat') this.phase = 'combat';
   }
   override combat(): void {
     return playCombat(this);

@@ -71,7 +71,9 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Sam, Loyal Attendant'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: his Food at the beginning of combat is Sam & Frodo's own.
+    onBeginningOfCombat(game) {
+      game.createTokenGroup([FOOD]);
+    },
     reducesAbilityCostOf(_game, _sam, abilityPermanent) {
       return abilityPermanent.card === FOOD ? 1 : 0;
     },

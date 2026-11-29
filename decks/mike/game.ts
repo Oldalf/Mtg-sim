@@ -652,11 +652,6 @@ export class MikeGame extends GameWithoutKillSearch {
     this.purgeSpawns();
     this.inCombat = true;
     this.vecnaX = this.hand.length;
-    // beginning of combat
-    for (const permanent of this.battlefield.slice()) {
-      if (permanent.card.name === 'Loyal Drake' && this.isOnBattlefield(VNWXT))
-        this.draw(1);
-    }
     this.shifterCopyNow();
     if (this.checkKill() === 2) return;
     this.creatureCombat();
