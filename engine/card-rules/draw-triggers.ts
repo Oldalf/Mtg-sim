@@ -1,15 +1,50 @@
 /**
- * Draw replacements ("if you would draw a card, draw two cards instead": GameCore.draw applies each once to a draw)
- * and "whenever you draw a card" triggers (triggersOnCardDrawn; Krang adds a time to each: trigger-doublers.ts).
+ * Draw replacements ("if you would draw a card, draw two cards instead": GameCore.draw applies each once to a draw),
+ * the replacements of a draw from an empty library (GameCore.drawFromEmptyLibrary) and "whenever you draw a card"
+ * triggers (triggersOnCardDrawn; Krang adds a time to each: trigger-doublers.ts).
  */
 import type { CardRules } from './card-rules';
+import type { GameCore } from '../game/game-core';
 import { ELDRAZI_SPAWN, FLYING_FAERIE, KRAKEN } from '../cards/tokens';
 
 /** Is this the second card we drew this turn? */
 const isSecondCardThisTurn = (cardsDrawnThisTurn: number) =>
   cardsDrawnThisTurn === 2;
 
+/** "If you would draw a card while your library has no cards in it, you win the game instead." */
+function winInsteadOfDrawingFromEmptyLibrary(game: GameCore): void {
+  game.winTheGame('mill');
+  game.say('draw from an empty library: WIN');
+}
+
 export const DRAW_TRIGGERS: CardRules[] = [
+  {
+    names: ['Laboratory Maniac'],
+    winsTheGame: true,
+    insteadOfDrawingFromEmptyLibrary: winInsteadOfDrawingFromEmptyLibrary,
+  },
+  {
+    names: ['Jace, Wielder of Mysteries'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its loyalty abilities (+1 mill two, draw; -8) are Mike's (candidates.ts; its
+    // loyalty is permanent.counters).
+    winsTheGame: true,
+    insteadOfDrawingFromEmptyLibrary: winInsteadOfDrawingFromEmptyLibrary,
+  },
+  {
+    names: ['Ormos, Archive Keeper'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {1}{U}{U}, discard three: draw five is Mike's (candidates.ts).
+    insteadOfDrawingFromEmptyLibrary(game, ormos) {
+      game.addCounters(ormos, 5);
+    },
+  },
+  {
+    names: ['Living Conundrum'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its base 10/10 with flying and vigilance while the library is empty is Mike's
+    // (powerBonus, toughnessBonus).
+    insteadOfDrawingFromEmptyLibrary() {
+      // the draw is skipped
+    },
+  },
   {
     names: ['Vnwxt, Verbose Host'],
     // (Start your engines! is read from its text: engine/game/speed.ts; no maximum hand size:

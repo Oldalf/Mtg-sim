@@ -1,7 +1,6 @@
 /**
- * Mike's draws from an empty library (Laboratory Maniac and Jace win, Ormos takes counters, Living Conundrum skips
- * it, otherwise we lose: the empty-library row of U1b step 5a) and the --diag note of when the library ran out. The
- * draw replacements and "whenever you draw" triggers are the engine's (engine/card-rules/draw-triggers.ts).
+ * Mike's order for the engine's draw rules (engine/card-rules/draw-triggers.ts): the draw triggers, and which card
+ * replaces a draw from an empty library. And the --diag note of when the library ran out.
  */
 import {
   JACE,
@@ -31,28 +30,13 @@ export const DRAW_TRIGGER_ORDER = [
   KRANG,
 ];
 
-/** A draw from an empty library. */
-export function drawFromEmptyLibrary(game: MikeGame): void {
-  if (game.milled) return; // we already won
-  if (
-    game.countOnBattlefield(LABORATORY_MANIAC) > 0 ||
-    game.isOnBattlefield(JACE)
-  ) {
-    game.milled = true;
-    game.winHow = 'mill';
-    game.say('draw from an empty library: WIN');
-  } else if (game.countOnBattlefield(ORMOS_ARCHIVE_KEEPER) > 0) {
-    const permanent = game.battlefield.find(
-      (candidate) => candidate.card.name === ORMOS_ARCHIVE_KEEPER,
-    )!;
-    permanent.counters += 5;
-  } else if (game.isOnBattlefield(LIVING_CONUNDRUM)) {
-    // the draw is skipped
-  } else {
-    game.died = true;
-    game.say('draw from an empty library: we lose');
-  }
-}
+/** Which card replaces a draw from an empty library, first first (MikeGame.emptyLibraryReplacementToApply). */
+export const EMPTY_LIBRARY_ORDER = [
+  LABORATORY_MANIAC,
+  JACE,
+  ORMOS_ARCHIVE_KEEPER,
+  LIVING_CONUNDRUM,
+];
 
 /** For --diag: the turn our library first hit zero, and whether a win piece, Conundrum or Ormos was out. */
 export function noteLibraryEmptied(game: MikeGame): void {

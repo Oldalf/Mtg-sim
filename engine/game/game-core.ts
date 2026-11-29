@@ -673,6 +673,7 @@ export abstract class GameCore<S = unknown> {
   }
 
   areOpponentsBeaten(): boolean {
+    if (this.wonTheGameBy !== null) return true;
     for (let i = 0; i < this.life.length; i++)
       if (!(
         this.life[i] <= 0 ||
@@ -911,9 +912,42 @@ export abstract class GameCore<S = unknown> {
     this.hasDrawnInThisDrawStep = true;
     triggersOnCardDrawn(this);
   }
-  /** A draw from an empty library: nothing happens for now (the empty-library row of U1b step 5a makes it a loss).
-   *  Mike overrides it (Laboratory Maniac, Jace, Ormos, Living Conundrum). */
-  drawFromEmptyLibrary(): void {}
+  /** A draw from an empty library (rule 704.5b): we lose, unless a permanent replaces the draw (Laboratory Maniac and
+   *  Jace win, Ormos takes counters, Living Conundrum skips it); with several, emptyLibraryReplacementToApply picks. */
+  drawFromEmptyLibrary(): void {
+    if (this.wonTheGameBy !== null) return;
+    const replacements = this.battlefield.filter(
+      (permanent) =>
+        rulesOf(this.effectiveCard(permanent))
+          ?.insteadOfDrawingFromEmptyLibrary,
+    );
+    if (!replacements.length) {
+      this.died = true;
+      this.say('draw from an empty library: we lose');
+      return;
+    }
+    const chosen = this.emptyLibraryReplacementToApply(replacements);
+    rulesOf(this.effectiveCard(chosen))!.insteadOfDrawingFromEmptyLibrary!(
+      this,
+      chosen,
+    );
+  }
+  /** Which of these permanents replaces a draw from an empty library (the controller's choice). Default: one that
+   *  wins the game, else the first. */
+  emptyLibraryReplacementToApply(replacements: Permanent[]): Permanent {
+    return (
+      replacements.find(
+        (permanent) => rulesOf(this.effectiveCard(permanent))?.winsTheGame,
+      ) ?? replacements[0]
+    );
+  }
+  /** How we won the game other than by the opponents' life, library or poison ('mill': Laboratory Maniac; 'Toad'),
+   *  or null. areOpponentsBeaten reads it. */
+  wonTheGameBy: string | null = null;
+  /** We win the game ("you win the game"). */
+  winTheGame(how: string): void {
+    this.wonTheGameBy = how;
+  }
   /** Is the next card we draw the first one of our draw step (Teferi's Ageless Insight)? */
   isFirstDrawOfOurDrawStep(): boolean {
     return (

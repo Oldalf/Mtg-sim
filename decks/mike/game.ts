@@ -5,7 +5,7 @@
  * Files:
  *   cards.ts       the card names and the facts about them (values, the marks on permanents, tokens)
  *   game.ts        this file: MikeGame, its state, win checks, combat and spells
- *   drawing.ts     a draw from an empty library, and the order of the draw triggers
+ *   drawing.ts     the order of the draw triggers and of the empty-library replacements
  *   candidates.ts  everything the AI may do now, with a score each (cards in hand and abilities)
  *   actions.ts     what some abilities do when the AI picks them
  *
@@ -70,7 +70,7 @@ import {
 import { buildCandidates } from './candidates';
 import {
   DRAW_TRIGGER_ORDER,
-  drawFromEmptyLibrary,
+  EMPTY_LIBRARY_ORDER,
   noteLibraryEmptied,
 } from './drawing';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -108,9 +108,19 @@ export class MikeGame extends GameWithoutKillSearch {
   vecnaX = 0; // Hand of Vecna's X, set at the beginning of combat
   nerdRageAttackedThisTurn = false; // an attack with Nerd Rage's creature this turn
   shifterCopy: CardDef | null = null; // what Aurora Shifter became a copy of
-  milled = false; // won by drawing from an empty library
-  toadWon = false;
+  /** How we won, for the log and --diag: the engine's wonTheGameBy ('mill', 'Toad'), else 'Crawler' or 'combat'. */
   winHow: string | null = null;
+  /** Did we win by drawing from an empty library? */
+  get milled(): boolean {
+    return this.wonTheGameBy === 'mill';
+  }
+  get toadWon(): boolean {
+    return this.wonTheGameBy === 'Toad';
+  }
+  override winTheGame(how: string): void {
+    super.winTheGame(how);
+    this.winHow = how;
+  }
   emptiedTurn: number | null = null; // the turn our library first hit zero
   emptiedSafe = false; // ...with a win piece, Conundrum or Ormos out
   crawlerDrain = 0; // life drained by Psychosis Crawler triggers
@@ -165,9 +175,6 @@ export class MikeGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ the win conditions
-  override areOpponentsBeaten(): boolean {
-    return this.milled || this.toadWon || super.areOpponentsBeaten();
-  }
   toadReady(): boolean {
     return this.battlefield.some(
       (permanent) =>
@@ -197,9 +204,8 @@ export class MikeGame extends GameWithoutKillSearch {
   /** A pod: the win was stopped (the Maniac / Jace / Toad removed in response). A mill win: the draw from the empty
    *  library still happens, now without the win piece (Living Conundrum or Ormos may save us). */
   override podWinStopped(): void {
-    super.podWinStopped();
     const mill = this.milled;
-    this.milled = this.toadWon = false;
+    super.podWinStopped();
     this.winHow = null;
     if (mill && !this.library.length) this.drawFromEmptyLibrary();
   }
@@ -227,10 +233,8 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   override checkKill(): number {
     if (this.died) return 2;
-    if (!this.milled && !this.toadWon && this.toadReady()) {
-      this.toadWon = true;
-      this.winHow = 'Toad';
-    }
+    if (!this.milled && !this.toadWon && this.toadReady())
+      this.winTheGame('Toad');
     if (this.areOpponentsBeaten()) {
       if (this.winHow === null)
         this.winHow =
@@ -355,8 +359,13 @@ export class MikeGame extends GameWithoutKillSearch {
     super.draw(count, source);
     noteLibraryEmptied(this);
   }
-  override drawFromEmptyLibrary(): void {
-    drawFromEmptyLibrary(this);
+  /** A draw from an empty library: a win piece first, then Ormos, then Living Conundrum. */
+  override emptyLibraryReplacementToApply(
+    replacements: Permanent[],
+  ): Permanent {
+    return firstMin(replacements, (permanent) =>
+      EMPTY_LIBRARY_ORDER.indexOf(this.effectiveCard(permanent).name),
+    );
   }
   /** Psychosis Crawler's drains, for the win's label. */
   override drainEach(amount: number, sourceName: string | null = null): number {
@@ -695,10 +704,8 @@ export class MikeGame extends GameWithoutKillSearch {
         toad.counters += 1;
         this.draw(1);
       }
-      if (toad.counters >= 20 || this.hand.length >= 20) {
-        this.toadWon = true;
-        this.winHow = 'Toad';
-      }
+      if (toad.counters >= 20 || this.hand.length >= 20)
+        this.winTheGame('Toad');
     }
     return [];
   }
@@ -711,10 +718,7 @@ export class MikeGame extends GameWithoutKillSearch {
     const fblthp = this.findPermanent(FBLTHP);
     if (fblthp && connected.length) {
       this.draw(2);
-      if (!this.library.length && !this.died) {
-        this.milled = true;
-        this.winHow = 'mill';
-      }
+      if (!this.library.length && !this.died) this.winTheGame('mill');
       this.takeFromBattlefieldIfThere(fblthp);
       this.putCard(fblthp.card, 'library');
       this.shuffle();

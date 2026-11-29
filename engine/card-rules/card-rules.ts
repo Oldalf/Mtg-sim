@@ -324,6 +324,11 @@ export interface CardRules {
   /** On the battlefield: does its "if you would draw a card, draw two cards instead" apply to the draw now (Vnwxt at
    *  max speed, Teferi's Ageless Insight)? GameCore.draw asks before each card (drawReplacementFor). */
   drawsTwoInstead?(game: GameCore, permanent: Permanent): boolean;
+  /** On the battlefield: what happens instead when we would draw from an empty library (Laboratory Maniac wins,
+   *  Ormos takes counters, Living Conundrum skips the draw). GameCore.drawFromEmptyLibrary runs one. */
+  insteadOfDrawingFromEmptyLibrary?(game: GameCore, permanent: Permanent): void;
+  /** Its replacement of a draw from an empty library wins the game (the default choice takes it first). */
+  winsTheGame?: boolean;
   /** On the battlefield: "whenever you draw a card" (GameCore.cardsDrawnThisTurn counts it already: 2 = the second
    *  card this turn). triggersOnCardDrawn runs it, an extra time for each Krang. */
   onWeDrawCard?(game: GameCore, permanent: Permanent): void;

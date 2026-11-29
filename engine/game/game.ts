@@ -479,6 +479,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   /** After our win was stopped: the opponents' totals go back to before the combo. Decks add their own flags. */
   podWinStopped(): void {
+    this.wonTheGameBy = null; // the win piece was removed in response
     if (this.podPre) {
       [this.life, this.opponentLibrarySizes, this.poison] = [
         this.podPre[0].slice(),
