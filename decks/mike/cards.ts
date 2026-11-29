@@ -57,12 +57,6 @@ export const TOK = {
   faerie: FLYING_FAERIE,
 };
 
-/** Permanent.marks bits. */
-export const MARK_AQUEOUS_FORM = 1; // enchanted with Aqueous Form (can't be blocked)
-export const MARK_HAND_OF_VECNA = 2; // equipped with Hand of Vecna
-export const MARK_NERD_RAGE = 4; // enchanted with Nerd Rage
-export const MARK_ATOMIC_MICROSIZER = 8; // equipped with Atomic Microsizer
-
 /** Creatures that can't be blocked (or have shadow). */
 export const UNBLOCKABLE = new Set([
   SHORELINE_LOOTER,

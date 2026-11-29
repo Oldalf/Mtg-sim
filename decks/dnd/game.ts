@@ -21,11 +21,9 @@ import {
   AVATARS_WRATH,
   BRAGO,
   CLOISTER_GARGOYLE,
-  DELVERS_TORCH,
   EMERITUS_OF_IDEATION,
   EPHARA,
   EPHEMERATE,
-  EQUIPPED_WITH_TORCH,
   GENKU,
   GHOSTLY_FLICKER,
   HULLBREAKER_HORROR,
@@ -72,7 +70,6 @@ import {
   blinkBestCreature,
   resolveBlinkSpell,
 } from '../../engine/game/blink';
-import { ventureIntoDungeon } from '../../engine/game/dungeons';
 import { enterTriggerCount } from '../../engine/game/trigger-doublers';
 import { firstMax } from '../../engine/util/lists';
 
@@ -414,13 +411,12 @@ export class DndGame extends CreatureDeckGame {
   }
 
   // ================================================================ combat
-  /** Each attacker's engine trigger (Nadaar), Delver's Torch ventures, Emeritus of Ideation prepares again; then the
+  /** Each attacker's engine triggers (Nadaar; Delver's Torch ventures), Emeritus of Ideation prepares again; then the
    *  engine's "whenever you attack" (Undercellar Sweep's Soldiers). */
   override onAttack(attackers: Permanent[]): Permanent[] {
     const joined: Permanent[] = [];
     for (const attacker of attackers) {
       joined.push(...attackTriggerOf(this, attacker));
-      if (attacker.marks & EQUIPPED_WITH_TORCH) ventureIntoDungeon(this);
       if (
         attacker.card.name === EMERITUS_OF_IDEATION &&
         !(attacker.marks & PREPARED) &&
@@ -474,35 +470,12 @@ export class DndGame extends CreatureDeckGame {
     return this.isOnBattlefield(MIDNIGHT_PATHLIGHTER) ? 'legendary' : 'none';
   }
 
-  /** The engine's (Nadaar), Cloister Gargoyle (+3/+0), Delver's Torch (+1/+1). */
+  /** The engine's (Nadaar, Delver's Torch), Cloister Gargoyle (+3/+0). */
   override powerBonus(permanent: Permanent): number {
-    let bonus = super.powerBonus(permanent) + this.torchBonus(permanent);
+    let bonus = super.powerBonus(permanent);
     if (permanent.card.name === CLOISTER_GARGOYLE && this.completedDungeons > 0)
       bonus += 3;
     return bonus;
-  }
-
-  override toughnessBonus(permanent: Permanent): number {
-    return super.toughnessBonus(permanent) + this.torchBonus(permanent);
-  }
-
-  /** Delver's Torch: +1/+1. */
-  torchBonus(permanent: Permanent): number {
-    return permanent.marks & EQUIPPED_WITH_TORCH ? 1 : 0;
-  }
-
-  /** Delver's Torch: attach it to the creature that attacks best (it falls off a blinked creature). */
-  isTorchAttached(): boolean {
-    return this.battlefield.some(
-      (permanent) => permanent.marks & EQUIPPED_WITH_TORCH,
-    );
-  }
-
-  equipTorch(creature: Permanent): void {
-    for (const permanent of this.battlefield)
-      permanent.marks &= ~EQUIPPED_WITH_TORCH;
-    creature.marks |= EQUIPPED_WITH_TORCH;
-    this.say(`  equip ${DELVERS_TORCH} ->`, creature.card);
   }
 
   // ================================================================ the planner and the pod

@@ -30,6 +30,7 @@ import { landEnterTrigger } from '../../engine/game/land-play';
 import {
   combatDamageTriggerOf,
   landfallTriggers,
+  enterTriggerOfCommonCard,
 } from '../../engine/card-rules/card-rules';
 import * as C from '../../engine/cards/cards';
 import {
@@ -46,10 +47,6 @@ import {
   SLICK_IMITATOR,
   JACE,
   LABORATORY_MANIAC,
-  MARK_AQUEOUS_FORM,
-  MARK_ATOMIC_MICROSIZER,
-  MARK_NERD_RAGE,
-  MARK_HAND_OF_VECNA,
   NERD_RAGE,
   ORMOS_ARCHIVE_KEEPER,
   MYSTIC_SANCTUARY,
@@ -77,7 +74,6 @@ import {
   Permanent,
   WinAttempt,
   Zone,
-  isUnblockableThisTurn,
 } from '../../engine/game/game-types';
 import { GameWithoutKillSearch } from '../../engine/game/game';
 import { firstMax, firstMin } from '../../engine/util/lists';
@@ -101,9 +97,6 @@ export class MikeGame extends GameWithoutKillSearch {
   override colors = ['U'];
 
   opponentLostLifeThisTurn = false; // an opponent lost life this turn
-  inCombat = false;
-  vecnaX = 0; // Hand of Vecna's X, set at the beginning of combat
-  nerdRageAttackedThisTurn = false; // an attack with Nerd Rage's creature this turn
   /** How we won, for the log and --diag: the engine's wonTheGameBy ('mill', 'Toad'), else 'Crawler' or 'combat'. */
   winHow: string | null = null;
   /** Did we win by drawing from an empty library? */
@@ -147,7 +140,7 @@ export class MikeGame extends GameWithoutKillSearch {
       this.isOnBattlefield(WIZARD_CLASS) ||
       this.isOnBattlefield('Body of Knowledge') ||
       this.isOnBattlefield(FOLIO_OF_FANCIES) ||
-      this.battlefield.some((permanent) => permanent.marks & MARK_NERD_RAGE)
+      this.isOnBattlefield(NERD_RAGE)
     );
   }
 
@@ -246,7 +239,7 @@ export class MikeGame extends GameWithoutKillSearch {
     const hand = this.findPermanent(HAND_OF_VECNA),
       permanent = this.findPermanent(VNWXT);
     if (hand && permanent && hand.counters > 0)
-      permanent.marks |= MARK_HAND_OF_VECNA;
+      permanent.attached = [...permanent.attached, hand.card];
     if (hand) hand.counters = 0;
     if (permanent) permanent.counters = 0;
   }
@@ -351,15 +344,17 @@ export class MikeGame extends GameWithoutKillSearch {
     if (sourceName === PSYCHOSIS_CRAWLER) this.crawlerDrain += lost;
     return lost;
   }
-  /** Mike's order for triggers at the same time: the draw triggers as the deck always ran them, Aurora Shifter's copy
-   *  last at the beginning of combat (after Loyal Drake's draw). */
+  /** Mike's order for triggers at the same time: the draw triggers as the deck always ran them; at the beginning of
+   *  combat Loyal Drake's draw, then Hand of Vecna (it counts the hand), then Aurora Shifter's copy. */
   override orderSimultaneousTriggers(permanents: Permanent[]): Permanent[] {
     const rank = (permanent: Permanent) => {
       const index = DRAW_TRIGGER_ORDER.indexOf(
         this.effectiveCard(permanent).name,
       );
-      if (permanent.card.name === AURORA_SHIFTER)
+      if (permanent.card.name === HAND_OF_VECNA)
         return DRAW_TRIGGER_ORDER.length + 1;
+      if (permanent.card.name === AURORA_SHIFTER)
+        return DRAW_TRIGGER_ORDER.length + 2;
       return index < 0 ? DRAW_TRIGGER_ORDER.length : index;
     };
     return permanents
@@ -442,49 +437,44 @@ export class MikeGame extends GameWithoutKillSearch {
     return (
       card.flying ||
       UNBLOCKABLE.has(card.name) ||
-      (permanent.marks & MARK_AQUEOUS_FORM) !== 0 ||
-      isUnblockableThisTurn(permanent)
+      this.hasOwnKeyword(permanent, 'unblockable')
     );
   }
   override evasion(permanent: Permanent): Evasion {
     const card = this.effectiveCard(permanent);
     if (
       UNBLOCKABLE.has(card.name) ||
-      (permanent.marks & MARK_AQUEOUS_FORM) !== 0 ||
-      isUnblockableThisTurn(permanent)
+      this.hasOwnKeyword(permanent, 'unblockable')
     )
       return 'unblockable';
     return card.flying ? 'flying' : 'none';
   }
+  /** The engine's (the Equipment), a copy's power, the hand-size creatures and Living Conundrum's 10/10. */
   override powerBonus(permanent: Permanent): number {
     const card = this.effectiveCard(permanent);
-    let bonus = card.power - permanent.card.power;
+    let bonus = super.powerBonus(permanent) + card.power - permanent.card.power;
     if (card.name === PSYCHOSIS_CRAWLER || card.name === 'Body of Knowledge')
       bonus += this.hand.length;
     if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
       bonus += 8;
-    if (permanent.marks & MARK_HAND_OF_VECNA && this.inCombat)
-      bonus += this.vecnaX;
-    if (permanent.marks & MARK_NERD_RAGE && this.nerdRageAttackedThisTurn)
-      bonus += 10;
-    if (permanent.marks & MARK_ATOMIC_MICROSIZER) bonus += 1;
     return bonus;
   }
   override toughnessBonus(permanent: Permanent): number {
     const card = this.effectiveCard(permanent);
-    let bonus = card.toughness - permanent.card.toughness;
+    let bonus =
+      super.toughnessBonus(permanent) +
+      card.toughness -
+      permanent.card.toughness;
     if (card.name === PSYCHOSIS_CRAWLER || card.name === 'Body of Knowledge')
       bonus += this.hand.length;
     if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
       bonus += 5;
-    if (permanent.marks & MARK_HAND_OF_VECNA && this.inCombat)
-      bonus += this.vecnaX;
     return bonus;
   }
   override canAttack(permanent: Permanent): boolean {
     if (
       permanent.card.name === VNWXT &&
-      !(permanent.marks & MARK_HAND_OF_VECNA)
+      !permanent.attached.some((card) => card.name === HAND_OF_VECNA)
     )
       return false;
     return super.canAttack(permanent);
@@ -497,16 +487,17 @@ export class MikeGame extends GameWithoutKillSearch {
     if (name === VNWXT) {
       if (this.vnwxtOut === null) this.vnwxtOut = this.turn;
     } else if (name === WIZARD_CLASS) permanent.counters = 1;
-    else if (name === NERD_RAGE && !permanent.token) {
-      this.draw(2);
-      this.attach(MARK_NERD_RAGE);
-    } else if (name === AQUEOUS_FORM) this.attach(MARK_AQUEOUS_FORM);
+    else if (name === NERD_RAGE || name === AQUEOUS_FORM)
+      enterTriggerOfCommonCard(this, permanent); // it enters attached (Nerd Rage draws two)
     else if (name === JACE) permanent.counters = 4;
   }
-  /** Put an Aura on our best attacker. */
-  attach(mark: number): void {
-    const permanent = this.counterTarget();
-    if (permanent) permanent.marks |= mark;
+  /** Our Auras go on our best attacker. */
+  override creatureToEnchant(_aura: Permanent): Permanent | null {
+    return this.counterTarget();
+  }
+  /** Our Equipment goes on the creature that carries it best. */
+  override creatureToEquip(_equipment: Permanent): Permanent | null {
+    return this.carrier();
   }
   override entersTapped(card: CardDef): boolean {
     if (card.name === MYSTIC_SANCTUARY)
@@ -607,9 +598,6 @@ export class MikeGame extends GameWithoutKillSearch {
     this.purgeSpawns();
     super.startTurn();
     this.opponentLostLifeThisTurn = false;
-    this.inCombat = false;
-    this.nerdRageAttackedThisTurn = false;
-    this.vecnaX = 0;
     for (const permanent of this.battlefield) {
       permanent.exhausted = false;
     }
@@ -631,8 +619,6 @@ export class MikeGame extends GameWithoutKillSearch {
   // ================================================================ combat
   override combat(): void {
     this.purgeSpawns();
-    this.inCombat = true;
-    this.vecnaX = this.hand.length;
     if (this.checkKill() === 2) return;
     this.creatureCombat();
     this.checkKill();
@@ -651,16 +637,6 @@ export class MikeGame extends GameWithoutKillSearch {
     return firstMin(pickable, (candidate) =>
       SHIFTER_COPY_ORDER.indexOf(candidate.card.name),
     );
-  }
-  /** Nerd Rage's "if you have ten or more cards in hand" is checked as it attacks, then the engine's attack triggers
-   *  (Twenty-Toed Toad). */
-  override onAttack(attackers: Permanent[]): Permanent[] {
-    if (
-      attackers.some((permanent) => permanent.marks & MARK_NERD_RAGE) &&
-      this.hand.length >= 10
-    )
-      this.nerdRageAttackedThisTurn = true;
-    return super.onAttack(attackers);
   }
   override onCombatDamage(connected: Permanent[], _damage: number): void {
     for (const permanent of connected) combatDamageTriggerOf(this, permanent); // the Looters, Aurora Shifter

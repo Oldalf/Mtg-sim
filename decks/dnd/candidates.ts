@@ -1,4 +1,5 @@
 /** Everything the DnD deck's AI may do now, with a score each (higher first). */
+import { attachedCreatureOf } from '../../engine/game/attachments';
 import {
   ALL_ABOARD,
   ANCESTRAL_RECALL,
@@ -7,7 +8,6 @@ import {
   DUNGEON_DESCENT,
   DUNGEON_MAP,
   EMERITUS_OF_IDEATION,
-  EQUIPPED_WITH_TORCH,
   GENKU,
   HOLD,
   NIKO,
@@ -223,7 +223,8 @@ function addNikoCandidates(game: DndGame, add: AddCandidate): void {
 
 /** Before combat: Delver's Torch ({3}) on the creature that attacks best. */
 function addTorchCandidate(game: DndGame, add: AddCandidate): void {
-  if (!game.isOnBattlefield(DELVERS_TORCH) || game.isTorchAttached()) return;
+  const torch = game.findPermanent(DELVERS_TORCH);
+  if (!torch || attachedCreatureOf(game, torch)) return;
   const attackers = game
     .creatures()
     .filter((creature) => game.canAttack(creature));
@@ -232,9 +233,5 @@ function addTorchCandidate(game: DndGame, add: AddCandidate): void {
     game.evasive(creature) ? 10 + game.power(creature) : game.power(creature),
   );
   const cost = new Cost(3);
-  add(45, cost, false, () => {
-    if (holder.marks & EQUIPPED_WITH_TORCH || !game.pay(cost)) return false;
-    game.equipTorch(holder);
-    return true;
-  });
+  add(45, cost, false, () => game.activateAbility(torch, 'equip', [holder]));
 }

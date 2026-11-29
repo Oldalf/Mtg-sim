@@ -206,6 +206,29 @@ export function runMikeTests(): boolean {
     [8, 10],
   );
 
+  // ---- Auras
+  game = board(['Spectral Sailor'], []);
+  game.mayHaveStaticEffects = true; // (the board is put on the battlefield directly)
+  game.enter(C.get('Nerd Rage'));
+  game.enter(C.get('Aqueous Form'));
+  const sailor = game.findPermanent('Spectral Sailor')!;
+  check(
+    'Nerd Rage and Aqueous Form enter attached to our creature: two cards, no maximum hand size, unblockable',
+    [
+      sailor.attached.length,
+      game.hand.length,
+      game.hasNoMaximumHandSize(),
+      game.hasOwnKeyword(sailor, 'unblockable'),
+    ],
+    [2, 2, true, true],
+  );
+  game.dies(sailor);
+  check(
+    '...and go to the graveyard when it dies',
+    game.graveyard.map((card) => card.name).sort(),
+    ['Aqueous Form', 'Nerd Rage', 'Spectral Sailor'],
+  );
+
   // ---- speed
   game = board([VNWXT], []);
   game.speed = 1;

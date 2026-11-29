@@ -63,16 +63,12 @@ export const SWIFTFOOT_BOOTS = 'Swiftfoot Boots';
 export const WHISPERSILK_CLOAK = 'Whispersilk Cloak';
 export const MINDSPLICE_APPARATUS = 'Mindsplice Apparatus';
 
-/** Permanent.marks on Azula: the equipment attached to her. */
-export const WEARS_GREAVES = 1;
-export const WEARS_BOOTS = 2;
-export const WEARS_CLOAK = 4;
-/** Equip costs and the mark each one gives. */
-export const EQUIPMENT: Record<string, { cost: number; mark: number }> = {
-  [LIGHTNING_GREAVES]: { cost: 0, mark: WEARS_GREAVES },
-  [SWIFTFOOT_BOOTS]: { cost: 1, mark: WEARS_BOOTS },
-  [WHISPERSILK_CLOAK]: { cost: 2, mark: WEARS_CLOAK },
-};
+/** The Equipment Azula wears (engine card rules: auras-and-equipment.ts). */
+export const EQUIPMENT_FOR_AZULA = [
+  LIGHTNING_GREAVES,
+  SWIFTFOOT_BOOTS,
+  WHISPERSILK_CLOAK,
+];
 
 /** The spells that finish the opponents once a loop gives endless mana: copied again and again, or with a huge X. */
 export const FINISHERS = new Set([

@@ -11,8 +11,6 @@ import {
   KRANG,
   LABORATORY_MANIAC,
   ATOMIC_MICROSIZER,
-  MARK_ATOMIC_MICROSIZER,
-  MARK_HAND_OF_VECNA,
   NERD_RAGE,
   ORMOS_ARCHIVE_KEEPER,
   ROGUES_PASSAGE,
@@ -26,6 +24,7 @@ import {
   HAND_OF_VECNA,
   WIZARD_CLASS,
 } from './cards';
+import { isAttachedTo } from '../../engine/game/attachments';
 import {
   abilityNamed,
   canActivateAbility,
@@ -34,7 +33,6 @@ import {
   activateHarmonizedTrio,
   activateJacePlusOne,
   castTreasureCruise,
-  equipTo,
   levelUpWizardClass,
   payAndTap,
 } from './actions';
@@ -614,19 +612,15 @@ function addCombatAbilityCandidate(
       );
   } else if (name === HAND_OF_VECNA) {
     const carrier = game.carrier();
-    if (
-      carrier &&
-      !(carrier.marks & MARK_HAND_OF_VECNA) &&
-      game.hand.length >= 4
-    )
+    if (carrier && !isAttachedTo(carrier, permanent) && game.hand.length >= 4)
       add(40, new Cost(2), () =>
-        equipTo(game, permanent, carrier, MARK_HAND_OF_VECNA),
+        game.activateAbility(permanent, 'equip', [carrier]),
       );
   } else if (name === ATOMIC_MICROSIZER) {
     const carrier = game.carrier();
-    if (carrier && !(carrier.marks & MARK_ATOMIC_MICROSIZER))
+    if (carrier && !isAttachedTo(carrier, permanent))
       add(15, new Cost(2), () =>
-        equipTo(game, permanent, carrier, MARK_ATOMIC_MICROSIZER),
+        game.activateAbility(permanent, 'equip', [carrier]),
       );
   }
 }

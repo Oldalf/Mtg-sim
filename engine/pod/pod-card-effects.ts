@@ -90,7 +90,9 @@ function bestCreatureToTake(
   for (const owner of biggestThreatFirst) {
     const targets = table.games[owner]
       .podTargets(TAKE_A_CREATURE)
-      .filter((target) => !hasHexproofOrShroud(target.permanent));
+      .filter(
+        (target) => !hasHexproofOrShroud(table.games[owner], target.permanent),
+      );
     if (targets.length)
       return {
         owner,
@@ -102,9 +104,12 @@ function bestCreatureToTake(
   return null;
 }
 
-function hasHexproofOrShroud(permanent: Permanent): boolean {
-  const keywords = permanent.card.keywords;
-  return keywords.has('hexproof') || keywords.has('shroud');
+/** Has its controller's creature hexproof or shroud (printed, or given by an Equipment)? */
+function hasHexproofOrShroud(controller: Game, permanent: Permanent): boolean {
+  return (
+    controller.hasOwnKeyword(permanent, 'hexproof') ||
+    controller.hasOwnKeyword(permanent, 'shroud')
+  );
 }
 
 /** The creature a dungeon room aims at (Fungi Cavern, Twisted Caverns, Arena): the most powerful one that an ability
@@ -120,7 +125,9 @@ function creatureForRoomToHinder(
   for (const owner of biggestThreatFirst) {
     const targets = table.games[owner]
       .podTargets(TAKE_A_CREATURE)
-      .filter((target) => !hasHexproofOrShroud(target.permanent));
+      .filter(
+        (target) => !hasHexproofOrShroud(table.games[owner], target.permanent),
+      );
     if (!targets.length) continue;
     const creature = targets.reduce((best, target) =>
       target.power > best.power ? target : best,

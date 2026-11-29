@@ -1,11 +1,13 @@
 /** Everything Azula's AI may do now, with a score each (higher first). A ready combo comes first. In the first
  *  main phase, when Azula will attack, the instants and flash cards wait for combat: there she copies each one. */
+import { abilityNamed } from '../../engine/game/activated-abilities';
+import { isAttachedTo } from '../../engine/game/attachments';
 import {
   BIG_SCORE,
   BREATH_OF_MALFEGOR,
   DEMAND_ANSWERS,
   ELECTRODOMINANCE,
-  EQUIPMENT,
+  EQUIPMENT_FOR_AZULA,
   FATED_FIREPOWER,
   FRANTIC_SEARCH,
   HOLD,
@@ -225,11 +227,15 @@ function castDemandAnswers(game: AzulaGame, card: CardDef): boolean {
 function addEquipCandidates(game: AzulaGame, add: AddCandidate): void {
   const azula = game.azula();
   if (!azula) return;
-  for (const [name, equipment] of Object.entries(EQUIPMENT)) {
-    if (!game.isOnBattlefield(name) || azula.marks & equipment.mark) continue;
+  for (const name of EQUIPMENT_FOR_AZULA) {
+    const equipment = game.findPermanent(name);
+    if (!equipment || isAttachedTo(azula, equipment)) continue;
     const givesHaste = name !== 'Whispersilk Cloak';
     const score = azula.sick && givesHaste ? 75 : 40;
-    add(score, new Cost(equipment.cost), false, () => game.equipAzula(name));
+    const equipCost = Cost.parse(abilityNamed(equipment, 'equip')!.manaCost);
+    add(score, equipCost, false, () =>
+      game.activateAbility(equipment, 'equip', [azula]),
+    );
   }
 }
 

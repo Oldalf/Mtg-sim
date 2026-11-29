@@ -1,7 +1,7 @@
 /**
- * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): the card the engine doesn't have
- * yet (Lightning Greaves: equipment, U1b step 5a). Every other card's rules are in engine/card-rules/; Helga's mana
- * for big creature spells is engine/game/spell-only-mana.ts.
+ * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): where Lightning Greaves goes (its
+ * rules: engine/card-rules/auras-and-equipment.ts). Every card's rules are in engine/card-rules/; Helga's mana for
+ * big creature spells is engine/game/spell-only-mana.ts.
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame.
  *
  * Files: cards.ts (names, values, tokens), game.ts (this file), candidates.ts (what the AI may do now).
@@ -37,15 +37,23 @@ export class HelgaGame extends CreatureDeckGame {
   }
 
   // ================================================================ enter, upkeep, end step
-  /** Its own enter trigger, Lightning Greaves, then the others' triggers (Garruk's Uprising first, then Elemental
-   *  Bond, Guardian Project, Verdant Sun's Avatar), as Helga always had it. */
+  /** Its own enter trigger, Lightning Greaves onto a new creature (equip {0}: haste, and shroud), then the others'
+   *  triggers (Garruk's Uprising first, then Elemental Bond, Guardian Project, Verdant Sun's Avatar), as Helga always
+   *  had it. */
   override onEnter(permanent: Permanent, from: Zone): void {
     enterTriggerOfCommonCard(this, permanent);
-    const card = permanent.card;
-    if (card.isCreature) {
-      if (this.isOnBattlefield(LIGHTNING_GREAVES)) permanent.sick = false; // (equip {0}: haste)
-    }
+    const greaves = this.findPermanent(LIGHTNING_GREAVES);
+    if (permanent.card.isCreature && greaves && permanent.sick)
+      this.activateAbility(greaves, 'equip', [permanent]);
     triggersOfOthersOnEnter(this, permanent, from);
+  }
+
+  /** In the second main phase Lightning Greaves goes on the creature we value most (its shroud keeps it from the
+   *  other players' removal: Pontus, 2026-11-26). */
+  override develop(main2 = false): boolean {
+    const greaves = this.findPermanent(LIGHTNING_GREAVES);
+    if (main2 && greaves) this.activateAbility(greaves, 'equip');
+    return super.develop(main2);
   }
 
   /** Garruk's Uprising's draw before the other triggers. */

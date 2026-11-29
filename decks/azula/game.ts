@@ -15,7 +15,6 @@
 import {
   ARCANE_BOMBARDMENT,
   AZULA,
-  EQUIPMENT,
   FATED_FIREPOWER,
   FINISHERS,
   FLASH_FOR_ALL,
@@ -28,9 +27,6 @@ import {
   TORRENTIAL_GEARHULK,
   VALUE,
   VIVI,
-  WEARS_BOOTS,
-  WEARS_CLOAK,
-  WEARS_GREAVES,
   WIZARDS_OF_THAY,
   X_SPELLS,
 } from './cards';
@@ -46,7 +42,6 @@ import {
   Zone,
   emptyPool,
 } from '../../engine/game/game-types';
-import { Answer } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import type { TurnStep } from '../../engine/game/game-core';
 import { copySpell } from '../../engine/game/spell-copies';
@@ -343,17 +338,6 @@ export class AzulaGame extends CreatureDeckGame {
     if (step !== 'combat') this.isAzulaAttacking = false;
   }
 
-  /** Lightning Greaves and Swiftfoot Boots give haste. */
-  override canAttack(permanent: Permanent): boolean {
-    if (permanent.sick && permanent.marks & (WEARS_GREAVES | WEARS_BOOTS)) {
-      permanent.sick = false;
-      const canAttack = super.canAttack(permanent);
-      permanent.sick = true;
-      return canAttack;
-    }
-    return super.canAttack(permanent);
-  }
-
   /** A pod: Azula attacks whenever we hold something to cast during combat (her copies are the point). */
   override mustAttack(creature: Permanent): boolean {
     if (
@@ -372,30 +356,6 @@ export class AzulaGame extends CreatureDeckGame {
         (!HOLD.has(card.name) || FINISHERS.has(card.name)) &&
         (card.isInstant || card.keywords.has('flash')),
     );
-  }
-
-  /** Whispersilk Cloak: Azula can't be blocked. */
-  override evasive(permanent: Permanent): boolean {
-    if (permanent.marks & WEARS_CLOAK) return true;
-    return super.evasive(permanent);
-  }
-
-  /** Lightning Greaves and Whispersilk Cloak (shroud) and Swiftfoot Boots (hexproof): the others can't target Azula. */
-  override podCanTarget(permanent: Permanent, answer: Answer): boolean {
-    if (permanent.marks & (WEARS_GREAVES | WEARS_BOOTS | WEARS_CLOAK))
-      return false;
-    return super.podCanTarget(permanent, answer);
-  }
-
-  /** Equip: the equipment goes on Azula. */
-  equipAzula(equipmentName: string): boolean {
-    const azula = this.azula();
-    const equipment = EQUIPMENT[equipmentName];
-    if (!azula || azula.marks & equipment.mark) return false;
-    if (!this.pay(new Cost(equipment.cost))) return false;
-    azula.marks |= equipment.mark;
-    this.say(`  equip ${equipmentName} ->`, azula.card);
-    return true;
   }
 
   // ================================================================ damage

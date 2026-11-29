@@ -27,6 +27,7 @@
  *   combat:       canAttack, fogBlocker, evasive, winsWith, onAttack, onCombatDamage (or combat() itself)
  *   setup:        initDeck, mulliganRule, diag (numbers to report per game)
  */
+import { leaveTheBattlefieldWithAttachments } from './attachments';
 import { MAX_SPEED, raiseSpeedAsOpponentLosesLife } from './speed';
 import * as C from '../cards/cards';
 import type { Answer } from './answers';
@@ -159,7 +160,6 @@ import {
   rulesOf,
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
-import { isUnblockableThisTurn } from './game-types';
 import {
   activateAbility,
   activateFromGraveyard,
@@ -848,6 +848,7 @@ export abstract class GameCore<S = unknown> {
   /** Takes a permanent off the battlefield (it must be there). A token is gone; put a card somewhere with putCard. */
   takeFromBattlefield(permanent: Permanent): void {
     removeOrThrow(this.battlefield, permanent);
+    leaveTheBattlefieldWithAttachments(this, permanent);
     this.moveRecorder?.notePermanentLeft(permanent);
     if (permanent.owner !== null && !permanent.token)
       this.cardsGoingToTheirOwner.push({
@@ -983,6 +984,22 @@ export abstract class GameCore<S = unknown> {
     );
     return this.battlefieldValue(best.card) > this.battlefieldValue(source.card)
       ? best
+      : null;
+  }
+  /** The creature of ours an equip ability attaches this Equipment to when the deck names none. Default: the one we
+   *  value most on the battlefield (what it gives is mostly protection or a bonus for it). */
+  creatureToEquip(_equipment: Permanent): Permanent | null {
+    const creatures = this.creatures();
+    return creatures.length
+      ? firstMax(creatures, (creature) => this.battlefieldValue(creature.card))
+      : null;
+  }
+  /** The creature of ours this Aura enters attached to (null: it goes to the graveyard). Default: the most
+   *  powerful one. */
+  creatureToEnchant(_aura: Permanent): Permanent | null {
+    const creatures = this.creatures();
+    return creatures.length
+      ? firstMax(creatures, (creature) => this.power(creature))
       : null;
   }
   /** The last spell we cast, and its mode (Slick Imitator copies it). */
@@ -2078,7 +2095,8 @@ export abstract class GameCore<S = unknown> {
       this.isOnBattlefield('Thought Vessel') ||
       this.isOnBattlefield('Decanter of Endless Water') ||
       this.isOnBattlefield('Graceful Adept') ||
-      this.isOnBattlefield('Vnwxt, Verbose Host')
+      this.isOnBattlefield('Vnwxt, Verbose Host') ||
+      this.isOnBattlefield('Nerd Rage') // (its creature has it)
     );
   }
 
@@ -2290,7 +2308,7 @@ export abstract class GameCore<S = unknown> {
     return (
       permanent.card.flying ||
       this.ourCreaturesHave('flying') ||
-      isUnblockableThisTurn(permanent)
+      this.hasOwnKeyword(permanent, 'unblockable')
     );
   }
   /** Do our creatures have this keyword from a card of ours (Lavaleaper's haste, Wonder's flying from the

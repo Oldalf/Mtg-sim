@@ -410,10 +410,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** May an opponent's removal spell target this permanent of ours? (Hexproof, shroud, the spell's own limits.) */
   podCanTarget(permanent: Permanent, answer: Answer): boolean {
     if (this.config.pod_legal === false) return true; // (a check: every permanent is a legal target)
-    const keywords = permanent.card.keywords;
     if (
-      keywords.has('shroud') ||
-      (keywords.has('hexproof') &&
+      this.hasOwnKeyword(permanent, 'shroud') ||
+      (this.hasOwnKeyword(permanent, 'hexproof') &&
         !/hexproof from/i.test(permanent.card.oracle))
     )
       return false;

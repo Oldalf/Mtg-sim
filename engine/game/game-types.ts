@@ -51,6 +51,9 @@ export class Permanent {
   toughnessMod = 0;
   /** What effects gave it until end of turn (GameCore.giveUntilEndOfTurn); null when nothing did. Cleanup clears it. */
   untilEndOfTurn: UntilEndOfTurn | null = null;
+  /** The cards of the Auras and Equipment attached to this creature (engine/game/attachments.ts). Replaced, never
+   *  changed in place, so a copy of the game keeps its own. */
+  attached: CardDef[] = [];
   /** The card it became a copy of (Aurora Shifter: GameCore.becomeCopy), or null. GameCore.effectiveCard reads it. */
   copyOf: CardDef | null = null;
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
@@ -97,6 +100,7 @@ export class Permanent {
       };
     permanent.marks = this.marks;
     permanent.copyOf = this.copyOf;
+    permanent.attached = this.attached;
     permanent.owner = this.owner;
     return permanent;
   }

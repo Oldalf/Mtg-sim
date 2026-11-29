@@ -51,19 +51,6 @@ export function levelUpWizardClass(
   return true;
 }
 
-export function equipTo(
-  game: MikeGame,
-  permanent: Permanent,
-  carrier: Permanent,
-  mark: number,
-): boolean {
-  if (!game.pay(new Cost(2))) return false;
-  for (const holder of game.battlefield) holder.marks &= ~mark;
-  carrier.marks |= mark;
-  game.say('equip', permanent.card, 'to', carrier.card);
-  return true;
-}
-
 export function activateHarmonizedTrio(
   game: MikeGame,
   permanent: Permanent,

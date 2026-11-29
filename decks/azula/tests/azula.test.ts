@@ -4,7 +4,6 @@ import { Permanent } from '../../../engine/game/game-types';
 import { addFirebendingMana } from '../../../engine/game/firebending';
 import { copySpell } from '../../../engine/game/spell-copies';
 import { Rng } from '../../../engine/util/rng';
-import { WEARS_GREAVES } from '../cards';
 import { findComboWin, goOffWithCombo } from '../combos';
 import { CFG } from '../config';
 import { AzulaGame } from '../game';
@@ -25,6 +24,7 @@ function board(
   game.startTurn();
   game.turn = 6;
   game.step = 'main1';
+  game.mayHaveStaticEffects = true; // the board is put on the battlefield directly (the Equipment's keywords)
   for (const landName of lands) {
     const card = C.get(landName);
     const permanent = new Permanent(card, card.land);
@@ -196,7 +196,9 @@ export function runAzulaTests(): boolean {
     const azula = game.azula()!;
     azula.sick = true;
     const before = game.canAttack(azula);
-    azula.marks |= WEARS_GREAVES;
+    game.activateAbility(game.findPermanent('Lightning Greaves')!, 'equip', [
+      azula,
+    ]);
     check(
       'Lightning Greaves: a summoning-sick Azula may attack',
       [before, game.canAttack(azula)],

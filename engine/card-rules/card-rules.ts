@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -50,6 +50,7 @@ import { ABILITIES } from './abilities';
 import { SPEED } from './speed';
 import { DRAW_TRIGGERS } from './draw-triggers';
 import { COPIES } from './copies';
+import { AURAS_AND_EQUIPMENT } from './auras-and-equipment';
 import { ALTERNATE_WINS } from './alternate-wins';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -152,6 +153,14 @@ export interface CardRules {
   /** The first time we would draw a card this turn, while it is on the battlefield (a replacement: it runs before
    *  that draw). */
   beforeFirstDrawEachTurn?(game: GameCore, permanent: Permanent): void;
+  /** It is an Aura or an Equipment (engine/game/attachments.ts): it is attached to a creature. */
+  attachment?: 'aura' | 'equipment';
+  /** "Whenever equipped (enchanted) creature attacks": the creature it is attached to attacks (Delver's Torch). */
+  whenAttachedCreatureAttacks?(
+    game: GameCore,
+    attachment: Permanent,
+    creature: Permanent,
+  ): void;
   /** It attacks. Returns the creatures its trigger puts onto the battlefield attacking (Raph & Mikey), if any. */
   onAttacks?(game: GameCore, permanent: Permanent): Permanent[] | void;
   /** We attack, while it is on the battlefield, after the attackers' own triggers ("whenever you attack with...").
@@ -366,6 +375,7 @@ for (const rules of [
   ...DRAW_TRIGGERS,
   ...COPIES,
   ...ALTERNATE_WINS,
+  ...AURAS_AND_EQUIPMENT,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -546,7 +556,8 @@ export function weAttackTriggers(
   return joined;
 }
 
-/** One attacker's own attack trigger. Returns the creatures it put onto the battlefield attacking. */
+/** One attacker's own attack trigger, then those of the Auras and Equipment attached to it. Returns the creatures
+ *  they put onto the battlefield attacking. */
 export function attackTriggerOf(
   game: GameCore,
   attacker: Permanent,
@@ -557,6 +568,13 @@ export function attackTriggerOf(
     runTrigger(game, attacker, () =>
       joined.push(...(rules.onAttacks!(game, attacker) ?? [])),
     );
+  for (const card of attacker.attached) {
+    const attachment = game.battlefield.find(
+      (permanent) => permanent.card === card,
+    );
+    const whenAttacks = rulesOf(card)?.whenAttachedCreatureAttacks;
+    if (attachment && whenAttacks) whenAttacks(game, attachment, attacker);
+  }
   return joined;
 }
 

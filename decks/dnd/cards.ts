@@ -48,8 +48,6 @@ export const HULLBREAKER_HORROR = 'Hullbreaker Horror';
 
 /** Permanent.marks: Skycoach Conductor and Emeritus of Ideation are prepared (they may cast a copy of their spell). */
 export const PREPARED = 1;
-/** Permanent.marks: Delver's Torch is attached to this creature. */
-export const EQUIPPED_WITH_TORCH = 2;
 
 /** The prepared creatures' spells (their copies are cast from the creature, not from a zone). */
 export const ALL_ABOARD = new C.CardDef('All Aboard', {
