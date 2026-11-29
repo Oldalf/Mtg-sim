@@ -1,6 +1,6 @@
 /**
  * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Avacyn's return, Professor Dellian Fel, Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana
+ * (Professor Dellian Fel, Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana
  * abilities wait for step 5a).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
@@ -11,7 +11,6 @@
  * Syr Konrad, Sangromancer, Grave Venerations, Dictate of Erebos and the recursion (Avacyn, Meren, Alesha).
  */
 import {
-  AVACYN,
   DELLIAN_FEL,
   GRAVE_VENERATIONS,
   MEREN,
@@ -47,9 +46,6 @@ const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR, DELLIAN_FEL];
 export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
   readonly values = VALUE;
-
-  /** Avacyn: nontoken creatures that died, back at the next end step. */
-  creatureCardsAvacynReturns: CardDef[] = [];
 
   // ================================================================ mana
   /** Selvala ({T}: add {C}{C}). */
@@ -98,12 +94,7 @@ export class ThantisGame extends CreatureDeckGame {
   // ================================================================ deaths
   override onDies(permanent: Permanent): void {
     deathTriggerOfCommonCard(this, permanent);
-    triggersOnDeath(this, permanent); // Grave Venerations, Dictate of Erebos, Spinner of Souls, Meren's experience
-    if (
-      !permanent.token &&
-      (this.isOnBattlefield(AVACYN) || permanent.card.name === AVACYN)
-    )
-      this.creatureCardsAvacynReturns.push(permanent.card);
+    triggersOnDeath(this, permanent); // Grave Venerations, Dictate of Erebos, Spinner of Souls, Avacyn, Meren's experience
   }
 
   /** A creature of another player died (a pod). */
@@ -146,14 +137,6 @@ export class ThantisGame extends CreatureDeckGame {
       (permanent) =>
         isNamed(GRAVE_VENERATIONS)(permanent) || isNamed(MEREN)(permanent),
     );
-    this.avacynReturnsCreatures();
-  }
-
-  /** Avacyn: the nontoken creatures of ours that died this turn come back. */
-  avacynReturnsCreatures(): void {
-    const dead = this.creatureCardsAvacynReturns.splice(0);
-    for (const card of dead)
-      if (this.graveyard.includes(card)) this.reanimate(card);
   }
 
   // ================================================================ combat

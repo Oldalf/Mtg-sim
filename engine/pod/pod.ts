@@ -126,8 +126,11 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   // blinks the others made in this turn end with it (blink.ts)
   table.runOffTurn(() => {
     for (const [other, otherGame] of table.games.entries())
-      if (other !== player && table.isAlive[other])
+      if (other !== player && table.isAlive[other]) {
         otherGame.returnBlinkedCardsAtOpponentEndStep();
+        // their delayed triggers waiting for this end step (Avacyn's return)
+        otherGame.runDelayedTriggersAtEndStep();
+      }
   });
   // what the others do at instant speed in this end step (Meren's sacrifices); a drain there can kill
   table.runOffTurn(() => {

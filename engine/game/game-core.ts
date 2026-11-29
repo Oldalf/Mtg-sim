@@ -64,6 +64,7 @@ import {
   Candidate,
   CardListZone,
   Config,
+  DelayedTrigger,
   KillSearcher,
   KillStep,
   LogBoardView,
@@ -135,6 +136,7 @@ import {
   permanentSpellCastTriggers,
   spellCastTriggers,
   endStepTriggers,
+  delayedTriggersAtEndStep,
   tokensWeCreate,
   tokenCreatedTriggers,
   lifeGainTriggers,
@@ -224,6 +226,9 @@ export abstract class GameCore<S = unknown> {
   hasInitiative = false;
   /** Are we the monarch? (In a pod the table keeps one monarch.) */
   isMonarch = false;
+  /** Delayed triggers waiting for the beginning of the next end step, whoever's turn it is (atBeginningOfNextEndStep).
+   *  The list is replaced, never changed in place, so a copy of the game keeps its own. */
+  delayedTriggersAtNextEndStep: DelayedTrigger[] = [];
   battlefield: Permanent[] = [];
   /** Cards another player owns that left our battlefield and are on their way to a zone (see putCard). */
   cardsGoingToTheirOwner: { card: CardDef; owner: GameCore<unknown> }[] = [];
@@ -1577,12 +1582,29 @@ export abstract class GameCore<S = unknown> {
     this.say('becomes the monarch');
   }
 
-  /** The end step trigger the game itself has: the monarch draws a card (rule 724.2). Entering the end step runs it
-   *  (turn.ts moveToStep), before our permanents' end step triggers. */
+  /** A delayed trigger (rule 603.7): at the beginning of the next end step, the source card's rule (its
+   *  atNextEndStep) acts on this card (Avacyn returns a creature card). */
+  atBeginningOfNextEndStep(source: CardDef, card: CardDef): void {
+    this.delayedTriggersAtNextEndStep = [
+      ...this.delayedTriggersAtNextEndStep,
+      { source, card },
+    ];
+  }
+
+  /** The end step triggers the game itself has: the delayed triggers waiting for it, then the monarch draws a card
+   *  (rule 724.2). Entering our end step runs them (turn.ts moveToStep), before our permanents' end step triggers;
+   *  another player's end step runs the delayed ones (runDelayedTriggersAtEndStep). */
   endStepTriggersOfTheGame(): void {
+    this.runDelayedTriggersAtEndStep();
     if (!this.isMonarch) return;
     this.say('the monarch draws');
     this.draw(1);
+  }
+
+  /** The delayed triggers waiting for the beginning of this end step (ours, a goldfish opponent's or another pod
+   *  player's). */
+  runDelayedTriggersAtEndStep(): void {
+    delayedTriggersAtEndStep(this);
   }
 
   /** Rebound: at our upkeep, the cards exiled with rebound are cast again for free, then go to the graveyard. */

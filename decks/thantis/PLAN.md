@@ -4,7 +4,7 @@ Jund forced combat, bracket 2-3. A friend's deck, **pod-only** (Pontus, 2026-11-
 
 ## Files
 
-- `cards.ts`: names, `VALUE`, `HOLD`. `game.ts`: `ThantisGame` (extends `CreatureDeckGame`): the cards the engine doesn't have yet (Avacyn's return, Professor Dellian Fel, Ruric Thar on our own spells) and Selvala's mana ({C}{C}; mana abilities wait for step 5a). Syr Konrad, Morbid Opportunist, Meren's end step, Garruk's Uprising, Whip of Erebos, Indulgent Tormentor and Selvala's draw are engine card rules (U1b steps 3 and 4, 2026-11-26), Zopandrel and Pyrewood Gearhulk too (step 5a, 2026-11-29: until end of turn), and Grave Venerations (step 5a: the monarch). Every other card's rules are in `engine/card-rules/`. `candidates.ts`. `tests/thantis.test.ts`.
+- `cards.ts`: names, `VALUE`, `HOLD`. `game.ts`: `ThantisGame` (extends `CreatureDeckGame`): the cards the engine doesn't have yet (Professor Dellian Fel, Ruric Thar on our own spells) and Selvala's mana ({C}{C}; mana abilities wait for step 5a). Syr Konrad, Morbid Opportunist, Meren's end step, Garruk's Uprising, Whip of Erebos, Indulgent Tormentor and Selvala's draw are engine card rules (U1b steps 3 and 4, 2026-11-26), Zopandrel and Pyrewood Gearhulk too (step 5a, 2026-11-29: until end of turn), Grave Venerations (step 5a: the monarch) and Avacyn (step 5a: delayed triggers; her creatures now come back as the end step begins, before Grave Venerations and Meren, and at an opponent's end step for one that died in their turn). Every other card's rules are in `engine/card-rules/`. `candidates.ts`. `tests/thantis.test.ts`.
 
 ## How the deck wins (Pontus, 2026-11-15)
 

@@ -17,6 +17,13 @@ export interface UntilEndOfTurn {
   firebending: number;
 }
 
+/** A delayed trigger (rule 603.7: "at the beginning of the next end step"): the card whose rule made it, and the
+ *  card it acts on (GameCore.atBeginningOfNextEndStep). */
+export interface DelayedTrigger {
+  source: CardDef;
+  card: CardDef;
+}
+
 export class Permanent {
   tapped: boolean;
   sick: boolean;

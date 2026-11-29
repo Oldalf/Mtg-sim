@@ -21,6 +21,7 @@ import { runCommonCardTests } from '../engine/game/common-cards.test';
 import { runMergedCardTests } from '../engine/card-rules/merged-cards.test';
 import { runUntilEndOfTurnTests } from '../engine/card-rules/until-end-of-turn.test';
 import { runMonarchTests } from '../engine/card-rules/monarch.test';
+import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
@@ -94,6 +95,7 @@ export async function runPodCommand(
     const areMergedCardsRight = runMergedCardTests(decks);
     const areUntilEndOfTurnEffectsRight = runUntilEndOfTurnTests(decks);
     const isMonarchRight = runMonarchTests(decks);
+    const areDelayedTriggersRight = runDelayedTriggerTests(decks);
     const areCardDrawCardsRight = runCardDrawTests(decks);
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
@@ -118,6 +120,7 @@ export async function runPodCommand(
         areMergedCardsRight &&
         areUntilEndOfTurnEffectsRight &&
         isMonarchRight &&
+        areDelayedTriggersRight &&
         areCardDrawCardsRight &&
         isPodRankRight &&
         areEldraziRight &&

@@ -8,6 +8,22 @@ import type { CardRules } from './card-rules';
 
 export const GRAVEYARD_CREATURES: CardRules[] = [
   {
+    names: ['Avacyn, Angel of Horror'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a card another player owns (stolen) goes to its owner's graveyard and is not
+    // returned; the card says "under your control" from any graveyard.
+    onOurPermanentDies(game, permanent, dead) {
+      // Avacyn or another nontoken creature of ours: back at the beginning of the next end step
+      if (dead.token || !dead.card.isCreature) return;
+      game.say('  Avacyn returns', dead.card, 'at the next end step');
+      game.atBeginningOfNextEndStep(permanent.card, dead.card);
+    },
+    atNextEndStep(game, card) {
+      if (!game.graveyard.includes(card)) return;
+      game.say('Avacyn, Angel of Horror returns', card);
+      game.reanimate(card);
+    },
+  },
+  {
     names: ['Liliana the Repentant'],
     onAnotherOfOursEnters(game, _permanent, entered) {
       // another creature or planeswalker of ours enters: mill two

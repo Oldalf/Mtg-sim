@@ -171,9 +171,9 @@ export function runThantisTests(): boolean {
       game.graveyard.map((card) => card.name),
       ['Taurean Mauler'],
     );
-    game.endStep();
+    game.enterStep('end');
     check(
-      'Avacyn: it is back at the end step',
+      'Avacyn: it is back as the end step begins',
       [game.isOnBattlefield('Taurean Mauler'), game.graveyard.length],
       [true, 0],
     );

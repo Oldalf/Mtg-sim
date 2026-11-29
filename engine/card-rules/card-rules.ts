@@ -218,6 +218,9 @@ export interface CardRules {
   onWeCastSpell?(game: GameCore, permanent: Permanent, spell: CardDef): void;
   /** At the beginning of our end step, while it is on the battlefield. */
   onEndStep?(game: GameCore, permanent: Permanent): void;
+  /** A delayed trigger it made (GameCore.atBeginningOfNextEndStep), at the beginning of the next end step: what it
+   *  does to the card it was made for. It runs wherever the card that made it is now. */
+  atNextEndStep?(game: GameCore, card: CardDef): void;
   /** We create one or more tokens at once, while it is on the battlefield: the tokens it adds to them (Peregrin
    *  Took's Food). GameCore.createTokenGroup asks every permanent, then the replacements below. */
   extraTokensWhenWeCreate?(game: GameCore, permanent: Permanent): CardDef[];
@@ -757,6 +760,16 @@ export function endStepTriggers(
     game.battlefield.slice(),
   ))
     if (!runsElsewhere(permanent)) endStepTriggerOf(game, permanent);
+}
+
+/** The delayed triggers waiting for the beginning of this end step, ours or another player's (rule 603.7a): in the
+ *  order they were made. One made while they run waits for the next end step. */
+export function delayedTriggersAtEndStep(game: GameCore): void {
+  const due = game.delayedTriggersAtNextEndStep;
+  if (!due.length) return;
+  game.delayedTriggersAtNextEndStep = [];
+  for (const { source, card } of due)
+    rulesOf(source)?.atNextEndStep?.(game, card);
 }
 
 /** One permanent's end step trigger (a deck that runs its own end step cards between them calls it). */
