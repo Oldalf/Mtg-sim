@@ -114,11 +114,19 @@ function addHandCardCandidate(
     case ELECTRODOMINANCE:
       addBurnCandidate(game, card, main2, add);
       return;
-    case FATED_FIREPOWER:
-      addXSpellCandidate(game, card, 2, game.battlefieldValue(card), add, () =>
-        game.castPerm(card),
+    case FATED_FIREPOWER: {
+      // (flash) X is paid with the rest of the cost: castPermWithX
+      const x = game.largestX(card);
+      if (x < 2) return;
+      const cost = game.effectiveCost(card);
+      add(
+        game.battlefieldValue(card) + x,
+        cost.withGeneric(cost.generic + x),
+        true,
+        () => game.castPermWithX(card, x),
       );
       return;
+    }
   }
   if (HOLD.has(card.name)) return;
   if (card.isInstantOrSorcery) {

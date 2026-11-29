@@ -39,16 +39,11 @@ import {
 import { buildCandidates } from './candidates';
 import { finishWithMasterDrain } from './drain-finish';
 import { playCombat } from './combat';
-import { farmerCottonEnters, onPermanentDied } from './triggers';
+import { onPermanentDied } from './triggers';
 import { endStepTriggerOf } from '../../engine/card-rules/card-rules';
 import { CardDef } from '../../engine/cards/cards';
 import type { TurnStep } from '../../engine/game/game-core';
-import {
-  Candidate,
-  Evasion,
-  Permanent,
-  Zone,
-} from '../../engine/game/game-types';
+import { Candidate, Evasion, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { firstMax } from '../../engine/util/lists';
 import { fetchLand } from '../../engine/game/land-search';
@@ -83,7 +78,6 @@ export class SamFrodoGame extends CreatureDeckGame {
   phase: Phase = 'main1';
   ringTempts = 0; // the Ring tempted us (Frodo is always the Ring-bearer)
   gollumHit: boolean[] = new Array(this.life.length).fill(false); // opponents dealt combat damage by Gollum this game
-  farmerCottonX = 0; // X for Farmer Cotton while it enters
   allInWin = false; // the win came from an all-in attack (for the stats)
 
   // ---------------------------------------------------------------- log analyzer hooks
@@ -176,11 +170,6 @@ export class SamFrodoGame extends CreatureDeckGame {
   halflingCount(): number {
     return this.creatures().filter((permanent) => isHalfling(permanent.card))
       .length;
-  }
-  /** The engine's enter triggers, then Farmer Cotton's (its X is ours). */
-  override onEnter(permanent: Permanent, from: Zone): void {
-    super.onEnter(permanent, from);
-    if (permanent.card.name === 'Farmer Cotton') farmerCottonEnters(this);
   }
 
   /** Our order for triggers that happen together (later numbers later; the rest first, in battlefield order): what

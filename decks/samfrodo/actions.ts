@@ -1,7 +1,6 @@
 /** What gaining n more life this turn is worth (0 = nothing on the battlefield cares). */
 import { FOOD, GOLLUM } from './cards';
 import type { SamFrodoGame } from './game';
-import { CardDef } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 
 export function valueOfGainingLife(game: SamFrodoGame, amount: number): number {
@@ -42,22 +41,6 @@ export function artifactToSacrifice(game: SamFrodoGame): Permanent | null {
       .spareSacrifices()
       .find((permanent) => permanent.card.types.has('artifact')) ?? null
   );
-}
-
-export function castFarmerCotton(
-  game: SamFrodoGame,
-  card: CardDef,
-  xValue: number,
-): boolean {
-  if (!game.pay(card.cost.withGeneric(xValue))) return false;
-  game.takeCardIfThere(card, 'hand');
-  game.spellsCast += 1;
-  game.weCastSpell(card);
-  game.say(`cast Farmer Cotton (X=${xValue})`);
-  game.farmerCottonX = xValue;
-  game.enter(card);
-  game.farmerCottonX = 0;
-  return true;
 }
 
 /** The first `count` Foods we can spare (fewer when there aren't that many). */

@@ -359,6 +359,24 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
   }
   {
     const game = newGame(allDecks);
+    for (const land of ['Forest', 'Plains', 'Forest', 'Forest'])
+      putOnBattlefield(game, land);
+    const cotton = C.get('Farmer Cotton');
+    game.putCard(cotton, 'hand');
+    check(
+      'Farmer Cotton cast with X = 2 ({2}{G}{W}): two Halflings and two Foods',
+      [
+        game.castPermWithX(cotton, 2),
+        game.battlefield.filter((permanent) => permanent.card === HALFLING)
+          .length,
+        game.foodsOnBattlefield().length,
+        game.xOfSpellBeingCast,
+      ],
+      [true, 2, 2, 0],
+    );
+  }
+  {
+    const game = newGame(allDecks);
     const rites = putOnBattlefield(game, 'Vampiric Rites');
     putOnBattlefield(game, 'Llanowar Elves');
     putOnBattlefield(game, 'Island');

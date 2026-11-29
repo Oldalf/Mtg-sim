@@ -8,12 +8,7 @@ import {
   RAMP_EARLY,
   SAM,
 } from './cards';
-import {
-  artifactToSacrifice,
-  castFarmerCotton,
-  spareFoods,
-  valueOfGainingLife,
-} from './actions';
+import { artifactToSacrifice, spareFoods, valueOfGainingLife } from './actions';
 import type { SamFrodoGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -134,7 +129,7 @@ function addCardInHandCandidate(
           Math.min(95, 35 + 9 * xValue),
           card.cost.withGeneric(xValue),
           false,
-          () => castFarmerCotton(game, card, xValue),
+          () => game.castPermWithX(card, xValue),
         );
       return;
     }

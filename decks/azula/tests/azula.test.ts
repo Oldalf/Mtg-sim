@@ -176,7 +176,7 @@ export function runAzulaTests(): boolean {
   // ---------------------------------------------------------------- other cards
   {
     const game = board(['Fated Firepower']);
-    game.findPermanent('Fated Firepower')!.counters = 3;
+    game.findPermanent('Fated Firepower')!.otherCounters = 3; // its fire counters
     game.damageOpponent(0, 3);
     game.opponentLosesLife(1, 3);
     check(

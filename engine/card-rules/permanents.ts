@@ -269,6 +269,15 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    names: ['Fated Firepower'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its damage bonus is Azula's (game.ts damageOpponent).
+    onEnter(game, permanent) {
+      // enters with X fire counters
+      if (game.xOfSpellBeingCast > 0)
+        permanent.otherCounters = game.xOfSpellBeingCast;
+    },
+  },
+  {
     names: ['Loyal Drake'],
     // lieutenant
     onBeginningOfCombat(game) {

@@ -112,6 +112,8 @@ export function castPermanentSpell(
 ): boolean {
   let cost = game.effectiveCost(card);
   if (fromCommand) cost = game.commanderCost(card, cost);
+  if (game.xOfSpellBeingCast)
+    cost = cost.plus(new Cost(game.xOfSpellBeingCast));
   if (!game.pay(cost, false)) return false;
   if (fromCommand) {
     game.takeCard(card, 'command');

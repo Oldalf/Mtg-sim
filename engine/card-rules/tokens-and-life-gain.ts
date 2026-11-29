@@ -397,6 +397,18 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     },
   },
   {
+    names: ['Farmer Cotton'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: X is 0 when it enters without being cast (a reanimation, a blink).
+    onEnter(game) {
+      const x = game.xOfSpellBeingCast;
+      if (x > 0)
+        game.createTokenGroup([
+          ...new Array(x).fill(HALFLING),
+          ...new Array(x).fill(FOOD),
+        ]);
+    },
+  },
+  {
     names: ['The Notary Hobbits'],
     // {T}: {C} for each Halfling we control
     manaSourceKind(game) {

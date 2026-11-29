@@ -283,9 +283,6 @@ export class AzulaGame extends CreatureDeckGame {
   override onEnter(permanent: Permanent, from: Zone): void {
     super.onEnter(permanent, from);
     switch (permanent.card.name) {
-      case FATED_FIREPOWER:
-        permanent.counters = this.chosenX; // its fire counters
-        break;
       case MYSTERIOUS_STRANGER:
         this.mysteriousStrangerCasts();
         break;
@@ -407,7 +404,7 @@ export class AzulaGame extends CreatureDeckGame {
     let fireCounters = 0;
     for (const permanent of this.battlefield)
       if (permanent.card.name === FATED_FIREPOWER)
-        fireCounters += permanent.counters;
+        fireCounters += permanent.otherCounters ?? 0;
     return super.damageOpponent(i, amount > 0 ? amount + fireCounters : amount);
   }
 
