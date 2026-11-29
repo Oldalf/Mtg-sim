@@ -2,7 +2,7 @@
  * Cards with attack triggers: a creature's own ("whenever this attacks") and our permanents' "whenever you attack".
  */
 import { FIREBENDING_SOLDIER, LIFELINK_VAMPIRE } from '../cards/tokens';
-import { printedFirebending } from '../game/firebending';
+import { firebendingOf } from '../game/firebending';
 import { addCounterToEachVampire } from './aristocrats';
 import type { GameCore } from '../game/game-core';
 import type { CardRules } from './card-rules';
@@ -30,14 +30,13 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Firebender Ascension'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only printed firebending counts (not Sozin's Comet's), and a counter doubler
-    // doesn't double the quest counters (Permanent.otherCounters).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a counter doubler doesn't double the quest counters (Permanent.otherCounters).
     onEnter(game) {
       game.createTokens(FIREBENDING_SOLDIER);
     },
     onWeAttack(game, permanent, attackers) {
       for (const attacker of attackers) {
-        const firebending = printedFirebending(attacker.card);
+        const firebending = firebendingOf(attacker);
         if (firebending === 0) continue;
         permanent.otherCounters = (permanent.otherCounters ?? 0) + 1;
         if (permanent.otherCounters >= FIREBENDER_QUEST_COUNTERS) {

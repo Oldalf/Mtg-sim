@@ -23,7 +23,6 @@ import {
   MYSTERIOUS_STRANGER,
   OZAI,
   PRISMARI,
-  SOZINS_COMET,
   STORM_KILN_ARTIST,
   STORM_OF_SARUMAN,
   TORRENTIAL_GEARHULK,
@@ -61,8 +60,6 @@ export class AzulaGame extends CreatureDeckGame {
   isAzulaAttacking = false;
   /** The X we chose for the X spell being cast (its copies have the same X). */
   chosenX = 0;
-  /** The turn we cast Sozin's Comet: each creature has firebending 5. */
-  sozinsCometTurn = -1;
   /** Arcane Bombardment's exiled cards (one Bombardment in the list); it triggers on the first spell each turn. */
   cardsExiledWithBombardment: CardDef[] = [];
   hasBombardmentTriggeredThisTurn = false;
@@ -321,15 +318,10 @@ export class AzulaGame extends CreatureDeckGame {
   }
 
   // ================================================================ combat
-  /** Azula's attack: her firebending (the engine's) pays for spells cast now, and she copies each one. Sozin's
-   *  Comet gives each attacker firebending 5; then the engine's attack triggers (Firebender Ascension). Then we cast
-   *  what we held for combat (candidates.ts), a combo first if one is ready. */
+  /** Azula's attack: her firebending (the engine's) pays for spells cast now, and she copies each one. Then
+   *  the engine's attack triggers (Firebender Ascension). Then we cast what we held for combat (candidates.ts), a
+   *  combo first if one is ready. */
   override onAttack(attackers: Permanent[]): Permanent[] {
-    if (this.sozinsCometTurn === this.turn)
-      for (const attacker of attackers) {
-        this.pool.R += 5;
-        this.say(`  firebending 5 (${SOZINS_COMET}):`, attacker.card);
-      }
     const joined = attackTriggers(this, attackers);
     if (attackers.some((attacker) => attacker.card.name === AZULA)) {
       this.isAzulaAttacking = true;

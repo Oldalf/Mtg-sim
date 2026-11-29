@@ -19,6 +19,7 @@ import { runPodRankTests } from '../engine/pod/pod-rank.test';
 import { runCardDrawTests } from '../engine/game/card-draw.test';
 import { runCommonCardTests } from '../engine/game/common-cards.test';
 import { runMergedCardTests } from '../engine/card-rules/merged-cards.test';
+import { runUntilEndOfTurnTests } from '../engine/card-rules/until-end-of-turn.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
@@ -90,6 +91,7 @@ export async function runPodCommand(
     const areTreasuresRight = runTreasureTests(decks);
     const areCommonCardsRight = runCommonCardTests(decks);
     const areMergedCardsRight = runMergedCardTests(decks);
+    const areUntilEndOfTurnEffectsRight = runUntilEndOfTurnTests(decks);
     const areCardDrawCardsRight = runCardDrawTests(decks);
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
@@ -112,6 +114,7 @@ export async function runPodCommand(
         areTreasuresRight &&
         areCommonCardsRight &&
         areMergedCardsRight &&
+        areUntilEndOfTurnEffectsRight &&
         areCardDrawCardsRight &&
         isPodRankRight &&
         areEldraziRight &&

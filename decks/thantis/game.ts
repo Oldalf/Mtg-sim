@@ -1,7 +1,7 @@
 /**
  * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Zopandrel and Pyrewood Gearhulk's until-end-of-turn pumps, Grave Venerations's monarch, Avacyn's return, Professor
- * Dellian Fel, Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana abilities wait for step 5a).
+ * (Grave Venerations's monarch, Avacyn's return, Professor Dellian Fel, Ruric Thar's trigger on our own spells) and
+ * Selvala's mana ({C}{C}: mana abilities wait for step 5a).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
  *
@@ -15,13 +15,11 @@ import {
   DELLIAN_FEL,
   GRAVE_VENERATIONS,
   MEREN,
-  PYREWOOD_GEARHULK,
   RURIC_THAR,
   SELVALA,
   SYR_KONRAD,
   THANTIS,
   VALUE,
-  ZOPANDREL,
 } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef } from '../../engine/cards/cards';
@@ -51,52 +49,21 @@ export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
   readonly values = VALUE;
 
-  /** Pyrewood Gearhulk: +2/+2 for our other creatures until end of turn. */
-  pumpThisTurn = 0;
-  /** Zopandrel: our creatures' power and toughness are doubled until end of turn (from the beginning of combat). */
-  isDoubledThisTurn = false;
-  /** Morbid Opportunist draws only once each turn. */
   /** Grave Venerations made us the monarch: a card at each end step (others taking it is not modelled). */
   isMonarch = false;
   /** Avacyn: nontoken creatures that died, back at the next end step. */
   creatureCardsAvacynReturns: CardDef[] = [];
 
-  override startTurn(): void {
-    super.startTurn();
-  }
-
   // ================================================================ mana
-  /** Selvala ({T}: add {C}{C}) and Zopandrel ({T}: add one mana of any colour of our commander's identity). */
+  /** Selvala ({T}: add {C}{C}). */
   override manaSourceKind(
     permanent: Permanent,
     ignoreSick = false,
   ): string | null {
     if (!permanent.sick || ignoreSick) {
       if (permanent.card.name === SELVALA) return 'C2';
-      if (permanent.card.name === ZOPANDREL) return 'A';
     }
     return super.manaSourceKind(permanent, ignoreSick);
-  }
-
-  // ================================================================ power
-  /** The engine's bonuses, Pyrewood Gearhulk's pump, then Zopandrel's doubling. */
-  override powerBonus(permanent: Permanent): number {
-    let bonus =
-      super.powerBonus(permanent) +
-      (permanent.card.name === PYREWOOD_GEARHULK ? 0 : this.pumpThisTurn);
-    if (this.isDoubledThisTurn && permanent.card.isCreature)
-      bonus +=
-        permanent.card.power + permanent.counters + permanent.powerMod + bonus;
-    return bonus;
-  }
-
-  override toughnessBonus(permanent: Permanent): number {
-    let bonus =
-      super.toughnessBonus(permanent) +
-      (permanent.card.name === PYREWOOD_GEARHULK ? 0 : this.pumpThisTurn);
-    if (this.isDoubledThisTurn && permanent.card.isCreature)
-      bonus += permanent.card.toughness + permanent.counters + bonus;
-    return bonus;
   }
 
   // ================================================================ spells we cast
@@ -121,9 +88,6 @@ export class ThantisGame extends CreatureDeckGame {
     switch (card.name) {
       case GRAVE_VENERATIONS:
         this.isMonarch = true;
-        break;
-      case PYREWOOD_GEARHULK:
-        this.pumpThisTurn += 2;
         break;
       case DELLIAN_FEL:
         this.useDellianFel();
@@ -181,8 +145,6 @@ export class ThantisGame extends CreatureDeckGame {
   }
 
   override endStep(): void {
-    this.pumpThisTurn = 0;
-    this.isDoubledThisTurn = false;
     if (this.isMonarch) {
       this.draw(1);
       if (this.isOnBattlefield(GRAVE_VENERATIONS))
@@ -204,12 +166,6 @@ export class ThantisGame extends CreatureDeckGame {
   }
 
   // ================================================================ combat
-  /** Zopandrel doubles our creatures' power and toughness at the beginning of combat. */
-  override combat(): void {
-    if (this.isOnBattlefield(ZOPANDREL)) this.isDoubledThisTurn = true;
-    super.combat();
-  }
-
   /** Lifelink (Whip of Erebos's too), then each creature's combat damage trigger (Glissa Sunslayer). */
   override onCombatDamage(connected: Permanent[]): void {
     this.gainLifeFromLifelink(connected);

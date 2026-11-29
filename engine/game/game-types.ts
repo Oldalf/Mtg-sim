@@ -8,6 +8,15 @@ import type { Config } from '../../shared/run-types';
 
 export type { Config };
 
+/** What a permanent has until end of turn ("gets +2/+2 and gains menace until end of turn"). */
+export interface UntilEndOfTurn {
+  power: number;
+  toughness: number;
+  keywords: string[];
+  /** Firebending N it gained (Sozin's Comet), on top of its printed firebending. */
+  firebending: number;
+}
+
 export class Permanent {
   tapped: boolean;
   sick: boolean;
@@ -23,6 +32,8 @@ export class Permanent {
   powerMod = 0;
   /** Toughness changes that aren't counters (-X/-X until end of turn: Massacre Wurm, D'Ghor Bloodletter). */
   toughnessMod = 0;
+  /** What effects gave it until end of turn (GameCore.giveUntilEndOfTurn); null when nothing did. Cleanup clears it. */
+  untilEndOfTurn: UntilEndOfTurn | null = null;
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -57,6 +68,11 @@ export class Permanent {
       permanent.otherCounters = this.otherCounters;
     permanent.powerMod = this.powerMod;
     permanent.toughnessMod = this.toughnessMod;
+    if (this.untilEndOfTurn)
+      permanent.untilEndOfTurn = {
+        ...this.untilEndOfTurn,
+        keywords: this.untilEndOfTurn.keywords.slice(),
+      };
     permanent.marks = this.marks;
     permanent.owner = this.owner;
     return permanent;

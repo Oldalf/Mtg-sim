@@ -69,6 +69,7 @@ import {
   LogBoardView,
   ManaPool,
   Permanent,
+  UntilEndOfTurn,
   Zone,
   emptyPool,
 } from './game-types';
@@ -1102,6 +1103,7 @@ export abstract class GameCore<S = unknown> {
       permanent.card.power +
         permanent.counters +
         permanent.powerMod +
+        (permanent.untilEndOfTurn?.power ?? 0) +
         this.powerBonus(permanent),
     );
   }
@@ -1111,7 +1113,41 @@ export abstract class GameCore<S = unknown> {
       permanent.card.toughness +
       permanent.counters +
       permanent.toughnessMod +
+      (permanent.untilEndOfTurn?.toughness ?? 0) +
       this.toughnessBonus(permanent)
+    );
+  }
+
+  /** An effect gives this permanent something until end of turn ("gets +2/+2 and gains menace until end of turn");
+   *  it adds to what it has already. Cleanup ends it: endUntilEndOfTurnEffects. */
+  giveUntilEndOfTurn(
+    permanent: Permanent,
+    gift: Partial<UntilEndOfTurn>,
+  ): void {
+    const given = (permanent.untilEndOfTurn ??= {
+      power: 0,
+      toughness: 0,
+      keywords: [],
+      firebending: 0,
+    });
+    given.power += gift.power ?? 0;
+    given.toughness += gift.toughness ?? 0;
+    given.firebending += gift.firebending ?? 0;
+    for (const keyword of gift.keywords ?? [])
+      if (!given.keywords.includes(keyword)) given.keywords.push(keyword);
+  }
+
+  /** The cleanup step of a turn (ours, or in a pod another player's): the until-end-of-turn effects end. */
+  endUntilEndOfTurnEffects(): void {
+    for (const permanent of this.battlefield) permanent.untilEndOfTurn = null;
+  }
+
+  /** Does this permanent have the keyword itself: printed, or given until end of turn? (What our cards give all our
+   *  creatures is ourCreaturesHave.) */
+  hasOwnKeyword(permanent: Permanent, keyword: string): boolean {
+    return (
+      permanent.card.keywords.has(keyword) ||
+      (permanent.untilEndOfTurn?.keywords.includes(keyword) ?? false)
     );
   }
 

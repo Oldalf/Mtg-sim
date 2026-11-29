@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -37,6 +37,7 @@ import { MANA_SPELLS_AND_TUTORS } from './mana-spells-and-tutors';
 import { PERMANENTS } from './permanents';
 import { RAMP_SPELLS } from './ramp-spells';
 import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
+import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 
 /** How a spell was cast, for a rule that cares. */
 export interface HowCast {
@@ -63,6 +64,8 @@ export interface CardRules {
   onDies?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our upkeep, while it is on the battlefield. */
   onUpkeep?(game: GameCore, permanent: Permanent): void;
+  /** At the beginning of our combat, while it is on the battlefield. */
+  onBeginningOfCombat?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of each opponent's upkeep, while it is on the battlefield. */
   onOpponentUpkeep?(game: GameCore, permanent: Permanent): void;
   /** Its own leave trigger ("when this leaves the battlefield": it is already off the battlefield). */
@@ -259,6 +262,7 @@ for (const rules of [
   ...BIG_CREATURES,
   ...BLINK_AND_DUNGEONS,
   ...TOKENS_AND_LIFE_GAIN,
+  ...UNTIL_END_OF_TURN,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -487,6 +491,20 @@ export function upkeepTriggerOf(game: GameCore, permanent: Permanent): void {
   const rules = rulesOf(permanent.card);
   if (rules?.onUpkeep)
     runTrigger(game, permanent, () => rules.onUpkeep!(game, permanent));
+}
+
+/** Our permanents' "at the beginning of combat on your turn" triggers. Entering the combat step runs them
+ *  (turn.ts moveToStep). */
+export function beginningOfCombatTriggers(game: GameCore): void {
+  for (const permanent of game.orderSimultaneousTriggers(
+    game.battlefield.slice(),
+  )) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onBeginningOfCombat)
+      runTrigger(game, permanent, () =>
+        rules.onBeginningOfCombat!(game, permanent),
+      );
+  }
 }
 
 /** The triggers of our permanents for creature cards milled from our library. GameCore.millOurselves runs them. */

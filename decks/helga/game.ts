@@ -1,8 +1,7 @@
 /**
  * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): Helga's mana (an activated
- * ability the planner uses: castWithHelga), the cards the engine doesn't have yet (Craterhoof Behemoth and Become the
- * Avalanche's until-end-of-turn pump, Regal Behemoth's monarch, Lightning Greaves: equipment, U1b step 5a). Every
- * other card's rules are in engine/card-rules/.
+ * ability the planner uses: castWithHelga), the cards the engine doesn't have yet (Regal Behemoth's monarch, Lightning
+ * Greaves: equipment, U1b step 5a). Every other card's rules are in engine/card-rules/.
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame.
  *
  * Files: cards.ts (names, values, tokens), game.ts (this file), candidates.ts (what the AI may do now).
@@ -10,13 +9,7 @@
  * Helga: each creature spell with mana value 4 or more draws a card, gains 1 life and grows her; she taps for
  * mana equal to her power, for those creature spells only (castWithHelga).
  */
-import {
-  CRATERHOOF,
-  HELGA,
-  LIGHTNING_GREAVES,
-  REGAL_BEHEMOTH,
-  VALUE,
-} from './cards';
+import { HELGA, LIGHTNING_GREAVES, REGAL_BEHEMOTH, VALUE } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
@@ -34,15 +27,8 @@ export class HelgaGame extends CreatureDeckGame {
   override colors = ['G', 'W', 'U'];
   readonly values = VALUE;
 
-  /** Until end of turn: +X/+X to our creatures (Craterhoof Behemoth, Become the Avalanche). */
-  pumpThisTurn = 0;
   /** Regal Behemoth made us the monarch: a card at each end step (others taking it is not modelled). */
   isMonarch = false;
-
-  override startTurn(): void {
-    super.startTurn();
-    this.pumpThisTurn = 0;
-  }
 
   // ================================================================ Helga's mana
   /** Helga, untapped and able to tap: she makes mana equal to her power. */
@@ -121,7 +107,6 @@ export class HelgaGame extends CreatureDeckGame {
     }
     triggersOfOthersOnEnter(this, permanent, from);
     if (card.name === REGAL_BEHEMOTH) this.isMonarch = true;
-    if (card.name === CRATERHOOF) this.pumpThisTurn += this.creatures().length;
   }
 
   /** Garruk's Uprising's draw before the other triggers. */
@@ -146,28 +131,11 @@ export class HelgaGame extends CreatureDeckGame {
     if (this.isMonarch) this.draw(1);
   }
 
-  // ================================================================ power and combat
-  /** The engine's bonuses and Craterhoof's (or Become the Avalanche's) pump. */
-  override powerBonus(permanent: Permanent): number {
-    return super.powerBonus(permanent) + this.pumpThisTurn;
-  }
-
-  override toughnessBonus(permanent: Permanent): number {
-    return super.toughnessBonus(permanent) + this.pumpThisTurn;
-  }
-
   // ================================================================ spells
   override resolveOther(card: CardDef): void {
     switch (card.name) {
       case 'Explore':
         this.draw(1); // (its extra land drop is not modelled)
-        break;
-      case 'Become the Avalanche':
-        this.draw(
-          this.creatures().filter((permanent) => this.power(permanent) >= 4)
-            .length,
-        );
-        this.pumpThisTurn += this.hand.length;
         break;
     }
   }

@@ -63,7 +63,7 @@ Pontus, 2026-11-25: the engine handles the cards, the decks are the strategy (wh
 - **Whose permanents a hook sees.** Our hooks see our permanents only (`onAnotherOfOursEnters`, `onOurPermanentDies`); a card whose text counts other players' creatures adds `onOtherPlayersCreatureDies` (a pod only).
 - **Each permanent triggers on its own.** Rules look at permanents, not names, so token copies trigger too.
 - **Stolen cards keep their engine rules** (a creature Meren takes from an opponent's graveyard works for her).
-- **What a rule doesn't model is a comment** starting `// CHECK WHEN ANOTHER DECK PLAYS IT:` (the `/add-deck` skill checks them for each card of a new list). 84 after step 4: `grep -rn "CHECK WHEN ANOTHER DECK PLAYS IT" engine`.
+- **What a rule doesn't model is a comment** starting `// CHECK WHEN ANOTHER DECK PLAYS IT:` (the `/add-deck` skill checks them for each card of a new list). 86 after the first piece of step 5a: `grep -rn "CHECK WHEN ANOTHER DECK PLAYS IT" engine`.
 - **A deck keeps its trigger order** through `orderSimultaneousTriggers` or by calling a dispatcher at its own place (`upkeepOfCommonCards` and `endStepTriggers` take the cards a deck runs elsewhere). The order of simultaneous triggers is the controller's choice, so this stays.
 - **A goldfish game has stand-ins, a pod the real thing.** Breach the Multiverse takes a 5/5 stand-in from each goldfish opponent; in a pod a real creature or planeswalker card, and an opponent with neither gives nothing.
 - **Deck planning stays in the deck.** Gale's kill search (`kill-state.ts`, `kill-moves.ts`), Codie's solver and Azula's combos keep their own model of the cards: they are what a line of moves would do, not the game's rules.
@@ -82,7 +82,7 @@ Each piece first, then its cards move into `engine/card-rules/` (they are coded 
 
 | Engine piece | Cards (the deck that codes them; also: decks that play them uncoded) |
 |---|---|
-| Until-end-of-turn effects | Zopandrel, Pyrewood Gearhulk (Thantis); Craterhoof Behemoth, Become the Avalanche (Helga); Goreclaw's attack pump; Sozin's Comet (Azula) |
+| ~~Until-end-of-turn effects~~ done 2026-11-29 | Zopandrel, Pyrewood Gearhulk (Thantis); Craterhoof Behemoth, Become the Avalanche (Helga); Goreclaw's attack pump; Sozin's Comet (Azula): `until-end-of-turn.ts`, `GameCore.giveUntilEndOfTurn`, the hook `onBeginningOfCombat` (the beginning-of-combat row below can use it) |
 | The monarch, also taken by others | Grave Venerations (Thantis), Regal Behemoth (Helga) |
 | Delayed triggers | Avacyn's return (Thantis) |
 | Token copies with the copied card's types plus the new one | Starscourge's Demons; then Ardyn and Unholy Annex move (Ardyn), and Roaming Throne counts the copies |

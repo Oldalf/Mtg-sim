@@ -201,6 +201,7 @@ function rolloutValue(game: GameCore, main2: boolean): number {
   if (killResult !== null) return killResult;
   game.enterStep('end');
   game.endTurn();
+  game.endUntilEndOfTurnEffects();
   if (!game.inArena()) playOpponentsEndStep(game);
   const valueAtTurnEnd = game.positionValue();
   if (game.turn >= (game.config.max_turn as number) + 1) return valueAtTurnEnd;

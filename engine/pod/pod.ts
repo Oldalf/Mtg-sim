@@ -145,6 +145,9 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   );
   if (nextPlayer !== undefined && usesOpponentsEndStep(table.games[nextPlayer]))
     table.runOffTurn(() => playOpponentsEndStep(table.games[nextPlayer]));
+  // this turn's cleanup ends the until-end-of-turn effects on the others' permanents too
+  for (const [other, otherGame] of table.games.entries())
+    if (other !== player) otherGame.endUntilEndOfTurnEffects();
   return null;
 }
 

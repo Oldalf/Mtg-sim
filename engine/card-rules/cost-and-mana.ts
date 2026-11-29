@@ -56,9 +56,17 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Goreclaw, Terror of Qal Sisma'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its attack trigger (+1/+1 and trample for our big creatures) is not modelled.
     costReduction(_game, _permanent, spell) {
       return spell.isCreature && spell.power >= 4 ? 2 : 0;
+    },
+    onAttacks(game) {
+      for (const creature of game.creatures())
+        if (game.power(creature) >= 4)
+          game.giveUntilEndOfTurn(creature, {
+            power: 1,
+            toughness: 1,
+            keywords: ['trample'],
+          });
     },
   },
   {

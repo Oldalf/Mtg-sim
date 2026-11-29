@@ -27,9 +27,11 @@ export function describeFighter(
     deathtouch: keywords.has('deathtouch'),
     value: game.blockValue(permanent),
     commander: game.isCommander(permanent),
-    trample: keywords.has('trample') || game.ourCreaturesHave('trample'),
+    trample:
+      game.hasOwnKeyword(permanent, 'trample') ||
+      game.ourCreaturesHave('trample'),
     first: keywords.has('first strike') || keywords.has('double strike'),
-    menace: keywords.has('menace'),
+    menace: game.hasOwnKeyword(permanent, 'menace'),
     legendary: permanent.card.types.has('legendary'),
   };
 }
@@ -171,12 +173,12 @@ export function creaturesToKeepHome(
       (permanent) => !permanent.tapped && !pool.includes(permanent),
     ).length;
   const vig = pool.filter((permanent) =>
-    permanent.card.keywords.has('vigilance'),
+    game.hasOwnKeyword(permanent, 'vigilance'),
   ).length;
   const hold = need - others - vig;
   if (hold <= 0 || hold > pool.length) return stay;
   for (const otherPermanent of pool
-    .filter((permanent) => !permanent.card.keywords.has('vigilance'))
+    .filter((permanent) => !game.hasOwnKeyword(permanent, 'vigilance'))
     .sort((first, second) => powerOf(first) - powerOf(second))
     .slice(0, hold))
     stay.add(otherPermanent);
@@ -337,7 +339,7 @@ export function attackInPod(
   game.attacked = true;
   const sent = groups.flatMap((x) => x.attackers);
   for (const permanent of sent)
-    if (!permanent.card.keywords.has('vigilance')) permanent.tapped = true;
+    if (!game.hasOwnKeyword(permanent, 'vigilance')) permanent.tapped = true;
   addFirebendingMana(game, sent);
   const joined = game.onAttack(sent);
   const connected: Permanent[] = [];

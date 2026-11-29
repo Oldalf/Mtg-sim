@@ -181,13 +181,13 @@ export function runThantisTests(): boolean {
   {
     const game = board(['Zopandrel, Hunger Dominus', 'Taurean Mauler']);
     const mauler = game.findPermanent('Taurean Mauler')!;
-    game.isDoubledThisTurn = true;
+    game.enterStep('combat');
     check(
       "Zopandrel: our creatures' power and toughness are doubled",
       [game.power(mauler), game.toughness(mauler)],
       [4, 4],
     );
-    game.endStep();
+    game.endUntilEndOfTurnEffects();
     check('Zopandrel: until end of turn', game.power(mauler), 2);
   }
   {
@@ -206,12 +206,12 @@ export function runThantisTests(): boolean {
       'Zopandrel, Hunger Dominus',
     ]);
     check(
-      'Selvala makes {C}{C}, Zopandrel any colour',
+      'Selvala makes {C}{C}, Zopandrel no mana (it has no mana ability)',
       [
         game.manaSourceKind(game.findPermanent('Selvala, Heart of the Wilds')!),
         game.manaSourceKind(game.findPermanent('Zopandrel, Hunger Dominus')!),
       ],
-      ['C2', 'A'],
+      ['C2', null],
     );
   }
   {

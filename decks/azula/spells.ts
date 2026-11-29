@@ -1,7 +1,7 @@
 /** What Azula's own instants and sorceries do when they resolve (a copy resolves the same way). The engine resolves
  *  the ones it knows (Frantic Search, Snap, Waterlogged Teachings, the burn and draw spells: engine/card-rules/); the additional costs (a discard, an artifact)
  *  are paid when the card is cast (candidates.ts), so a copy doesn't pay them. */
-import { SCARRING_MEMORIES, SOZINS_COMET, TORMENT_OF_HAILFIRE } from './cards';
+import { SCARRING_MEMORIES, TORMENT_OF_HAILFIRE } from './cards';
 import type { AzulaGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
 
@@ -17,9 +17,6 @@ export function resolveAzulaSpell(game: AzulaGame, card: CardDef): boolean {
       if (target !== null) game.opponentLosesLife(target, 3);
       return true;
     }
-    case SOZINS_COMET:
-      game.sozinsCometTurn = game.turn;
-      return true;
     default:
       return false;
   }

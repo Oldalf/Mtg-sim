@@ -10,6 +10,7 @@ import { DEFAULT_MULLIGAN, keepsHand } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
 import { firstMin } from '../util/lists';
+import { beginningOfCombatTriggers } from '../card-rules/card-rules';
 
 /** Draws the opening hand: one free mulligan (a new 7), then London (draw 7, put cards back), kept by the deck's
  *  mulligan rule (engine/game/mulligan.ts). */
@@ -78,6 +79,7 @@ export function playTurn(game: GameCore): boolean {
   if (game.inArena() && game.config.pod_defence !== false) game.podDefence();
   game.logCardMovesSoFar();
   game.endTurn();
+  game.endUntilEndOfTurnEffects();
   if (!game.inArena()) playOpponentsEndStep(game);
   if (
     !game.inArena() &&
@@ -158,6 +160,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
   game.pool = emptyPool();
   game.step = step;
   game.onEnterStep(step);
+  if (step === 'combat') beginningOfCombatTriggers(game);
 }
 
 /** See GameCore.developWin. */
