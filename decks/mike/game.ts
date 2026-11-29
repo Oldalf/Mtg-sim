@@ -42,22 +42,19 @@ import {
   FOLIO_OF_FANCIES,
   HOLD,
   DRAW_SPELLS_WORTH_COPYING,
+  SHIFTER_COPY_ORDER,
   SLICK_IMITATOR,
   JACE,
   LABORATORY_MANIAC,
-  EMRAKULS_MESSENGER,
-  MISCHIEVOUS_MYSTIC,
   MARK_AQUEOUS_FORM,
   MARK_ATOMIC_MICROSIZER,
   MARK_NERD_RAGE,
   MARK_HAND_OF_VECNA,
   NERD_RAGE,
-  ONEIROPHAGE,
   ORMOS_ARCHIVE_KEEPER,
   MYSTIC_SANCTUARY,
   OMINOUS_SEAS,
   AURORA_SHIFTER,
-  CLINQUANT_SKYMAGE,
   TEFERIS_AGELESS_INSIGHT,
   TWENTY_TOED_TOAD,
   TOK,
@@ -107,7 +104,6 @@ export class MikeGame extends GameWithoutKillSearch {
   inCombat = false;
   vecnaX = 0; // Hand of Vecna's X, set at the beginning of combat
   nerdRageAttackedThisTurn = false; // an attack with Nerd Rage's creature this turn
-  shifterCopy: CardDef | null = null; // what Aurora Shifter became a copy of
   /** How we won, for the log and --diag: the engine's wonTheGameBy ('mill', 'Toad'), else 'Crawler' or 'combat'. */
   winHow: string | null = null;
   /** Did we win by drawing from an empty library? */
@@ -143,19 +139,6 @@ export class MikeGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ helpers
-  /** Permanents with this name, counting Aurora Shifter if it is a copy of it. */
-  override countOnBattlefield(name: string): number {
-    let count = 0;
-    for (const permanent of this.battlefield) {
-      if (permanent.card.name === name) count++;
-      else if (
-        permanent.card.name === AURORA_SHIFTER &&
-        this.shifterCopy?.name === name
-      )
-        count++;
-    }
-    return count;
-  }
   override hasNoMaximumHandSize(): boolean {
     return (
       this.isOnBattlefield(VNWXT) ||
@@ -166,12 +149,6 @@ export class MikeGame extends GameWithoutKillSearch {
       this.isOnBattlefield(FOLIO_OF_FANCIES) ||
       this.battlefield.some((permanent) => permanent.marks & MARK_NERD_RAGE)
     );
-  }
-  /** Effective card of a permanent (Aurora Shifter may be a copy of something). */
-  override effectiveCard(permanent: Permanent): CardDef {
-    return permanent.card.name === AURORA_SHIFTER && this.shifterCopy
-      ? this.shifterCopy
-      : permanent.card;
   }
 
   // ================================================================ the win conditions
@@ -373,12 +350,15 @@ export class MikeGame extends GameWithoutKillSearch {
     if (sourceName === PSYCHOSIS_CRAWLER) this.crawlerDrain += lost;
     return lost;
   }
-  /** Mike's order for triggers at the same time: the draw triggers as the deck always ran them. */
+  /** Mike's order for triggers at the same time: the draw triggers as the deck always ran them, Aurora Shifter's copy
+   *  last at the beginning of combat (after Loyal Drake's draw). */
   override orderSimultaneousTriggers(permanents: Permanent[]): Permanent[] {
     const rank = (permanent: Permanent) => {
       const index = DRAW_TRIGGER_ORDER.indexOf(
         this.effectiveCard(permanent).name,
       );
+      if (permanent.card.name === AURORA_SHIFTER)
+        return DRAW_TRIGGER_ORDER.length + 1;
       return index < 0 ? DRAW_TRIGGER_ORDER.length : index;
     };
     return permanents
@@ -547,9 +527,7 @@ export class MikeGame extends GameWithoutKillSearch {
       ).find((found) => found !== undefined) ?? null
     );
   }
-  override onDies(permanent: Permanent): void {
-    if (permanent.card.name === AURORA_SHIFTER) this.shifterCopy = null;
-  }
+  override onDies(permanent: Permanent): void {}
 
   // ================================================================ mana
   override manaSourceKind(
@@ -657,38 +635,24 @@ export class MikeGame extends GameWithoutKillSearch {
     this.purgeSpawns();
     this.inCombat = true;
     this.vecnaX = this.hand.length;
-    this.shifterCopyNow();
     if (this.checkKill() === 2) return;
     this.creatureCombat();
     this.checkKill();
   }
-  /** Aurora Shifter: pay {E}{E} to become a copy of another creature (not legendary). */
-  shifterCopyNow(): void {
-    const permanent = this.findPermanent(AURORA_SHIFTER);
-    if (!permanent || this.shifterCopy || this.energyCounters < 2) return;
-    const want = [
-      PSYCHOSIS_CRAWLER,
-      LABORATORY_MANIAC,
-      ONEIROPHAGE,
-      CLINQUANT_SKYMAGE,
-      'Kraken',
-      EMRAKULS_MESSENGER,
-      MISCHIEVOUS_MYSTIC,
-    ];
+  /** Aurora Shifter's {E}{E}: once a game, a copy of the creature we want most (not legendary). */
+  override creatureToBecomeACopyOf(source: Permanent): Permanent | null {
+    if (source.copyOf) return null;
     const pickable = this.battlefield.filter(
       (candidate) =>
-        candidate !== permanent &&
+        candidate !== source &&
         candidate.isCreature &&
         !candidate.card.types.has('legendary') &&
-        want.includes(candidate.card.name),
+        SHIFTER_COPY_ORDER.includes(candidate.card.name),
     );
-    if (!pickable.length) return;
-    const target = firstMin(pickable, (candidate) =>
-      want.indexOf(candidate.card.name),
+    if (!pickable.length) return null;
+    return firstMin(pickable, (candidate) =>
+      SHIFTER_COPY_ORDER.indexOf(candidate.card.name),
     );
-    this.payEnergy(2);
-    this.shifterCopy = target.card;
-    this.say('Aurora Shifter becomes a copy of', target.card);
   }
   override onAttack(attackers: Permanent[]): Permanent[] {
     const toad = attackers.find(
@@ -710,11 +674,7 @@ export class MikeGame extends GameWithoutKillSearch {
     return [];
   }
   override onCombatDamage(connected: Permanent[], _damage: number): void {
-    for (const permanent of connected) {
-      if (this.effectiveCard(permanent).name === AURORA_SHIFTER)
-        this.gainEnergy(this.power(permanent));
-      else combatDamageTriggerOf(this, permanent); // the Looters
-    }
+    for (const permanent of connected) combatDamageTriggerOf(this, permanent); // the Looters, Aurora Shifter
     const fblthp = this.findPermanent(FBLTHP);
     if (fblthp && connected.length) {
       this.draw(2);
@@ -797,13 +757,10 @@ export class MikeGame extends GameWithoutKillSearch {
   imitatorReady(): boolean {
     return this.hasMaxSpeed() && this.isOnBattlefield(SLICK_IMITATOR);
   }
-  imitate(card: CardDef, mode: string | null): void {
-    const permanent = this.findPermanent(SLICK_IMITATOR);
-    if (!permanent || !this.hasMaxSpeed() || !this.pay(new Cost(1), true))
-      return;
-    this.dies(permanent);
-    this.say('Slick Imitator copies', card);
-    this.resolve(card, false, mode);
+  /** Copy the draw spell we just cast with Slick Imitator, if it is ready. */
+  imitate(): void {
+    const imitator = this.findPermanent(SLICK_IMITATOR);
+    if (imitator) this.activateAbility(imitator, 'copy');
   }
   override castInstantOrSorcery(
     card: CardDef,
@@ -822,7 +779,7 @@ export class MikeGame extends GameWithoutKillSearch {
       )
     )
       return false;
-    if (DRAW_SPELLS_WORTH_COPYING.has(card.name)) this.imitate(card, mode);
+    if (DRAW_SPELLS_WORTH_COPYING.has(card.name)) this.imitate();
     return true;
   }
 

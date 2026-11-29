@@ -470,9 +470,12 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** How many permanents of ours have this name. */
+  /** Our permanents with this name, a copy of one counted too (Aurora Shifter). */
   countOnBattlefield(name: string): number {
-    return this.battlefield.filter((permanent) => permanent.card.name === name)
-      .length;
+    return this.battlefield.filter(
+      (permanent) =>
+        permanent.card.name === name || permanent.copyOf?.name === name,
+    ).length;
   }
 
   findPermanent(name: string): Permanent | null {
@@ -957,11 +960,33 @@ export abstract class GameCore<S = unknown> {
       this.isOurTurn()
     );
   }
-  /** The card a permanent is now: its own, or what it became a copy of (a deck with copy effects overrides it: Mike's
-   *  Aurora Shifter). The draw triggers and replacements read it. */
+  /** The card a permanent is now: its own, or what it became a copy of (Permanent.copyOf). The draw triggers and
+   *  replacements read it. */
   effectiveCard(permanent: Permanent): CardDef {
-    return permanent.card;
+    return permanent.copyOf ?? permanent.card;
   }
+  /** The permanent becomes a copy of this card (rule 707: Aurora Shifter, which keeps its own abilities). */
+  becomeCopy(permanent: Permanent, card: CardDef): void {
+    permanent.copyOf = card;
+    this.say(`${permanent.card.name} becomes a copy of`, card);
+  }
+  /** The other creature of ours this one becomes a copy of (Aurora Shifter's {E}{E}), or null not to. Default: the
+   *  nonlegendary one we value most on the battlefield, if it is worth more than the source. */
+  creatureToBecomeACopyOf(source: Permanent): Permanent | null {
+    const candidates = this.creatures().filter(
+      (creature) =>
+        creature !== source && !creature.card.types.has('legendary'),
+    );
+    if (!candidates.length) return null;
+    const best = firstMax(candidates, (creature) =>
+      this.battlefieldValue(creature.card),
+    );
+    return this.battlefieldValue(best.card) > this.battlefieldValue(source.card)
+      ? best
+      : null;
+  }
+  /** The last spell we cast, and its mode (Slick Imitator copies it). */
+  lastSpellCast: { card: CardDef; mode: string | null } | null = null;
 
   /** Discards cards, the ones we want least first. `_source` names the card that makes us discard. */
   discard(count: number, _source: string | null = null): void {
@@ -2334,6 +2359,7 @@ export abstract class GameCore<S = unknown> {
   /** We cast a spell (any spell, a copy we cast too): the opponents hear of it (podAnnounceCast), then our
    *  permanents' "whenever you cast a spell" triggers run (Pensive Professor). Every way of casting calls it. */
   weCastSpell(card: CardDef): void {
+    this.lastSpellCast = { card, mode: null };
     this.podAnnounceCast(card);
     spellCastTriggers(this, card);
   }

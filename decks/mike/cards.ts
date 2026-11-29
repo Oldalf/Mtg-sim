@@ -158,6 +158,17 @@ C.registerKnown([
   'Gingerbrute',
 ]);
 
+/** What Aurora Shifter becomes a copy of, most wanted first. */
+export const SHIFTER_COPY_ORDER = [
+  PSYCHOSIS_CRAWLER,
+  LABORATORY_MANIAC,
+  ONEIROPHAGE,
+  CLINQUANT_SKYMAGE,
+  'Kraken',
+  EMRAKULS_MESSENGER,
+  MISCHIEVOUS_MYSTIC,
+];
+
 /** Draw spells worth a Slick Imitator copy. */
 export const DRAW_SPELLS_WORTH_COPYING = new Set([
   'Pull from Tomorrow',

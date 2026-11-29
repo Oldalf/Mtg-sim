@@ -159,6 +159,15 @@ export function runMikeTests(): boolean {
   game = board([PSYCHOSIS_CRAWLER, KRANG], []);
   game.draw(2);
   check("Krang doubles Psychosis Crawler's trigger", game.life, [36, 36, 36]);
+  game = board(['Aurora Shifter', PSYCHOSIS_CRAWLER], []);
+  game.energyCounters = 2;
+  game.enterStep('combat');
+  game.draw(1);
+  check(
+    'Aurora Shifter pays {E}{E} at the beginning of combat to become a Crawler: two drains per draw',
+    [game.battlefield[6].copyOf?.name, game.energyCounters, game.life],
+    [PSYCHOSIS_CRAWLER, 0, [38, 38, 38]],
+  );
   game = board([OMINOUS_SEAS], []);
   game.draw(7);
   check(

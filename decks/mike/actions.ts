@@ -23,7 +23,7 @@ export function castTreasureCruise(
   game.weCastSpell(card);
   game.draw(3);
   game.putCard(card, 'exile');
-  game.imitate(card, null);
+  game.imitate();
   return true;
 }
 

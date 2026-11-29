@@ -1,6 +1,6 @@
 /**
  * The "Max speed" abilities (speed: engine/game/speed.ts; "Start your engines!" is read from the card text as each
- * permanent enters): Muraganda Raceway's mana, Avishkar Raceway's draw. Vnwxt's double draw is in draw-triggers.ts.
+ * permanent enters): Muraganda Raceway's mana, Avishkar Raceway's draw. Vnwxt's double draw is in draw-triggers.ts, Slick Imitator's copy in copies.ts.
  */
 import type { CardRules } from './card-rules';
 
@@ -30,10 +30,5 @@ export const SPEED: CardRules[] = [
   {
     names: ['Amonkhet Raceway'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: its max-speed haste ({T}: target creature gains haste) isn't modelled.
-  },
-  {
-    names: ['Slick Imitator'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its max-speed copy of a spell is Mike's (decks/mike/game.ts imitate; the
-    // copy-effects row).
   },
 ];

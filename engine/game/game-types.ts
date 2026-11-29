@@ -51,6 +51,8 @@ export class Permanent {
   toughnessMod = 0;
   /** What effects gave it until end of turn (GameCore.giveUntilEndOfTurn); null when nothing did. Cleanup clears it. */
   untilEndOfTurn: UntilEndOfTurn | null = null;
+  /** The card it became a copy of (Aurora Shifter: GameCore.becomeCopy), or null. GameCore.effectiveCard reads it. */
+  copyOf: CardDef | null = null;
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -94,6 +96,7 @@ export class Permanent {
         keywords: this.untilEndOfTurn.keywords.slice(),
       };
     permanent.marks = this.marks;
+    permanent.copyOf = this.copyOf;
     permanent.owner = this.owner;
     return permanent;
   }
