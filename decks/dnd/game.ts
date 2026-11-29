@@ -36,7 +36,6 @@ import {
   MORNINGTIDES_LIGHT,
   OJI,
   PREPARED,
-  RASPUTIN,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
   SPIRIT,
@@ -108,8 +107,6 @@ export class DndGame extends CreatureDeckGame {
   override colors = ['W', 'U'];
   readonly values = VALUE;
 
-  /** Rasputin's dream counters. */
-  rasputinDreamCounters = 0;
   /** Morningtide's Light resolved: all damage to us is prevented until our next turn. */
   isDamagePreventedUntilOurTurn = false;
   /** While we cast a blink spell in an opponent's turn: what it saves (the engine's blink then uses it). */
@@ -129,12 +126,9 @@ export class DndGame extends CreatureDeckGame {
     // "enters prepared" and the counters it starts with are not triggers
     if (card.name === SKYCOACH_CONDUCTOR || card.name === EMERITUS_OF_IDEATION)
       permanent.marks |= PREPARED;
-    if (card.name === RASPUTIN) this.rasputinDreamCounters = 0;
     const triggerCount = enterTriggerCount(this, permanent);
     for (let i = 0; i < triggerCount; i++) {
-      enterTriggerOfCommonCard(this, permanent);
-      if (card.name === RASPUTIN)
-        this.rasputinDreamCounters += this.countOpponentsAlive();
+      enterTriggerOfCommonCard(this, permanent); // Rasputin's dream counters too
       // Cathars' Crusade, Radiant Solar
       triggersOfCreatureEntering(this, permanent);
     }

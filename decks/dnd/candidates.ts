@@ -10,7 +10,6 @@ import {
   EQUIPPED_WITH_TORCH,
   GENKU,
   HOLD,
-  KNIGHT,
   NIKO,
   PREPARED,
   RASPUTIN,
@@ -24,11 +23,9 @@ import { Candidate, Permanent } from '../../engine/game/game-types';
 import {
   BLINK_SPELLS,
   BlinkSpell,
-  blink,
   blinkTargets,
   bestCreatureToBlink,
 } from '../../engine/game/blink';
-import { ventureIntoDungeon } from '../../engine/game/dungeons';
 import { firstMax } from '../../engine/util/lists';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
@@ -156,20 +153,6 @@ function addPreparedSpellCandidates(game: DndGame, add: AddCandidate): void {
   }
 }
 
-/** Taps a permanent for its ability's cost ({T}) and pays the mana without it. Returns false (nothing changed) if
- *  it is tapped or the mana can't be paid. */
-function payTappingSource(
-  game: DndGame,
-  source: Permanent,
-  cost: Cost,
-): boolean {
-  if (source.tapped) return false;
-  source.tapped = true;
-  if (game.pay(cost)) return true;
-  source.tapped = false;
-  return false;
-}
-
 /** Dungeon Map ({3}, {T}) and Dungeon Descent ({4}, {T}, tap an untapped legendary creature): venture. */
 function addDungeonCandidates(
   game: DndGame,
@@ -179,15 +162,8 @@ function addDungeonCandidates(
   const map = game.battlefield.find(
     (permanent) => permanent.card.name === DUNGEON_MAP && !permanent.tapped,
   );
-  if (map) {
-    const cost = new Cost(3);
-    add(50, cost, false, () => {
-      if (!payTappingSource(game, map, cost)) return false;
-      game.say('activate', map.card);
-      ventureIntoDungeon(game);
-      return true;
-    });
-  }
+  if (map)
+    add(50, new Cost(3), false, () => game.activateAbility(map, 'venture'));
   const descent = game.battlefield.find(
     (permanent) => permanent.card.name === DUNGEON_DESCENT && !permanent.tapped,
   );
@@ -197,16 +173,10 @@ function addDungeonCandidates(
     .find(
       (creature) => !creature.tapped && creature.card.types.has('legendary'),
     );
-  if (main2 && descent && legendary) {
-    const cost = new Cost(4);
-    add(48, cost, false, () => {
-      if (!payTappingSource(game, descent, cost)) return false;
-      legendary.tapped = true;
-      game.say('activate', descent.card, 'tapping', legendary.card);
-      ventureIntoDungeon(game);
-      return true;
-    });
-  }
+  if (main2 && descent && legendary)
+    add(48, new Cost(4), false, () =>
+      game.activateAbility(descent, 'venture', [legendary]),
+    );
 }
 
 /** After combat: Niko's blink, Niko's Shards, Rasputin's Knights, Genku's counters. */
@@ -217,25 +187,15 @@ function addMainPhaseTwoCandidates(game: DndGame, add: AddCandidate): void {
     rasputin &&
     !rasputin.tapped &&
     !rasputin.sick &&
-    game.rasputinDreamCounters > 0
+    (rasputin.otherCounters ?? 0) > 0
   )
-    add(45, new Cost(), false, () => {
-      rasputin.tapped = true;
-      game.say('activate', rasputin.card);
-      game.rasputinDreamCounters -= 1;
-      game.createTokens(KNIGHT);
-      return true;
-    });
+    add(45, new Cost(), false, () => game.activateAbility(rasputin, 'knight'));
   const creatureCount = game.creatures().length;
-  if (game.isOnBattlefield(GENKU) && creatureCount >= 3) {
-    const cost = Cost.parse('{3}{W}{U}');
-    add(10 + 6 * creatureCount, cost, false, () => {
-      if (!game.pay(cost)) return false;
-      for (const creature of game.creatures()) creature.counters += 1;
-      game.say(`  ${GENKU}: a +1/+1 counter on each creature`);
-      return true;
-    });
-  }
+  const genku = game.findPermanent(GENKU);
+  if (genku && creatureCount >= 3)
+    add(10 + 6 * creatureCount, Cost.parse('{3}{W}{U}'), false, () =>
+      game.activateAbility(genku, 'counters'),
+    );
 }
 
 /** Niko ({2}, {T}): a nonlegendary creature of ours is exiled until the next end step (its enter trigger again then).
@@ -250,26 +210,15 @@ function addNikoCandidates(game: DndGame, add: AddCandidate): void {
     const value = target ? game.blinkValue(target) : 0;
     const cost = new Cost(2);
     if (target && value >= SMALLEST_BLINK_WORTH_IT)
-      add(35 + 5 * value, cost, false, () => {
-        if (!payTappingSource(game, niko, cost)) return false;
-        game.say('activate', niko.card);
-        blink(game, target, { returnsAtEndStep: true });
-        return true;
-      });
+      add(35 + 5 * value, cost, false, () =>
+        game.activateAbility(niko, 'blink', [target]),
+      );
   }
   const shard = game.battlefield.find(
     (permanent) => permanent.card.name === 'Shard',
   );
-  if (shard) {
-    const cost = new Cost(2);
-    add(35, cost, false, () => {
-      if (!game.pay(cost)) return false;
-      game.sacrifice(shard);
-      game.scry(1);
-      game.draw(1);
-      return true;
-    });
-  }
+  if (shard)
+    add(35, new Cost(2), false, () => game.activateAbility(shard, 'draw'));
 }
 
 /** Before combat: Delver's Torch ({3}) on the creature that attacks best. */

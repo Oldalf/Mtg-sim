@@ -6,16 +6,19 @@
 import {
   FLYING_BIRD,
   FOX,
+  KNIGHT,
   MOONFOLK,
   RAT,
   SHARD,
   SOLDIER,
 } from '../cards/tokens';
 import type { Answer, Hit } from '../game/answers';
-import { blink, blinkBestCreature } from '../game/blink';
+import { blink, blinkBestCreature, bestCreatureToBlink } from '../game/blink';
 import { ventureIntoDungeon } from '../game/dungeons';
 import { firstMax } from '../util/lists';
-import type { CardRules } from './card-rules';
+import type { ActivatedAbility, CardRules } from './card-rules';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
 
 const NONLAND: Hit[] = ['creature', 'artifact', 'enchantment', 'planeswalker'];
 
@@ -45,16 +48,128 @@ const CHANNELER_BIRD_HAND_SIZE = 6;
 /** Airbender Ascension blinks at our end step with this many quest counters. */
 const AIRBENDER_QUEST_COUNTERS = 4;
 
+/** The creature Niko exiles: the deck's pick, else our nonlegendary creature most worth blinking. */
+function creatureForNiko(
+  game: GameCore,
+  chosen: Permanent[],
+): Permanent | null {
+  return (
+    chosen[0] ??
+    bestCreatureToBlink(
+      game,
+      (creature) => !creature.card.types.has('legendary'),
+    )
+  );
+}
+
+/** The untapped legendary creature Dungeon Descent taps: the deck's pick, else the first. */
+function legendaryCreatureToTap(
+  game: GameCore,
+  chosen: Permanent[],
+): Permanent | undefined {
+  return (
+    chosen[0] ??
+    game
+      .creatures()
+      .find(
+        (creature) => !creature.tapped && creature.card.types.has('legendary'),
+      )
+  );
+}
+
+/** Dungeon Map's and Dungeon Descent's "{N}, {T}: venture into the dungeon" (a sorcery: our main phase). */
+function ventureAbility(manaCost: string): ActivatedAbility {
+  return {
+    name: 'venture',
+    manaCost,
+    tapsIt: true,
+    resolve(game, permanent) {
+      game.say('activate', permanent.card);
+      ventureIntoDungeon(game);
+    },
+  };
+}
+
 /** Genku's tokens, one of each a turn, in the order we take them. */
 const GENKU_TOKENS = [FOX, MOONFOLK, RAT];
 
 export const BLINK_AND_DUNGEONS: CardRules[] = [
   {
     names: ['Niko, Light of Hope'],
-    // (its {2},{T} blink of a creature the Shards copy is the deck's)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the Shards don't become copies of the creature Niko exiles.
     onEnter(game) {
       game.createTokens(SHARD, 2);
     },
+    activatedAbilities: [
+      {
+        name: 'blink',
+        manaCost: '{2}',
+        tapsIt: true,
+        canActivate: (game, _niko, chosen) =>
+          creatureForNiko(game, chosen) !== null,
+        resolve(game, niko, chosen) {
+          const creature = creatureForNiko(game, chosen)!;
+          game.say('activate', niko.card);
+          blink(game, creature, { returnsAtEndStep: true });
+        },
+      },
+    ],
+  },
+  {
+    names: ['Shard'],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{2}',
+        resolve(game, shard) {
+          game.sacrifice(shard);
+          game.scry(1);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Dungeon Map'],
+    activatedAbilities: [ventureAbility('{3}')],
+  },
+  {
+    names: ['Dungeon Descent'],
+    activatedAbilities: [
+      {
+        ...ventureAbility('{4}'),
+        canActivate: (game, _descent, chosen) =>
+          legendaryCreatureToTap(game, chosen) !== undefined,
+        resolve(game, descent, chosen) {
+          const legendary = legendaryCreatureToTap(game, chosen)!;
+          legendary.tapped = true;
+          game.say('activate', descent.card, 'tapping', legendary.card);
+          ventureIntoDungeon(game);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Rasputin, the Oneiromancer'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents' Goblins and its mana ability (remove dream counters: that much
+    // {C}) are not modelled.
+    onEnter(game, rasputin) {
+      // its dream counters (Permanent.otherCounters), one for each opponent
+      rasputin.otherCounters =
+        (rasputin.otherCounters ?? 0) + game.countOpponentsAlive();
+    },
+    activatedAbilities: [
+      {
+        name: 'knight',
+        tapsIt: true,
+        canActivate: (_game, rasputin) => (rasputin.otherCounters ?? 0) > 0,
+        resolve(game, rasputin) {
+          game.say('activate', rasputin.card);
+          rasputin.otherCounters! -= 1;
+          game.createTokens(KNIGHT);
+        },
+      },
+    ],
   },
   {
     names: ['Oji, the Exquisite Blade'],
@@ -111,7 +226,7 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
   },
   {
     names: ['Genku, Future Shaper'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the token order is fixed (Fox, Moonfolk, Rat); its {3}{W}{U} is the deck's.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the token order is fixed (Fox, Moonfolk, Rat).
     onAnotherOfOursLeaves(game, _permanent, left) {
       if (left.token) return;
       for (const token of GENKU_TOKENS)
@@ -120,6 +235,17 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
           return;
         }
     },
+    activatedAbilities: [
+      {
+        name: 'counters',
+        manaCost: '{3}{W}{U}',
+        resolve(game) {
+          for (const creature of game.creatures())
+            game.addCounters(creature, 1);
+          game.say('  Genku, Future Shaper: a +1/+1 counter on each creature');
+        },
+      },
+    ],
   },
   {
     names: ['Ephara, God of the Polis'],

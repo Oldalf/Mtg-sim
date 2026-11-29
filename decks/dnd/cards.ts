@@ -67,7 +67,6 @@ export const ANCESTRAL_RECALL = new C.CardDef('Ancestral Recall', {
 });
 
 // tokens
-export const KNIGHT = C.makeToken('Knight', 2, 2, 'white');
 export const SPIRIT = C.makeToken('Spirit', 1, 1, 'white', ['flying']);
 
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */

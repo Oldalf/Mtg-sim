@@ -126,7 +126,7 @@ export function runDndTests(): boolean {
     game.enter(C.get('Rasputin, the Oneiromancer'));
     check(
       'Rasputin: a dream counter per opponent',
-      game.rasputinDreamCounters,
+      game.findPermanent('Rasputin, the Oneiromancer')!.otherCounters,
       3,
     );
   }
@@ -570,14 +570,15 @@ export function runDndTests(): boolean {
   }
   {
     const game = board(['Rasputin, the Oneiromancer']);
-    game.rasputinDreamCounters = 3;
+    const rasputin = game.findPermanent('Rasputin, the Oneiromancer')!;
+    rasputin.otherCounters = 3;
     const candidate = buildCandidates(game, true).find(
       (each) => each.score === 45,
     )!;
     candidate.action();
     check(
       'Rasputin: tap, remove a dream counter, a 2/2 Knight',
-      [namesOnBattlefield(game, 'Knight'), game.rasputinDreamCounters],
+      [namesOnBattlefield(game, 'Knight'), rasputin.otherCounters],
       [1, 2],
     );
   }

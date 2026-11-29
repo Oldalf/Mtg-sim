@@ -8,6 +8,9 @@ import { CardData, CardDef, makeArtifactToken, makeToken } from './cards';
 /** "{T}, Sacrifice this token: Add one mana of any color." GameCore taps it only when lands and rocks fall short. */
 export const TREASURE = makeArtifactToken('Treasure');
 
+/** Rasputin, the Oneiromancer's Knight. (Its protection from red is not modelled.) */
+export const KNIGHT = makeToken('Knight', 2, 2, 'white');
+
 /** "{2}, Sacrifice this token: Draw a card." (Tireless Tracker makes them: engine/game/card-draw.ts.) */
 export const CLUE = makeArtifactToken('Clue');
 

@@ -36,7 +36,7 @@ export function canActivateAbility(
     if (hasUsedLoyaltyAbilityThisTurn(game, permanent)) return false;
     if ((permanent.loyalty ?? 0) + ability.loyalty < 0) return false;
   }
-  if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost), false, false))
+  if (ability.manaCost && !canPayWithoutTappingIt(game, permanent, ability))
     return false;
   return ability.canActivate?.(game, permanent, chosen) ?? true;
 }
@@ -53,8 +53,12 @@ export function activateAbility(
   const ability = abilityNamed(permanent, abilityName);
   if (!ability || !canActivateAbility(game, permanent, ability, chosen))
     return false;
-  if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost))) return false;
+  // {T} first: a permanent that makes mana can't also tap for its own ability's mana (Dungeon Map)
   if (ability.tapsIt) permanent.tapped = true;
+  if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost))) {
+    if (ability.tapsIt) permanent.tapped = false;
+    return false;
+  }
   if (ability.loyalty !== undefined) {
     permanent.loyaltyAbilityTurn = game.turn;
     permanent.loyalty = (permanent.loyalty ?? 0) + ability.loyalty;
@@ -98,6 +102,20 @@ export function useOurLoyaltyAbilities(game: GameCore): void {
     const abilityName = game.chooseLoyaltyAbility(permanent);
     if (abilityName !== null) activateAbility(game, permanent, abilityName);
   }
+}
+
+/** Can we pay the ability's mana (checked without paying), not counting the permanent's own mana when {T} is part
+ *  of the cost? */
+function canPayWithoutTappingIt(
+  game: GameCore,
+  permanent: Permanent,
+  ability: ActivatedAbility,
+): boolean {
+  const wasTapped = permanent.tapped;
+  if (ability.tapsIt) permanent.tapped = true;
+  const canPay = game.pay(Cost.parse(ability.manaCost!), false, false);
+  permanent.tapped = wasTapped;
+  return canPay;
 }
 
 function hasUsedLoyaltyAbilityThisTurn(
