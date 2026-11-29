@@ -63,6 +63,10 @@ export class EdgarGame extends CreatureDeckGame {
     return this.config.smart_mulligan ? MULLIGAN : null;
   }
   override colors = ['W', 'B', 'R'];
+  /** Phyrexian Altar's mana: black, the colour most of the deck's costs need. */
+  override colourOfAnyColourMana(): 'B' {
+    return 'B';
+  }
 
   creaturesDiedThisTurn = 0;
   /** True while a permanent is being sacrificed (Carmen and Mayhem Devil only care about sacrifices). */

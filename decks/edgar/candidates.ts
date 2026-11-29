@@ -1,23 +1,20 @@
 import { BLOODLINE_KEEPER, ELDRAZI_MONUMENT, EVERETH, HOLD } from './cards';
 import {
-  bloodlineKeeperTransformIsWorthIt,
   castBeseechTheMirror,
   castPreparedSpell,
   castWithSacrifice,
   chooseOutlet,
-  clampToken,
-  makeKeeperToken,
   preparedSpellCost,
   sacrificeOneSpare,
   sacrificeEverything,
   sacrificeTurnWins,
   skullclampToken,
   spareFodder,
-  transformKeeper,
 } from './actions';
 import type { EdgarGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
+import { clampCreature } from '../../engine/game/card-draw';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -128,10 +125,12 @@ function addPermanentAbilityCandidates(
     const name = permanent.card.name;
     if (name === BLOODLINE_KEEPER) {
       if (!permanent.tapped && !permanent.sick)
-        add(60, new Cost(), false, () => makeKeeperToken(game, permanent));
-      if (!permanent.transformed && bloodlineKeeperTransformIsWorthIt(game))
+        add(60, new Cost(), false, () =>
+          game.activateAbility(permanent, 'vampire'),
+        );
+      if (!permanent.transformed && game.vampires().length >= 5)
         add(58, Cost.parse('{B}'), false, () =>
-          transformKeeper(game, permanent),
+          game.activateAbility(permanent, 'transform'),
         );
     }
     if (game.prepared.has(permanent))
@@ -144,7 +143,7 @@ function addPermanentAbilityCandidates(
   }
   const clampTarget = skullclampToken(game);
   if (clampTarget)
-    add(75, new Cost(1), false, () => clampToken(game, clampTarget));
+    add(75, new Cost(1), false, () => clampCreature(game, clampTarget));
 }
 
 /** In the second main phase: sacrifice spare tokens for drain, counters or cards. */

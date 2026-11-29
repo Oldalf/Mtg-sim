@@ -9,7 +9,7 @@ import * as C from '../cards/cards';
 import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
-import { FOOD, TREASURE } from '../cards/tokens';
+import { FLYING_VAMPIRE, FOOD, TREASURE } from '../cards/tokens';
 
 const DELLIAN_FEL = 'Professor Dellian Fel';
 
@@ -245,6 +245,49 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
         game.hasOwnKeyword(yahenni, 'indestructible'),
       ],
       [1, false, false, true],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const seer = putOnBattlefield(game, 'Viscera Seer');
+    const altar = putOnBattlefield(game, "Ashnod's Altar");
+    const [treasure] = game.createTokens(TREASURE);
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    check(
+      'Viscera Seer takes a creature, not a Treasure',
+      game.activateAbility(seer, 'scry', [treasure]),
+      false,
+    );
+    game.activateAbility(altar, 'mana', [elves]);
+    check("Ashnod's Altar: a creature for {C}{C}", game.pool.C, 2);
+  }
+  {
+    const game = newGame(allDecks);
+    const evereth = putOnBattlefield(game, 'Evereth, Viceroy of Plunder');
+    const [treasure] = game.createTokens(TREASURE);
+    game.activateAbility(evereth, 'counter', [treasure]);
+    check(
+      'Evereth: a Treasure gives a counter and lifelink this turn',
+      [evereth.counters, game.hasOwnKeyword(evereth, 'lifelink')],
+      [1, true],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const keeper = putOnBattlefield(game, 'Bloodline Keeper');
+    putOnBattlefield(game, 'Swamp');
+    putOnBattlefield(game, 'Swamp');
+    check(
+      'Bloodline Keeper: one Vampire is not enough to transform',
+      game.activateAbility(keeper, 'transform'),
+      false,
+    );
+    game.activateAbility(keeper, 'vampire');
+    for (let i = 0; i < 3; i++) game.createTokens(FLYING_VAMPIRE);
+    check(
+      'Bloodline Keeper: {T} makes a 2/2 flyer; with five Vampires it transforms',
+      [keeper.tapped, game.activateAbility(keeper, 'transform')],
+      [true, true],
     );
   }
   {

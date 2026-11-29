@@ -3,19 +3,29 @@
  * pays and resolves them). The deck decides when to activate one and may pass what it sacrifices (`chosen`); without
  * it the rule asks the game's choice methods.
  */
-import type { CardRules } from './card-rules';
+import type { ActivatedAbility, CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
-import { CLUE, ELDRAZI, FOOD, GOAT } from '../cards/tokens';
+import {
+  CLUE,
+  ELDRAZI,
+  FLYING_VAMPIRE,
+  FOOD,
+  GOAT,
+  TREASURE,
+} from '../cards/tokens';
+import { hasCreatureType } from '../cards/cards';
 import { fetchLand } from '../game/land-search';
 
-/** The creature a cost makes us sacrifice: the deck's pick, else the game's choice. */
+/** The creature a cost makes us sacrifice: the deck's pick (null when it is no creature of ours), else the game's
+ *  choice. */
 export function creatureToSacrifice(
   game: GameCore,
   source: Permanent,
   chosen: Permanent[],
 ): Permanent | null {
-  return chosen[0] ?? game.creatureToSacrificeFor(source);
+  if (!chosen.length) return game.creatureToSacrificeFor(source);
+  return isOurs(game, chosen[0]) && chosen[0].isCreature ? chosen[0] : null;
 }
 
 /** The artifact a cost makes us sacrifice: the deck's pick, else the game's choice. */
@@ -29,16 +39,62 @@ function artifactToSacrifice(
 
 /** The creature or artifact a cost makes us sacrifice (Umbral Collar Zealot): the deck's pick, else the game's
  *  choice of creature, else of artifact. */
-function creatureOrArtifactToSacrifice(
+export function creatureOrArtifactToSacrifice(
   game: GameCore,
   source: Permanent,
   chosen: Permanent[],
 ): Permanent | null {
-  return (
-    chosen[0] ??
-    game.creatureToSacrificeFor(source) ??
-    game.artifactToSacrificeFor(source)
-  );
+  if (!chosen.length)
+    return (
+      game.creatureToSacrificeFor(source) ?? game.artifactToSacrificeFor(source)
+    );
+  const isCreatureOrArtifact =
+    chosen[0].isCreature || chosen[0].card.types.has('artifact');
+  return isOurs(game, chosen[0]) && chosen[0] !== source && isCreatureOrArtifact
+    ? chosen[0]
+    : null;
+}
+
+/** Is the permanent on our battlefield? */
+function isOurs(game: GameCore, permanent: Permanent): boolean {
+  return game.battlefield.includes(permanent);
+}
+
+/** "Sacrifice another creature or artifact: <effect>" (Baron Bertram Graywater, Evereth). */
+function sacrificeCreatureOrArtifact(
+  name: string,
+  manaCost: string | undefined,
+  effect: (game: GameCore, source: Permanent, sacrificed: Permanent) => void,
+): ActivatedAbility {
+  return {
+    name,
+    manaCost,
+    canActivate: (game, source, chosen) =>
+      creatureOrArtifactToSacrifice(game, source, chosen) !== null,
+    resolve(game, source, chosen) {
+      const sacrificed = creatureOrArtifactToSacrifice(game, source, chosen)!;
+      game.sacrifice(sacrificed);
+      effect(game, source, sacrificed);
+    },
+  };
+}
+
+/** "Sacrifice a creature: <effect>" (the Altars, Viscera Seer...). */
+function sacrificeCreature(
+  name: string,
+  manaCost: string | undefined,
+  effect: (game: GameCore, source: Permanent) => void,
+): ActivatedAbility {
+  return {
+    name,
+    manaCost,
+    canActivate: (game, source, chosen) =>
+      creatureToSacrifice(game, source, chosen) !== null,
+    resolve(game, source, chosen) {
+      game.sacrifice(creatureToSacrifice(game, source, chosen)!);
+      effect(game, source);
+    },
+  };
 }
 
 /** A Spirit Guide's "Exile this card from your hand: add one mana of its colour". */
@@ -120,72 +176,123 @@ export const ABILITIES: CardRules[] = [
   {
     names: ['Viscera Seer'],
     activatedAbilities: [
-      {
-        name: 'scry',
-        canActivate: (game, seer, chosen) =>
-          creatureToSacrifice(game, seer, chosen) !== null,
-        resolve(game, seer, chosen) {
-          game.sacrifice(creatureToSacrifice(game, seer, chosen)!);
-          game.scry(1);
-        },
-      },
+      sacrificeCreature('scry', undefined, (game) => game.scry(1)),
     ],
   },
   {
     names: ['Umbral Collar Zealot'],
     activatedAbilities: [
-      {
-        name: 'surveil',
-        canActivate: (game, zealot, chosen) =>
-          creatureOrArtifactToSacrifice(game, zealot, chosen) !== null,
-        resolve(game, zealot, chosen) {
-          game.sacrifice(creatureOrArtifactToSacrifice(game, zealot, chosen)!);
-          game.scry(1, true);
-        },
-      },
+      sacrificeCreatureOrArtifact('surveil', undefined, (game) =>
+        game.scry(1, true),
+      ),
     ],
   },
   {
     names: ['Carrion Feeder'],
     activatedAbilities: [
-      {
-        name: 'counter',
-        canActivate: (game, feeder, chosen) =>
-          creatureToSacrifice(game, feeder, chosen) !== null,
-        resolve(game, feeder, chosen) {
-          game.sacrifice(creatureToSacrifice(game, feeder, chosen)!);
-          if (game.battlefield.includes(feeder)) game.addCounters(feeder, 1);
-        },
-      },
+      sacrificeCreature('counter', undefined, (game, feeder) => {
+        if (game.battlefield.includes(feeder)) game.addCounters(feeder, 1);
+      }),
     ],
   },
   {
     names: ['Yahenni, Undying Partisan'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet (the pod's removal destroys it anyway).
     activatedAbilities: [
-      {
-        name: 'indestructible',
-        canActivate: (game, yahenni, chosen) =>
-          creatureToSacrifice(game, yahenni, chosen) !== null,
-        resolve(game, yahenni, chosen) {
-          game.sacrifice(creatureToSacrifice(game, yahenni, chosen)!);
+      sacrificeCreature('indestructible', undefined, (game, yahenni) => {
+        if (game.battlefield.includes(yahenni))
           game.giveUntilEndOfTurn(yahenni, { keywords: ['indestructible'] });
-        },
-      },
+      }),
     ],
   },
   {
     names: ['Vampiric Rites'],
     activatedAbilities: [
+      sacrificeCreature('draw', '{1}{B}', (game) => {
+        game.gainLife(1);
+        game.draw(1);
+      }),
+    ],
+  },
+  {
+    names: ["Ashnod's Altar"],
+    activatedAbilities: [
+      sacrificeCreature('mana', undefined, (game) => {
+        game.pool.C += 2;
+      }),
+    ],
+  },
+  {
+    names: ['Phyrexian Altar'],
+    activatedAbilities: [
+      sacrificeCreature('mana', undefined, (game) => {
+        game.pool[game.colourOfAnyColourMana()] += 1;
+      }),
+    ],
+  },
+  {
+    names: ['Pitiless Pontiff'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet, and deathtouch only in the pod's combat.
+    activatedAbilities: [
       {
-        name: 'draw',
-        manaCost: '{1}{B}',
-        canActivate: (game, rites, chosen) =>
-          creatureToSacrifice(game, rites, chosen) !== null,
-        resolve(game, rites, chosen) {
-          game.sacrifice(creatureToSacrifice(game, rites, chosen)!);
-          game.gainLife(1);
-          game.draw(1);
+        ...sacrificeCreature(
+          'deathtouch and indestructible',
+          '{1}',
+          (game, pontiff) => {
+            if (game.battlefield.includes(pontiff))
+              game.giveUntilEndOfTurn(pontiff, {
+                keywords: ['deathtouch', 'indestructible'],
+              });
+          },
+        ),
+        // "another creature"
+        canActivate: (game, pontiff, chosen) => {
+          const creature = creatureToSacrifice(game, pontiff, chosen);
+          return creature !== null && creature !== pontiff;
+        },
+      },
+    ],
+  },
+  {
+    names: ['Evereth, Viceroy of Plunder'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: "activate only as a sorcery" is left to the deck (Edgar sacrifices in its
+    // main phases); her death trigger is Edgar's own (triggers.ts), with the pod's declared explosion.
+    activatedAbilities: [
+      sacrificeCreatureOrArtifact(
+        'counter',
+        undefined,
+        (game, evereth, sacrificed) => {
+          if (!game.battlefield.includes(evereth)) return;
+          game.addCounters(evereth, 1);
+          if (sacrificed.card === TREASURE)
+            game.giveUntilEndOfTurn(evereth, { keywords: ['lifelink'] });
+        },
+      ),
+    ],
+  },
+  {
+    names: ['Bloodline Keeper'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Lord of Lineage's +2/+2 for the other Vampires is Edgar's (game.ts).
+    activatedAbilities: [
+      {
+        name: 'vampire',
+        tapsIt: true,
+        resolve(game) {
+          game.createTokens(FLYING_VAMPIRE);
+        },
+      },
+      {
+        name: 'transform',
+        manaCost: '{B}',
+        canActivate: (game, keeper) =>
+          !keeper.transformed &&
+          game
+            .creatures()
+            .filter((creature) => hasCreatureType(creature.card, 'Vampire'))
+            .length >= 5,
+        resolve(game, keeper) {
+          keeper.transformed = true;
+          game.say('Bloodline Keeper transforms into Lord of Lineage');
         },
       },
     ],

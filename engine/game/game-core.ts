@@ -1457,6 +1457,10 @@ export abstract class GameCore<S = unknown> {
       ? firstMin(this.hand, (card) => this.discardValue(card))
       : null;
   }
+  /** The colour of "one mana of any color" a card adds to the pool (Phyrexian Altar). Default: our first colour. */
+  colourOfAnyColourMana(): 'W' | 'U' | 'B' | 'R' | 'G' {
+    return (this.colors[0] ?? 'B') as 'W' | 'U' | 'B' | 'R' | 'G';
+  }
   /** The artifact of ours a card makes us sacrifice for its cost (Lobelia, Trading Post), or null for none. Default:
    *  the one we least want on the battlefield, not the card itself. */
   artifactToSacrificeFor(source: Permanent): Permanent | null {

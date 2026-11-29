@@ -4,39 +4,57 @@ import { ELDRAZI_SPAWN, TREASURE } from '../../engine/cards/tokens';
 import { EDGAR, EVERETH, SKULLCLAMP, TOKENS, isVampire } from './cards';
 import type { EdgarGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
+import {
+  abilityNamed,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
 import { Permanent } from '../../engine/game/game-types';
 
 // ================================================================ sacrifice outlets
 export interface Outlet {
   permanent: Permanent;
+  /** The name of its sacrifice ability (engine/card-rules/). */
+  abilityName: string;
   cost: Cost;
 }
 
-/** Permanents that sacrifice a creature (or artifact) for an effect, with what the sacrifice costs. */
-function outletCost(permanent: Permanent): Cost | null {
-  switch (permanent.card.name) {
-    case 'Viscera Seer':
-    case "Ashnod's Altar":
-    case 'Phyrexian Altar':
-    case EVERETH:
-      return new Cost();
-    case 'Pitiless Pontiff':
-      return new Cost(1);
-    case 'Vampiric Rites':
-    case 'Baron Bertram Graywater':
-      return Cost.parse('{1}{B}');
-    default:
-      return null;
-  }
-}
+/** The permanents that sacrifice a creature (or artifact) for an effect, and the name of that ability. */
+const OUTLET_ABILITIES: Record<string, string> = {
+  'Viscera Seer': 'scry',
+  "Ashnod's Altar": 'mana',
+  'Phyrexian Altar': 'mana',
+  [EVERETH]: 'counter',
+  'Pitiless Pontiff': 'deathtouch and indestructible',
+  'Vampiric Rites': 'draw',
+  'Baron Bertram Graywater': 'draw',
+};
 
 export function findOutlets(game: EdgarGame): Outlet[] {
   const outlets: Outlet[] = [];
   for (const permanent of game.battlefield) {
-    const cost = outletCost(permanent);
-    if (cost) outlets.push({ permanent, cost });
+    const abilityName = OUTLET_ABILITIES[permanent.card.name];
+    if (abilityName === undefined) continue;
+    const cost = Cost.parse(abilityNamed(permanent, abilityName)!.manaCost);
+    outlets.push({ permanent, abilityName, cost });
   }
   return outlets;
+}
+
+/** Can this outlet take this sacrifice now (its type, the mana)? */
+function canSacrificeInto(
+  game: EdgarGame,
+  outlet: Outlet,
+  fodder: Permanent,
+): boolean {
+  return (
+    fodder !== outlet.permanent &&
+    canActivateAbility(
+      game,
+      outlet.permanent,
+      abilityNamed(outlet.permanent, outlet.abilityName)!,
+      [fodder],
+    )
+  );
 }
 
 /** Does sacrificing into this outlet give something besides the death triggers? */
@@ -50,37 +68,15 @@ function outletGivesValue(outlet: Outlet): boolean {
   ].includes(outlet.permanent.card.name);
 }
 
-/** Pay for the outlet, sacrifice, and do what the outlet does. */
+/** Sacrifice into the outlet: its ability pays, sacrifices and does what the outlet does. */
 export function sacrificeInto(
   game: EdgarGame,
   outlet: Outlet,
   fodder: Permanent,
 ): boolean {
-  if (fodder === outlet.permanent) return false;
-  if (!game.battlefield.includes(outlet.permanent)) return false;
-  if (!game.pay(outlet.cost, false)) return false;
-  const name = outlet.permanent.card.name;
-  game.say(`${name}: sacrifice`, fodder.card);
-  game.sacrifice(fodder);
-  switch (name) {
-    case EVERETH:
-      outlet.permanent.counters += 1;
-      break;
-    case "Ashnod's Altar":
-      game.pool.C += 2;
-      break;
-    case 'Phyrexian Altar':
-      game.pool.B += 1;
-      break;
-    case 'Vampiric Rites':
-      game.gainLife(1);
-      game.draw(1);
-      break;
-    case 'Baron Bertram Graywater':
-      game.draw(1);
-      break;
-  }
-  return true;
+  if (!canSacrificeInto(game, outlet, fodder)) return false;
+  game.say(`${outlet.permanent.card.name}: sacrifice`, fodder.card);
+  return game.activateAbility(outlet.permanent, outlet.abilityName, [fodder]);
 }
 
 // ================================================================ what to sacrifice
@@ -128,8 +124,8 @@ export function chooseOutlet(
   game: EdgarGame,
   fodder: Permanent,
 ): Outlet | null {
-  const usable = findOutlets(game).filter(
-    (outlet) => outlet.permanent !== fodder && game.canPay(outlet.cost, false),
+  const usable = findOutlets(game).filter((outlet) =>
+    canSacrificeInto(game, outlet, fodder),
   );
   usable.sort((first, second) => outletRank(first) - outletRank(second));
   return usable[0] ?? null;
@@ -293,23 +289,7 @@ export function preparedSpellCost(permanent: Permanent): Cost {
 }
 
 // ================================================================ activated abilities
-/** Bloodline Keeper: tap for a 2/2 flying Vampire. */
-export function makeKeeperToken(game: EdgarGame, keeper: Permanent): boolean {
-  if (keeper.tapped || keeper.sick) return false;
-  keeper.tapped = true;
-  game.createTokens(TOKENS.flyingVampire);
-  return true;
-}
-
-/** Bloodline Keeper: {B}: transform with five or more Vampires (Lord of Lineage: Vampires get +2/+2). */
-export function transformKeeper(game: EdgarGame, keeper: Permanent): boolean {
-  if (!game.pay(Cost.parse('{B}'), false)) return false;
-  keeper.transformed = true;
-  game.say('Bloodline Keeper transforms into Lord of Lineage');
-  return true;
-}
-
-/** Skullclamp: equip {1} to a creature with toughness 1: it dies and we draw two. */
+/** Skullclamp: equip {1} to a creature with toughness 1: it dies and we draw two (the engine's clampCreature). */
 export function skullclampToken(game: EdgarGame): Permanent | null {
   if (!game.isOnBattlefield(SKULLCLAMP)) return null;
   return (
@@ -319,16 +299,4 @@ export function skullclampToken(game: EdgarGame): Permanent | null {
       .sort((first, second) => game.power(first) - game.power(second))[0] ??
     null
   );
-}
-
-export function clampToken(game: EdgarGame, token: Permanent): boolean {
-  if (!game.pay(new Cost(1), false)) return false;
-  game.say('Skullclamp equips', token.card, 'and it dies');
-  game.dies(token);
-  game.draw(2);
-  return true;
-}
-
-export function bloodlineKeeperTransformIsWorthIt(game: EdgarGame): boolean {
-  return game.vampires().length >= 5;
 }

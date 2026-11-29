@@ -5,7 +5,7 @@ import {
   makeArtifactToken,
   makeToken,
 } from '../../engine/cards/cards';
-import { LIFELINK_VAMPIRE } from '../../engine/cards/tokens';
+import { FLYING_VAMPIRE, LIFELINK_VAMPIRE } from '../../engine/cards/tokens';
 
 export const EDGAR = 'Edgar Markov';
 export const YAHENNI = 'Yahenni, Undying Partisan';
@@ -31,7 +31,7 @@ export const TOKENS = {
   /** Oketra's Monument. */
   warrior: makeToken('Warrior', 1, 1, 'white', ['vigilance']),
   /** Bloodline Keeper's tokens. */
-  flyingVampire: makeToken('Vampire', 2, 2, 'black', ['flying']),
+  flyingVampire: FLYING_VAMPIRE,
   shapeshifter: makeToken('Shapeshifter', 3, 2),
   servo: makeArtifactToken('Servo', 1, 1),
 };
@@ -86,7 +86,7 @@ export const VALUE: Record<string, number> = {
   'Vampiric Rites': 55,
   'Vampire Gourmand': 55,
   'Master of Dark Rites': 55,
-  'Clavileño, First of the Blessed': 55,
+  'ClavileÃ±o, First of the Blessed': 55,
   'Vampire of the Dire Moon': 50,
   'Falkenrath Pit Fighter': 48,
   [VANQUISHERS_BANNER]: 48,

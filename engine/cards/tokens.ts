@@ -21,6 +21,8 @@ export const GOAT = makeToken('Goat', 0, 1, 'white');
 /** A 2/2 black Zombie (Grave Titan). */
 export const ZOMBIE = makeToken('Zombie', 2, 2, 'black');
 /** A 1/1 white Vampire with lifelink (Legion's Landing, Baron Bertram Graywater, Elenda, Preacher of the Schism). */
+/** A 2/2 black Vampire with flying (Bloodline Keeper). */
+export const FLYING_VAMPIRE = makeToken('Vampire', 2, 2, 'black', ['flying']);
 export const LIFELINK_VAMPIRE = makeToken('Vampire', 1, 1, 'white', [
   'lifelink',
 ]);

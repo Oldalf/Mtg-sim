@@ -1,5 +1,6 @@
 /** Rules checks on hand-built boards. Run: npm run sim -- edgar --test */
 import { ELDRAZI_SPAWN, TREASURE } from '../../../engine/cards/tokens';
+import { clampCreature } from '../../../engine/game/card-draw';
 import * as C from '../../../engine/cards/cards';
 import { Arena, Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
@@ -8,7 +9,6 @@ import { CFG } from '../config';
 import { EdgarGame } from '../game';
 import { EDGAR, EVERETH, TOKENS, VANQUISHERS_BANNER } from '../cards';
 import {
-  clampToken,
   sacrificeEverything,
   sacrificeInto,
   findOutlets,
@@ -359,7 +359,7 @@ export function runEdgarTests(): boolean {
   game.library = repeatName('Swamp', 10).map((name) => C.get(name));
   const clamped = game.createTokens(TOKENS.vampire)[0];
   check('Skullclamp: a 1/1 token is a target', skullclampToken(game), clamped);
-  clampToken(game, clamped);
+  clampCreature(game, clamped);
   check(
     'Skullclamp: the token dies and we draw two',
     [game.hand.length, game.creatures().length],

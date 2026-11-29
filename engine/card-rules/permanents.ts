@@ -12,7 +12,10 @@ import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
 import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
-import { creatureToSacrifice } from './abilities';
+import {
+  creatureOrArtifactToSacrifice,
+  creatureToSacrifice,
+} from './abilities';
 import { returnBestCreatureCardToHand } from './self-mill';
 
 export const MASSACRE_WURM = 'Massacre Wurm';
@@ -202,6 +205,18 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Baron Bertram Graywater'],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{1}{B}',
+        canActivate: (game, baron, chosen) =>
+          creatureOrArtifactToSacrifice(game, baron, chosen) !== null,
+        resolve(game, baron, chosen) {
+          game.sacrifice(creatureOrArtifactToSacrifice(game, baron, chosen)!);
+          game.draw(1);
+        },
+      },
+    ],
     onAnotherOfOursEnters(game, _permanent, entered) {
       // tokens enter: create a 1/1 lifelink Vampire (once each turn)
       if (!entered.token) return;
