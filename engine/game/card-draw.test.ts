@@ -17,7 +17,6 @@ import {
   TIRELESS_TRACKER,
   castSacrificeDrawSpell,
   clampCreature,
-  crackClue,
   sacrificeToAyara,
   sacrificeToGreaterGood,
 } from './card-draw';
@@ -173,7 +172,7 @@ export function runCardDrawTests(allDecks: Record<string, Deck>): boolean {
     putLands(game, 2);
     const clue = game.battlefield.find((permanent) => permanent.card === CLUE)!;
     const [tracker] = game.battlefield;
-    const isCracked = crackClue(game, clue);
+    const isCracked = game.activateAbility(clue, 'draw');
     check(
       'Tireless Tracker: a land makes a Clue; cracking it ({2}) draws a card and grows the Tracker',
       [

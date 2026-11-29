@@ -3,7 +3,7 @@
  * to sacrifice, and when, is the deck's choice (it picks the creatures and calls these):
  *   - the sacrifice spells (Deadly Dispute, Costly Plunder, Plumb the Forbidden): castSacrificeDrawSpell;
  *   - the death payoffs: Midnight Reaper, Moldervine Reclamation, Corpse Augur (drawWhenCreatureDies, corpseAugurDies);
- *   - Tireless Tracker's Clues (landfall, crackClue), Skullclamp (clampCreature), Greater Good and Ayara's outlets;
+ *   - Tireless Tracker's Clues (landfall; a Clue's ability is a card rule in abilities.ts), Skullclamp (clampCreature), Greater Good and Ayara's outlets;
  *   - Elvish Visionary draws when it enters (engine/card-rules/permanents.ts).
  * Every draw says which card it came from, so a deck can count what each card gave it (GameCore.draw).
  */
@@ -149,15 +149,6 @@ export function landfallOfCommonCards(game: GameCore): void {
 export function clueSacrificed(game: GameCore): void {
   const tracker = game.findPermanent(TIRELESS_TRACKER);
   if (tracker) tracker.counters += 1;
-}
-
-/** {2}, sacrifice this Clue: draw a card. */
-export function crackClue(game: GameCore, clue: Permanent): boolean {
-  if (!game.battlefield.includes(clue) || !game.pay(new Cost(2), false))
-    return false;
-  game.sacrifice(clue);
-  game.draw(1, CLUE.name);
-  return true;
 }
 
 // ================================================================ outlets that draw

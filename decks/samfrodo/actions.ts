@@ -3,7 +3,6 @@ import { FOOD, GOLLUM } from './cards';
 import type { SamFrodoGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
-import { fetchLand } from '../../engine/game/land-search';
 
 export function valueOfGainingLife(game: SamFrodoGame, amount: number): number {
   let value = 0;
@@ -34,16 +33,6 @@ export function valueOfGainingLife(game: SamFrodoGame, amount: number): number {
       value += 10;
   }
   return value;
-}
-
-export function payAndActivate(
-  game: SamFrodoGame,
-  cost: Cost,
-  effect: () => void,
-): boolean {
-  if (!game.pay(cost)) return false;
-  effect();
-  return true;
 }
 
 export function payTapAndActivate(
@@ -89,25 +78,4 @@ export function spareFoods(game: SamFrodoGame, count: number): Permanent[] {
     .spareSacrifices()
     .filter((permanent) => permanent.card === FOOD)
     .slice(0, count);
-}
-
-/** Peregrin Took: sacrifice three spare Foods to draw a card. */
-export function sacrificeFoodsToDraw(
-  game: SamFrodoGame,
-  count: number,
-): boolean {
-  const permanents = spareFoods(game, count);
-  if (permanents.length < count) return false;
-  for (const food of permanents) game.sacrifice(food);
-  game.draw(1);
-  return true;
-}
-
-export function activateShireTerrace(
-  game: SamFrodoGame,
-  permanent: Permanent,
-): boolean {
-  if (!game.pay(new Cost(1))) return false;
-  game.sacrifice(permanent);
-  return fetchLand(game, 'basic', true) !== null;
 }

@@ -6,7 +6,7 @@
 import type { CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
-import { ELDRAZI, FOOD, GOAT } from '../cards/tokens';
+import { CLUE, ELDRAZI, FOOD, GOAT } from '../cards/tokens';
 import { fetchLand } from '../game/land-search';
 
 /** The creature a cost makes us sacrifice: the deck's pick, else the game's choice. */
@@ -61,7 +61,7 @@ function creatureForRoguesPassage(
 }
 
 /** The Foods a cost makes us sacrifice: the deck's picks, else the first ones; null when there aren't enough. */
-function foodsToSacrifice(
+export function foodsToSacrifice(
   game: GameCore,
   count: number,
   chosen: Permanent[],
@@ -74,6 +74,48 @@ const isOnOurBattlefield = (game: GameCore, permanent: Permanent | null) =>
   permanent !== null && game.battlefield.includes(permanent);
 
 export const ABILITIES: CardRules[] = [
+  {
+    names: [FOOD.name],
+    activatedAbilities: [
+      {
+        name: 'eat',
+        manaCost: '{2}',
+        tapsIt: true,
+        resolve(game, food) {
+          game.say('eat a Food');
+          game.sacrifice(food);
+          game.gainLife(3);
+        },
+      },
+    ],
+  },
+  {
+    names: [CLUE.name],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{2}',
+        resolve(game, clue) {
+          game.sacrifice(clue);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Shire Terrace'],
+    activatedAbilities: [
+      {
+        name: 'basic land',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game, terrace) {
+          game.sacrifice(terrace);
+          fetchLand(game, 'basic', true);
+        },
+      },
+    ],
+  },
   spiritGuide('Elvish Spirit Guide', 'G'),
   spiritGuide('Simian Spirit Guide', 'R'),
   {

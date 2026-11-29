@@ -1075,13 +1075,14 @@ export abstract class GameCore<S = unknown> {
     if (!tokens.length) return [];
     const group = this.mayHaveStaticEffects
       ? tokensWeCreate(this, tokens)
-      : tokens;
+      : tokens.map((card) => ({ card, isAdded: false }));
     this.hasCreatedTokenThisTurn = true;
     const out: Permanent[] = [];
-    for (const card of group) {
+    // a token a permanent adds (Peregrin Took's Food) enters untapped, though the others enter tapped
+    for (const { card, isAdded } of group) {
       const token = this.enter(card, 'token', {
         token: true,
-        tapped: options.tapped,
+        tapped: options.tapped && !isAdded,
       });
       out.push(token);
       if (this.mayHaveStaticEffects) tokenCreatedTriggers(this, token);

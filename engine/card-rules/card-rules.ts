@@ -294,6 +294,13 @@ export interface CardRules {
   startingLoyalty?: number;
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
+  /** While it is on the battlefield: how much less generic mana the activated abilities of this other permanent of
+   *  ours cost (Sam, Loyal Attendant: a Food's cost {1} less). */
+  reducesAbilityCostOf?(
+    game: GameCore,
+    permanent: Permanent,
+    abilityPermanent: Permanent,
+  ): number;
   /** The abilities it has while in our graveyard. */
   graveyardAbilities?: ZoneAbility[];
   /** The abilities it has while in our hand. */
@@ -646,6 +653,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.keywordsItGivesTo !== undefined ||
       rules.givesOurCreaturesKeywordsFromGraveyard !== undefined ||
       rules.costReduction !== undefined ||
+      rules.reducesAbilityCostOf !== undefined ||
       rules.onLandTappedForMana !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||
       rules.onOpponentLosesLife !== undefined ||
@@ -857,19 +865,34 @@ export function endStepTriggerOf(game: GameCore, permanent: Permanent): void {
     runTrigger(game, permanent, () => rules.onEndStep!(game, permanent));
 }
 
+/** A token we create, and whether a permanent of ours added it to the event (Peregrin Took's Food). */
+export interface TokenToCreate {
+  card: CardDef;
+  isAdded: boolean;
+}
+
 /** The tokens we create when we would create these at once: our permanents add theirs (Peregrin Took), then the
  *  replacements change each one (Academy Manufactor). GameCore.createTokenGroup asks it. */
-export function tokensWeCreate(game: GameCore, tokens: CardDef[]): CardDef[] {
-  let group = tokens.slice();
+export function tokensWeCreate(
+  game: GameCore,
+  tokens: CardDef[],
+): TokenToCreate[] {
+  let group = tokens.map((card) => ({ card, isAdded: false }));
   for (const permanent of game.battlefield) {
     const extra = rulesOf(permanent.card)?.extraTokensWhenWeCreate;
-    if (extra) group.push(...extra(game, permanent));
+    if (extra)
+      group.push(
+        ...extra(game, permanent).map((card) => ({ card, isAdded: true })),
+      );
   }
   for (const permanent of game.battlefield) {
     const replace = rulesOf(permanent.card)?.replacesTokenWeCreate;
     if (replace)
-      group = group.flatMap(
-        (token) => replace(game, permanent, token) ?? [token],
+      group = group.flatMap((token) =>
+        (replace(game, permanent, token.card) ?? [token.card]).map((card) => ({
+          card,
+          isAdded: token.isAdded,
+        })),
       );
   }
   return group;

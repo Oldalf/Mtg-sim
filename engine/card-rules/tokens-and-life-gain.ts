@@ -20,7 +20,8 @@ import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { fetchLand } from '../game/land-search';
-import type { CardRules } from './card-rules';
+import type { ActivatedAbility, CardRules } from './card-rules';
+import { foodsToSacrifice } from './abilities';
 
 /** Shire Shirriff's "exile target creature an opponent controls", as the pod's removal. */
 const EXILE_CREATURE: Answer = {
@@ -33,6 +34,18 @@ const EXILE_CREATURE: Answer = {
 /** The tokens Academy Manufactor turns into one of each. */
 const FOOD_CLUE_AND_TREASURE = [FOOD, CLUE, TREASURE];
 
+/** {1}, {T}: create a Food token (Pippin, Nuka-Cola Vending Machine). */
+function makeFoodAbility(): ActivatedAbility {
+  return {
+    name: 'food',
+    manaCost: '{1}',
+    tapsIt: true,
+    resolve(game) {
+      game.createTokenGroup([FOOD]);
+    },
+  };
+}
+
 /** Of Herbs and Stewed Rabbit's chapters (its lore counters are its counters). */
 const SAGA_LAST_CHAPTER = 3;
 
@@ -42,6 +55,25 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     names: ['Peregrin Took'],
     extraTokensWhenWeCreate() {
       return [FOOD];
+    },
+    activatedAbilities: [
+      {
+        name: 'draw',
+        canActivate: (game, _peregrin, chosen) =>
+          foodsToSacrifice(game, 3, chosen) !== null,
+        resolve(game, _peregrin, chosen) {
+          for (const food of foodsToSacrifice(game, 3, chosen)!)
+            game.sacrifice(food);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Sam, Loyal Attendant'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: his Food at the beginning of combat is Sam & Frodo's own.
+    reducesAbilityCostOf(_game, _sam, abilityPermanent) {
+      return abilityPermanent.card === FOOD ? 1 : 0;
     },
   },
   {
@@ -126,6 +158,15 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Dawn of Hope'],
+    activatedAbilities: [
+      {
+        name: 'soldier',
+        manaCost: '{3}{W}',
+        resolve(game) {
+          game.createTokenGroup([LIFELINK_SOLDIER]);
+        },
+      },
+    ],
     onWeGainLife(game, permanent) {
       if (game.paysToDraw(permanent.card.name) && game.pay(new Cost(2))) {
         game.say('Dawn of Hope: pay 2, draw');
@@ -197,6 +238,7 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Nuka-Cola Vending Machine'],
+    activatedAbilities: [makeFoodAbility()],
     onWeSacrificeFood(game) {
       game.createTokens(TREASURE, 1, { tapped: true });
     },
@@ -282,6 +324,8 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Pippin, Warden of Isengard'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: his {T}, sacrifice four Foods (+3/+3 and haste) is Sam & Frodo's all-in attack.
+    activatedAbilities: [makeFoodAbility()],
     onEnter(game, permanent) {
       tutorPartner(game, permanent, 'Merry, Warden of Isengard');
     },

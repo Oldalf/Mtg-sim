@@ -2,13 +2,14 @@
  * Checks of activated and loyalty abilities (U1b step 5a, rules 602 and 606; engine/game/activated-abilities.ts):
  * a planeswalker enters with its loyalty, uses one loyalty ability a turn, can't pay more loyalty than it has, and
  * goes to the graveyard at 0; Druid Class levels up in order, Khalni Heart Expedition needs three quest counters,
- * Expedition Map taps and is sacrificed for a land to hand.
+ * Expedition Map taps and is sacrificed for a land to hand; a Food costs {1} less with Sam, Shire Terrace can't pay its own {1}, and Peregrin Took's added Food enters untapped.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
+import { FOOD, TREASURE } from '../cards/tokens';
 
 const DELLIAN_FEL = 'Professor Dellian Fel';
 
@@ -147,6 +148,56 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
         game.hand.filter((card) => card.land !== null).length,
       ],
       [false, 1],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Island');
+    const [food] = game.createTokens(FOOD);
+    check(
+      'a Food costs {2}: one Island is not enough',
+      game.activateAbility(food, 'eat'),
+      false,
+    );
+    putOnBattlefield(game, 'Sam, Loyal Attendant');
+    const lifeBefore = game.myLife;
+    check(
+      'with Sam out it costs {1}: eaten for 3 life',
+      [game.activateAbility(food, 'eat'), game.myLife - lifeBefore],
+      [true, 3],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const terrace = putOnBattlefield(game, 'Shire Terrace');
+    check(
+      "Shire Terrace taps first: it can't pay its own {1}",
+      game.activateAbility(terrace, 'basic land'),
+      false,
+    );
+    putOnBattlefield(game, 'Island');
+    game.activateAbility(terrace, 'basic land');
+    check(
+      'Shire Terrace: sacrificed for a tapped basic',
+      [
+        game.isOnBattlefield('Shire Terrace'),
+        game.battlefield.filter((permanent) => permanent.card.land?.basic)
+          .length,
+      ],
+      [false, 2],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Peregrin Took');
+    const tokens = game.createTokens(TREASURE, 1, { tapped: true });
+    check(
+      "a tapped Treasure: Peregrin Took's added Food enters untapped",
+      tokens.map((token) => [token.card.name, token.tapped]),
+      [
+        ['Treasure', true],
+        ['Food', false],
+      ],
     );
   }
 

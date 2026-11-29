@@ -4,7 +4,6 @@
  * It is played on a copy of the game first and only done for real when the copy wins by the end step.
  */
 import { TREASURE } from '../../engine/cards/tokens';
-import { eatFood } from './combat';
 import type { SamFrodoGame } from './game';
 
 const MARIONETTE_MASTER = 'Marionette Master';
@@ -69,7 +68,7 @@ function couldPossiblyWin(game: SamFrodoGame): boolean {
 function sacrificeEveryArtifact(game: SamFrodoGame): void {
   for (const food of game.foodsOnBattlefield()) {
     if (game.hasWon()) return;
-    if (!eatFood(game, food)) break;
+    if (!game.activateAbility(food, 'eat')) break;
   }
   for (const treasure of game.battlefield.filter(
     (permanent) => permanent.card === TREASURE,

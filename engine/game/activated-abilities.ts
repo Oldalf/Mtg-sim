@@ -55,7 +55,10 @@ export function activateAbility(
     return false;
   // {T} first: a permanent that makes mana can't also tap for its own ability's mana (Dungeon Map)
   if (ability.tapsIt) permanent.tapped = true;
-  if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost))) {
+  if (
+    ability.manaCost &&
+    !game.pay(manaCostNow(game, permanent, ability.manaCost))
+  ) {
     if (ability.tapsIt) permanent.tapped = false;
     return false;
   }
@@ -138,9 +141,31 @@ function canPayWithoutTappingIt(
 ): boolean {
   const wasTapped = permanent.tapped;
   if (ability.tapsIt) permanent.tapped = true;
-  const canPay = game.pay(Cost.parse(ability.manaCost!), false, false);
+  const canPay = game.pay(
+    manaCostNow(game, permanent, ability.manaCost!),
+    false,
+    false,
+  );
   permanent.tapped = wasTapped;
   return canPay;
+}
+
+/** The ability's mana cost, less what our permanents take off it (Sam: a Food's abilities cost {1} less). */
+function manaCostNow(
+  game: GameCore,
+  permanent: Permanent,
+  manaCost: string,
+): Cost {
+  const cost = Cost.parse(manaCost);
+  if (!game.mayHaveStaticEffects) return cost;
+  let reduction = 0;
+  for (const source of game.battlefield)
+    reduction +=
+      rulesOf(source.card)?.reducesAbilityCostOf?.(game, source, permanent) ??
+      0;
+  return reduction
+    ? cost.withGeneric(Math.max(0, cost.generic - reduction))
+    : cost;
 }
 
 function hasUsedLoyaltyAbilityThisTurn(

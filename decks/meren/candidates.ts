@@ -34,7 +34,6 @@ import {
   SKULLCLAMP,
   castSacrificeDrawSpell,
   clampCreature,
-  crackClue,
   sacrificeToAyara,
   sacrificeToGreaterGood,
 } from '../../engine/game/card-draw';
@@ -536,7 +535,8 @@ function addSidisiCandidate(
 /** Tireless Tracker's Clues: {2}, sacrifice: draw a card (with mana to spare, after the spells). */
 function addClueCandidate(game: MerenGame, add: AddCandidate): void {
   const clue = game.battlefield.find((permanent) => permanent.card === CLUE);
-  if (clue) add(36, new Cost(2), false, () => crackClue(game, clue));
+  if (clue)
+    add(36, new Cost(2), false, () => game.activateAbility(clue, 'draw'));
 }
 
 /** Skull Prophet's mill, Reassembling Skeleton's return and Woe Strider's escape. */

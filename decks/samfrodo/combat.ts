@@ -1,6 +1,5 @@
 import { FOOD, FRODO, GOLLUM, SAM, isHalfling } from './cards';
 import type { SamFrodoGame } from './game';
-import { Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 
 // ================================================================ combat
@@ -208,17 +207,9 @@ function tryPippinPumpAttack(
 export function eatFoodsToGainLife(game: SamFrodoGame, need: number): void {
   while (need > 0) {
     const permanent = game.foodsOnBattlefield()[0];
-    if (!permanent || !eatFood(game, permanent)) return;
+    if (!permanent || !game.activateAbility(permanent, 'eat')) return;
     need -= 3;
   }
-}
-
-export function eatFood(game: SamFrodoGame, permanent: Permanent): boolean {
-  if (!game.pay(new Cost(game.isOnBattlefield(SAM) ? 1 : 2))) return false;
-  game.say('eat a Food');
-  game.sacrifice(permanent);
-  game.gainLife(3);
-  return true;
 }
 
 /** Attack with everything if that kills the whole table (Pippin's +3/+3 and haste if needed).

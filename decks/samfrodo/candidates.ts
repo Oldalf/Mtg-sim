@@ -7,19 +7,14 @@ import {
   OWN_KILL,
   RAMP_EARLY,
   SAM,
-  TOK,
 } from './cards';
 import {
-  activateShireTerrace,
   artifactToSacrifice,
   castFarmerCotton,
-  payAndActivate,
   payTapAndActivate,
-  sacrificeFoodsToDraw,
   spareFoods,
   valueOfGainingLife,
 } from './actions';
-import { eatFood } from './combat';
 import type { SamFrodoGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -232,18 +227,15 @@ function addAbilityCandidates(
   // crack a Clue (one candidate, whichever Clue)
   const clue = game.battlefield.find((permanent) => permanent.card === CLUE);
   if (clue && main2)
-    add(38, new Cost(2), false, () =>
-      payAndActivate(game, new Cost(2), () => {
-        game.sacrifice(clue);
-        game.draw(1);
-      }),
-    );
+    add(38, new Cost(2), false, () => game.activateAbility(clue, 'draw'));
   // eat a Food: 3 life (drains with Sanguine Bond, feeds Gollum / Frodo / The Gaffer / Gwaihir)
   const food = spareFodder.find((permanent) => permanent.card === FOOD);
   if (food && main2) {
     const value = valueOfGainingLife(game, 3);
     if (value > 0)
-      add(Math.min(70, 20 + value), foodCost, false, () => eatFood(game, food));
+      add(Math.min(70, 20 + value), foodCost, false, () =>
+        game.activateAbility(food, 'eat'),
+      );
   }
 }
 
@@ -298,13 +290,11 @@ function addPermanentAbilityCandidate(
       game.activateAbility(permanent, 'draw', spareFoods(game, 2)),
     );
   else if (name === 'Peregrin Took' && main2 && spareFoodCount >= 3)
-    add(32, new Cost(), false, () => sacrificeFoodsToDraw(game, 3));
-  else if (name === 'Pippin, Warden of Isengard' && isReady && main2)
-    add(30, new Cost(1), false, () =>
-      payTapAndActivate(game, permanent, new Cost(1), () =>
-        game.createTokenGroup([FOOD]),
-      ),
+    add(32, new Cost(), false, () =>
+      game.activateAbility(permanent, 'draw', spareFoods(game, 3)),
     );
+  else if (name === 'Pippin, Warden of Isengard' && isReady && main2)
+    add(30, new Cost(1), false, () => game.activateAbility(permanent, 'food'));
   else if (
     name === IDOL_OF_OBLIVION &&
     !permanent.tapped &&
@@ -312,11 +302,7 @@ function addPermanentAbilityCandidate(
   )
     add(50, new Cost(), false, () => game.activateAbility(permanent, 'draw'));
   else if (name === 'Nuka-Cola Vending Machine' && !permanent.tapped && main2)
-    add(33, new Cost(1), false, () =>
-      payTapAndActivate(game, permanent, new Cost(1), () =>
-        game.createTokenGroup([FOOD]),
-      ),
-    );
+    add(33, new Cost(1), false, () => game.activateAbility(permanent, 'food'));
   else if (name === 'Gilded Goose' && isReady && main2)
     add(20, Cost.parse('{1}{G}'), false, () =>
       payTapAndActivate(game, permanent, Cost.parse('{1}{G}'), () =>
@@ -325,16 +311,16 @@ function addPermanentAbilityCandidate(
     );
   else if (name === 'Dawn of Hope' && main2)
     add(28, Cost.parse('{3}{W}'), false, () =>
-      payAndActivate(game, Cost.parse('{3}{W}'), () =>
-        game.createTokenGroup([TOK.soldier]),
-      ),
+      game.activateAbility(permanent, 'soldier'),
     );
   else if (
     name === 'Shire Terrace' &&
     !permanent.tapped &&
     game.library.some((card) => card.land?.basic)
   )
-    add(40, new Cost(1), false, () => activateShireTerrace(game, permanent));
+    add(40, new Cost(1), false, () =>
+      game.activateAbility(permanent, 'basic land'),
+    );
 }
 
 /** Trading Post: sacrifice an artifact to draw, discard a dead card for life, or lose 1 life for a Goat. */
