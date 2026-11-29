@@ -60,8 +60,10 @@ export function playTurn(game: GameCore): boolean {
   if (!(game.turn === 1 && game.onPlay)) game.draw(1);
   game.logCardMovesSoFar();
   game.enterStep('main1');
+  game.useLoyaltyAbilities();
   game.playLand();
   if (game.developWin()) return true;
+  game.useLoyaltyAbilities(); // a planeswalker cast in this main phase
   game.logCardMovesSoFar();
   game.enterStep('combat');
   game.combat();
@@ -76,6 +78,7 @@ export function playTurn(game: GameCore): boolean {
   game.lastKey = null;
   game.enterStep('main2');
   if (game.developWin(true)) return true;
+  game.useLoyaltyAbilities();
   game.enterStep('end');
   if (game.inArena() && game.config.pod_defence !== false) game.podDefence();
   game.logCardMovesSoFar();

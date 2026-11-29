@@ -1,7 +1,6 @@
 /**
  * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Professor Dellian Fel, Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana
- * abilities wait for step 5a).
+ * (Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana abilities wait for step 5a).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
  *
@@ -11,7 +10,6 @@
  * Syr Konrad, Sangromancer, Grave Venerations, Dictate of Erebos and the recursion (Avacyn, Meren, Alesha).
  */
 import {
-  DELLIAN_FEL,
   GRAVE_VENERATIONS,
   MEREN,
   RURIC_THAR,
@@ -41,7 +39,7 @@ const NEYITH = 'Neyith of the Dire Hunt';
 
 const INDULGENT_TORMENTOR = 'Indulgent Tormentor';
 /** The upkeep cards Thantis runs after the engine's others, in battlefield order. */
-const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR, DELLIAN_FEL];
+const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR];
 
 export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
@@ -78,17 +76,6 @@ export class ThantisGame extends CreatureDeckGame {
     const card = permanent.card;
     if (card.isCreature) replacementsAsAnotherOfOursEnters(this, permanent); // riot
     triggersOfOthersOnEnter(this, permanent, from);
-    if (card.name === DELLIAN_FEL) this.useDellianFel();
-  }
-
-  /** Professor Dellian Fel: +2 (gain 3) when we are low on life, else 0 (draw a card, lose 1 life). We use her at
-   *  each upkeep; her loyalty and -3 (destroy a creature) are not modelled. */
-  useDellianFel(): void {
-    if (this.myLife < 12) this.gainLife(3);
-    else {
-      this.draw(1);
-      this.loseLife(1);
-    }
   }
 
   // ================================================================ deaths
@@ -103,22 +90,15 @@ export class ThantisGame extends CreatureDeckGame {
   }
 
   // ================================================================ upkeep and end step
-  /** Our upkeep triggers in Thantis's order: the engine's cards first, then Neyith, Indulgent Tormentor and Dellian Fel
-   *  in battlefield order (Neyith's life loss before Dellian Fel's look at our life, as Thantis always had it). */
+  /** Our upkeep triggers in Thantis's order: the engine's cards first, then Neyith and Indulgent Tormentor in
+   *  battlefield order. */
   override upkeep(): void {
     for (const permanent of this.battlefield.slice())
       if (!UPKEEP_IN_ORDER.includes(permanent.card.name))
         upkeepTriggerOf(this, permanent);
     for (const permanent of this.battlefield.slice())
-      switch (permanent.card.name) {
-        case NEYITH:
-        case INDULGENT_TORMENTOR:
-          upkeepTriggerOf(this, permanent);
-          break;
-        case DELLIAN_FEL:
-          this.useDellianFel();
-          break;
-      }
+      if (UPKEEP_IN_ORDER.includes(permanent.card.name))
+        upkeepTriggerOf(this, permanent);
   }
 
   /** After the monarch's card (the engine's, as the end step begins): Grave Venerations, then Meren, then the others

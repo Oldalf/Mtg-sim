@@ -320,13 +320,21 @@ export function runThantisTests(): boolean {
   {
     const game = board(['Professor Dellian Fel']);
     game.myLife = 8;
-    game.useDellianFel();
-    check('Professor Dellian Fel: gains 3 life when low', game.myLife, 11);
+    game.useLoyaltyAbilities();
+    check(
+      'Professor Dellian Fel: +2 when low, gains 3 life',
+      [game.myLife, game.findPermanent('Professor Dellian Fel')!.loyalty],
+      [11, 7],
+    );
+  }
+  {
+    const game = board(['Professor Dellian Fel']);
     game.myLife = 30;
     const handBefore = game.hand.length;
-    game.useDellianFel();
+    game.useLoyaltyAbilities();
+    game.useLoyaltyAbilities();
     check(
-      'Professor Dellian Fel: otherwise a card for 1 life',
+      'Professor Dellian Fel: otherwise 0, a card for 1 life, once a turn',
       [game.hand.length - handBefore, game.myLife],
       [1, 29],
     );

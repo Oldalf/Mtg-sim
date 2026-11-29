@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -40,6 +40,25 @@ import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
+import { PLANESWALKERS } from './planeswalkers';
+
+/** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
+ *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
+ *  to use each turn (GameCore.chooseLoyaltyAbility). engine/game/activated-abilities.ts pays and resolves it. */
+export interface ActivatedAbility {
+  /** What the deck and the log call it: the loyalty cost ("+2", "0", "-3") or a short name ("draw"). */
+  name: string;
+  /** A loyalty ability: the loyalty it adds (+2) or removes (-3). One a turn for each planeswalker, in a main phase. */
+  loyalty?: number;
+  /** The mana it costs ("{1}"). */
+  manaCost?: string;
+  /** {T} is part of its cost (a creature must not be summoning sick). */
+  tapsIt?: boolean;
+  /** Can it be activated now, besides the costs above (a target, something to sacrifice)? */
+  canActivate?(game: GameCore, permanent: Permanent): boolean;
+  /** What it does, with the rest of its cost (a sacrifice). */
+  resolve(game: GameCore, permanent: Permanent): void;
+}
 
 /** How a spell was cast, for a rule that cares. */
 export interface HowCast {
@@ -254,6 +273,13 @@ export interface CardRules {
   ): void;
   /** We sacrificed a Food, while it is on the battlefield (after every onWeSacrifice). */
   onWeSacrificeFood?(game: GameCore, permanent: Permanent): void;
+  /** A planeswalker's printed loyalty: it enters with that many loyalty counters. */
+  startingLoyalty?: number;
+  /** Its activated abilities, loyalty abilities included. */
+  activatedAbilities?: ActivatedAbility[];
+  /** Which loyalty ability its controller uses this turn, by name (null for none): the card's sensible default.
+   *  GameCore.chooseLoyaltyAbility asks it; a deck overrides that. */
+  chooseLoyaltyAbility?(game: GameCore, permanent: Permanent): string | null;
 }
 
 const RULES_BY_NAME = new Map<string, CardRules>();
@@ -277,6 +303,7 @@ for (const rules of [
   ...UNTIL_END_OF_TURN,
   ...MONARCH,
   ...TOKEN_COPIES,
+  ...PLANESWALKERS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

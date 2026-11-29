@@ -153,8 +153,10 @@ import {
   creaturesDealtCombatDamageTriggers,
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
+  rulesOf,
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
+import { activateAbility, useOurLoyaltyAbilities } from './activated-abilities';
 import { reanimateAsAuraEnters, resolveReanimationSpell } from './reanimation';
 import {
   manaSourceKindOf,
@@ -812,6 +814,9 @@ export abstract class GameCore<S = unknown> {
 
   /** Puts a permanent onto the battlefield (a token comes from nowhere, a card from where it was taken). */
   putOntoBattlefield(permanent: Permanent): void {
+    const startingLoyalty = rulesOf(permanent.card)?.startingLoyalty;
+    if (permanent.loyalty === undefined && startingLoyalty !== undefined)
+      permanent.loyalty = startingLoyalty;
     this.battlefield.push(permanent);
     if (hasStaticEffect(permanent.card)) this.mayHaveStaticEffects = true;
     this.moveRecorder?.noteCardArrived(
@@ -1412,6 +1417,22 @@ export abstract class GameCore<S = unknown> {
     if (this.onceEachTurnUsed.includes(cardName)) return false;
     this.onceEachTurnUsed.push(cardName);
     return true;
+  }
+
+  /** Activates an ability of our permanent by its name (activated-abilities.ts): pays its costs and resolves it.
+   *  Returns false when it can't be activated now. The deck decides when. */
+  activateAbility(permanent: Permanent, abilityName: string): boolean {
+    return activateAbility(this, permanent, abilityName);
+  }
+  /** Each of our planeswalkers uses a loyalty ability, once a turn (the turn calls it in our main phases). */
+  useLoyaltyAbilities(): void {
+    useOurLoyaltyAbilities(this);
+  }
+  /** Which loyalty ability this planeswalker uses now, by name, or null for none. Default: the card's own choice. */
+  chooseLoyaltyAbility(permanent: Permanent): string | null {
+    return (
+      rulesOf(permanent.card)?.chooseLoyaltyAbility?.(this, permanent) ?? null
+    );
   }
 
   /** Devotion to a colour: its pips in the mana costs of our permanents (token copies count too). */

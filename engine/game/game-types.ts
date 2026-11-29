@@ -35,6 +35,11 @@ export class Permanent {
   counters = 0;
   /** Counters of another kind (quest counters: Airbender Ascension); unset until it gets one. */
   otherCounters?: number;
+  /** Loyalty counters of a planeswalker (GameCore.putOntoBattlefield gives it its starting loyalty); unset for
+   *  other permanents, so a printed permanent stays the same. */
+  loyalty?: number;
+  /** The turn it last activated a loyalty ability (one a turn); unset until it does. */
+  loyaltyAbilityTurn?: number;
   /** Power changes that aren't counters (e.g. Saw in Half copies at half power). */
   powerMod = 0;
   /** Toughness changes that aren't counters (-X/-X until end of turn: Massacre Wurm, D'Ghor Bloodletter). */
@@ -73,6 +78,9 @@ export class Permanent {
     permanent.counters = this.counters;
     if (this.otherCounters !== undefined)
       permanent.otherCounters = this.otherCounters;
+    if (this.loyalty !== undefined) permanent.loyalty = this.loyalty;
+    if (this.loyaltyAbilityTurn !== undefined)
+      permanent.loyaltyAbilityTurn = this.loyaltyAbilityTurn;
     permanent.powerMod = this.powerMod;
     permanent.toughnessMod = this.toughnessMod;
     if (this.untilEndOfTurn)
