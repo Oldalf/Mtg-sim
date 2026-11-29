@@ -142,6 +142,9 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: [LEGIONS_LANDING],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Adanto's {2}{W}, {T}: a 1/1 lifelink Vampire is not modelled.
+    // Adanto, the First Fort taps for {W}
+    manaSourceKind: (_game, permanent) => (permanent.transformed ? 'W' : null),
     onEnter(game) {
       game.createTokens(LIFELINK_VAMPIRE);
     },

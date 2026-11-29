@@ -14,6 +14,7 @@ import { ELDRAZI_SPAWN, TREASURE } from '../cards/tokens';
 import type { GameCore } from './game-core';
 import { ManaPool, Permanent } from './game-types';
 import { isSourceOfClass } from './search-mana';
+import { rulesOf } from '../card-rules/card-rules';
 import {
   couldOtherOrderHelp,
   couldPayAtAll,
@@ -110,6 +111,8 @@ export function manaSourceKindOf(
   // the planners would cast as early ramp)
   if (permanent.card.name === 'Throne of Eldraine') return 'C4';
   if (permanent.card.rock) return permanent.card.rock;
+  const kindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
+  if (kindFromItsRule) return kindFromItsRule(game, permanent);
   if (
     permanent.card.name === 'Curious Homunculus' &&
     !permanent.transformed &&

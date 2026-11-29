@@ -144,24 +144,15 @@ export function possibleMoves(game: CodieGame): SolverMove[] {
 
 /** Free mana: the Spirit Guides. */
 function addSpiritGuideMoves(game: CodieGame, moves: SolverMove[]): void {
-  if (game.inHand('Elvish Spirit Guide'))
-    moves.push([
-      'exile Elvish Spirit Guide: G',
-      (copy) => {
-        exileFromHand(copy, 'Elvish Spirit Guide');
-        copy.pool.G += 1;
-        return true;
-      },
-    ]);
-  if (game.inHand('Simian Spirit Guide'))
-    moves.push([
-      'exile Simian Spirit Guide: R',
-      (copy) => {
-        exileFromHand(copy, 'Simian Spirit Guide');
-        copy.pool.R += 1;
-        return true;
-      },
-    ]);
+  for (const [guideName, colour] of [
+    ['Elvish Spirit Guide', 'G'],
+    ['Simian Spirit Guide', 'R'],
+  ])
+    if (game.inHand(guideName))
+      moves.push([
+        `exile ${guideName}: ${colour}`,
+        (copy) => copy.activateFromHand(copy.cardInHand(guideName)!, 'mana'),
+      ]);
 }
 
 /** The loops: Reiterate with buyback on a spell that makes more than the copy costs. */

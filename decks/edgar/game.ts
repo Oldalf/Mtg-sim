@@ -26,7 +26,6 @@ import {
   OKETRAS_MONUMENT,
   SORIN,
   TWILIGHT_PROPHET,
-  LEGIONS_LANDING,
   PITILESS_PONTIFF,
   TOKENS,
   VALUE,
@@ -317,16 +316,6 @@ export class EdgarGame extends CreatureDeckGame {
     if (permanent.card.isCreature) this.creaturesDiedThisTurn++;
     super.onDies(permanent);
     onPermanentDied(this, permanent);
-  }
-
-  // ================================================================ mana
-  override manaSourceKind(
-    permanent: Permanent,
-    ignoreSick = false,
-  ): string | null {
-    if (permanent.card.name === LEGIONS_LANDING)
-      return permanent.transformed ? 'W' : null;
-    return super.manaSourceKind(permanent, ignoreSick);
   }
 
   // ================================================================ turn steps

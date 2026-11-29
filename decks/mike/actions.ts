@@ -1,5 +1,4 @@
 import * as C from '../../engine/cards/cards';
-import { MARK_UNBLOCKABLE_THIS_TURN } from './cards';
 import type { MikeGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
@@ -62,17 +61,6 @@ export function equipTo(
   for (const holder of game.battlefield) holder.marks &= ~mark;
   carrier.marks |= mark;
   game.say('equip', permanent.card, 'to', carrier.card);
-  return true;
-}
-
-export function useRoguesPassage(
-  game: MikeGame,
-  permanent: Permanent,
-  blockedAttacker: Permanent,
-): boolean {
-  if (!game.pay(Cost.parse('{4}'))) return false;
-  permanent.tapped = true;
-  blockedAttacker.marks |= MARK_UNBLOCKABLE_THIS_TURN;
   return true;
 }
 

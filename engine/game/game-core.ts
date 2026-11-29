@@ -156,9 +156,11 @@ import {
   rulesOf,
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
+import { isUnblockableThisTurn } from './game-types';
 import {
   activateAbility,
   activateFromGraveyard,
+  activateFromHand,
   useOurLoyaltyAbilities,
 } from './activated-abilities';
 import { reanimateAsAuraEnters, resolveReanimationSpell } from './reanimation';
@@ -1432,6 +1434,14 @@ export abstract class GameCore<S = unknown> {
   ): boolean {
     return activateAbility(this, permanent, abilityName, chosen);
   }
+  /** Activates an ability of a card in our hand by its name (a Spirit Guide's mana). */
+  activateFromHand(
+    card: CardDef,
+    abilityName: string,
+    chosen: Permanent[] = [],
+  ): boolean {
+    return activateFromHand(this, card, abilityName, chosen);
+  }
   /** Activates an ability of a card in our graveyard by its name (Cauldron Familiar's return). */
   activateFromGraveyard(
     card: CardDef,
@@ -2095,7 +2105,11 @@ export abstract class GameCore<S = unknown> {
 
   /** Can this attacker not be blocked (flying, shadow, "can't be blocked")? Decks override it. */
   evasive(permanent: Permanent): boolean {
-    return permanent.card.flying || this.ourCreaturesHave('flying');
+    return (
+      permanent.card.flying ||
+      this.ourCreaturesHave('flying') ||
+      isUnblockableThisTurn(permanent)
+    );
   }
   /** Do our creatures have this keyword from a card of ours (Lavaleaper's haste, Wonder's flying from the
    *  graveyard)? A creature's own keywords are on its card. */

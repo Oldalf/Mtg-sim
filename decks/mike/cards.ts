@@ -57,7 +57,6 @@ export const MARK_AQUEOUS_FORM = 1; // enchanted with Aqueous Form (can't be blo
 export const MARK_HAND_OF_VECNA = 2; // equipped with Hand of Vecna
 export const MARK_NERD_RAGE = 4; // enchanted with Nerd Rage
 export const MARK_ATOMIC_MICROSIZER = 8; // equipped with Atomic Microsizer
-export const MARK_UNBLOCKABLE_THIS_TURN = 16; // Rogue's Passage / Gingerbrute this turn
 
 /** Creatures that can't be blocked (or have shadow). */
 export const UNBLOCKABLE = new Set([

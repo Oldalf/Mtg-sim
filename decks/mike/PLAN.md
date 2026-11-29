@@ -7,7 +7,7 @@ Mono-blue card draw, bracket 2–3. "Mike" is the nickname (Mike Wazowski: one e
 
 ## Files
 
-- `cards.ts`: the card names and facts about them. `game.ts`: `MikeGame` (state, win checks, drawing and speed, combat, spells). `candidates.ts`: what the AI may do now, with a score. `actions.ts`: what some abilities do. `index.ts`: deck registration and --diag / --hands measures. `mulligan.ts`, `config.ts`, `tests/`.
+- `cards.ts`: the card names and facts about them. `game.ts`: `MikeGame` (state, win checks, drawing and speed, combat, spells). `candidates.ts`: what the AI may do now, with a score. `actions.ts`: what some abilities do. `index.ts`: deck registration and --diag / --hands measures. `mulligan.ts`, `config.ts`, `tests/`. Rogue's Passage is an engine card rule (`abilities.ts`: 'unblockable' until end of turn; U1b step 5a, 2026-11-29). It now taps itself before its {4} is paid, so it no longer makes {C} toward its own cost: 3 of 600 regress seeds changed, at most 0.1 point over 4,000 games; Pontus accepted the re-recorded baseline.
 
 U1b step 2 (2026-11-26): Shoreline Looter, Looter il-Kor, Roil Cartographer, Mystic Sanctuary's return and Flux are engine card rules (`engine/card-rules/`); Mike's choices for them are `instantOrSorceryToPutOnTop` and `handCardsToDiscardAndRedraw` in `game.ts`. The rest of Mike's cards wait for engine pieces (the root `PLAN.md`, U1b step 5a).
 

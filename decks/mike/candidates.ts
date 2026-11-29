@@ -33,7 +33,6 @@ import {
   equipTo,
   levelUpWizardClass,
   payAndTap,
-  useRoguesPassage,
 } from './actions';
 import type { MikeGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -610,7 +609,7 @@ function addCombatAbilityCandidate(
       );
     if (bigCreatures.length)
       add(20 + 4 * game.power(bigCreatures[0]), Cost.parse('{4}'), () =>
-        useRoguesPassage(game, permanent, bigCreatures[0]),
+        game.activateAbility(permanent, 'unblockable', [bigCreatures[0]]),
       );
   } else if (name === HAND_OF_VECNA) {
     const carrier = game.carrier();

@@ -14,11 +14,7 @@ import {
   JESKAS_WILL,
 } from './cards';
 import { LAND_SEARCH } from '../../engine/cards/card-facts';
-import {
-  activateCodie,
-  exileFromHand,
-  suspendProfaneTutor,
-} from './solver-actions';
+import { activateCodie, suspendProfaneTutor } from './solver-actions';
 import type { CodieGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
@@ -90,10 +86,7 @@ function addCodieCandidates(game: CodieGame, add: AddCandidate): void {
 /** Spirit Guides: exile one for mana when that lets us cast a spell we could not cast otherwise this turn. */
 function addSpiritGuideCandidates(game: CodieGame, add: AddCandidate): void {
   if (!game.config.guides_dev) return;
-  for (const [guideName, colour] of [
-    ['Elvish Spirit Guide', 'G'],
-    ['Simian Spirit Guide', 'R'],
-  ] as const) {
+  for (const guideName of ['Elvish Spirit Guide', 'Simian Spirit Guide']) {
     const guide = game.cardInHand(guideName);
     if (!guide) continue;
     const manaAvailable = game.availMana();
@@ -108,11 +101,7 @@ function addSpiritGuideCandidates(game: CodieGame, add: AddCandidate): void {
         card.manaValue === manaAvailable + 1,
     );
     if (unlocksSpell)
-      add(72, new Cost(), false, () => {
-        exileFromHand(game, guideName);
-        game.pool[colour] += 1;
-        return true;
-      });
+      add(72, new Cost(), false, () => game.activateFromHand(guide, 'mana'));
   }
 }
 

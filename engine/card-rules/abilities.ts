@@ -27,6 +27,39 @@ function artifactToSacrifice(
   return chosen[0] ?? game.artifactToSacrificeFor(source);
 }
 
+/** A Spirit Guide's "Exile this card from your hand: add one mana of its colour". */
+function spiritGuide(name: string, colour: 'G' | 'R'): CardRules {
+  return {
+    names: [name],
+    handAbilities: [
+      {
+        name: 'mana',
+        resolve(game, card) {
+          game.takeCard(card, 'hand');
+          game.putCard(card, 'exile');
+          game.pool[colour] += 1;
+        },
+      },
+    ],
+  };
+}
+
+/** The creature Rogue's Passage makes unblockable: the deck's pick, else our most powerful one that can be blocked. */
+function creatureForRoguesPassage(
+  game: GameCore,
+  chosen: Permanent[],
+): Permanent | null {
+  if (chosen[0]) return chosen[0];
+  const blockable = game
+    .creatures()
+    .filter((creature) => !game.evasive(creature));
+  return blockable.length
+    ? blockable.reduce((best, creature) =>
+        game.power(creature) > game.power(best) ? creature : best,
+      )
+    : null;
+}
+
 /** The Foods a cost makes us sacrifice: the deck's picks, else the first ones; null when there aren't enough. */
 function foodsToSacrifice(
   game: GameCore,
@@ -41,6 +74,25 @@ const isOnOurBattlefield = (game: GameCore, permanent: Permanent | null) =>
   permanent !== null && game.battlefield.includes(permanent);
 
 export const ABILITIES: CardRules[] = [
+  spiritGuide('Elvish Spirit Guide', 'G'),
+  spiritGuide('Simian Spirit Guide', 'R'),
+  {
+    names: ["Rogue's Passage"],
+    // ({T}: add {C} is the land's mana)
+    activatedAbilities: [
+      {
+        name: 'unblockable',
+        manaCost: '{4}',
+        tapsIt: true,
+        canActivate: (game, _passage, chosen) =>
+          creatureForRoguesPassage(game, chosen) !== null,
+        resolve(game, _passage, chosen) {
+          const creature = creatureForRoguesPassage(game, chosen)!;
+          game.giveUntilEndOfTurn(creature, { keywords: ['unblockable'] });
+        },
+      },
+    ],
+  },
   {
     names: ["Witch's Oven"],
     activatedAbilities: [

@@ -66,9 +66,10 @@ export interface ActivatedAbility {
   resolve(game: GameCore, permanent: Permanent, chosen: Permanent[]): void;
 }
 
-/** An ability activated while the card is in our graveyard (Cauldron Familiar: "Sacrifice a Food: return this card
- *  from your graveyard to the battlefield"). GameCore.activateFromGraveyard runs it. */
-export interface GraveyardAbility {
+/** An ability activated while the card is in our graveyard or hand (Cauldron Familiar: "Sacrifice a Food: return
+ *  this card from your graveyard to the battlefield"; Elvish Spirit Guide: "Exile this card from your hand: add {G}").
+ *  GameCore.activateFromGraveyard and activateFromHand run it. */
+export interface ZoneAbility {
   name: string;
   /** Can it be activated now? `chosen`: as for resolve. */
   canActivate?(game: GameCore, card: CardDef, chosen: Permanent[]): boolean;
@@ -294,7 +295,12 @@ export interface CardRules {
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
   /** The abilities it has while in our graveyard. */
-  graveyardAbilities?: GraveyardAbility[];
+  graveyardAbilities?: ZoneAbility[];
+  /** The abilities it has while in our hand. */
+  handAbilities?: ZoneAbility[];
+  /** On the battlefield: the mana it taps for, as GameCore.manaSourceKind names it ('W', 'C2'...), or null for none
+   *  now (Legion's Landing: {W} once it has become Adanto). */
+  manaSourceKind?(game: GameCore, permanent: Permanent): string | null;
   /** Which loyalty ability its controller uses this turn, by name (null for none): the card's sensible default.
    *  GameCore.chooseLoyaltyAbility asks it; a deck overrides that. */
   chooseLoyaltyAbility?(game: GameCore, permanent: Permanent): string | null;

@@ -6,7 +6,7 @@ Mardu Vampire tribal / aristocrats, bracket 2–3. It is William's deck, not Pon
 
 ## Files
 
-- `cards.ts`: the card names, the Vampire check, the tokens, `VALUE` and `HOLD`. `game.ts`: `EdgarGame` (state, win check, anthems, upkeep and end step, tutors, the planner's score). `triggers.ts`: enter, death and attack triggers. `actions.ts`: sacrifice outlets, the all-in sacrifice turn, prepared spells, activated abilities. `candidates.ts`: what the AI may do now, with a score. `index.ts`: deck registration and the `--diag` / `--hands` measures. `mulligan.ts`, `config.ts`, `tests/`.
+- `cards.ts`: the card names, the Vampire check, the tokens, `VALUE` and `HOLD`. `game.ts`: `EdgarGame` (state, win check, anthems, upkeep and end step, tutors, the planner's score). `triggers.ts`: enter, death and attack triggers. `actions.ts`: sacrifice outlets, the all-in sacrifice turn, prepared spells, activated abilities. `candidates.ts`: what the AI may do now, with a score. `index.ts`: deck registration and the `--diag` / `--hands` measures. `mulligan.ts`, `config.ts`, `tests/`. Legion's Landing's {W} as Adanto is an engine card rule (`attack-triggers.ts`, the hook `manaSourceKind`; U1b step 5a, 2026-11-29).
 
 ## How the deck wins (Pontus, 2026-11-14)
 

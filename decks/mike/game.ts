@@ -49,7 +49,6 @@ import {
   MARK_AQUEOUS_FORM,
   MARK_ATOMIC_MICROSIZER,
   MARK_NERD_RAGE,
-  MARK_UNBLOCKABLE_THIS_TURN,
   MARK_HAND_OF_VECNA,
   NERD_RAGE,
   ONEIROPHAGE,
@@ -76,6 +75,7 @@ import {
   Permanent,
   WinAttempt,
   Zone,
+  isUnblockableThisTurn,
 } from '../../engine/game/game-types';
 import { GameWithoutKillSearch } from '../../engine/game/game';
 import { firstMax, firstMin } from '../../engine/util/lists';
@@ -441,14 +441,16 @@ export class MikeGame extends GameWithoutKillSearch {
     return (
       card.flying ||
       UNBLOCKABLE.has(card.name) ||
-      (permanent.marks & (MARK_AQUEOUS_FORM | MARK_UNBLOCKABLE_THIS_TURN)) !== 0
+      (permanent.marks & MARK_AQUEOUS_FORM) !== 0 ||
+      isUnblockableThisTurn(permanent)
     );
   }
   override evasion(permanent: Permanent): Evasion {
     const card = this.effectiveCard(permanent);
     if (
       UNBLOCKABLE.has(card.name) ||
-      (permanent.marks & (MARK_AQUEOUS_FORM | MARK_UNBLOCKABLE_THIS_TURN)) !== 0
+      (permanent.marks & MARK_AQUEOUS_FORM) !== 0 ||
+      isUnblockableThisTurn(permanent)
     )
       return 'unblockable';
     return card.flying ? 'flying' : 'none';
@@ -623,7 +625,6 @@ export class MikeGame extends GameWithoutKillSearch {
     this.nerdRageAttackedThisTurn = false;
     this.vecnaX = 0;
     for (const permanent of this.battlefield) {
-      permanent.marks &= ~MARK_UNBLOCKABLE_THIS_TURN;
       permanent.exhausted = false;
     }
   }

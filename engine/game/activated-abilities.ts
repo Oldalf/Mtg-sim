@@ -6,7 +6,7 @@
  */
 import { Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
-import type { ActivatedAbility } from '../card-rules/card-rules';
+import type { ActivatedAbility, ZoneAbility } from '../card-rules/card-rules';
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from './game-core';
 import type { Permanent } from './game-types';
@@ -85,10 +85,35 @@ export function activateFromGraveyard(
   abilityName: string,
   chosen: Permanent[] = [],
 ): boolean {
+  if (!game.graveyard.includes(card)) return false;
   const ability = rulesOf(card)?.graveyardAbilities?.find(
     (graveyardAbility) => graveyardAbility.name === abilityName,
   );
-  if (!ability || !game.graveyard.includes(card)) return false;
+  return activateZoneAbility(game, card, ability, chosen);
+}
+
+/** Activates an ability of a card in our hand (a Spirit Guide's mana). Returns false when it can't be activated
+ *  now. */
+export function activateFromHand(
+  game: GameCore,
+  card: CardDef,
+  abilityName: string,
+  chosen: Permanent[] = [],
+): boolean {
+  if (!game.hand.includes(card)) return false;
+  const ability = rulesOf(card)?.handAbilities?.find(
+    (handAbility) => handAbility.name === abilityName,
+  );
+  return activateZoneAbility(game, card, ability, chosen);
+}
+
+function activateZoneAbility(
+  game: GameCore,
+  card: CardDef,
+  ability: ZoneAbility | undefined,
+  chosen: Permanent[],
+): boolean {
+  if (!ability) return false;
   if (!(ability.canActivate?.(game, card, chosen) ?? true)) return false;
   ability.resolve(game, card, chosen);
   return true;

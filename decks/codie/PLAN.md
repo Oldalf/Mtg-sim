@@ -7,7 +7,7 @@ Five-colour spells combo, bracket 4 (borderline 5). **Not Pontus's deck**: he wa
 
 ## Files
 
-- `cards.ts`: the card names and facts about them. `game.ts`: `CodieGame` (state, hooks, turn steps). `candidates.ts`: what the AI may do while developing. `spells.ts`: what the spells do when they resolve. `solver.ts`: the kill search. `solver-actions.ts`: the solver's moves. `finishers.ts`: the kill itself (X spell, copies, backup). `index.ts`: deck registration and --diag measures. `mulligan.ts`, `config.ts`, `tests/`.
+- `cards.ts`: the card names and facts about them. `game.ts`: `CodieGame` (state, hooks, turn steps). `candidates.ts`: what the AI may do while developing. `spells.ts`: what the spells do when they resolve. `solver.ts`: the kill search. `solver-actions.ts`: the solver's moves. `finishers.ts`: the kill itself (X spell, copies, backup). `index.ts`: deck registration and --diag measures. `mulligan.ts`, `config.ts`, `tests/`. The Spirit Guides' mana is an engine card rule (`abilities.ts`, `handAbilities`, run by `activateFromHand` in the candidates and the solver; U1b step 5a, 2026-11-29).
 
 ## Simulation rules (agreed 2026-11-10)
 
