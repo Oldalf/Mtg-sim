@@ -129,7 +129,7 @@ export abstract class CreatureDeckGame extends GameWithoutKillSearch {
   gainLifeFromLifelink(connected: Permanent[]): void {
     for (const permanent of connected)
       if (
-        permanent.card.keywords.has('lifelink') ||
+        this.hasOwnKeyword(permanent, 'lifelink') ||
         this.ourCreaturesHave('lifelink')
       )
         this.gainLife(this.power(permanent));

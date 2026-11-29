@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -39,6 +39,7 @@ import { RAMP_SPELLS } from './ramp-spells';
 import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 import { MONARCH } from './monarch';
+import { TOKEN_COPIES } from './token-copies';
 
 /** How a spell was cast, for a rule that cares. */
 export interface HowCast {
@@ -152,6 +153,13 @@ export interface CardRules {
   ): number | { power: number; toughness: number };
   /** While it is on the battlefield: the keywords our creatures have from it (Lavaleaper: haste). */
   givesOurCreaturesKeywords?(game: GameCore, permanent: Permanent): string[];
+  /** While it is on the battlefield: the keywords one creature of ours has from it (Ardyn: Demons have menace,
+   *  lifelink and haste). GameCore.hasOwnKeyword asks it. */
+  keywordsItGivesTo?(
+    game: GameCore,
+    permanent: Permanent,
+    creature: Permanent,
+  ): string[];
   /** While this card is in our graveyard: the keywords our creatures have from it (Wonder: flying, with an Island). */
   givesOurCreaturesKeywordsFromGraveyard?(game: GameCore): string[];
   /** Another creature of ours is entering, while it is on the battlefield: what it enters with (a replacement, before
@@ -268,6 +276,7 @@ for (const rules of [
   ...TOKENS_AND_LIFE_GAIN,
   ...UNTIL_END_OF_TURN,
   ...MONARCH,
+  ...TOKEN_COPIES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -582,6 +591,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.manaMultiplier !== undefined ||
       rules.powerAndToughnessBonus !== undefined ||
       rules.givesOurCreaturesKeywords !== undefined ||
+      rules.keywordsItGivesTo !== undefined ||
       rules.givesOurCreaturesKeywordsFromGraveyard !== undefined ||
       rules.costReduction !== undefined ||
       rules.onLandTappedForMana !== undefined ||
@@ -632,6 +642,22 @@ export function bonusFromPermanents(
     total += typeof bonus === 'number' ? bonus : bonus[which];
   }
   return total;
+}
+
+/** Does one of our permanents give this creature the keyword (Ardyn's Demons)? */
+export function isKeywordGivenByOurPermanents(
+  game: GameCore,
+  creature: Permanent,
+  keyword: string,
+): boolean {
+  for (const permanent of game.battlefield)
+    if (
+      rulesOf(permanent.card)
+        ?.keywordsItGivesTo?.(game, permanent, creature)
+        .includes(keyword)
+    )
+      return true;
+  return false;
 }
 
 /** Do our creatures have this keyword from a permanent of ours (Lavaleaper) or a card in our graveyard (Wonder)? */

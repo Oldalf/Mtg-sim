@@ -142,6 +142,7 @@ import {
   lifeGainTriggers,
   sacrificeTriggers,
   ourCreaturesHaveKeywordFromCards,
+  isKeywordGivenByOurPermanents,
   replacementsAsAnotherOfOursEnters,
   combatDamageTriggerOf,
   opponentCastTriggers,
@@ -1149,12 +1150,14 @@ export abstract class GameCore<S = unknown> {
     for (const permanent of this.battlefield) permanent.untilEndOfTurn = null;
   }
 
-  /** Does this permanent have the keyword itself: printed, or given until end of turn? (What our cards give all our
-   *  creatures is ourCreaturesHave.) */
+  /** Does this permanent have the keyword itself: printed, given until end of turn, or given to it by a permanent of
+   *  ours (Ardyn's Demons)? (What our cards give all our creatures is ourCreaturesHave.) */
   hasOwnKeyword(permanent: Permanent, keyword: string): boolean {
     return (
       permanent.card.keywords.has(keyword) ||
-      (permanent.untilEndOfTurn?.keywords.includes(keyword) ?? false)
+      (permanent.untilEndOfTurn?.keywords.includes(keyword) ?? false) ||
+      (this.mayHaveStaticEffects &&
+        isKeywordGivenByOurPermanents(this, permanent, keyword))
     );
   }
 
@@ -2001,7 +2004,7 @@ export abstract class GameCore<S = unknown> {
       permanent.card.isCreature &&
       !permanent.tapped &&
       (!permanent.sick ||
-        permanent.card.haste ||
+        this.hasOwnKeyword(permanent, 'haste') ||
         this.ourCreaturesHave('haste')) &&
       this.power(permanent) > 0
     );

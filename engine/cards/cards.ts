@@ -392,6 +392,53 @@ export function makeToken(
   return card;
 }
 
+/** The type lines of token copies whose creature types were changed (makeTokenCopy); hasCreatureType reads them. */
+const COPY_TYPE_LINES = new WeakMap<CardDef, string>();
+
+/** What a token copy is "except" (rule 707.9b; Ardyn's Starscourge: "except it's a 5/5 black Demon"). */
+export interface CopyException {
+  power: number;
+  toughness: number;
+  colour: string;
+  creatureTypes: string[];
+}
+
+/** A token copy of a card, except it has this power, toughness, colour and these creature types (Starscourge). It
+ *  keeps the card's name (so its rules), cost, text, keywords, card types and supertypes; its creature types are the
+ *  new ones only. Enter it as a token (createTokens). Same card and exception = same definition.
+ *  CHECK WHEN ANOTHER DECK PLAYS IT: its colours are the new one plus the colours of its cost (coloursOf reads the
+ *  cost); the rule: the new colour only. */
+export function makeTokenCopy(card: CardDef, except: CopyException): CardDef {
+  const key = `copy:${card.name}:${except.power}/${except.toughness}:${except.colour}:${except.creatureTypes.join(' ')}`;
+  let copy = CACHE.get(key);
+  if (copy === undefined) {
+    const data = cardDatabase()[card.name] ?? {};
+    const cardTypes = (data.type_line ?? 'Creature').split(' — ')[0];
+    const typeLine = `${cardTypes} — ${except.creatureTypes.join(' ')}`;
+    copy = new CardDef(
+      card.name,
+      {
+        ...data,
+        type_line: typeLine,
+        power: String(except.power),
+        toughness: String(except.toughness),
+      },
+      {
+        name: card.logName,
+        face: {
+          power: except.power,
+          toughness: except.toughness,
+          colours: colourWords(except.colour),
+          keywords: [...card.keywords],
+        },
+      },
+    );
+    COPY_TYPE_LINES.set(copy, typeLine);
+    CACHE.set(key, copy);
+  }
+  return copy;
+}
+
 /** An artifact token: Treasure, Food, Clue, or with power and toughness an artifact creature (a Servo).
  *  Colourless. Same name and stats = same definition. */
 export function makeArtifactToken(
@@ -462,10 +509,12 @@ export function cyclingCost(card: CardDef): Cost | null {
 }
 
 /** Is the card a creature of this type ("Demon", "Vampire")? A token has the types in its name ("Zombie Druid");
- *  a card reads its type line. (Edgar's isVampire predates this and does the same.) */
+ *  a card reads its type line, a token copy its own (makeTokenCopy). (Edgar's isVampire predates this and does the
+ *  same.) */
 export function hasCreatureType(card: CardDef, creatureType: string): boolean {
   if (card.isToken) return card.name.split(' ').includes(creatureType);
-  const typeLine = cardDatabase()[card.name]?.type_line ?? '';
+  const typeLine =
+    COPY_TYPE_LINES.get(card) ?? cardDatabase()[card.name]?.type_line ?? '';
   return typeLine.includes(creatureType);
 }
 

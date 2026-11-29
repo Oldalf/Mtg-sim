@@ -90,17 +90,50 @@ export function runArdynTests(): boolean {
     );
   }
   {
-    const game = board([ARDYN], [], ['Gray Merchant of Asphodel']);
-    game.starscourge();
+    const game = board(
+      [ARDYN, 'Roaming Throne'],
+      [],
+      ['Gray Merchant of Asphodel'],
+    );
+    game.enterStep('combat');
     const copy = game.findPermanent('Gray Merchant of Asphodel');
     check(
-      'Starscourge: a 5/5 Demon copy that drains for our devotion (Ardyn BBB)',
+      'Starscourge: a 5/5 Demon token copy; Roaming Throne doubles its enter trigger, which drains for our devotion (Ardyn BBB and its own BB)',
       [
         copy ? game.power(copy) : null,
-        copy ? isDemon(copy.card) : null,
+        copy ? [copy.token, isDemon(copy.card)] : null,
         40 - game.life[0],
       ],
-      [5, true, 3],
+      [5, [true, true], 10],
+    );
+    check(
+      'Ardyn: Demons have menace, lifelink and haste',
+      copy
+        ? ['menace', 'lifelink', 'haste'].map((keyword) =>
+            game.hasOwnKeyword(copy, keyword),
+          )
+        : null,
+      [true, true, true],
+    );
+  }
+  {
+    const game = board(['Unholy Annex', 'Rune-Scarred Demon']);
+    const lifeBefore = game.myLife;
+    game.endStep();
+    check(
+      'Unholy Annex with a Demon: a card, each opponent loses 2 and we gain 2',
+      [game.hand.length, 40 - game.life[0], game.myLife - lifeBefore],
+      [1, 2, 2],
+    );
+  }
+  {
+    const game = board(['Unholy Annex']);
+    const lifeBefore = game.myLife;
+    game.endStep();
+    check(
+      'Unholy Annex without a Demon: a card, and we lose 2',
+      [game.hand.length, lifeBefore - game.myLife],
+      [1, 2],
     );
   }
   {

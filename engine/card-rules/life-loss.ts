@@ -2,8 +2,21 @@
  * Cards that care about life being lost: the opponents' (doubled, given back to us, lost again) and ours (cards drawn).
  */
 import type { CardRules } from './card-rules';
+import { hasCreatureType } from '../cards/cards';
 
 export const LIFE_LOSS: CardRules[] = [
+  {
+    names: ['Unholy Annex'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Ritual Chamber (the room's other door: a 6/6 flying Demon) is not modelled.
+    onEndStep(game) {
+      game.draw(1);
+      const controlsDemon = game.battlefield.some((permanent) =>
+        hasCreatureType(permanent.card, 'Demon'),
+      );
+      if (controlsDemon) game.drainAllOpponents(2);
+      else game.loseLife(2);
+    },
+  },
   {
     names: ['Gray Merchant of Asphodel'],
     onEnter(game) {

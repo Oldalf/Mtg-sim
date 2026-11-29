@@ -8,11 +8,9 @@ export const BLOODLETTER = 'Bloodletter of Aclazotz';
 export const EXQUISITE_BLOOD = 'Exquisite Blood';
 export const VILIS = 'Vilis, Broker of Blood';
 
-/** Starscourge's token copies: 5/5 black Demons named after the card they copy (so their own triggers work). */
-export const STARSCOURGE_COPIES = new WeakSet<CardDef>();
-
+/** A Demon (Starscourge's token copies too: makeTokenCopy). */
 export function isDemon(card: CardDef): boolean {
-  return STARSCOURGE_COPIES.has(card) || hasCreatureType(card, 'Demon');
+  return hasCreatureType(card, 'Demon');
 }
 
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */
