@@ -1,6 +1,6 @@
 /**
  * The "Max speed" abilities (speed: engine/game/speed.ts; "Start your engines!" is read from the card text as each
- * permanent enters): Muraganda Raceway's mana, Avishkar Raceway's draw.
+ * permanent enters): Muraganda Raceway's mana, Avishkar Raceway's draw. Vnwxt's double draw is in draw-triggers.ts.
  */
 import type { CardRules } from './card-rules';
 
@@ -30,11 +30,6 @@ export const SPEED: CardRules[] = [
   {
     names: ['Amonkhet Raceway'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: its max-speed haste ({T}: target creature gains haste) isn't modelled.
-  },
-  {
-    names: ['Vnwxt, Verbose Host'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its max-speed double draw is Mike's (decks/mike/game.ts cardsPerDrawEvent;
-    // the draw-replacements row). No maximum hand size is GameCore.hasNoMaximumHandSize.
   },
   {
     names: ['Slick Imitator'],

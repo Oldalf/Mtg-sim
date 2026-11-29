@@ -32,7 +32,6 @@ function board(
   const game = new MikeGame([], library, new Rng(1), { ...CFG, ...config });
   game.startTurn();
   game.turn = 6;
-  game.drawStepOpen = false;
   for (const landName of lands) {
     const card = C.get(landName);
     const permanent = new Permanent(card, card.land);
@@ -116,7 +115,7 @@ export function runMikeTests(): boolean {
     2,
   );
   game = board([TEFERIS_AGELESS_INSIGHT], []);
-  game.drawStepOpen = true;
+  game.enterStep('draw');
   game.draw(1);
   check(
     'Teferi: the first draw of the draw step is just one card',
@@ -133,12 +132,20 @@ export function runMikeTests(): boolean {
   );
   game = board([TEFERIS_AGELESS_INSIGHT, VNWXT], []);
   game.speed = 4;
-  game.drawStepOpen = true;
+  game.enterStep('draw');
   game.draw(1);
   check(
     'Teferi + Vnwxt: the draw step gives three (the first card is exempt from Teferi)',
     game.hand.length,
     3,
+  );
+  game = board([TEFERIS_AGELESS_INSIGHT, VNWXT, PSYCHOSIS_CRAWLER], []);
+  game.speed = 3;
+  game.draw(1);
+  check(
+    "Teferi's two cards are decided before Crawler's drain gives Vnwxt max speed",
+    [game.hand.length, game.speed],
+    [2, 4],
   );
 
   // ---- draw triggers
@@ -157,7 +164,7 @@ export function runMikeTests(): boolean {
   check(
     'Ominous Seas: seven draws, seven counters, no Kraken',
     [
-      game.findPermanent(OMINOUS_SEAS)!.counters,
+      game.findPermanent(OMINOUS_SEAS)!.otherCounters,
       game.battlefield.filter((permanent) => permanent.card === TOK.kraken)
         .length,
     ],
@@ -167,7 +174,7 @@ export function runMikeTests(): boolean {
   check(
     'Ominous Seas: the eighth draw makes an 8/8 Kraken',
     [
-      game.findPermanent(OMINOUS_SEAS)!.counters,
+      game.findPermanent(OMINOUS_SEAS)!.otherCounters,
       game.battlefield.filter((permanent) => permanent.card === TOK.kraken)
         .length,
     ],

@@ -4,8 +4,8 @@
  *
  * Files:
  *   cards.ts       the card names and the facts about them (values, the marks on permanents, tokens)
- *   game.ts        this file: MikeGame, its state, win checks, drawing, combat and spells
- *   drawing.ts     one card drawn (or the empty library) and what each draw triggers
+ *   game.ts        this file: MikeGame, its state, win checks, combat and spells
+ *   drawing.ts     a draw from an empty library, and the order of the draw triggers
  *   candidates.ts  everything the AI may do now, with a score each (cards in hand and abilities)
  *   actions.ts     what some abilities do when the AI picks them
  *
@@ -15,7 +15,7 @@
  *   - all three opponents at 0 life (40 each): Psychosis Crawler pings per draw, combat, Krakens, Hand of Vecna...
  * Second measure: first opponent dead.
  * Drawing: Vnwxt at max speed and Teferi's Ageless Insight double draws; every card drawn feeds the payoffs
- * (Crawler, Ominous Seas, Skymage, Oneirophage, Messenger, Mystic, Krang...). Drawing from an empty library
+ * (Crawler, Ominous Seas, Skymage, Oneirophage, Messenger, Mystic, Krang...): engine card rules. Drawing from an empty library
  * follows the replacement effects: win (Maniac / Jace), Ormos counters, Living Conundrum skips, else we lose.
  * The AI only draws its last cards when it is safe (a win piece or Conundrum / Ormos on the battlefield).
  * Combat: flyers and unblockable creatures connect, half the ground attackers are blocked (engine rules).
@@ -44,7 +44,6 @@ import {
   DRAW_SPELLS_WORTH_COPYING,
   SLICK_IMITATOR,
   JACE,
-  KRANG,
   LABORATORY_MANIAC,
   EMRAKULS_MESSENGER,
   MISCHIEVOUS_MYSTIC,
@@ -69,7 +68,11 @@ import {
   WIZARD_CLASS,
 } from './cards';
 import { buildCandidates } from './candidates';
-import { drawOneCard, triggerOnCardDrawn } from './drawing';
+import {
+  DRAW_TRIGGER_ORDER,
+  drawFromEmptyLibrary,
+  noteLibraryEmptied,
+} from './drawing';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -101,8 +104,6 @@ export class MikeGame extends GameWithoutKillSearch {
   override colors = ['U'];
 
   opponentLostLifeThisTurn = false; // an opponent lost life this turn
-  drawsThisTurn = 0; // cards drawn this turn
-  drawStepOpen = false; // the first draw of the draw step hasn't happened yet
   inCombat = false;
   vecnaX = 0; // Hand of Vecna's X, set at the beginning of combat
   nerdRageAttackedThisTurn = false; // an attack with Nerd Rage's creature this turn
@@ -145,9 +146,6 @@ export class MikeGame extends GameWithoutKillSearch {
     }
     return count;
   }
-  drawTriggerMultiplier(): number {
-    return this.countOnBattlefield(KRANG) > 0 ? 2 : 1;
-  }
   override hasNoMaximumHandSize(): boolean {
     return (
       this.isOnBattlefield(VNWXT) ||
@@ -160,7 +158,7 @@ export class MikeGame extends GameWithoutKillSearch {
     );
   }
   /** Effective card of a permanent (Aurora Shifter may be a copy of something). */
-  effectiveCard(permanent: Permanent): CardDef {
+  override effectiveCard(permanent: Permanent): CardDef {
     return permanent.card.name === AURORA_SHIFTER && this.shifterCopy
       ? this.shifterCopy
       : permanent.card;
@@ -203,7 +201,7 @@ export class MikeGame extends GameWithoutKillSearch {
     const mill = this.milled;
     this.milled = this.toadWon = false;
     this.winHow = null;
-    if (mill && !this.library.length) this.drawOne();
+    if (mill && !this.library.length) this.drawFromEmptyLibrary();
   }
   /** How close to winning the others think we are: a win piece out and a small library, or a Toad near twenty. */
   override podClose(): number {
@@ -321,7 +319,7 @@ export class MikeGame extends GameWithoutKillSearch {
   noteTurnEnd(): void {
     this.handEnd[this.turn] = this.hand.length;
     this.libEnd[this.turn] = this.library.length;
-    this.drawsByTurn[this.turn] = this.drawsThisTurn;
+    this.drawsByTurn[this.turn] = this.cardsDrawnThisTurn;
     this.castsByTurn[this.turn] = this.spellsCast;
   }
 
@@ -346,37 +344,54 @@ export class MikeGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ drawing
-  /** How many cards one "draw a card" event gives, with Vnwxt at max speed and Teferi's Ageless Insight. */
-  cardsPerDrawEvent(exempt: boolean): number {
+  /** For planning: how many cards one "draw a card" effect gives, with Vnwxt at max speed and Teferi's Ageless
+   *  Insight (the engine's draw replacements do the drawing: engine/card-rules/draw-triggers.ts). */
+  cardsPerDrawEvent(): number {
     const vnwxtAtMaxSpeed = this.hasMaxSpeed() && this.isOnBattlefield(VNWXT);
     const hasTeferi = this.isOnBattlefield(TEFERIS_AGELESS_INSIGHT);
-    if (vnwxtAtMaxSpeed)
-      return (exempt ? 1 : hasTeferi ? 2 : 1) + (hasTeferi ? 2 : 1);
-    return hasTeferi && !exempt ? 2 : 1;
+    return (vnwxtAtMaxSpeed ? 2 : 1) * (hasTeferi ? 2 : 1);
   }
-  override draw(count = 1): void {
-    for (let i = 0; i < count && !this.milled && !this.died; i++) {
-      const exempt = this.drawStepOpen;
-      this.drawStepOpen = false;
-      const drawsPerEvent = this.cardsPerDrawEvent(exempt);
-      for (
-        let drawNumber = 0;
-        drawNumber < drawsPerEvent && !this.milled && !this.died;
-        drawNumber++
+  override draw(count = 1, source: string | null = null): void {
+    super.draw(count, source);
+    noteLibraryEmptied(this);
+  }
+  override drawFromEmptyLibrary(): void {
+    drawFromEmptyLibrary(this);
+  }
+  /** Psychosis Crawler's drains, for the win's label. */
+  override drainEach(amount: number, sourceName: string | null = null): number {
+    const lost = super.drainEach(amount, sourceName);
+    if (sourceName === PSYCHOSIS_CRAWLER) this.crawlerDrain += lost;
+    return lost;
+  }
+  /** Mike's order for triggers at the same time: the draw triggers as the deck always ran them. */
+  override orderSimultaneousTriggers(permanents: Permanent[]): Permanent[] {
+    const rank = (permanent: Permanent) => {
+      const index = DRAW_TRIGGER_ORDER.indexOf(
+        this.effectiveCard(permanent).name,
+      );
+      return index < 0 ? DRAW_TRIGGER_ORDER.length : index;
+    };
+    return permanents
+      .map((permanent, index) => ({ permanent, index }))
+      .sort(
+        (first, second) =>
+          rank(first.permanent) - rank(second.permanent) ||
+          first.index - second.index,
       )
-        this.drawOne();
-    }
+      .map(({ permanent }) => permanent);
   }
-  /** One card actually drawn (or the empty-library replacement). */
-  drawOne(): void {
-    drawOneCard(this);
-  }
-  drawTriggers(): void {
-    triggerOnCardDrawn(this);
+  /** Wizard Class's counter (and any "target creature you control"): an evasive attacker. */
+  override creatureForCounter(
+    except: Permanent | null = null,
+  ): Permanent | null {
+    return this.counterTarget(except);
   }
   /** The creature to put a +1/+1 counter on: an evasive attacker. */
-  counterTarget(): Permanent | null {
-    const permanents = this.creatures();
+  counterTarget(except: Permanent | null = null): Permanent | null {
+    const permanents = this.creatures().filter(
+      (permanent) => permanent !== except,
+    );
     if (!permanents.length) return null;
     return firstMax(
       permanents,
@@ -386,7 +401,7 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   /** Cards one effect would draw, counting the doublers (a rough count; each event is not the first of the draw step). */
   cardsDrawnBy(eventCount: number): number {
-    return eventCount * this.cardsPerDrawEvent(false);
+    return eventCount * this.cardsPerDrawEvent();
   }
   /** Cards drawn by a Windfall / Flux that discards k cards, with the Slick Imitator copy (it discards what was just drawn). */
   refillDraws(discardCount: number, flux: boolean): number {
@@ -422,7 +437,7 @@ export class MikeGame extends GameWithoutKillSearch {
   /** The biggest number of draw events an effect may have (X spells). */
   maxDrawEvents(): number {
     if (this.isSafeToEmptyLibrary()) return 99;
-    const per = this.cardsPerDrawEvent(false);
+    const per = this.cardsPerDrawEvent();
     return Math.max(
       0,
       Math.floor(
@@ -604,8 +619,6 @@ export class MikeGame extends GameWithoutKillSearch {
     this.purgeSpawns();
     super.startTurn();
     this.opponentLostLifeThisTurn = false;
-    this.drawsThisTurn = 0;
-    this.drawStepOpen = true;
     this.inCombat = false;
     this.nerdRageAttackedThisTurn = false;
     this.vecnaX = 0;
@@ -614,12 +627,10 @@ export class MikeGame extends GameWithoutKillSearch {
     }
   }
   override playLand(): void {
-    this.drawStepOpen = false;
     this.applyTableLifeLoss();
     super.playLand();
   }
   override develop(main2 = false): boolean {
-    this.drawStepOpen = false;
     return super.develop(main2);
   }
   override endTurn(): void {
@@ -835,7 +846,7 @@ export class MikeGame extends GameWithoutKillSearch {
       if (this.evasive(permanent)) value += 2 * this.power(permanent);
     }
     const seas = this.findPermanent(OMINOUS_SEAS);
-    if (seas) value += 3 * seas.counters;
+    if (seas) value += 5 * (seas.otherCounters ?? 0); // its foreshadow counters
     // the mill: progress is good only when it is safe (a win piece on the battlefield)
     const lib = this.library.length;
     if (this.hasMillWinPiece()) value += 120 + 2 * (60 - lib);

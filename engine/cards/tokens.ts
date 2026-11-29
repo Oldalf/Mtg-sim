@@ -16,6 +16,10 @@ export const CLUE = makeArtifactToken('Clue');
 
 /** "Sacrifice this token: Add {C}." Spent like a Treasure: last. */
 export const ELDRAZI_SPAWN = makeToken('Eldrazi Spawn', 0, 1);
+/** Ominous Seas' 8/8 Kraken. */
+export const KRAKEN = makeToken('Kraken', 8, 8, 'blue');
+/** Mischievous Mystic's 1/1 Faerie with flying. */
+export const FLYING_FAERIE = makeToken('Faerie', 1, 1, 'blue', ['flying']);
 /** Woe Strider's Goat. */
 export const GOAT = makeToken('Goat', 0, 1, 'white');
 /** A 2/2 black Zombie (Grave Titan). */

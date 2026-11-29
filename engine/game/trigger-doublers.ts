@@ -23,6 +23,15 @@ export function triggerCount(game: GameCore, permanent: Permanent): number {
   return count;
 }
 
+/** How many times a "whenever you draw" trigger of this permanent triggers: Roaming Throne, and Krang, the
+ *  All-Powerful's one more for each Krang (its own second-card trigger too). */
+export function drawTriggerCount(game: GameCore, permanent: Permanent): number {
+  return (
+    triggerCount(game, permanent) +
+    game.countOnBattlefield('Krang, the All-Powerful')
+  );
+}
+
 /** How many times this permanent's enter trigger triggers (Roaming Throne and Panharmonicon). */
 export function enterTriggerCount(
   game: GameCore,

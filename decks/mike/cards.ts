@@ -1,6 +1,10 @@
 /** The cards of the Mike deck that have rules of their own, and the facts about them. */
 import * as C from '../../engine/cards/cards';
-import { makeToken } from '../../engine/cards/cards';
+import {
+  ELDRAZI_SPAWN,
+  FLYING_FAERIE,
+  KRAKEN,
+} from '../../engine/cards/tokens';
 
 export const VNWXT = 'Vnwxt, Verbose Host';
 export const PSYCHOSIS_CRAWLER = 'Psychosis Crawler';
@@ -46,10 +50,11 @@ export const LOG_TRACKERS = [
   'Energy Reserve',
 ];
 
+/** The engine's tokens (engine/cards/tokens.ts): its draw triggers make them. */
 export const TOK = {
-  kraken: makeToken('Kraken', 8, 8, 'blue'),
-  spawn: makeToken('Eldrazi Spawn', 0, 1),
-  faerie: makeToken('Faerie', 1, 1, 'blue', ['flying']),
+  kraken: KRAKEN,
+  spawn: ELDRAZI_SPAWN,
+  faerie: FLYING_FAERIE,
 };
 
 /** Permanent.marks bits. */

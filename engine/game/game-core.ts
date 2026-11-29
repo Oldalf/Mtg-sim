@@ -126,6 +126,8 @@ import {
   triggersOnDeath,
   triggersOnOtherPlayersCreatureDeath,
   replacementsOfFirstDraw,
+  drawReplacementFor,
+  triggersOnCardDrawn,
   graveyardLeaveTriggers,
   hasStaticEffect,
   millTriggers,
@@ -275,6 +277,9 @@ export abstract class GameCore<S = unknown> {
   isCast = 0;
   attacked = false;
   firstDrawDone = false;
+  /** Cards we drew this turn ("your second card each turn": Emrakul's Messenger, Mischievous Mystic, Krang). */
+  cardsDrawnThisTurn = 0;
+  hasDrawnInThisDrawStep = false;
   wallUsed = false;
   /** Instant speed on the opponents' turns (engine/game/instant-speed.ts): we are in that window now, sorceries
    *  have flash this turn (Borne Upon a Wind, Emergence Zone), the next sorcery has flash (Quicken), and how many
@@ -870,12 +875,58 @@ export abstract class GameCore<S = unknown> {
 
   /** Draws cards. `_source` names the card that makes us draw (a deck may count what each card gives it). */
   draw(count = 1, _source: string | null = null): void {
-    for (let i = 0; i < count; i++) {
-      if (!this.library.length) return;
-      if (!this.firstDrawDone) replacementsOfFirstDraw(this);
-      this.firstDrawDone = true;
-      this.putCard(this.takeTopCardsOfLibrary(1)[0], 'hand');
+    for (let i = 0; i < count && !this.died; i++) this.drawOrReplace();
+  }
+  /** One draw (rules 121.6, 614): the replacements are decided first (a trigger can't resolve in the middle of a
+   *  draw), then the cards are drawn one at a time, each with its triggers. */
+  private drawOrReplace(): void {
+    this.cardsDecidedForThisDraw = 0;
+    const cardCount = this.cardsOneDrawGives([]);
+    for (let i = 0; i < cardCount && !this.died; i++) this.drawOneCard();
+  }
+  /** How many cards a draw gives: a "draw two instead" that applies and hasn't replaced this draw yet makes it two
+   *  draws, each of which the others may replace again (Vnwxt and Teferi's Ageless Insight: four). */
+  private cardsOneDrawGives(appliedReplacements: Permanent[]): number {
+    const replacement = drawReplacementFor(this, appliedReplacements);
+    if (replacement === null) {
+      this.cardsDecidedForThisDraw += 1;
+      return 1;
     }
+    const applied = [...appliedReplacements, replacement];
+    return this.cardsOneDrawGives(applied) + this.cardsOneDrawGives(applied);
+  }
+  /** The cards of the draw being decided so far (cardsOneDrawGives): the first is the first of the draw step. */
+  private cardsDecidedForThisDraw = 0;
+  /** One card from the top of the library to our hand, then what drawing it triggers. */
+  private drawOneCard(): void {
+    if (this.died) return;
+    if (!this.library.length) {
+      this.drawFromEmptyLibrary();
+      return;
+    }
+    if (!this.firstDrawDone) replacementsOfFirstDraw(this);
+    this.firstDrawDone = true;
+    this.putCard(this.takeTopCardsOfLibrary(1)[0], 'hand');
+    this.cardsDrawnThisTurn += 1;
+    this.hasDrawnInThisDrawStep = true;
+    triggersOnCardDrawn(this);
+  }
+  /** A draw from an empty library: nothing happens for now (the empty-library row of U1b step 5a makes it a loss).
+   *  Mike overrides it (Laboratory Maniac, Jace, Ormos, Living Conundrum). */
+  drawFromEmptyLibrary(): void {}
+  /** Is the next card we draw the first one of our draw step (Teferi's Ageless Insight)? */
+  isFirstDrawOfOurDrawStep(): boolean {
+    return (
+      this.step === 'draw' &&
+      !this.hasDrawnInThisDrawStep &&
+      this.cardsDecidedForThisDraw === 0 &&
+      this.isOurTurn()
+    );
+  }
+  /** The card a permanent is now: its own, or what it became a copy of (a deck with copy effects overrides it: Mike's
+   *  Aurora Shifter). The draw triggers and replacements read it. */
+  effectiveCard(permanent: Permanent): CardDef {
+    return permanent.card;
   }
 
   /** Discards cards, the ones we want least first. `_source` names the card that makes us discard. */
@@ -1578,7 +1629,8 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** Each opponent still alive loses n. Returns the total lost. */
-  drainEach(amount: number): number {
+  /** Each opponent loses `amount` life. `_sourceName` names the card (a deck may count what each card drains). */
+  drainEach(amount: number, _sourceName: string | null = null): number {
     let totalLost = 0;
     for (let i = 0; i < this.life.length; i++)
       if (this.isOpponentAlive(i)) totalLost += this.damageOpponent(i, amount);
@@ -1897,6 +1949,7 @@ export abstract class GameCore<S = unknown> {
     this.hasCreatedTokenThisTurn = false;
     this.foodsSacrificedThisTurn = 0;
     this.hasSpeedRisenThisTurn = false;
+    this.cardsDrawnThisTurn = 0;
   }
 
   /** Our next turn begins: the turn number moves on, the opponents have each drawn a card, everything untaps, the
@@ -1925,6 +1978,7 @@ export abstract class GameCore<S = unknown> {
   /** Moves the turn on to `step`. Mana left in the pool is lost (rule 106.4: it empties at the end of each step
    *  and phase). Lost mana usually means the AI wasted it, so the log says so. */
   enterStep(step: TurnStep): void {
+    if (step === 'draw') this.hasDrawnInThisDrawStep = false;
     moveToStep(this, step);
   }
 

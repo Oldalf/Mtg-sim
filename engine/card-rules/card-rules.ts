@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -21,7 +21,11 @@ import {
   venturesOnEnter,
 } from '../game/dungeons';
 import { startsYourEngines, startYourEngines } from '../game/speed';
-import { triggerCount, triggerCountOnEnter } from '../game/trigger-doublers';
+import {
+  drawTriggerCount,
+  triggerCount,
+  triggerCountOnEnter,
+} from '../game/trigger-doublers';
 import { ARISTOCRATS } from './aristocrats';
 import { ATTACK_TRIGGERS } from './attack-triggers';
 import { DAMAGE_SPELLS } from './damage-spells';
@@ -44,6 +48,7 @@ import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
 import { SPEED } from './speed';
+import { DRAW_TRIGGERS } from './draw-triggers';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -316,6 +321,12 @@ export interface CardRules {
   /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
    *  more). engine/game/spell-only-mana.ts casts with it. */
   spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;
+  /** On the battlefield: does its "if you would draw a card, draw two cards instead" apply to the draw now (Vnwxt at
+   *  max speed, Teferi's Ageless Insight)? GameCore.draw asks before each card (drawReplacementFor). */
+  drawsTwoInstead?(game: GameCore, permanent: Permanent): boolean;
+  /** On the battlefield: "whenever you draw a card" (GameCore.cardsDrawnThisTurn counts it already: 2 = the second
+   *  card this turn). triggersOnCardDrawn runs it, an extra time for each Krang. */
+  onWeDrawCard?(game: GameCore, permanent: Permanent): void;
   /** Which loyalty ability its controller uses this turn, by name (null for none): the card's sensible default.
    *  GameCore.chooseLoyaltyAbility asks it; a deck overrides that. */
   chooseLoyaltyAbility?(game: GameCore, permanent: Permanent): string | null;
@@ -345,6 +356,7 @@ for (const rules of [
   ...PLANESWALKERS,
   ...ABILITIES,
   ...SPEED,
+  ...DRAW_TRIGGERS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -752,6 +764,46 @@ export function ourCreaturesHaveKeywordFromCards(
 }
 
 /** What our permanents replace the first draw of the turn with. The engine's draw runs it. */
+/** The permanent whose "draw two instead" applies to this draw and hasn't replaced it yet, or null. */
+export function drawReplacementFor(
+  game: GameCore,
+  appliedReplacements: Permanent[],
+): Permanent | null {
+  for (const permanent of game.battlefield) {
+    const drawsTwoInstead = rulesOf(
+      game.effectiveCard(permanent),
+    )?.drawsTwoInstead;
+    if (
+      drawsTwoInstead &&
+      !appliedReplacements.includes(permanent) &&
+      drawsTwoInstead(game, permanent)
+    )
+      return permanent;
+  }
+  return null;
+}
+
+/** The "whenever you draw a card" triggers of our permanents, in the controller's order; each that triggers more than
+ *  once (Krang, Roaming Throne) runs again after the others' first time. */
+export function triggersOnCardDrawn(game: GameCore): void {
+  const triggered = game.battlefield.filter(
+    (permanent) => rulesOf(game.effectiveCard(permanent))?.onWeDrawCard,
+  );
+  if (!triggered.length) return;
+  const ordered =
+    triggered.length > 1
+      ? game.orderSimultaneousTriggers(triggered)
+      : triggered;
+  const timesOf = ordered.map((permanent) => drawTriggerCount(game, permanent));
+  const mostTimes = Math.max(...timesOf);
+  for (let time = 0; time < mostTimes; time++)
+    ordered.forEach((permanent, index) => {
+      if (time >= timesOf[index] || !game.battlefield.includes(permanent))
+        return;
+      rulesOf(game.effectiveCard(permanent))!.onWeDrawCard!(game, permanent);
+    });
+}
+
 export function replacementsOfFirstDraw(game: GameCore): void {
   for (const permanent of game.battlefield.slice())
     rulesOf(permanent.card)?.beforeFirstDrawEachTurn?.(game, permanent);

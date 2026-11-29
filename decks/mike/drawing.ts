@@ -1,95 +1,62 @@
 /**
- * Mike's drawing: one card actually drawn (or what replaces a draw from an empty library: Laboratory Maniac and Jace
- * win, Ormos takes counters, Living Conundrum skips it, otherwise we lose), and what every card drawn triggers
- * (Psychosis Crawler, the counters of Skymage and Oneirophage, Ominous Seas' Krakens, Wizard Class, and on the second
- * draw of a turn Emrakul's Messenger, Mischievous Mystic and Krang). MikeGame's drawOne and drawTriggers call these.
+ * Mike's draws from an empty library (Laboratory Maniac and Jace win, Ormos takes counters, Living Conundrum skips
+ * it, otherwise we lose: the empty-library row of U1b step 5a) and the --diag note of when the library ran out. The
+ * draw replacements and "whenever you draw" triggers are the engine's (engine/card-rules/draw-triggers.ts).
  */
 import {
-  CLINQUANT_SKYMAGE,
-  EMRAKULS_MESSENGER,
   JACE,
-  KRANG,
   LABORATORY_MANIAC,
   LIVING_CONUNDRUM,
-  MISCHIEVOUS_MYSTIC,
-  OMINOUS_SEAS,
-  ONEIROPHAGE,
   ORMOS_ARCHIVE_KEEPER,
   PSYCHOSIS_CRAWLER,
-  TOK,
+  CLINQUANT_SKYMAGE,
+  ONEIROPHAGE,
+  OMINOUS_SEAS,
   WIZARD_CLASS,
+  EMRAKULS_MESSENGER,
+  MISCHIEVOUS_MYSTIC,
+  KRANG,
 } from './cards';
 import type { MikeGame } from './game';
 
-/** One card actually drawn (or the empty-library replacement). */
-export function drawOneCard(game: MikeGame): void {
-  if (!game.library.length) {
-    if (
-      game.countOnBattlefield(LABORATORY_MANIAC) > 0 ||
-      game.isOnBattlefield(JACE)
-    ) {
-      game.milled = true;
-      game.winHow = 'mill';
-      game.say('draw from an empty library: WIN');
-    } else if (game.countOnBattlefield(ORMOS_ARCHIVE_KEEPER) > 0) {
-      const permanent = game.battlefield.find(
-        (candidate) => candidate.card.name === ORMOS_ARCHIVE_KEEPER,
-      )!;
-      permanent.counters += 5;
-    } else if (game.isOnBattlefield(LIVING_CONUNDRUM)) {
-      // the draw is skipped
-    } else {
-      game.died = true;
-      game.say('draw from an empty library: we lose');
-    }
-    return;
+/** The order Mike's draw triggers resolve in (MikeGame.orderSimultaneousTriggers). */
+export const DRAW_TRIGGER_ORDER = [
+  PSYCHOSIS_CRAWLER,
+  CLINQUANT_SKYMAGE,
+  ONEIROPHAGE,
+  OMINOUS_SEAS,
+  WIZARD_CLASS,
+  EMRAKULS_MESSENGER,
+  MISCHIEVOUS_MYSTIC,
+  KRANG,
+];
+
+/** A draw from an empty library. */
+export function drawFromEmptyLibrary(game: MikeGame): void {
+  if (game.milled) return; // we already won
+  if (
+    game.countOnBattlefield(LABORATORY_MANIAC) > 0 ||
+    game.isOnBattlefield(JACE)
+  ) {
+    game.milled = true;
+    game.winHow = 'mill';
+    game.say('draw from an empty library: WIN');
+  } else if (game.countOnBattlefield(ORMOS_ARCHIVE_KEEPER) > 0) {
+    const permanent = game.battlefield.find(
+      (candidate) => candidate.card.name === ORMOS_ARCHIVE_KEEPER,
+    )!;
+    permanent.counters += 5;
+  } else if (game.isOnBattlefield(LIVING_CONUNDRUM)) {
+    // the draw is skipped
+  } else {
+    game.died = true;
+    game.say('draw from an empty library: we lose');
   }
-  game.firstDrawDone = true;
-  game.putCard(game.takeTopCardsOfLibrary(1)[0], 'hand');
-  if (!game.library.length && game.emptiedTurn === null) {
-    game.emptiedTurn = game.turn;
-    game.emptiedSafe = game.isSafeToEmptyLibrary();
-  }
-  game.drawsThisTurn += 1;
-  game.drawTriggers();
 }
 
-/** What one card drawn triggers, as many times as the draw triggers are doubled. */
-export function triggerOnCardDrawn(game: MikeGame): void {
-  const triggerCount = game.drawTriggerMultiplier();
-  const second = game.drawsThisTurn === 2;
-  for (let triggerNumber = 0; triggerNumber < triggerCount; triggerNumber++) {
-    const crawlers = game.countOnBattlefield(PSYCHOSIS_CRAWLER);
-    if (crawlers) game.crawlerDrain += game.drainEach(crawlers);
-    for (const permanent of game.battlefield) {
-      const name = game.effectiveCard(permanent).name;
-      if (name === CLINQUANT_SKYMAGE || name === ONEIROPHAGE)
-        permanent.counters += 1;
-    }
-    const seas = game.findPermanent(OMINOUS_SEAS);
-    if (seas) {
-      seas.counters += 1;
-      while (seas.counters >= 8) {
-        seas.counters -= 8;
-        game.createTokens(TOK.kraken, 1);
-        game.say('Ominous Seas: an 8/8 Kraken');
-      }
-    }
-    if (game.findPermanent(WIZARD_CLASS)?.counters === 3) {
-      const counterRecipient = game.counterTarget();
-      if (counterRecipient) counterRecipient.counters += 1;
-    }
-    if (second) {
-      for (const battlefieldPermanent of game.battlefield.slice()) {
-        const name = game.effectiveCard(battlefieldPermanent).name;
-        if (name === EMRAKULS_MESSENGER) game.createTokens(TOK.spawn, 1);
-        else if (name === MISCHIEVOUS_MYSTIC) game.createTokens(TOK.faerie, 1);
-      }
-    }
-  }
-  if (second) {
-    for (const battlefieldPermanent of game.battlefield)
-      if (battlefieldPermanent.card.name === KRANG)
-        battlefieldPermanent.counters += triggerCount;
-  }
+/** For --diag: the turn our library first hit zero, and whether a win piece, Conundrum or Ormos was out. */
+export function noteLibraryEmptied(game: MikeGame): void {
+  if (game.library.length || game.emptiedTurn !== null) return;
+  game.emptiedTurn = game.turn;
+  game.emptiedSafe = game.isSafeToEmptyLibrary();
 }
