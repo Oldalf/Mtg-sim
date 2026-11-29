@@ -74,6 +74,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podTakeInitiative(): void {
     if (this.inArena()) this.arena!.takeInitiative(this);
   }
+  /** In a pod: is the table in our turn (a planner copy's too)? */
+  override isOurTurn(): boolean {
+    if (!this.isPodGame()) return super.isOurTurn();
+    return this.arena!.isTurnOf(this);
+  }
   override podBecomeMonarch(): void {
     if (this.inArena()) this.arena!.becomeMonarch(this);
   }

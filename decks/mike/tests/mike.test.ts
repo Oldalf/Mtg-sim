@@ -202,6 +202,51 @@ export function runMikeTests(): boolean {
   game = board([], []);
   game.damageOpponent(0, 3);
   check('without a speed card there is no speed', game.speed, 0);
+  game = board([], ['Amonkhet Raceway']);
+  game.putLandFromHand(C.get('Amonkhet Raceway'));
+  check('a Raceway entering starts our engines', game.speed, 1);
+  game.isInOpponentsTurn = true;
+  game.damageOpponent(0, 1);
+  check(
+    "...and an opponent's life loss in their turn doesn't raise it",
+    game.speed,
+    1,
+  );
+  game = board([], [], undefined, [], ['Muraganda Raceway']);
+  game.speed = 4;
+  check(
+    'Muraganda Raceway at max speed taps for two',
+    game.manaSourceKind(game.battlefield[0]),
+    'C2',
+  );
+  game = board(
+    [],
+    ['Island'],
+    undefined,
+    [],
+    ['Avishkar Raceway', 'Island', 'Island'],
+  );
+  game.speed = 4;
+  const raceway = game.battlefield[0];
+  check(
+    "Avishkar Raceway can't tap to pay for its own {3}",
+    game.activateAbility(raceway, 'draw'),
+    false,
+  );
+  game.battlefield.push(
+    Object.assign(new Permanent(C.get('Island'), C.get('Island').land), {
+      sick: false,
+    }),
+  );
+  check(
+    '...with three other lands: discard a card, draw a card',
+    [
+      game.activateAbility(raceway, 'draw'),
+      game.hand.length,
+      game.graveyard.length,
+    ],
+    [true, 1, 1],
+  );
 
   // ---- Toad
   game = board([TWENTY_TOED_TOAD], repeatName('Island', 20));

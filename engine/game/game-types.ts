@@ -288,6 +288,8 @@ export interface Arena {
   takeInitiative(game: Game<unknown>): void;
   /** We become the monarch: every other player stops being it. */
   becomeMonarch(game: Game<unknown>): void;
+  /** Is it this player's turn (or the turn of the player a planner copy was made from)? */
+  isTurnOf(game: Game<unknown>): boolean;
   /** We cast this spell: each living opponent's "whenever an opponent casts a spell" cards trigger. */
   announceCast(game: Game<unknown>, card: CardDef): void;
   /** A creature of ours died: each other living player's `onOtherPlayersCreatureDies` runs. */

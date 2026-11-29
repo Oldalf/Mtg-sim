@@ -9,8 +9,9 @@ import type { GameCore } from './game-core';
 import { Permanent } from './game-types';
 import { COLOURS } from './mana-payment';
 import { firstMax } from '../util/lists';
+import { startsYourEngines, startYourEngines } from './speed';
 
-/** A land's own enter trigger ("When this land enters, scry 1": the Temples). onLandEnter runs it before landfall;
+/** A land's own enter trigger ("When this land enters, scry 1": the Temples; "Start your engines!": the Raceways). onLandEnter runs it before landfall;
  *  a deck that overrides onLandEnter calls it first. Not for a land that is gone at once (a cracked fetch). */
 export function landEnterTrigger(
   game: GameCore,
@@ -18,6 +19,7 @@ export function landEnterTrigger(
   isGone: boolean,
 ): void {
   if (land.land?.scry && !isGone) game.scry(1);
+  if (startsYourEngines(land.card) && !isGone) startYourEngines(game);
 }
 
 const BASIC_OF: Record<string, string> = {

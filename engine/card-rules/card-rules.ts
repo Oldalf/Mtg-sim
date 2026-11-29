@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -20,6 +20,7 @@ import {
   ventureIntoDungeon,
   venturesOnEnter,
 } from '../game/dungeons';
+import { startsYourEngines, startYourEngines } from '../game/speed';
 import { triggerCount, triggerCountOnEnter } from '../game/trigger-doublers';
 import { ARISTOCRATS } from './aristocrats';
 import { ATTACK_TRIGGERS } from './attack-triggers';
@@ -42,6 +43,7 @@ import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
+import { SPEED } from './speed';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -342,6 +344,7 @@ for (const rules of [
   ...TOKEN_COPIES,
   ...PLANESWALKERS,
   ...ABILITIES,
+  ...SPEED,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -387,7 +390,8 @@ export function enterTriggerOfCommonCard(
   game: GameCore,
   permanent: Permanent,
 ): boolean {
-  // what the card's text says (any card): venture, take the initiative
+  // what the card's text says (any card): start your engines, venture, take the initiative
+  if (startsYourEngines(permanent.card)) startYourEngines(game);
   if (venturesOnEnter(permanent.card)) {
     ventureIntoDungeon(game);
     return true;

@@ -100,6 +100,8 @@ export function manaSourceKindOf(
       )
     )
       return 'C';
+    const landKindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
+    if (landKindFromItsRule) return landKindFromItsRule(game, permanent);
     const landMana = permanent.land.mana;
     if (landMana.length === 3 && landMana[1] === '/')
       return game.colors.length <= 2 ? 'A' : landMana; // a two-colour land

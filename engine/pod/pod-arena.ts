@@ -74,6 +74,7 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() => counterSpell(table, game, spell)),
     takeInitiative: (game) => table.takeInitiative(table.playerOf(game)),
     becomeMonarch: (game) => table.becomeMonarch(table.playerOf(game)),
+    isTurnOf: (game) => table.currentPlayer === table.playerOrCopyOf(game),
     announceCast: (game, spell) =>
       table.runOffTurn(() => {
         for (const opponent of table.livingOpponents(table.playerOf(game)))

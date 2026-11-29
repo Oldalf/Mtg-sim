@@ -27,6 +27,10 @@ import {
   WIZARD_CLASS,
 } from './cards';
 import {
+  abilityNamed,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
+import {
   activateHarmonizedTrio,
   activateJacePlusOne,
   castTreasureCruise,
@@ -467,15 +471,12 @@ function addDrawAbilityCandidate(
       return true;
     case AVISHKAR_RACEWAY:
       if (
-        game.speed >= 4 &&
         isReady &&
+        canActivateAbility(game, permanent, abilityNamed(permanent, 'draw')!) &&
         game.hand.some((card) => game.cardValue(card) < 30)
       )
         add(30, Cost.parse('{3}'), () =>
-          payAndTap(game, permanent, '{3}', () => {
-            game.discard(1);
-            game.draw(1);
-          }),
+          game.activateAbility(permanent, 'draw'),
         );
       return true;
     default:

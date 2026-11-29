@@ -27,6 +27,7 @@
  *   combat:       canAttack, fogBlocker, evasive, winsWith, onAttack, onCombatDamage (or combat() itself)
  *   setup:        initDeck, mulliganRule, diag (numbers to report per game)
  */
+import { MAX_SPEED, raiseSpeedAsOpponentLosesLife } from './speed';
 import * as C from '../cards/cards';
 import type { Answer } from './answers';
 import * as Facts from '../cards/card-facts';
@@ -235,6 +236,9 @@ export abstract class GameCore<S = unknown> {
   hasInitiative = false;
   /** Are we the monarch? (In a pod the table keeps one monarch.) */
   isMonarch = false;
+  /** Our speed (engine/game/speed.ts): 0 until a "Start your engines!" permanent enters, then 1 to 4. */
+  speed = 0;
+  hasSpeedRisenThisTurn = false;
   /** Delayed triggers waiting for the beginning of the next end step, whoever's turn it is (atBeginningOfNextEndStep).
    *  The list is replaced, never changed in place, so a copy of the game keeps its own. */
   delayedTriggersAtNextEndStep: DelayedTrigger[] = [];
@@ -1540,7 +1544,16 @@ export abstract class GameCore<S = unknown> {
     if (this.life[i] <= 0 && this.firstOpponentDeadTurn === null)
       this.firstOpponentDeadTurn = this.turn;
     if (this.mayHaveStaticEffects) opponentLifeLossTriggers(this, lost);
+    if (lost > 0) raiseSpeedAsOpponentLosesLife(this);
     return lost;
+  }
+  /** Do we have max speed (speed.ts)? */
+  hasMaxSpeed(): boolean {
+    return this.speed >= MAX_SPEED;
+  }
+  /** Is it our turn? Not in the window at the end of a goldfish opponent's turn; in a pod Game asks the table. */
+  isOurTurn(): boolean {
+    return !this.isInOpponentsTurn;
   }
 
   /** "Target opponent loses N life": the opponent closest to dead. */
@@ -1883,6 +1896,7 @@ export abstract class GameCore<S = unknown> {
     this.lifeGainedThisTurn = 0;
     this.hasCreatedTokenThisTurn = false;
     this.foodsSacrificedThisTurn = 0;
+    this.hasSpeedRisenThisTurn = false;
   }
 
   /** Our next turn begins: the turn number moves on, the opponents have each drawn a card, everything untaps, the
@@ -1943,7 +1957,8 @@ export abstract class GameCore<S = unknown> {
       this.isOnBattlefield('Reliquary Tower') ||
       this.isOnBattlefield('Thought Vessel') ||
       this.isOnBattlefield('Decanter of Endless Water') ||
-      this.isOnBattlefield('Graceful Adept')
+      this.isOnBattlefield('Graceful Adept') ||
+      this.isOnBattlefield('Vnwxt, Verbose Host')
     );
   }
 

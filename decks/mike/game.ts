@@ -4,7 +4,7 @@
  *
  * Files:
  *   cards.ts       the card names and the facts about them (values, the marks on permanents, tokens)
- *   game.ts        this file: MikeGame, its state, win checks, drawing, speed, combat and spells
+ *   game.ts        this file: MikeGame, its state, win checks, drawing, combat and spells
  *   drawing.ts     one card drawn (or the empty library) and what each draw triggers
  *   candidates.ts  everything the AI may do now, with a score each (cards in hand and abilities)
  *   actions.ts     what some abilities do when the AI picks them
@@ -21,6 +21,11 @@
  * Combat: flyers and unblockable creatures connect, half the ground attackers are blocked (engine rules).
  * The game itself (mana, zones, casting, turns) is the shared engine in engine/game/game-core.ts.
  */
+import {
+  raiseSpeedAsOpponentLosesLife,
+  startsYourEngines,
+  startYourEngines,
+} from '../../engine/game/speed';
 import { landEnterTrigger } from '../../engine/game/land-play';
 import {
   combatDamageTriggerOf,
@@ -28,9 +33,7 @@ import {
 } from '../../engine/card-rules/card-rules';
 import * as C from '../../engine/cards/cards';
 import {
-  AMONKHET_RACEWAY,
   AQUEOUS_FORM,
-  AVISHKAR_RACEWAY,
   LIVING_CONUNDRUM,
   COUNTERSPELLS,
   PSYCHOSIS_CRAWLER,
@@ -44,7 +47,6 @@ import {
   KRANG,
   LABORATORY_MANIAC,
   EMRAKULS_MESSENGER,
-  MURAGANDA_RACEWAY,
   MISCHIEVOUS_MYSTIC,
   MARK_AQUEOUS_FORM,
   MARK_ATOMIC_MICROSIZER,
@@ -98,8 +100,6 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   override colors = ['U'];
 
-  speed = 0; // 0 = no speed yet, 1-4
-  speedUpTurn = false; // speed already rose this turn
   opponentLostLifeThisTurn = false; // an opponent lost life this turn
   drawsThisTurn = 0; // cards drawn this turn
   drawStepOpen = false; // the first draw of the draw step hasn't happened yet
@@ -328,31 +328,27 @@ export class MikeGame extends GameWithoutKillSearch {
   // ================================================================ speed
   override damageOpponent(i: number, amount: number): number {
     const lost = super.damageOpponent(i, amount);
-    if (lost > 0) this.noteOpponentLostLife();
+    if (lost > 0) this.opponentLostLifeThisTurn = true;
+    this.noteMaxSpeedTurn();
     return lost;
   }
-  noteOpponentLostLife(): void {
-    this.opponentLostLifeThisTurn = true;
-    if (this.speed >= 1 && this.speed < 4 && !this.speedUpTurn) {
-      this.speedUpTurn = true;
-      this.speed += 1;
-      if (this.speed === 4 && this.maxSpeedTurn === null)
-        this.maxSpeedTurn = this.turn;
-    }
-  }
-  startEngines(): void {
-    if (this.speed === 0) this.speed = 1;
+  /** For --diag: the turn we first had max speed. */
+  noteMaxSpeedTurn(): void {
+    if (this.hasMaxSpeed() && this.maxSpeedTurn === null)
+      this.maxSpeedTurn = this.turn;
   }
   /** Speed pods: opponents lose life on our turn from the table itself (config speed_free). */
   applyTableLifeLoss(): void {
-    if (this.config.speed_free && !this.opponentLostLifeThisTurn)
-      this.noteOpponentLostLife();
+    if (!this.config.speed_free || this.opponentLostLifeThisTurn) return;
+    this.opponentLostLifeThisTurn = true;
+    raiseSpeedAsOpponentLosesLife(this);
+    this.noteMaxSpeedTurn();
   }
 
   // ================================================================ drawing
   /** How many cards one "draw a card" event gives, with Vnwxt at max speed and Teferi's Ageless Insight. */
   cardsPerDrawEvent(exempt: boolean): number {
-    const vnwxtAtMaxSpeed = this.speed >= 4 && this.isOnBattlefield(VNWXT);
+    const vnwxtAtMaxSpeed = this.hasMaxSpeed() && this.isOnBattlefield(VNWXT);
     const hasTeferi = this.isOnBattlefield(TEFERIS_AGELESS_INSIGHT);
     if (vnwxtAtMaxSpeed)
       return (exempt ? 1 : hasTeferi ? 2 : 1) + (hasTeferi ? 2 : 1);
@@ -492,11 +488,10 @@ export class MikeGame extends GameWithoutKillSearch {
   // ================================================================ entering
   override onEnter(permanent: Permanent, _from: Zone): void {
     const name = permanent.card.name;
+    if (startsYourEngines(permanent.card)) startYourEngines(this);
     if (name === VNWXT) {
-      this.startEngines();
       if (this.vnwxtOut === null) this.vnwxtOut = this.turn;
-    } else if (name === SLICK_IMITATOR) this.startEngines();
-    else if (name === WIZARD_CLASS) permanent.counters = 1;
+    } else if (name === WIZARD_CLASS) permanent.counters = 1;
     else if (name === NERD_RAGE && !permanent.token) {
       this.draw(2);
       this.attach(MARK_NERD_RAGE);
@@ -518,13 +513,6 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   override onLandEnter(permanent: Permanent, gone: boolean): void {
     landEnterTrigger(this, permanent, gone);
-    const name = permanent.card.name;
-    if (
-      name === AVISHKAR_RACEWAY ||
-      name === MURAGANDA_RACEWAY ||
-      name === AMONKHET_RACEWAY
-    )
-      this.startEngines();
     landfallTriggers(this, permanent); // Roil Cartographer, Mystic Sanctuary
   }
   /** Mystic Sanctuary takes back our best draw spell. */
@@ -545,8 +533,6 @@ export class MikeGame extends GameWithoutKillSearch {
     ignoreSick = false,
   ): string | null {
     if (permanent.card === TOK.spawn) return 'C';
-    if (permanent.card.name === MURAGANDA_RACEWAY && this.speed >= 4)
-      return 'C2';
     return super.manaSourceKind(permanent, ignoreSick);
   }
   /** A Spawn that was tapped for mana is gone (sacrificed). Done later, not inside pay(): the engine pays
@@ -617,7 +603,6 @@ export class MikeGame extends GameWithoutKillSearch {
     if (this.turn > 0) this.noteTurnEnd();
     this.purgeSpawns();
     super.startTurn();
-    this.speedUpTurn = false;
     this.opponentLostLifeThisTurn = false;
     this.drawsThisTurn = 0;
     this.drawStepOpen = true;
@@ -795,11 +780,12 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   /** Slick Imitator at max speed: {1}, sacrifice it: copy a spell we cast (a copy of a draw spell draws again). */
   imitatorReady(): boolean {
-    return this.speed >= 4 && this.isOnBattlefield(SLICK_IMITATOR);
+    return this.hasMaxSpeed() && this.isOnBattlefield(SLICK_IMITATOR);
   }
   imitate(card: CardDef, mode: string | null): void {
     const permanent = this.findPermanent(SLICK_IMITATOR);
-    if (!permanent || this.speed < 4 || !this.pay(new Cost(1), true)) return;
+    if (!permanent || !this.hasMaxSpeed() || !this.pay(new Cost(1), true))
+      return;
     this.dies(permanent);
     this.say('Slick Imitator copies', card);
     this.resolve(card, false, mode);
