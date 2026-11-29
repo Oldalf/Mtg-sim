@@ -148,11 +148,23 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Cauldron Familiar'],
-    // (its return from the graveyard, sacrificing a Food, is the deck's)
     onEnter(game) {
       game.drainEach(1);
       game.gainLife(1);
     },
+    graveyardAbilities: [
+      {
+        name: 'return',
+        canActivate: (game, _card, chosen) =>
+          (chosen[0] ?? game.foodsOnBattlefield()[0]) !== undefined,
+        resolve(game, card, chosen) {
+          game.sacrifice(chosen[0] ?? game.foodsOnBattlefield()[0]);
+          game.takeCard(card, 'graveyard');
+          game.say('Cauldron Familiar returns');
+          game.enter(card, 'graveyard');
+        },
+      },
+    ],
   },
   {
     names: ['Prosperous Innkeeper'],

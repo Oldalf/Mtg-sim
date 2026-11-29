@@ -10,16 +10,13 @@ import {
   TOK,
 } from './cards';
 import {
-  activateLobelia,
   activateShireTerrace,
-  activateTradingPost,
-  activateWitchsOven,
   artifactToSacrifice,
   castFarmerCotton,
   payAndActivate,
   payTapAndActivate,
-  returnCauldronFamiliar,
   sacrificeFoodsToDraw,
+  spareFoods,
   valueOfGainingLife,
 } from './actions';
 import { eatFood } from './combat';
@@ -219,7 +216,9 @@ function addAbilityCandidates(
     (card) => card.name === 'Cauldron Familiar',
   );
   if (familiar && game.foodsOnBattlefield().length)
-    add(74, new Cost(), false, () => returnCauldronFamiliar(game, familiar));
+    add(74, new Cost(), false, () =>
+      game.activateFromGraveyard(familiar, 'return'),
+    );
   for (const permanent of game.battlefield)
     addPermanentAbilityCandidate(
       game,
@@ -273,7 +272,7 @@ function addPermanentAbilityCandidate(
         familiar ? 76 : 40 + 4 * game.sacrificeValue(victim),
         new Cost(),
         false,
-        () => activateWitchsOven(game, permanent, victim),
+        () => game.activateAbility(permanent, 'sacrifice a creature', [victim]),
       );
   } else if (name === 'Umbral Collar Zealot' && main2) {
     const toSacrifice = spareFodder.find(
@@ -290,12 +289,14 @@ function addPermanentAbilityCandidate(
     const artifact = artifactToSacrifice(game);
     if (artifact)
       add(82, new Cost(), false, () =>
-        activateLobelia(game, permanent, artifact),
+        game.activateAbility(permanent, 'drain 2', [artifact]),
       );
   } else if (name === 'Trading Post' && isReady) {
     addTradingPostCandidate(game, permanent, add, main2, hasSanguineBond);
   } else if (name === 'Savvy Hunter' && main2 && spareFoodCount >= 2)
-    add(36, new Cost(), false, () => sacrificeFoodsToDraw(game, 2));
+    add(36, new Cost(), false, () =>
+      game.activateAbility(permanent, 'draw', spareFoods(game, 2)),
+    );
   else if (name === 'Peregrin Took' && main2 && spareFoodCount >= 3)
     add(32, new Cost(), false, () => sacrificeFoodsToDraw(game, 3));
   else if (name === 'Pippin, Warden of Isengard' && isReady && main2)
@@ -309,11 +310,7 @@ function addPermanentAbilityCandidate(
     !permanent.tapped &&
     game.hasCreatedTokenThisTurn
   )
-    add(50, new Cost(), false, () =>
-      payTapAndActivate(game, permanent, new Cost(), () =>
-        game.draw(1, IDOL_OF_OBLIVION),
-      ),
-    );
+    add(50, new Cost(), false, () => game.activateAbility(permanent, 'draw'));
   else if (name === 'Nuka-Cola Vending Machine' && !permanent.tapped && main2)
     add(33, new Cost(1), false, () =>
       payTapAndActivate(game, permanent, new Cost(1), () =>
@@ -352,24 +349,15 @@ function addTradingPostCandidate(
   const deadCard = game.hand.find((card) => HOLD.has(card.name));
   if (artifact && main2)
     add(48, new Cost(1), false, () =>
-      activateTradingPost(game, tradingPost, () => {
-        game.sacrifice(artifact);
-        game.draw(1);
-      }),
+      game.activateAbility(tradingPost, 'draw', [artifact]),
     );
   else if (deadCard && (hasSanguineBond || game.isOnBattlefield(GOLLUM)))
+    // (the card it discards is the dead card: SamFrodoGame.cardToDiscardFor)
     add(46, new Cost(1), false, () =>
-      activateTradingPost(game, tradingPost, () => {
-        game.takeCardIfThere(deadCard, 'hand');
-        game.putCard(deadCard, 'graveyard');
-        game.gainLife(4);
-      }),
+      game.activateAbility(tradingPost, 'gain 4'),
     );
   else if (main2 && game.myLife > 15)
     add(26, new Cost(1), false, () =>
-      activateTradingPost(game, tradingPost, () => {
-        game.loseLife(1);
-        game.createTokenGroup([TOK.goat]);
-      }),
+      game.activateAbility(tradingPost, 'goat'),
     );
 }

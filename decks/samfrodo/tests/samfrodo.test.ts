@@ -15,7 +15,6 @@ import {
   IDOL_OF_OBLIVION,
   SAM,
 } from '../cards';
-import { activateWitchsOven, returnCauldronFamiliar } from '../actions';
 import { playCombat } from '../combat';
 import { finishWithMasterDrain } from '../drain-finish';
 
@@ -151,14 +150,14 @@ export function runSamFrodoTests(): boolean {
   // Cauldron Familiar + Witch's Oven with Marionette Apprentice: oven eats Familiar (1 each), Food brings it back
   // (Food to the graveyard: 1 each, Familiar enters: 1 each)
   game = board(["Witch's Oven", 'Cauldron Familiar', 'Marionette Apprentice']);
-  activateWitchsOven(
-    game,
+  game.activateAbility(
     game.findPermanent("Witch's Oven")!,
-    game.findPermanent('Cauldron Familiar')!,
+    'sacrifice a creature',
+    [game.findPermanent('Cauldron Familiar')!],
   );
-  returnCauldronFamiliar(
-    game,
+  game.activateFromGraveyard(
     game.graveyard.find((card) => card.name === 'Cauldron Familiar')!,
+    'return',
   );
   check('Familiar + Oven + Apprentice loop: 3 each', game.life, [37, 37, 37]);
   check(

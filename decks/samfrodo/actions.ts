@@ -83,65 +83,20 @@ export function castFarmerCotton(
   return true;
 }
 
-export function returnCauldronFamiliar(
-  game: SamFrodoGame,
-  card: CardDef,
-): boolean {
-  const permanent = game.foodsOnBattlefield()[0];
-  if (!permanent || !game.graveyard.includes(card)) return false;
-  game.sacrifice(permanent);
-  game.takeCardIfThere(card, 'graveyard');
-  game.say('Cauldron Familiar returns');
-  game.enter(card, 'graveyard');
-  return true;
+/** The first `count` Foods we can spare (fewer when there aren't that many). */
+export function spareFoods(game: SamFrodoGame, count: number): Permanent[] {
+  return game
+    .spareSacrifices()
+    .filter((permanent) => permanent.card === FOOD)
+    .slice(0, count);
 }
 
-export function activateWitchsOven(
-  game: SamFrodoGame,
-  permanent: Permanent,
-  victim: Permanent,
-): boolean {
-  if (!game.battlefield.includes(victim)) return false;
-  permanent.tapped = true;
-  const big = game.toughness(victim) >= 4;
-  game.say("Witch's Oven eats", victim.card);
-  game.sacrifice(victim);
-  game.createTokenGroup(big ? [FOOD, FOOD] : [FOOD]);
-  return true;
-}
-
-export function activateLobelia(
-  game: SamFrodoGame,
-  permanent: Permanent,
-  artifact: Permanent,
-): boolean {
-  permanent.tapped = true;
-  game.say('Lobelia: sacrifice', artifact.card, '-> drain 2');
-  game.sacrifice(artifact);
-  game.drainEach(2);
-  game.gainLife(2);
-  return true;
-}
-
-export function activateTradingPost(
-  game: SamFrodoGame,
-  permanent: Permanent,
-  effect: () => void,
-): boolean {
-  if (!game.pay(new Cost(1))) return false;
-  permanent.tapped = true;
-  effect();
-  return true;
-}
-
+/** Peregrin Took: sacrifice three spare Foods to draw a card. */
 export function sacrificeFoodsToDraw(
   game: SamFrodoGame,
   count: number,
 ): boolean {
-  const permanents = game
-    .spareSacrifices()
-    .filter((permanent) => permanent.card === FOOD)
-    .slice(0, count);
+  const permanents = spareFoods(game, count);
   if (permanents.length < count) return false;
   for (const food of permanents) game.sacrifice(food);
   game.draw(1);

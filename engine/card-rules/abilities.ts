@@ -1,0 +1,173 @@
+/**
+ * Permanents whose activated abilities are what they do (CardRules.activatedAbilities; engine/game/activated-abilities.ts
+ * pays and resolves them). The deck decides when to activate one and may pass what it sacrifices (`chosen`); without
+ * it the rule asks the game's choice methods.
+ */
+import type { CardRules } from './card-rules';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
+import { ELDRAZI, FOOD, GOAT } from '../cards/tokens';
+
+/** The creature a cost makes us sacrifice: the deck's pick, else the game's choice. */
+function creatureToSacrifice(
+  game: GameCore,
+  source: Permanent,
+  chosen: Permanent[],
+): Permanent | null {
+  return chosen[0] ?? game.creatureToSacrificeFor(source);
+}
+
+/** The artifact a cost makes us sacrifice: the deck's pick, else the game's choice. */
+function artifactToSacrifice(
+  game: GameCore,
+  source: Permanent,
+  chosen: Permanent[],
+): Permanent | null {
+  return chosen[0] ?? game.artifactToSacrificeFor(source);
+}
+
+/** The Foods a cost makes us sacrifice: the deck's picks, else the first ones; null when there aren't enough. */
+function foodsToSacrifice(
+  game: GameCore,
+  count: number,
+  chosen: Permanent[],
+): Permanent[] | null {
+  const foods = chosen.length ? chosen : game.foodsOnBattlefield();
+  return foods.length >= count ? foods.slice(0, count) : null;
+}
+
+const isOnOurBattlefield = (game: GameCore, permanent: Permanent | null) =>
+  permanent !== null && game.battlefield.includes(permanent);
+
+export const ABILITIES: CardRules[] = [
+  {
+    names: ["Witch's Oven"],
+    activatedAbilities: [
+      {
+        name: 'sacrifice a creature',
+        tapsIt: true,
+        canActivate: (game, oven, chosen) =>
+          isOnOurBattlefield(game, creatureToSacrifice(game, oven, chosen)),
+        resolve(game, oven, chosen) {
+          const victim = creatureToSacrifice(game, oven, chosen)!;
+          const isBig = game.toughness(victim) >= 4;
+          game.say("Witch's Oven eats", victim.card);
+          game.sacrifice(victim);
+          game.createTokenGroup(isBig ? [FOOD, FOOD] : [FOOD]);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Lobelia, Defender of Bag End'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the cards she exiles as she enters and the mode that plays one of them are not
+    // modelled; her ability is the drain.
+    activatedAbilities: [
+      {
+        name: 'drain 2',
+        tapsIt: true,
+        canActivate: (game, lobelia, chosen) =>
+          isOnOurBattlefield(game, artifactToSacrifice(game, lobelia, chosen)),
+        resolve(game, lobelia, chosen) {
+          const artifact = artifactToSacrifice(game, lobelia, chosen)!;
+          game.say('Lobelia: sacrifice', artifact.card, '-> drain 2');
+          game.sacrifice(artifact);
+          game.drainEach(2);
+          game.gainLife(2);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Trading Post'],
+    activatedAbilities: [
+      {
+        name: 'gain 4',
+        manaCost: '{1}',
+        tapsIt: true,
+        canActivate: (game, post) => game.cardToDiscardFor(post) !== null,
+        resolve(game, post) {
+          const card = game.cardToDiscardFor(post)!;
+          game.takeCard(card, 'hand');
+          game.toGraveyard(card);
+          game.gainLife(4);
+        },
+      },
+      {
+        name: 'goat',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game) {
+          game.loseLife(1);
+          game.createTokenGroup([GOAT]);
+        },
+      },
+      {
+        name: 'return an artifact',
+        manaCost: '{1}',
+        tapsIt: true,
+        canActivate: (game, post, chosen) =>
+          isOnOurBattlefield(game, creatureToSacrifice(game, post, chosen)) &&
+          game.graveyard.some((card) => card.types.has('artifact')),
+        resolve(game, post, chosen) {
+          game.sacrifice(creatureToSacrifice(game, post, chosen)!);
+          const artifacts = game.graveyard.filter((card) =>
+            card.types.has('artifact'),
+          );
+          if (!artifacts.length) return;
+          const best = artifacts.reduce((best, card) =>
+            game.cardValue(card) > game.cardValue(best) ? card : best,
+          );
+          game.moveCard(best, 'graveyard', 'hand');
+        },
+      },
+      {
+        name: 'draw',
+        manaCost: '{1}',
+        tapsIt: true,
+        canActivate: (game, post, chosen) =>
+          isOnOurBattlefield(game, artifactToSacrifice(game, post, chosen)),
+        resolve(game, post, chosen) {
+          game.sacrifice(artifactToSacrifice(game, post, chosen)!);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Idol of Oblivion'],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        tapsIt: true,
+        canActivate: (game) => game.hasCreatedTokenThisTurn,
+        resolve: (game) => game.draw(1, 'Idol of Oblivion'),
+      },
+      {
+        name: 'Eldrazi',
+        manaCost: '{8}',
+        tapsIt: true,
+        resolve(game, idol) {
+          game.sacrifice(idol);
+          game.createTokens(ELDRAZI);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Savvy Hunter'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its Food when it attacks or blocks is not modelled.
+    activatedAbilities: [
+      {
+        name: 'draw',
+        canActivate: (game, _hunter, chosen) =>
+          foodsToSacrifice(game, 2, chosen) !== null,
+        resolve(game, _hunter, chosen) {
+          for (const food of foodsToSacrifice(game, 2, chosen)!)
+            game.sacrifice(food);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+];

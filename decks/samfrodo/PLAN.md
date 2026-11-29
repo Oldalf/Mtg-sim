@@ -4,7 +4,7 @@ Abzan tokens / aristocrats, bracket 2–3. Wins by draining: tokens and Foods ar
 
 ## Files
 
-- `cards.ts`: the card names and facts about them. `game.ts`: `SamFrodoGame` (state, its choices for the engine's card rules, sacrifice values, mana, turn steps, the order of the triggers). `triggers.ts`: Farmer Cotton's enter trigger and the death loop (Susurian Voidborn). The other cards' rules are in the engine (`engine/card-rules/tokens-and-life-gain.ts`, `landfall.ts`; U1b step 2, 2026-11-26). `candidates.ts`: what the AI may do now, with a score. `actions.ts`: what the abilities do. `combat.ts`: goldfish combat, pod combat, the all-in attack. `index.ts`: deck registration and --diag / --hands measures. `mulligan.ts`, `config.ts`, `tests/`.
+- `cards.ts`: the card names and facts about them. `game.ts`: `SamFrodoGame` (state, its choices for the engine's card rules, sacrifice values, mana, turn steps, the order of the triggers). `triggers.ts`: Farmer Cotton's enter trigger and the death loop (Susurian Voidborn). The other cards' rules are in the engine (`engine/card-rules/tokens-and-life-gain.ts`, `landfall.ts`; U1b step 2, 2026-11-26). `candidates.ts`: what the AI may do now, with a score. `actions.ts`: what the abilities the engine doesn't have yet do. Witch's Oven, Lobelia, Trading Post, Idol of Oblivion, Savvy Hunter (`engine/card-rules/abilities.ts`) and Cauldron Familiar's return (its graveyard ability) are engine card rules (U1b step 5a, 2026-11-29: activated abilities); the deck picks when and what they sacrifice (`chosen`), and the card Trading Post discards (`cardToDiscardFor`). `combat.ts`: goldfish combat, pod combat, the all-in attack. `index.ts`: deck registration and --diag / --hands measures. `mulligan.ts`, `config.ts`, `tests/`.
 
 ## How the deck wins (Pontus, 2026-11-05)
 
@@ -30,7 +30,7 @@ Abzan tokens / aristocrats, bracket 2–3. Wins by draining: tokens and Foods ar
 - **Sacrifice outlets:** Umbral Collar Zealot sacrifices spare tokens worth 3+ drain in the second main phase. Witch's Oven eats Cauldron Familiar (which comes back for a Food) or a spare token. Lobelia sacrifices a spare artifact for 2 each. Trading Post draws for a spare artifact, or turns dead removal into 4 life with Bond / Gollum out. Spare = all tokens except a Food for Cauldron Familiar and one for Frodo when Sam isn't out, and two Treasures before turn 7.
 - **Foods are eaten** (3 life) for Frodo before combat, and in the second main phase only when something rewards it (Bond, Gollum's hit opponents, The Gaffer / Gwaihir reaching 3, Tippy-Toe, Cat Collector, Dawn of Hope / Well).
 - **Removal on our own Rapacious Guest** (from Pontus's log): in the second main phase, once its power is 6+, Swords (we gain its power), Path (we get a basic: landfall), Go for the Throat, Mortify or Anguished Unmaking on it; it drains its power as it leaves. On average no change (68.4 vs 68.5% by turn 10: it needs Guest, Foods and removal together), kept because it's a real line (`own_removal`).
-- **Not modelled:** other removal (no targets in a goldfish game; held, discarded first), Supper for Spiders, Lobelia's exiled cards, Voidborn's warp, Ash Barrens' landcycling.
+- **Not modelled:** Savvy Hunter's Food when it attacks or blocks, other removal (no targets in a goldfish game; held, discarded first), Supper for Spiders, Lobelia's exiled cards, Voidborn's warp, Ash Barrens' landcycling.
 - **Turn planner** is on: it's worth +8 points win by turn 10 (planner off: 59.5%).
 
 ## First results (decklist as given, 2026-11-05)

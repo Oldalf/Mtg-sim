@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -41,6 +41,7 @@ import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
+import { ABILITIES } from './abilities';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -54,10 +55,25 @@ export interface ActivatedAbility {
   manaCost?: string;
   /** {T} is part of its cost (a creature must not be summoning sick). */
   tapsIt?: boolean;
-  /** Can it be activated now, besides the costs above (a target, something to sacrifice)? */
-  canActivate?(game: GameCore, permanent: Permanent): boolean;
-  /** What it does, with the rest of its cost (a sacrifice). */
-  resolve(game: GameCore, permanent: Permanent): void;
+  /** Can it be activated now, besides the costs above (a target, something to sacrifice)? `chosen`: as for resolve. */
+  canActivate?(
+    game: GameCore,
+    permanent: Permanent,
+    chosen: Permanent[],
+  ): boolean;
+  /** What it does, with the rest of its cost (a sacrifice). `chosen`: the permanents the deck picked for that cost;
+   *  when it is empty, the rule asks a GameCore choice method. */
+  resolve(game: GameCore, permanent: Permanent, chosen: Permanent[]): void;
+}
+
+/** An ability activated while the card is in our graveyard (Cauldron Familiar: "Sacrifice a Food: return this card
+ *  from your graveyard to the battlefield"). GameCore.activateFromGraveyard runs it. */
+export interface GraveyardAbility {
+  name: string;
+  /** Can it be activated now? `chosen`: as for resolve. */
+  canActivate?(game: GameCore, card: CardDef, chosen: Permanent[]): boolean;
+  /** What it does, with its cost. `chosen`: the permanents the deck picked for the cost, or empty. */
+  resolve(game: GameCore, card: CardDef, chosen: Permanent[]): void;
 }
 
 /** How a spell was cast, for a rule that cares. */
@@ -277,6 +293,8 @@ export interface CardRules {
   startingLoyalty?: number;
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
+  /** The abilities it has while in our graveyard. */
+  graveyardAbilities?: GraveyardAbility[];
   /** Which loyalty ability its controller uses this turn, by name (null for none): the card's sensible default.
    *  GameCore.chooseLoyaltyAbility asks it; a deck overrides that. */
   chooseLoyaltyAbility?(game: GameCore, permanent: Permanent): string | null;
@@ -304,6 +322,7 @@ for (const rules of [
   ...MONARCH,
   ...TOKEN_COPIES,
   ...PLANESWALKERS,
+  ...ABILITIES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

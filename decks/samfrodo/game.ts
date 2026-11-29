@@ -155,8 +155,12 @@ export class SamFrodoGame extends CreatureDeckGame {
     return firstMax(permanents, pri);
   }
 
-  foodsOnBattlefield(): Permanent[] {
-    return this.battlefield.filter((permanent) => permanent.card === FOOD);
+  /** Trading Post's discard: a card we hold back for nothing (dead removal in a goldfish game). */
+  override cardToDiscardFor(source: Permanent): CardDef | null {
+    return (
+      this.hand.find((card) => HOLD.has(card.name)) ??
+      super.cardToDiscardFor(source)
+    );
   }
 
   /** Sam and Frodo on the battlefield (Agent of the Iron Throne gives each of them its drain). */

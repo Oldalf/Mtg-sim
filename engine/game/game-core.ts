@@ -156,7 +156,11 @@ import {
   rulesOf,
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
-import { activateAbility, useOurLoyaltyAbilities } from './activated-abilities';
+import {
+  activateAbility,
+  activateFromGraveyard,
+  useOurLoyaltyAbilities,
+} from './activated-abilities';
 import { reanimateAsAuraEnters, resolveReanimationSpell } from './reanimation';
 import {
   manaSourceKindOf,
@@ -1421,8 +1425,41 @@ export abstract class GameCore<S = unknown> {
 
   /** Activates an ability of our permanent by its name (activated-abilities.ts): pays its costs and resolves it.
    *  Returns false when it can't be activated now. The deck decides when. */
-  activateAbility(permanent: Permanent, abilityName: string): boolean {
-    return activateAbility(this, permanent, abilityName);
+  activateAbility(
+    permanent: Permanent,
+    abilityName: string,
+    chosen: Permanent[] = [],
+  ): boolean {
+    return activateAbility(this, permanent, abilityName, chosen);
+  }
+  /** Activates an ability of a card in our graveyard by its name (Cauldron Familiar's return). */
+  activateFromGraveyard(
+    card: CardDef,
+    abilityName: string,
+    chosen: Permanent[] = [],
+  ): boolean {
+    return activateFromGraveyard(this, card, abilityName, chosen);
+  }
+  /** The card a card makes us discard for its cost (Trading Post), or null for none. Default: the one we want least. */
+  cardToDiscardFor(_source: Permanent): CardDef | null {
+    return this.hand.length
+      ? firstMin(this.hand, (card) => this.discardValue(card))
+      : null;
+  }
+  /** The artifact of ours a card makes us sacrifice for its cost (Lobelia, Trading Post), or null for none. Default:
+   *  the one we least want on the battlefield, not the card itself. */
+  artifactToSacrificeFor(source: Permanent): Permanent | null {
+    const artifacts = this.battlefield.filter(
+      (permanent) =>
+        permanent !== source && permanent.card.types.has('artifact'),
+    );
+    return artifacts.length
+      ? firstMin(artifacts, (artifact) => this.battlefieldValue(artifact.card))
+      : null;
+  }
+  /** Our Foods on the battlefield. */
+  foodsOnBattlefield(): Permanent[] {
+    return this.battlefield.filter((permanent) => permanent.card === FOOD);
   }
   /** Each of our planeswalkers uses a loyalty ability, once a turn (the turn calls it in our main phases). */
   useLoyaltyAbilities(): void {

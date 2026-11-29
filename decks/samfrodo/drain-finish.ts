@@ -4,7 +4,6 @@
  * It is played on a copy of the game first and only done for real when the copy wins by the end step.
  */
 import { TREASURE } from '../../engine/cards/tokens';
-import { activateTradingPost } from './actions';
 import { eatFood } from './combat';
 import type { SamFrodoGame } from './game';
 
@@ -85,6 +84,6 @@ function sacrificeEveryArtifact(game: SamFrodoGame): void {
       permanent.card.name !== MARIONETTE_MASTER &&
       permanent.card.types.has('artifact'),
   );
-  if (tradingPost && !tradingPost.tapped && artifact && !game.hasWon())
-    activateTradingPost(game, tradingPost, () => game.sacrifice(artifact));
+  if (tradingPost && artifact && !game.hasWon())
+    game.activateAbility(tradingPost, 'draw', [artifact]);
 }

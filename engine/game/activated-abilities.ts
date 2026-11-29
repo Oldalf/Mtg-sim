@@ -7,6 +7,7 @@
 import { Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
 import type { ActivatedAbility } from '../card-rules/card-rules';
+import type { CardDef } from '../cards/cards';
 import type { GameCore } from './game-core';
 import type { Permanent } from './game-types';
 
@@ -26,6 +27,7 @@ export function canActivateAbility(
   game: GameCore,
   permanent: Permanent,
   ability: ActivatedAbility,
+  chosen: Permanent[] = [],
 ): boolean {
   if (!game.battlefield.includes(permanent)) return false;
   if (ability.tapsIt && (permanent.tapped || isSummoningSick(game, permanent)))
@@ -36,26 +38,30 @@ export function canActivateAbility(
   }
   if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost), false, false))
     return false;
-  return ability.canActivate?.(game, permanent) ?? true;
+  return ability.canActivate?.(game, permanent, chosen) ?? true;
 }
 
-/** Activates the ability: pays its costs, then it resolves. A planeswalker with no loyalty left goes to the
- *  graveyard (rule 704.5i). Returns false when it can't be activated now. */
+/** Activates the ability: pays its costs, then it resolves. `chosen`: the permanents the deck picked for its cost (a
+ *  sacrifice), or empty for the rule's default. A planeswalker with no loyalty left goes to the graveyard (rule
+ *  704.5i). Returns false when it can't be activated now. */
 export function activateAbility(
   game: GameCore,
   permanent: Permanent,
   abilityName: string,
+  chosen: Permanent[] = [],
 ): boolean {
   const ability = abilityNamed(permanent, abilityName);
-  if (!ability || !canActivateAbility(game, permanent, ability)) return false;
+  if (!ability || !canActivateAbility(game, permanent, ability, chosen))
+    return false;
   if (ability.manaCost && !game.pay(Cost.parse(ability.manaCost))) return false;
   if (ability.tapsIt) permanent.tapped = true;
   if (ability.loyalty !== undefined) {
     permanent.loyaltyAbilityTurn = game.turn;
     permanent.loyalty = (permanent.loyalty ?? 0) + ability.loyalty;
   }
-  game.say(permanent.card, `activates ${ability.name}`);
-  ability.resolve(game, permanent);
+  // a loyalty ability is logged here; another ability's rule logs what it does
+  if (ability.loyalty !== undefined) game.say(permanent.card, ability.name);
+  ability.resolve(game, permanent, chosen);
   if (
     ability.loyalty !== undefined &&
     permanent.loyalty! <= 0 &&
@@ -64,6 +70,23 @@ export function activateAbility(
     game.say(permanent.card, 'has no loyalty left');
     game.dies(permanent);
   }
+  return true;
+}
+
+/** Activates an ability of a card in our graveyard (Cauldron Familiar's return). Returns false when it can't be
+ *  activated now. */
+export function activateFromGraveyard(
+  game: GameCore,
+  card: CardDef,
+  abilityName: string,
+  chosen: Permanent[] = [],
+): boolean {
+  const ability = rulesOf(card)?.graveyardAbilities?.find(
+    (graveyardAbility) => graveyardAbility.name === abilityName,
+  );
+  if (!ability || !game.graveyard.includes(card)) return false;
+  if (!(ability.canActivate?.(game, card, chosen) ?? true)) return false;
+  ability.resolve(game, card, chosen);
   return true;
 }
 
