@@ -164,7 +164,8 @@ function addCardInHandCandidate(
       return;
     }
     case 'Crypt Incursion': {
-      const creaturesInGraveyard = game.cryptIncursionTarget().creatureCards;
+      const creaturesInGraveyard =
+        game.graveyardWithMostCreatureCards().creatureCards;
       const familiarLoop =
         game.graveyard.some(
           (candidate) => candidate.name === 'Cauldron Familiar',

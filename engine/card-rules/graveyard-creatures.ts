@@ -8,6 +8,25 @@ import type { CardRules } from './card-rules';
 
 export const GRAVEYARD_CREATURES: CardRules[] = [
   {
+    names: ['Crypt Incursion'],
+    // exile all creature cards from target player's graveyard: 3 life each (the target: graveyardWithMostCreatureCards)
+    resolve(game, spell) {
+      const target = game.graveyardWithMostCreatureCards();
+      if (target.slot !== null) {
+        const exiled = game.exileCreatureCardsFromOpponentGraveyard(
+          target.slot,
+          spell.name,
+        );
+        game.gainLife(3 * exiled);
+        return;
+      }
+      const creatureCards = game.graveyard.filter((card) => card.isCreature);
+      for (const card of creatureCards) game.takeCard(card, 'graveyard');
+      game.putCards(creatureCards, 'exile');
+      game.gainLife(3 * creatureCards.length);
+    },
+  },
+  {
     names: ['Avacyn, Angel of Horror'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: a card another player owns (stolen) goes to its owner's graveyard and is not
     // returned; the card says "under your control" from any graveyard.

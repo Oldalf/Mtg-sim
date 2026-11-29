@@ -1347,6 +1347,36 @@ export abstract class GameCore<S = unknown> {
         this.opponentLibrarySizes[i] - count,
       );
   }
+  /** How many creature cards are in opponent `slot`'s graveyard (Crypt Incursion). A goldfish opponent's graveyard
+   *  holds none; in a pod Game reads the real one. */
+  creatureCardsInOpponentGraveyard(_slot: number): number {
+    return 0;
+  }
+  /** Exiles every creature card in opponent `slot`'s graveyard and returns how many (Crypt Incursion). In a pod Game
+   *  exiles the real cards. */
+  exileCreatureCardsFromOpponentGraveyard(
+    slot: number,
+    _sourceName: string,
+  ): number {
+    return this.creatureCardsInOpponentGraveyard(slot);
+  }
+  /** The graveyard a card exiles the creature cards of (Crypt Incursion): ours (slot null), or an opponent's when it
+   *  has more (that also hurts a graveyard deck). */
+  graveyardWithMostCreatureCards(): {
+    slot: number | null;
+    creatureCards: number;
+  } {
+    let best: { slot: number | null; creatureCards: number } = {
+      slot: null,
+      creatureCards: this.graveyard.filter((card) => card.isCreature).length,
+    };
+    for (let slot = 0; slot < this.life.length; slot++) {
+      if (!this.isOpponentAlive(slot)) continue;
+      const creatureCards = this.creatureCardsInOpponentGraveyard(slot);
+      if (creatureCards > best.creatureCards) best = { slot, creatureCards };
+    }
+    return best;
+  }
   /** Cards from the opponents' graveyards onto our battlefield (Breach the Multiverse, Sepulchral Primordial): in a pod
    *  the real cards (Game), at most perOpponent from each graveyard and total in all. A goldfish game has no
    *  graveyards to look at: a 5/5 stand-in for each opponent (up to total). */

@@ -337,6 +337,28 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
   }
   {
     const game = newGame(allDecks);
+    game.putCards(
+      [C.get('Llanowar Elves'), C.get('Gilded Goose')],
+      'graveyard',
+    );
+    const lifeBefore = game.myLife;
+    putOnBattlefield(game, 'Swamp');
+    putOnBattlefield(game, 'Swamp');
+    putOnBattlefield(game, 'Swamp');
+    const incursion = C.get('Crypt Incursion');
+    game.putCard(incursion, 'hand');
+    game.castInstantOrSorcery(incursion);
+    check(
+      'Crypt Incursion (goldfish: our graveyard): two creature cards exiled, 6 life',
+      [
+        game.graveyard.filter((card) => card.isCreature).length,
+        game.myLife - lifeBefore,
+      ],
+      [0, 6],
+    );
+  }
+  {
+    const game = newGame(allDecks);
     const rites = putOnBattlefield(game, 'Vampiric Rites');
     putOnBattlefield(game, 'Llanowar Elves');
     putOnBattlefield(game, 'Island');

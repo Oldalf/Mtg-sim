@@ -560,6 +560,20 @@ export abstract class Game<S = unknown> extends GameCore<S> {
           this.arena!.millOpponent(this, slot, count);
     super.millEachOpponent(count);
   }
+  /** In a pod: the real graveyard (a planner copy reads it too). */
+  override creatureCardsInOpponentGraveyard(slot: number): number {
+    if (!this.isPodGame()) return super.creatureCardsInOpponentGraveyard(slot);
+    return this.arena!.creatureCardsInGraveyard(this, slot);
+  }
+  /** In a pod the real cards are exiled; a planner copy only counts them (they are another player's). */
+  override exileCreatureCardsFromOpponentGraveyard(
+    slot: number,
+    sourceName: string,
+  ): number {
+    if (!this.inArena())
+      return super.exileCreatureCardsFromOpponentGraveyard(slot, sourceName);
+    return this.arena!.exileCreaturesFromGraveyard(this, slot, sourceName);
+  }
   /** In a pod the real cards, the ones we value most first; an opponent with none gives nothing. */
   override stealCreatureCards(
     perOpponent: number,
