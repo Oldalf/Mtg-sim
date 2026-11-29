@@ -15,7 +15,6 @@ import {
   activateInsidiousFungus,
   activateLiliana,
   activatePriest,
-  activateVampiricRites,
   castEldritchEvolution,
   castGrist,
   castPreparedSpell,
@@ -434,11 +433,9 @@ function addPermanentAbilityCandidates(
     else if (name === SIDISI_REGENT && isReady)
       addSidisiCandidate(game, permanent, add);
     else if (main2 && name === 'Sakura-Tribe Elder')
-      add(50, new Cost(), false, () => {
-        game.sacrifice(permanent);
-        game.fetchBasic();
-        return true;
-      });
+      add(50, new Cost(), false, () =>
+        game.activateAbility(permanent, 'basic land'),
+      );
     else if (main2 && name === 'Insidious Fungus')
       add(35, new Cost(2), false, () =>
         activateInsidiousFungus(game, permanent),
@@ -449,7 +446,7 @@ function addPermanentAbilityCandidates(
       );
       if (token)
         add(30, Cost.parse('{1}{B}'), false, () =>
-          activateVampiricRites(game, token),
+          game.activateAbility(permanent, 'draw', [token]),
         );
     }
   }

@@ -225,17 +225,6 @@ export function activateInsidiousFungus(
   return true;
 }
 
-export function activateVampiricRites(
-  game: MerenGame,
-  permanent: Permanent,
-): boolean {
-  if (!game.pay(Cost.parse('{1}{B}'), false)) return false;
-  game.sacrifice(permanent);
-  game.gainLife(1);
-  game.draw(1, 'Vampiric Rites');
-  return true;
-}
-
 /** Grim Backwoods: {2}{B}{G}, {T}, sacrifice a creature: draw a card. The land taps as part of the cost, so it can't
  *  pay for it. */
 export function activateGrimBackwoods(

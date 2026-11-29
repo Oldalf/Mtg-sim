@@ -230,6 +230,25 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
   }
   {
     const game = newGame(allDecks);
+    const feeder = putOnBattlefield(game, 'Carrion Feeder');
+    const yahenni = putOnBattlefield(game, 'Yahenni, Undying Partisan');
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    game.activateAbility(feeder, 'counter', [elves]);
+    const feederCounters = feeder.counters;
+    game.activateAbility(yahenni, 'indestructible', [feeder]);
+    check(
+      'Carrion Feeder grows from a sacrifice; Yahenni is indestructible after one',
+      [
+        feederCounters,
+        game.isOnBattlefield('Llanowar Elves'),
+        game.isOnBattlefield('Carrion Feeder'),
+        game.hasOwnKeyword(yahenni, 'indestructible'),
+      ],
+      [1, false, false, true],
+    );
+  }
+  {
+    const game = newGame(allDecks);
     const rites = putOnBattlefield(game, 'Vampiric Rites');
     putOnBattlefield(game, 'Llanowar Elves');
     putOnBattlefield(game, 'Island');

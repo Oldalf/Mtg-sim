@@ -11,13 +11,13 @@ import {
   EDICT_ETB,
   ENTER_AGAIN,
   FREE_OUTLETS,
+  FREE_OUTLET_ABILITIES,
   GREATER_GOOD_MIN_LIBRARY,
   GREATER_GOOD_MIN_POWER,
   MANA_ELVES,
   MEREN,
   SHRINK_KILLS_AT_LEAST,
 } from './cards';
-import { activateVampiricRites } from './actions';
 import {
   EVOLUTIONARY_LEAP,
   HIGH_MARKET,
@@ -161,10 +161,12 @@ export function sacrificeToCheapestOutlet(
       FREE_OUTLETS.includes(permanent.card.name) &&
       (permanent !== creature || permanent.card.name === 'Viscera Seer'),
   );
-  if (freeOutlet) {
-    game.sacrifice(creature);
-    return true;
-  }
+  if (freeOutlet)
+    return game.activateAbility(
+      freeOutlet,
+      FREE_OUTLET_ABILITIES[freeOutlet.card.name],
+      [creature],
+    );
   const highMarket = game.battlefield.find(
     (permanent) => permanent.card.name === HIGH_MARKET && !permanent.tapped,
   );
@@ -176,7 +178,9 @@ export function sacrificeToCheapestOutlet(
     return true;
   return (
     game.isOnBattlefield('Vampiric Rites') &&
-    activateVampiricRites(game, creature)
+    game.activateAbility(game.findPermanent('Vampiric Rites')!, 'draw', [
+      creature,
+    ])
   );
 }
 

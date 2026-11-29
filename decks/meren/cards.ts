@@ -169,14 +169,16 @@ export const PLUMB_MOST = 3;
 export const PLUMB_LIFE_FLOOR = 15;
 /** Disciple of Bolas: what one card (and one life) from its sacrifice is worth, in sacrifice-cost points. */
 export const DISCIPLE_CARD_WORTH = 12;
-/** Sacrifice a creature for free (Viscera Seer: any creature; the others: another creature). */
-export const FREE_OUTLETS = [
-  'Viscera Seer',
-  'Umbral Collar Zealot',
-  'Woe Strider',
-  'Carrion Feeder',
-  YAHENNI,
-];
+/** Sacrifice a creature for free (Viscera Seer: any creature; the others: another creature), with the name of the
+ *  ability that does it (engine/card-rules/abilities.ts). */
+export const FREE_OUTLET_ABILITIES: Record<string, string> = {
+  'Viscera Seer': 'scry',
+  'Umbral Collar Zealot': 'surveil',
+  'Woe Strider': 'scry',
+  'Carrion Feeder': 'counter',
+  [YAHENNI]: 'indestructible',
+};
+export const FREE_OUTLETS = Object.keys(FREE_OUTLET_ABILITIES);
 /** Edicts: each player sacrifices a creature; we lose our worst one (opponents have none in a goldfish). */
 export const EDICT_ETB = new Set([
   'Plaguecrafter',

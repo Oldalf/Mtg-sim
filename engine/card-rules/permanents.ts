@@ -12,6 +12,7 @@ import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
 import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
+import { creatureToSacrifice } from './abilities';
 import { returnBestCreatureCardToHand } from './self-mill';
 
 export const MASSACRE_WURM = 'Massacre Wurm';
@@ -247,9 +248,21 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Woe Strider'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its escape is Meren's own (candidates.ts).
     onEnter(game) {
       game.createTokens(GOAT);
     },
+    activatedAbilities: [
+      {
+        name: 'scry',
+        canActivate: (game, strider, chosen) =>
+          creatureToSacrifice(game, strider, chosen) !== null,
+        resolve(game, strider, chosen) {
+          game.sacrifice(creatureToSacrifice(game, strider, chosen)!);
+          game.scry(1);
+        },
+      },
+    ],
   },
   {
     names: ['Grave Titan'],

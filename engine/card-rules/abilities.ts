@@ -10,7 +10,7 @@ import { CLUE, ELDRAZI, FOOD, GOAT } from '../cards/tokens';
 import { fetchLand } from '../game/land-search';
 
 /** The creature a cost makes us sacrifice: the deck's pick, else the game's choice. */
-function creatureToSacrifice(
+export function creatureToSacrifice(
   game: GameCore,
   source: Permanent,
   chosen: Permanent[],
@@ -141,6 +141,35 @@ export const ABILITIES: CardRules[] = [
         resolve(game, zealot, chosen) {
           game.sacrifice(creatureOrArtifactToSacrifice(game, zealot, chosen)!);
           game.scry(1, true);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Carrion Feeder'],
+    activatedAbilities: [
+      {
+        name: 'counter',
+        canActivate: (game, feeder, chosen) =>
+          creatureToSacrifice(game, feeder, chosen) !== null,
+        resolve(game, feeder, chosen) {
+          game.sacrifice(creatureToSacrifice(game, feeder, chosen)!);
+          if (game.battlefield.includes(feeder)) game.addCounters(feeder, 1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Yahenni, Undying Partisan'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet (the pod's removal destroys it anyway).
+    activatedAbilities: [
+      {
+        name: 'indestructible',
+        canActivate: (game, yahenni, chosen) =>
+          creatureToSacrifice(game, yahenni, chosen) !== null,
+        resolve(game, yahenni, chosen) {
+          game.sacrifice(creatureToSacrifice(game, yahenni, chosen)!);
+          game.giveUntilEndOfTurn(yahenni, { keywords: ['indestructible'] });
         },
       },
     ],
