@@ -53,7 +53,11 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Helga, Skittish Seer'],
-    // (her mana, for big creature spells only, is the deck's: castWithHelga)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: her mana is one colour (the one the spell needs most), and creature spells with
+    // {X} in their cost don't get it.
+    spellOnlyMana(game, helga, spell) {
+      return spell.isCreature && spell.manaValue >= 4 ? game.power(helga) : 0;
+    },
     onWeCast(game, permanent, spell) {
       if (!spell.isCreature || spell.manaValue < 4) return;
       game.draw(1);

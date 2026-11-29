@@ -9,7 +9,7 @@ import * as C from '../cards/cards';
 import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
-import { FLYING_VAMPIRE, FOOD, TREASURE } from '../cards/tokens';
+import { FLYING_VAMPIRE, FOOD, HALFLING, TREASURE } from '../cards/tokens';
 
 const DELLIAN_FEL = 'Professor Dellian Fel';
 
@@ -288,6 +288,40 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
       'Bloodline Keeper: {T} makes a 2/2 flyer; with five Vampires it transforms',
       [keeper.tapped, game.activateAbility(keeper, 'transform')],
       [true, true],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Pristine Talisman');
+    const goose = putOnBattlefield(game, 'Gilded Goose');
+    const lifeBefore = game.myLife;
+    check(
+      'Gilded Goose makes no mana without a Food',
+      game.manaSourceKind(goose),
+      null,
+    );
+    game.createTokens(FOOD);
+    check(
+      'Gilded Goose and Pristine Talisman pay {2}: a Food eaten, 1 life gained',
+      [
+        game.pay(new C.Cost(2)),
+        game.foodsOnBattlefield().length,
+        game.myLife - lifeBefore,
+      ],
+      [true, 0, 1],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const hobbits = putOnBattlefield(game, 'The Notary Hobbits');
+    game.createTokens(HALFLING, 2);
+    hobbits.sick = true;
+    const kindWhenSick = game.manaSourceKind(hobbits);
+    hobbits.sick = false;
+    check(
+      'The Notary Hobbits: no mana the turn they enter, then {C} per Halfling',
+      [kindWhenSick, game.manaSourceKind(hobbits)],
+      [null, 'C3'],
     );
   }
   {

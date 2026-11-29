@@ -1,5 +1,10 @@
 /** Rules checks on hand-built boards. Run: npm run sim -- helga --test */
 import * as C from '../../../engine/cards/cards';
+import {
+  castWithSpellOnlyMana,
+  costAfterSpellOnlyMana,
+  spellOnlyManaFor,
+} from '../../../engine/game/spell-only-mana';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
@@ -60,12 +65,12 @@ export function runHelgaTests(): boolean {
     game.findPermanent(HELGA)!.counters = 3; // power 4
     check(
       "Helga's mana pays 4 of Ulamog's Crusher's {8}",
-      game.costWithHelga(C.get("Ulamog's Crusher")).generic,
+      costAfterSpellOnlyMana(game, C.get("Ulamog's Crusher")).generic,
       4,
     );
     check(
       "Helga's mana is only for creature spells of mana value 4+",
-      game.helgaManaFor(C.get('Cultivate')),
+      spellOnlyManaFor(game, C.get('Cultivate')),
       0,
     );
   }
@@ -74,7 +79,7 @@ export function runHelgaTests(): boolean {
     game.findPermanent(HELGA)!.counters = 3;
     check(
       'Helga (power 4) and 4 Forests cast an 8-drop',
-      game.castWithHelga(C.get("Ulamog's Crusher")),
+      castWithSpellOnlyMana(game, C.get("Ulamog's Crusher")),
       true,
     );
   }

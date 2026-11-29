@@ -11,7 +11,6 @@ import {
 import {
   artifactToSacrifice,
   castFarmerCotton,
-  payTapAndActivate,
   spareFoods,
   valueOfGainingLife,
 } from './actions';
@@ -303,9 +302,7 @@ function addPermanentAbilityCandidate(
     add(33, new Cost(1), false, () => game.activateAbility(permanent, 'food'));
   else if (name === 'Gilded Goose' && isReady && main2)
     add(20, Cost.parse('{1}{G}'), false, () =>
-      payTapAndActivate(game, permanent, Cost.parse('{1}{G}'), () =>
-        game.createTokenGroup([FOOD]),
-      ),
+      game.activateAbility(permanent, 'food'),
     );
   else if (name === 'Dawn of Hope' && main2)
     add(28, Cost.parse('{3}{W}'), false, () =>

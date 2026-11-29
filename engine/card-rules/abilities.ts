@@ -309,6 +309,13 @@ export const ABILITIES: CardRules[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- mana with a side effect
+  {
+    names: ['Pristine Talisman'],
+    onTappedForMana(game) {
+      game.gainLife(1);
+    },
+  },
   // ---------------------------------------------------------------- lands
   {
     names: ['Shire Terrace'],

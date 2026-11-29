@@ -4,7 +4,7 @@
  * creature gets a counter, which token to sacrifice or create and whether to pay to draw are the deck's choices
  * (GameCore.creatureForCounter, tokenToSacrificeFor, chooseTokenToCreate, paysToDraw).
  */
-import { Cost } from '../cards/cards';
+import { Cost, hasCreatureType } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import {
   CAT,
@@ -280,10 +280,18 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Gilded Goose'],
-    // (its mana, eating a Food, is the deck's)
     onEnter(game) {
       game.createTokens(FOOD);
     },
+    // {T}, sacrifice a Food: one mana of any colour
+    manaSourceKind(game) {
+      return game.foodsOnBattlefield().length ? 'A' : null;
+    },
+    onTappedForMana(game) {
+      const food = game.foodsOnBattlefield()[0];
+      if (food) game.sacrifice(food);
+    },
+    activatedAbilities: [{ ...makeFoodAbility(), manaCost: '{1}{G}' }],
   },
   {
     names: ['Of Herbs and Stewed Rabbit'],
@@ -388,6 +396,15 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['The Notary Hobbits'],
+    // {T}: {C} for each Halfling we control
+    manaSourceKind(game) {
+      const halflingCount = game
+        .creatures()
+        .filter((creature) =>
+          hasCreatureType(creature.card, 'Halfling'),
+        ).length;
+      return halflingCount > 0 ? `C${halflingCount}` : null;
+    },
     onEnter(game, permanent) {
       if (!permanent.token)
         game.createTokenGroup([permanent.card, permanent.card]);

@@ -1,5 +1,10 @@
 /** Everything Helga's AI may do now, with a score each (higher first). */
 import { HOLD, RAMP_SPELLS } from './cards';
+import {
+  castWithSpellOnlyMana,
+  costAfterSpellOnlyMana,
+  spellOnlyManaFor,
+} from '../../engine/game/spell-only-mana';
 import type { HelgaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
@@ -62,9 +67,9 @@ function addHandCardCandidate(
     () => game.castPerm(card),
     card.rock ? card : undefined,
   );
-  if (game.helgaManaFor(card) > 0)
-    add(value + 3, game.costWithHelga(card), false, () =>
-      game.castWithHelga(card),
+  if (spellOnlyManaFor(game, card) > 0)
+    add(value + 3, costAfterSpellOnlyMana(game, card), false, () =>
+      castWithSpellOnlyMana(game, card),
     );
 }
 

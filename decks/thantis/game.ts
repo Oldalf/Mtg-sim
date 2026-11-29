@@ -1,6 +1,6 @@
 /**
  * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana abilities wait for step 5a).
+ * (Ruric Thar's trigger on our own spells). Selvala's mana is an engine card rule (permanents.ts).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
  *
@@ -13,7 +13,6 @@ import {
   GRAVE_VENERATIONS,
   MEREN,
   RURIC_THAR,
-  SELVALA,
   SYR_KONRAD,
   THANTIS,
   VALUE,
@@ -44,18 +43,6 @@ const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR];
 export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
   readonly values = VALUE;
-
-  // ================================================================ mana
-  /** Selvala ({T}: add {C}{C}). */
-  override manaSourceKind(
-    permanent: Permanent,
-    ignoreSick = false,
-  ): string | null {
-    if (!permanent.sick || ignoreSick) {
-      if (permanent.card.name === SELVALA) return 'C2';
-    }
-    return super.manaSourceKind(permanent, ignoreSick);
-  }
 
   // ================================================================ spells we cast
   /** Ruric Thar: a noncreature spell of ours costs us 6 life. (An opponent's costs it the 6: the engine's

@@ -41,7 +41,7 @@ import { finishWithMasterDrain } from './drain-finish';
 import { playCombat } from './combat';
 import { farmerCottonEnters, onPermanentDied } from './triggers';
 import { endStepTriggerOf } from '../../engine/card-rules/card-rules';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef } from '../../engine/cards/cards';
 import {
   Candidate,
   Evasion,
@@ -333,37 +333,9 @@ export class SamFrodoGame extends CreatureDeckGame {
     permanent: Permanent,
     ignoreSick = false,
   ): string | null {
-    const name = permanent.card.name;
-    if (name === 'Gilded Goose')
-      return (ignoreSick || !permanent.sick) && this.foodsOnBattlefield().length
-        ? 'A'
-        : null;
-    if (name === 'The Notary Hobbits') {
-      if (!ignoreSick && permanent.sick) return null;
-      if (ignoreSick) return 'C1'; // (counting sources: any count will do)
-      const halflingCount = this.halflingCount();
-      return halflingCount > 0 ? `C${halflingCount}` : null;
-    }
     if (permanent.land !== null && this.isOnBattlefield('Chromatic Lantern'))
       return 'A';
     return super.manaSourceKind(permanent, ignoreSick);
-  }
-
-  /** Sources with a side effect when tapped for mana: Gilded Goose eats a Food, Pristine Talisman gains 1 life.
-   *  (The engine sacrifices a Treasure.) */
-  override pay(cost: Cost, isInstantOrSorcery = false, commit = true): boolean {
-    if (!commit) return super.pay(cost, isInstantOrSorcery, false);
-    const before = this.battlefield.filter((permanent) => !permanent.tapped);
-    if (!super.pay(cost, isInstantOrSorcery, true)) return false;
-    for (const tappedSource of before) {
-      if (!tappedSource.tapped) continue;
-      if (tappedSource.card.name === 'Gilded Goose') {
-        const food = this.foodsOnBattlefield()[0];
-        if (food) this.sacrifice(food);
-      } else if (tappedSource.card.name === 'Pristine Talisman')
-        this.gainLife(1);
-    }
-    return true;
   }
 
   // ================================================================ card values

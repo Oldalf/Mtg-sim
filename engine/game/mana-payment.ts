@@ -112,7 +112,11 @@ export function manaSourceKindOf(
   if (permanent.card.name === 'Throne of Eldraine') return 'C4';
   if (permanent.card.rock) return permanent.card.rock;
   const kindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
-  if (kindFromItsRule) return kindFromItsRule(game, permanent);
+  if (kindFromItsRule) {
+    // a creature can't tap for mana the turn it came under our control
+    if (permanent.isCreature && permanent.sick && !ignoreSick) return null;
+    return kindFromItsRule(game, permanent);
+  }
   if (
     permanent.card.name === 'Curious Homunculus' &&
     !permanent.transformed &&
@@ -349,6 +353,27 @@ function addLandTypeBonus(game: GameCore, permanent: Permanent): void {
 /** Pays a cost (payFromSources). Treasures and Eldrazi Spawn are spent last: only when lands, rocks and mana
  *  creatures are not enough. A committed payment sacrifices the ones it tapped; a tested one keeps them. */
 export function payCost(
+  game: GameCore,
+  cost: Cost,
+  isInstantOrSorcery: boolean,
+  commit: boolean,
+): boolean {
+  if (!commit || !game.mayHaveStaticEffects)
+    return payExpendableManaLast(game, cost, isInstantOrSorcery, commit);
+  // the sources whose mana ability does something more (Gilded Goose, Pristine Talisman): it happens once paid
+  const untappedWithSideEffect = game.battlefield.filter(
+    (permanent) =>
+      !permanent.tapped && rulesOf(permanent.card)?.onTappedForMana,
+  );
+  if (!payExpendableManaLast(game, cost, isInstantOrSorcery, true))
+    return false;
+  for (const source of untappedWithSideEffect)
+    if (source.tapped) rulesOf(source.card)!.onTappedForMana!(game, source);
+  return true;
+}
+
+/** Pays from the sources that stay first, and only then with Treasures and the like (which are sacrificed). */
+function payExpendableManaLast(
   game: GameCore,
   cost: Cost,
   isInstantOrSorcery: boolean,

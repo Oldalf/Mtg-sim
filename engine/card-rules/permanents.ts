@@ -33,9 +33,16 @@ export const PERMANENTS: CardRules[] = [
     // another creature enters with more power than each other creature: a card. Its power is read after riot's
     // counter and the other replacements (it enters with them).
     // CHECK WHEN ANOTHER DECK PLAYS IT: in a pod, other players' creatures entering (their controller draws) and
-    // their creatures in the comparison; its mana ability ({G}, {T}: X mana, X the greatest power among our
-    // creatures) is Thantis's {C}{C} (step 5a).
+    // their creatures in the comparison; its mana ({G}, {T}: X mana in any colours, X the greatest power among our
+    // creatures) is played as X - 1 colourless: the {G} it costs is taken off the X.
     names: ['Selvala, Heart of the Wilds'],
+    manaSourceKind(game) {
+      const greatestPower = Math.max(
+        0,
+        ...game.creatures().map((creature) => game.power(creature)),
+      );
+      return greatestPower >= 2 ? `C${greatestPower - 1}` : null;
+    },
     onAnotherOfOursEnters(game, _selvala, entered) {
       if (!entered.card.isCreature) return;
       const power = game.power(entered);

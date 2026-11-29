@@ -308,6 +308,12 @@ export interface CardRules {
   /** On the battlefield: the mana it taps for, as GameCore.manaSourceKind names it ('W', 'C2'...), or null for none
    *  now (Legion's Landing: {W} once it has become Adanto). */
   manaSourceKind?(game: GameCore, permanent: Permanent): string | null;
+  /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
+   *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
+  onTappedForMana?(game: GameCore, permanent: Permanent): void;
+  /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
+   *  more). engine/game/spell-only-mana.ts casts with it. */
+  spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;
   /** Which loyalty ability its controller uses this turn, by name (null for none): the card's sensible default.
    *  GameCore.chooseLoyaltyAbility asks it; a deck overrides that. */
   chooseLoyaltyAbility?(game: GameCore, permanent: Permanent): string | null;
@@ -655,6 +661,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.costReduction !== undefined ||
       rules.reducesAbilityCostOf !== undefined ||
       rules.onLandTappedForMana !== undefined ||
+      rules.onTappedForMana !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||
       rules.onOpponentLosesLife !== undefined ||
       rules.onWeLoseLife !== undefined ||

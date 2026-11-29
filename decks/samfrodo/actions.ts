@@ -1,7 +1,7 @@
 /** What gaining n more life this turn is worth (0 = nothing on the battlefield cares). */
 import { FOOD, GOLLUM } from './cards';
 import type { SamFrodoGame } from './game';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 
 export function valueOfGainingLife(game: SamFrodoGame, amount: number): number {
@@ -33,18 +33,6 @@ export function valueOfGainingLife(game: SamFrodoGame, amount: number): number {
       value += 10;
   }
   return value;
-}
-
-export function payTapAndActivate(
-  game: SamFrodoGame,
-  permanent: Permanent,
-  cost: Cost,
-  effect: () => void,
-): boolean {
-  if (!game.pay(cost)) return false;
-  permanent.tapped = true;
-  effect();
-  return true;
 }
 
 /** An artifact to sacrifice for value: a Clue, a spare Food or Treasure. */

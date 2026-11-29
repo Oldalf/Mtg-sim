@@ -1,25 +1,24 @@
 /**
- * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): Helga's mana (an activated
- * ability the planner uses: castWithHelga), the card the engine doesn't have yet (Lightning Greaves: equipment, U1b
- * step 5a). Every other card's rules are in engine/card-rules/.
+ * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): the card the engine doesn't have
+ * yet (Lightning Greaves: equipment, U1b step 5a). Every other card's rules are in engine/card-rules/; Helga's mana
+ * for big creature spells is engine/game/spell-only-mana.ts.
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame.
  *
  * Files: cards.ts (names, values, tokens), game.ts (this file), candidates.ts (what the AI may do now).
  *
  * Helga: each creature spell with mana value 4 or more draws a card, gains 1 life and grows her; she taps for
- * mana equal to her power, for those creature spells only (castWithHelga).
+ * mana equal to her power, for those creature spells only (castWithSpellOnlyMana).
  */
 import { HELGA, LIGHTNING_GREAVES, VALUE } from './cards';
 import { buildCandidates } from './candidates';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
+import { spellOnlyManaFor } from '../../engine/game/spell-only-mana';
 import {
   enterTriggerOfCommonCard,
   triggersOfOthersOnEnter,
 } from '../../engine/card-rules/card-rules';
-
-type Colour = 'W' | 'U' | 'G';
 
 const GARRUKS_UPRISING = "Garruk's Uprising";
 
@@ -28,69 +27,13 @@ export class HelgaGame extends CreatureDeckGame {
   readonly values = VALUE;
 
   // ================================================================ Helga's mana
-  /** Helga, untapped and able to tap: she makes mana equal to her power. */
-  readyHelga(): Permanent | null {
-    const helga = this.findPermanent(HELGA);
-    return helga && !helga.tapped && !helga.sick ? helga : null;
-  }
-
-  /** The mana Helga can put toward this card: her power, for a creature spell with mana value 4 or more. */
-  helgaManaFor(card: CardDef): number {
-    const helga = this.readyHelga();
-    if (!helga || !card.isCreature || card.manaValue < 4) return 0;
-    return this.power(helga);
-  }
-
-  /** Helga's mana is one colour: the one the card needs most (green when it needs none). */
-  helgaColourFor(card: CardDef): Colour {
-    const cost = card.cost;
-    if (cost.white > cost.green && cost.white >= cost.blue) return 'W';
-    if (cost.blue > cost.green && cost.blue > cost.white) return 'U';
-    return 'G';
-  }
-
-  /** What is left to pay after Helga's mana: the generic part first, then pips of her colour. */
-  costWithHelga(card: CardDef): Cost {
-    const cost = this.effectiveCost(card);
-    let helgaMana = this.helgaManaFor(card);
-    const fromGeneric = Math.min(helgaMana, cost.generic);
-    helgaMana -= fromGeneric;
-    const colour = this.helgaColourFor(card);
-    const pipsPaid = (pips: number, isHelgaColour: boolean) =>
-      isHelgaColour ? Math.min(helgaMana, pips) : 0;
-    return new Cost(
-      cost.generic - fromGeneric,
-      cost.blue - pipsPaid(cost.blue, colour === 'U'),
-      cost.black,
-      cost.hybrid,
-      cost.white - pipsPaid(cost.white, colour === 'W'),
-      cost.red,
-      cost.green - pipsPaid(cost.green, colour === 'G'),
-    );
-  }
-
   /** No mana is held back for an answer while Helga can help cast a big creature: her draw and growth beat a held
    *  counterspell, and the lands she pays for are the ones the reserve would have kept. */
   override podReserve(): number {
-    const canCastBigCreature =
-      this.readyHelga() !== null &&
-      this.hand.some((card) => this.helgaManaFor(card) > 0);
-    return canCastBigCreature ? 0 : super.podReserve();
-  }
-
-  /** Tap Helga for what the spell needs (no more, so nothing is left floating for other spells), then cast it. */
-  castWithHelga(card: CardDef): boolean {
-    const helga = this.readyHelga();
-    if (!helga) return false;
-    const cost = this.effectiveCost(card);
-    const manaMade = Math.min(
-      this.power(helga),
-      cost.generic + cost.green + cost.white + cost.blue,
+    const canCastBigCreature = this.hand.some(
+      (card) => spellOnlyManaFor(this, card) > 0,
     );
-    helga.tapped = true;
-    this.pool[this.helgaColourFor(card)] += manaMade;
-    this.say(`Helga taps for ${manaMade}`);
-    return this.castPerm(card);
+    return canCastBigCreature ? 0 : super.podReserve();
   }
 
   // ================================================================ enter, upkeep, end step
