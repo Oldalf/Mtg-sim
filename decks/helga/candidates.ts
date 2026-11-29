@@ -3,7 +3,6 @@ import { HOLD, RAMP_SPELLS } from './cards';
 import type { HelgaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
-import { fetchLand } from '../../engine/game/land-search';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -81,8 +80,5 @@ function addSakuraTribeElderCandidate(
 ): void {
   const elder = game.findPermanent('Sakura-Tribe Elder');
   if (!elder || !game.library.some((card) => card.land?.basic)) return;
-  add(50, new Cost(), false, () => {
-    game.sacrifice(elder);
-    return fetchLand(game, 'basic', true) !== null;
-  });
+  add(50, new Cost(), false, () => game.activateAbility(elder, 'basic land'));
 }

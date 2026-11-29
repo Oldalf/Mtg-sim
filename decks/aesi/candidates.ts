@@ -564,10 +564,9 @@ function addPermanentAbilityCandidate(
     !permanent.tapped && !(permanent.isCreature && permanent.sick);
   const basicLandInLibrary = game.library.some((card) => card.land?.basic);
   if (name === 'Sakura-Tribe Elder' && basicLandInLibrary)
-    add(72, new Cost(), false, () => {
-      game.sacrifice(permanent);
-      return game.fetchBasic({ tapped: true });
-    });
+    add(72, new Cost(), false, () =>
+      game.activateAbility(permanent, 'basic land'),
+    );
   else if (name === KHALNI && permanent.counters >= 3 && basicLandInLibrary)
     add(74, new Cost(), false, () =>
       game.activateAbility(permanent, 'two basics'),
