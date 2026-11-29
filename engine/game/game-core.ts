@@ -2059,8 +2059,15 @@ export abstract class GameCore<S = unknown> {
     this.endStep();
     if (this.isCast >= 4 && this.isOnBattlefield('Case of the Ransacked Lab'))
       this.caseSolved = true;
-    if (this.hand.length > 7 && !this.hasNoMaximumHandSize())
-      this.discard(this.hand.length - 7);
+    const maximumHandSize = this.maximumHandSize();
+    if (this.hand.length > maximumHandSize)
+      this.discard(this.hand.length - maximumHandSize);
+  }
+
+  /** Our maximum hand size at cleanup: none, twenty (Twenty-Toed Toad) or seven. */
+  maximumHandSize(): number {
+    if (this.hasNoMaximumHandSize()) return Infinity;
+    return this.isOnBattlefield('Twenty-Toed Toad') ? 20 : 7;
   }
 
   /** Do we skip the discard to seven at the end of the turn? (A deck adds its own cards.) */

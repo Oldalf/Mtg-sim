@@ -277,6 +277,23 @@ export function runMikeTests(): boolean {
     (game.checkKill(), game.areOpponentsBeaten()),
     false,
   );
+  game = board([TWENTY_TOED_TOAD, 'Invisible Stalker', 'Spectral Sailor'], []);
+  game.onAttack(game.battlefield.slice(7));
+  check(
+    'Twenty-Toed Toad: we attack with two other creatures: a counter on it and a card',
+    [game.battlefield[6].counters, game.hand.length, game.areOpponentsBeaten()],
+    [1, 1, false],
+  );
+  game = board(
+    [TWENTY_TOED_TOAD, 'Invisible Stalker'],
+    repeatName('Island', 19),
+  );
+  game.onAttack(game.battlefield.slice(6));
+  check(
+    '...attacking with it at nineteen cards: the card comes first, then it wins',
+    game.areOpponentsBeaten(),
+    true,
+  );
 
   // ---- the AI's safety rule
   game = board([], [], repeatName('Island', 6));

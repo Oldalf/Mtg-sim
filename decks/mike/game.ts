@@ -210,6 +210,7 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   override checkKill(): number {
     if (this.died) return 2;
+    // planning: a ready Toad at twenty attacks and wins (its rule: engine/card-rules/alternate-wins.ts)
     if (!this.milled && !this.toadWon && this.toadReady())
       this.winTheGame('Toad');
     if (this.areOpponentsBeaten()) {
@@ -622,12 +623,9 @@ export class MikeGame extends GameWithoutKillSearch {
   }
   override endTurn(): void {
     this.endStep();
-    const max = this.hasNoMaximumHandSize()
-      ? 999
-      : this.isOnBattlefield(TWENTY_TOED_TOAD)
-        ? 20
-        : 7;
-    if (this.hand.length > max) this.discard(this.hand.length - max);
+    const maximumHandSize = this.maximumHandSize();
+    if (this.hand.length > maximumHandSize)
+      this.discard(this.hand.length - maximumHandSize);
   }
 
   // ================================================================ combat
@@ -654,24 +652,15 @@ export class MikeGame extends GameWithoutKillSearch {
       SHIFTER_COPY_ORDER.indexOf(candidate.card.name),
     );
   }
+  /** Nerd Rage's "if you have ten or more cards in hand" is checked as it attacks, then the engine's attack triggers
+   *  (Twenty-Toed Toad). */
   override onAttack(attackers: Permanent[]): Permanent[] {
-    const toad = attackers.find(
-      (permanent) => permanent.card.name === TWENTY_TOED_TOAD,
-    );
     if (
       attackers.some((permanent) => permanent.marks & MARK_NERD_RAGE) &&
       this.hand.length >= 10
     )
       this.nerdRageAttackedThisTurn = true;
-    if (toad) {
-      if (attackers.length >= 2) {
-        toad.counters += 1;
-        this.draw(1);
-      }
-      if (toad.counters >= 20 || this.hand.length >= 20)
-        this.winTheGame('Toad');
-    }
-    return [];
+    return super.onAttack(attackers);
   }
   override onCombatDamage(connected: Permanent[], _damage: number): void {
     for (const permanent of connected) combatDamageTriggerOf(this, permanent); // the Looters, Aurora Shifter
