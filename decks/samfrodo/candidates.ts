@@ -272,11 +272,9 @@ function addPermanentAbilityCandidate(
         candidate !== permanent && game.sacrificeValue(candidate) >= 3,
     );
     if (toSacrifice)
-      add(45 + 3 * game.sacrificeValue(toSacrifice), new Cost(), false, () => {
-        game.sacrifice(toSacrifice);
-        game.scry(1, true);
-        return true;
-      });
+      add(45 + 3 * game.sacrificeValue(toSacrifice), new Cost(), false, () =>
+        game.activateAbility(permanent, 'surveil', [toSacrifice]),
+      );
   } else if (name === 'Lobelia, Defender of Bag End' && isReady) {
     const artifact = artifactToSacrifice(game);
     if (artifact)

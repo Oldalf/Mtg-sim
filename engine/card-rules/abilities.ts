@@ -27,6 +27,20 @@ function artifactToSacrifice(
   return chosen[0] ?? game.artifactToSacrificeFor(source);
 }
 
+/** The creature or artifact a cost makes us sacrifice (Umbral Collar Zealot): the deck's pick, else the game's
+ *  choice of creature, else of artifact. */
+function creatureOrArtifactToSacrifice(
+  game: GameCore,
+  source: Permanent,
+  chosen: Permanent[],
+): Permanent | null {
+  return (
+    chosen[0] ??
+    game.creatureToSacrificeFor(source) ??
+    game.artifactToSacrificeFor(source)
+  );
+}
+
 /** A Spirit Guide's "Exile this card from your hand: add one mana of its colour". */
 function spiritGuide(name: string, colour: 'G' | 'R'): CardRules {
   return {
@@ -102,6 +116,64 @@ export const ABILITIES: CardRules[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- sacrifice outlets
+  {
+    names: ['Viscera Seer'],
+    activatedAbilities: [
+      {
+        name: 'scry',
+        canActivate: (game, seer, chosen) =>
+          creatureToSacrifice(game, seer, chosen) !== null,
+        resolve(game, seer, chosen) {
+          game.sacrifice(creatureToSacrifice(game, seer, chosen)!);
+          game.scry(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Umbral Collar Zealot'],
+    activatedAbilities: [
+      {
+        name: 'surveil',
+        canActivate: (game, zealot, chosen) =>
+          creatureOrArtifactToSacrifice(game, zealot, chosen) !== null,
+        resolve(game, zealot, chosen) {
+          game.sacrifice(creatureOrArtifactToSacrifice(game, zealot, chosen)!);
+          game.scry(1, true);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Vampiric Rites'],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{1}{B}',
+        canActivate: (game, rites, chosen) =>
+          creatureToSacrifice(game, rites, chosen) !== null,
+        resolve(game, rites, chosen) {
+          game.sacrifice(creatureToSacrifice(game, rites, chosen)!);
+          game.gainLife(1);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Sakura-Tribe Elder'],
+    activatedAbilities: [
+      {
+        name: 'basic land',
+        resolve(game, elder) {
+          game.sacrifice(elder);
+          fetchLand(game, 'basic', true);
+        },
+      },
+    ],
+  },
+  // ---------------------------------------------------------------- lands
   {
     names: ['Shire Terrace'],
     activatedAbilities: [

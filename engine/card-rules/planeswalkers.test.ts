@@ -201,6 +201,73 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = newGame(allDecks);
+    const seer = putOnBattlefield(game, 'Viscera Seer');
+    check(
+      'Viscera Seer: no other creature, nothing to sacrifice by default',
+      game.activateAbility(seer, 'scry'),
+      false,
+    );
+    check(
+      'Viscera Seer: the deck may sacrifice the Seer itself',
+      [game.activateAbility(seer, 'scry', [seer]), game.graveyard.length],
+      [true, 1],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const zealot = putOnBattlefield(game, 'Umbral Collar Zealot');
+    game.createTokens(TREASURE);
+    check(
+      'Umbral Collar Zealot: no other creature, so an artifact',
+      [
+        game.activateAbility(zealot, 'surveil'),
+        game.isOnBattlefield('Treasure'),
+      ],
+      [true, false],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const rites = putOnBattlefield(game, 'Vampiric Rites');
+    putOnBattlefield(game, 'Llanowar Elves');
+    putOnBattlefield(game, 'Island');
+    check(
+      'Vampiric Rites costs {1}{B}: an Island is not enough',
+      game.activateAbility(rites, 'draw'),
+      false,
+    );
+    putOnBattlefield(game, 'Swamp');
+    const lifeBefore = game.myLife;
+    check(
+      'Vampiric Rites: a creature for 1 life and a card',
+      [
+        game.activateAbility(rites, 'draw'),
+        game.myLife - lifeBefore,
+        game.hand.length,
+        game.isOnBattlefield('Llanowar Elves'),
+      ],
+      [true, 1, 1, false],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const elder = putOnBattlefield(game, 'Sakura-Tribe Elder');
+    game.activateAbility(elder, 'basic land');
+    check(
+      'Sakura-Tribe Elder: sacrificed for a tapped basic',
+      [
+        game.isOnBattlefield('Sakura-Tribe Elder'),
+        game.battlefield.map((permanent) => [
+          permanent.card.name,
+          permanent.tapped,
+        ]),
+      ],
+      [false, [['Island', true]]],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,
