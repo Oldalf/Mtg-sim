@@ -3,6 +3,21 @@
  */
 import { BEAST, FOOD, TREASURE } from '../cards/tokens';
 import type { CardRules } from './card-rules';
+import type { ActivatedAbility } from './card-rules';
+import { fetchLand } from '../game/land-search';
+
+/** A level of Druid Class (a Class gains its next level as a sorcery): its mana cost, from the level below. */
+function druidClassLevelUp(level: number, manaCost: string): ActivatedAbility {
+  return {
+    name: `level ${level}`,
+    manaCost,
+    canActivate: (_game, druidClass) => druidClass.counters === level - 1,
+    resolve(game, druidClass) {
+      druidClass.counters = level;
+      game.say(`Druid Class: level ${druidClass.counters}`);
+    },
+  };
+}
 
 export const LANDFALL: CardRules[] = [
   {
@@ -88,20 +103,38 @@ export const LANDFALL: CardRules[] = [
   },
   {
     names: ['Druid Class'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: level 3's land creature (haste, as big as our land count) is Aesi's combat
+    // (decks/aesi/combat.ts), not an engine rule.
     onEnter(_game, permanent) {
       permanent.counters = 1; // its level
     },
     onLandfall(game) {
       game.gainLife(1);
     },
-    // level 2: an additional land each turn (its level-ups are the deck's to choose)
+    // level 2: an additional land each turn
     landDropsItGives: (_game, permanent) => (permanent.counters >= 2 ? 1 : 0),
+    activatedAbilities: [
+      druidClassLevelUp(2, '{2}{G}'),
+      druidClassLevelUp(3, '{4}{G}'),
+    ],
   },
   {
     names: ['Khalni Heart Expedition'],
     onLandfall(_game, permanent) {
       permanent.counters += 1; // a quest counter
     },
+    activatedAbilities: [
+      {
+        name: 'two basics',
+        canActivate: (_game, expedition) => expedition.counters >= 3,
+        resolve(game, expedition) {
+          game.sacrifice(expedition);
+          game.say('Khalni Heart Expedition: two basics');
+          fetchLand(game, 'basic', true);
+          fetchLand(game, 'basic', true);
+        },
+      },
+    ],
   },
   {
     names: ['Loot, Exuberant Explorer', 'Case of the Locked Hothouse'],

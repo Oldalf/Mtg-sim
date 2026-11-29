@@ -138,14 +138,6 @@ export function castFromTopOfLibrary(game: AesiGame, card: CardDef): boolean {
   return true;
 }
 
-export function sacrificeKhalni(game: AesiGame, permanent: Permanent): boolean {
-  game.sacrifice(permanent);
-  game.say('Khalni Heart Expedition: two basics');
-  game.fetchBasic({ tapped: true });
-  game.fetchBasic({ tapped: true });
-  return true;
-}
-
 export function useDemolitionField(
   game: AesiGame,
   permanent: Permanent,
@@ -158,17 +150,6 @@ export function useDemolitionField(
     "Demolition Field: destroy an opponent's nonbasic land, fetch a basic",
   );
   return game.fetchBasic();
-}
-
-export function levelUpDruidClass(
-  game: AesiGame,
-  permanent: Permanent,
-  cost: Cost,
-): boolean {
-  if (!game.pay(cost)) return false;
-  permanent.counters += 1;
-  game.say(`Druid Class: level ${permanent.counters}`);
-  return true;
 }
 
 export function useLootDig(

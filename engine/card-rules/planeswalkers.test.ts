@@ -1,7 +1,8 @@
 /**
  * Checks of activated and loyalty abilities (U1b step 5a, rules 602 and 606; engine/game/activated-abilities.ts):
  * a planeswalker enters with its loyalty, uses one loyalty ability a turn, can't pay more loyalty than it has, and
- * goes to the graveyard at 0.
+ * goes to the graveyard at 0; Druid Class levels up in order, Khalni Heart Expedition needs three quest counters,
+ * Expedition Map taps and is sacrificed for a land to hand.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -22,6 +23,17 @@ function newGame(allDecks: Record<string, Deck>) {
   );
   game.mayHaveStaticEffects = true;
   return game;
+}
+
+function putOnBattlefield(
+  game: ReturnType<typeof newGame>,
+  cardName: string,
+): Permanent {
+  const card = C.get(cardName);
+  const permanent = new Permanent(card, card.land);
+  permanent.sick = false;
+  game.putOntoBattlefield(permanent);
+  return permanent;
 }
 
 function putPlaneswalkerOnBattlefield(
@@ -85,6 +97,59 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = newGame(allDecks);
+    for (let i = 0; i < 6; i++) putOnBattlefield(game, 'Forest');
+    const druidClass = putOnBattlefield(game, 'Druid Class');
+    druidClass.counters = 1;
+    check(
+      "Druid Class: level 3 can't come before level 2",
+      game.activateAbility(druidClass, 'level 3'),
+      false,
+    );
+    check(
+      'Druid Class: level 2 for {2}{G}',
+      [game.activateAbility(druidClass, 'level 2'), druidClass.counters],
+      [true, 2],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const expedition = putOnBattlefield(game, 'Khalni Heart Expedition');
+    expedition.counters = 2;
+    check(
+      'Khalni Heart Expedition: not with two quest counters',
+      game.activateAbility(expedition, 'two basics'),
+      false,
+    );
+    expedition.counters = 3;
+    game.activateAbility(expedition, 'two basics');
+    check(
+      'Khalni Heart Expedition: with three, two basics onto the battlefield, tapped',
+      [
+        game.isOnBattlefield('Khalni Heart Expedition'),
+        game.battlefield.filter(
+          (permanent) => permanent.land?.basic && permanent.tapped,
+        ).length,
+      ],
+      [false, 2],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    for (let i = 0; i < 2; i++) putOnBattlefield(game, 'Island');
+    const map = putOnBattlefield(game, 'Expedition Map');
+    game.activateAbility(map, 'land');
+    check(
+      'Expedition Map: {2}, sacrificed, a land to hand',
+      [
+        game.isOnBattlefield('Expedition Map'),
+        game.hand.filter((card) => card.land !== null).length,
+      ],
+      [false, 1],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,
@@ -98,7 +163,7 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
     );
   const isGood = wrong.length === 0;
   console.log(
-    `${isGood ? 'OK ' : 'BAD'} planeswalkers: ${wrong.length} wrong of ${checks.length}`,
+    `${isGood ? 'OK ' : 'BAD'} planeswalkers and activated abilities: ${wrong.length} wrong of ${checks.length}`,
   );
   for (const difference of wrong) console.log(`      ${difference}`);
   return isGood;

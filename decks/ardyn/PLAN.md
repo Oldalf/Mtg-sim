@@ -23,7 +23,7 @@ Demon tribal: extra enter triggers (Roaming Throne), copied abilities and many v
 
 ## Not modelled
 
-Cabal Coffers, Cabal Stronghold, Nykthos and Magus of the Coffers's extra mana (played as plain sources); The Soul Stone's ability; K'rrik paying life for {B}; Lord of the Void, Rakshasa Debaser, Reaper from the Abyss, Archfiend of Depravity, Sheoldred's edict, Sower of Discord, Valgavoth's exile, Varragoth, Blood Speaker, Liliana, Burnished Hart, Expedition Map, Taborax's card draw; Ritual Chamber; another player's graveyard (Reanimate, Rise of the Dark Realms and Starscourge only look at ours).
+Cabal Coffers, Cabal Stronghold, Nykthos and Magus of the Coffers's extra mana (played as plain sources); The Soul Stone's ability; K'rrik paying life for {B}; Lord of the Void, Rakshasa Debaser, Reaper from the Abyss, Archfiend of Depravity, Sheoldred's edict, Sower of Discord, Valgavoth's exile, Varragoth, Blood Speaker, Liliana, Burnished Hart, Expedition Map (an engine rule since U1b step 5a, but Ardyn's AI never activates it), Taborax's card draw; Ritual Chamber; another player's graveyard (Reanimate, Rise of the Dark Realms and Starscourge only look at ours).
 
 ## First numbers (2026-11-15)
 

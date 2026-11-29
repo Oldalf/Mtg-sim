@@ -7,6 +7,7 @@ import type { CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { ELDRAZI, FOOD, GOAT } from '../cards/tokens';
+import { fetchLand } from '../game/land-search';
 
 /** The creature a cost makes us sacrifice: the deck's pick, else the game's choice. */
 function creatureToSacrifice(
@@ -150,6 +151,21 @@ export const ABILITIES: CardRules[] = [
         resolve(game, idol) {
           game.sacrifice(idol);
           game.createTokens(ELDRAZI);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Expedition Map'],
+    activatedAbilities: [
+      {
+        name: 'land',
+        manaCost: '{2}',
+        tapsIt: true,
+        resolve(game, map) {
+          game.sacrifice(map);
+          const land = fetchLand(game, 'any', false, true);
+          if (land) game.say('land tutor ->', land);
         },
       },
     ],

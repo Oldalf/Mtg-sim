@@ -42,9 +42,7 @@ import {
   castPatronWithOffering,
   castZenithForSelf,
   chooseOfferingFodder,
-  levelUpDruidClass,
   melokuEndOfTurn,
-  sacrificeKhalni,
   useDemolitionField,
   useDokai,
   useLootDig,
@@ -571,15 +569,18 @@ function addPermanentAbilityCandidate(
       return game.fetchBasic({ tapped: true });
     });
   else if (name === KHALNI && permanent.counters >= 3 && basicLandInLibrary)
-    add(74, new Cost(), false, () => sacrificeKhalni(game, permanent));
+    add(74, new Cost(), false, () =>
+      game.activateAbility(permanent, 'two basics'),
+    );
   else if (
     name === MAP &&
     !permanent.tapped &&
     game.library.some((card) => card.land !== null) &&
     (wantsComboLand(game) || (main2 && landsInHand === 0 && game.canDrop()))
   )
+    // (the land: AesiGame.chooseAnyLandToFetch)
     add(wantsComboLand(game) ? 93 : 45, new Cost(2), false, () =>
-      useExpeditionMap(game, permanent),
+      game.activateAbility(permanent, 'land'),
     );
   else if (
     name === MYRIAD &&
@@ -598,7 +599,7 @@ function addPermanentAbilityCandidate(
     );
   else if (name === DRUID && permanent.counters === 1)
     add(72, Cost.parse('{2}{G}'), false, () =>
-      levelUpDruidClass(game, permanent, Cost.parse('{2}{G}')),
+      game.activateAbility(permanent, 'level 2'),
     );
   else if (
     name === DRUID &&
@@ -607,7 +608,7 @@ function addPermanentAbilityCandidate(
     !main2
   )
     add(48, Cost.parse('{4}{G}'), false, () =>
-      levelUpDruidClass(game, permanent, Cost.parse('{4}{G}')),
+      game.activateAbility(permanent, 'level 3'),
     );
   else if (name === 'Loot, Exuberant Explorer' && isReady && main2) {
     const cost = game.abilityCost(Cost.parse('{4}{G}{G}'));
@@ -703,29 +704,6 @@ export function chooseLandTutorTarget(game: AesiGame): CardDef | null {
   }
   const want = game.wantColour() === 'U' ? 'Island' : 'Forest';
   return landsInLibrary.find((card) => card.name === want) ?? landsInLibrary[0];
-}
-
-export function tutorLand(game: AesiGame, toBattlefield: boolean): void {
-  const card = chooseLandTutorTarget(game);
-  if (!card) return;
-  if (toBattlefield)
-    game.putLand(card, 'library', 'tutor onto the battlefield');
-  else {
-    game.takeCardIfThere(card, 'library');
-    game.putCard(card, 'hand');
-    game.say('land tutor ->', card);
-  }
-  game.shuffle();
-}
-
-export function useExpeditionMap(
-  game: AesiGame,
-  permanent: Permanent,
-): boolean {
-  if (!game.pay(new Cost(2))) return false;
-  game.sacrifice(permanent);
-  tutorLand(game, false);
-  return true;
 }
 
 export function useMyriadLandscape(
