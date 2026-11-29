@@ -161,6 +161,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
   game.step = step;
   game.onEnterStep(step);
   if (step === 'combat') beginningOfCombatTriggers(game);
+  if (step === 'end') game.endStepTriggersOfTheGame();
 }
 
 /** See GameCore.developWin. */

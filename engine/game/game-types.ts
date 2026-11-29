@@ -266,6 +266,8 @@ export interface Arena {
   counter(game: Game<unknown>, card: CardDef): boolean;
   /** We take the initiative: every other player loses it. */
   takeInitiative(game: Game<unknown>): void;
+  /** We become the monarch: every other player stops being it. */
+  becomeMonarch(game: Game<unknown>): void;
   /** We cast this spell: each living opponent's "whenever an opponent casts a spell" cards trigger. */
   announceCast(game: Game<unknown>, card: CardDef): void;
   /** A creature of ours died: each other living player's `onOtherPlayersCreatureDies` runs. */

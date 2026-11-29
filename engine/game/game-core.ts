@@ -222,6 +222,8 @@ export abstract class GameCore<S = unknown> {
   completedDungeons = 0;
   /** Do we have the initiative? (In a pod the table keeps one holder.) */
   hasInitiative = false;
+  /** Are we the monarch? (In a pod the table keeps one monarch.) */
+  isMonarch = false;
   battlefield: Permanent[] = [];
   /** Cards another player owns that left our battlefield and are on their way to a zone (see putCard). */
   cardsGoingToTheirOwner: { card: CardDef; owner: GameCore<unknown> }[] = [];
@@ -1568,6 +1570,21 @@ export abstract class GameCore<S = unknown> {
     ventureIntoDungeon(this, true);
   }
 
+  /** We become the monarch (an enter trigger, or combat damage to the monarch): it is ours alone (rule 724). */
+  becomeMonarch(): void {
+    this.podBecomeMonarch();
+    this.isMonarch = true;
+    this.say('becomes the monarch');
+  }
+
+  /** The end step trigger the game itself has: the monarch draws a card (rule 724.2). Entering the end step runs it
+   *  (turn.ts moveToStep), before our permanents' end step triggers. */
+  endStepTriggersOfTheGame(): void {
+    if (!this.isMonarch) return;
+    this.say('the monarch draws');
+    this.draw(1);
+  }
+
   /** Rebound: at our upkeep, the cards exiled with rebound are cast again for free, then go to the graveyard. */
   castReboundCards(): void {
     castCardsExiledWithRebound(this);
@@ -2027,6 +2044,8 @@ export abstract class GameCore<S = unknown> {
   }
   /** We take the initiative: in a pod, every other player loses it. */
   podTakeInitiative(): void {}
+  /** We become the monarch: in a pod, every other player stops being it. */
+  podBecomeMonarch(): void {}
   /** Dungeon rooms that only hit an opponent's creature (a pod only: a goldfish game has no one to target). */
   podGoadBestCreature(): void {}
   podWeakenBestCreature(_powerLoss: number): void {}

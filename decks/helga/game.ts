@@ -1,7 +1,7 @@
 /**
  * Helga, Skittish Seer's deck (Friend 2's, Bant ramp into big creatures, pod-only): Helga's mana (an activated
- * ability the planner uses: castWithHelga), the cards the engine doesn't have yet (Regal Behemoth's monarch, Lightning
- * Greaves: equipment, U1b step 5a). Every other card's rules are in engine/card-rules/.
+ * ability the planner uses: castWithHelga), the card the engine doesn't have yet (Lightning Greaves: equipment, U1b
+ * step 5a). Every other card's rules are in engine/card-rules/.
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame.
  *
  * Files: cards.ts (names, values, tokens), game.ts (this file), candidates.ts (what the AI may do now).
@@ -9,7 +9,7 @@
  * Helga: each creature spell with mana value 4 or more draws a card, gains 1 life and grows her; she taps for
  * mana equal to her power, for those creature spells only (castWithHelga).
  */
-import { HELGA, LIGHTNING_GREAVES, REGAL_BEHEMOTH, VALUE } from './cards';
+import { HELGA, LIGHTNING_GREAVES, VALUE } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
@@ -26,9 +26,6 @@ const GARRUKS_UPRISING = "Garruk's Uprising";
 export class HelgaGame extends CreatureDeckGame {
   override colors = ['G', 'W', 'U'];
   readonly values = VALUE;
-
-  /** Regal Behemoth made us the monarch: a card at each end step (others taking it is not modelled). */
-  isMonarch = false;
 
   // ================================================================ Helga's mana
   /** Helga, untapped and able to tap: she makes mana equal to her power. */
@@ -106,7 +103,6 @@ export class HelgaGame extends CreatureDeckGame {
       if (this.isOnBattlefield(LIGHTNING_GREAVES)) permanent.sick = false; // (equip {0}: haste)
     }
     triggersOfOthersOnEnter(this, permanent, from);
-    if (card.name === REGAL_BEHEMOTH) this.isMonarch = true;
   }
 
   /** Garruk's Uprising's draw before the other triggers. */
@@ -123,12 +119,6 @@ export class HelgaGame extends CreatureDeckGame {
 
   hasCreatureWithPower(power: number): boolean {
     return this.creatures().some((permanent) => this.power(permanent) >= power);
-  }
-
-  /** The engine's end step triggers (Ob Nixilis, the Ascended), then the monarch's card. */
-  override endStep(): void {
-    super.endStep();
-    if (this.isMonarch) this.draw(1);
   }
 
   // ================================================================ spells

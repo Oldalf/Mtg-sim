@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -38,6 +38,7 @@ import { PERMANENTS } from './permanents';
 import { RAMP_SPELLS } from './ramp-spells';
 import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
+import { MONARCH } from './monarch';
 
 /** How a spell was cast, for a rule that cares. */
 export interface HowCast {
@@ -263,6 +264,7 @@ for (const rules of [
   ...BLINK_AND_DUNGEONS,
   ...TOKENS_AND_LIFE_GAIN,
   ...UNTIL_END_OF_TURN,
+  ...MONARCH,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

@@ -4,7 +4,7 @@ Jund forced combat, bracket 2-3. A friend's deck, **pod-only** (Pontus, 2026-11-
 
 ## Files
 
-- `cards.ts`: names, `VALUE`, `HOLD`. `game.ts`: `ThantisGame` (extends `CreatureDeckGame`): the cards the engine doesn't have yet (Grave Venerations's monarch, Avacyn's return, Professor Dellian Fel, Ruric Thar on our own spells) and Selvala's mana ({C}{C}; mana abilities wait for step 5a). Syr Konrad, Morbid Opportunist, Meren's end step, Garruk's Uprising, Whip of Erebos, Indulgent Tormentor and Selvala's draw are engine card rules (U1b steps 3 and 4, 2026-11-26), Zopandrel and Pyrewood Gearhulk too (step 5a, 2026-11-29: until end of turn). Every other card's rules are in `engine/card-rules/`. `candidates.ts`. `tests/thantis.test.ts`.
+- `cards.ts`: names, `VALUE`, `HOLD`. `game.ts`: `ThantisGame` (extends `CreatureDeckGame`): the cards the engine doesn't have yet (Avacyn's return, Professor Dellian Fel, Ruric Thar on our own spells) and Selvala's mana ({C}{C}; mana abilities wait for step 5a). Syr Konrad, Morbid Opportunist, Meren's end step, Garruk's Uprising, Whip of Erebos, Indulgent Tormentor and Selvala's draw are engine card rules (U1b steps 3 and 4, 2026-11-26), Zopandrel and Pyrewood Gearhulk too (step 5a, 2026-11-29: until end of turn), and Grave Venerations (step 5a: the monarch). Every other card's rules are in `engine/card-rules/`. `candidates.ts`. `tests/thantis.test.ts`.
 
 ## How the deck wins (Pontus, 2026-11-15)
 
@@ -19,12 +19,12 @@ Forced combat: every creature must attack each combat (Thantis, Ruric Thar, Ares
 - **Haste, trample, size:** Lavaleaper (haste for all, and basic lands make one more mana), Anger and Brawn in the graveyard (with a Mountain / Forest), Garruk's Uprising (trample, draw on a creature with power 4), Rhythm of the Wild (riot: haste for power 4 or more, else a counter), Pyrewood Gearhulk (+2/+2, vigilance and menace for the others), Zopandrel (doubles our creatures at the beginning of our combat; it has no mana ability, the deck had given it one until 2026-11-29), Selvala makes mana.
 - **Goad:** Kardur on entering goads every opponent's creatures; Geode Rager's landfall goads the opponent with the most power.
 - **Attack and enter triggers:** Archon of Cruelty (3 life from one opponent, we draw and gain 3), Alesha (counter, raid return at the end step), Raph & Mikey (a creature from the library joins the attack), Glissa Sunslayer (draw), Whip of Erebos (lifelink).
-- **Value:** Grave Venerations (monarch: a card and a creature back at each end step), Professor Dellian Fel (each upkeep: +2 below 12 life, else 0), Neyith (upkeep draw), Indulgent Tormentor (the opponent pays 3), Meren's end step, Graveshifter, the engine's reanimation spells, ramp, draw and the Witnesses.
+- **Value:** Grave Venerations (the monarch: a card and a creature back at each end step while we are it; combat damage to us takes it), Professor Dellian Fel (each upkeep: +2 below 12 life, else 0), Neyith (upkeep draw), Indulgent Tormentor (the opponent pays 3), Meren's end step, Graveshifter, the engine's reanimation spells, ramp, draw and the Witnesses.
 - Removal is held in a goldfish game; in a pod it answers (Assassin's Trophy, Chaos Warp and Deadly Rollick are in the engine's `answers.ts` now).
 
 ## Not modelled
 
-Shredder's copies and "lose half their life" (a plain 5/5), Titan Hunter's end step damage (a plain 4/5), Archon of Cruelty's sacrifice and discard, Archfiend of Depravity's end step, Kardur's drain, Ares returning attackers, Neyith's pump and draw on blocks, Dellian Fel's loyalty and -3, Chainer, Whip of Erebos's reanimation, Black Market, Tortured Existence, Yavimaya Elder and Icetill Explorer's extras, Selvala's big mana, Zopandrel's sacrifice, Lavaleaper and Zopandrel on other players' turns, creature cards milled or discarded for Syr Konrad, Chaos Warp's top card, another player becoming the monarch, another player's graveyard.
+Shredder's copies and "lose half their life" (a plain 5/5), Titan Hunter's end step damage (a plain 4/5), Archon of Cruelty's sacrifice and discard, Archfiend of Depravity's end step, Kardur's drain, Ares returning attackers, Neyith's pump and draw on blocks, Dellian Fel's loyalty and -3, Chainer, Whip of Erebos's reanimation, Black Market, Tortured Existence, Yavimaya Elder and Icetill Explorer's extras, Selvala's big mana, Zopandrel's sacrifice, Lavaleaper and Zopandrel on other players' turns, creature cards milled or discarded for Syr Konrad, Chaos Warp's top card, another player's graveyard.
 
 ## First numbers (2026-11-16)
 

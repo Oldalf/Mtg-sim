@@ -167,6 +167,8 @@ export function fightOpponent(
     table.commanderKilled.add(defenderPlayer);
   // combat damage to the initiative's holder takes it
   if (damage > 0 && defender.hasInitiative) attackingGame.takeInitiative();
+  // and the monarch's
+  if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
   return { rows, damage: damage, kills: isKill };
 }
 

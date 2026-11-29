@@ -74,6 +74,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podTakeInitiative(): void {
     if (this.inArena()) this.arena!.takeInitiative(this);
   }
+  override podBecomeMonarch(): void {
+    if (this.inArena()) this.arena!.becomeMonarch(this);
+  }
   override podGoadBestCreature(): void {
     if (this.inArena()) this.arena!.goadBestCreature(this);
   }

@@ -287,9 +287,14 @@ export function attackPreference(
   const player = table.playerOf(game);
   const target = table.opponentsOf[player][slot];
   const jitter = table.random.random() * 2; // breaks ties between equal targets
-  // the initiative's holder is worth attacking: combat damage to them takes it
+  // the initiative's holder and the monarch are worth attacking: combat damage to them takes it
   const initiativeBonus = table.games[target].hasInitiative ? 6 : 0;
-  return threatPreference(table, player, target, jitter) + initiativeBonus;
+  const monarchBonus = table.games[target].isMonarch ? 6 : 0;
+  return (
+    threatPreference(table, player, target, jitter) +
+    initiativeBonus +
+    monarchBonus
+  );
 }
 
 function threatPreference(

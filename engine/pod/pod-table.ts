@@ -389,22 +389,31 @@ export class PodTable {
     this.endEffectsUntilNextTurnOf(player);
     this.endControlOfPlayerWhoLeft(player);
     this.sayAs(player, `is out (${reason})`, 'out');
-    if (this.games[player].hasInitiative) this.passInitiativeFrom(player);
+    if (this.games[player].hasInitiative) {
+      this.games[player].hasInitiative = false;
+      this.passTo(player, (heir) => heir.takeInitiative());
+    }
+    if (this.games[player].isMonarch) {
+      this.games[player].isMonarch = false;
+      this.passTo(player, (heir) => heir.becomeMonarch());
+    }
   }
 
-  /** Rule 726.4: the initiative goes to the active player, or to the next player in turn order if the active player
-   *  is the one leaving (or nobody's turn is on). The new holder ventures into Undercity as it takes it. */
-  private passInitiativeFrom(leavingPlayer: number): void {
-    this.games[leavingPlayer].hasInitiative = false;
+  /** Rules 724.4 and 726.4: the monarch or the initiative of a player who leaves goes to the active player, or to the
+   *  next player in turn order if the active player is the one leaving (or nobody's turn is on). */
+  private passTo(
+    leavingPlayer: number,
+    takeIt: (heir: Game<unknown>) => void,
+  ): void {
     const activePlayer = this.turnPlayerInLog;
     const heir =
       activePlayer >= 0 && this.isAlive[activePlayer]
         ? activePlayer
         : this.livingOpponents(leavingPlayer)[0];
     if (heir === undefined) return;
-    const takeIt = () => this.games[heir].takeInitiative();
-    if (heir === this.currentPlayer) takeIt();
-    else this.runOffTurn(takeIt);
+    const heirTakesIt = () => takeIt(this.games[heir]);
+    if (heir === this.currentPlayer) heirTakesIt();
+    else this.runOffTurn(heirTakesIt);
   }
 
   // ================================================================ forced attacks and goad
@@ -414,6 +423,11 @@ export class PodTable {
     this.games.forEach(
       (game, other) => (game.hasInitiative = other === player),
     );
+  }
+
+  /** This player becomes the monarch: only one player is at a time. */
+  becomeMonarch(player: number): void {
+    this.games.forEach((game, other) => (game.isMonarch = other === player));
   }
 
   /** `goader` goads this creature: until the goader's next turn it attacks each combat, someone else if able. */

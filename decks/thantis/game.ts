@@ -1,7 +1,7 @@
 /**
  * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Grave Venerations's monarch, Avacyn's return, Professor Dellian Fel, Ruric Thar's trigger on our own spells) and
- * Selvala's mana ({C}{C}: mana abilities wait for step 5a).
+ * (Avacyn's return, Professor Dellian Fel, Ruric Thar's trigger on our own spells) and Selvala's mana ({C}{C}: mana
+ * abilities wait for step 5a).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
  *
@@ -37,7 +37,6 @@ import {
   endStepTriggerOf,
   combatDamageTriggerOf,
 } from '../../engine/card-rules/card-rules';
-import { returnBestCreatureCardToHand } from '../../engine/card-rules/self-mill';
 
 const NEYITH = 'Neyith of the Dire Hunt';
 
@@ -49,8 +48,6 @@ export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
   readonly values = VALUE;
 
-  /** Grave Venerations made us the monarch: a card at each end step (others taking it is not modelled). */
-  isMonarch = false;
   /** Avacyn: nontoken creatures that died, back at the next end step. */
   creatureCardsAvacynReturns: CardDef[] = [];
 
@@ -85,14 +82,7 @@ export class ThantisGame extends CreatureDeckGame {
     const card = permanent.card;
     if (card.isCreature) replacementsAsAnotherOfOursEnters(this, permanent); // riot
     triggersOfOthersOnEnter(this, permanent, from);
-    switch (card.name) {
-      case GRAVE_VENERATIONS:
-        this.isMonarch = true;
-        break;
-      case DELLIAN_FEL:
-        this.useDellianFel();
-        break;
-    }
+    if (card.name === DELLIAN_FEL) this.useDellianFel();
   }
 
   /** Professor Dellian Fel: +2 (gain 3) when we are low on life, else 0 (draw a card, lose 1 life). We use her at
@@ -108,11 +98,7 @@ export class ThantisGame extends CreatureDeckGame {
   // ================================================================ deaths
   override onDies(permanent: Permanent): void {
     deathTriggerOfCommonCard(this, permanent);
-    for (let i = 0; i < this.countOnBattlefield(GRAVE_VENERATIONS); i++) {
-      this.drainEach(1);
-      this.gainLife(1);
-    }
-    triggersOnDeath(this, permanent); // Dictate of Erebos, Spinner of Souls, Meren's experience
+    triggersOnDeath(this, permanent); // Grave Venerations, Dictate of Erebos, Spinner of Souls, Meren's experience
     if (
       !permanent.token &&
       (this.isOnBattlefield(AVACYN) || permanent.card.name === AVACYN)
@@ -144,17 +130,22 @@ export class ThantisGame extends CreatureDeckGame {
       }
   }
 
+  /** After the monarch's card (the engine's, as the end step begins): Grave Venerations, then Meren, then the others
+   *  (Alesha), as Thantis always had it. */
   override endStep(): void {
-    if (this.isMonarch) {
-      this.draw(1);
-      if (this.isOnBattlefield(GRAVE_VENERATIONS))
-        returnBestCreatureCardToHand(this);
-    }
-    // Meren first, then the others (Alesha), as Thantis always had it
-    const isMeren = (permanent: Permanent) => permanent.card.name === MEREN;
-    for (const meren of this.battlefield.filter(isMeren))
+    const isNamed = (name: string) => (permanent: Permanent) =>
+      permanent.card.name === name;
+    for (const venerations of this.battlefield.filter(
+      isNamed(GRAVE_VENERATIONS),
+    ))
+      endStepTriggerOf(this, venerations);
+    for (const meren of this.battlefield.filter(isNamed(MEREN)))
       endStepTriggerOf(this, meren);
-    endStepTriggers(this, isMeren);
+    endStepTriggers(
+      this,
+      (permanent) =>
+        isNamed(GRAVE_VENERATIONS)(permanent) || isNamed(MEREN)(permanent),
+    );
     this.avacynReturnsCreatures();
   }
 
