@@ -137,6 +137,7 @@ import {
   hasStaticEffect,
   millTriggers,
   multiplierFromPermanents,
+  extraDamageToAnOpponent,
   costReductionFromPermanents,
   landTappedForManaTriggers,
   opponentLifeLossTriggers,
@@ -1664,10 +1665,25 @@ export abstract class GameCore<S = unknown> {
   }
 
   // ================================================================ life and damage
-  /** Opponent i loses n life (damage or life loss). Returns the life actually lost. A deck that adds to damage
-   *  (Fated Firepower) overrides it; opponentLosesLife is life loss alone. */
+  /** Opponent i is dealt n damage (the engine's drains come here too). Our permanents may add to it (Fated
+   *  Firepower: extraDamageToAnOpponent); opponentLosesLife is life loss alone. Returns the life actually lost. */
   damageOpponent(i: number, amount: number): number {
+    if (amount > 0 && this.mayHaveStaticEffects)
+      amount += extraDamageToAnOpponent(this);
     return this.opponentLosesLife(i, amount);
+  }
+  /** The card whose damage is being dealt now (withCardDealingDamage), for a deck that counts damage by source (Edgar:
+   *  Evereth's explosion); null otherwise. */
+  cardDealingDamage: string | null = null;
+  /** Runs `deal` with `cardName` as the source of its damage. */
+  withCardDealingDamage(cardName: string, deal: () => void): void {
+    const before = this.cardDealingDamage;
+    this.cardDealingDamage = cardName;
+    try {
+      deal();
+    } finally {
+      this.cardDealingDamage = before;
+    }
   }
   /** Opponent i loses n life, not as damage (Torment of Hailfire): what adds to damage doesn't add to it. */
   opponentLosesLife(i: number, amount: number): number {

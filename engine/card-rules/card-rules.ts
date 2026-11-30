@@ -147,6 +147,9 @@ export interface CardRules {
   /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
    *  (Muldrotha; engine/game/graveyard-casting.ts). */
   typesPlayableFromGraveyard?: string[];
+  /** The damage it adds whenever a source of ours deals damage to an opponent (Fated Firepower: its fire counters);
+   *  GameCore.damageOpponent adds it, opponentLosesLife (life loss) doesn't. */
+  extraDamageToAnOpponent?(game: GameCore, permanent: Permanent): number;
   /** The spells it lets us cast as though they had flash: 'all' (Leyline of Anticipation), 'noncreature' (Valley
    *  Floodcaller) or 'sorceries' (Wizards of Thay); engine/game/instant-speed.ts. */
   flashFor?: 'all' | 'noncreature' | 'sorceries';
@@ -723,6 +726,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.onLandTappedForMana !== undefined ||
       rules.onTappedForMana !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||
+      rules.extraDamageToAnOpponent !== undefined ||
       rules.onOpponentLosesLife !== undefined ||
       rules.onWeLoseLife !== undefined ||
       rules.extraTokensWhenWeCreate !== undefined ||
@@ -750,6 +754,15 @@ export function multiplierFromPermanents(
   for (const permanent of game.battlefield)
     multiplier *= rulesOf(permanent.card)?.[which]?.(game, permanent) ?? 1;
   return multiplier;
+}
+
+/** The damage our permanents add to damage our sources deal to an opponent (Fated Firepower). */
+export function extraDamageToAnOpponent(game: GameCore): number {
+  let extraDamage = 0;
+  for (const permanent of game.battlefield)
+    extraDamage +=
+      rulesOf(permanent.card)?.extraDamageToAnOpponent?.(game, permanent) ?? 0;
+  return extraDamage;
 }
 
 /** The power (or toughness) our permanents give this creature. */

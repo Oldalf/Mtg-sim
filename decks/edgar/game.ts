@@ -36,7 +36,7 @@ import {
 } from './cards';
 import { buildCandidates } from './candidates';
 import { findOutlets, spareFodder } from './actions';
-import { onPermanentDied, onPermanentEntered } from './triggers';
+import { onPermanentEntered } from './triggers';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -119,12 +119,13 @@ export class EdgarGame extends CreatureDeckGame {
   // ================================================================ drains and life
   override damageOpponent(i: number, amount: number): number {
     const lost = super.damageOpponent(i, amount);
-    if (this.damageSource === 'combat') this.damageFromCombat += lost;
-    else if (this.damageSource === 'explosion')
-      this.damageFromExplosion += lost;
+    // Evereth's death trigger (an engine card rule) is the explosion too
+    const source =
+      this.cardDealingDamage === EVERETH ? 'explosion' : this.damageSource;
+    if (source === 'combat') this.damageFromCombat += lost;
+    else if (source === 'explosion') this.damageFromExplosion += lost;
     else this.damageFromDrains += lost;
-    if (this.winSource === null && this.hasWon())
-      this.winSource = this.damageSource;
+    if (this.winSource === null && this.hasWon()) this.winSource = source;
     return lost;
   }
 
@@ -315,11 +316,10 @@ export class EdgarGame extends CreatureDeckGame {
     onPermanentEntered(this, permanent, from);
   }
 
-  /** The engine's death triggers (the drains, Elenda...), then Evereth. */
+  /** The engine's death triggers (the drains, Elenda, Evereth...). */
   override onDies(permanent: Permanent): void {
     if (permanent.card.isCreature) this.creaturesDiedThisTurn++;
     super.onDies(permanent);
-    onPermanentDied(this, permanent);
   }
 
   // ================================================================ turn steps

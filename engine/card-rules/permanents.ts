@@ -272,11 +272,16 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Fated Firepower'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its damage bonus is Azula's (game.ts damageOpponent).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the engine's "each opponent loses N" (drainEach) goes through damageOpponent,
+    // so a life-loss drain gets the bonus too; damage to the opponents' permanents isn't counted.
     onEnter(game, permanent) {
       // enters with X fire counters
       if (game.xOfSpellBeingCast > 0)
         permanent.otherCounters = game.xOfSpellBeingCast;
+    },
+    // damage from our sources to an opponent: plus its fire counters
+    extraDamageToAnOpponent(_game, permanent) {
+      return permanent.otherCounters ?? 0;
     },
   },
   {

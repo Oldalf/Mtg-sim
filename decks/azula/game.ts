@@ -1,6 +1,5 @@
 /**
- * Fire Lord Azula's deck (Friend 3's Grixis spells deck, bracket 4, pod-only): its choices, and Fated Firepower's
- * damage bonus. The win, combat, values and the planner's score come from the engine's CreatureDeckGame. The engine
+ * Fire Lord Azula's deck (Friend 3's Grixis spells deck, bracket 4, pod-only): its choices. The win, combat, values and the planner's score come from the engine's CreatureDeckGame. The engine
  * has the cards' rules (engine/card-rules/: the cast triggers, the free casts, the flash permissions, Ozai),
  * firebending (firebending.ts: an attacker's {R} before the attack triggers), spell copies and magecraft
  * (spell-copies.ts: Twinning Staff, Storm-Kiln Artist, Archmage Emeritus, Veyran), the counterspells (answers.ts:
@@ -16,7 +15,6 @@
 import {
   ARCANE_BOMBARDMENT,
   AZULA,
-  FATED_FIREPOWER,
   FINISHERS,
   HOLD,
   PRISMARI,
@@ -191,16 +189,6 @@ export class AzulaGame extends CreatureDeckGame {
         (!HOLD.has(card.name) || FINISHERS.has(card.name)) &&
         (card.isInstant || card.keywords.has('flash')),
     );
-  }
-
-  // ================================================================ damage
-  /** Fated Firepower: damage to an opponent from our sources is increased by its fire counters. */
-  override damageOpponent(i: number, amount: number): number {
-    let fireCounters = 0;
-    for (const permanent of this.battlefield)
-      if (permanent.card.name === FATED_FIREPOWER)
-        fireCounters += permanent.otherCounters ?? 0;
-    return super.damageOpponent(i, amount > 0 ? amount + fireCounters : amount);
   }
 
   // ================================================================ the combo win and the pod

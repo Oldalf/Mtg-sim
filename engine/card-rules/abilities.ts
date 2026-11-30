@@ -14,7 +14,7 @@ import {
   GOAT,
   TREASURE,
 } from '../cards/tokens';
-import { hasCreatureType } from '../cards/cards';
+import { Cost, hasCreatureType } from '../cards/cards';
 import { fetchLand } from '../game/land-search';
 
 /** The creature a cost makes us sacrifice: the deck's pick (null when it is no creature of ours), else the game's
@@ -256,7 +256,17 @@ export const ABILITIES: CardRules[] = [
   {
     names: ['Evereth, Viceroy of Plunder'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: "activate only as a sorcery" is left to the deck (Edgar sacrifices in its
-    // main phases); her death trigger is Edgar's own (triggers.ts), with the pod's declared explosion.
+    // main phases); "you may pay" is always paid when she has power. Edgar's pod explosion, declared while she is
+    // still on the battlefield, is the deck's (actions.ts).
+    onDies(game, evereth) {
+      // pay {1}{B/R}: damage equal to her power to each opponent
+      const power = game.power(evereth);
+      if (power <= 0 || !game.pay(Cost.parse('{1}{B/R}'), false)) return;
+      game.say('  Evereth deals', String(power), 'to each opponent');
+      game.withCardDealingDamage(evereth.card.name, () =>
+        game.drainAllOpponents(power, false),
+      );
+    },
     activatedAbilities: [
       sacrificeCreatureOrArtifact(
         'counter',
