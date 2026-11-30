@@ -2,7 +2,8 @@
  * Checks of the card rules two or three decks used to code each (U1b step 3): Syr Konrad, Bontu's Monument,
  * Garruk's Uprising, Whip of Erebos, Explore, Growth Spiral, Buried Alive, Breach the Multiverse in a goldfish game,
  * Morbid Opportunist, Windfall, Jeska's Will and Meren's end step; and of the cards one deck coded and others play
- * (step 4): Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala.
+ * (step 4): Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala; and prepared
+ * creatures (step 5a).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -117,7 +118,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
   {
-    const game = newGame(allDecks, ['Forest']);
+    const game = newGame(allDecks);
     game.draw(1);
     game.landPlayed = true;
     game.resolve(C.get('Explore'));
@@ -270,6 +271,55 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
       'Selvala: a creature with more power than each other creature enters: a card (a 1/1: none)',
       game.hand.length,
       1,
+    );
+  }
+
+  {
+    // prepared (U1b step 5a): the spell on the back is cast as a copy, paid, and unprepares the creature
+    const game = newGame(allDecks, ['Forest']);
+    const firstYear = game.enter(C.get('Studious First-Year'));
+    game.pool.G = 2;
+    const isCast = game.castPreparedSpell(firstYear);
+    check(
+      'Studious First-Year enters prepared; Rampant Growth puts a basic land onto the battlefield tapped',
+      [
+        isCast,
+        firstYear.isPrepared,
+        game
+          .landsOnBattlefield()
+          .map((land) => [!!land.card.land?.basic, land.tapped]),
+        game.castPreparedSpell(firstYear),
+      ],
+      [true, false, [[true, true]], false],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const researcher = putOnBattlefield(game, 'Grave Researcher');
+    for (let i = 0; i < 3; i++) game.putCard(C.get('Grave Titan'), 'graveyard');
+    game.upkeep();
+    game.pool.B = 1;
+    const lifeBefore = game.myLife;
+    game.castPreparedSpell(researcher);
+    check(
+      'Grave Researcher: three creature cards in the graveyard at upkeep, prepared; Reanimate returns the best and costs its mana value in life',
+      [
+        game.isOnBattlefield('Grave Titan'),
+        lifeBefore - game.myLife,
+        researcher.isPrepared,
+      ],
+      [true, 6, false],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const silvertongue = putOnBattlefield(game, 'Scheming Silvertongue');
+    game.gainLife(2);
+    game.enterStep('main2');
+    check(
+      'Scheming Silvertongue: 2 life gained this turn, prepared as our second main phase begins',
+      silvertongue.isPrepared,
+      true,
     );
   }
 

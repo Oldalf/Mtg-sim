@@ -176,27 +176,6 @@ export function activateGrist(game: MerenGame, permanent: Permanent): boolean {
   return true;
 }
 
-export function castPreparedSpell(
-  game: MerenGame,
-  permanent: Permanent,
-): boolean {
-  if (permanent.card.name === 'Studious First-Year') {
-    if (!game.pay(Cost.parse('{1}{G}'), true)) return false;
-    game.prepared.delete(permanent);
-    game.say('Rampant Growth (Studious First-Year)');
-    game.fetchBasic();
-    return true;
-  }
-  if (!game.pay(Cost.parse('{B}'), true)) return false;
-  const card = game.bestCreatureInGraveyard();
-  if (!card) return false;
-  game.prepared.delete(permanent);
-  game.say('Reanimate (Grave Researcher)');
-  game.reanimate(card);
-  game.loseLife(card.manaValue);
-  return true;
-}
-
 export function activateInsidiousFungus(
   game: MerenGame,
   permanent: Permanent,

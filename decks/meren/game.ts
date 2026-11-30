@@ -153,7 +153,6 @@ export class MerenGame extends CreatureDeckGame {
     };
   }
   leftThisTurn = false; // a nonland permanent left the battlefield this turn (Decode Transmissions' void)
-  prepared = new Set<Permanent>(); // Studious First-Year / Grave Researcher can cast their spell copy
   lilianaUsed = false;
   gristUsed = false; // Grist: one loyalty ability per turn
   exileAtEnd: Permanent[] = []; // Puppeteer Clique's stolen creature
@@ -189,7 +188,6 @@ export class MerenGame extends CreatureDeckGame {
       ),
     );
     const toCopy = (permanent: Permanent) => map.get(permanent) ?? permanent;
-    copy.prepared = new Set([...this.prepared].map(toCopy));
     copy.exileAtEnd = this.exileAtEnd.map(toCopy);
     copy.sacAtEnd = this.sacAtEnd.map(toCopy);
     return copy;
@@ -535,14 +533,8 @@ export class MerenGame extends CreatureDeckGame {
     }
     this.pendingCrackback = 0;
     this.fogUsed = false;
-    upkeepOfCommonCards(this);
+    upkeepOfCommonCards(this); // Grave Researcher's surveil too
     this.makeOphiomancerSnake();
-    for (const researcher of this.battlefield.filter(
-      (permanent) => permanent.card.name === 'Grave Researcher',
-    )) {
-      this.scry(1, true);
-      if (this.creaturesInGraveyard() >= 3) this.prepared.add(researcher);
-    }
   }
 
   override opponentUpkeep(): void {

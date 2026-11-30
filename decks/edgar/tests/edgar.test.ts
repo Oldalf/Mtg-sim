@@ -378,13 +378,31 @@ export function runEdgarTests(): boolean {
   game.createTokens(TOKENS.vampire);
   game.createTokens(TOKENS.vampire);
   const emeritus = game.enter(C.get('Emeritus of Woe'), 'hand');
-  check('Emeritus of Woe enters prepared', game.prepared.has(emeritus), true);
+  check('Emeritus of Woe enters prepared', emeritus.isPrepared, true);
   const copy = game.clone();
   check(
-    'a copy of the game keeps the prepared spell on the copied permanent',
-    [...copy.prepared].every((permanent) =>
-      copy.battlefield.includes(permanent),
-    ),
+    'a copy of the game keeps the copied permanent prepared',
+    copy.battlefield.find((permanent) => permanent.card === emeritus.card)
+      ?.isPrepared,
+    true,
+  );
+  game.pool.B = 2;
+  const libraryBefore = game.library.length;
+  check(
+    'Emeritus of Woe casts Demonic Tutor for {1}{B} and is no longer prepared',
+    [
+      game.castPreparedSpell(emeritus),
+      game.library.length,
+      emeritus.isPrepared,
+    ],
+    [true, libraryBefore - 1, false],
+  );
+  for (const token of game.creatures().filter((permanent) => permanent.token))
+    game.sacrifice(token);
+  game.endStep();
+  check(
+    'two creatures died this turn: Emeritus of Woe is prepared again at the end step',
+    emeritus.isPrepared,
     true,
   );
 

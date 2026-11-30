@@ -15,8 +15,6 @@
  */
 import {
   AIRBENDER_ASCENSION,
-  ALL_ABOARD,
-  ANCESTRAL_RECALL,
   BLINK_VALUE,
   AVATARS_WRATH,
   BRAGO,
@@ -27,7 +25,6 @@ import {
   GHOSTLY_FLICKER,
   LAEZELS_ACROBATICS,
   LAND_TAX,
-  PREPARED,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
   THASSA,
@@ -51,8 +48,6 @@ import { triggersOfCreatureEntering } from '../../engine/game/creature-enter-tri
 import {
   BLINK_SPELLS,
   BlinkAnswer,
-  blink,
-  blinkBestCreature,
   resolveBlinkSpell,
 } from '../../engine/game/blink';
 import { enterTriggerCount } from '../../engine/game/trigger-doublers';
@@ -86,10 +81,6 @@ export class DndGame extends CreatureDeckGame {
    *  enter triggers, then Cathars' Crusade and Radiant Solar, then Airbender Ascension's quest counter) in the deck's
    *  old order. */
   override onEnter(permanent: Permanent, from: Zone): void {
-    const card = permanent.card;
-    // "enters prepared" and the counters it starts with are not triggers
-    if (card.name === SKYCOACH_CONDUCTOR || card.name === EMERITUS_OF_IDEATION)
-      permanent.marks |= PREPARED;
     const triggerCount = enterTriggerCount(this, permanent);
     for (let i = 0; i < triggerCount; i++) {
       enterTriggerOfCommonCard(this, permanent); // Rasputin's dream counters too
@@ -107,15 +98,9 @@ export class DndGame extends CreatureDeckGame {
   override blinkValue(permanent: Permanent): number {
     if (permanent.token || permanent.owner !== null) return -1;
     let value = BLINK_VALUE[permanent.card.name] ?? 0;
-    if (
-      permanent.card.name === SKYCOACH_CONDUCTOR &&
-      !(permanent.marks & PREPARED)
-    )
+    if (permanent.card.name === SKYCOACH_CONDUCTOR && !permanent.isPrepared)
       value += 4; // it comes back prepared
-    if (
-      permanent.card.name === EMERITUS_OF_IDEATION &&
-      !(permanent.marks & PREPARED)
-    )
+    if (permanent.card.name === EMERITUS_OF_IDEATION && !permanent.isPrepared)
       value += 6;
     if (
       value > 0 &&
@@ -203,24 +188,6 @@ export class DndGame extends CreatureDeckGame {
       : null;
   }
 
-  /** Skycoach Conductor (All Aboard) and Emeritus of Ideation (Ancestral Recall): cast a copy of the prepared spell.
-   *  The creature is no longer prepared. */
-  castPreparedSpell(creature: Permanent, spell: CardDef): boolean {
-    if (!(creature.marks & PREPARED) || !this.pay(spell.cost, true))
-      return false;
-    creature.marks &= ~PREPARED;
-    // (the creature's name as text: it is not the card cast)
-    this.sayEvent(
-      'cast',
-      `cast ${spell.name} (a copy, from ${creature.card.name})`,
-    );
-    this.spellsCast += 1;
-    this.onCastInstantOrSorcery(false);
-    this.weCastSpell(spell);
-    if (!this.podCounters(spell)) this.resolve(spell);
-    return true;
-  }
-
   /** A blink spell cast as an answer in an opponent's turn saves what it answers (its engine rule otherwise:
    *  Morningtide's Light's shield, blink-and-dungeons.ts). */
   override resolve(
@@ -233,20 +200,6 @@ export class DndGame extends CreatureDeckGame {
       return;
     }
     super.resolve(card, fromGraveyard, mode);
-  }
-
-  override resolveOther(
-    card: CardDef,
-    fromGraveyard: boolean,
-    mode: string | null,
-  ): void {
-    if (card === ALL_ABOARD)
-      blinkBestCreature(
-        this,
-        (creature) => creature.card.name !== SKYCOACH_CONDUCTOR,
-      );
-    else if (card === ANCESTRAL_RECALL) this.draw(3);
-    else super.resolveOther(card, fromGraveyard, mode);
   }
 
   // ================================================================ when to cast Avatar's Wrath (a pod only; its rule: airbend.ts)
@@ -301,21 +254,12 @@ export class DndGame extends CreatureDeckGame {
   }
 
   // ================================================================ combat
-  /** Each attacker's engine triggers (Nadaar; Delver's Torch ventures), Emeritus of Ideation prepares again; then the
+  /** Each attacker's engine triggers (Nadaar; Delver's Torch ventures; Emeritus of Ideation prepares again); then the
    *  engine's "whenever you attack" (Undercellar Sweep's Soldiers). */
   override onAttack(attackers: Permanent[]): Permanent[] {
     const joined: Permanent[] = [];
     for (const attacker of attackers) {
       joined.push(...attackTriggerOf(this, attacker));
-      if (
-        attacker.card.name === EMERITUS_OF_IDEATION &&
-        !(attacker.marks & PREPARED) &&
-        this.graveyard.length >= 8
-      ) {
-        for (const card of this.graveyard.slice(0, 8))
-          this.moveCard(card, 'graveyard', 'exile');
-        attacker.marks |= PREPARED;
-      }
     }
     joined.push(...weAttackTriggers(this, attackers));
     return joined;

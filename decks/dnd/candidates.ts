@@ -1,8 +1,7 @@
 /** Everything the DnD deck's AI may do now, with a score each (higher first). */
+import { preparedSpellOf } from '../../engine/game/prepared';
 import { attachedCreatureOf } from '../../engine/game/attachments';
 import {
-  ALL_ABOARD,
-  ANCESTRAL_RECALL,
   DAYDREAM,
   DELVERS_TORCH,
   DUNGEON_DESCENT,
@@ -11,14 +10,13 @@ import {
   GENKU,
   HOLD,
   NIKO,
-  PREPARED,
   RASPUTIN,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
   WINDFALL,
 } from './cards';
 import type { DndGame } from './game';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef, Cost, hasCreatureType } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import {
   BLINK_SPELLS,
@@ -134,20 +132,20 @@ function addDaydreamFlashbackCandidate(
 /** The prepared creatures' spells: All Aboard (a blink) and Ancestral Recall (draw three), each {U}. */
 function addPreparedSpellCandidates(game: DndGame, add: AddCandidate): void {
   for (const creature of game.battlefield) {
-    if (!(creature.marks & PREPARED)) continue;
+    const spell = preparedSpellOf(creature.card);
+    if (!creature.isPrepared || !spell) continue;
     if (creature.card.name === EMERITUS_OF_IDEATION)
-      add(75, ANCESTRAL_RECALL.cost, true, () =>
-        game.castPreparedSpell(creature, ANCESTRAL_RECALL),
-      );
+      add(75, spell.cost, true, () => game.castPreparedSpell(creature));
     if (creature.card.name === SKYCOACH_CONDUCTOR) {
+      // All Aboard blinks a non-Pilot creature (its rule: card-rules/prepared.ts)
       const target = bestCreatureToBlink(
         game,
-        (other) => other.card.name !== SKYCOACH_CONDUCTOR,
+        (other) => !hasCreatureType(other.card, 'Pilot'),
       );
       const value = target ? game.blinkValue(target) : 0;
       if (value >= SMALLEST_BLINK_WORTH_IT)
-        add(40 + 5 * value, ALL_ABOARD.cost, true, () =>
-          game.castPreparedSpell(creature, ALL_ABOARD),
+        add(40 + 5 * value, spell.cost, true, () =>
+          game.castPreparedSpell(creature),
         );
     }
   }

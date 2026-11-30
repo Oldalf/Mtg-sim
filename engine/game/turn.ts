@@ -10,7 +10,11 @@ import { DEFAULT_MULLIGAN, keepsHand } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
 import { firstMin } from '../util/lists';
-import { beginningOfCombatTriggers, rulesOf } from '../card-rules/card-rules';
+import {
+  beginningOfCombatTriggers,
+  rulesOf,
+  secondMainPhaseTriggers,
+} from '../card-rules/card-rules';
 
 /** Draws the opening hand: one free mulligan (a new 7), then London (draw 7, put cards back), kept by the deck's
  *  mulligan rule (engine/game/mulligan.ts). */
@@ -173,6 +177,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
   if (step !== 'combat') endCombatForOurCreatures(game);
   game.onEnterStep(step);
   if (step === 'combat') beginningOfCombatTriggers(game);
+  if (step === 'main2' && game.isOurTurn()) secondMainPhaseTriggers(game);
   if (step === 'end') game.endStepTriggersOfTheGame();
 }
 

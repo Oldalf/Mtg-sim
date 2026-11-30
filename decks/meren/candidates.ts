@@ -17,7 +17,6 @@ import {
   activatePriest,
   castEldritchEvolution,
   castGrist,
-  castPreparedSpell,
   castSawInHalf,
   escapeWoeStrider,
   evokeCreature,
@@ -381,11 +380,11 @@ function addPermanentAbilityCandidates(
         );
     } else if (name === 'Grist, the Hunger Tide' && !game.gristUsed)
       add(64, new Cost(), false, () => activateGrist(game, permanent));
-    else if (name === 'Studious First-Year' && game.prepared.has(permanent))
+    else if (name === 'Studious First-Year' && permanent.isPrepared)
       add(72, Cost.parse('{1}{G}'), false, () =>
-        castPreparedSpell(game, permanent),
+        game.castPreparedSpell(permanent),
       );
-    else if (name === 'Grave Researcher' && game.prepared.has(permanent)) {
+    else if (name === 'Grave Researcher' && permanent.isPrepared) {
       const best = game.bestCreatureInGraveyard();
       if (
         best &&
@@ -393,7 +392,7 @@ function addPermanentAbilityCandidates(
         best.manaValue < game.myLife - 10
       )
         add(74, Cost.parse('{B}'), false, () =>
-          castPreparedSpell(game, permanent),
+          game.castPreparedSpell(permanent),
         );
     } else if (main2 && name === 'Wight of the Reliquary' && isReady) {
       // {T}, sacrifice another creature: a land onto the battlefield tapped (and Meren's experience)

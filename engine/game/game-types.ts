@@ -63,6 +63,8 @@ export class Permanent {
   isAttacking?: boolean;
   /** The cards exiled with it that it casts copies of (Arcane Bombardment); unset until it exiles one. */
   cardsExiledWithIt?: CardDef[];
+  /** We may cast a copy of the spell on its back (prepared.ts: Emeritus of Woe // Demonic Tutor). */
+  isPrepared = false;
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -106,6 +108,7 @@ export class Permanent {
         keywords: this.untilEndOfTurn.keywords.slice(),
       };
     permanent.marks = this.marks;
+    permanent.isPrepared = this.isPrepared;
     permanent.copyOf = this.copyOf;
     if (this.isAttacking) permanent.isAttacking = true;
     if (this.cardsExiledWithIt)

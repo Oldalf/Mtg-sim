@@ -37,16 +37,9 @@ function resolveCardAdvantageOnEnter(
   game: MerenGame,
   permanent: Permanent,
 ): boolean {
-  const name = permanent.card.name;
-  if (enterTriggerOfCommonCard(game, permanent)) {
-    // the engine's rules (Gray Merchant, Disciple of Bolas, Rune-Scarred Demon, Satyr Wayfinder, Stitcher's Supplier,
-    // Vile Entomber, Grim Servant, Woe Strider, Grave Titan, Shriekmaw, Lotleth Giant, Twilight Diviner, Solemn...)
-  } else if (name === 'Studious First-Year') {
-    game.prepared.add(permanent);
-  } else {
-    return false;
-  }
-  return true;
+  // the engine's rules (Gray Merchant, Disciple of Bolas, Rune-Scarred Demon, Satyr Wayfinder, Stitcher's Supplier,
+  // Vile Entomber, Grim Servant, Woe Strider, Grave Titan, Shriekmaw, Lotleth Giant, Twilight Diviner, Solemn...)
+  return enterTriggerOfCommonCard(game, permanent);
 }
 
 /** Creatures that make tokens when they enter. Returns true if handled. */
@@ -95,7 +88,6 @@ export function onPermanentDied(game: MerenGame, permanent: Permanent): void {
   if (!permanent.card.land) game.leftThisTurn = true;
   triggersOnDeath(game, permanent); // Butcher of Malakir, Meren's experience, Grim Haruspex, Morbid Opportunist
   if (permanent.card.isCreature) drawWhenCreatureDies(game, permanent); // Midnight Reaper, Moldervine Reclamation
-  game.prepared.delete(permanent);
   resolveDeathEffect(game, permanent);
   // persist: comes back with a -1/-1 counter if it had none
   if (

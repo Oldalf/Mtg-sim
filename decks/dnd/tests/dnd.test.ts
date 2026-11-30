@@ -4,7 +4,6 @@ import * as C from '../../../engine/cards/cards';
 import { Arena, Permanent } from '../../../engine/game/game-types';
 import { Answer } from '../../../engine/game/answers';
 import { Rng } from '../../../engine/util/rng';
-import { ALL_ABOARD, ANCESTRAL_RECALL, PREPARED } from '../cards';
 import { CFG } from '../config';
 import { DndGame } from '../game';
 import { buildCandidates } from '../candidates';
@@ -345,18 +344,20 @@ export function runDndTests(): boolean {
   {
     const game = board(['Wall of Omens']);
     const conductor = game.enter(C.get('Skycoach Conductor'));
-    const wasPrepared = !!(conductor.marks & PREPARED);
-    game.castPreparedSpell(conductor, ALL_ABOARD);
+    const wasPrepared = conductor.isPrepared;
+    game.pool.U = 1;
+    game.castPreparedSpell(conductor);
     check(
       'Skycoach Conductor enters prepared; All Aboard blinks Wall of Omens and unprepares it',
-      [wasPrepared, game.hand.length, !!(conductor.marks & PREPARED)],
+      [wasPrepared, game.hand.length, conductor.isPrepared],
       [true, 1, false],
     );
   }
   {
     const game = board();
     const emeritus = game.enter(C.get('Emeritus of Ideation'));
-    game.castPreparedSpell(emeritus, ANCESTRAL_RECALL);
+    game.pool.U = 1;
+    game.castPreparedSpell(emeritus);
     check(
       'Emeritus of Ideation: Ancestral Recall draws three',
       game.hand.length,
@@ -366,7 +367,7 @@ export function runDndTests(): boolean {
     game.onAttack([emeritus]);
     check(
       'Emeritus of Ideation attacks: eight cards exiled, prepared again',
-      [game.graveyard.length, !!(emeritus.marks & PREPARED)],
+      [game.graveyard.length, emeritus.isPrepared],
       [1, true],
     );
   }

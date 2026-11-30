@@ -1,10 +1,9 @@
+import { preparedSpellOf } from '../../engine/game/prepared';
 import { BLOODLINE_KEEPER, ELDRAZI_MONUMENT, EVERETH, HOLD } from './cards';
 import {
   castBeseechTheMirror,
-  castPreparedSpell,
   castWithSacrifice,
   chooseOutlet,
-  preparedSpellCost,
   sacrificeOneSpare,
   sacrificeEverything,
   sacrificeTurnWins,
@@ -133,12 +132,13 @@ function addPermanentAbilityCandidates(
           game.activateAbility(permanent, 'transform'),
         );
     }
-    if (game.prepared.has(permanent))
+    const preparedSpell = preparedSpellOf(permanent.card);
+    if (permanent.isPrepared && preparedSpell)
       add(
         permanent.card.name === 'Emeritus of Woe' ? 56 : 54,
-        preparedSpellCost(permanent),
+        preparedSpell.cost,
         true,
-        () => castPreparedSpell(game, permanent),
+        () => game.castPreparedSpell(permanent),
       );
   }
   const clampTarget = skullclampToken(game);

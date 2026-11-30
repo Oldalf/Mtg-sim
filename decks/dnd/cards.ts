@@ -46,24 +46,6 @@ export const AGENT_OF_TREACHERY = 'Agent of Treachery';
 export const AVATARS_WRATH = "Avatar's Wrath";
 export const HULLBREAKER_HORROR = 'Hullbreaker Horror';
 
-/** Permanent.marks: Skycoach Conductor and Emeritus of Ideation are prepared (they may cast a copy of their spell). */
-export const PREPARED = 1;
-
-/** The prepared creatures' spells (their copies are cast from the creature, not from a zone). */
-export const ALL_ABOARD = new C.CardDef('All Aboard', {
-  name: 'All Aboard',
-  mana_cost: '{U}',
-  type_line: 'Instant',
-  oracle:
-    'Exile target non-Pilot creature you control, then return that card to the battlefield under its owner’s control.',
-});
-export const ANCESTRAL_RECALL = new C.CardDef('Ancestral Recall', {
-  name: 'Ancestral Recall',
-  mana_cost: '{U}',
-  type_line: 'Instant',
-  oracle: 'Target player draws three cards.',
-});
-
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */
 export const VALUE: Record<string, number> = {
   [HAMA_PASHAR]: 95,

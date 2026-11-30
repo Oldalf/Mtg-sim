@@ -93,6 +93,7 @@ import {
 } from './dungeons';
 import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
+import { castPreparedSpell, entersPrepared } from './prepared';
 import { triggerOnOpponentCast } from './opponent-cast-triggers';
 import { enterTriggerCount } from './trigger-doublers';
 import {
@@ -319,6 +320,8 @@ export abstract class GameCore<S = unknown> {
    *  after our upkeep. */
   creatureSpellsCastThisTurn = 0;
   lifeGainedThisTurn = 0;
+  /** Our creatures that died since our turn began (Emeritus of Woe). */
+  creaturesDiedThisTurn = 0;
   /** Did a creature enter under our control since the last upkeep (ours or an opponent's)? The upkeep dispatchers
    *  clear it (Ephara). */
   hasCreatureEnteredSinceLastUpkeep = false;
@@ -1101,6 +1104,7 @@ export abstract class GameCore<S = unknown> {
     const permanent = new Permanent(card);
     if (options.token || card.isToken) permanent.token = true;
     if (options.tapped) permanent.tapped = true;
+    if (entersPrepared(card)) permanent.isPrepared = true;
     this.putOntoBattlefield(permanent);
     if (card.name === 'Baleful Strix') this.draw(1);
     const untap = Facts.UNTAP_ON_ETB[card.name];
@@ -2055,6 +2059,7 @@ export abstract class GameCore<S = unknown> {
     this.opponentLifeAtTurnStart = this.life.slice();
     this.creatureSpellsCastThisTurn = 0;
     this.lifeGainedThisTurn = 0;
+    this.creaturesDiedThisTurn = 0;
     this.hasCreatedTokenThisTurn = false;
     this.foodsSacrificedThisTurn = 0;
     this.hasSpeedRisenThisTurn = false;
@@ -2262,6 +2267,13 @@ export abstract class GameCore<S = unknown> {
   chooseDungeonRoom(rooms: DungeonRoom[]): DungeonRoom {
     return bestRoom(rooms);
   }
+  /** The cards we exile from our graveyard when a card lets us exile `count` of them (Emeritus of Ideation), or null
+   *  to exile none. Default: the ones that went there first, when there are enough. */
+  cardsToExileFromGraveyard(count: number): CardDef[] | null {
+    return this.graveyard.length >= count
+      ? this.graveyard.slice(0, count)
+      : null;
+  }
   /** The creature of ours a wipe spares ("choose up to one target creature": Avatar's Wrath), or null. Default: our
    *  strongest. */
   creatureToSpareFromWipe(_wipe: CardDef): Permanent | null {
@@ -2288,6 +2300,7 @@ export abstract class GameCore<S = unknown> {
   }
   /** A creature died (death triggers). It's already off the battlefield (and in the graveyard if a card). */
   onDies(permanent: Permanent): void {
+    if (permanent.card.isCreature) this.creaturesDiedThisTurn += 1;
     triggersOnDeath(this, permanent);
     deathTriggerOfCommonCard(this, permanent);
     if (permanent.card.isCreature) drawWhenCreatureDies(this, permanent);
@@ -2481,6 +2494,10 @@ export abstract class GameCore<S = unknown> {
     } finally {
       this.manaSpentOnSpellBeingCast = null;
     }
+  }
+  /** Casts a copy of a prepared creature's spell (prepared.ts). False when it can't. */
+  castPreparedSpell(permanent: Permanent): boolean {
+    return castPreparedSpell(this, permanent);
   }
   /** Casts a copy of a card without paying (spell-copies.ts). `source` names the card that casts it. */
   castCopyWithoutPaying(card: CardDef, source: string | null = null): void {

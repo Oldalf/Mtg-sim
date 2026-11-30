@@ -5,8 +5,7 @@
  * Files:
  *   cards.ts       the card names and the facts about them (values, tokens, the Vampire check)
  *   game.ts        this file: EdgarGame, its state, anthems, mana, turn steps, tutors
- *   triggers.ts    what happens when a permanent enters, dies, or when we attack
- *   actions.ts     sacrifice outlets, the all-in sacrifice turn, prepared spells, activated abilities
+ *   actions.ts     sacrifice outlets, the all-in sacrifice turn, activated abilities
  *   candidates.ts  everything the AI may do now, with a score each
  *
  * Win: all three opponents at 0 life (40 each). Second measure: first opponent dead.
@@ -36,14 +35,8 @@ import {
 } from './cards';
 import { buildCandidates } from './candidates';
 import { findOutlets, spareFodder } from './actions';
-import { onPermanentEntered } from './triggers';
 import { CardDef, Cost } from '../../engine/cards/cards';
-import {
-  Candidate,
-  Permanent,
-  WinAttempt,
-  Zone,
-} from '../../engine/game/game-types';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { Answer } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
@@ -68,10 +61,6 @@ export class EdgarGame extends CreatureDeckGame {
     return 'B';
   }
 
-  creaturesDiedThisTurn = 0;
-  /** True while a permanent is being sacrificed (Carmen and Mayhem Devil only care about sacrifices). */
-  /** Emeritus of Woe and Scheming Silvertongue: their spell can be cast once. */
-  prepared = new Set<Permanent>();
   /** A pod: Evereth stays on the battlefield while the others may answer her last pump (see winAttempt). */
   explosionPending: Permanent | null = null;
   // ---- where the damage to the opponents came from (for --diag: how the deck wins)
@@ -97,23 +86,6 @@ export class EdgarGame extends CreatureDeckGame {
       damageFromDrains: this.damageFromDrains,
       damageFromExplosion: this.damageFromExplosion,
     };
-  }
-
-  /** Copies need the references to permanents (prepared spells) to point at the copied permanents. */
-  override clone(): this {
-    const copy = super.clone();
-    const copiedPermanent = new Map(
-      this.battlefield.map(
-        (permanent, i) =>
-          [permanent, copy.battlefield[i]] as [Permanent, Permanent],
-      ),
-    );
-    copy.prepared = new Set(
-      [...this.prepared].map(
-        (permanent) => copiedPermanent.get(permanent) ?? permanent,
-      ),
-    );
-    return copy;
   }
 
   // ================================================================ drains and life
@@ -310,18 +282,6 @@ export class EdgarGame extends CreatureDeckGame {
     super.sacrifice(permanent);
   }
 
-  /** The engine's card rules (Welcoming Vampire, Baron Bertram, the enter triggers), then Edgar's own. */
-  override onEnter(permanent: Permanent, from: Zone): void {
-    super.onEnter(permanent, from);
-    onPermanentEntered(this, permanent, from);
-  }
-
-  /** The engine's death triggers (the drains, Elenda, Evereth...). */
-  override onDies(permanent: Permanent): void {
-    if (permanent.card.isCreature) this.creaturesDiedThisTurn++;
-    super.onDies(permanent);
-  }
-
   // ================================================================ turn steps
   override startTurn(): void {
     if (this.turn >= 4 && this.turn <= 6)
@@ -329,7 +289,6 @@ export class EdgarGame extends CreatureDeckGame {
         (permanent) => permanent.land === null,
       ).length;
     super.startTurn();
-    this.creaturesDiedThisTurn = 0;
     this.explosionPending = null;
   }
 
@@ -395,19 +354,9 @@ export class EdgarGame extends CreatureDeckGame {
     }
   }
 
+  /** The engine's end step triggers (Emeritus of Woe prepares again), then the kill check. */
   override endStep(): void {
-    for (const permanent of this.battlefield) {
-      if (
-        permanent.card.name === 'Emeritus of Woe' &&
-        this.creaturesDiedThisTurn >= 2
-      )
-        this.prepared.add(permanent);
-      if (
-        permanent.card.name === 'Scheming Silvertongue' &&
-        this.lifeGainedThisTurn >= 2
-      )
-        this.prepared.add(permanent);
-    }
+    super.endStep();
     this.checkKill();
   }
 

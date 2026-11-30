@@ -1,5 +1,5 @@
 /** What Edgar's abilities and spells do when the AI picks them: sacrifice outlets, the all-in sacrifice turn,
- *  prepared spells and the activated abilities of permanents. */
+ *  and the activated abilities of permanents. */
 import { ELDRAZI_SPAWN, TREASURE } from '../../engine/cards/tokens';
 import { EDGAR, EVERETH, SKULLCLAMP, TOKENS, isVampire } from './cards';
 import type { EdgarGame } from './game';
@@ -259,33 +259,6 @@ export function castBeseechTheMirror(
       game.createTokens(TOKENS.vampire);
   } else game.putCard(found, 'hand');
   return true;
-}
-
-// ================================================================ prepared spells
-/** Emeritus of Woe's Demonic Tutor and Scheming Silvertongue's Sign in Blood. */
-export function castPreparedSpell(
-  game: EdgarGame,
-  permanent: Permanent,
-): boolean {
-  if (permanent.card.name === 'Emeritus of Woe') {
-    if (!game.pay(Cost.parse('{1}{B}'), true)) return false;
-    game.prepared.delete(permanent);
-    game.say('Demonic Tutor (Emeritus of Woe)');
-    game.doTutor(() => true, false);
-    return true;
-  }
-  if (!game.pay(Cost.parse('{B}{B}'), true)) return false;
-  game.prepared.delete(permanent);
-  game.say('Sign in Blood (Scheming Silvertongue)');
-  game.draw(2);
-  game.loseLife(2);
-  return true;
-}
-
-export function preparedSpellCost(permanent: Permanent): Cost {
-  return Cost.parse(
-    permanent.card.name === 'Emeritus of Woe' ? '{1}{B}' : '{B}{B}',
-  );
 }
 
 // ================================================================ activated abilities
