@@ -424,6 +424,32 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // modal death triggers: the card's rule is the engine's, the deck scores the choices (defaults here)
+    const game = newGame(allDecks);
+    game.life[1] = 10;
+    const lich = putOnBattlefield(game, 'Vindictive Lich');
+    const startingLife = game.life.slice();
+    game.sacrifice(lich);
+    check(
+      'Vindictive Lich dies in a goldfish game: the opponent closest to dead loses 5',
+      lifeLost(game, startingLife),
+      game.life.map((_life, slot) => (slot === 1 ? 5 : 0)),
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    game.putCard(C.get('Grave Titan'), 'graveyard');
+    const junji = putOnBattlefield(game, 'Junji, the Midnight Sky');
+    const startingLife = game.life.slice();
+    game.sacrifice(junji);
+    check(
+      "Junji dies, a deck that doesn't score it: the first mode, each opponent loses 2",
+      [lifeLost(game, startingLife), game.isOnBattlefield('Grave Titan')],
+      [game.life.map(() => 2), false],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

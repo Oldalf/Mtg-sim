@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts, lands-as-creatures.ts, epic.ts, edicts.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts, lands-as-creatures.ts, epic.ts, edicts.ts, modal-death-triggers.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -60,6 +60,7 @@ import { PREPARED } from './prepared';
 import { LANDS_AS_CREATURES } from './lands-as-creatures';
 import { EPIC } from './epic';
 import { EDICTS } from './edicts';
+import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -421,6 +422,7 @@ for (const rules of [
   ...LANDS_AS_CREATURES,
   ...EPIC,
   ...EDICTS,
+  ...MODAL_DEATH_TRIGGERS,
   ...AURAS_AND_EQUIPMENT,
 ])
   for (const name of rules.names) {

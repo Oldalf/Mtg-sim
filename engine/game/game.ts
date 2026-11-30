@@ -139,6 +139,33 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podBounceEveryOpponentsCreatures(sourceName: string): void {
     if (this.inArena()) this.arena!.bounceAllCreatures(this, sourceName);
   }
+  override creatureCardsOfOpponentGraveyard(slot: number): CardDef[] {
+    return this.inArena()
+      ? this.arena!.creatureCardsOfGraveyard(this, slot)
+      : [];
+  }
+  override opponentCreaturePower(slot: number): number {
+    if (!this.inArena()) return 0;
+    return this.arena!.board(this, slot).reduce(
+      (total, power) => total + power,
+      0,
+    );
+  }
+  override cardsInOpponentHand(slot: number): number {
+    return this.inArena() ? this.arena!.handSize(this, slot) : 0;
+  }
+  override opponentSacrificesCreature(slot: number, sourceName: string): void {
+    if (this.inArena())
+      this.arena!.sacrificeOneOpponentsCreature(this, slot, sourceName);
+  }
+  override opponentDiscards(
+    slot: number,
+    count: number,
+    sourceName: string,
+  ): void {
+    if (this.inArena())
+      this.arena!.discardOneOpponentsCards(this, slot, count, sourceName);
+  }
   override podEdict(nontoken: boolean): void {
     if (this.inArena()) this.arena!.edict(this, nontoken);
   }
@@ -629,7 +656,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return stolen;
   }
   /** A pod: this card from that opponent's graveyard onto our battlefield. */
-  stealCardFromGraveyard(slot: number, card: CardDef): Permanent {
+  override stealCardFromGraveyard(slot: number, card: CardDef): Permanent {
+    if (!this.inArena()) return super.stealCardFromGraveyard(slot, card);
     this.arena!.takeCreatureCardFromGraveyard(this, slot, card);
     return this.enterFromAnotherGraveyard(card);
   }

@@ -16,6 +16,13 @@
  * The game itself (mana, zones, casting, turns, combat) is the shared engine in engine/game/game-core.ts.
  */
 import {
+  JUNJI_DISCARD_MODE,
+  JUNJI_RETURN_MODE,
+  junjiTargets,
+} from '../../engine/card-rules/modal-death-triggers';
+import type { GraveyardCreatureCard } from '../../engine/game/game-core';
+import { JUNJI, junjiDiscardWorth, junjiTargetWorth } from './junji';
+import {
   DEATH_VALUE,
   DISCARD_CARDS,
   DRAW_CARDS,
@@ -353,6 +360,26 @@ export class MerenGame extends CreatureDeckGame {
         (creature) => !isNontokenOnly || !creature.token,
       ) ?? null
     );
+  }
+
+  /** Junji's death (engine/card-rules/modal-death-triggers.ts): the mode worth more (junji.ts). */
+  override chooseMode(source: CardDef, modes: string[]): string {
+    if (source.name !== JUNJI || !modes.includes(JUNJI_RETURN_MODE))
+      return super.chooseMode(source, modes);
+    const target = this.creatureCardToReturn(source, junjiTargets(this));
+    return target &&
+      junjiTargetWorth(this, target.card) >= junjiDiscardWorth(this)
+      ? JUNJI_RETURN_MODE
+      : JUNJI_DISCARD_MODE;
+  }
+  /** Junji's creature: the one worth most to us now (junji.ts). */
+  override creatureCardToReturn(
+    source: CardDef,
+    targets: GraveyardCreatureCard[],
+  ): GraveyardCreatureCard | null {
+    if (source.name !== JUNJI || !targets.length)
+      return super.creatureCardToReturn(source, targets);
+    return firstMax(targets, (target) => junjiTargetWorth(this, target.card));
   }
 
   /** D'Ghor Bloodletter's mode in a pod: -1/-1 to all other creatures (true) or the edict. The -1/-1 when it kills

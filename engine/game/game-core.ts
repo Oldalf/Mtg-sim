@@ -206,6 +206,17 @@ interface Snap {
   spent: number;
 }
 /** The steps of a turn the engine tells apart (untap has no step: nothing happens in it; cleanup is part of endTurn). */
+/** A creature card in a graveyard: ours (slot null) or opponent `slot`'s (a pod). */
+export interface GraveyardCreatureCard {
+  card: CardDef;
+  slot: number | null;
+}
+/** Vindictive Lich: the opponent each mode targets (each a different one), or null for a mode not chosen. */
+export interface VindictiveLichTargets {
+  loseLife: number | null;
+  sacrifice: number | null;
+  discard: number | null;
+}
 export type TurnStep = 'upkeep' | 'draw' | 'main1' | 'combat' | 'main2' | 'end';
 /** What the game log calls each zone (Archidekt's names). */
 const LOG_ZONE: Record<CardListZone, CardZone> = {
@@ -2544,6 +2555,63 @@ export abstract class GameCore<S = unknown> {
     this.putOntoBattlefield(permanent);
     this.say('Eternal Dominion takes a land');
     this.onLandEnter(permanent, false);
+  }
+  /** The creature cards in opponent `slot`'s graveyard: none in a goldfish game, the real ones in a pod (Game). */
+  creatureCardsOfOpponentGraveyard(_slot: number): CardDef[] {
+    return [];
+  }
+  /** A creature card from opponent `slot`'s graveyard onto our battlefield (in a pod Game takes it from there). */
+  stealCardFromGraveyard(_slot: number, card: CardDef): Permanent {
+    return this.enterFromAnotherGraveyard(card);
+  }
+  /** The total power of opponent `slot`'s creatures: none in a goldfish game, the real board in a pod (Game). */
+  opponentCreaturePower(_slot: number): number {
+    return 0;
+  }
+  /** The cards in opponent `slot`'s hand that a discard can take: none counted in a goldfish game (its opponents do
+   *  nothing with them), the real hand in a pod (Game). */
+  cardsInOpponentHand(_slot: number): number {
+    return 0;
+  }
+  /** Opponent `slot` sacrifices a creature (a pod only: Game). */
+  opponentSacrificesCreature(_slot: number, _sourceName: string): void {}
+  /** Opponent `slot` discards `count` cards (a pod only: Game). */
+  opponentDiscards(_slot: number, _count: number, _sourceName: string): void {}
+  /** The mode a modal card takes (Junji's death trigger: modal-death-triggers.ts). Default: the first. */
+  chooseMode(_source: CardDef, modes: string[]): string {
+    return modes[0];
+  }
+  /** The creature card a card returns from a graveyard (Junji), or null. Default: the one we want most on the
+   *  battlefield. */
+  creatureCardToReturn(
+    _source: CardDef,
+    targets: GraveyardCreatureCard[],
+  ): GraveyardCreatureCard | null {
+    return targets.length
+      ? firstMax(targets, (target) => this.battlefieldValue(target.card))
+      : null;
+  }
+  /** Vindictive Lich's targets, each mode on a different opponent. Default: the 5 life to the one closest to dead, the
+   *  sacrifice to the one with the biggest board, the discard of two to the one with the most cards in hand (a goldfish
+   *  game: the life only). */
+  chooseVindictiveLichTargets(): VindictiveLichTargets {
+    const loseLife = this.chooseTargetOpponent();
+    const otherSlots = this.life
+      .map((_life, slot) => slot)
+      .filter((slot) => slot !== loseLife && this.isOpponentAlive(slot));
+    const slotsWithCreatures = otherSlots.filter(
+      (slot) => this.opponentCreaturePower(slot) > 0,
+    );
+    const sacrifice = slotsWithCreatures.length
+      ? firstMax(slotsWithCreatures, (slot) => this.opponentCreaturePower(slot))
+      : null;
+    const discardSlots = otherSlots.filter(
+      (slot) => slot !== sacrifice && this.cardsInOpponentHand(slot) > 0,
+    );
+    const discard = discardSlots.length
+      ? firstMax(discardSlots, (slot) => this.cardsInOpponentHand(slot))
+      : null;
+    return { loseLife, sacrifice, discard };
   }
   /** Our creature we sacrifice to an edict ("each player sacrifices a creature": edicts.ts; nontoken only: Accursed
    *  Marauder), or null when we have none. Default: the one we want least on the battlefield, the edict's source too. */
