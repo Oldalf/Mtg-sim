@@ -1,12 +1,13 @@
 /**
- * Fire Lord Azula's deck (Friend 3's Grixis spells deck, bracket 4, pod-only): the rules of its own cards.
- * The win, combat, values and the planner's score come from the engine's CreatureDeckGame. The engine also does
+ * Fire Lord Azula's deck (Friend 3's Grixis spells deck, bracket 4, pod-only): its choices, and Fated Firepower's
+ * damage bonus. The win, combat, values and the planner's score come from the engine's CreatureDeckGame. The engine
+ * has the cards' rules (engine/card-rules/: the cast triggers, the free casts, the flash permissions, Ozai),
  * firebending (firebending.ts: an attacker's {R} before the attack triggers), spell copies and magecraft
  * (spell-copies.ts: Twinning Staff, Storm-Kiln Artist, Archmage Emeritus, Veyran), the counterspells (answers.ts:
  * Force of Will and Fierce Guardianship free when allowed) and Rhystic Study.
  *
- * Files: cards.ts (names, values), game.ts (this file), spells.ts (what our spells do), combos.ts (the ten
- * combos), candidates.ts (what the AI may do now).
+ * Files: cards.ts (names, values), game.ts (this file), combos.ts (the ten combos), candidates.ts (what the AI may do
+ * now).
  *
  * The deck attacks with Azula and casts its spells during combat: she copies each one (firebending pays for the
  * first). Storm of Saruman, Prismari, Arcane Bombardment, Mysterious Stranger and Torrential Gearhulk give more
@@ -17,20 +18,22 @@ import {
   AZULA,
   FATED_FIREPOWER,
   FINISHERS,
-  FLASH_FOR_ALL,
   HOLD,
   PRISMARI,
+  SCARRING_MEMORIES,
   STORM_KILN_ARTIST,
   STORM_OF_SARUMAN,
   VALUE,
   VIVI,
-  WIZARDS_OF_THAY,
   X_SPELLS,
 } from './cards';
 import { buildCandidates } from './candidates';
 import { ComboWin, missingComboPiece } from './combos';
-import { resolveAzulaSpell } from './spells';
 import { attackTriggers } from '../../engine/card-rules/card-rules';
+import {
+  doPermanentsGiveSorceriesFlash,
+  mayCastWithFlash,
+} from '../../engine/game/instant-speed';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
@@ -72,32 +75,20 @@ export class AzulaGame extends CreatureDeckGame {
 
   /** May we cast a sorcery now: in a main phase, or in combat with something that gives sorceries flash. */
   canCastSorceryNow(): boolean {
-    if (this.step !== 'combat') return true;
-    return (
-      this.isOnBattlefield(WIZARDS_OF_THAY) ||
-      [...FLASH_FOR_ALL].some((name) => this.isOnBattlefield(name))
-    );
+    return this.step !== 'combat' || doPermanentsGiveSorceriesFlash(this);
   }
 
-  /** May we cast this card now (its timing: instants and flash any time, the rest in a main phase or with flash
-   *  from Leyline of Anticipation, High Fae Trickster, Valley Floodcaller or Wizards of Thay)? */
+  /** May we cast this card now (its timing: instants and flash any time, the rest in a main phase or with flash:
+   *  the engine's flash permissions)? */
   canCastNow(card: CardDef): boolean {
     return this.step !== 'combat' || this.canCastInCombat(card);
   }
 
-  /** May we cast this card during combat (Scarring Memories: while Azula attacks)? */
+  /** May we cast this card during combat (the engine's flash rules)? Scarring Memories outside combat: it waits for
+   *  Azula's attack, which gives it flash. */
   canCastInCombat(card: CardDef): boolean {
-    if (card.isInstant || card.keywords.has('flash')) return true;
-    if (this.isOnBattlefield('Leyline of Anticipation')) return true;
-    if (this.isOnBattlefield('High Fae Trickster')) return true;
-    if (!card.isCreature && this.isOnBattlefield('Valley Floodcaller'))
-      return true;
-    if (card.isSorcery && this.isOnBattlefield(WIZARDS_OF_THAY)) return true;
-    // Scarring Memories: flash while a legendary creature of ours attacks
-    return (
-      card.name === 'Scarring Memories' &&
-      (this.isAzulaAttacking || this.step !== 'combat')
-    );
+    if (mayCastWithFlash(this, card)) return true;
+    return card.name === SCARRING_MEMORIES && this.step !== 'combat';
   }
 
   /** What a goldfish opponent can give up to Torment of Hailfire: config opp_hand (a pod: the engine's count). */
@@ -156,15 +147,6 @@ export class AzulaGame extends CreatureDeckGame {
   ): void {
     this.chosenX = 0;
     super.castCopyWithoutPaying(card, source);
-  }
-
-  override resolveOther(
-    card: CardDef,
-    fromGraveyard: boolean,
-    mode: string | null,
-  ): void {
-    if (!resolveAzulaSpell(this, card))
-      super.resolveOther(card, fromGraveyard, mode);
   }
 
   /** Our X spells and their copies resolve with the X we chose (the engine's rules read it from the mode). */

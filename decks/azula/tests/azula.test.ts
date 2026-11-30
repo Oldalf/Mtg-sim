@@ -209,6 +209,30 @@ export function runAzulaTests(): boolean {
 
   // ---------------------------------------------------------------- other cards
   {
+    const game = board(['Valley Floodcaller']);
+    game.step = 'combat';
+    check(
+      'Valley Floodcaller: a sorcery may be cast in combat, a creature not',
+      [
+        game.canCastInCombat(C.get('Mana Geyser')),
+        game.canCastInCombat(C.get('Storm-Kiln Artist')),
+      ],
+      [true, false],
+    );
+  }
+  {
+    const game = board(['Fire Lord Azula']);
+    game.step = 'combat';
+    const scarringMemories = C.get('Scarring Memories');
+    const withoutAttacker = game.canCastInCombat(scarringMemories);
+    attackWithAzula(game);
+    check(
+      'Scarring Memories: flash while a legendary creature of ours attacks',
+      [withoutAttacker, game.canCastInCombat(scarringMemories)],
+      [false, true],
+    );
+  }
+  {
     const game = board(['Fated Firepower']);
     game.findPermanent('Fated Firepower')!.otherCounters = 3; // its fire counters
     game.damageOpponent(0, 3);

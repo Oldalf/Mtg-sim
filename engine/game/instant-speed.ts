@@ -7,14 +7,16 @@
  * after. The deck says what it would cast there (`opponentsEndStepCandidates`): instants, and sorceries when something
  * gives them flash. No kill is looked for in the window: a combo goes off on our own turn, with the new untap and draw.
  *
- * Flash for sorceries (rule 702.8): Wizards of Thay, Leyline of Anticipation and Vedalken Orrery while on the
+ * Flash for sorceries (rule 702.8): the permanents whose card rule has `flashFor` (Wizards of Thay, Leyline of
+ * Anticipation, Vedalken Orrery, High Fae Trickster, Valley Floodcaller: engine/card-rules/flash.ts) while on the
  * battlefield; for one turn Borne Upon a Wind, and the next sorcery after Quicken; Emergence Zone ({1}, {T}, sacrifice
  * it) for one turn. A deck with the window on also starts with Leyline of Anticipation from its opening hand on the
  * battlefield (its own text); Azula plays the Leyline without that for now, so her results stay as they were.
+ * `mayCastWithFlash` answers for one card (a deck casting in combat: Azula).
  */
 import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
-import { SORCERY_FLASH_PERMANENTS } from '../cards/card-facts';
+import { rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
 import { Permanent, emptyPool } from './game-types';
 
@@ -36,10 +38,39 @@ export function canCastSorceriesNow(game: GameCore<unknown>): boolean {
     !game.isInOpponentsTurn ||
     game.sorceriesHaveFlashThisTurn ||
     game.nextSorceryHasFlash ||
-    game.battlefield.some((permanent) =>
-      SORCERY_FLASH_PERMANENTS.has(permanent.card.name),
-    )
+    doPermanentsGiveSorceriesFlash(game)
   );
+}
+
+/** Does a permanent of ours let us cast sorceries as though they had flash? (Each kind of `flashFor` covers them.) */
+export function doPermanentsGiveSorceriesFlash(
+  game: GameCore<unknown>,
+): boolean {
+  return game.battlefield.some(
+    (permanent) => rulesOf(permanent.card)?.flashFor !== undefined,
+  );
+}
+
+/** May we cast this card as though it had flash: an instant, a card with flash, its own condition (Scarring
+ *  Memories) or a permanent of ours that lets us (`flashFor`)? */
+export function mayCastWithFlash(
+  game: GameCore<unknown>,
+  card: CardDef,
+): boolean {
+  if (card.isInstant || card.keywords.has('flash')) return true;
+  if (rulesOf(card)?.hasFlashWhen?.(game)) return true;
+  return game.battlefield.some((permanent) => {
+    switch (rulesOf(permanent.card)?.flashFor) {
+      case 'all':
+        return true;
+      case 'noncreature':
+        return !card.isCreature;
+      case 'sorceries':
+        return card.isSorcery;
+      default:
+        return false;
+    }
+  });
 }
 
 /** What it costs to be allowed to cast a sorcery now: nothing when we may already, otherwise the cheapest flash

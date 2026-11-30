@@ -54,6 +54,7 @@ import { AURAS_AND_EQUIPMENT } from './auras-and-equipment';
 import { ALTERNATE_WINS } from './alternate-wins';
 import { CAST_TRIGGERS } from './cast-triggers';
 import { FREE_CASTS } from './free-casts';
+import { FLASH } from './flash';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -146,6 +147,12 @@ export interface CardRules {
   /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
    *  (Muldrotha; engine/game/graveyard-casting.ts). */
   typesPlayableFromGraveyard?: string[];
+  /** The spells it lets us cast as though they had flash: 'all' (Leyline of Anticipation), 'noncreature' (Valley
+   *  Floodcaller) or 'sorceries' (Wizards of Thay); engine/game/instant-speed.ts. */
+  flashFor?: 'all' | 'noncreature' | 'sorceries';
+  /** The card itself may be cast as though it had flash now (Scarring Memories: while we control an attacking
+   *  legendary creature). */
+  hasFlashWhen?(game: GameCore): boolean;
   /** "If you would lose unspent mana, that mana becomes red instead" (Ozai): engine/game/turn.ts moveToStep. */
   unspentManaBecomesRed?: boolean;
   /** The additional land drops it gives each turn while it is on the battlefield. */
@@ -384,6 +391,7 @@ for (const rules of [
   ...ALTERNATE_WINS,
   ...CAST_TRIGGERS,
   ...FREE_CASTS,
+  ...FLASH,
   ...AURAS_AND_EQUIPMENT,
 ])
   for (const name of rules.names) {

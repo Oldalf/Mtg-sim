@@ -1,5 +1,5 @@
-/** Fire Lord Azula's deck: card names and values. The rules are in the engine (engine/card-rules/) and in game.ts,
- *  spells.ts and combos.ts. */
+/** Fire Lord Azula's deck: card names and values. The rules are in the engine (engine/card-rules/); game.ts and
+ *  combos.ts decide. */
 import * as C from '../../engine/cards/cards';
 import {
   ARCHMAGE_EMERITUS,
@@ -44,12 +44,7 @@ export const SOZINS_COMET = "Sozin's Comet";
 export const FIREBENDER_ASCENSION = 'Firebender Ascension';
 export const OZAI = 'Ozai, the Phoenix King';
 export const FATED_FIREPOWER = 'Fated Firepower';
-/** "You may cast spells as though they had flash" (Wizards of Thay: sorceries only). */
-export const FLASH_FOR_ALL = new Set([
-  'Leyline of Anticipation',
-  'High Fae Trickster',
-  'Valley Floodcaller', // (noncreature spells)
-]);
+// flash for our spells (engine card rules: flash.ts)
 export const WIZARDS_OF_THAY = 'Wizards of Thay';
 export const VALLEY_FLOODCALLER = 'Valley Floodcaller';
 // draw
