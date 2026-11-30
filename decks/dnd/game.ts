@@ -26,19 +26,14 @@ import {
   EPHEMERATE,
   GENKU,
   GHOSTLY_FLICKER,
-  HULLBREAKER_HORROR,
-  KYKAR,
   LAEZELS_ACROBATICS,
   LAND_TAX,
   MIDNIGHT_PATHLIGHTER,
   MORNINGTIDES_LIGHT,
-  OJI,
   PREPARED,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
-  SPIRIT,
   THASSA,
-  TOMB_OF_HORRORS_ADVENTURER,
   VALUE,
   WHITE_PLUME_ADVENTURER,
 } from './cards';
@@ -51,7 +46,6 @@ import {
   Zone,
 } from '../../engine/game/game-types';
 import type { TurnStep } from '../../engine/game/game-core';
-import { Answer, Hit } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
   attackTriggerOf,
@@ -65,7 +59,6 @@ import { triggersOfCreatureEntering } from '../../engine/game/creature-enter-tri
 import {
   BLINK_SPELLS,
   BlinkAnswer,
-  bestCreatureToBlink,
   blink,
   blinkBestCreature,
   resolveBlinkSpell,
@@ -76,16 +69,6 @@ import { firstMax } from '../../engine/util/lists';
 /** The blink spells we keep mana open for, to save a creature from removal. (Lae'zel's Acrobatics, against a wipe, is
  *  cast with whatever mana is left: four mana held all game costs more than the wipes it answers.) */
 const BLINK_DODGES = new Set([EPHEMERATE, GHOSTLY_FLICKER]);
-
-const NONLAND: Hit[] = ['creature', 'artifact', 'enchantment', 'planeswalker'];
-
-/** Hullbreaker Horror's "return target nonland permanent to its owner's hand". */
-const BOUNCE_NONLAND_PERMANENT: Answer = {
-  kind: 'removal',
-  instant: false,
-  hits: NONLAND,
-  how: 'bounce',
-};
 
 /** Avatar's Wrath (and Morningtide's Light for its shield) when the strongest opponent's creatures have this much
  *  power in all, and what we lose has at most half of it (the pod's rule for a board wipe). */
@@ -226,64 +209,14 @@ export class DndGame extends CreatureDeckGame {
   }
 
   // ================================================================ spells we cast
-  /** Every spell we cast passes here (after the engine's cast triggers: Pensive Professor): Hullbreaker Horror,
-   *  Kykar, and on our second spell of the turn Oji and Tomb of Horrors Adventurer. */
-  override weCastSpell(card: CardDef): void {
-    super.weCastSpell(card);
-    this.hullbreakerBounces();
-    if (!card.isCreature) this.kykarTriggers();
-    if (this.spellsCast !== 2) return;
-    if (this.isOnBattlefield(OJI)) blinkBestCreature(this);
-    for (
-      let i = 0;
-      i < this.countOnBattlefield(TOMB_OF_HORRORS_ADVENTURER);
-      i++
-    )
-      this.copySpell(card, this.completedDungeons > 0 ? 2 : 1);
-  }
-
-  /** Hullbreaker Horror, in a pod: each spell we cast returns the opponents' best nonland permanent to its owner's
-   *  hand. (Returning a spell, or our own permanent to cast again, is not modelled.) */
-  hullbreakerBounces(): void {
-    if (!this.inArena()) return;
-    for (let i = 0; i < this.countOnBattlefield(HULLBREAKER_HORROR); i++)
-      this.arena!.snipe(this, BOUNCE_NONLAND_PERMANENT, HULLBREAKER_HORROR);
-  }
-
-  /** Kykar (a noncreature spell cast): blink another creature until the end step, or a 1/1 flying Spirit. Before
-   *  combat only a creature that can't attack anyway is blinked (it would miss the attack). */
-  kykarTriggers(): void {
-    for (const kykar of this.battlefield.slice()) {
-      if (kykar.card.name !== KYKAR) continue;
-      const isBeforeCombat = this.step === 'main1' && !this.attacked;
-      const creature = bestCreatureToBlink(
-        this,
-        (other) =>
-          other !== kykar &&
-          this.blinkValue(other) >= SMALLEST_BLINK_WORTH_IT &&
-          (!isBeforeCombat || !this.canAttack(other)),
-      );
-      if (creature)
-        blink(this, creature, {
-          returnsAtEndStep: true,
-          inOpponentTurn: !!this.blinkAnswer,
-        });
-      else this.createTokens(SPIRIT);
-    }
-  }
-
-  /** Tomb of Horrors Adventurer: copies of our second spell. A permanent's copy is a token (not a legendary one: it
-   *  would die to the legend rule). */
-  copySpell(card: CardDef, copies: number): void {
-    for (let i = 0; i < copies; i++) {
-      if (card.isInstantOrSorcery) {
-        this.say('  copy of', card.name);
-        this.resolve(card);
-      } else if (!card.types.has('legendary')) {
-        this.say('  token copy of', card.name);
-        this.enter(card, 'token', { token: true });
-      }
-    }
+  /** Kykar: only a creature whose blink is worth it (SMALLEST_BLINK_WORTH_IT); the engine's rule otherwise. */
+  override creatureToBlinkUntilNextEndStep(
+    source: Permanent,
+  ): Permanent | null {
+    const creature = super.creatureToBlinkUntilNextEndStep(source);
+    return creature && this.blinkValue(creature) >= SMALLEST_BLINK_WORTH_IT
+      ? creature
+      : null;
   }
 
   /** Skycoach Conductor (All Aboard) and Emeritus of Ideation (Ancestral Recall): cast a copy of the prepared spell.

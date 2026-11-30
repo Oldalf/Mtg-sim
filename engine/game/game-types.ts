@@ -59,6 +59,8 @@ export class Permanent {
   /** The permanent types it let us play from our graveyard in a turn (graveyard-casting.ts:
    *  Muldrotha); unset until it does. */
   graveyardPlays?: { turn: number; types: string[] };
+  /** It attacks this combat (declareAttacking; moveToStep ends it as combat ends). Unset until it attacks. */
+  isAttacking?: boolean;
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -103,6 +105,7 @@ export class Permanent {
       };
     permanent.marks = this.marks;
     permanent.copyOf = this.copyOf;
+    if (this.isAttacking) permanent.isAttacking = true;
     if (this.graveyardPlays)
       permanent.graveyardPlays = {
         turn: this.graveyardPlays.turn,
@@ -112,6 +115,19 @@ export class Permanent {
     permanent.owner = this.owner;
     return permanent;
   }
+}
+
+/** These creatures attack this combat (Fire Lord Azula copies spells while she attacks). */
+export function declareAttacking(attackers: Permanent[]): void {
+  for (const attacker of attackers) attacker.isAttacking = true;
+}
+
+/** Combat is over: no creature of ours attacks any more. */
+export function endCombatForOurCreatures(game: {
+  battlefield: Permanent[];
+}): void {
+  for (const permanent of game.battlefield)
+    if (permanent.isAttacking) permanent.isAttacking = false;
 }
 
 /** Settings every deck starts from. A deck's config.ts spreads this and overrides what differs. */

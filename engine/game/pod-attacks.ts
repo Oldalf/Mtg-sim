@@ -7,7 +7,12 @@
  */
 import type { Game } from './game';
 import { addFirebendingMana } from './firebending';
-import { Fighter, FightResult, Permanent } from './game-types';
+import {
+  Fighter,
+  FightResult,
+  Permanent,
+  declareAttacking,
+} from './game-types';
 
 /** A creature of ours as the pod's combat rules see it (pod-blocking.ts). */
 export function describeFighter(
@@ -341,7 +346,9 @@ export function attackInPod(
   for (const permanent of sent)
     if (!game.hasOwnKeyword(permanent, 'vigilance')) permanent.tapped = true;
   addFirebendingMana(game, sent);
+  declareAttacking(sent);
   const joined = game.onAttack(sent);
+  declareAttacking(joined);
   const connected: Permanent[] = [];
   let total = 0;
   groups.forEach((group, groupIndex) => {

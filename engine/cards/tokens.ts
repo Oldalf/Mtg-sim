@@ -20,6 +20,8 @@ export const ELDRAZI_SPAWN = makeToken('Eldrazi Spawn', 0, 1);
 export const KRAKEN = makeToken('Kraken', 8, 8, 'blue');
 /** Mischievous Mystic's 1/1 Faerie with flying. */
 export const FLYING_FAERIE = makeToken('Faerie', 1, 1, 'blue', ['flying']);
+/** Kykar's 1/1 white Spirit with flying. */
+export const FLYING_SPIRIT = makeToken('Spirit', 1, 1, 'white', ['flying']);
 /** Woe Strider's Goat. */
 export const GOAT = makeToken('Goat', 0, 1, 'white');
 /** A 2/2 black Zombie (Grave Titan). */

@@ -15,6 +15,7 @@ import {
 import type { Answer, Hit } from '../game/answers';
 import { blink, blinkBestCreature, bestCreatureToBlink } from '../game/blink';
 import { ventureIntoDungeon } from '../game/dungeons';
+import { isOurSecondSpellThisTurn } from './cast-triggers';
 import { firstMax } from '../util/lists';
 import type { ActivatedAbility, CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
@@ -173,10 +174,14 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
   },
   {
     names: ['Oji, the Exquisite Blade'],
-    // (its blink on our second spell each turn is the deck's: the engine has cast triggers for permanent spells only)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the second spell of another player's turn isn't counted.
     onEnter(game) {
       game.gainLife(2);
       game.scry(2);
+    },
+    onWeCastSpell(game) {
+      // our second spell each turn: blink up to one creature of ours
+      if (isOurSecondSpellThisTurn(game)) blinkBestCreature(game);
     },
   },
   {

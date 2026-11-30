@@ -149,5 +149,15 @@ export function runArdynTests(): boolean {
       5,
     );
   }
+  {
+    const game = board(['Ancient Cellarspawn']);
+    const lifeBefore = game.life.reduce((total, life) => total + life, 0);
+    game.weCastSpellSpending(C.get('Flare of Malice'), 0);
+    check(
+      'Ancient Cellarspawn: an instant cast for no mana, an opponent loses its mana value (4)',
+      lifeBefore - game.life.reduce((total, life) => total + life, 0),
+      4,
+    );
+  }
   return allPassed;
 }

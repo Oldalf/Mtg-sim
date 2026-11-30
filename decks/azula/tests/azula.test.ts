@@ -47,7 +47,7 @@ const countOf = (game: AzulaGame, cardName: string): number =>
 /** Azula is attacking: the combat step, her flag set. */
 function attackWithAzula(game: AzulaGame): void {
   game.step = 'combat';
-  game.isAzulaAttacking = true;
+  game.findPermanent('Fire Lord Azula')!.isAttacking = true;
 }
 
 export function runAzulaTests(): boolean {

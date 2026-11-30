@@ -10,7 +10,7 @@
  * winsWith, onAttack and onCombatDamage.
  */
 import type { GameCore } from './game-core';
-import { Permanent } from './game-types';
+import { Permanent, declareAttacking } from './game-types';
 import { addFirebendingMana } from './firebending';
 
 export function playGoldfishCombat(game: GameCore): void {
@@ -77,7 +77,10 @@ export function playGoldfishCombat(game: GameCore): void {
   game.attacked = true;
   for (const otherPermanent of best) otherPermanent.tapped = true;
   addFirebendingMana(game, best);
-  const all = [...best, ...game.onAttack(best)].filter((permanent) =>
+  declareAttacking(best);
+  const joined = game.onAttack(best);
+  declareAttacking(joined);
+  const all = [...best, ...joined].filter((permanent) =>
     game.battlefield.includes(permanent),
   );
   let damage = deal(all);

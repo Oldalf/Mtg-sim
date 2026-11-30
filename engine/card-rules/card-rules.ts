@@ -52,6 +52,7 @@ import { DRAW_TRIGGERS } from './draw-triggers';
 import { COPIES } from './copies';
 import { AURAS_AND_EQUIPMENT } from './auras-and-equipment';
 import { ALTERNATE_WINS } from './alternate-wins';
+import { CAST_TRIGGERS } from './cast-triggers';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -378,6 +379,7 @@ for (const rules of [
   ...DRAW_TRIGGERS,
   ...COPIES,
   ...ALTERNATE_WINS,
+  ...CAST_TRIGGERS,
   ...AURAS_AND_EQUIPMENT,
 ])
   for (const name of rules.names) {

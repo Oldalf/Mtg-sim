@@ -5,7 +5,7 @@
  * the game's own methods, so a deck's hooks (upkeep, combat, endStep, ...) run as before.
  */
 import type { GameCore, TurnStep } from './game-core';
-import { emptyPool } from './game-types';
+import { emptyPool, endCombatForOurCreatures } from './game-types';
 import { DEFAULT_MULLIGAN, keepsHand } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
@@ -137,6 +137,7 @@ export function beginNextTurn(game: GameCore): void {
     permanent.tapped = false;
     permanent.sick = false;
   }
+  endCombatForOurCreatures(game);
   game.pool = emptyPool();
   game.highTidesThisTurn = game.muck = 0;
   game.isEnergybendingActive = false;
@@ -163,6 +164,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
     );
   game.pool = emptyPool();
   game.step = step;
+  if (step !== 'combat') endCombatForOurCreatures(game);
   game.onEnterStep(step);
   if (step === 'combat') beginningOfCombatTriggers(game);
   if (step === 'end') game.endStepTriggersOfTheGame();

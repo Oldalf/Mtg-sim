@@ -44,15 +44,18 @@ import {
 } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import type { TurnStep } from '../../engine/game/game-core';
-import { copySpell } from '../../engine/game/spell-copies';
 import { firstMax } from '../../engine/util/lists';
 
 export class AzulaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
 
-  /** Azula was declared as an attacker this combat: each spell we cast is copied. */
-  isAzulaAttacking = false;
+  /** Azula attacks this combat: each spell we cast is copied (her engine rule). */
+  get isAzulaAttacking(): boolean {
+    return this.battlefield.some(
+      (permanent) => permanent.card.name === AZULA && permanent.isAttacking,
+    );
+  }
   /** The X we chose for the X spell being cast (its copies have the same X). */
   chosenX = 0;
   /** Arcane Bombardment's exiled cards (one Bombardment in the list); it triggers on the first spell each turn. */
@@ -65,7 +68,6 @@ export class AzulaGame extends CreatureDeckGame {
 
   override startTurn(): void {
     super.startTurn();
-    this.isAzulaAttacking = false;
     this.hasBombardmentTriggeredThisTurn = false;
     this.comboWin = null;
   }
@@ -165,48 +167,12 @@ export class AzulaGame extends CreatureDeckGame {
   }
 
   // ================================================================ casting: copies and free casts
-  /** Every spell we cast passes here (the engine announces it to a pod): Vivi pings; Azula, Storm of Saruman and
-   *  Prismari copy it; Arcane Bombardment casts its exiled cards again. */
+  /** Every spell we cast passes here (the engine announces it to a pod and runs the cast triggers: Vivi, Azula's
+   *  copy, Storm of Saruman, Prismari): Arcane Bombardment casts its exiled cards again. */
   override weCastSpell(card: CardDef): void {
     super.weCastSpell(card);
-    if (!card.isCreature) this.viviPings();
     if (this.isCastingAnswer) return;
-    if (this.isAzulaAttacking) {
-      this.say(`  ${AZULA} copies`, card);
-      copySpell(this, card);
-    }
-    if (this.spellsCast === 2) {
-      // counted once: a token copy of Storm of Saruman entering now doesn't copy this spell
-      const storms = this.countOnBattlefield(STORM_OF_SARUMAN);
-      for (let i = 0; i < storms; i++) this.copyAsNonlegendary(card);
-    }
-    if (card.isInstantOrSorcery && this.isOnBattlefield(PRISMARI)) {
-      const stormCount = this.spellsCast - 1;
-      if (stormCount > 0) {
-        this.say(`  storm (${PRISMARI}): ${stormCount}`);
-        copySpell(this, card, stormCount);
-      }
-    }
     if (card.isInstantOrSorcery) this.arcaneBombardmentTriggers();
-  }
-
-  /** Storm of Saruman's copy "isn't legendary": a legendary creature's copy stays. */
-  copyAsNonlegendary(card: CardDef): void {
-    if (card.isInstantOrSorcery || !card.types.has('legendary')) {
-      copySpell(this, card);
-      return;
-    }
-    this.say(`  token copy of`, card, '(not legendary)');
-    this.enter(card, 'token', { token: true });
-  }
-
-  /** Vivi Ornitier: a noncreature spell puts a +1/+1 counter on it and deals 1 damage to each opponent. */
-  viviPings(): void {
-    for (const vivi of this.battlefield) {
-      if (vivi.card.name !== VIVI) continue;
-      vivi.counters += 1;
-      this.drainEach(1);
-    }
   }
 
   /** Arcane Bombardment (the first instant or sorcery each turn): exile a random instant or sorcery from our
@@ -315,10 +281,8 @@ export class AzulaGame extends CreatureDeckGame {
    *  combo first if one is ready. */
   override onAttack(attackers: Permanent[]): Permanent[] {
     const joined = attackTriggers(this, attackers);
-    if (attackers.some((attacker) => attacker.card.name === AZULA)) {
-      this.isAzulaAttacking = true;
+    if (attackers.some((attacker) => attacker.card.name === AZULA))
       this.developWin(false);
-    }
     return joined;
   }
 
@@ -332,10 +296,6 @@ export class AzulaGame extends CreatureDeckGame {
     if (keepsMana) this.pool = emptyPool();
     super.enterStep(step);
     if (keepsMana) this.pool.R += unspent;
-  }
-
-  override onEnterStep(step: TurnStep): void {
-    if (step !== 'combat') this.isAzulaAttacking = false;
   }
 
   /** A pod: Azula attacks whenever we hold something to cast during combat (her copies are the point). */

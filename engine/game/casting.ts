@@ -37,7 +37,7 @@ export function castAndResolveInstantOrSorcery(
   game.onCastInstantOrSorcery(fromGraveyard);
   game.castTriggers(card, fromGraveyard, triggerOptions);
   copyNextInstantOrSorcery(game, card, mode);
-  game.weCastSpell(card);
+  game.weCastSpellSpending(card, cost.manaValue);
   game.lastSpellCast = { card, mode };
   if (game.podCounters(card)) {
     game.putCard(card, fromGraveyard ? 'exile' : 'graveyard');

@@ -79,6 +79,7 @@ import {
 import { adoptKillLineCopyAsTheGame, checkForKill } from './kill-line';
 import {
   BlinkedCard,
+  bestCreatureToBlink,
   resolveBlinkSpell,
   returnBlinkedCards,
   returnCardsBlinkedInOpponentTurn,
@@ -2233,6 +2234,16 @@ export abstract class GameCore<S = unknown> {
   chooseDungeonRoom(rooms: DungeonRoom[]): DungeonRoom {
     return bestRoom(rooms);
   }
+  /** Kykar's choice: another creature of ours to exile until the next end step (else it makes a Spirit). Default:
+   *  the one most worth blinking; before combat only one that can't attack anyway (it would miss the attack). */
+  creatureToBlinkUntilNextEndStep(source: Permanent): Permanent | null {
+    const isBeforeCombat = this.step === 'main1' && !this.attacked;
+    return bestCreatureToBlink(
+      this,
+      (other) =>
+        other !== source && (!isBeforeCombat || !this.canAttack(other)),
+    );
+  }
   /** How much we want this permanent blinked (its enter trigger again). Only one above 0 is chosen by a blink
    *  spell that picks; a token is never worth it (it would be gone). Decks override it for their own cards. */
   blinkValue(permanent: Permanent): number {
@@ -2395,6 +2406,18 @@ export abstract class GameCore<S = unknown> {
     this.lastSpellCast = { card, mode: null };
     this.podAnnounceCast(card);
     spellCastTriggers(this, card);
+  }
+  /** The mana spent on the instant or sorcery whose cast triggers run now (weCastSpellSpending), else null: Ancient
+   *  Cellarspawn reads it. */
+  manaSpentOnSpellBeingCast: number | null = null;
+  /** weCastSpell for an instant or sorcery we paid this much mana for. */
+  weCastSpellSpending(card: CardDef, manaSpent: number): void {
+    this.manaSpentOnSpellBeingCast = manaSpent;
+    try {
+      this.weCastSpell(card);
+    } finally {
+      this.manaSpentOnSpellBeingCast = null;
+    }
   }
   /** A creature of ours died: tell the other players, so their "whenever another creature dies" cards trigger. */
   podAnnounceDeath(_permanent: Permanent): void {}

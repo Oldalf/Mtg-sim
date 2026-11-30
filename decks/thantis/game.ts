@@ -1,6 +1,6 @@
 /**
- * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): the cards the engine doesn't have yet
- * (Ruric Thar's trigger on our own spells). Selvala's mana is an engine card rule (permanents.ts).
+ * Thantis, the Warweaver's deck (Friend 2's Jund forced-combat deck, pod-only): its choices. Its cards' rules are the
+ * engine's (Ruric Thar: cast-triggers.ts; Selvala's mana: permanents.ts).
  * The win, combat, values and the planner's score come from the engine's CreatureDeckGame; the forced attacks
  * ("attacks each combat if able", Thantis, goad) are the pod's (engine/pod).
  *
@@ -9,16 +9,8 @@
  * The deck makes every creature attack each combat (Thantis, Ruric Thar, Ares) and profits from the deaths:
  * Syr Konrad, Sangromancer, Grave Venerations, Dictate of Erebos and the recursion (Avacyn, Meren, Alesha).
  */
-import {
-  GRAVE_VENERATIONS,
-  MEREN,
-  RURIC_THAR,
-  SYR_KONRAD,
-  THANTIS,
-  VALUE,
-} from './cards';
+import { GRAVE_VENERATIONS, MEREN, SYR_KONRAD, THANTIS, VALUE } from './cards';
 import { buildCandidates } from './candidates';
-import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
@@ -43,17 +35,6 @@ const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR];
 export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
   readonly values = VALUE;
-
-  // ================================================================ spells we cast
-  /** Ruric Thar: a noncreature spell of ours costs us 6 life. (An opponent's costs it the 6: the engine's
-   *  opponent-cast triggers.) */
-  override weCastSpell(card: CardDef): void {
-    super.weCastSpell(card);
-    if (!card.isCreature && this.isOnBattlefield(RURIC_THAR)) {
-      this.say(`${card.name}: 6 damage to us from`, RURIC_THAR);
-      this.loseLife(6);
-    }
-  }
 
   // ================================================================ enter
   /** Its own enter trigger, then what a creature enters with (riot) and the others' triggers, as Thantis always had

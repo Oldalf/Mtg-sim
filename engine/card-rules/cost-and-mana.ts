@@ -97,15 +97,19 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Ancient Cellarspawn'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: it reduces only Demons (the card: Demons, Horrors and Nightmares); its trigger
-    // counts only permanent spells (instants and sorceries don't).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it reduces only Demons (the card: Demons, Horrors and Nightmares).
     costReduction(_game, _permanent, spell) {
       return C.hasCreatureType(spell, 'Demon') ? 1 : 0;
     },
     onWeCast(game, _permanent, spell, manaSpent) {
-      // less mana spent than its mana value: target opponent loses the difference
-      const manaSaved = spell.manaValue - manaSpent;
-      if (manaSaved > 0) game.targetOpponentLosesLife(manaSaved);
+      // a permanent spell: less mana spent than its mana value, target opponent loses the difference
+      loseLifeForManaSaved(game, spell, manaSpent);
+    },
+    onWeCastSpell(game, _permanent, spell) {
+      // an instant or sorcery (a permanent spell's mana spent is onWeCast's)
+      if (!spell.isInstantOrSorcery || game.manaSpentOnSpellBeingCast === null)
+        return;
+      loseLifeForManaSaved(game, spell, game.manaSpentOnSpellBeingCast);
     },
   },
   {
@@ -189,4 +193,14 @@ function isOfChosenColour(
 ): boolean {
   const colour = game.chosenColour(permanent.card);
   return (C.coloursOf(card) as string[]).includes(colour);
+}
+
+/** Ancient Cellarspawn: target opponent loses the mana value not spent on the spell. */
+function loseLifeForManaSaved(
+  game: GameCore,
+  spell: CardDef,
+  manaSpent: number,
+): void {
+  const manaSaved = spell.manaValue - manaSpent;
+  if (manaSaved > 0) game.targetOpponentLosesLife(manaSaved);
 }
