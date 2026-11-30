@@ -4,6 +4,10 @@ import type { TevalGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { LAND_SEARCH, REANIMATION_SPELLS } from '../../engine/cards/card-facts';
 import { Candidate, Permanent } from '../../engine/game/game-types';
+import {
+  castPermanentFromGraveyard,
+  permanentCardsCastableFromGraveyard,
+} from '../../engine/game/graveyard-casting';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -33,13 +37,9 @@ export function buildCandidates(game: TevalGame, main2: boolean): Candidate[] {
     seenNames.add(card.name);
     addHandCardCandidate(game, card, add);
   }
-  const fromGraveyard = game.creatureToCastFromGraveyard();
-  if (fromGraveyard)
-    add(
-      game.battlefieldValue(fromGraveyard),
-      game.effectiveCost(fromGraveyard),
-      false,
-      () => game.castCreatureFromGraveyard(fromGraveyard),
+  for (const card of permanentCardsCastableFromGraveyard(game))
+    add(game.battlefieldValue(card), game.effectiveCost(card), false, () =>
+      castPermanentFromGraveyard(game, card),
     );
   if (main2) addMainPhaseTwoAbilities(game, add);
   return candidates;

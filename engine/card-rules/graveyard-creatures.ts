@@ -8,6 +8,18 @@ import type { CardRules } from './card-rules';
 
 export const GRAVEYARD_CREATURES: CardRules[] = [
   {
+    names: ['Muldrotha, the Gravetide'],
+    // during each of our turns, play a land and cast a permanent spell of each permanent type from our graveyard
+    typesPlayableFromGraveyard: [
+      'land',
+      'artifact',
+      'creature',
+      'enchantment',
+      'planeswalker',
+      'battle',
+    ],
+  },
+  {
     names: ['Crypt Incursion'],
     // exile all creature cards from target player's graveyard: 3 life each (the target: graveyardWithMostCreatureCards)
     resolve(game, spell) {

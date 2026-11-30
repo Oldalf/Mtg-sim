@@ -1,7 +1,7 @@
 /**
- * Teval, the Balanced Scale's deck (Friend 4's Sultai self-mill and graveyard value, pod-only): its choices and
- * Muldrotha (casting from the graveyard). The win, combat, values and the planner's score come from the engine's
- * CreatureDeckGame; the rules of its other cards are the engine's (engine/card-rules/self-mill.ts, doublers.ts...).
+ * Teval, the Balanced Scale's deck (Friend 4's Sultai self-mill and graveyard value, pod-only): its choices. The
+ * win, combat, values and the planner's score come from the engine's CreatureDeckGame; the rules of its cards but
+ * Growth Spiral are the engine's (engine/card-rules/self-mill.ts, doublers.ts...).
  *
  * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now).
  *
@@ -11,7 +11,7 @@
  * from it (landfall: Rampaging Baloths, Ob Nixilis, Tatyova, Aesi).
  */
 import { landEnterTrigger } from '../../engine/game/land-play';
-import { MULDROTHA, TEVAL, VALUE, isZombie } from './cards';
+import { TEVAL, VALUE, isZombie } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
@@ -29,14 +29,6 @@ import { returnBestCreatureCardToHand } from '../../engine/card-rules/self-mill'
 export class TevalGame extends CreatureDeckGame {
   override colors = ['B', 'G', 'U'];
   readonly values = VALUE;
-
-  /** Muldrotha: a creature cast from the graveyard this turn. */
-  hasCastCreatureFromGraveyard = false;
-
-  override startTurn(): void {
-    super.startTurn();
-    this.hasCastCreatureFromGraveyard = false;
-  }
 
   zombies(): Permanent[] {
     return this.creatures().filter((permanent) => isZombie(permanent.card));
@@ -89,7 +81,7 @@ export class TevalGame extends CreatureDeckGame {
 
   // ================================================================ combat
 
-  // ================================================================ spells and Muldrotha
+  // ================================================================ spells
   override resolveOther(card: CardDef): void {
     switch (card.name) {
       case 'Growth Spiral': {
@@ -109,24 +101,6 @@ export class TevalGame extends CreatureDeckGame {
         break;
       }
     }
-  }
-
-  /** Muldrotha: one creature card a turn may be cast from the graveyard. */
-  creatureToCastFromGraveyard(): CardDef | null {
-    if (this.hasCastCreatureFromGraveyard || !this.isOnBattlefield(MULDROTHA))
-      return null;
-    return this.bestCreatureInGraveyard();
-  }
-
-  castCreatureFromGraveyard(card: CardDef): boolean {
-    if (!this.pay(this.effectiveCost(card), false)) return false;
-    this.hasCastCreatureFromGraveyard = true;
-    this.takeCard(card, 'graveyard');
-    this.spellsCast += 1;
-    this.sayEvent('cast', 'cast from the graveyard', card);
-    this.weCastSpell(card);
-    this.enter(card, 'graveyard');
-    return true;
   }
 
   // ================================================================ the planner and the pod

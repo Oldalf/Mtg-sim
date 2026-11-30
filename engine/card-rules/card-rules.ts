@@ -141,6 +141,9 @@ export interface CardRules {
   ): void;
   /** A land entered under our control while this is on the battlefield (landfall: "a land you control enters"). */
   onLandfall?(game: GameCore, permanent: Permanent, land: Permanent): void;
+  /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
+   *  (Muldrotha; engine/game/graveyard-casting.ts). */
+  typesPlayableFromGraveyard?: string[];
   /** The additional land drops it gives each turn while it is on the battlefield. */
   landDropsItGives?(game: GameCore, permanent: Permanent): number;
   /** Another player's creature died (a pod only), while this is on our battlefield ("whenever another creature

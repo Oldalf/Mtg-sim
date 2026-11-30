@@ -6,6 +6,10 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { TevalGame } from '../game';
 import { TEVAL } from '../cards';
+import {
+  castPermanentFromGraveyard,
+  permanentCardsCastableFromGraveyard,
+} from '../../../engine/game/graveyard-casting';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -114,6 +118,50 @@ export function runTevalTests(): boolean {
       'Lumra: power equal to our lands (8)',
       game.power(game.findPermanent('Lumra, Bellow of the Woods')!),
       8,
+    );
+  }
+  {
+    const game = board(
+      ['Muldrotha, the Gravetide', TEVAL],
+      [],
+      ['Millikin', 'Eternal Witness', 'Sol Ring', 'Animate Dead', 'Forest'],
+    );
+    const castableNames = () =>
+      permanentCardsCastableFromGraveyard(game).map((card) => card.name);
+    check(
+      'Muldrotha: every permanent card in the graveyard may be cast',
+      castableNames(),
+      ['Millikin', 'Eternal Witness', 'Sol Ring', 'Animate Dead'],
+    );
+    castPermanentFromGraveyard(game, C.get('Millikin'));
+    check(
+      'Muldrotha: Millikin (an artifact creature) is cast as an artifact, so a creature may still be cast',
+      castableNames(),
+      ['Eternal Witness', 'Animate Dead'],
+    );
+    check(
+      'Teval: a card cast from the graveyard leaves it, a Zombie',
+      zombieTokens(game),
+      1,
+    );
+    castPermanentFromGraveyard(game, C.get('Eternal Witness'));
+    check(
+      'Muldrotha: one creature a turn',
+      [game.isOnBattlefield('Eternal Witness'), castableNames()],
+      [true, ['Animate Dead']],
+    );
+    game.playLand();
+    check(
+      'Muldrotha: the land drop plays a land from the graveyard',
+      [game.graveyard.some((card) => card.land !== null), game.landPlayed],
+      [false, true],
+    );
+    game.startTurn();
+    game.graveyard.push(C.get('Sidisi, Brood Tyrant'));
+    check(
+      'Muldrotha: a new turn, a creature again',
+      castableNames().includes('Sidisi, Brood Tyrant'),
+      true,
     );
   }
   return allPassed;

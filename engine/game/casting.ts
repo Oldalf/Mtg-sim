@@ -105,12 +105,14 @@ export function triggerOnInstantOrSorceryCast(
     game.draw(1);
 }
 
-/** Pays for a permanent spell (a commander with its tax) and puts it onto the battlefield, unless it is countered. */
+/** Pays for a permanent spell (a commander with its tax) and puts it onto the battlefield, unless it is countered.
+ *  From the graveyard: a permission (graveyard-casting.ts); a countered one goes back there. */
 export function castPermanentSpell(
   game: GameCore,
   card: CardDef,
-  fromCommand: boolean,
+  fromZone: 'hand' | 'command' | 'graveyard',
 ): boolean {
+  const fromCommand = fromZone === 'command';
   let cost = game.effectiveCost(card);
   if (fromCommand) cost = game.commanderCost(card, cost);
   if (game.xOfSpellBeingCast)
@@ -120,17 +122,19 @@ export function castPermanentSpell(
     game.takeCard(card, 'command');
     game.commandCasts.push(card.name);
     game.onCommanderCast(card);
-  } else game.takeCard(card, 'hand');
+  } else game.takeCard(card, fromZone);
   game.spellsCast += 1;
   if (card.isCreature) game.creatureSpellsCastThisTurn += 1;
-  game.sayEvent('cast', 'cast', card);
+  if (fromZone === 'graveyard')
+    game.sayEvent('cast', 'cast from the graveyard', card);
+  else game.sayEvent('cast', 'cast', card);
   game.weCastSpell(card);
   if (game.podCounters(card)) {
     // countered: a commander goes back to the command zone (its tax still counts this cast)
     game.putCard(card, fromCommand ? 'command' : 'graveyard');
     return true;
   }
-  game.enter(card);
+  game.enter(card, fromZone === 'graveyard' ? 'graveyard' : 'hand');
   return true;
 }
 

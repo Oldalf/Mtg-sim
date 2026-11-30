@@ -1877,7 +1877,15 @@ export abstract class GameCore<S = unknown> {
   }
   castPerm(card: CardDef, fromCommand = false): boolean {
     const manaSpent = this.manaToCast(card, fromCommand);
-    if (!castPermanentSpell(this, card, fromCommand)) return false;
+    if (!castPermanentSpell(this, card, fromCommand ? 'command' : 'hand'))
+      return false;
+    permanentSpellCastTriggers(this, card, manaSpent);
+    return true;
+  }
+  /** Casts a permanent card from our graveyard (graveyard-casting.ts checks the permission first). */
+  castPermFromGraveyard(card: CardDef): boolean {
+    const manaSpent = this.manaToCast(card);
+    if (!castPermanentSpell(this, card, 'graveyard')) return false;
     permanentSpellCastTriggers(this, card, manaSpent);
     return true;
   }

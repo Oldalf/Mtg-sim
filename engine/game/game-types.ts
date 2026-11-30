@@ -56,6 +56,9 @@ export class Permanent {
   attached: CardDef[] = [];
   /** The card it became a copy of (Aurora Shifter: GameCore.becomeCopy), or null. GameCore.effectiveCard reads it. */
   copyOf: CardDef | null = null;
+  /** The permanent types it let us play from our graveyard in a turn (graveyard-casting.ts:
+   *  Muldrotha); unset until it does. */
+  graveyardPlays?: { turn: number; types: string[] };
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -100,6 +103,11 @@ export class Permanent {
       };
     permanent.marks = this.marks;
     permanent.copyOf = this.copyOf;
+    if (this.graveyardPlays)
+      permanent.graveyardPlays = {
+        turn: this.graveyardPlays.turn,
+        types: this.graveyardPlays.types.slice(),
+      };
     permanent.attached = this.attached;
     permanent.owner = this.owner;
     return permanent;

@@ -10,6 +10,10 @@ import { Permanent } from './game-types';
 import { COLOURS } from './mana-payment';
 import { firstMax } from '../util/lists';
 import { startsYourEngines, startYourEngines } from './speed';
+import {
+  landsPlayableFromGraveyard,
+  useLandPermission,
+} from './graveyard-casting';
 
 /** A land's own enter trigger ("When this land enters, scry 1": the Temples; "Start your engines!": the Raceways). onLandEnter runs it before landfall;
  *  a deck that overrides onLandEnter calls it first. Not for a land that is gone at once (a cracked fetch). */
@@ -103,7 +107,9 @@ export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
   const land = firstMax(lands, (candidate) =>
     scoreLandToPlay(game, candidate, landsOnBattlefield, needManaNow),
   );
-  game.takeCard(land, 'hand');
+  const fromGraveyard = !game.hand.includes(land);
+  if (fromGraveyard) useLandPermission(game);
+  game.takeCard(land, fromGraveyard ? 'graveyard' : 'hand');
   game.landPlayed = true;
   const landInfo = { ...landInfoOf(land) };
   if (landInfo.special === 'wilds') {
@@ -114,7 +120,7 @@ export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
   permanent.sick = false;
   game.sayEvent(
     'land',
-    'play land',
+    fromGraveyard ? 'play land from the graveyard' : 'play land',
     land.land !== null ? land : 'Inundated Archive (MDFC)',
     permanent.tapped ? '(tapped)' : '',
   );
@@ -123,9 +129,13 @@ export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
   game.onLandEnter(permanent, false);
 }
 
-/** The lands in hand. A land-on-the-back-side card counts only when we have no real land and few lands out. */
+/** The lands in our graveyard we may play (Muldrotha; first, so they win a tie and the hand keeps its card), then
+ *  the lands in hand. A land-on-the-back-side card counts only when we have no real land and few lands out. */
 function landsWeCouldPlay(game: GameCore): CardDef[] {
-  const lands = game.hand.filter((card) => card.land !== null);
+  const lands = [
+    ...landsPlayableFromGraveyard(game),
+    ...game.hand.filter((card) => card.land !== null),
+  ];
   const mdfcLands = game.hand.filter((card) => card.mdfcLand);
   if (!lands.length && mdfcLands.length && game.landsOnBattlefield().length < 5)
     return mdfcLands;
