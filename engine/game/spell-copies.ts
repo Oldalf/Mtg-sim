@@ -142,22 +142,77 @@ export function resolveGraveyardCopySpell(
     ];
   for (const target of targets) game.moveCard(target, 'graveyard', 'exile');
   for (const target of targets)
-    if (game.wantsToCastCopy(target)) castCopyWithoutPaying(game, target);
+    if (game.wantsToCastCopy(target)) game.castCopyWithoutPaying(target);
   return true;
 }
 
-/** Casts a copy of a spell without paying its mana cost (Mizzix's Mastery): it is cast, so the cast triggers fire
- *  (rule 707.12), and it resolves. An X in its cost is 0. */
+/** Casts a copy of a card without paying its mana cost (Mizzix's Mastery, Arcane Bombardment, Mysterious Stranger,
+ *  Torrential Gearhulk, Harmonized Trio): it is cast, so the cast triggers fire (rule 707.12), with no mana spent
+ *  on it (Ancient Cellarspawn, Pensive Professor). An instant or sorcery resolves with X = 0; a permanent spell's
+ *  copy becomes a token (a legendary one is skipped: the legend rule would put one away at once). `source` names
+ *  the card that casts it, for the log. GameCore.castCopyWithoutPaying calls it. */
 export function castCopyWithoutPaying(
   game: GameCore<unknown>,
   card: CardDef,
+  source: string | null,
 ): void {
-  game.sayEvent('cast', 'cast a copy of', card, '(free)');
+  castWithoutPaying(game, card, 'cast a copy of', source);
+}
+
+/** Casts an instant or sorcery card itself without paying its mana cost (Codie's found card), then it goes to the
+ *  graveyard. */
+export function castCardWithoutPaying(
+  game: GameCore<unknown>,
+  card: CardDef,
+  source: string | null,
+): void {
+  castWithoutPaying(game, card, 'cast', source);
+  game.putCard(card, 'graveyard');
+}
+
+function castWithoutPaying(
+  game: GameCore<unknown>,
+  card: CardDef,
+  logText: string,
+  source: string | null,
+): void {
+  game.sayEvent(
+    'cast',
+    logText,
+    card,
+    source ? `(free, from ${source})` : '(free)',
+  );
   game.spellsCast += 1;
-  game.onCastInstantOrSorcery(false);
-  game.castTriggers(card, false, {});
-  copyNextInstantOrSorcery(game, card, null);
-  game.weCastSpell(card);
+  if (card.isInstantOrSorcery) {
+    game.onCastInstantOrSorcery(false);
+    game.castTriggers(card, false, {});
+    copyNextInstantOrSorcery(game, card, null);
+  }
+  game.weCastSpellSpending(card, 0);
   if (game.podCounters(card)) return;
-  game.resolve(card, false, null);
+  if (card.isInstantOrSorcery) game.resolve(card, false, null);
+  else if (!card.types.has('legendary'))
+    game.enter(card, 'token', { token: true });
+}
+
+/** Exiles cards from the top of our library until an instant or sorcery with mana value less than `manaValue`
+ *  (Codie, Vociferous Codex); the others go to the bottom in a random order. Returns the card found (out of the
+ *  library, for the caller to cast), or null. */
+export function exileUntilInstantOrSorceryCheaperThan(
+  game: GameCore<unknown>,
+  manaValue: number,
+): CardDef | null {
+  const skipped: CardDef[] = [];
+  let found: CardDef | null = null;
+  while (game.library.length) {
+    const exiledCard = game.takeTopCardsOfLibrary(1)[0];
+    if (exiledCard.isInstantOrSorcery && exiledCard.manaValue < manaValue) {
+      found = exiledCard;
+      break;
+    }
+    skipped.push(exiledCard);
+  }
+  game.rng.shuffle(skipped);
+  game.putCards(skipped, 'library');
+  return found;
 }

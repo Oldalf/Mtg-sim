@@ -172,6 +172,40 @@ export function runAzulaTests(): boolean {
       [37, ['Lightning Bolt']],
     );
   }
+  {
+    const game = board(
+      ['Arcane Bombardment'],
+      ['Lightning Bolt', 'Lightning Bolt'],
+    );
+    game.graveyard = [C.get('Lightning Bolt')];
+    game.castInstantOrSorcery(game.hand[0]);
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Arcane Bombardment: only the first instant or sorcery each turn (three Bolts, not five)',
+      game.life[0],
+      31,
+    );
+  }
+  {
+    const game = board();
+    game.graveyard = [C.get('Lightning Bolt'), C.get('Snap')];
+    game.enter(C.get('Torrential Gearhulk'), 'hand');
+    check(
+      'Torrential Gearhulk: an instant from the graveyard cast free and exiled (not Snap: an answer)',
+      [game.life[0], game.exile.map((card) => card.name)],
+      [37, ['Lightning Bolt']],
+    );
+  }
+  {
+    const game = board();
+    game.chosenX = 9;
+    game.resolve(C.get('Torment of Hailfire'));
+    check(
+      'Torment of Hailfire X=9: a goldfish opponent pays 7 times (opp_hand), then loses 3 life twice',
+      game.life,
+      [34, 34, 34],
+    );
+  }
 
   // ---------------------------------------------------------------- other cards
   {

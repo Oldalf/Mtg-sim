@@ -61,6 +61,8 @@ export class Permanent {
   graveyardPlays?: { turn: number; types: string[] };
   /** It attacks this combat (declareAttacking; moveToStep ends it as combat ends). Unset until it attacks. */
   isAttacking?: boolean;
+  /** The cards exiled with it that it casts copies of (Arcane Bombardment); unset until it exiles one. */
+  cardsExiledWithIt?: CardDef[];
   /** Free bit flags a deck may use for attachments and the like (copied with the permanent). */
   marks = 0;
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
@@ -106,6 +108,8 @@ export class Permanent {
     permanent.marks = this.marks;
     permanent.copyOf = this.copyOf;
     if (this.isAttacking) permanent.isAttacking = true;
+    if (this.cardsExiledWithIt)
+      permanent.cardsExiledWithIt = this.cardsExiledWithIt.slice();
     if (this.graveyardPlays)
       permanent.graveyardPlays = {
         turn: this.graveyardPlays.turn,

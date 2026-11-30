@@ -95,7 +95,10 @@ import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
 import { triggerOnOpponentCast } from './opponent-cast-triggers';
 import { enterTriggerCount } from './trigger-doublers';
-import { resolveGraveyardCopySpell } from './spell-copies';
+import {
+  castCopyWithoutPaying,
+  resolveGraveyardCopySpell,
+} from './spell-copies';
 import { playGoldfishCombat } from './goldfish-combat';
 import {
   castAndActivateWishclaw,
@@ -1661,8 +1664,13 @@ export abstract class GameCore<S = unknown> {
   }
 
   // ================================================================ life and damage
-  /** Opponent i loses n life (damage or life loss). Returns the life actually lost. */
+  /** Opponent i loses n life (damage or life loss). Returns the life actually lost. A deck that adds to damage
+   *  (Fated Firepower) overrides it; opponentLosesLife is life loss alone. */
   damageOpponent(i: number, amount: number): number {
+    return this.opponentLosesLife(i, amount);
+  }
+  /** Opponent i loses n life, not as damage (Torment of Hailfire): what adds to damage doesn't add to it. */
+  opponentLosesLife(i: number, amount: number): number {
     if (this.mayHaveStaticEffects)
       amount *= multiplierFromPermanents(this, 'opponentLifeLossMultiplier');
     if (amount <= 0 || this.life[i] <= 0) return 0;
@@ -2418,6 +2426,15 @@ export abstract class GameCore<S = unknown> {
     } finally {
       this.manaSpentOnSpellBeingCast = null;
     }
+  }
+  /** Casts a copy of a card without paying (spell-copies.ts). `source` names the card that casts it. */
+  castCopyWithoutPaying(card: CardDef, source: string | null = null): void {
+    castCopyWithoutPaying(this, card, source);
+  }
+  /** How many times opponent `slot` can sacrifice a nonland permanent or discard instead of losing life (Torment of
+   *  Hailfire): a goldfish opponent none (a deck may set it); in a pod its hand and its permanents (Game). */
+  cardsAndPermanentsOfOpponent(_slot: number): number {
+    return 0;
   }
   /** A creature of ours died: tell the other players, so their "whenever another creature dies" cards trigger. */
   podAnnounceDeath(_permanent: Permanent): void {}

@@ -130,6 +130,12 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     }
     if (target !== null) this.arena!.goadCreatures(this, target);
   }
+  override cardsAndPermanentsOfOpponent(slot: number): number {
+    if (!this.inArena()) return super.cardsAndPermanentsOfOpponent(slot);
+    return (
+      this.arena!.handSize(this, slot) + this.arena!.board(this, slot).length
+    );
+  }
   override podEdict(nontoken: boolean): void {
     if (this.inArena()) this.arena!.edict(this, nontoken);
   }

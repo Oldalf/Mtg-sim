@@ -19,12 +19,10 @@ import {
   FINISHERS,
   FLASH_FOR_ALL,
   HOLD,
-  MYSTERIOUS_STRANGER,
   OZAI,
   PRISMARI,
   STORM_KILN_ARTIST,
   STORM_OF_SARUMAN,
-  TORRENTIAL_GEARHULK,
   VALUE,
   VIVI,
   WIZARDS_OF_THAY,
@@ -39,12 +37,10 @@ import {
   Candidate,
   Permanent,
   WinAttempt,
-  Zone,
   emptyPool,
 } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import type { TurnStep } from '../../engine/game/game-core';
-import { firstMax } from '../../engine/util/lists';
 
 export class AzulaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
@@ -58,17 +54,11 @@ export class AzulaGame extends CreatureDeckGame {
   }
   /** The X we chose for the X spell being cast (its copies have the same X). */
   chosenX = 0;
-  /** Arcane Bombardment's exiled cards (one Bombardment in the list); it triggers on the first spell each turn. */
-  cardsExiledWithBombardment: CardDef[] = [];
-  hasBombardmentTriggeredThisTurn = false;
   /** The combo we went off with this turn (for the pod's answers). */
   comboWin: ComboWin | null = null;
-  /** We are casting an answer on another player's turn: none of our "whenever you cast" copies apply. */
-  isCastingAnswer = false;
 
   override startTurn(): void {
     super.startTurn();
-    this.hasBombardmentTriggeredThisTurn = false;
     this.comboWin = null;
   }
 
@@ -117,12 +107,10 @@ export class AzulaGame extends CreatureDeckGame {
     );
   }
 
-  /** What an opponent can give up to Torment of Hailfire: its hand and its creatures (goldfish: config opp_hand). */
-  cardsAndPermanentsOfOpponent(slot: number): number {
+  /** What a goldfish opponent can give up to Torment of Hailfire: config opp_hand (a pod: the engine's count). */
+  override cardsAndPermanentsOfOpponent(slot: number): number {
     if (!this.inArena()) return this.config.opp_hand as number;
-    return (
-      this.arena!.handSize(this, slot) + this.arena!.board(this, slot).length
-    );
+    return super.cardsAndPermanentsOfOpponent(slot);
   }
 
   /** Our lands that can make {U}. */
@@ -166,56 +154,15 @@ export class AzulaGame extends CreatureDeckGame {
     return x;
   }
 
-  // ================================================================ casting: copies and free casts
-  /** Every spell we cast passes here (the engine announces it to a pod and runs the cast triggers: Vivi, Azula's
-   *  copy, Storm of Saruman, Prismari): Arcane Bombardment casts its exiled cards again. */
-  override weCastSpell(card: CardDef): void {
-    super.weCastSpell(card);
-    if (this.isCastingAnswer) return;
-    if (card.isInstantOrSorcery) this.arcaneBombardmentTriggers();
-  }
-
-  /** Arcane Bombardment (the first instant or sorcery each turn): exile a random instant or sorcery from our
-   *  graveyard, then cast a copy of each card it has exiled, free. */
-  arcaneBombardmentTriggers(): void {
-    if (
-      this.hasBombardmentTriggeredThisTurn ||
-      !this.isOnBattlefield(ARCANE_BOMBARDMENT)
-    )
-      return;
-    this.hasBombardmentTriggeredThisTurn = true;
-    const spells = this.graveyard.filter((card) => card.isInstantOrSorcery);
-    if (spells.length) {
-      const exiled = spells[Math.floor(this.rng.random() * spells.length)];
-      this.moveCard(exiled, 'graveyard', 'exile');
-      this.cardsExiledWithBombardment.push(exiled);
-    }
-    for (const card of this.cardsExiledWithBombardment.slice())
-      this.castCopyWithoutPaying(card, ARCANE_BOMBARDMENT);
-  }
-
-  /** Cast a copy of a card without paying (Arcane Bombardment, Mysterious Stranger, Torrential Gearhulk): it is
-   *  cast, so it triggers what casting does (and Azula copies it). An X spell's copy has X = 0. */
-  castCopyWithoutPaying(card: CardDef, source: string): void {
-    this.sayEvent('cast', `cast ${card.name} (a free copy, from ${source})`);
+  // ================================================================ casting
+  /** A free copy (the engine's: Arcane Bombardment, Mysterious Stranger, Torrential Gearhulk) of an X spell has
+   *  X = 0. */
+  override castCopyWithoutPaying(
+    card: CardDef,
+    source: string | null = null,
+  ): void {
     this.chosenX = 0;
-    this.spellsCast += 1;
-    if (card.isInstantOrSorcery) this.onCastInstantOrSorcery(false);
-    this.weCastSpell(card);
-    if (this.podCounters(card)) return;
-    if (card.isInstantOrSorcery) this.resolve(card);
-    else if (!card.types.has('legendary'))
-      this.enter(card, 'token', { token: true });
-  }
-
-  /** Casting an answer on another player's turn (the pod): Vivi still pings, nothing copies it. */
-  override podCast(card: CardDef): boolean {
-    this.isCastingAnswer = true;
-    try {
-      return super.podCast(card);
-    } finally {
-      this.isCastingAnswer = false;
-    }
+    super.castCopyWithoutPaying(card, source);
   }
 
   override resolveOther(
@@ -238,41 +185,6 @@ export class AzulaGame extends CreatureDeckGame {
       fromGraveyard,
       mode ?? (X_SPELLS.has(card.name) ? `x=${this.chosenX}` : null),
     );
-  }
-
-  // ================================================================ enter
-  override onEnter(permanent: Permanent, from: Zone): void {
-    super.onEnter(permanent, from);
-    switch (permanent.card.name) {
-      case MYSTERIOUS_STRANGER:
-        this.mysteriousStrangerCasts();
-        break;
-      case TORRENTIAL_GEARHULK:
-        this.torrentialGearhulkCasts();
-        break;
-    }
-  }
-
-  /** Mysterious Stranger: a random instant or sorcery from the graveyards, cast free. We see only our graveyard;
-   *  in a pod another graveyard almost always has one too (the copy needs two exiled), so ours is cast. */
-  mysteriousStrangerCasts(): void {
-    const spells = this.graveyard.filter((card) => card.isInstantOrSorcery);
-    if (!spells.length || !this.inArena()) return;
-    const card = spells[Math.floor(this.rng.random() * spells.length)];
-    this.moveCard(card, 'graveyard', 'exile');
-    this.castCopyWithoutPaying(card, MYSTERIOUS_STRANGER);
-  }
-
-  /** Torrential Gearhulk: the best instant in our graveyard (not an answer: there is nothing to answer), cast
-   *  free, then exiled. */
-  torrentialGearhulkCasts(): void {
-    const instants = this.graveyard.filter(
-      (card) => card.isInstant && !this.answer(card),
-    );
-    if (!instants.length) return;
-    const card = firstMax(instants, (instant) => this.cardValue(instant));
-    this.moveCard(card, 'graveyard', 'exile');
-    this.castCopyWithoutPaying(card, TORRENTIAL_GEARHULK);
   }
 
   // ================================================================ combat
@@ -326,11 +238,6 @@ export class AzulaGame extends CreatureDeckGame {
       if (permanent.card.name === FATED_FIREPOWER)
         fireCounters += permanent.otherCounters ?? 0;
     return super.damageOpponent(i, amount > 0 ? amount + fireCounters : amount);
-  }
-
-  /** Life loss, not damage (Torment of Hailfire, Scarring Memories): Fated Firepower doesn't add to it. */
-  opponentLosesLife(i: number, amount: number): number {
-    return super.damageOpponent(i, amount);
   }
 
   // ================================================================ the combo win and the pod

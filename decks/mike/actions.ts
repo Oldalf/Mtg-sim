@@ -20,7 +20,7 @@ export function castTreasureCruise(
   game.say('cast Treasure Cruise (delve', delveCount + ')');
   game.spellsCast += 1;
   game.onCastInstantOrSorcery(false);
-  game.weCastSpell(card);
+  game.weCastSpellSpending(card, cost.manaValue);
   game.draw(3);
   game.putCard(card, 'exile');
   game.imitate();
@@ -60,10 +60,7 @@ export function activateHarmonizedTrio(
   permanent.tapped = true;
   others[0].tapped = true;
   others[1].tapped = true;
-  game.say('Harmonized Trio: a copy of Brainstorm');
-  game.spellsCast += 1;
-  game.onCastInstantOrSorcery(false);
-  game.resolve(C.get('Brainstorm'));
+  game.castCopyWithoutPaying(C.get('Brainstorm'), 'Harmonized Trio');
   return true;
 }
 

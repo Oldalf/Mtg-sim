@@ -49,6 +49,22 @@ export const DAMAGE_SPELLS: CardRules[] = [
       game.drainEach(5);
     },
   },
+  {
+    names: ['Torment of Hailfire'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: what an opponent gives up isn't used up: each copy finds its hand and
+    // permanents whole again (Codie's kill resolves every copy at once: its planning).
+    resolve(game, _spell, howCast) {
+      // X times, each opponent loses 3 life unless it sacrifices a nonland permanent or discards: it pays while it
+      // has cards and permanents to give (cardsAndPermanentsOfOpponent)
+      const timesRepeated = xValueOf(howCast);
+      for (let slot = 0; slot < game.life.length; slot++) {
+        if (!game.isOpponentAlive(slot)) continue;
+        const payments = game.cardsAndPermanentsOfOpponent(slot);
+        const lifeLosses = Math.max(0, timesRepeated - payments);
+        game.opponentLosesLife(slot, 3 * lifeLosses);
+      }
+    },
+  },
 ];
 
 /** "Deals N damage to any target", at the opponent closest to dead. */

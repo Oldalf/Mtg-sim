@@ -56,8 +56,9 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     // Increment: a spell with more mana spent than its power or toughness gives it a +1/+1 counter, and the counter
-    // draws a card. The mana spent is taken as the spell's mana value.
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana really spent (cost reductions, X, free casts), and the draw for
+    // draws a card. The mana spent: what an instant or sorcery was paid (none for a free copy), a permanent spell's
+    // mana value.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a permanent spell's mana really spent (cost reductions, X), and the draw for
     // +1/+1 counters put on it by other cards (proliferate, Hardened Scales).
     names: ['Pensive Professor'],
     onWeCastSpell(game, professor, spell) {
@@ -65,7 +66,8 @@ export const PERMANENTS: CardRules[] = [
         game.power(professor),
         game.toughness(professor),
       );
-      if (spell.manaValue <= smaller) return;
+      const manaSpent = game.manaSpentOnSpellBeingCast ?? spell.manaValue;
+      if (manaSpent <= smaller) return;
       professor.counters += 1;
       game.draw(1);
     },

@@ -17,9 +17,14 @@
  * with backup when a counterspell / protection spell is still castable afterwards.
  * Loops: Reiterate (buyback) on a spell that makes more than it costs to copy (Jeska's Will, Mana Geyser,
  * Brass's Bounty) is not played out: the solver recognises it and adds a big pile of that mana ("bottomless").
- * Codie cannot cast permanent spells; it taps for five mana for four and its free-spell trigger is not modelled.
+ * Codie cannot cast permanent spells; it taps for five mana for four, and its trigger casts the found card free
+ * (the engine's search and free cast: spell-copies.ts).
  */
 import { TREASURE } from '../../engine/cards/tokens';
+import {
+  castCardWithoutPaying,
+  exileUntilInstantOrSorceryCheaperThan,
+} from '../../engine/game/spell-copies';
 import {
   AD_NAUSEAM,
   BACKUP,
@@ -485,32 +490,20 @@ export class CodieGame extends Game<CodieGame> {
     }
     return mana;
   }
-  /** Codie's trigger: when we next cast a spell, exile cards from the top until an instant or sorcery with lesser mana value, cast it
-   *  free; the other cards go to the bottom in a random order. The effects are the AI's own (rituals add mana, tutors fetch, ...). */
+  /** Codie's trigger: when we next cast a spell, the engine exiles cards from the top until an instant or sorcery
+   *  with lesser mana value, cast free (each waiting trigger finds its own). A mana spell found with Reiterate in hand
+   *  starts the loop (the deck's planning). */
   override castTriggers(
     card: CardDef,
     _fromGraveyard: boolean,
     _trig: Record<string, unknown>,
   ): void {
-    while (this.codieArmed > 0) {
-      this.codieArmed -= 1;
-      const skipped: CardDef[] = [];
-      let found: CardDef | null = null;
-      while (this.library.length) {
-        const exiledCard = this.takeTopCardsOfLibrary(1)[0];
-        if (
-          exiledCard.isInstantOrSorcery &&
-          exiledCard.manaValue < card.manaValue
-        ) {
-          found = exiledCard;
-          break;
-        }
-        skipped.push(exiledCard);
-      }
-      this.rng.shuffle(skipped);
-      this.putCards(skipped, 'library');
+    // every trigger waiting is for this spell, not for the free spells they cast
+    const waitingTriggers = this.codieArmed;
+    this.codieArmed = 0;
+    for (let i = 0; i < waitingTriggers; i++) {
+      const found = exileUntilInstantOrSorceryCheaperThan(this, card.manaValue);
       if (found) {
-        this.say('Codie: free', found);
         const first = Cost.parse('{1}{R}{R}').plus(new Cost(3));
         if (
           [JESKAS_WILL, MANA_GEYSER, BRASS_BOUNTY].includes(found.name) &&
@@ -518,6 +511,7 @@ export class CodieGame extends Game<CodieGame> {
           manaPerLoopCopy(this, found.name)[0] >= 7 &&
           this.canPay(first, true)
         ) {
+          this.say('Codie: free', found);
           this.say(
             `LOOP: free ${found.name} + Reiterate (buyback) -> bottomless`,
           );
@@ -528,8 +522,7 @@ export class CodieGame extends Game<CodieGame> {
           this.putCard(found, 'graveyard');
           continue;
         }
-        this.resolve(found);
-        this.putCard(found, 'graveyard');
+        castCardWithoutPaying(this, found, CODIE);
       }
     }
   }

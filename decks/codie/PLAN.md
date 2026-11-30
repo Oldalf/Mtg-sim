@@ -3,7 +3,7 @@
 Five-colour spells combo, bracket 4 (borderline 5). **Not Pontus's deck**: he wants to see how it plays; there is no primer and no game log. Run it with `npm run sim -- codie` (see the root README). Engine notes: the root `PLAN.md`.
 
 - **Lists:** `decklist.txt` is the list as given (2026-11-10); `logs/` is empty.
-- **How it wins:** an X spell with a burst of mana: Exsanguinate (X = 40 kills all three at once, 42 mana), Crackle with Power (X = 8, 26 mana), Torment of Hailfire. Reiterate copies the X spell (each copy resolves with the same X); Return the Favor copies it too. Codie can't cast permanent spells; it taps for WUBRG for 4 (net +1) and its free-spell trigger is not modelled.
+- **How it wins:** an X spell with a burst of mana: Exsanguinate (X = 40 kills all three at once, 42 mana), Crackle with Power (X = 8, 26 mana), Torment of Hailfire. Reiterate copies the X spell (each copy resolves with the same X); Return the Favor copies it too. Codie can't cast permanent spells; it taps for WUBRG for 4 (net +1), and its trigger casts the found instant or sorcery free (U1b step 5a, 2026-11-30: the engine's `exileUntilInstantOrSorceryCheaperThan` and `castCardWithoutPaying`; the found card is now cast, so it counts as a spell and triggers what casting does; each trigger waiting is for the same spell). The loop it can start with Reiterate is the deck's planning.
 
 ## Files
 
