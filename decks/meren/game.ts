@@ -152,10 +152,8 @@ export class MerenGame extends CreatureDeckGame {
       hand6: this.handAtTurnEnd[6] ?? null,
     };
   }
-  leftThisTurn = false; // a nonland permanent left the battlefield this turn (Decode Transmissions' void)
   lilianaUsed = false;
   gristUsed = false; // Grist: one loyalty ability per turn
-  exileAtEnd: Permanent[] = []; // Puppeteer Clique's stolen creature
   sacAtEnd: Permanent[] = []; // Mobilize warriors
 
   // ---------------------------------------------------------------- log analyzer hooks
@@ -188,7 +186,6 @@ export class MerenGame extends CreatureDeckGame {
       ),
     );
     const toCopy = (permanent: Permanent) => map.get(permanent) ?? permanent;
-    copy.exileAtEnd = this.exileAtEnd.map(toCopy);
     copy.sacAtEnd = this.sacAtEnd.map(toCopy);
     return copy;
   }
@@ -346,9 +343,21 @@ export class MerenGame extends CreatureDeckGame {
       : super.creatureToSacrificeFor(source);
   }
 
+  /** The edicts (engine/card-rules/edicts.ts): the creature we mind losing least (sacrificeOrder). */
+  override creatureToSacrificeToEdict(
+    _source: Permanent | null,
+    isNontokenOnly: boolean,
+  ): Permanent | null {
+    return (
+      this.sacrificeOrder().find(
+        (creature) => !isNontokenOnly || !creature.token,
+      ) ?? null
+    );
+  }
+
   /** D'Ghor Bloodletter's mode in a pod: -1/-1 to all other creatures (true) or the edict. The -1/-1 when it kills
    *  enough opposing creatures now, or when Meren can bring it back at our end step for a second -1/-1 that would. */
-  shouldShrinkWithBloodletter(): boolean {
+  override shouldShrinkAllOtherCreatures(_source: Permanent): boolean {
     return bloodletterShouldShrink(this);
   }
 
@@ -516,7 +525,7 @@ export class MerenGame extends CreatureDeckGame {
         this.findFreeSacrificeOutlet() !== null;
     }
     super.startTurn();
-    this.leftThisTurn = this.gristUsed = false;
+    this.gristUsed = false;
   }
 
   override upkeep(): void {
@@ -559,11 +568,6 @@ export class MerenGame extends CreatureDeckGame {
     for (const permanent of this.sacAtEnd)
       if (this.battlefield.includes(permanent)) this.sacrifice(permanent);
     this.sacAtEnd = [];
-    for (const exiledPermanent of this.exileAtEnd) {
-      if (this.takeFromBattlefieldIfThere(exiledPermanent))
-        this.leftThisTurn = true;
-    }
-    this.exileAtEnd = [];
     if (this.isOnBattlefield(MEREN)) this.feedMerenAtEndStep();
     this.checkKill();
   }
@@ -717,40 +721,6 @@ export class MerenGame extends CreatureDeckGame {
     );
   }
 
-  // ================================================================ spells
-  override resolveOther(
-    card: CardDef,
-    _fromGraveyard: boolean,
-    mode: string | null,
-  ): void {
-    const name = card.name;
-    if (name === 'Decode Transmissions') {
-      this.draw(2, name);
-      if (this.leftThisTurn) this.drainEach(2);
-      else this.loseLife(2);
-    } else if (name === 'Deadly Brew') {
-      if (this.inArena()) this.arena!.edict(this, false);
-      const permanent = this.sacrificeOrder()[0];
-      if (permanent) {
-        this.sacrifice(permanent);
-        const back = this.graveyard.filter(
-          (candidate) =>
-            candidate !== permanent.card && candidate.land === null,
-        );
-        if (back.length) {
-          const creature = firstMax(back, (candidate) =>
-            this.cardValue(candidate),
-          );
-          this.takeCardIfThere(creature, 'graveyard');
-          this.putCard(creature, 'hand');
-        }
-      }
-    } else if (name === "Dina's Guidance") {
-      if (mode === 'gy')
-        this.tutorToGraveyard((candidate) => candidate.isCreature);
-      else this.doTutor((candidate) => candidate.isCreature, false);
-    }
-  }
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
   }

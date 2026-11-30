@@ -1,7 +1,7 @@
 /** What happens when a permanent enters the battlefield or dies: the engine's card rules (engine/card-rules/) in the
  *  order Meren had them, and the triggers of Meren's own cards (the ones other decks code too, or that hang on
  *  Meren's state and choices). */
-import { DGHOR_BLOODLETTER, EDICT_ETB, MEREN } from './cards';
+import { MEREN } from './cards';
 import type { MerenGame } from './game';
 import { Permanent, Zone } from '../../engine/game/game-types';
 import { firstMax } from '../../engine/util/lists';
@@ -26,79 +26,17 @@ export function onPermanentEntered(
   if (from === 'graveyard' && !permanent.token) game.reanimated++;
   triggersOfOthersOnEnter(game, permanent, from); // Liliana, Packleader, Twilight Diviner
   triggersOfCreatureEntering(game, permanent); // Ayara
-  // enters-the-battlefield effects (token copies have them too)
-  if (resolveCardAdvantageOnEnter(game, permanent)) return;
-  if (resolveTokensOnEnter(game, permanent)) return;
-  resolveRemovalOnEnter(game, permanent);
-}
-
-/** Cards drawn, tutored, milled or returned from the graveyard when a creature enters. Returns true if handled. */
-function resolveCardAdvantageOnEnter(
-  game: MerenGame,
-  permanent: Permanent,
-): boolean {
-  // the engine's rules (Gray Merchant, Disciple of Bolas, Rune-Scarred Demon, Satyr Wayfinder, Stitcher's Supplier,
-  // Vile Entomber, Grim Servant, Woe Strider, Grave Titan, Shriekmaw, Lotleth Giant, Twilight Diviner, Solemn...)
-  return enterTriggerOfCommonCard(game, permanent);
-}
-
-/** Creatures that make tokens when they enter. Returns true if handled. */
-function resolveTokensOnEnter(game: MerenGame, permanent: Permanent): boolean {
-  switch (permanent.card.name) {
-    case 'Puppeteer Clique': {
-      for (const stolen of game.stealCreatureCards(Infinity, 1)) {
-        stolen.sick = false; // it gains haste
-        game.exileAtEnd.push(stolen);
-      }
-      return true;
-    }
-    case 'Sepulchral Primordial':
-      game.stealCreatureCards(1);
-      return true;
-    default:
-      return false;
-  }
-}
-
-/** D'Ghor Bloodletter and the edicts (each player sacrifices a creature). */
-function resolveRemovalOnEnter(game: MerenGame, permanent: Permanent): void {
-  const name = permanent.card.name;
-  if (name === DGHOR_BLOODLETTER && game.shouldShrinkWithBloodletter()) {
-    // a pod with a wide board: all other creatures get -1/-1 (ours die too: Meren's experience)
-    game.podShrinkCreatures(1, true, permanent, name);
-  } else if (EDICT_ETB.has(name)) {
-    if (game.inArena()) game.arena!.edict(game, name === 'Accursed Marauder'); // a pod: the opponents sacrifice too
-    // each player sacrifices: we lose our worst creature (Accursed Marauder: a nontoken one)
-    const choices = game
-      .sacrificeOrder()
-      .filter((candidate) => name !== 'Accursed Marauder' || !candidate.token);
-    const sacrificed =
-      choices[0] ??
-      (name === 'Accursed Marauder' ||
-      name === 'Fleshbag Marauder' ||
-      name === DGHOR_BLOODLETTER
-        ? permanent
-        : null);
-    if (sacrificed) game.sacrifice(sacrificed);
-  }
+  // enters-the-battlefield effects (token copies have them too): the engine's rules (Gray Merchant, Disciple of
+  // Bolas, Rune-Scarred Demon, Satyr Wayfinder, Grave Titan, Shriekmaw, Puppeteer Clique, the edicts, Solemn...)
+  enterTriggerOfCommonCard(game, permanent);
 }
 
 // ================================================================ dying
 export function onPermanentDied(game: MerenGame, permanent: Permanent): void {
-  if (!permanent.card.land) game.leftThisTurn = true;
   triggersOnDeath(game, permanent); // Butcher of Malakir, Meren's experience, Grim Haruspex, Morbid Opportunist
   if (permanent.card.isCreature) drawWhenCreatureDies(game, permanent); // Midnight Reaper, Moldervine Reclamation
   resolveDeathEffect(game, permanent);
-  // persist: comes back with a -1/-1 counter if it had none
-  if (
-    !permanent.token &&
-    permanent.card.keywords.has('persist') &&
-    permanent.counters >= 0 &&
-    game.graveyard.includes(permanent.card)
-  ) {
-    const returned = game.reanimate(permanent.card);
-    returned.counters -= 1;
-  }
+  game.returnWithPersist(permanent);
 }
 
 /** Vindictive Lich in a pod: each mode on a different opponent. The 5 life to the one closest to dead, the sacrifice

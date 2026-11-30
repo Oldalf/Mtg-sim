@@ -179,13 +179,13 @@ export const FREE_OUTLET_ABILITIES: Record<string, string> = {
   [YAHENNI]: 'indestructible',
 };
 export const FREE_OUTLETS = Object.keys(FREE_OUTLET_ABILITIES);
-/** Edicts: each player sacrifices a creature; we lose our worst one (opponents have none in a goldfish). */
+/** Edicts: each player sacrifices a creature (engine/card-rules/edicts.ts); the candidates cast them when we have a creature to lose. */
 export const EDICT_ETB = new Set([
   'Plaguecrafter',
   "Demon's Disciple",
   'Accursed Marauder',
   'Fleshbag Marauder',
-  DGHOR_BLOODLETTER, // its other mode, -1/-1 to all other creatures, only in a pod (triggers.ts)
+  DGHOR_BLOODLETTER, // its other mode, -1/-1 to all other creatures, only in a pod (shouldShrinkAllOtherCreatures)
 ]);
 // Solemn Simulacrum, Wood Elves and the Witnesses are engine cards (engine/card-rules/permanents.ts)
 // removal: no targets in a goldfish game, and only ever for an opponent's permanent in a pod (engine/game/answers.ts)

@@ -370,6 +370,60 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // Meren's cards (U1b step 5a): an edict, a stolen creature exiled at the next end step, persist, Decode's void
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Llanowar Elves');
+    putOnBattlefield(game, 'Grave Titan');
+    game.enter(C.get('Fleshbag Marauder'));
+    check(
+      'Fleshbag Marauder: we sacrifice the creature we want least',
+      game
+        .creatures()
+        .map((creature) => creature.card.name)
+        .sort(),
+      ['Fleshbag Marauder', 'Grave Titan'],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const clique = game.enter(C.get('Puppeteer Clique'));
+    const stolenCount = () =>
+      game.battlefield.filter((permanent) => permanent !== clique).length;
+    const stolenBefore = stolenCount();
+    game.endStepTriggersOfTheGame();
+    const stolenAfter = stolenCount();
+    game.sacrifice(clique);
+    check(
+      'Puppeteer Clique: the stolen creature until our next end step; persist brings the Clique back with a -1/-1 counter',
+      [
+        stolenBefore,
+        stolenAfter,
+        game.findPermanent('Puppeteer Clique')?.counters,
+      ],
+      [1, 0, -1],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const lifeBefore = game.myLife;
+    game.resolve(C.get('Decode Transmissions'));
+    const lifeLostWithoutVoid = lifeBefore - game.myLife;
+    putOnBattlefield(game, 'Llanowar Elves');
+    game.sacrifice(game.creatures()[0]);
+    const opponentLife = game.life.slice();
+    game.resolve(C.get('Decode Transmissions'));
+    check(
+      'Decode Transmissions: we lose 2; with a nonland permanent gone this turn, each opponent loses 2 instead',
+      [
+        lifeLostWithoutVoid,
+        game.myLife === lifeBefore - 2,
+        lifeLost(game, opponentLife),
+      ],
+      [2, true, game.life.map(() => 2)],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

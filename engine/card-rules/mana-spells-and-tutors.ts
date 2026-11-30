@@ -11,6 +11,15 @@ import type { CardRules } from './card-rules';
 
 export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   {
+    names: ["Dina's Guidance"],
+    // into the graveyard when the deck casts it with the mode 'graveyard', else into hand
+    resolve(game, _spell, howCast) {
+      const isCreature = (card: C.CardDef) => card.isCreature;
+      if (howCast.mode === 'graveyard') game.tutorToGraveyard(isCreature);
+      else game.doTutor(isCreature, false);
+    },
+  },
+  {
     names: ['Mana Geyser'],
     resolve(game) {
       game.pool.R += game.opponentsTappedLands();

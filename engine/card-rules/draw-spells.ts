@@ -29,6 +29,19 @@ function untappedTreasure(game: GameCore): Permanent | null {
 
 export const DRAW_SPELLS: CardRules[] = [
   {
+    names: ['Decode Transmissions'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a warped spell doesn't count for the void
+    resolve(game, spell) {
+      game.draw(2, spell.name);
+      if (!game.hasNonlandPermanentLeftThisTurn) {
+        game.loseLife(2);
+        return;
+      }
+      for (let slot = 0; slot < game.life.length; slot++)
+        if (game.isOpponentAlive(slot)) game.opponentLosesLife(slot, 2);
+    },
+  },
+  {
     names: ['Windfall'],
     resolve(game) {
       const handSize = game.hand.length;

@@ -8,6 +8,29 @@ import type { CardRules } from './card-rules';
 
 export const GRAVEYARD_CREATURES: CardRules[] = [
   {
+    names: ['Puppeteer Clique'],
+    // a goldfish game has a stand-in for the opponent's creature card (stealCreatureCards)
+    onEnter(game, clique) {
+      for (const stolen of game.stealCreatureCards(Infinity, 1)) {
+        stolen.sick = false; // it gains haste
+        game.atBeginningOfNextEndStep(clique.card, stolen.card);
+      }
+    },
+    atNextEndStep(game, stolenCard) {
+      const stolen = game.battlefield.find(
+        (permanent) => permanent.card === stolenCard,
+      );
+      if (stolen && game.takeFromBattlefieldIfThere(stolen))
+        game.say('  Puppeteer Clique exiles', stolenCard);
+    },
+  },
+  {
+    names: ['Sepulchral Primordial'],
+    onEnter(game) {
+      game.stealCreatureCards(1);
+    },
+  },
+  {
     names: ['Muldrotha, the Gravetide'],
     // during each of our turns, play a land and cast a permanent spell of each permanent type from our graveyard
     typesPlayableFromGraveyard: [

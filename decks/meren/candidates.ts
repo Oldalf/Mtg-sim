@@ -279,7 +279,7 @@ function addRampAndDrawCandidate(
           card,
           false,
           null,
-          merenOut && game.experienceCounters >= 5 ? 'gy' : 'hand',
+          merenOut && game.experienceCounters >= 5 ? 'graveyard' : 'hand',
         ),
       );
       return true;

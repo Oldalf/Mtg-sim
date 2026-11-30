@@ -330,6 +330,8 @@ export abstract class GameCore<S = unknown> {
   /** The epic spells we cast (Endless Swarm): for the rest of the game we can't cast spells, and a copy of each
    *  resolves at each of our upkeeps (upkeepTriggersOfTheGame). */
   epicSpells: CardDef[] = [];
+  /** A nonland permanent left the battlefield this turn (Decode Transmissions' void; beginNextTurn clears it). */
+  hasNonlandPermanentLeftThisTurn = false;
   /** Our creatures that died since our turn began (Emeritus of Woe). */
   creaturesDiedThisTurn = 0;
   /** Did a creature enter under our control since the last upkeep (ours or an opponent's)? The upkeep dispatchers
@@ -866,6 +868,7 @@ export abstract class GameCore<S = unknown> {
   /** Takes a permanent off the battlefield (it must be there). A token is gone; put a card somewhere with putCard. */
   takeFromBattlefield(permanent: Permanent): void {
     removeOrThrow(this.battlefield, permanent);
+    if (permanent.land === null) this.hasNonlandPermanentLeftThisTurn = true;
     leaveTheBattlefieldWithAttachments(this, permanent);
     this.moveRecorder?.notePermanentLeft(permanent);
     if (permanent.owner !== null && !permanent.token)
@@ -2317,6 +2320,7 @@ export abstract class GameCore<S = unknown> {
     triggersOnDeath(this, permanent);
     deathTriggerOfCommonCard(this, permanent);
     if (permanent.card.isCreature) drawWhenCreatureDies(this, permanent);
+    this.returnWithPersist(permanent);
   }
   /** Extra power / toughness from static effects (e.g. +1/+1 per creature card in the graveyard). */
   powerBonus(permanent: Permanent): number {
@@ -2540,6 +2544,43 @@ export abstract class GameCore<S = unknown> {
     this.putOntoBattlefield(permanent);
     this.say('Eternal Dominion takes a land');
     this.onLandEnter(permanent, false);
+  }
+  /** Our creature we sacrifice to an edict ("each player sacrifices a creature": edicts.ts; nontoken only: Accursed
+   *  Marauder), or null when we have none. Default: the one we want least on the battlefield, the edict's source too. */
+  creatureToSacrificeToEdict(
+    _source: Permanent | null,
+    isNontokenOnly: boolean,
+  ): Permanent | null {
+    const creatures = this.creatures().filter(
+      (creature) => !isNontokenOnly || !creature.token,
+    );
+    return creatures.length
+      ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
+      : null;
+  }
+  /** D'Ghor Bloodletter's mode: all other creatures get -1/-1 (true) or each player sacrifices a creature. Default:
+   *  the sacrifice (a goldfish opponent has no creatures to shrink). */
+  shouldShrinkAllOtherCreatures(_source: Permanent): boolean {
+    return false;
+  }
+  /** The card we return from our graveyard to hand (Deadly Brew), or null. Default: the one returnToHandValue likes
+   *  most. */
+  cardToReturnToHand(cards: CardDef[]): CardDef | null {
+    return cards.length
+      ? firstMax(cards, (card) => this.returnToHandValue(card))
+      : null;
+  }
+  /** Persist: a creature card that died with no -1/-1 counter comes back with one. */
+  returnWithPersist(permanent: Permanent): void {
+    if (
+      permanent.token ||
+      !permanent.card.keywords.has('persist') ||
+      permanent.counters < 0 ||
+      !this.graveyard.includes(permanent.card)
+    )
+      return;
+    const returned = this.reanimate(permanent.card);
+    returned.counters -= 1;
   }
   /** The permanent card a card lets us put from hand onto the battlefield (Kodama of the East Tree), or null. Default:
    *  the nonland card we want most on the battlefield, else a land. */
