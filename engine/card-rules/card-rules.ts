@@ -146,6 +146,8 @@ export interface CardRules {
   /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
    *  (Muldrotha; engine/game/graveyard-casting.ts). */
   typesPlayableFromGraveyard?: string[];
+  /** "If you would lose unspent mana, that mana becomes red instead" (Ozai): engine/game/turn.ts moveToStep. */
+  unspentManaBecomesRed?: boolean;
   /** The additional land drops it gives each turn while it is on the battlefield. */
   landDropsItGives?(game: GameCore, permanent: Permanent): number;
   /** Another player's creature died (a pod only), while this is on our battlefield ("whenever another creature

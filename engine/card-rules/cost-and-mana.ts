@@ -11,6 +11,13 @@ import type { CardRules } from './card-rules';
 
 export const COST_AND_MANA: CardRules[] = [
   {
+    names: ['Ozai, the Phoenix King'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only between steps: the pool is still emptied as a turn begins and after the
+    // window at the end of a goldfish opponent's turn; its flying and indestructible with six unspent mana aren't
+    // modelled.
+    unspentManaBecomesRed: true,
+  },
+  {
     names: ["Bontu's Monument"],
     costReduction(_game, _permanent, spell) {
       return spell.isCreature && spell.cost.black > 0 ? 1 : 0;

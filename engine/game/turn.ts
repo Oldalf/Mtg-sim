@@ -10,7 +10,7 @@ import { DEFAULT_MULLIGAN, keepsHand } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
 import { firstMin } from '../util/lists';
-import { beginningOfCombatTriggers } from '../card-rules/card-rules';
+import { beginningOfCombatTriggers, rulesOf } from '../card-rules/card-rules';
 
 /** Draws the opening hand: one free mulligan (a new 7), then London (draw 7, put cards back), kept by the deck's
  *  mulligan rule (engine/game/mulligan.ts). */
@@ -158,16 +158,29 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
     (total, amount) => total + amount,
     0,
   );
-  if (manaLost > 0)
+  const manaBecomesRed = manaLost > 0 && isUnspentManaKeptAsRed(game);
+  if (manaBecomesRed)
+    game.say(
+      `${manaLost} mana left in the pool becomes red at the end of ${game.step}`,
+    );
+  else if (manaLost > 0)
     game.say(
       `${manaLost} mana left in the pool is lost at the end of ${game.step}`,
     );
   game.pool = emptyPool();
+  if (manaBecomesRed) game.pool.R = manaLost;
   game.step = step;
   if (step !== 'combat') endCombatForOurCreatures(game);
   game.onEnterStep(step);
   if (step === 'combat') beginningOfCombatTriggers(game);
   if (step === 'end') game.endStepTriggersOfTheGame();
+}
+
+/** Does a permanent of ours turn the mana we would lose into red mana (Ozai)? */
+function isUnspentManaKeptAsRed(game: GameCore): boolean {
+  return game.battlefield.some(
+    (permanent) => rulesOf(permanent.card)?.unspentManaBecomesRed,
+  );
 }
 
 /** See GameCore.developWin. */

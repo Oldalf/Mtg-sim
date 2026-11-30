@@ -19,7 +19,6 @@ import {
   FINISHERS,
   FLASH_FOR_ALL,
   HOLD,
-  OZAI,
   PRISMARI,
   STORM_KILN_ARTIST,
   STORM_OF_SARUMAN,
@@ -33,14 +32,8 @@ import { ComboWin, missingComboPiece } from './combos';
 import { resolveAzulaSpell } from './spells';
 import { attackTriggers } from '../../engine/card-rules/card-rules';
 import { CardDef, Cost } from '../../engine/cards/cards';
-import {
-  Candidate,
-  Permanent,
-  WinAttempt,
-  emptyPool,
-} from '../../engine/game/game-types';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
-import type { TurnStep } from '../../engine/game/game-core';
 
 export class AzulaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
@@ -196,18 +189,6 @@ export class AzulaGame extends CreatureDeckGame {
     if (attackers.some((attacker) => attacker.card.name === AZULA))
       this.developWin(false);
     return joined;
-  }
-
-  /** Azula's copies end with combat. Ozai: mana we would lose becomes red instead (it stays in the pool). */
-  override enterStep(step: TurnStep): void {
-    const unspent = Object.values(this.pool).reduce(
-      (total, amount) => total + amount,
-      0,
-    );
-    const keepsMana = unspent > 0 && this.isOnBattlefield(OZAI);
-    if (keepsMana) this.pool = emptyPool();
-    super.enterStep(step);
-    if (keepsMana) this.pool.R += unspent;
   }
 
   /** A pod: Azula attacks whenever we hold something to cast during combat (her copies are the point). */
