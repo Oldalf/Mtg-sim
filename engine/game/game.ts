@@ -136,6 +136,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       this.arena!.handSize(this, slot) + this.arena!.board(this, slot).length
     );
   }
+  override podBounceEveryOpponentsCreatures(sourceName: string): void {
+    if (this.inArena()) this.arena!.bounceAllCreatures(this, sourceName);
+  }
   override podEdict(nontoken: boolean): void {
     if (this.inArena()) this.arena!.edict(this, nontoken);
   }
@@ -175,13 +178,19 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   isPodGame(): boolean {
     return this.arena !== null;
   }
-  /** How this attacker gets past blockers. Decks override it (or evasive()). */
+  /** How this attacker gets past blockers: flying (its card or a keyword from our cards), only legendary blockers
+   *  (Midnight Pathlighter, for a creature that doesn't fly), or whatever else makes it evasive(). Decks override it
+   *  (or evasive()). */
   evasion(permanent: Permanent): Evasion {
-    return this.evasive(permanent)
-      ? permanent.card.flying
-        ? 'flying'
-        : 'unblockable'
-      : 'none';
+    const fliesNow = this.fliesNow(permanent);
+    if (
+      !fliesNow &&
+      !this.hasOwnKeyword(permanent, 'unblockable') &&
+      this.areOurCreaturesBlockedOnlyByLegendary()
+    )
+      return 'legendary';
+    if (!this.evasive(permanent)) return 'none';
+    return fliesNow ? 'flying' : 'unblockable';
   }
   /** What we'd pay to keep this creature: decides which creatures trade or chump block. */
   blockValue(permanent: Permanent): number {

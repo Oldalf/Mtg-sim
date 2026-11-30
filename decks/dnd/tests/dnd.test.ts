@@ -253,6 +253,18 @@ export function runDndTests(): boolean {
       [4, 1],
     );
   }
+  {
+    const game = board(['Wall of Omens', 'Brago, King Eternal']);
+    game.resolve(C.get("Avatar's Wrath"));
+    check(
+      "Avatar's Wrath: our strongest creature stays, the others are airbended (to hand)",
+      [
+        game.creatures().map((creature) => creature.card.name),
+        game.hand.map((card) => card.name),
+      ],
+      [['Brago, King Eternal'], ['Wall of Omens']],
+    );
+  }
 
   // ---------------------------------------------------------------- spells cast
   {

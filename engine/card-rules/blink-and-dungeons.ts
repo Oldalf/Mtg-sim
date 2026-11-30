@@ -20,6 +20,7 @@ import {
   resolveBlinkSpell,
 } from '../game/blink';
 import { ventureIntoDungeon } from '../game/dungeons';
+import { AIRBEND_A_CREATURE } from './airbend';
 import { isOurSecondSpellThisTurn } from './cast-triggers';
 import { firstMax } from '../util/lists';
 import type { ActivatedAbility, CardRules } from './card-rules';
@@ -300,8 +301,12 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
   },
   {
     names: ['Airbender Ascension'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its airbend on entering is not modelled, and a counter doubler does not double
-    // the quest counters.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its airbend on entering takes an opponent's creature only (a pod's snipe;
+    // nothing in a goldfish game, never one of ours), and a counter doubler does not double the quest counters.
+    onEnter(game, permanent) {
+      // airbend up to one target creature
+      game.podSnipe(AIRBEND_A_CREATURE, permanent.card.name);
+    },
     onAnotherOfOursEnters(game, permanent, entered) {
       if (game.isCreatureNow(entered))
         permanent.otherCounters = (permanent.otherCounters ?? 0) + 1;
@@ -330,9 +335,26 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
   },
   {
     names: ['Midnight Pathlighter'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "can't be blocked except by legendary creatures" is the DnD deck's evasion.
+    // our creatures can't be blocked except by legendary creatures (GameCore.evasive: in a goldfish game one
+    // legendary commander blocks our biggest ground creature; Game.evasion: 'legendary' in a pod)
+    ourCreaturesBlockedOnlyByLegendary: true,
     onOurCreaturesDealCombatDamage(game) {
       ventureIntoDungeon(game);
+    },
+  },
+  {
+    names: ['Cloister Gargoyle'],
+    // (its enter venture is read from the card text)
+    // after a completed dungeon: +3/+0 and flying
+    powerAndToughnessBonus(game, gargoyle, creature) {
+      return creature === gargoyle && game.completedDungeons > 0
+        ? { power: 3, toughness: 0 }
+        : 0;
+    },
+    keywordsItGivesTo(game, gargoyle, creature) {
+      return creature === gargoyle && game.completedDungeons > 0
+        ? ['flying']
+        : [];
     },
   },
   {

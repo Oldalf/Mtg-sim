@@ -2262,6 +2262,14 @@ export abstract class GameCore<S = unknown> {
   chooseDungeonRoom(rooms: DungeonRoom[]): DungeonRoom {
     return bestRoom(rooms);
   }
+  /** The creature of ours a wipe spares ("choose up to one target creature": Avatar's Wrath), or null. Default: our
+   *  strongest. */
+  creatureToSpareFromWipe(_wipe: CardDef): Permanent | null {
+    const creatures = this.creatures();
+    return creatures.length
+      ? firstMax(creatures, (creature) => this.power(creature))
+      : null;
+  }
   /** Kykar's choice: another creature of ours to exile until the next end step (else it makes a Spirit). Default:
    *  the one most worth blinking; before combat only one that can't attack anyway (it would miss the attack). */
   creatureToBlinkUntilNextEndStep(source: Permanent): Permanent | null {
@@ -2350,12 +2358,37 @@ export abstract class GameCore<S = unknown> {
     playGoldfishCombat(this);
   }
 
-  /** Can this attacker not be blocked (flying, shadow, "can't be blocked")? Decks override it. */
+  /** Can this attacker not be blocked by a goldfish opponent (flying, shadow, "can't be blocked")? With Midnight
+   *  Pathlighter only legendary creatures block: most opponents have a legendary commander, so one of them blocks
+   *  our biggest ground creature and the rest get through. Decks override it. */
   evasive(permanent: Permanent): boolean {
+    if (
+      this.fliesNow(permanent) ||
+      this.hasOwnKeyword(permanent, 'unblockable')
+    )
+      return true;
+    if (!this.areOurCreaturesBlockedOnlyByLegendary()) return false;
+    const groundCreatures = this.creatures().filter(
+      (creature) => !this.fliesNow(creature),
+    );
+    return (
+      firstMax(groundCreatures, (creature) => this.power(creature)) !==
+      permanent
+    );
+  }
+  /** Does it fly now (its card, or a keyword from our cards: Akroma's Memorial, Cloister Gargoyle)? */
+  fliesNow(permanent: Permanent): boolean {
     return (
       permanent.card.flying ||
       this.ourCreaturesHave('flying') ||
-      this.hasOwnKeyword(permanent, 'unblockable')
+      this.hasOwnKeyword(permanent, 'flying')
+    );
+  }
+  /** Can our creatures be blocked only by legendary creatures (Midnight Pathlighter)? */
+  areOurCreaturesBlockedOnlyByLegendary(): boolean {
+    return this.battlefield.some(
+      (permanent) =>
+        rulesOf(permanent.card)?.ourCreaturesBlockedOnlyByLegendary,
     );
   }
   /** Do our creatures have this keyword from a card of ours (Lavaleaper's haste, Wonder's flying from the
@@ -2419,6 +2452,8 @@ export abstract class GameCore<S = unknown> {
   podEdict(_nontoken: boolean): void {}
   /** An enter trigger's removal takes the biggest threat's best legal target (a pod only: Shriekmaw). */
   podSnipe(_answer: Answer, _sourceName: string): void {}
+  /** Every creature of every living opponent goes back to its owner's hand (a pod only: Avatar's Wrath). */
+  podBounceEveryOpponentsCreatures(_sourceName: string): void {}
   /** Our creature fights the opponents' best creature it can kill (a pod only: Bushwhack). */
   podFightBestCreature(_fighter: Permanent, _sourceName: string): void {}
   /** How many opposing creatures a -X/-X would kill now (0 in a goldfish game). */

@@ -9,6 +9,7 @@ import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
 import { Answer, BOARD_COUNTERS, BoardCounter, PROTECTIONS } from './answers';
 import type { Game } from './game';
+import type { GameCore } from './game-core';
 import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 
 const FORCE_OF_WILL = 'Force of Will';
@@ -268,9 +269,9 @@ export function getWhatRemovalGives(
   }
 }
 
-/** See Game.podRemove. */
+/** See Game.podRemove (also airbend: card-rules/airbend.ts). */
 export function removeOurPermanent(
-  game: Game<unknown>,
+  game: GameCore<unknown>,
   permanent: Permanent,
   how: string,
 ): void {

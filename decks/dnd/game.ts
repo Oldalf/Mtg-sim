@@ -20,7 +20,6 @@ import {
   BLINK_VALUE,
   AVATARS_WRATH,
   BRAGO,
-  CLOISTER_GARGOYLE,
   EMERITUS_OF_IDEATION,
   EPHARA,
   EPHEMERATE,
@@ -28,7 +27,6 @@ import {
   GHOSTLY_FLICKER,
   LAEZELS_ACROBATICS,
   LAND_TAX,
-  MIDNIGHT_PATHLIGHTER,
   PREPARED,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
@@ -38,12 +36,7 @@ import {
 } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef } from '../../engine/cards/cards';
-import {
-  Candidate,
-  Evasion,
-  Permanent,
-  Zone,
-} from '../../engine/game/game-types';
+import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
 import type { TurnStep } from '../../engine/game/game-core';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
@@ -63,7 +56,6 @@ import {
   resolveBlinkSpell,
 } from '../../engine/game/blink';
 import { enterTriggerCount } from '../../engine/game/trigger-doublers';
-import { firstMax } from '../../engine/util/lists';
 
 /** The blink spells we keep mana open for, to save a creature from removal. (Lae'zel's Acrobatics, against a wipe, is
  *  cast with whatever mana is left: four mana held all game costs more than the wipes it answers.) */
@@ -254,11 +246,10 @@ export class DndGame extends CreatureDeckGame {
         (creature) => creature.card.name !== SKYCOACH_CONDUCTOR,
       );
     else if (card === ANCESTRAL_RECALL) this.draw(3);
-    else if (card.name === AVATARS_WRATH) this.avatarsWrathResolves();
     else super.resolveOther(card, fromGraveyard, mode);
   }
 
-  // ================================================================ Avatar's Wrath (a pod only)
+  // ================================================================ when to cast Avatar's Wrath (a pod only; its rule: airbend.ts)
   /** The power of the strongest opponent's creatures (0 outside a pod: a goldfish opponent has none). */
   strongestOpponentBoardPower(): number {
     if (!this.inArena()) return 0;
@@ -274,14 +265,6 @@ export class DndGame extends CreatureDeckGame {
     return strongest;
   }
 
-  /** The creature Avatar's Wrath spares: our strongest. */
-  creatureToKeepFromWrath(): Permanent | null {
-    const creatures = this.creatures();
-    return creatures.length
-      ? firstMax(creatures, (creature) => this.power(creature))
-      : null;
-  }
-
   /** At the start of our second main phase in a pod, Avatar's Wrath when we are behind on board (the pod's rule for
    *  a wipe: the strongest opponent has 10 power or more, and what we lose has at most half of that). Outside the
    *  candidates, because the planner's copies have no opponents to see it work on. */
@@ -291,7 +274,7 @@ export class DndGame extends CreatureDeckGame {
     const wrath = this.hand.find((card) => card.name === AVATARS_WRATH);
     if (!wrath || !this.canPay(this.effectiveCost(wrath), true)) return;
     const opponentPower = this.strongestOpponentBoardPower();
-    const kept = this.creatureToKeepFromWrath();
+    const kept = this.creatureToSpareFromWipe(wrath);
     const powerWeLose = this.creatures()
       .filter((creature) => creature !== kept)
       .reduce((total, creature) => total + this.power(creature), 0);
@@ -300,15 +283,6 @@ export class DndGame extends CreatureDeckGame {
       2 * powerWeLose <= opponentPower
     )
       this.castInstantOrSorcery(wrath);
-  }
-
-  /** Avatar's Wrath: our strongest creature stays, every other creature is airbended. The opponents' go back to
-   *  hand (their {2} recast is counted as a full one), and so do ours (we cast them again: their enter triggers). */
-  avatarsWrathResolves(): void {
-    const kept = this.creatureToKeepFromWrath();
-    if (this.inArena()) this.arena!.bounceAllCreatures(this, AVATARS_WRATH);
-    for (const creature of this.creatures())
-      if (creature !== kept) this.podRemove(creature, 'bounce');
   }
 
   // ================================================================ trigger order
@@ -356,42 +330,6 @@ export class DndGame extends CreatureDeckGame {
     creaturesDealtCombatDamageTriggers(this, connected);
     for (const creature of connected)
       if (creature.card.name === BRAGO) combatDamageTriggerOf(this, creature);
-  }
-
-  /** Does it fly now? Cloister Gargoyle flies once a dungeon is completed. */
-  fliesNow(permanent: Permanent): boolean {
-    return (
-      permanent.card.flying ||
-      (permanent.card.name === CLOISTER_GARGOYLE && this.completedDungeons > 0)
-    );
-  }
-
-  /** Goldfish combat. Midnight Pathlighter: our creatures can't be blocked except by legendary creatures. Most
-   *  opponents have a legendary commander, so one of them blocks our biggest ground creature; the rest get through. */
-  override evasive(permanent: Permanent): boolean {
-    if (this.fliesNow(permanent)) return true;
-    if (!this.isOnBattlefield(MIDNIGHT_PATHLIGHTER)) return false;
-    const groundCreatures = this.creatures().filter(
-      (creature) => !this.fliesNow(creature),
-    );
-    return (
-      firstMax(groundCreatures, (creature) => this.power(creature)) !==
-      permanent
-    );
-  }
-
-  /** Pod combat: with Midnight Pathlighter, only the opponents' legendary creatures may block our ground creatures. */
-  override evasion(permanent: Permanent): Evasion {
-    if (this.fliesNow(permanent)) return 'flying';
-    return this.isOnBattlefield(MIDNIGHT_PATHLIGHTER) ? 'legendary' : 'none';
-  }
-
-  /** The engine's (Nadaar, Delver's Torch), Cloister Gargoyle (+3/+0). */
-  override powerBonus(permanent: Permanent): number {
-    let bonus = super.powerBonus(permanent);
-    if (permanent.card.name === CLOISTER_GARGOYLE && this.completedDungeons > 0)
-      bonus += 3;
-    return bonus;
   }
 
   // ================================================================ the planner and the pod
