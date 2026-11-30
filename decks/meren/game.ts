@@ -648,6 +648,7 @@ export class MerenGame extends CreatureDeckGame {
   }
   /** A pod: sacrifice Spore Frog to prevent all combat damage this turn, when the hit is lethal or big (config.fog_at). */
   override fogPrevent(damage: number, lethal: boolean): boolean {
+    if (super.fogPrevent(damage, lethal)) return true;
     const frog = this.findPermanent('Spore Frog');
     if (!frog || (!lethal && damage < ((this.config.fog_at as number) ?? 6)))
       return false;

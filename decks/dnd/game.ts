@@ -29,7 +29,6 @@ import {
   LAEZELS_ACROBATICS,
   LAND_TAX,
   MIDNIGHT_PATHLIGHTER,
-  MORNINGTIDES_LIGHT,
   PREPARED,
   SKYCOACH_CONDUCTOR,
   SMALLEST_BLINK_WORTH_IT,
@@ -87,15 +86,8 @@ export class DndGame extends CreatureDeckGame {
   override colors = ['W', 'U'];
   readonly values = VALUE;
 
-  /** Morningtide's Light resolved: all damage to us is prevented until our next turn. */
-  isDamagePreventedUntilOurTurn = false;
   /** While we cast a blink spell in an opponent's turn: what it saves (the engine's blink then uses it). */
   blinkAnswer: BlinkAnswer | null = null;
-
-  override startTurn(): void {
-    super.startTurn();
-    this.isDamagePreventedUntilOurTurn = false;
-  }
 
   // ================================================================ enter
   /** Each enter trigger runs once more per doubler (Panharmonicon, Starfield Vocalist). The engine's cards (their
@@ -237,8 +229,8 @@ export class DndGame extends CreatureDeckGame {
     return true;
   }
 
-  /** Morningtide's Light: the engine blinks our creatures (blink.ts); here its shield, "until your next turn, prevent
-   *  all damage that would be dealt to you". (Exiling the opponents' creatures too is not modelled.) */
+  /** A blink spell cast as an answer in an opponent's turn saves what it answers (its engine rule otherwise:
+   *  Morningtide's Light's shield, blink-and-dungeons.ts). */
   override resolve(
     card: CardDef,
     fromGraveyard = false,
@@ -247,10 +239,6 @@ export class DndGame extends CreatureDeckGame {
     if (this.blinkAnswer && BLINK_SPELLS[card.name]) {
       resolveBlinkSpell(this, card, this.blinkAnswer);
       return;
-    }
-    if (card.name === MORNINGTIDES_LIGHT) {
-      this.isDamagePreventedUntilOurTurn = true;
-      this.say('  all damage to us is prevented until our next turn');
     }
     super.resolve(card, fromGraveyard, mode);
   }
@@ -268,11 +256,6 @@ export class DndGame extends CreatureDeckGame {
     else if (card === ANCESTRAL_RECALL) this.draw(3);
     else if (card.name === AVATARS_WRATH) this.avatarsWrathResolves();
     else super.resolveOther(card, fromGraveyard, mode);
-  }
-
-  /** A pod attack on us: Morningtide's Light's shield prevents the damage. */
-  override fogPrevent(_damage: number, _isLethal: boolean): boolean {
-    return this.isDamagePreventedUntilOurTurn;
   }
 
   // ================================================================ Avatar's Wrath (a pod only)

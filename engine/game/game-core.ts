@@ -2043,7 +2043,11 @@ export abstract class GameCore<S = unknown> {
     this.foodsSacrificedThisTurn = 0;
     this.hasSpeedRisenThisTurn = false;
     this.cardsDrawnThisTurn = 0;
+    this.isDamageToUsPreventedUntilOurTurn = false;
   }
+  /** "Until your next turn, prevent all damage that would be dealt to you" (Morningtide's Light): startTurn ends it;
+   *  a pod's combat reads it (Game.fogPrevent). */
+  isDamageToUsPreventedUntilOurTurn = false;
 
   /** Our next turn begins: the turn number moves on, the opponents have each drawn a card, everything untaps, the
    *  pool empties and this turn's flags reset (a new land drop, no spells cast yet). startTurn does it, and so does

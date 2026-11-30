@@ -13,7 +13,12 @@ import {
   SOLDIER,
 } from '../cards/tokens';
 import type { Answer, Hit } from '../game/answers';
-import { blink, blinkBestCreature, bestCreatureToBlink } from '../game/blink';
+import {
+  blink,
+  blinkBestCreature,
+  bestCreatureToBlink,
+  resolveBlinkSpell,
+} from '../game/blink';
 import { ventureIntoDungeon } from '../game/dungeons';
 import { isOurSecondSpellThisTurn } from './cast-triggers';
 import { firstMax } from '../util/lists';
@@ -95,6 +100,18 @@ function ventureAbility(manaCost: string): ActivatedAbility {
 const GENKU_TOKENS = [FOX, MOONFOLK, RAT];
 
 export const BLINK_AND_DUNGEONS: CardRules[] = [
+  {
+    names: ["Morningtide's Light"],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: exiling the opponents' creatures too isn't modelled, and it goes to the
+    // graveyard (not exile) as it resolves.
+    resolve(game, spell) {
+      // until our next turn, all damage that would be dealt to us is prevented; then our creatures are blinked
+      // (blink.ts BLINK_SPELLS: they return at the next end step)
+      game.isDamageToUsPreventedUntilOurTurn = true;
+      game.say('  all damage to us is prevented until our next turn');
+      resolveBlinkSpell(game, spell);
+    },
+  },
   {
     names: ['Niko, Light of Hope'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the Shards don't become copies of the creature Niko exiles.

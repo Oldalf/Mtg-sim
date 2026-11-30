@@ -203,9 +203,10 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       .filter((permanent) => !permanent.tapped)
       .map((permanent) => this.fighter(permanent));
   }
-  /** We are about to take this much combat damage: prevent all combat damage this turn (a fog)? Returns true if we did. */
+  /** We are about to take this much combat damage: prevent all combat damage this turn (a fog)? Returns true if we did.
+   *  A shield until our next turn (Morningtide's Light) prevents it; a deck adds its own fogs. */
   fogPrevent(_dmg: number, _lethal: boolean): boolean {
-    return false;
+    return this.isDamageToUsPreventedUntilOurTurn;
   }
 
   /** Attack opponent `slot` for real: blockers are declared, creatures die, the damage that connects is dealt. */

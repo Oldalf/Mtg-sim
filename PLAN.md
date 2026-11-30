@@ -105,7 +105,7 @@ Each piece first, then its cards move into `engine/card-rules/` (they are coded 
 | ~~Flash as a permission~~ done 2026-11-30 (the hooks `flashFor` and `hasFlashWhen`, `card-rules/flash.ts`; `mayCastWithFlash`, `doPermanentsGiveSorceriesFlash` in `instant-speed.ts`, which replace `SORCERY_FLASH_PERMANENTS`) | ~~Leyline of Anticipation, High Fae Trickster, Valley Floodcaller, Wizards of Thay, Scarring Memories (Azula)~~; Vedalken Orrery too. Scarring Memories' flash is for any attacking legendary creature of ours (it was Azula's only). Numbers: the batch report below |
 | Damage apart from life loss | Fated Firepower adds to damage only, Scarring Memories (Azula); Evereth's damage counts as Edgar's explosion (Edgar) |
 | Additional costs as the card's rule, not the deck's | Big Score, Unexpected Windfall, Demand Answers (Azula, paid in `candidates.ts`) |
-| Effects until our next turn | Morningtide's Light's shield (DnD) |
+| ~~Effects until our next turn~~ done 2026-11-30 (`GameCore.isDamageToUsPreventedUntilOurTurn`, cleared by `startTurn`, read by `Game.fogPrevent`) | ~~Morningtide's Light's shield (DnD)~~. Numbers: the batch report below |
 | Airbend | Avatar's Wrath, Airbender Ascension's enter trigger (DnD) |
 | Evasion and keywords under a condition | Midnight Pathlighter: only legendary creatures block; Cloister Gargoyle: flying and +3/+0 after a completed dungeon (DnD) |
 | Prepared spells | Emeritus of Woe (Edgar), Studious First-Year (Meren), Skycoach Conductor, Emeritus of Ideation (DnD) |
