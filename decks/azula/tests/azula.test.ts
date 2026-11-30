@@ -120,31 +120,36 @@ export function runAzulaTests(): boolean {
     const game = board(['Fire Lord Azula'], ['Big Score', 'Island']);
     attackWithAzula(game);
     game.castInstantOrSorcery(game.hand[0]);
-    // (cast directly: the discard is the AI's, in candidates.ts)
     check(
-      'Azula attacking: Big Score is copied (Island + 4 cards, 4 Treasures)',
-      [game.hand.length, countOf(game, 'Treasure')],
-      [5, 4],
+      'Azula attacking: Big Score discards the Island and is copied (4 cards, 4 Treasures)',
+      [game.hand.length, countOf(game, 'Treasure'), game.graveyard.length],
+      [4, 4, 2],
     );
   }
   {
-    const game = board(['Fire Lord Azula'], ['Demand Answers']);
+    const game = board(['Fire Lord Azula'], ['Demand Answers', 'Island']);
     game.castInstantOrSorcery(game.hand[0]);
     check('Azula not attacking: no copy', game.hand.length, 2);
   }
   {
-    const game = board(['Storm of Saruman'], ['Demand Answers', 'Big Score']);
+    const game = board(
+      ['Storm of Saruman', 'Treasure'],
+      ['Demand Answers', 'Big Score', 'Island'],
+    );
     game.castInstantOrSorcery(game.hand[0]);
     const handAfterFirst = game.hand.length;
     game.castInstantOrSorcery(game.cardInHand('Big Score')!);
     check(
-      'Storm of Saruman: the second spell of the turn is copied',
+      'Storm of Saruman: the second spell of the turn is copied (Demand Answers sacrifices the Treasure)',
       [handAfterFirst, countOf(game, 'Treasure')],
-      [3, 4],
+      [4, 4],
     );
   }
   {
-    const game = board(['Prismari, the Inspiration'], ['Demand Answers']);
+    const game = board(
+      ['Prismari, the Inspiration'],
+      ['Demand Answers', 'Island'],
+    );
     game.spellsCast = 2;
     game.castInstantOrSorcery(game.hand[0]);
     check(

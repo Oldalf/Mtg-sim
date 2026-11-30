@@ -7,6 +7,7 @@
 import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
 import type { GameCore } from './game-core';
+import { rulesOf } from '../card-rules/card-rules';
 import {
   castInstantOrSorceryTriggers,
   copyNextInstantOrSorcery,
@@ -23,6 +24,13 @@ export function castAndResolveInstantOrSorcery(
   triggerOptions: Record<string, unknown>,
 ): boolean {
   const cost = game.effectiveCost(card, base, fromGraveyard);
+  const additionalCost = rulesOf(card)?.additionalCost;
+  if (additionalCost) {
+    // the additional cost (a discard) is paid only when the mana is there too
+    if (!additionalCost.canPay(game, card) || !game.canPay(cost, true))
+      return false;
+    additionalCost.pay(game, card);
+  }
   if (!game.pay(cost, true)) return false;
   game.takeCard(card, fromGraveyard ? 'graveyard' : 'hand');
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery

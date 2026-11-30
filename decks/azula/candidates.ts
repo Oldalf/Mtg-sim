@@ -22,7 +22,6 @@ import { findComboWin, goOffWithCombo, missingComboPiece } from './combos';
 import type { AzulaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
-import { firstMin } from '../../engine/util/lists';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -83,12 +82,12 @@ function addHandCardCandidate(
   switch (card.name) {
     case BIG_SCORE:
     case UNEXPECTED_WINDFALL:
+      // (the discard is the engine's additional cost)
       if (game.hand.length >= 2 && game.hand.length <= 6)
-        add(50 + bonus, cost, true, () => castDiscarding(game, card));
+        add(50 + bonus, cost, true, cast);
       return;
     case DEMAND_ANSWERS:
-      if (game.hand.length <= 6)
-        add(45 + bonus, cost, true, () => castDemandAnswers(game, card));
+      if (game.hand.length <= 6) add(45 + bonus, cost, true, cast);
       return;
     case FRANTIC_SEARCH:
       add(40 + bonus, cost, true, cast);
@@ -197,30 +196,6 @@ function addXSpellCandidate(
     game.chosenX = x;
     return castIt();
   });
-}
-
-/** Big Score and Unexpected Windfall: discard our least wanted other card as we cast it. */
-function castDiscarding(game: AzulaGame, card: CardDef): boolean {
-  if (!game.canPay(game.effectiveCost(card), true)) return false;
-  const others = game.hand.filter((other) => other !== card);
-  if (!others.length) return false;
-  const discarded = firstMin(others, (other) => game.discardValue(other));
-  game.moveCard(discarded, 'hand', 'graveyard');
-  game.say('  discard', discarded);
-  return game.castInstantOrSorcery(card);
-}
-
-/** Demand Answers: sacrifice a Treasure if we have one, else discard our least wanted card. */
-function castDemandAnswers(game: AzulaGame, card: CardDef): boolean {
-  if (!game.canPay(game.effectiveCost(card), true)) return false;
-  const treasure = game.battlefield.find(
-    (permanent) => permanent.card.name === 'Treasure' && !permanent.tapped,
-  );
-  if (treasure) {
-    game.sacrifice(treasure);
-    return game.castInstantOrSorcery(card);
-  }
-  return castDiscarding(game, card);
 }
 
 /** Before combat: equipment onto Azula (haste from Greaves or Boots while she is summoning sick; protection). */

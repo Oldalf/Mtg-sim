@@ -5,7 +5,27 @@ import type { CardDef } from '../cards/cards';
 import { TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import { firstMax, firstMin, sortDesc } from '../util/lists';
-import type { CardRules, HowCast } from './card-rules';
+import type { AdditionalCost, CardRules, HowCast } from './card-rules';
+import type { Permanent } from '../game/game-types';
+
+/** "As an additional cost to cast this spell, discard a card": our least wanted other card (discardValue). */
+const DISCARD_A_CARD: AdditionalCost = {
+  canPay: (game, spell) => game.hand.some((card) => card !== spell),
+  pay(game, spell) {
+    const others = game.hand.filter((card) => card !== spell);
+    const discarded = firstMin(others, (card) => game.discardValue(card));
+    game.moveCard(discarded, 'hand', 'graveyard');
+    game.say('  discard', discarded);
+  },
+};
+
+function untappedTreasure(game: GameCore): Permanent | null {
+  return (
+    game.battlefield.find(
+      (permanent) => permanent.card.name === 'Treasure' && !permanent.tapped,
+    ) ?? null
+  );
+}
 
 export const DRAW_SPELLS: CardRules[] = [
   {
@@ -37,8 +57,8 @@ export const DRAW_SPELLS: CardRules[] = [
   },
   {
     names: ['Big Score', 'Unexpected Windfall'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the discard (an additional cost) is paid by the deck that casts it (Azula's
-    // candidates); a copy doesn't pay it.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a free cast (Arcane Bombardment) doesn't pay the discard either.
+    additionalCost: DISCARD_A_CARD,
     resolve(game) {
       game.draw(2);
       game.createTokens(TREASURE, 2);
@@ -46,8 +66,18 @@ export const DRAW_SPELLS: CardRules[] = [
   },
   {
     names: ['Demand Answers'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the sacrifice or discard (an additional cost) is paid by the deck that casts it
-    // (Azula's candidates).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only a Treasure is sacrificed (never another artifact); a free cast doesn't
+    // pay the cost.
+    additionalCost: {
+      // sacrifice an artifact (an untapped Treasure) or discard a card
+      canPay: (game, spell) =>
+        untappedTreasure(game) !== null || DISCARD_A_CARD.canPay(game, spell),
+      pay(game, spell) {
+        const treasure = untappedTreasure(game);
+        if (treasure) game.sacrifice(treasure);
+        else DISCARD_A_CARD.pay(game, spell);
+      },
+    },
     resolve(game) {
       game.draw(2);
     },

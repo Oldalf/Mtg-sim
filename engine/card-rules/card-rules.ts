@@ -90,6 +90,12 @@ export interface ZoneAbility {
   resolve(game: GameCore, card: CardDef, chosen: Permanent[]): void;
 }
 
+/** An additional cost of a spell (CardRules.additionalCost). What is given up is the game's choice (discardValue). */
+export interface AdditionalCost {
+  canPay(game: GameCore, spell: CardDef): boolean;
+  pay(game: GameCore, spell: CardDef): void;
+}
+
 /** How a spell was cast, for a rule that cares. */
 export interface HowCast {
   fromGraveyard: boolean;
@@ -147,6 +153,9 @@ export interface CardRules {
   /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
    *  (Muldrotha; engine/game/graveyard-casting.ts). */
   typesPlayableFromGraveyard?: string[];
+  /** "As an additional cost to cast this spell" (Big Score: discard a card): paid as an instant or sorcery is cast
+   *  (engine/game/casting.ts), after the mana is known to be there; a copy doesn't pay it. */
+  additionalCost?: AdditionalCost;
   /** The damage it adds whenever a source of ours deals damage to an opponent (Fated Firepower: its fire counters);
    *  GameCore.damageOpponent adds it, opponentLosesLife (life loss) doesn't. */
   extraDamageToAnOpponent?(game: GameCore, permanent: Permanent): number;
