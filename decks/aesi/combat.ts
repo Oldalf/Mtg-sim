@@ -36,12 +36,13 @@ export function attackAsAesi(game: AesiGame): void {
   );
   // lands that are 2/2 creatures (Nature's Revolt, Natural Affinity, Sylvan Awakening): untapped ones that
   // aren't summoning sick (Awakening gives haste)
-  const landAttackers = game.landsCreatures()
+  const landAttackers = game.areOurLandsCreatures()
     ? game
         .landsOnBattlefield()
         .filter(
           (permanent) =>
-            !permanent.tapped && (!permanent.sick || game.awakened),
+            !permanent.tapped &&
+            (!permanent.sick || game.doOurLandsHaveHaste()),
         )
     : [];
   if (game.inArena()) {

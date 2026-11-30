@@ -84,6 +84,14 @@ export const FIREBENDING_SOLDIER = new CardDef(
 /** A goldfish game's stand-in for a creature card taken from an opponent's graveyard (Breach the Multiverse,
  *  Sepulchral Primordial): there are no graveyards to look at, so a vanilla 5/5 (Pontus, 2026-11-19). */
 export const STOLEN_CREATURE = makeToken('Stolen creature', 5, 5);
+/** A goldfish game's stand-in for a card Eternal Dominion takes from an opponent's library: a land of any colour. */
+export const STOLEN_LAND = new CardDef('Stolen land', {
+  name: 'Stolen land',
+  type_line: 'Land',
+  oracle: '{T}: Add one mana of any color.',
+} as never);
+/** Endless Swarm's. */
+export const SNAKE = makeToken('Snake', 1, 1, 'green');
 /** Undercellar Sweep's, tapped and attacking. */
 export const SOLDIER = makeToken('Soldier', 1, 1, 'white');
 /** Genku, Future Shaper's three, one of each a turn. */

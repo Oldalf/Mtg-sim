@@ -229,7 +229,7 @@ function findRetreatLoops(
     else if (effect === 'copy') loops.copy = true;
     else if (
       permanent.card.name === 'Soratami Mirror-Mage' &&
-      game.landsCreatures()
+      game.areOurLandsCreatures()
     )
       loops.lock = true;
   }
@@ -244,7 +244,7 @@ function findKodamaMelokuLoop(
   const netMana =
     context.manaPerReplayedLand +
     context.cobraBonus +
-    (game.hasUntapper() && game.landsCreatures() ? 1 : 0) -
+    (game.hasUntapper() && game.areOurLandsCreatures() ? 1 : 0) -
     1;
   if (
     context.hasKodamaAndMeloku &&
@@ -279,15 +279,17 @@ function completeLoops(
     if (game.isOnBattlefield(MINDSWEEPER)) loops.mill = true;
     if (game.isOnBattlefield(MELOKU)) loops.tokens = true;
     if (game.isOnBattlefield(UYO) && uyoTarget(game, 99)) loops.copy = true;
-    if (game.isOnBattlefield('Soratami Mirror-Mage') && game.landsCreatures())
+    if (
+      game.isOnBattlefield('Soratami Mirror-Mage') &&
+      game.areOurLandsCreatures()
+    )
       loops.lock = true;
   }
   // Omniscience + Onnas with lands as creatures: Kiri-Onna bounces a land every time
   if (
     loops.draw &&
     loops.how[0]?.startsWith('Omniscience') &&
-    (game.revolt ||
-      game.affinity ||
+    (game.areAllLandsCreatures() ||
       game.hand.some((card) => card.name === AFFINITY || card.name === REVOLT))
   )
     loops.lock = true;
@@ -384,12 +386,9 @@ export function solveLoops(game: AesiGame): boolean {
  *  Blue Sun's Zenith (drawn again each time with endless draws). */
 export function winFromLoops(game: AesiGame, loops: Loops): boolean {
   if (loops.lock && game.config.land_lock_win) {
-    const otherCard =
-      !game.revolt && !game.affinity
-        ? game.hand.find(
-            (card) => card.name === AFFINITY || card.name === REVOLT,
-          )
-        : undefined;
+    const otherCard = !game.areAllLandsCreatures()
+      ? game.hand.find((card) => card.name === AFFINITY || card.name === REVOLT)
+      : undefined;
     if (otherCard) {
       if (
         otherCard.name === AFFINITY
@@ -398,7 +397,7 @@ export function winFromLoops(game: AesiGame, loops: Loops): boolean {
       )
         game.say(`(${otherCard.name}: lands are creatures)`);
     }
-    if (game.revolt || game.affinity) {
+    if (game.areAllLandsCreatures()) {
       game.locked = true;
       for (let i = 0; i < game.opponentLibrarySizes.length; i++)
         if (game.firstOpponentDeadTurn === null)
@@ -500,7 +499,8 @@ export function castZenithWithX(
   card: CardDef,
   xValue: number,
 ): boolean {
-  if (game.epic || !game.pay(card.cost.withGeneric(xValue), true)) return false;
+  if (!game.canCastSpells() || !game.pay(card.cost.withGeneric(xValue), true))
+    return false;
   game.takeCardIfThere(card, 'hand');
   game.spellsCast += 1;
   game.putCard(card, 'library');
@@ -554,7 +554,7 @@ export function canPayKeepingReserve(game: AesiGame, cost: Cost): boolean {
 }
 
 export function castForLoops(game: AesiGame): boolean {
-  if (game.epic) return false;
+  if (!game.canCastSpells()) return false;
   if (game.command.length) {
     const card = game.command[0];
     if (
@@ -603,7 +603,10 @@ export function setUpNextTurnWin(game: AesiGame, loops: Loops): void {
     (permanent) =>
       permanent.card === TOK.illusionArmy || permanent.card === TOK.snakeArmy,
   );
-  if (hasArmy || game.dominionCopies >= (game.config.dominion_win as number))
+  if (
+    hasArmy ||
+    game.eternalDominionCopies() >= (game.config.dominion_win as number)
+  )
     return;
   if (loops.tokens) {
     game.enter(TOK.illusionArmy, 'token', { token: true });
@@ -620,10 +623,10 @@ export function setUpNextTurnWin(game: AesiGame, loops: Loops): void {
     ) {
       if (card.name === SWARM) {
         game.enter(TOK.snakeArmy, 'token', { token: true });
-        game.swarmCopies = 99;
+        game.epicSpells = [...game.epicSpells, ...new Array(98).fill(card)]; // 99 copies each upkeep
         game.loopWinHow = 'Uyo copies Endless Swarm (attack next turn)';
       } else {
-        game.dominionCopies = 99;
+        game.epicSpells = [...game.epicSpells, ...new Array(98).fill(card)]; // 99 copies: a win next upkeep
         game.loopWinHow = 'Uyo copies Eternal Dominion (win next upkeep)';
       }
       game.say(`LOOP: Uyo copies ${card.name} over and over`);

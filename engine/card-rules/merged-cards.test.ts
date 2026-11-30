@@ -323,6 +323,53 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // lands as creatures (U1b step 5a): a land creature that entered this turn taps for mana only with haste
+    const game = newGame(allDecks);
+    const forest = putOnBattlefield(game, 'Forest');
+    forest.sick = true; // it entered this turn
+    const manaBefore = game.manaSourceKind(forest);
+    game.resolve(C.get('Natural Affinity'));
+    const manaAsACreature = game.manaSourceKind(forest);
+    game.resolve(C.get('Sylvan Awakening'));
+    check(
+      'Natural Affinity: a land that entered this turn is a summoning-sick creature; Sylvan Awakening gives it haste',
+      [manaBefore, manaAsACreature, game.manaSourceKind(forest)],
+      ['G', null, 'G'],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    for (const name of ['Endless Swarm', 'Island', 'Island', 'Ponder'])
+      game.putCard(C.get(name), 'hand');
+    game.pool.G = 8;
+    game.castInstantOrSorcery(C.get('Endless Swarm'));
+    const snakes = () =>
+      game.battlefield.filter((permanent) => permanent.card.name === 'Snake')
+        .length;
+    const snakesAfterCast = snakes();
+    game.pool.U = 1;
+    const isPonderCast = game.castInstantOrSorcery(game.hand[2]);
+    game.upkeepTriggersOfTheGame();
+    check(
+      'Endless Swarm: a Snake per card in hand, epic stops spells, a copy at our upkeep',
+      [snakesAfterCast, isPonderCast, snakes()],
+      [3, false, 6],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Kodama of the East Tree');
+    for (const name of ['Forest', 'Forest', 'Llanowar Elves'])
+      game.putCard(C.get(name), 'hand');
+    game.putLandFromHand(game.hand[0]);
+    check(
+      'Kodama of the East Tree: a land enters, a permanent card of mana value 0 (a land) is put from hand',
+      game.landsOnBattlefield().length,
+      2,
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

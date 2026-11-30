@@ -51,12 +51,10 @@ import {
   RAMP,
   REDUCERS,
   RETREAT,
-  REVOLT,
   SAGA,
   SIEGE_DEFENSE,
   SKYCLAVE,
   SPIRITS,
-  STOLEN_LAND,
   SWARM,
   TOK,
   UYO,
@@ -66,7 +64,6 @@ import {
 import { findLoops, solveLoops } from './loops';
 import type { Loops } from './loops';
 import { buildCandidates, chooseLandTutorTarget } from './candidates';
-import { resolveAesiSpell } from './spells';
 import { attackAsAesi, attackTheSiege, defeatTheSiege } from './combat';
 import {
   entersUntapped,
@@ -81,6 +78,7 @@ import {
   returnLandForGrowthChamber,
 } from './land-drops';
 import * as C from '../../engine/cards/cards';
+import { SNAKE } from '../../engine/cards/tokens';
 import { CardDef, Cost, makeToken } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -92,7 +90,7 @@ import {
   Zone,
 } from '../../engine/game/game-types';
 import { Game } from '../../engine/game/game';
-import { firstMax, removeIfPresent } from '../../engine/util/lists';
+import { removeIfPresent } from '../../engine/util/lists';
 import { fetchLand } from '../../engine/game/land-search';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { MULLIGAN } from './mulligan';
@@ -108,17 +106,10 @@ export class AesiGame extends Game<AesiGame> {
   }
   override colors = ['G', 'U'];
   dropsUsed = 0; // land drops used this turn
-  epic = false; // an epic spell resolved: no more spells for the rest of the game
-  swarmCopies = 0; // Endless Swarm epic copies each upkeep
-  dominionCopies = 0; // Eternal Dominion epic copies each upkeep
   infMana = false; // a loop gives endless mana this turn
-  kodamaBusy = false; // a permanent is being put onto the battlefield by Kodama (it doesn't trigger Kodama)
   comboKey: string | null = null; // the loop solver skips a board it has already looked at
   footstepsExiled = false; // Beanstalk Giant on an adventure: castable from exile
   loopWinHow: string | null = null; // how the game was won (for the stats and the trace)
-  revolt = false; // Nature's Revolt: all lands are 2/2 creatures
-  affinity = false; // Natural Affinity this turn: all lands are 2/2 creatures
-  awakened = false; // Sylvan Awakening until our next turn: our lands are 2/2 creatures with haste
   // ---- measures for --diag (they change nothing in the game)
   aesiOut: number | null = null; // the turn Aesi first entered the battlefield
   aesiDraw: number | null = null; // the first turn a land entered while Aesi was out (his first landfall draw)
@@ -126,13 +117,9 @@ export class AesiGame extends Game<AesiGame> {
   landsEnd: number[] = []; // lands on the battlefield at the end of each turn
   locked = false; // every opponent's land bounced over and over (counts as a win with land_lock_win)
 
-  /** Lands are creatures now (a land that entered this turn then can't tap for mana, unless it has haste). */
-  landsCreatures(): boolean {
-    return this.revolt || this.affinity || this.awakened;
-  }
   /** A replayed land taps for mana this turn (not when it's a summoning-sick creature). */
   replayMana(): number {
-    return this.landsCreatures() && !this.awakened ? 0 : 1;
+    return this.areOurLandsCreatures() && !this.doOurLandsHaveHaste() ? 0 : 1;
   }
   override areOpponentsBeaten(): boolean {
     return this.locked || super.areOpponentsBeaten();
@@ -283,7 +270,7 @@ export class AesiGame extends Game<AesiGame> {
               permanent.card === TOK.illusionArmy ||
               permanent.card === TOK.snakeArmy,
           ) ||
-          game.dominionCopies >= (game.config.dominion_win as number)
+          game.eternalDominionCopies() >= (game.config.dominion_win as number)
         ) {
           killSearcher.lastLine.push({
             kind: 'logged',
@@ -308,7 +295,7 @@ export class AesiGame extends Game<AesiGame> {
   override logToken(name: string): CardDef | null {
     const lowerCaseName = name.toLowerCase();
     if (lowerCaseName.includes('illusion')) return TOK.illusion;
-    if (lowerCaseName.includes('snake')) return TOK.snake;
+    if (lowerCaseName.includes('snake')) return SNAKE;
     if (lowerCaseName.includes('elemental'))
       return makeToken(
         'Elemental',
@@ -448,22 +435,19 @@ export class AesiGame extends Game<AesiGame> {
     if (this.aesiDraw === null && this.isOnBattlefield(AESI))
       this.aesiDraw = this.turn;
     landEnterTrigger(this, permanent, _gone);
-    for (const otherPermanent of this.battlefield.slice()) {
-      const name = otherPermanent.card.name;
-      // the engine's landfall cards (Aesi, Lotus Cobra, Druid Class, Khalni...), then Aesi's own, in battlefield order
-      if (landfallTriggerOf(this, otherPermanent, permanent)) continue;
-      if (name === RETREAT) this.retreat(true);
-      else if (name === RAFT) this.retreat(false);
-    }
-    if (!this.kodamaBusy) this.kodamaTrigger(permanent.card.manaValue);
+    // the engine's landfall cards (Aesi, Lotus Cobra, Druid Class, Khalni, Retreat to Coralhelm, Kodama...), in
+    // battlefield order
+    for (const otherPermanent of this.battlefield.slice())
+      landfallTriggerOf(this, otherPermanent, permanent);
   }
   /** Retreat or Elven Raft-Steerer on a landfall: Retreat's tap/untap mode, and Retreat alone can scry. */
   hasUntapper(): boolean {
     return this.isOnBattlefield(RETREAT) || this.isOnBattlefield(RAFT);
   }
-  /** Retreat to Coralhelm: untap a tapped "put" creature (if there's a land to put), Dokai or Loot; else scry 1
-   *  (Retreat only). */
-  retreat(scry: boolean): void {
+  /** Retreat to Coralhelm and Elven Raft-Steerer (their rules: engine/card-rules/landfall.ts): untap a tapped "put"
+   *  creature (if there's a land to put), Dokai or Loot; with lands as creatures, a tapped land that can tap for mana
+   *  again; else none (Retreat scries 1). */
+  override creatureToUntapOnLandfall(_source: Permanent): Permanent | null {
     const tapped = this.battlefield.filter(
       (permanent) =>
         permanent.tapped && !permanent.sick && permanent.card.isCreature,
@@ -482,49 +466,24 @@ export class AesiGame extends Game<AesiGame> {
       tapped.find(
         (permanent) => permanent.card.name === 'Loot, Exuberant Explorer',
       );
-    if (otherPermanent) otherPermanent.tapped = false;
-    else if (this.landsCreatures()) {
-      // lands are creatures: untap a tapped land that can tap for mana again
-      const anotherPermanent = this.landsOnBattlefield().find(
+    if (otherPermanent) return otherPermanent;
+    if (!this.areOurLandsCreatures()) return null;
+    // lands are creatures: a tapped land that can tap for mana again
+    return (
+      this.landsOnBattlefield().find(
         (permanent) =>
           permanent.tapped &&
-          (!permanent.sick || this.awakened) &&
+          (!permanent.sick || this.doOurLandsHaveHaste()) &&
           this.manaSourceKind(permanent, true),
-      );
-      if (anotherPermanent) anotherPermanent.tapped = false;
-      else if (scry) this.scry(1);
-    } else if (scry) this.scry(1);
-  }
-  /** Kodama of the East Tree: another permanent entered (not put by Kodama): put a permanent card with
-   *  equal or lesser mana value from hand onto the battlefield. */
-  kodamaTrigger(manaValue: number): void {
-    if (!this.isOnBattlefield(KODAMA)) return;
-    const perms = this.hand.filter(
-      (card) =>
-        card.manaValue <= manaValue &&
-        (card.land !== null ||
-          card.name === INVASION || // a battle
-          card.types.has('creature') ||
-          card.types.has('artifact') ||
-          card.types.has('enchantment')),
+      ) ?? null
     );
-    if (!perms.length) return;
-    const nonland = perms.filter((card) => card.land === null);
-    const otherCard = nonland.length
-      ? firstMax(nonland, (card) => this.battlefieldValue(card))
-      : this.chooseLand(perms);
-    this.kodamaBusy = true;
-    try {
-      if (otherCard.land !== null)
-        this.putLand(otherCard, 'hand', 'Kodama puts');
-      else {
-        this.takeCardIfThere(otherCard, 'hand');
-        this.say('Kodama puts', otherCard);
-        this.enter(otherCard);
-      }
-    } finally {
-      this.kodamaBusy = false;
-    }
+  }
+  /** Kodama of the East Tree (its rule: engine/card-rules/landfall.ts): the nonland card we want most on the
+   *  battlefield, else the land chooseLand picks. */
+  override permanentCardToPutFromHand(cards: CardDef[]): CardDef | null {
+    return cards.some((card) => card.land === null)
+      ? super.permanentCardToPutFromHand(cards)
+      : this.chooseLand(cards);
   }
 
   override onEnter(permanent: Permanent, _from: Zone): void {
@@ -533,14 +492,11 @@ export class AesiGame extends Game<AesiGame> {
     super.onEnter(permanent, _from); // the engine's enter triggers (Haru-Onna, Wood Elves, Druid Class...)
     if (name === SAGA) permanent.counters = 1;
     if (name === SAGA) this.extraLandDropsThisTurn += 1; // chapter I: an additional land this turn
-    if (name === REVOLT) this.revolt = true;
     if (name === INVASION && !permanent.token) {
       permanent.counters = SIEGE_DEFENSE; // (a battle: its defense counters)
       this.fetchBasic({ tapped: true });
       this.fetchBasic({ tapped: true });
     }
-    if (!this.kodamaBusy && permanent.land === null && name !== KODAMA)
-      this.kodamaTrigger(permanent.card.manaValue);
   }
 
   // ================================================================ mana
@@ -577,45 +533,14 @@ export class AesiGame extends Game<AesiGame> {
     }
     return mana;
   }
-  override manaSourceKind(
-    permanent: Permanent,
-    ignoreSick = false,
-  ): string | null {
-    if (
-      permanent.land !== null &&
-      permanent.sick &&
-      !ignoreSick &&
-      (this.revolt || this.affinity) &&
-      !this.awakened
-    )
-      return null;
-    return super.manaSourceKind(permanent, ignoreSick);
-  }
   override pay(cost: Cost, isInstantOrSorcery = false, commit = true): boolean {
     if (this.infMana) return true;
     return super.pay(cost, isInstantOrSorcery, commit);
   }
   override castPerm(card: CardDef, fromCommand = false): boolean {
-    if (this.epic) return false;
     const wasCast = super.castPerm(card, fromCommand);
     if (wasCast && SPIRITS.has(card.name)) this.spiritCast();
     return wasCast;
-  }
-  override castInstantOrSorcery(
-    card: CardDef,
-    fromGraveyard = false,
-    base: Cost | null = null,
-    mode: string | null = null,
-    triggers: Record<string, unknown> = {},
-  ): boolean {
-    if (this.epic) return false;
-    return super.castInstantOrSorcery(
-      card,
-      fromGraveyard,
-      base,
-      mode,
-      triggers,
-    );
   }
   /** A Spirit was cast: Haru-Onna and Kiri-Onna may return to hand (only worth it with Omniscience). */
   spiritCast(): void {}
@@ -646,8 +571,6 @@ export class AesiGame extends Game<AesiGame> {
     this.dropsUsed = 0;
     this.infMana = false;
     this.comboKey = null;
-    this.affinity = false;
-    this.awakened = false; // Sylvan Awakening lasts until our next turn
     this.lastLoopSay = '';
   }
 
@@ -675,19 +598,17 @@ export class AesiGame extends Game<AesiGame> {
       this.resolve(entry.card);
       this.putCard(entry.card, 'graveyard');
     }
-    // epic copies (Endless Swarm makes a Snake for each card in hand; Eternal Dominion takes a card)
-    if (this.dominionCopies >= (this.config.dominion_win as number)) {
+    // Eternal Dominion's copies (the engine resolves them after this upkeep: epic.ts): enough of them take the
+    // opponents' best cards, a win
+    if (this.eternalDominionCopies() >= (this.config.dominion_win as number)) {
       this.say(
-        `Eternal Dominion: ${this.dominionCopies} copies take the opponents' best cards -> win`,
+        `Eternal Dominion: ${this.eternalDominionCopies()} copies take the opponents' best cards -> win`,
       );
       for (let i = 0; i < this.life.length; i++)
         if (this.isOpponentAlive(i)) this.damageOpponent(i, this.life[i]);
       this.loopWinHow = 'Eternal Dominion copies';
       return;
     }
-    for (let i = 0; i < this.swarmCopies; i++)
-      this.makeSnakes(this.hand.length);
-    for (let i = 0; i < this.dominionCopies; i++) this.putStolenLand();
     // the Saga's next chapter (really after the draw step; close enough)
     for (const permanent of this.battlefield.filter(
       (otherPermanent) => otherPermanent.card.name === SAGA,
@@ -715,25 +636,23 @@ export class AesiGame extends Game<AesiGame> {
     super.putCard(card === SKYCLAVE ? C.get(INVASION) : card, toZone);
   }
 
-  putStolenLand(): void {
-    const permanent = new Permanent(STOLEN_LAND, STOLEN_LAND.land);
-    permanent.sick = false;
-    this.putOntoBattlefield(permanent);
-    this.say('Eternal Dominion takes a land');
-    this.onLandEnter(permanent, false);
+  /** The Eternal Dominion copies that resolve at each upkeep (engine epic.ts). */
+  eternalDominionCopies(): number {
+    return this.epicSpells.filter((spell) => spell.name === DOMINION).length;
   }
-  makeSnakes(count: number): void {
-    if (count <= 0) return;
-    if (count >= 40) {
-      // a horde: one ground "army" (opponents block half of it)
-      const permanent = this.enter(TOK.snake, 'token', { token: true });
-      permanent.counters = Math.ceil(count / 2) - 1;
-      this.say(`Endless Swarm: ${count} Snakes`);
-      return;
-    }
-    for (let i = 0; i < count; i++)
-      this.enter(TOK.snake, 'token', { token: true });
+  /** Endless Swarm with 40 cards or more in hand: one ground "army" token stands for the horde (the opponents block
+   *  half of it), so the game stays fast. */
+  override createTokens(
+    card: CardDef,
+    count = 1,
+    options: { tapped?: boolean } = {},
+  ): Permanent[] {
+    if (card !== SNAKE || count < 40)
+      return super.createTokens(card, count, options);
+    const army = super.createTokens(card, 1, options);
+    for (const permanent of army) permanent.counters = Math.ceil(count / 2) - 1;
     this.say(`Endless Swarm: ${count} Snakes`);
+    return army;
   }
 
   override endTurn(): void {
@@ -810,7 +729,11 @@ export class AesiGame extends Game<AesiGame> {
     _fromGraveyard: boolean,
     _trig: Record<string, unknown>,
   ): void {
-    if (!UYO_COPY.has(card.name) || !this.isOnBattlefield(UYO) || this.epic)
+    if (
+      !UYO_COPY.has(card.name) ||
+      !this.isOnBattlefield(UYO) ||
+      !this.canCastSpells()
+    )
       return;
     const basics = this.landsOnBattlefield().filter((permanent) =>
       this.untappedLand(permanent.card),
@@ -837,16 +760,6 @@ export class AesiGame extends Game<AesiGame> {
       `Uyo copies ${card.name} (returning ${landsToReturn.map((permanent) => permanent.card.name).join(', ')})`,
     );
     this.resolve(card, false, 'copy');
-  }
-
-  // ================================================================ spells
-  override resolve(
-    card: CardDef,
-    fromGraveyard = false,
-    mode: string | null = null,
-  ): void {
-    if (!resolveAesiSpell(this, card, mode))
-      super.resolve(card, fromGraveyard, mode);
   }
 
   // ================================================================ the planner's score

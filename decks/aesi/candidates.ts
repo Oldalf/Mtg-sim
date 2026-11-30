@@ -89,7 +89,7 @@ export function buildCandidates(game: AesiGame, main2: boolean): Candidate[] {
     });
   const isEarly = game.landsOnBattlefield().length < 8;
   addLandCandidate(game, add);
-  if (game.epic) {
+  if (!game.canCastSpells()) {
     // an epic spell resolved: only abilities from now on
     abilityCandidates(game, add, main2);
     return candidates;

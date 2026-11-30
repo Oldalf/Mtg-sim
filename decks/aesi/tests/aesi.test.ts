@@ -3,6 +3,7 @@ import * as C from '../../../engine/cards/cards';
 import { Cost } from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
+import { SNAKE } from '../../../engine/cards/tokens';
 import { CFG } from '../config';
 import { keepsHand, DEFAULT_MULLIGAN } from '../../../engine/game/mulligan';
 import { MULLIGAN } from '../mulligan';
@@ -244,7 +245,7 @@ export function runAesiTests(): boolean {
   game.checkKill();
   check(
     'Uyo + Retreat + Atlas + Endless Swarm: Snake army, epic',
-    [army(game), game.epic],
+    [army(game), !game.canCastSpells()],
     [true, true],
   );
 
@@ -289,10 +290,11 @@ export function runAesiTests(): boolean {
   );
   game.castInstantOrSorcery(C.get(SWARM));
   const snakes = () =>
-    game.battlefield.filter((permanent) => permanent.card === TOK.snake).length;
+    game.battlefield.filter((permanent) => permanent.card === SNAKE).length;
   const snakesBefore = snakes();
   const cast = game.castInstantOrSorcery(C.get('Growth Spiral'));
   game.upkeep();
+  game.upkeepTriggersOfTheGame(); // the epic copy
   check(
     'Endless Swarm: 3 Snakes, no more spells, 3 more next upkeep',
     [snakesBefore, cast, snakes()],
@@ -318,31 +320,31 @@ export function runAesiTests(): boolean {
   // ---- lands as creatures (Nature's Revolt, Natural Affinity, Sylvan Awakening)
   // Nature's Revolt: a replayed land is a summoning-sick creature (no mana), so Kodama + Meloku stops paying for itself
   game = board([KODAMA, MELOKU, "Nature's Revolt"]);
-  game.revolt = true;
+  game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     "Nature's Revolt breaks Kodama + Meloku (replayed lands can't tap)",
     game.loops().landfall,
     false,
   );
   game = board([KODAMA, MELOKU, "Nature's Revolt", RETREAT]);
-  game.revolt = true;
+  game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     '  ... but with Retreat (it untaps an older land each time) it works again',
     game.loops().landfall,
     true,
   );
   game = board([KODAMA, MELOKU, "Nature's Revolt", COBRA]);
-  game.revolt = true;
+  game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check('  ... and with Lotus Cobra', game.loops().landfall, true);
   game = board([MELOKU, RETREAT, 'Walking Atlas', "Nature's Revolt"]);
-  game.revolt = true;
+  game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     "Nature's Revolt breaks Retreat + Atlas + Meloku",
     game.loops().landfall,
     false,
   );
   game = board([MELOKU, RETREAT, 'Walking Atlas', 'Sylvan Awakening']);
-  game.awakened = true;
+  game.areOurLandsCreaturesWithHasteUntilOurTurn = true; // Sylvan Awakening
   check(
     "Sylvan Awakening doesn't (haste: replayed lands still tap)",
     game.loops().landfall,
@@ -350,7 +352,7 @@ export function runAesiTests(): boolean {
   );
   // a land that entered this turn can't tap under Revolt
   game = board(["Nature's Revolt"], ['Forest']);
-  game.revolt = true;
+  game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   game.playLandVia();
   check(
     "Nature's Revolt: the land played this turn makes no mana",

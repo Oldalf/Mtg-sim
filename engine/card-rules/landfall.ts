@@ -3,6 +3,8 @@
  */
 import { BEAST, FOOD, TREASURE } from '../cards/tokens';
 import type { CardRules } from './card-rules';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
 import type { ActivatedAbility } from './card-rules';
 import { fetchLand } from '../game/land-search';
 
@@ -144,4 +146,62 @@ export const LANDFALL: CardRules[] = [
     names: ['Azusa, Lost but Seeking'],
     landDropsItGives: () => 2,
   },
+  {
+    names: ['Retreat to Coralhelm'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the tap mode isn't modelled (only untapping ours)
+    onLandfall(game, retreat) {
+      if (!untapCreatureOnLandfall(game, retreat)) game.scry(1);
+    },
+  },
+  {
+    names: ['Elven Raft-Steerer'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: tapping an opponent's creature isn't modelled
+    onLandfall(game, raftSteerer) {
+      untapCreatureOnLandfall(game, raftSteerer);
+    },
+  },
+  {
+    names: ['Kodama of the East Tree'],
+    onLandfall(game, _kodama, land) {
+      putPermanentWithKodama(game, land);
+    },
+    onAnotherOfOursEnters(game, _kodama, entered) {
+      if (entered.land === null) putPermanentWithKodama(game, entered);
+    },
+  },
 ];
+
+/** "Untap target creature you control": the one the deck picks (creatureToUntapOnLandfall). False if none. */
+function untapCreatureOnLandfall(game: GameCore, source: Permanent): boolean {
+  const creature = game.creatureToUntapOnLandfall(source);
+  if (!creature) return false;
+  creature.tapped = false;
+  return true;
+}
+
+/** True while Kodama of the East Tree puts a card onto the battlefield (that card doesn't trigger it). */
+let isKodamaPuttingACard = false;
+
+/** Kodama of the East Tree: another permanent of ours entered; we may put a permanent card with equal or lesser mana
+ *  value from hand onto the battlefield (the deck picks: permanentCardToPutFromHand). */
+function putPermanentWithKodama(game: GameCore, entered: Permanent): void {
+  if (isKodamaPuttingACard) return;
+  const cards = game.hand.filter(
+    (card) =>
+      !card.isInstantOrSorcery && card.manaValue <= entered.card.manaValue,
+  );
+  if (!cards.length) return;
+  const card = game.permanentCardToPutFromHand(cards);
+  if (!card) return;
+  isKodamaPuttingACard = true;
+  try {
+    if (card.land !== null) game.putLandFromHand(card);
+    else {
+      game.takeCardIfThere(card, 'hand');
+      game.say('Kodama puts', card);
+      game.enter(card);
+    }
+  } finally {
+    isKodamaPuttingACard = false;
+  }
+}

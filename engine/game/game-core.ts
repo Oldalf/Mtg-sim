@@ -38,6 +38,7 @@ import {
   ELDRAZI_SPAWN,
   FOOD,
   STOLEN_CREATURE,
+  STOLEN_LAND,
   TREASURE,
 } from '../cards/tokens';
 import { Rng } from '../util/rng';
@@ -94,6 +95,7 @@ import {
 import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
 import { castPreparedSpell, entersPrepared } from './prepared';
+import { resolveEpicCopies } from './epic';
 import { triggerOnOpponentCast } from './opponent-cast-triggers';
 import { enterTriggerCount } from './trigger-doublers';
 import {
@@ -136,6 +138,7 @@ import {
   triggersOnCardDrawn,
   graveyardLeaveTriggers,
   hasStaticEffect,
+  makesAllLandsCreatures,
   millTriggers,
   multiplierFromPermanents,
   extraDamageToAnOpponent,
@@ -320,6 +323,13 @@ export abstract class GameCore<S = unknown> {
    *  after our upkeep. */
   creatureSpellsCastThisTurn = 0;
   lifeGainedThisTurn = 0;
+  /** Natural Affinity: every land is a 2/2 creature until end of turn (beginNextTurn clears it). */
+  areAllLandsCreaturesThisTurn = false;
+  /** Sylvan Awakening: our lands are 2/2 creatures with haste until our next turn (beginNextTurn clears it). */
+  areOurLandsCreaturesWithHasteUntilOurTurn = false;
+  /** The epic spells we cast (Endless Swarm): for the rest of the game we can't cast spells, and a copy of each
+   *  resolves at each of our upkeeps (upkeepTriggersOfTheGame). */
+  epicSpells: CardDef[] = [];
   /** Our creatures that died since our turn began (Emeritus of Woe). */
   creaturesDiedThisTurn = 0;
   /** Did a creature enter under our control since the last upkeep (ours or an opponent's)? The upkeep dispatchers
@@ -1826,6 +1836,7 @@ export abstract class GameCore<S = unknown> {
     mode: string | null = null,
     triggerOptions: Record<string, unknown> = {},
   ): boolean {
+    if (!this.canCastSpells()) return false;
     return castAndResolveInstantOrSorcery(
       this,
       card,
@@ -1836,9 +1847,10 @@ export abstract class GameCore<S = unknown> {
     );
   }
 
-  /** The upkeep triggers the game itself has: rebound, and the initiative (its holder ventures into Undercity). */
+  /** The upkeep triggers the game itself has: rebound, the epic spells' copies, and the initiative (its holder ventures into Undercity). */
   upkeepTriggersOfTheGame(): void {
     this.castReboundCards();
+    resolveEpicCopies(this);
     if (this.hasInitiative) ventureIntoDungeon(this, true);
   }
 
@@ -1905,6 +1917,7 @@ export abstract class GameCore<S = unknown> {
     }
   }
   castPerm(card: CardDef, fromCommand = false): boolean {
+    if (!this.canCastSpells()) return false;
     const manaSpent = this.manaToCast(card, fromCommand);
     if (!castPermanentSpell(this, card, fromCommand ? 'command' : 'hand'))
       return false;
@@ -2494,6 +2507,52 @@ export abstract class GameCore<S = unknown> {
     } finally {
       this.manaSpentOnSpellBeingCast = null;
     }
+  }
+  /** Can we cast spells? Not after an epic spell (epic.ts). */
+  canCastSpells(): boolean {
+    return this.epicSpells.length === 0;
+  }
+  /** Are all lands creatures (Nature's Revolt, Natural Affinity)? */
+  areAllLandsCreatures(): boolean {
+    return (
+      this.areAllLandsCreaturesThisTurn ||
+      (this.mayHaveStaticEffects && makesAllLandsCreatures(this))
+    );
+  }
+  /** Are our lands creatures (all lands, or ours with Sylvan Awakening)? A land that is a creature can't tap for
+   *  mana the turn it entered unless it has haste (mana-payment.ts). */
+  areOurLandsCreatures(): boolean {
+    return (
+      this.areOurLandsCreaturesWithHasteUntilOurTurn ||
+      this.areAllLandsCreatures()
+    );
+  }
+  /** Do our lands have haste (Sylvan Awakening)? */
+  doOurLandsHaveHaste(): boolean {
+    return this.areOurLandsCreaturesWithHasteUntilOurTurn;
+  }
+  /** Eternal Dominion: a card from an opponent's library onto the battlefield under our control. A goldfish
+   *  opponent's library is a stand-in: a land that taps for any colour. */
+  // CHECK WHEN ANOTHER DECK PLAYS IT: a pod doesn't search the real library (the stand-in land there too)
+  putCardFromOpponentLibrary(): void {
+    const permanent = new Permanent(STOLEN_LAND, STOLEN_LAND.land);
+    permanent.sick = false;
+    this.putOntoBattlefield(permanent);
+    this.say('Eternal Dominion takes a land');
+    this.onLandEnter(permanent, false);
+  }
+  /** The permanent card a card lets us put from hand onto the battlefield (Kodama of the East Tree), or null. Default:
+   *  the nonland card we want most on the battlefield, else a land. */
+  permanentCardToPutFromHand(cards: CardDef[]): CardDef | null {
+    const nonlandCards = cards.filter((card) => card.land === null);
+    if (nonlandCards.length)
+      return firstMax(nonlandCards, (card) => this.battlefieldValue(card));
+    return cards[0] ?? null;
+  }
+  /** The creature a landfall trigger untaps (Retreat to Coralhelm, Elven Raft-Steerer), or null for none (Retreat
+   *  then scries 1). Default: none. */
+  creatureToUntapOnLandfall(_source: Permanent): Permanent | null {
+    return null;
   }
   /** Casts a copy of a prepared creature's spell (prepared.ts). False when it can't. */
   castPreparedSpell(permanent: Permanent): boolean {

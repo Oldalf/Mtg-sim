@@ -13,6 +13,7 @@ import {
   copyNextInstantOrSorcery,
   EXILES_ITSELF,
 } from './spell-copies';
+import { startEpic } from './epic';
 
 /** Pays for the spell, casts it from hand or graveyard and resolves it. False when it can't be paid. */
 export function castAndResolveInstantOrSorcery(
@@ -53,6 +54,7 @@ export function castAndResolveInstantOrSorcery(
     return true;
   }
   game.resolve(card, fromGraveyard, mode);
+  if (card.keywords.has('epic')) startEpic(game, card);
   if (!fromGraveyard && card.keywords.has('rebound')) {
     // rebound: exiled as it resolves, cast again for free at our next upkeep
     game.putCard(card, 'exile');

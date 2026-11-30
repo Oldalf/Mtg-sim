@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts, lands-as-creatures.ts, epic.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -57,6 +57,8 @@ import { FREE_CASTS } from './free-casts';
 import { FLASH } from './flash';
 import { AIRBEND } from './airbend';
 import { PREPARED } from './prepared';
+import { LANDS_AS_CREATURES } from './lands-as-creatures';
+import { EPIC } from './epic';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -172,6 +174,8 @@ export interface CardRules {
   hasFlashWhen?(game: GameCore): boolean;
   /** "If you would lose unspent mana, that mana becomes red instead" (Ozai): engine/game/turn.ts moveToStep. */
   unspentManaBecomesRed?: boolean;
+  /** While it is on the battlefield, every land is a 2/2 creature (Nature's Revolt; GameCore.areAllLandsCreatures). */
+  makesAllLandsCreatures?: boolean;
   /** The additional land drops it gives each turn while it is on the battlefield. */
   landDropsItGives?(game: GameCore, permanent: Permanent): number;
   /** Another player's creature died (a pod only), while this is on our battlefield ("whenever another creature
@@ -413,6 +417,8 @@ for (const rules of [
   ...FLASH,
   ...AIRBEND,
   ...PREPARED,
+  ...LANDS_AS_CREATURES,
+  ...EPIC,
   ...AURAS_AND_EQUIPMENT,
 ])
   for (const name of rules.names) {
@@ -745,6 +751,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.onTappedForMana !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||
       rules.extraDamageToAnOpponent !== undefined ||
+      rules.makesAllLandsCreatures !== undefined ||
       rules.onOpponentLosesLife !== undefined ||
       rules.onWeLoseLife !== undefined ||
       rules.extraTokensWhenWeCreate !== undefined ||
@@ -973,6 +980,13 @@ export function spellCastTriggers(game: GameCore, spell: CardDef): void {
         rules.onWeCastSpell!(game, permanent, spell),
       );
   }
+}
+
+/** Does a permanent of ours make every land a creature (Nature's Revolt)? */
+export function makesAllLandsCreatures(game: GameCore): boolean {
+  return game.battlefield.some(
+    (permanent) => rulesOf(permanent.card)?.makesAllLandsCreatures,
+  );
 }
 
 /** Our permanents' "at the beginning of your second main phase" triggers. Entering our second main phase runs them

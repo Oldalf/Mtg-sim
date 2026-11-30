@@ -184,7 +184,7 @@ export function playLandsFromTopWithCase(game: AesiGame): void {
       game.dropsUsed += 1;
       game.putLand(top, 'library', 'play land from the top (Case)');
     } else if (
-      !game.epic &&
+      game.canCastSpells() &&
       top.land === null &&
       (top.isCreature || top.types.has('enchantment')) &&
       !HOLD.has(top.name) &&

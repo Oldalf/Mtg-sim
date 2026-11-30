@@ -107,7 +107,6 @@ export const SPIRITS = new Set([
 ]);
 export const TOK = {
   illusion: makeToken('Illusion', 1, 1, 'blue', ['flying']),
-  snake: makeToken('Snake', 1, 1, 'green'),
   /** Markers for endless 1/1s (so the sim knows a win is coming), logged as what they stand for. */
   illusionArmy: makeToken('Illusion army', 999, 999, 'blue', ['flying'], {
     loggedAs: { name: 'Illusion', power: 1, toughness: 1, copies: 999 },
@@ -116,12 +115,6 @@ export const TOK = {
     loggedAs: { name: 'Snake', power: 1, toughness: 1, copies: 999 },
   }),
 };
-/** A land Eternal Dominion takes from an opponent (any colour). */
-export const STOLEN_LAND = new CardDef('Stolen land', {
-  name: 'Stolen land',
-  type_line: 'Land',
-  oracle: '{T}: Add one mana of any color.',
-} as never);
 /** Invasion of Zendikar's back face: a 4/4 vigilance, haste creature that is also a land. If it leaves the
  *  battlefield it is Invasion of Zendikar again (AesiGame.putCard). */
 export const SKYCLAVE = new CardDef('Awakened Skyclave', {

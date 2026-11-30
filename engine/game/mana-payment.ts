@@ -81,6 +81,14 @@ export function manaSourceKindOf(
   if (permanent.card === ELDRAZI_SPAWN)
     return game.isKeepingExpendableManaBack ? null : 'C';
   if (permanent.land !== null) {
+    // a land that is a creature (Nature's Revolt...) can't tap the turn it entered, unless it has haste
+    if (
+      permanent.sick &&
+      !ignoreSick &&
+      game.areOurLandsCreatures() &&
+      !game.doOurLandsHaveHaste()
+    )
+      return null;
     // Energybending: every land is also an Island and a Swamp, so it taps for either colour
     if (
       game.isEnergybendingActive &&

@@ -145,6 +145,8 @@ export function beginNextTurn(game: GameCore): void {
   game.pool = emptyPool();
   game.highTidesThisTurn = game.muck = 0;
   game.isEnergybendingActive = false;
+  game.areAllLandsCreaturesThisTurn = false;
+  game.areOurLandsCreaturesWithHasteUntilOurTurn = false;
   game.spellsCast = game.isCast = 0;
   game.firstDrawDone = false;
   game.attacked = false;
