@@ -170,6 +170,9 @@ import {
   opponentUpkeepTriggers,
   otherPlayersEndStepTriggers,
   opponentSearchTriggers,
+  opponentDiscardTriggers,
+  otherPlayersCreatureEntersTriggers,
+  isOurLifeGainStoppedByOtherPlayers,
   creaturesDealtCombatDamageTriggers,
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
@@ -1064,6 +1067,7 @@ export abstract class GameCore<S = unknown> {
       this.takeCard(card, 'hand');
       this.toGraveyard(card);
       this.say('discard', card);
+      this.podAnnounceDiscards(1);
     }
   }
 
@@ -1166,6 +1170,8 @@ export abstract class GameCore<S = unknown> {
         this.untapLands(untap);
     reanimateAsAuraEnters(this, card);
     this.onEnter(permanent, from);
+    if (this.mayBeAffectedByOtherPlayers && this.isCreatureNow(permanent))
+      this.podAnnounceCreatureEnters(permanent);
     return permanent;
   }
 
@@ -1847,6 +1853,12 @@ export abstract class GameCore<S = unknown> {
   }
 
   gainLife(amount: number): void {
+    if (
+      amount > 0 &&
+      this.mayBeAffectedByOtherPlayers &&
+      isOurLifeGainStoppedByOtherPlayers(this)
+    )
+      return;
     this.myLife += amount;
     if (amount <= 0) return;
     this.lifeGainedThisTurn += amount;
@@ -1956,6 +1968,7 @@ export abstract class GameCore<S = unknown> {
    *  step (Ob Nixilis, the Ascended), not the life we gained in ours. */
   startOfOtherPlayersTurn(): void {
     this.lifeGainedThisTurn = 0;
+    this.opponentLifeAtTurnStart = this.life.slice();
   }
 
   /** The beginning of another player's end step: the delayed triggers waiting for it, then our "each end step"
@@ -2770,6 +2783,23 @@ export abstract class GameCore<S = unknown> {
   podAnnounceDeath(_permanent: Permanent): void {}
   /** We sacrificed a permanent: tell the other players ("whenever a player sacrifices a permanent"). */
   podAnnounceSacrifice(_permanent: Permanent): void {}
+  /** We discarded `count` cards: tell the other players ("whenever an opponent discards a card": Sangromancer). */
+  podAnnounceDiscards(_count: number): void {}
+  /** Opponent discarded `count` cards (a pod only). */
+  onOpponentDiscards(count: number): void {
+    opponentDiscardTriggers(this, count);
+  }
+  /** A creature of ours entered and a deck at the table watches that (a pod only: Selvala). */
+  podAnnounceCreatureEnters(_permanent: Permanent): void {}
+  /** A creature entered under another player's control, whose game is `controller` (a pod only). */
+  onOtherPlayersCreatureEnters(entered: Permanent, controller: GameCore): void {
+    otherPlayersCreatureEntersTriggers(this, entered, controller);
+  }
+  /** The greatest power among the other players' creatures: -Infinity with none (always in a goldfish game; a pod's
+   *  Game reads the table). Selvala compares with it. */
+  greatestPowerAmongOtherPlayersCreatures(): number {
+    return -Infinity;
+  }
   /** We searched our library (searchLibrary): tell the other players ("whenever an opponent searches their library"). */
   podAnnounceLibrarySearch(): void {}
   /** Opponent `searcherSlot` searched its library (a pod only): Ob Nixilis, Unshackled. */

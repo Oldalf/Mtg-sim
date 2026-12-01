@@ -16,6 +16,7 @@ const DISCARD_A_CARD: AdditionalCost = {
     const discarded = firstMin(others, (card) => game.discardValue(card));
     game.moveCard(discarded, 'hand', 'graveyard');
     game.say('  discard', discarded);
+    game.podAnnounceDiscards(1);
   },
 };
 
@@ -47,6 +48,7 @@ export const DRAW_SPELLS: CardRules[] = [
       const handSize = game.hand.length;
       for (const discarded of game.takeAllCards('hand'))
         game.toGraveyard(discarded);
+      game.podAnnounceDiscards(handSize);
       game.draw(game.opponentsWheelTheirHands(handSize));
     },
   },

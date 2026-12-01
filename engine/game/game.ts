@@ -207,6 +207,20 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
     return this.arena?.permanentsAffectingOtherPlayers(this) ?? [];
   }
+  override podAnnounceDiscards(count: number): void {
+    if (this.inArena() && count > 0) this.arena!.announceDiscards(this, count);
+  }
+  override podAnnounceCreatureEnters(permanent: Permanent): void {
+    if (this.inArena()) this.arena!.announceCreatureEnters(this, permanent);
+  }
+  override greatestPowerAmongOtherPlayersCreatures(): number {
+    if (this.arena === null) return -Infinity;
+    const powers: number[] = [];
+    for (let slot = 0; slot < this.life.length; slot++)
+      if (this.isOpponentAlive(slot))
+        powers.push(...this.arena.board(this, slot));
+    return Math.max(...powers);
+  }
   override podAnnounceLibrarySearch(): void {
     if (this.inArena()) this.arena!.announceLibrarySearch(this);
   }

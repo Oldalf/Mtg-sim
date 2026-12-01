@@ -110,6 +110,16 @@ export function buildArena(table: PodTable): Arena {
               })),
       );
     },
+    announceDiscards: (game, count) =>
+      table.runOffTurn(() => {
+        for (const opponent of table.livingOpponents(table.playerOf(game)))
+          table.games[opponent].onOpponentDiscards(count);
+      }),
+    announceCreatureEnters: (game, permanent) =>
+      table.runOffTurn(() => {
+        for (const opponent of table.livingOpponents(table.playerOf(game)))
+          table.games[opponent].onOtherPlayersCreatureEnters(permanent, game);
+      }),
     announceLibrarySearch: (game) =>
       table.runOffTurn(() => {
         const searcher = table.playerOf(game);
@@ -212,10 +222,12 @@ function everyOpponentDiscardsAndDraws(
   );
   for (const opponent of opponents) {
     const opponentGame = table.games[opponent];
+    const discardedCount = opponentGame.hand.length;
     for (const card of opponentGame.hand.slice()) {
       opponentGame.takeCard(card, 'hand');
       opponentGame.toGraveyard(card);
     }
+    opponentGame.podAnnounceDiscards(discardedCount);
     opponentGame.draw(cardsToDraw);
   }
   table.sayAs(

@@ -490,6 +490,7 @@ export class MerenGame extends CreatureDeckGame {
       this.takeCard(card, 'hand');
       this.toGraveyard(card);
       this.say('discard', card);
+      this.podAnnounceDiscards(1);
     }
   }
 

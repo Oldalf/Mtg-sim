@@ -788,6 +788,8 @@ function checkJunji(check: Check): void {
       announceDeath: () => {},
       announceSacrifice: () => {},
       announceLibrarySearch: () => {},
+      announceDiscards: () => {},
+      announceCreatureEnters: () => {},
       edict: () => {},
       handSize: () => handSize,
       creatureCardsOfGraveyard: (_game: MerenGame, slot: number) =>

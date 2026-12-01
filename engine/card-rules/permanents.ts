@@ -8,6 +8,7 @@ import { GOAT, LIFELINK_VAMPIRE, ZOMBIE } from '../cards/tokens';
 import { SHRIEKMAW } from '../game/answers';
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
 import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
 import { firstMax } from '../util/lists';
@@ -30,10 +31,9 @@ const DESTROY_CREATURE: Answer = {
 
 export const PERMANENTS: CardRules[] = [
   {
-    // another creature enters with more power than each other creature: a card. Its power is read after riot's
-    // counter and the other replacements (it enters with them).
-    // CHECK WHEN ANOTHER DECK PLAYS IT: in a pod, other players' creatures entering (their controller draws) and
-    // their creatures in the comparison; its mana ({G}, {T}: X mana in any colours, X the greatest power among our
+    // another creature enters with more power than each other creature (every player's): its controller draws a
+    // card. Its power is read after riot's counter and the other replacements (it enters with them).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its mana ({G}, {T}: X mana in any colours, X the greatest power among our
     // creatures) is played as X - 1 colourless: the {G} it costs is taken off the X.
     names: ['Selvala, Heart of the Wilds'],
     manaSourceKind(game) {
@@ -44,14 +44,11 @@ export const PERMANENTS: CardRules[] = [
       return greatestPower >= 2 ? `C${greatestPower - 1}` : null;
     },
     onAnotherOfOursEnters(game, _selvala, entered) {
-      if (!entered.card.isCreature) return;
-      const power = game.power(entered);
-      if (
-        game
-          .creatures()
-          .every((other) => other === entered || game.power(other) < power)
-      )
+      if (entered.card.isCreature && hasGreatestPower(game, entered))
         game.draw(1);
+    },
+    onOtherPlayersCreatureEnters(_game, _selvala, entered, controller) {
+      if (hasGreatestPower(controller, entered)) controller.draw(1);
     },
   },
   {
@@ -512,4 +509,15 @@ function returnBestCardToHand(
   const best = firstMax(allowed, (card) => game.returnToHandValue(card));
   game.takeCardIfThere(best, 'graveyard');
   game.putCard(best, 'hand');
+}
+
+/** Selvala: has this creature that just entered more power than each other creature, every player's? */
+function hasGreatestPower(game: GameCore, entered: Permanent): boolean {
+  const power = game.power(entered);
+  return (
+    power > game.greatestPowerAmongOtherPlayersCreatures() &&
+    game
+      .creatures()
+      .every((other) => other === entered || game.power(other) < power)
+  );
 }

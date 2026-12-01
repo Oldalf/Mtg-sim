@@ -335,6 +335,10 @@ export interface Arena {
   announceDeath(game: Game<unknown>, permanent: Permanent): void;
   /** We sacrificed a permanent: each other living player's `onOtherPlayerSacrifices` runs. */
   announceSacrifice(game: Game<unknown>, permanent: Permanent): void;
+  /** We discarded `count` cards: each other living player's `onOpponentDiscards` runs. */
+  announceDiscards(game: Game<unknown>, count: number): void;
+  /** A creature of ours entered: each other living player's `onOtherPlayersCreatureEnters` runs. */
+  announceCreatureEnters(game: Game<unknown>, permanent: Permanent): void;
   /** We searched our library: each other living player's `onOpponentSearchesLibrary` runs. */
   announceLibrarySearch(game: Game<unknown>): void;
   /** The other living players' permanents that do something to our creatures or lands (Gauntlet of Power,

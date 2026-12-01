@@ -194,6 +194,23 @@ export interface CardRules {
     permanent: Permanent,
     searcherSlot: number,
   ): void;
+  /** A pod, while it is on the battlefield: opponent discarded `count` cards (Sangromancer). */
+  onOpponentDiscards?(
+    game: GameCore,
+    permanent: Permanent,
+    count: number,
+  ): void;
+  /** A pod, while it is on the battlefield: a creature entered under another player's control, whose game is
+   *  `controller` (Selvala, Heart of the Wilds: "its controller may draw"). pod.ts announces it only when
+   *  affectsOtherPlayers says a deck at the table has such a card. */
+  onOtherPlayersCreatureEnters?(
+    game: GameCore,
+    permanent: Permanent,
+    entered: Permanent,
+    controller: GameCore,
+  ): void;
+  /** A pod, while it is on the battlefield: our opponents can't gain life (Archfiend of Despair). */
+  opponentsCantGainLife?: boolean;
   /** Another player sacrificed a permanent (a pod only), while this is on our battlefield ("whenever a player
    *  sacrifices a permanent": Carmen, Mayhem Devil). Our own sacrifices are onOurPermanentDies with isSacrificing. */
   onOtherPlayerSacrifices?(
@@ -783,15 +800,18 @@ export function creatureCardLeavesGraveyardTriggers(
   }
 }
 
-/** Does the card do something to the other players' creatures or lands (a pod: Gauntlet of Power, Lavaleaper)? A pod
- *  looks at the other players' permanents only if a deck there has such a card. */
+/** Does the card do something to the other players' creatures, lands or life, or watch their creatures enter (a pod:
+ *  Gauntlet of Power, Lavaleaper, Archfiend of Despair, Selvala)? A pod looks at the other players' permanents, and
+ *  announces creatures entering, only if a deck there has such a card. */
 export function affectsOtherPlayers(card: CardDef): boolean {
   const rules = rulesOf(card);
   return (
     rules !== undefined &&
     (rules.givesOtherPlayersCreaturesKeywords !== undefined ||
       rules.otherPlayersCreatureBonus !== undefined ||
-      rules.onOtherPlayersLandTappedForMana !== undefined)
+      rules.onOtherPlayersLandTappedForMana !== undefined ||
+      rules.onOtherPlayersCreatureEnters !== undefined ||
+      rules.opponentsCantGainLife !== undefined)
   );
 }
 
@@ -834,6 +854,48 @@ export function ourCreaturesHaveKeywordFromOtherPlayers(
           ?.givesOtherPlayersCreaturesKeywords?.(controller, permanent)
           .includes(keyword) ?? false,
     );
+}
+
+/** Does another player's permanent stop us gaining life (Archfiend of Despair)? */
+export function isOurLifeGainStoppedByOtherPlayers(game: GameCore): boolean {
+  return game
+    .otherPlayersPermanentsAffectingUs()
+    .some(
+      ({ permanent }) =>
+        rulesOf(permanent.card)?.opponentsCantGainLife === true,
+    );
+}
+
+/** The triggers of our permanents for an opponent's discard (a pod). GameCore.onOpponentDiscards runs them. */
+export function opponentDiscardTriggers(game: GameCore, count: number): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOpponentDiscards)
+      runTrigger(game, permanent, () =>
+        rules.onOpponentDiscards!(game, permanent, count),
+      );
+  }
+}
+
+/** The triggers of our permanents for a creature entering under another player's control (a pod).
+ *  GameCore.onOtherPlayersCreatureEnters runs them. */
+export function otherPlayersCreatureEntersTriggers(
+  game: GameCore,
+  entered: Permanent,
+  controller: GameCore,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOtherPlayersCreatureEnters)
+      runTrigger(game, permanent, () =>
+        rules.onOtherPlayersCreatureEnters!(
+          game,
+          permanent,
+          entered,
+          controller,
+        ),
+      );
+  }
 }
 
 /** The triggers of the other players' permanents for a land of ours tapped for mana (Gauntlet of Power, Lavaleaper).

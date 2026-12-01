@@ -3,8 +3,8 @@
  * Unit and Soratami Savant, Shire Shirriff's exile, Vindictive Lich's three modes, Insidious Fungus's destroy mode,
  * Bushwhack's fight, Crypt Incursion on an opponent's graveyard, Wash Out and Soratami Mirror-Mage's bounce; Massacre
  * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
- * the other players' half of Blood Artist, Carmen, Lavaleaper, Gauntlet of Power and Ob Nixilis, Unshackled (U1b
- * step 5b).
+ * the other players' half of Blood Artist, Carmen, Lavaleaper, Gauntlet of Power, Ob Nixilis, Unshackled,
+ * Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz (U1b step 5b).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -446,6 +446,47 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
       'Ob Nixilis, Unshackled: one search, one creature sacrificed (the Elves) and 10 life',
       [mike.myLife, names(mike.creatures())],
       [30, ['Grave Titan']],
+    );
+  }
+
+  {
+    // Meren's Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz against Mike (U1b step 5b)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    const mikeSlot = table.opponentsOf[MEREN].indexOf(MIKE);
+    for (const game of table.games) game.mayBeAffectedByOtherPlayers = true;
+    for (const name of [
+      'Sangromancer',
+      'Archfiend of Despair',
+      'Selvala, Heart of the Wilds',
+      'Bloodletter of Aclazotz',
+    ])
+      putOnBattlefield(meren, name);
+    mike.hand = [C.get('Island'), C.get('Island')];
+    table.startTurnLog(MIKE);
+    table.currentPlayer = MIKE;
+    table.refreshView(MIKE);
+    mike.discard(2);
+    mike.gainLife(5);
+    mike.enter(C.get('Llanowar Elves')); // Meren's creatures are bigger: no card
+    const handAfterElves = mike.hand.length;
+    mike.enter(C.get('Terastodon')); // a 9/9, bigger than the 6/6 Archfiend: Mike draws
+    const handAfterTerastodon = mike.hand.length;
+    table.refreshView(MEREN);
+    meren.damageOpponent(mikeSlot, 2); // Mike's turn: not doubled
+    table.currentPlayer = MEREN;
+    meren.damageOpponent(mikeSlot, 2); // Meren's turn: doubled
+    check(
+      "Sangromancer 3 life per card Mike discards; Mike can't gain life; Selvala draws Mike a card for the biggest creature only; Bloodletter doubles only in Meren's turn",
+      [
+        meren.myLife,
+        mike.myLife,
+        handAfterElves,
+        handAfterTerastodon,
+        meren.life[mikeSlot],
+      ],
+      [46, 40, 0, 1, 34],
     );
   }
 

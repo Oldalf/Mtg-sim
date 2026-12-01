@@ -2,6 +2,7 @@
  * Cards that care about life being lost: the opponents' (doubled, given back to us, lost again) and ours (cards drawn).
  */
 import type { CardRules } from './card-rules';
+import type { GameCore } from '../game/game-core';
 import { hasCreatureType } from '../cards/cards';
 
 export const LIFE_LOSS: CardRules[] = [
@@ -25,9 +26,9 @@ export const LIFE_LOSS: CardRules[] = [
   },
   {
     names: ['Bloodletter of Aclazotz'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: it doubles on every turn (the card: only during our turn).
-    opponentLifeLossMultiplier() {
-      return 2;
+    // "If an opponent would lose life during your turn"
+    opponentLifeLossMultiplier(game) {
+      return game.isOurTurn() ? 2 : 1;
     },
   },
   {
@@ -44,16 +45,25 @@ export const LIFE_LOSS: CardRules[] = [
   },
   {
     names: ['Archfiend of Despair'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "your opponents can't gain life" is not modelled; the life they lost counts from
-    // after our upkeep.
+    // "Your opponents can't gain life" (a pod; GameCore.gainLife asks) and, at the beginning of each end step (ours and
+    // every other player's), each opponent loses the life it lost this turn, again. The life lost in our turn counts
+    // from after our upkeep.
+    opponentsCantGainLife: true,
     onEndStep(game) {
-      // each opponent loses the life it lost this turn, again
-      for (let i = 0; i < game.life.length; i++) {
-        const lostThisTurn =
-          (game.opponentLifeAtTurnStart[i] ?? game.life[i]) - game.life[i];
-        if (lostThisTurn > 0 && game.isOpponentAlive(i))
-          game.damageOpponent(i, lostThisTurn);
-      }
+      loseLifeLostThisTurnAgain(game);
+    },
+    onOtherPlayersEndStep(game) {
+      loseLifeLostThisTurnAgain(game);
     },
   },
 ];
+
+/** Archfiend of Despair: each opponent loses the life it lost this turn, again. */
+function loseLifeLostThisTurnAgain(game: GameCore): void {
+  for (let i = 0; i < game.life.length; i++) {
+    const lostThisTurn =
+      (game.opponentLifeAtTurnStart[i] ?? game.life[i]) - game.life[i];
+    if (lostThisTurn > 0 && game.isOpponentAlive(i))
+      game.damageOpponent(i, lostThisTurn);
+  }
+}

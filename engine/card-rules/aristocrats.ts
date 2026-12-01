@@ -56,9 +56,11 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Sangromancer'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its life for an opponent's discard is not modelled.
     onOtherPlayersCreatureDies(game) {
       game.gainLife(3);
+    },
+    onOpponentDiscards(game, _permanent, count) {
+      game.gainLife(3 * count);
     },
   },
   {

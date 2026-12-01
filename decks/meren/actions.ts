@@ -134,6 +134,7 @@ export function activateFaunaShaman(
   const discarded = firstMin(cards, (card) => game.discardValue(card));
   game.takeCardIfThere(discarded, 'hand');
   game.toGraveyard(discarded);
+  game.podAnnounceDiscards(1);
   game.doTutor((card) => card.isCreature, false);
   return true;
 }
