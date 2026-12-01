@@ -121,6 +121,7 @@ export function answerWinAttempt(
         answerHitsSpell(answer, C.get(x)),
       );
       if (!target || !game.podCast(card)) continue;
+      game.weCounteredSpell(card, C.get(target));
       out.push({ card: card.name, target, how: 'countered', answer: answer });
       continue;
     }

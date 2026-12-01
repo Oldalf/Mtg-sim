@@ -114,7 +114,7 @@ function addWashOutCandidate(game: MikeGame, add: AddCandidate): void {
   const choice = game.washOutColour();
   if (choice.score >= WASH_OUT_MINIMUM_SCORE)
     add(60 + choice.score, game.effectiveCost(card), true, () =>
-      game.castInstantOrSorcery(card, false, null, choice.colour),
+      game.castInstantOrSorcery(card),
     );
 }
 

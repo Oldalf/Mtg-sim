@@ -109,9 +109,15 @@ export class CodieGame extends Game<CodieGame> {
       }
     }
   }
-  /** Mana Drain (flat option) adds its mana at the start of the first main phase, where the real card does. */
+  /** Mana Drain (flat option, a goldfish game's stand-in for countering an opponent's spell) adds its mana at the
+   *  start of the first main phase, where the real card does. In a pod the card counters for real (its engine rule). */
   override onEnterStep(step: TurnStep): void {
-    if (step !== 'main1' || !this.config.mana_drain_flat || this.turn < 2)
+    if (
+      step !== 'main1' ||
+      !this.config.mana_drain_flat ||
+      this.turn < 2 ||
+      this.isPodGame()
+    )
       return;
     const card = this.cardInHand('Mana Drain');
     if (!card) return;

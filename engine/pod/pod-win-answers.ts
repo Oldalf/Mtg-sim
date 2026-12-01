@@ -211,6 +211,7 @@ export function counterSpell(
     const backupCounter = counterspellsAgainst(game, counter)[0];
     if (backupCounter) {
       game.podCast(backupCounter);
+      game.weCounteredSpell(backupCounter, counter);
       table.sayAs(
         opponent,
         `${counter.name} on ${spell.name}; ${table.playerName(caster)} counters it with ${backupCounter.name}`,
@@ -220,6 +221,7 @@ export function counterSpell(
       return false;
     }
     table.stats.countered[caster]++;
+    opponentGame.weCounteredSpell(counter, spell);
     table.sayAs(
       opponent,
       `counters ${spell.name} with ${counter.name}`,

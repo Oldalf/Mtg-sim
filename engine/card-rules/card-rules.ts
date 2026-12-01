@@ -322,6 +322,8 @@ export interface CardRules {
     permanent: Permanent,
     spell: CardDef,
   ): void;
+  /** This counterspell of ours countered a spell (a pod: GameCore.weCounteredSpell): Mana Drain's mana. */
+  whenItCountersSpell?(game: GameCore, countered: CardDef): void;
   /** At the beginning of our second main phase, while it is on the battlefield (Scheming Silvertongue). */
   onOurSecondMainPhase?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our end step, while it is on the battlefield. */
@@ -809,11 +811,10 @@ export function bonusFromPermanents(
 ): number {
   let total = 0;
   for (const permanent of game.battlefield) {
-    const bonus = rulesOf(permanent.card)?.powerAndToughnessBonus?.(
-      game,
-      permanent,
-      creature,
-    );
+    // a copy has the copied card's rules (Aurora Shifter as a Psychosis Crawler)
+    const bonus = rulesOf(
+      game.effectiveCard(permanent),
+    )?.powerAndToughnessBonus?.(game, permanent, creature);
     if (bonus === undefined) continue;
     total += typeof bonus === 'number' ? bonus : bonus[which];
   }

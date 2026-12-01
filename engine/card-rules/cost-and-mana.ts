@@ -18,6 +18,13 @@ export const COST_AND_MANA: CardRules[] = [
     unspentManaBecomesRed: true,
   },
   {
+    names: ['Mana Drain'],
+    // what it counters is answers.ts; at the beginning of our next main phase, {C} equal to that spell's mana value
+    whenItCountersSpell(game, countered) {
+      game.colourlessManaAtNextMainPhase += countered.manaValue;
+    },
+  },
+  {
     names: ["Bontu's Monument"],
     costReduction(_game, _permanent, spell) {
       return spell.isCreature && spell.cost.black > 0 ? 1 : 0;

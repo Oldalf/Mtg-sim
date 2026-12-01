@@ -2,8 +2,9 @@
  * Airbend ("exile it; while it is exiled, its owner may cast it for {2}"): modelled as a return to its owner's hand,
  * cast again at its full cost (a commander goes to the command zone). Avatar's Wrath here; Airbender Ascension's
  * enter trigger is with its other rules (blink-and-dungeons.ts). What is spared is the deck's choice
- * (GameCore.creatureToSpareFromWipe).
+ * (GameCore.creatureToSpareFromWipe). Wash Out's return of one colour is here too.
  */
+import * as C from '../cards/cards';
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
@@ -38,6 +39,18 @@ export const AIRBEND: CardRules[] = [
       game.podBounceEveryOpponentsCreatures(spell.name);
       for (const creature of game.creatures())
         if (creature !== spared) airbendOurPermanent(game, creature);
+    },
+  },
+  {
+    names: ['Wash Out'],
+    // every permanent of the chosen colour (the deck's chosenColour) returns to its owner's hand, ours too
+    resolve(game, spell) {
+      const colour = game.chosenColour(spell) as 'W' | 'U' | 'B' | 'R' | 'G';
+      if (game.podBounceEveryPermanentOfColour(colour, spell.name)) return;
+      for (const permanent of game.battlefield.filter((candidate) =>
+        C.coloursOf(candidate.card).includes(colour),
+      ))
+        removeOurPermanent(game, permanent, 'bounce');
     },
   },
 ];

@@ -352,6 +352,8 @@ export abstract class GameCore<S = unknown> {
   hasNoMaximumHandSizeForTheGame = false;
   /** Did we create a token this turn (Idol of Oblivion)? */
   hasCreatedTokenThisTurn = false;
+  /** Colourless mana added as our next main phase begins (Mana Drain); turn.ts moveToStep adds it. */
+  colourlessManaAtNextMainPhase = 0;
   /** The Foods we sacrificed this turn (Elanor Gardner). */
   foodsSacrificedThisTurn = 0;
 
@@ -2176,8 +2178,25 @@ export abstract class GameCore<S = unknown> {
       this.isOnBattlefield('Decanter of Endless Water') ||
       this.isOnBattlefield('Graceful Adept') ||
       this.isOnBattlefield('Vnwxt, Verbose Host') ||
+      this.isOnBattlefield('Body of Knowledge') ||
+      this.isOnBattlefield('Wizard Class') ||
+      this.isOnBattlefield('Folio of Fancies') ||
       this.isOnBattlefield('Nerd Rage') // (its creature has it)
     );
+  }
+
+  /** A counterspell of ours countered this spell (a pod): the counterspell's own rule runs (Mana Drain). */
+  weCounteredSpell(counterspell: CardDef, countered: CardDef): void {
+    rulesOf(counterspell)?.whenItCountersSpell?.(this, countered);
+  }
+
+  /** A pod: every player's permanents of this colour return to their owners' hands (Wash Out). False in a goldfish
+   *  game, where the rule returns only ours. */
+  podBounceEveryPermanentOfColour(
+    _colour: 'W' | 'U' | 'B' | 'R' | 'G',
+    _sourceName: string,
+  ): boolean {
+    return false;
   }
 
   /** Before the first turn: the opening hand and mulligans. */

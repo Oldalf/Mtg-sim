@@ -5,6 +5,7 @@
  */
 import type { CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
 import { ELDRAZI_SPAWN, FLYING_FAERIE, KRAKEN } from '../cards/tokens';
 
 /** Is this the second card we drew this turn? */
@@ -15,6 +16,15 @@ const isSecondCardThisTurn = (cardsDrawnThisTurn: number) =>
 function winInsteadOfDrawingFromEmptyLibrary(game: GameCore): void {
   game.winTheGame('mill');
   game.say('draw from an empty library: WIN');
+}
+
+/** "Its power and toughness are each equal to the number of cards in your hand" (its printed star is 0). */
+function powerAndToughnessEqualToHandSize(
+  game: GameCore,
+  permanent: Permanent,
+  creature: Permanent,
+): number {
+  return creature === permanent ? game.hand.length : 0;
 }
 
 export const DRAW_TRIGGERS: CardRules[] = [
@@ -58,10 +68,17 @@ export const DRAW_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Psychosis Crawler'],
-    // (its power and toughness, the cards in our hand, are its deck's)
+    powerAndToughnessBonus: powerAndToughnessEqualToHandSize,
     onWeDrawCard(game, crawler) {
       game.drainEach(1, crawler.card.name);
     },
+  },
+  {
+    names: ['Body of Knowledge'],
+    // (no maximum hand size: GameCore.hasNoMaximumHandSize)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: "whenever this creature is dealt damage, draw that many cards" isn't modelled
+    // (a goldfish game deals it none; in a pod it is the blocks and the removal).
+    powerAndToughnessBonus: powerAndToughnessEqualToHandSize,
   },
   {
     names: ['Clinquant Skymage', 'Oneirophage'],

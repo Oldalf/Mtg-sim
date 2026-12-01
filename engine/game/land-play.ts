@@ -86,6 +86,13 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
       types.some((landType) => flag(permanent.land, landType)),
     );
   }
+  if (cond.startsWith('others:')) {
+    const [, count, landType] = cond.split(':');
+    return (
+      lands.filter((permanent) => flag(permanent.land, landType)).length <
+      Number(count)
+    );
+  }
   if (cond === 'fast') return lands.length > 2;
   if (cond === 'slow') return lands.length < 2;
   if (cond === 'basics2')

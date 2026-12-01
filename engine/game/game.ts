@@ -71,6 +71,14 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podCounters(card: CardDef): boolean {
     return this.inArena() && this.arena!.counter(this, card);
   }
+  override podBounceEveryPermanentOfColour(
+    colour: 'W' | 'U' | 'B' | 'R' | 'G',
+    sourceName: string,
+  ): boolean {
+    if (!this.inArena()) return false;
+    this.arena!.bounceColour(this, colour, sourceName);
+    return true;
+  }
   override podTakeInitiative(): void {
     if (this.inArena()) this.arena!.takeInitiative(this);
   }

@@ -22,7 +22,8 @@ export interface LandInfo {
   cycling?: number;
   /** "Enters tapped unless ...", read from the card text: check:forest,island = you control a land of one of
    *  those types; fast = two or fewer other lands; slow = two or more other lands; basics2 = two or more basic
-   *  lands (battle lands). Game.entersTapped checks it. */
+   *  lands (battle lands); others:3:island = three or more other Islands (Mystic Sanctuary).
+   *  Game.entersTapped checks it. */
   cond?: string;
   /** The colours that cost 1 life when this land taps for them ("{T}: Add {G} or {U}. This land deals 1 damage to
    *  you." = "GU"; a pain land's {C} ability is free). */

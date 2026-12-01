@@ -28,7 +28,6 @@ import {
 } from '../../engine/game/speed';
 import { landEnterTrigger } from '../../engine/game/land-play';
 import {
-  combatDamageTriggerOf,
   landfallTriggers,
   enterTriggerOfCommonCard,
 } from '../../engine/card-rules/card-rules';
@@ -39,8 +38,6 @@ import {
   COUNTERSPELLS,
   PSYCHOSIS_CRAWLER,
   WATER_CRYSTAL,
-  FBLTHP,
-  FOLIO_OF_FANCIES,
   HOLD,
   DRAW_SPELLS_WORTH_COPYING,
   SHIFTER_COPY_ORDER,
@@ -49,7 +46,6 @@ import {
   LABORATORY_MANIAC,
   NERD_RAGE,
   ORMOS_ARCHIVE_KEEPER,
-  MYSTIC_SANCTUARY,
   OMINOUS_SEAS,
   AURORA_SHIFTER,
   TEFERIS_AGELESS_INSIGHT,
@@ -129,19 +125,6 @@ export class MikeGame extends GameWithoutKillSearch {
     copy.drawsByTurn = this.drawsByTurn.slice();
     copy.castsByTurn = this.castsByTurn.slice();
     return copy;
-  }
-
-  // ================================================================ helpers
-  override hasNoMaximumHandSize(): boolean {
-    return (
-      this.isOnBattlefield(VNWXT) ||
-      this.isOnBattlefield('Thought Vessel') ||
-      this.isOnBattlefield('Reliquary Tower') ||
-      this.isOnBattlefield(WIZARD_CLASS) ||
-      this.isOnBattlefield('Body of Knowledge') ||
-      this.isOnBattlefield(FOLIO_OF_FANCIES) ||
-      this.isOnBattlefield(NERD_RAGE)
-    );
   }
 
   // ================================================================ the win conditions
@@ -449,12 +432,10 @@ export class MikeGame extends GameWithoutKillSearch {
       return 'unblockable';
     return card.flying ? 'flying' : 'none';
   }
-  /** The engine's (the Equipment), a copy's power, the hand-size creatures and Living Conundrum's 10/10. */
+  /** The engine's (the Equipment, the hand-size creatures), a copy's power and Living Conundrum's 10/10. */
   override powerBonus(permanent: Permanent): number {
     const card = this.effectiveCard(permanent);
     let bonus = super.powerBonus(permanent) + card.power - permanent.card.power;
-    if (card.name === PSYCHOSIS_CRAWLER || card.name === 'Body of Knowledge')
-      bonus += this.hand.length;
     if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
       bonus += 8;
     return bonus;
@@ -465,8 +446,6 @@ export class MikeGame extends GameWithoutKillSearch {
       super.toughnessBonus(permanent) +
       card.toughness -
       permanent.card.toughness;
-    if (card.name === PSYCHOSIS_CRAWLER || card.name === 'Body of Knowledge')
-      bonus += this.hand.length;
     if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
       bonus += 5;
     return bonus;
@@ -498,14 +477,6 @@ export class MikeGame extends GameWithoutKillSearch {
   /** Our Equipment goes on the creature that carries it best. */
   override creatureToEquip(_equipment: Permanent): Permanent | null {
     return this.carrier();
-  }
-  override entersTapped(card: CardDef): boolean {
-    if (card.name === MYSTIC_SANCTUARY)
-      return (
-        this.landsOnBattlefield().filter((permanent) => permanent.land?.island)
-          .length < 3
-      );
-    return super.entersTapped(card);
   }
   override onLandEnter(permanent: Permanent, gone: boolean): void {
     landEnterTrigger(this, permanent, gone);
@@ -638,18 +609,6 @@ export class MikeGame extends GameWithoutKillSearch {
       SHIFTER_COPY_ORDER.indexOf(candidate.card.name),
     );
   }
-  override onCombatDamage(connected: Permanent[], _damage: number): void {
-    for (const permanent of connected) combatDamageTriggerOf(this, permanent); // the Looters, Aurora Shifter
-    const fblthp = this.findPermanent(FBLTHP);
-    if (fblthp && connected.length) {
-      this.draw(2);
-      if (!this.library.length && !this.died) this.winTheGame('mill');
-      this.takeFromBattlefieldIfThere(fblthp);
-      this.putCard(fblthp.card, 'library');
-      this.shuffle();
-      this.say('Fblthp shuffles into the library');
-    }
-  }
   /** Our best creature to carry equipment and auras. */
   carrier(): Permanent | null {
     const permanents = this.creatures().filter(
@@ -672,6 +631,11 @@ export class MikeGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ spells
+  /** Wash Out's colour (the engine's rule asks): the one washOutColour likes. */
+  override chosenColour(card: CardDef): string {
+    if (card.name === 'Wash Out') return this.washOutColour().colour;
+    return super.chosenColour(card);
+  }
   /** Wash Out's colour in a pod: the one where the opponents lose the most permanents, ours counted twice. */
   washOutColour(): { colour: 'W' | 'U' | 'B' | 'R' | 'G'; score: number } {
     let best: { colour: 'W' | 'U' | 'B' | 'R' | 'G'; score: number } = {
@@ -684,24 +648,13 @@ export class MikeGame extends GameWithoutKillSearch {
         this.battlefield.filter((permanent) =>
           C.coloursOf(permanent.card).includes(colour),
         ).length;
+      // (a goldfish game has no opponents' permanents: the colour that costs us least)
       for (let slot = 0; slot < this.life.length; slot++)
-        if (this.isOpponentAlive(slot))
+        if (this.inArena() && this.isOpponentAlive(slot))
           score += this.arena!.countPermanentsOfColour(this, slot, colour);
       if (score > best.score) best = { colour, score };
     }
     return best;
-  }
-  override resolve(
-    card: CardDef,
-    fromGraveyard = false,
-    mode: string | null = null,
-  ): void {
-    const name = card.name;
-    if (name === 'Wash Out' && this.inArena() && mode) {
-      this.arena!.bounceColour(this, mode as 'W' | 'U' | 'B' | 'R' | 'G', name);
-      return;
-    }
-    super.resolve(card, fromGraveyard, mode);
   }
   /** Flux: the whole hand when that draws the rest of a library we may empty, else up to four lands and held cards. */
   override handCardsToDiscardAndRedraw(spell: CardDef): CardDef[] {

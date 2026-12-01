@@ -58,6 +58,58 @@ export function runMikeTests(): boolean {
     allPassed = allPassed && good;
   };
 
+  // ---- the engine's rules of Mike's cards (U1b step 5a, "Others")
+  const knowledgeGame = board(['Body of Knowledge'], repeatName('Opt', 3));
+  knowledgeGame.mayHaveStaticEffects = true;
+  check(
+    'Body of Knowledge: power equal to the hand (3), no maximum hand size',
+    [
+      knowledgeGame.power(knowledgeGame.battlefield.at(-1)!),
+      knowledgeGame.maximumHandSize() === Infinity,
+    ],
+    [3, true],
+  );
+  const fblthpGame = board(['Fblthp, Impossibly Lost'], [], ['Island']);
+  fblthpGame.onCombatDamage([fblthpGame.battlefield.at(-1)!], 1);
+  check(
+    'Fblthp: combat damage with one card left draws it and wins, no loss for the second draw',
+    [fblthpGame.hand.length, fblthpGame.wonTheGameBy, fblthpGame.died],
+    [1, 'mill', false],
+  );
+  const twoIslandsGame = board([], [], undefined, [], repeatName('Island', 2));
+  const threeIslandsGame = board(
+    [],
+    [],
+    undefined,
+    [],
+    repeatName('Island', 3),
+  );
+  check(
+    'Mystic Sanctuary: tapped with two other Islands, untapped with three',
+    [
+      twoIslandsGame.entersTapped(C.get('Mystic Sanctuary')),
+      threeIslandsGame.entersTapped(C.get('Mystic Sanctuary')),
+    ],
+    [true, false],
+  );
+  const washOutGame = board(['Body of Knowledge']);
+  washOutGame.resolve(C.get('Wash Out'));
+  check(
+    'Wash Out in a goldfish game: Mike names a colour none of its permanents has (Body of Knowledge stays)',
+    washOutGame.battlefield.some(
+      (permanent) => permanent.card.name === 'Body of Knowledge',
+    ),
+    true,
+  );
+  const drainGame = board();
+  drainGame.weCounteredSpell(C.get('Mana Drain'), C.get(PSYCHOSIS_CRAWLER));
+  drainGame.enterStep('main1');
+  check(
+    'Mana Drain countered a 5-mana spell: 5 colourless as our next main phase begins',
+    drainGame.pool.C,
+    5,
+  );
+
   // ---- drawing from an empty library
   let game = board([LABORATORY_MANIAC], [], []);
   game.draw(1);

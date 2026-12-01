@@ -65,7 +65,8 @@ function entersTappedRule(oracle: string): string {
     : 'untapped';
 }
 
-/** "Enters tapped unless ...": check:<types> (control a land of a type), fast, slow, or basics2 (battle lands). */
+/** "Enters tapped unless ...": check:<types> (control a land of a type), fast, slow, basics2 (battle lands), or
+ *  others:<count>:<type> (that many other lands of a basic land type: Mystic Sanctuary). */
 function entersTappedCondition(oracle: string): string | null {
   const check =
     /enters tapped unless you control an? (\w+)(?: or an? (\w+))?/i.exec(
@@ -79,6 +80,15 @@ function entersTappedCondition(oracle: string): string | null {
         .map((type) => type.toLowerCase())
         .join(',')
     );
+  const othersOfType =
+    /enters tapped unless you control (two|three|four) or more other (\w+?)s\b/i.exec(
+      oracle,
+    );
+  const landType = othersOfType?.[2].toLowerCase() ?? '';
+  if (othersOfType && BASIC_LAND_TYPES.includes(landType)) {
+    const count = ['two', 'three', 'four'].indexOf(othersOfType[1]) + 2;
+    return `others:${count}:${landType}`;
+  }
   if (/enters tapped unless you control two or fewer other lands/i.test(oracle))
     return 'fast';
   if (/enters tapped unless you control two or more other lands/i.test(oracle))
