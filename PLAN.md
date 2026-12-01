@@ -15,8 +15,8 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1b.2 | U1b step 2 | The single-deck cards, one deck per commit | Opus 5.5 | Done 2026-11-26 (`594d90e`..`5470767`) |
 | 1b.3 | U1b step 3 | The cards two or three decks coded, merged (Pontus picked each version) | Opus 5.5 | Done 2026-11-26 (`3458075`) |
 | 1b.4 | U1b step 4 | The cards one deck coded and others play | Opus 5.5 | Done 2026-11-26 (`f249fb6`) |
-| 1b.5a | [U1b step 5a](#5a-engine-pieces-the-cards-wait-for) | Engine pieces the cards wait for, then the cards that wait on them | Opus 5.5 | **Next** |
-| 1b.5b | [U1b step 5b](#5b-the-other-players-half-a-pod) | The other players' half of a card (a pod) | Opus 5.5 | |
+| 1b.5a | [U1b step 5a](#5a-engine-pieces-the-cards-wait-for) | Engine pieces the cards wait for, then the cards that wait on them | Opus 5.5 | Done 2026-12-01 (`f0e9acb`..`99a6ada`) |
+| 1b.5b | [U1b step 5b](#5b-the-other-players-half-a-pod) | The other players' half of a card (a pod) | Opus 5.5 | **Next** (four cards left) |
 | 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | |
 | 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | |
 | 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | |
