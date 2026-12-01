@@ -1,5 +1,6 @@
 /**
- * Cards that care about our creatures dying: drains, counters, Treasures and Spawn. Which opponent a drain or a ping
+ * Cards that care about creatures dying (in a pod also other players' creatures, onOtherPlayersCreatureDies) and
+ * sacrifices (onOtherPlayerSacrifices): drains, counters, Treasures and Spawn. Which opponent a drain or a ping
  * targets is the game's choice (chooseTargetOpponent); which card Carmen returns is the deck's (battlefieldValue).
  */
 import * as C from '../cards/cards';
@@ -62,17 +63,21 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Harvester of Souls'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only our creatures dying count (the card: any player's).
     onOurPermanentDies(game, permanent, dead) {
       if (isAnotherCreature(permanent, dead) && !dead.token) game.draw(1);
+    },
+    onOtherPlayersCreatureDies(game, _permanent, dead) {
+      if (!dead.token) game.draw(1);
     },
   },
   {
     names: ['Ob Nixilis, Unshackled', 'Venomcrawler'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only our creatures dying count (the cards: any player's); Ob Nixilis's
-    // punishment for an opponent's search is not modelled.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Ob Nixilis's punishment for an opponent's search is not modelled.
     onOurPermanentDies(game, permanent, dead) {
       if (isAnotherCreature(permanent, dead)) game.addCounters(permanent, 1);
+    },
+    onOtherPlayersCreatureDies(game, permanent) {
+      game.addCounters(permanent, 1);
     },
   },
   {
@@ -85,9 +90,11 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Blood Artist'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its drain counts only our creatures dying, not other players' (a pod)
     onOurPermanentDies(game, _permanent, dead) {
       if (dead.card.isCreature) game.drainOne(1);
+    },
+    onOtherPlayersCreatureDies(game) {
+      game.drainOne(1);
     },
   },
   {
@@ -106,23 +113,27 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Cruel Celebrant'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: our planeswalkers dying don't count
     onOurPermanentDies(game, _permanent, dead) {
-      if (dead.card.isCreature) game.drainAllOpponents(1);
+      if (dead.card.isCreature || dead.card.types.has('planeswalker'))
+        game.drainAllOpponents(1);
     },
   },
   {
     names: ['Cordial Vampire'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: counts only our creatures dying, not other players' (a pod)
     onOurPermanentDies(game, _permanent, dead) {
       if (dead.card.isCreature) addCounterToEachVampire(game);
+    },
+    onOtherPlayersCreatureDies(game) {
+      addCounterToEachVampire(game);
     },
   },
   {
     names: ['Elenda, the Dusk Rose'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: her counters count only our creatures dying, not other players' (a pod)
     onOurPermanentDies(_game, permanent, dead) {
       if (permanent !== dead && dead.card.isCreature) permanent.counters += 1;
+    },
+    onOtherPlayersCreatureDies(_game, permanent) {
+      permanent.counters += 1;
     },
     onDies(game, permanent) {
       game.createTokens(LIFELINK_VAMPIRE, game.power(permanent));
@@ -143,12 +154,16 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Carmen, Cruel Skymarcher'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: counts only our sacrifices, not other players' (a pod); her attack picks by battlefieldValue
+    // her attack picks by battlefieldValue
     onOurPermanentDies(game, permanent, dead) {
       if (game.isSacrificing && permanent !== dead) {
         permanent.counters += 1;
         game.gainLife(1);
       }
+    },
+    onOtherPlayerSacrifices(game, permanent) {
+      permanent.counters += 1;
+      game.gainLife(1);
     },
     onAttacks(game, permanent) {
       // return a permanent card with mana value up to her power from the graveyard to the battlefield
@@ -213,15 +228,22 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Mayhem Devil'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: counts only our sacrifices, not other players'; it always pings the opponent closest to dead
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it always pings the opponent closest to dead (never a creature)
     onOurPermanentDies(game) {
-      // "whenever a player sacrifices a permanent": 1 damage to the opponent closest to dead
-      if (!game.isSacrificing) return;
-      const target = game.chooseTargetOpponent();
-      if (target !== null) game.damageOpponent(target, 1);
+      // "whenever a player sacrifices a permanent": 1 damage to any target
+      if (game.isSacrificing) pingOpponentClosestToDead(game);
+    },
+    onOtherPlayerSacrifices(game) {
+      pingOpponentClosestToDead(game);
     },
   },
 ];
+
+/** 1 damage to the opponent closest to dead (Mayhem Devil). */
+function pingOpponentClosestToDead(game: GameCore): void {
+  const target = game.chooseTargetOpponent();
+  if (target !== null) game.damageOpponent(target, 1);
+}
 
 /** Put a +1/+1 counter on each Vampire we control. */
 export function addCounterToEachVampire(game: GameCore): void {

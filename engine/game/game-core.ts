@@ -133,6 +133,7 @@ import {
   triggersOfOthersOnEnter,
   triggersOnDeath,
   triggersOnOtherPlayersCreatureDeath,
+  triggersOnOtherPlayersSacrifice,
   replacementsOfFirstDraw,
   drawReplacementFor,
   triggersOnCardDrawn,
@@ -1375,6 +1376,7 @@ export abstract class GameCore<S = unknown> {
     if (!wasOnBattlefield) return;
     if (permanent.card === FOOD) this.foodsSacrificedThisTurn += 1;
     if (this.mayHaveStaticEffects) sacrificeTriggers(this, permanent);
+    this.podAnnounceSacrifice(permanent);
   }
   /** Land drops added for this turn only (Summer Bloom, Explore); beginNewTurn clears it. A deck that plays more than
    *  one land a turn counts it (Aesi's dropsAllowed). */
@@ -2706,11 +2708,19 @@ export abstract class GameCore<S = unknown> {
   cardsAndPermanentsOfOpponent(_slot: number): number {
     return 0;
   }
-  /** A creature of ours died: tell the other players, so their "whenever another creature dies" cards trigger. */
+  /** A permanent of ours died: tell the other players, so their "whenever another creature dies" cards trigger (the
+   *  table passes on creatures only). */
   podAnnounceDeath(_permanent: Permanent): void {}
-  /** A creature of another player died (a pod only): Syr Konrad, Sangromancer. A deck overrides it. */
-  onOtherPlayersCreatureDies(permanent: Permanent): void {
-    triggersOnOtherPlayersCreatureDeath(this, permanent);
+  /** We sacrificed a permanent: tell the other players ("whenever a player sacrifices a permanent"). */
+  podAnnounceSacrifice(_permanent: Permanent): void {}
+  /** A creature of another player died (a pod only): Syr Konrad, Sangromancer, Massacre Wurm. ownerSlot: that
+   *  player's opponent slot. A deck overrides it. */
+  onOtherPlayersCreatureDies(permanent: Permanent, ownerSlot: number): void {
+    triggersOnOtherPlayersCreatureDeath(this, permanent, ownerSlot);
+  }
+  /** Another player sacrificed a permanent (a pod only): Carmen, Mayhem Devil. */
+  onOtherPlayerSacrifices(permanent: Permanent): void {
+    triggersOnOtherPlayersSacrifice(this, permanent);
   }
   /** Creatures attack us (a pod, after the attacker's removal answers): "whenever a creature attacks you" (Thantis). */
   onAttackedBy(attackerCount: number): void {

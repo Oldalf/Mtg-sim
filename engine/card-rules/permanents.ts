@@ -176,8 +176,13 @@ export const PERMANENTS: CardRules[] = [
   {
     names: [MASSACRE_WURM],
     onEnter(game) {
-      // creatures your opponents control get -2/-2 until end of turn (its drain: engine/pod/pod-arena.ts)
+      // creatures your opponents control get -2/-2 until end of turn
       game.podShrinkCreatures(2, false, null, MASSACRE_WURM);
+    },
+    onOtherPlayersCreatureDies(game, _wurm, _dead, ownerSlot) {
+      // a creature an opponent controls dies: that player loses 2 life
+      game.opponentLosesLife(ownerSlot, 2);
+      game.say(`${MASSACRE_WURM}: opponent ${ownerSlot + 1} loses 2`);
     },
   },
   {

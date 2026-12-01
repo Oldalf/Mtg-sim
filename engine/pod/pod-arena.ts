@@ -4,7 +4,6 @@
  */
 import { Arena } from '../game/game-types';
 import { coloursOf } from '../cards/cards';
-import { MASSACRE_WURM } from '../card-rules/permanents';
 import { Game } from '../game/game';
 import { fightOpponent } from './pod-combat';
 import { answerWin, counterSpell, shouldGoForKill } from './pod-win-answers';
@@ -80,13 +79,22 @@ export function buildArena(table: PodTable): Arena {
         for (const opponent of table.livingOpponents(table.playerOf(game)))
           table.games[opponent].onOpponentCast(spell, game);
       }),
-    announceDeath: (game, permanent) =>
+    announceDeath: (game, permanent) => {
+      // a Treasure or a Food dying is no creature dying
+      if (!permanent.card.isCreature) return;
       table.runOffTurn(() => {
         const dyingPlayer = table.playerOf(game);
-        for (const opponent of table.livingOpponents(dyingPlayer)) {
-          table.games[opponent].onOtherPlayersCreatureDies(permanent);
-          loseLifeToMassacreWurms(table, opponent, dyingPlayer);
-        }
+        for (const opponent of table.livingOpponents(dyingPlayer))
+          table.games[opponent].onOtherPlayersCreatureDies(
+            permanent,
+            table.opponentsOf[opponent].indexOf(dyingPlayer),
+          );
+      });
+    },
+    announceSacrifice: (game, permanent) =>
+      table.runOffTurn(() => {
+        for (const opponent of table.livingOpponents(table.playerOf(game)))
+          table.games[opponent].onOtherPlayerSacrifices(permanent);
       }),
     prefer: (game, slot) => attackPreference(table, game, slot),
     mustAttack: (_game, creature) => table.mustAttack(creature),
@@ -193,23 +201,4 @@ function everyOpponentDiscardsAndDraws(
     `every other player discards its hand and draws ${cardsToDraw}`,
   );
   return cardsToDraw;
-}
-
-/** Massacre Wurm: "Whenever a creature an opponent controls dies, that player loses 2 life." */
-function loseLifeToMassacreWurms(
-  table: PodTable,
-  wurmPlayer: number,
-  dyingPlayer: number,
-): void {
-  const wurmGame = table.games[wurmPlayer];
-  const wurms = wurmGame.countOnBattlefield(MASSACRE_WURM);
-  if (!wurms) return;
-  const slot = table.opponentsOf[wurmPlayer].indexOf(dyingPlayer);
-  wurmGame.damageOpponent(slot, 2 * wurms);
-  table.sayAs(
-    wurmPlayer,
-    `Massacre Wurm: ${table.playerName(dyingPlayer)} loses ${2 * wurms}`,
-    'note',
-    [MASSACRE_WURM],
-  );
 }

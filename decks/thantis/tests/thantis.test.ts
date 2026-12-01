@@ -136,7 +136,7 @@ export function runThantisTests(): boolean {
   }
   {
     const game = board(['Sangromancer']);
-    game.onOtherPlayersCreatureDies(new Permanent(C.get('Taurean Mauler')));
+    game.onOtherPlayersCreatureDies(new Permanent(C.get('Taurean Mauler')), 0);
     check(
       "Sangromancer: an opponent's creature dies, we gain 3",
       game.myLife,

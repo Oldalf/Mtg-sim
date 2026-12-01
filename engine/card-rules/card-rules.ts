@@ -181,11 +181,19 @@ export interface CardRules {
   /** The additional land drops it gives each turn while it is on the battlefield. */
   landDropsItGives?(game: GameCore, permanent: Permanent): number;
   /** Another player's creature died (a pod only), while this is on our battlefield ("whenever another creature
-   *  dies" counts theirs too). */
+   *  dies" counts theirs too). ownerSlot: the opponent slot of the player whose creature it was. */
   onOtherPlayersCreatureDies?(
     game: GameCore,
     permanent: Permanent,
     dead: Permanent,
+    ownerSlot: number,
+  ): void;
+  /** Another player sacrificed a permanent (a pod only), while this is on our battlefield ("whenever a player
+   *  sacrifices a permanent": Carmen, Mayhem Devil). Our own sacrifices are onOurPermanentDies with isSacrificing. */
+  onOtherPlayerSacrifices?(
+    game: GameCore,
+    permanent: Permanent,
+    sacrificed: Permanent,
   ): void;
   /** The first time we would draw a card this turn, while it is on the battlefield (a replacement: it runs before
    *  that draw). */
@@ -908,12 +916,28 @@ export function replacementsOfFirstDraw(game: GameCore): void {
 export function triggersOnOtherPlayersCreatureDeath(
   game: GameCore,
   dead: Permanent,
+  ownerSlot: number,
 ): void {
   for (const permanent of game.battlefield.slice()) {
     const rules = rulesOf(permanent.card);
     if (rules?.onOtherPlayersCreatureDies)
       runTrigger(game, permanent, () =>
-        rules.onOtherPlayersCreatureDies!(game, permanent, dead),
+        rules.onOtherPlayersCreatureDies!(game, permanent, dead, ownerSlot),
+      );
+  }
+}
+
+/** The triggers of our permanents for another player's sacrifice (a pod). GameCore.onOtherPlayerSacrifices runs
+ *  them. */
+export function triggersOnOtherPlayersSacrifice(
+  game: GameCore,
+  sacrificed: Permanent,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOtherPlayerSacrifices)
+      runTrigger(game, permanent, () =>
+        rules.onOtherPlayerSacrifices!(game, permanent, sacrificed),
       );
   }
 }

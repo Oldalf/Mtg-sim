@@ -786,6 +786,7 @@ function checkJunji(check: Check): void {
     podGame.arena = {
       real: () => true,
       announceDeath: () => {},
+      announceSacrifice: () => {},
       edict: () => {},
       handSize: () => handSize,
       creatureCardsOfGraveyard: (_game: MerenGame, slot: number) =>

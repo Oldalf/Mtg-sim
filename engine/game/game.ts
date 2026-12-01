@@ -198,6 +198,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podAnnounceDeath(permanent: Permanent): void {
     if (this.inArena()) this.arena!.announceDeath(this, permanent);
   }
+  override podAnnounceSacrifice(permanent: Permanent): void {
+    if (this.inArena()) this.arena!.announceSacrifice(this, permanent);
+  }
   override podAnswersWin(): boolean {
     return this.inArena() && this.arena!.answerWin(this);
   }

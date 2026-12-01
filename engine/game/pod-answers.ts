@@ -281,7 +281,10 @@ export function removeOurPermanent(
     game.takeFromBattlefield(permanent);
     game.putCard(permanent.card, 'command');
     game.onLeave(permanent);
-  } else if (how === 'destroy' || how === 'sacrifice') {
+  } else if (how === 'sacrifice') {
+    // an edict makes us sacrifice: "whenever you (or a player) sacrifice" triggers count it
+    game.sacrifice(permanent);
+  } else if (how === 'destroy') {
     if (permanent.card.isCreature) game.dies(permanent);
     else {
       game.takeFromBattlefield(permanent);

@@ -20,7 +20,6 @@ import {
   replacementsAsAnotherOfOursEnters,
   triggersOfOthersOnEnter,
   triggersOnDeath,
-  triggersOnOtherPlayersCreatureDeath,
   endStepTriggers,
   endStepTriggerOf,
   combatDamageTriggerOf,
@@ -50,11 +49,6 @@ export class ThantisGame extends CreatureDeckGame {
   override onDies(permanent: Permanent): void {
     deathTriggerOfCommonCard(this, permanent);
     triggersOnDeath(this, permanent); // Grave Venerations, Dictate of Erebos, Spinner of Souls, Avacyn, Meren's experience
-  }
-
-  /** A creature of another player died (a pod). */
-  override onOtherPlayersCreatureDies(permanent: Permanent): void {
-    triggersOnOtherPlayersCreatureDeath(this, permanent); // Sangromancer, Syr Konrad, Morbid Opportunist
   }
 
   // ================================================================ upkeep and end step

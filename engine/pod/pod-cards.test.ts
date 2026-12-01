@@ -8,6 +8,7 @@
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
+import { TREASURE } from '../cards/tokens';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import type { MerenGame } from '../../decks/meren/game';
@@ -377,6 +378,30 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
         table.games[AESI].graveyard.length,
       ],
       [['Grave Titan', 'Zombie', 'Zombie'], 38, 0],
+    );
+  }
+  {
+    // the other players' half (U1b step 5b): Blood Artist sees Mike's creature die; Mike's Treasure sacrifice is no
+    // creature dying for Syr Konrad, but Carmen sees the sacrifice
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    putOnBattlefield(meren, 'Blood Artist');
+    putOnBattlefield(meren, 'Syr Konrad, the Grim');
+    const carmen = putOnBattlefield(meren, 'Carmen, Cruel Skymarcher');
+    const elves = putOnBattlefield(mike, 'Llanowar Elves');
+    const treasure = new Permanent(TREASURE);
+    treasure.token = true;
+    mike.putOntoBattlefield(treasure);
+    table.startTurnLog(MIKE);
+    table.refreshView(MIKE);
+    mike.sacrifice(treasure);
+    const lifeAfterTreasure = [meren.myLife, meren.life.slice()];
+    mike.dies(elves);
+    check(
+      "Treasure sacrificed: Carmen's counter and 1 life, no Konrad ping; Elves die: Blood Artist drains 1, Konrad pings each",
+      [lifeAfterTreasure, carmen.counters, meren.myLife, meren.life],
+      [[41, [40, 40, 40]], 1, 42, [38, 39, 39]],
     );
   }
 

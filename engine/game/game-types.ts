@@ -330,8 +330,10 @@ export interface Arena {
   isTurnOf(game: Game<unknown>): boolean;
   /** We cast this spell: each living opponent's "whenever an opponent casts a spell" cards trigger. */
   announceCast(game: Game<unknown>, card: CardDef): void;
-  /** A creature of ours died: each other living player's `onOtherPlayersCreatureDies` runs. */
+  /** A permanent of ours died: for a creature, each other living player's `onOtherPlayersCreatureDies` runs. */
   announceDeath(game: Game<unknown>, permanent: Permanent): void;
+  /** We sacrificed a permanent: each other living player's `onOtherPlayerSacrifices` runs. */
+  announceSacrifice(game: Game<unknown>, permanent: Permanent): void;
   /** How much we'd rather attack opponent `slot` (the pod's threat rule, step 4). */
   prefer(game: Game<unknown>, slot: number): number;
   /** Must this creature of ours attack this combat if able ("attacks each combat if able", Thantis, goad)? */
