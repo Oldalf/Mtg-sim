@@ -2,7 +2,8 @@
  * Checks of the cards wired into the pod in step 11 (T4), on a hand-built table: the counter abilities of Diversion
  * Unit and Soratami Savant, Shire Shirriff's exile, Vindictive Lich's three modes, Insidious Fungus's destroy mode,
  * Bushwhack's fight, Crypt Incursion on an opponent's graveyard, Wash Out and Soratami Mirror-Mage's bounce; Massacre
- * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop).
+ * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
+ * the other players' half of Blood Artist, Carmen, Lavaleaper and Gauntlet of Power (U1b step 5b).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -402,6 +403,27 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
       "Treasure sacrificed: Carmen's counter and 1 life, no Konrad ping; Elves die: Blood Artist drains 1, Konrad pings each",
       [lifeAfterTreasure, carmen.counters, meren.myLife, meren.life],
       [[41, [40, 40, 40]], 1, 42, [38, 39, 39]],
+    );
+  }
+
+  {
+    // Meren's Lavaleaper and Gauntlet of Power do their part for Mike too (U1b step 5b)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    for (const game of table.games) game.mayBeAffectedByOtherPlayers = true;
+    putOnBattlefield(meren, 'Lavaleaper');
+    const gauntlet = putOnBattlefield(meren, 'Gauntlet of Power');
+    const chosenColour = meren.chosenColour(gauntlet.card);
+    const titan = putOnBattlefield(mike, 'Grave Titan');
+    titan.sick = true;
+    const swamp = putOnBattlefield(mike, 'Swamp');
+    table.refreshView(MIKE);
+    mike.tap(swamp, 'B');
+    check(
+      "Lavaleaper and Gauntlet of Power (black): Mike's sick Titan can attack and is a 7/7, his Swamp makes BBB",
+      [chosenColour, mike.canAttack(titan), mike.power(titan), mike.pool.B],
+      ['B', true, 7, 3],
     );
   }
 

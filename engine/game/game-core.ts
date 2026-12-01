@@ -162,6 +162,10 @@ import {
   opponentCastTriggers,
   attackedByTriggers,
   bonusFromPermanents,
+  bonusFromOtherPlayersPermanents,
+  ourCreaturesHaveKeywordFromOtherPlayers,
+  otherPlayersLandTappedForManaTriggers,
+  type PermanentOfAnotherPlayer,
   leaveTriggers,
   opponentUpkeepTriggers,
   otherPlayersEndStepTriggers,
@@ -330,6 +334,9 @@ export abstract class GameCore<S = unknown> {
    *  or in our graveyard? Set when the deck has one, or one enters or changes control to us; it never goes back.
    *  Until then the power, token, counter, mana and flying checks skip the card-rules loops (they run very often). */
   mayHaveStaticEffects = false;
+  /** A pod where a deck has a card that does something to the other players' creatures or lands (Gauntlet of Power,
+   *  Lavaleaper; pod.ts sets it). Until then the power, haste and mana checks skip the other players' permanents. */
+  mayBeAffectedByOtherPlayers = false;
   /** Each opponent's life when our turn began (after our upkeep; Archfiend of Despair). */
   opponentLifeAtTurnStart: number[] = [];
   /** The creature spells we cast this turn (Radagast) and the life we gained (Ob Nixilis, the Ascended), counted from
@@ -643,6 +650,8 @@ export abstract class GameCore<S = unknown> {
     }
     if (this.mayHaveStaticEffects && permanent.land !== null)
       landTappedForManaTriggers(this, permanent);
+    if (this.mayBeAffectedByOtherPlayers && permanent.land !== null)
+      otherPlayersLandTappedForManaTriggers(this, permanent);
   }
 
   takeSnapshot(): Snap {
@@ -2381,14 +2390,28 @@ export abstract class GameCore<S = unknown> {
   }
   /** Extra power / toughness from static effects (e.g. +1/+1 per creature card in the graveyard). */
   powerBonus(permanent: Permanent): number {
-    return this.mayHaveStaticEffects
-      ? bonusFromPermanents(this, permanent, 'power')
-      : 0;
+    return (
+      (this.mayHaveStaticEffects
+        ? bonusFromPermanents(this, permanent, 'power')
+        : 0) + this.bonusFromOtherPlayers(permanent)
+    );
   }
   toughnessBonus(permanent: Permanent): number {
-    return this.mayHaveStaticEffects
-      ? bonusFromPermanents(this, permanent, 'toughness')
+    return (
+      (this.mayHaveStaticEffects
+        ? bonusFromPermanents(this, permanent, 'toughness')
+        : 0) + this.bonusFromOtherPlayers(permanent)
+    );
+  }
+  /** The power and toughness the other players' permanents give this creature of ours (Gauntlet of Power). */
+  private bonusFromOtherPlayers(permanent: Permanent): number {
+    return this.mayBeAffectedByOtherPlayers
+      ? bonusFromOtherPlayersPermanents(this, permanent)
       : 0;
+  }
+  /** The other players' permanents that do something to our creatures or lands (a pod: Game asks the table). */
+  otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
+    return [];
   }
   /** At the beginning of our end step (before cleanup). */
   endStep(): void {
@@ -2482,8 +2505,10 @@ export abstract class GameCore<S = unknown> {
    *  graveyard)? A creature's own keywords are on its card. */
   ourCreaturesHave(keyword: string): boolean {
     return (
-      this.mayHaveStaticEffects &&
-      ourCreaturesHaveKeywordFromCards(this, keyword)
+      (this.mayHaveStaticEffects &&
+        ourCreaturesHaveKeywordFromCards(this, keyword)) ||
+      (this.mayBeAffectedByOtherPlayers &&
+        ourCreaturesHaveKeywordFromOtherPlayers(this, keyword))
     );
   }
   /** After combat damage: the attackers that connected and the total damage dealt. */

@@ -8,7 +8,10 @@
  */
 import { Cost, CardDef } from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS } from './answers';
-import { annihilatorOf } from '../card-rules/card-rules';
+import {
+  annihilatorOf,
+  type PermanentOfAnotherPlayer,
+} from '../card-rules/card-rules';
 import { GameCore } from './game-core';
 import {
   AnswerUsed,
@@ -200,6 +203,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   override podAnnounceSacrifice(permanent: Permanent): void {
     if (this.inArena()) this.arena!.announceSacrifice(this, permanent);
+  }
+  override otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
+    return this.arena?.permanentsAffectingOtherPlayers(this) ?? [];
   }
   override podAnswersWin(): boolean {
     return this.inArena() && this.arena!.answerWin(this);

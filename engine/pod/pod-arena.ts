@@ -4,6 +4,7 @@
  */
 import { Arena } from '../game/game-types';
 import { coloursOf } from '../cards/cards';
+import { affectsOtherPlayers } from '../card-rules/card-rules';
 import { Game } from '../game/game';
 import { fightOpponent } from './pod-combat';
 import { answerWin, counterSpell, shouldGoForKill } from './pod-win-answers';
@@ -96,6 +97,19 @@ export function buildArena(table: PodTable): Arena {
         for (const opponent of table.livingOpponents(table.playerOf(game)))
           table.games[opponent].onOtherPlayerSacrifices(permanent);
       }),
+    permanentsAffectingOtherPlayers: (game) => {
+      const affected = table.playerOrCopyOf(game);
+      return table.livingPlayers().flatMap((other) =>
+        other === affected
+          ? []
+          : table.games[other].battlefield
+              .filter((permanent) => affectsOtherPlayers(permanent.card))
+              .map((permanent) => ({
+                controller: table.games[other],
+                permanent,
+              })),
+      );
+    },
     prefer: (game, slot) => attackPreference(table, game, slot),
     mustAttack: (_game, creature) => table.mustAttack(creature),
     goaderSlots: (game, creature) =>

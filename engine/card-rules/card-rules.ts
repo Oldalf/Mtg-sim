@@ -259,6 +259,28 @@ export interface CardRules {
     permanent: Permanent,
     creature: Permanent,
   ): string[];
+  /** A pod, while it is on the battlefield: the keywords the other players' creatures have from it (Lavaleaper's "all
+   *  creatures have haste"). `controller` is its controller's game. */
+  givesOtherPlayersCreaturesKeywords?(
+    controller: GameCore,
+    permanent: Permanent,
+  ): string[];
+  /** A pod, while it is on the battlefield: the power and toughness it gives this creature of another player, whose
+   *  game is `game` (Gauntlet of Power: creatures of the chosen colour). `controller` is its controller's game. */
+  otherPlayersCreatureBonus?(
+    controller: GameCore,
+    permanent: Permanent,
+    game: GameCore,
+    creature: Permanent,
+  ): number;
+  /** A pod, while it is on the battlefield: another player, whose game is `game`, tapped this land for mana (it adds
+   *  the extra mana to that player's pool: Gauntlet of Power, Lavaleaper). `controller` is its controller's game. */
+  onOtherPlayersLandTappedForMana?(
+    controller: GameCore,
+    permanent: Permanent,
+    game: GameCore,
+    land: Permanent,
+  ): void;
   /** While this card is in our graveyard: the keywords our creatures have from it (Wonder: flying, with an Island). */
   givesOurCreaturesKeywordsFromGraveyard?(game: GameCore): string[];
   /** Another creature of ours is entering, while it is on the battlefield: what it enters with (a replacement, before
@@ -753,6 +775,77 @@ export function creatureCardLeavesGraveyardTriggers(
         rules.onCreatureCardLeavesOurGraveyard!(game, permanent, card),
       );
   }
+}
+
+/** Does the card do something to the other players' creatures or lands (a pod: Gauntlet of Power, Lavaleaper)? A pod
+ *  looks at the other players' permanents only if a deck there has such a card. */
+export function affectsOtherPlayers(card: CardDef): boolean {
+  const rules = rulesOf(card);
+  return (
+    rules !== undefined &&
+    (rules.givesOtherPlayersCreaturesKeywords !== undefined ||
+      rules.otherPlayersCreatureBonus !== undefined ||
+      rules.onOtherPlayersLandTappedForMana !== undefined)
+  );
+}
+
+/** A permanent of another pod player, with that player's game. */
+export interface PermanentOfAnotherPlayer {
+  controller: GameCore;
+  permanent: Permanent;
+}
+
+/** The power (and toughness) the other players' permanents give this creature of ours (Gauntlet of Power). */
+export function bonusFromOtherPlayersPermanents(
+  game: GameCore,
+  creature: Permanent,
+): number {
+  let total = 0;
+  for (const {
+    controller,
+    permanent,
+  } of game.otherPlayersPermanentsAffectingUs())
+    total +=
+      rulesOf(permanent.card)?.otherPlayersCreatureBonus?.(
+        controller,
+        permanent,
+        game,
+        creature,
+      ) ?? 0;
+  return total;
+}
+
+/** Do our creatures have this keyword from another player's permanent (Lavaleaper's haste)? */
+export function ourCreaturesHaveKeywordFromOtherPlayers(
+  game: GameCore,
+  keyword: string,
+): boolean {
+  return game
+    .otherPlayersPermanentsAffectingUs()
+    .some(
+      ({ controller, permanent }) =>
+        rulesOf(permanent.card)
+          ?.givesOtherPlayersCreaturesKeywords?.(controller, permanent)
+          .includes(keyword) ?? false,
+    );
+}
+
+/** The triggers of the other players' permanents for a land of ours tapped for mana (Gauntlet of Power, Lavaleaper).
+ *  GameCore.tap runs them. */
+export function otherPlayersLandTappedForManaTriggers(
+  game: GameCore,
+  land: Permanent,
+): void {
+  for (const {
+    controller,
+    permanent,
+  } of game.otherPlayersPermanentsAffectingUs())
+    rulesOf(permanent.card)?.onOtherPlayersLandTappedForMana?.(
+      controller,
+      permanent,
+      game,
+      land,
+    );
 }
 
 /** Does the card have a static effect (a multiplier, a power bonus, a cost reduction, flying from the graveyard) or a

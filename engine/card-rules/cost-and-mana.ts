@@ -92,12 +92,18 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Lavaleaper'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only our creatures have haste and only our basic lands add more (the card: every
-    // player's).
+    // "All creatures have haste. Whenever a player taps a basic land for mana, that player adds one mana of any type
+    // that land produced": ours, and in a pod every other player's too.
     givesOurCreaturesKeywords() {
       return ['haste'];
     },
+    givesOtherPlayersCreaturesKeywords() {
+      return ['haste'];
+    },
     onLandTappedForMana(game, _permanent, land) {
+      if (land.land?.basic) addMana(game, land.land.mana);
+    },
+    onOtherPlayersLandTappedForMana(_controller, _permanent, game, land) {
       if (land.land?.basic) addMana(game, land.land.mana);
     },
   },
@@ -167,14 +173,23 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Gauntlet of Power'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its +1/+1 is for our creatures only (the card: every creature of that colour).
+    // "Creatures of the chosen color get +1/+1" and a basic land's extra mana of that colour: ours, and in a pod every
+    // other player's too. The colour is its controller's choice.
     onLandTappedForMana(game, permanent, land) {
       const colour = game.chosenColour(permanent.card);
       if (land.land?.basic && hasBasicTypeOf(land, colour))
         addMana(game, colour);
     },
+    onOtherPlayersLandTappedForMana(controller, permanent, game, land) {
+      const colour = controller.chosenColour(permanent.card);
+      if (land.land?.basic && hasBasicTypeOf(land, colour))
+        addMana(game, colour);
+    },
     powerAndToughnessBonus(game, permanent, creature) {
       return isOfChosenColour(game, permanent, creature.card) ? 1 : 0;
+    },
+    otherPlayersCreatureBonus(controller, permanent, _game, creature) {
+      return isOfChosenColour(controller, permanent, creature.card) ? 1 : 0;
     },
   },
 ];

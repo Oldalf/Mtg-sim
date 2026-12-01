@@ -27,6 +27,7 @@
 import { Config } from '../game/game-types';
 import { gamesFileName, writeGamesFile } from '../game-log/game-log-files';
 import { buildArena } from './pod-arena';
+import { affectsOtherPlayers } from '../card-rules/card-rules';
 import { useRemovalAfterTurn } from './pod-interaction';
 import {
   playOpponentsEndStep,
@@ -62,6 +63,12 @@ export function seatPlayers(
   if (table.isRealCombat) {
     const arena = buildArena(table);
     for (const game of table.games) game.arena = arena;
+    // the other players' Gauntlet of Power or Lavaleaper: only then do the power, haste and mana checks look at them
+    const mayBeAffectedByOtherPlayers = table.games.some((game) =>
+      [...game.library, ...game.command].some(affectsOtherPlayers),
+    );
+    for (const game of table.games)
+      game.mayBeAffectedByOtherPlayers = mayBeAffectedByOtherPlayers;
   }
   for (const game of table.games) game.setup();
   table.logOpeningHands();

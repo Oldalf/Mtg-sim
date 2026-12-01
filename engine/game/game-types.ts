@@ -4,6 +4,7 @@ import { LandInfo } from '../cards/card-facts';
 import { Answer } from './answers';
 import type { Game } from './game';
 import type { GameCore } from './game-core';
+import type { PermanentOfAnotherPlayer } from '../card-rules/card-rules';
 import type { Config } from '../../shared/run-types';
 
 export type { Config };
@@ -334,6 +335,11 @@ export interface Arena {
   announceDeath(game: Game<unknown>, permanent: Permanent): void;
   /** We sacrificed a permanent: each other living player's `onOtherPlayerSacrifices` runs. */
   announceSacrifice(game: Game<unknown>, permanent: Permanent): void;
+  /** The other living players' permanents that do something to our creatures or lands (Gauntlet of Power,
+   *  Lavaleaper), with their controllers' games. */
+  permanentsAffectingOtherPlayers(
+    game: Game<unknown>,
+  ): PermanentOfAnotherPlayer[];
   /** How much we'd rather attack opponent `slot` (the pod's threat rule, step 4). */
   prefer(game: Game<unknown>, slot: number): number;
   /** Must this creature of ours attack this combat if able ("attacks each combat if able", Thantis, goad)? */

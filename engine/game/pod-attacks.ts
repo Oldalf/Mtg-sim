@@ -259,7 +259,9 @@ export function attackWithCreaturesThatMustAttack(game: Game<unknown>): void {
       .filter(
         (creature) =>
           !creature.tapped &&
-          (!creature.sick || game.hasOwnKeyword(creature, 'haste')) &&
+          (!creature.sick ||
+            game.hasOwnKeyword(creature, 'haste') ||
+            game.ourCreaturesHave('haste')) &&
           !game.attackersThisTurn.has(creature) &&
           game.mustAttack(creature),
       );
