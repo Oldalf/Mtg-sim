@@ -20,11 +20,11 @@ No winner by round 17: 0.5%. Average game length: 8.26 rounds.
 
 Interaction, per game:
 deck          win attempts   stopped  turns waited  spells countered  removal taken  shielded  answers used  removal / wipes cast
-gale                  0.34     15.9%          0.00              0.00           0.04      0.00          0.57                  0.16
+gale                  0.34     15.9%          0.00              0.00           0.04      0.00          0.57                  0.15
 meren                 0.00         -          0.00              0.16           0.14      0.00          0.02                  0.11
-samfrodo              0.00         -          0.00              0.07           0.40      0.00          0.07                  0.21
-aesi                  0.26     19.2%          0.00              0.23           0.14      0.01          0.16                  0.07
+samfrodo              0.00         -          0.00              0.07           0.40      0.00          0.08                  0.21
+aesi                  0.26     19.2%          0.00              0.22           0.13      0.01          0.16                  0.07
 edgar                 0.01      0.0%          0.00              0.17           0.40      0.01          0.00                  0.00
 
-How each deck went out (share of its games): gale: life 52.5%, decked 1.0%, its own doing 0.5%; meren: life 44.5%, poison 7.5%, decked 1.5%, its own doing 2.5%; samfrodo: life 53.0%, poison 7.5%, decked 1.0%, its own doing 1.0%; aesi: life 64.5%, poison 6.0%, decked 0.5%; edgar: life 62.5%, poison 5.5%, decked 1.0%.
+How each deck went out (share of its games): gale: life 53.0%, decked 1.0%; meren: life 44.5%, poison 7.5%, decked 1.5%, its own doing 2.5%; samfrodo: life 53.0%, poison 7.5%, decked 1.0%, its own doing 1.0%; aesi: life 64.5%, poison 6.0%, decked 0.5%; edgar: life 62.5%, poison 5.5%, decked 1.0%.
 "declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left.
