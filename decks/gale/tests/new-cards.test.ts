@@ -1,4 +1,4 @@
-/** Merchant Scroll and Mnemonic Wall (engine card rules) as Gale plays them. Run: npm run sim -- gale --test */
+/** Merchant Scroll, Mnemonic Wall, Unearth and Gale's trigger (engine card rules) as Gale plays them. Run: npm run sim -- gale --test */
 import * as C from '../../../engine/cards/cards';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
@@ -42,6 +42,46 @@ export function runNewCardTests(): boolean {
     'Mnemonic Wall returns the best instant or sorcery (Cacophony over Opt)',
     wallGame.hand.map((card) => card.name),
     ['Maddening Cacophony'],
+  );
+
+  const unearthGame = gameWithLibrary(new Array(30).fill('Island') as string[]);
+  unearthGame.enter(C.get('Syr Konrad, the Grim'));
+  unearthGame.graveyard = [
+    C.get('Wall of Omens'),
+    C.get('Duskmantle Guildmage'),
+    C.get('Mnemonic Wall'),
+  ];
+  const lifeBeforeUnearth = unearthGame.life.slice();
+  unearthGame.resolve(C.get('Unearth'));
+  check(
+    'Unearth returns the creature the kill lines want most (Guildmage; Mnemonic Wall costs too much), Konrad pings once',
+    [
+      unearthGame.battlefield.map((permanent) => permanent.card.name),
+      lifeBeforeUnearth.map(
+        (life, opponent) => life - unearthGame.life[opponent],
+      ),
+    ],
+    [
+      ['Syr Konrad, the Grim', 'Duskmantle Guildmage'],
+      lifeBeforeUnearth.map(() => 1),
+    ],
+  );
+
+  const recastGame = gameWithLibrary(new Array(30).fill('Island') as string[]);
+  recastGame.enter(C.get('Gale, Waterdeep Prodigy'));
+  const opt = C.get('Opt');
+  recastGame.hand = [opt];
+  recastGame.graveyard = [C.get("Night's Whisper")];
+  recastGame.pool.U = 1;
+  recastGame.pool.B = 2;
+  recastGame.castInstantOrSorcery(opt);
+  check(
+    "Gale's trigger: Opt from hand casts Night's Whisper from the graveyard, then it is exiled",
+    [
+      recastGame.graveyard.map((card) => card.name),
+      recastGame.exile.map((card) => card.name),
+    ],
+    [['Opt'], ["Night's Whisper"]],
   );
   return allPassed;
 }

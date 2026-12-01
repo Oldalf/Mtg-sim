@@ -315,6 +315,13 @@ export interface CardRules {
   /** We cast any spell (a permanent, an instant or a sorcery; a copy we cast too), while it is on the battlefield.
    *  GameCore.weCastSpell runs it. */
   onWeCastSpell?(game: GameCore, permanent: Permanent, spell: CardDef): void;
+  /** We cast an instant or sorcery from our hand (a free cast from elsewhere doesn't count), while it is on the
+   *  battlefield: Gale. castAndResolveInstantOrSorcery runs it after the spell's copies, before it resolves. */
+  onWeCastInstantOrSorceryFromHand?(
+    game: GameCore,
+    permanent: Permanent,
+    spell: CardDef,
+  ): void;
   /** At the beginning of our second main phase, while it is on the battlefield (Scheming Silvertongue). */
   onOurSecondMainPhase?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our end step, while it is on the battlefield. */
@@ -982,6 +989,20 @@ export function spellCastTriggers(game: GameCore, spell: CardDef): void {
     if (rules?.onWeCastSpell)
       runTrigger(game, permanent, () =>
         rules.onWeCastSpell!(game, permanent, spell),
+      );
+  }
+}
+
+/** Our permanents' "whenever you cast an instant or sorcery spell from your hand" triggers (Gale). */
+export function instantOrSorceryFromHandCastTriggers(
+  game: GameCore,
+  spell: CardDef,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onWeCastInstantOrSorceryFromHand)
+      runTrigger(game, permanent, () =>
+        rules.onWeCastInstantOrSorceryFromHand!(game, permanent, spell),
       );
   }
 }

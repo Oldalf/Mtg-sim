@@ -7,9 +7,6 @@ export const SCION = 'Scion of Halaster';
 /** Unearth and its dearer cousin Zombify: a sorcery that returns a creature card from the graveyard. */
 export const isUnearthLike = (cardName: string) =>
   cardName === 'Unearth' || cardName === 'Zombify';
-/** The highest mana value the spell can bring back. */
-export const unearthMaxManaValue = (cardName: string) =>
-  cardName === 'Unearth' ? 3 : Infinity;
 
 /** Combo permanents */
 export const COMBO_PERMS = new Set([

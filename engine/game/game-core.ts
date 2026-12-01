@@ -1206,6 +1206,17 @@ export abstract class GameCore<S = unknown> {
     return permanent;
   }
 
+  /** Gale's trigger: which of these instant or sorcery cards in our graveyard (the other type than the spell cast
+   *  from hand, and payable) to cast now, or null for none. By default the one cardValue likes most. */
+  instantOrSorceryToCastFromGraveyard(
+    _spellCastFromHand: CardDef,
+    options: CardDef[],
+  ): CardDef | null {
+    return options.length
+      ? firstMax(options, (card) => this.cardValue(card))
+      : null;
+  }
+
   /** The creature card in our graveyard we'd most like back (by reanimationValue). */
   bestCreatureInGraveyard(
     isWanted: (card: CardDef) => boolean = () => true,

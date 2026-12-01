@@ -1,25 +1,10 @@
-/** What Unearth does in Gale's deck, and Gale's Gifts Ungiven pile (the engine handles the rest; Windfall's discards
+/** Gale's Gifts Ungiven pile (the engine handles the rest; Windfall's discards
  *  reach the kill search's opponents through GaleGame.opponentsWheelTheirHands). */
-import { GALE, permScore, unearthMaxManaValue } from './roles';
-import { OPPONENT_EVENT } from './kill-state';
+import { GALE } from './roles';
 import { chooseGiftsPile, chooseTutorTarget } from './tutoring';
 import type { GaleGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
-import { firstMax, sortDesc } from '../../engine/util/lists';
-
-/** Return the best creature the spell allows (Unearth: mana value 3 or less) from the graveyard to the battlefield. */
-export function resolveUnearth(game: GaleGame, spellName: string): void {
-  const options = game.graveyard.filter(
-    (card) =>
-      card.isCreature && card.manaValue <= unearthMaxManaValue(spellName),
-  );
-  if (!options.length) return;
-  const creature = firstMax(options, (card) => permScore(card.name, 30));
-  game.takeCard(creature, 'graveyard');
-  game.enter(creature);
-  if (game.isOnBattlefield('Syr Konrad, the Grim'))
-    game.applyOpponentEvents([OPPONENT_EVENT.KONRAD, -1, 1]);
-}
+import { sortDesc } from '../../engine/util/lists';
 
 /** Gifts Ungiven (the engine's rule asks for the pile): the pile that is best against the opponent's worst split, or
  *  else the simple rule. The searched cards are taken from the library. */

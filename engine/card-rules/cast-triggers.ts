@@ -1,8 +1,8 @@
 /**
  * "Whenever you cast a spell" triggers (onWeCastSpell, run by GameCore.weCastSpell before the spell resolves): Ruric
  * Thar, Vivi Ornitier, Fire Lord Azula, Storm of Saruman, Prismari, Kykar, Hullbreaker Horror, Tomb of Horrors
- * Adventurer. What a blink or a bounce takes is the deck's choice (blinkValue, creatureToBlinkUntilNextEndStep, the
- * pod's snipe).
+ * Adventurer; Gale's "from your hand" (onWeCastInstantOrSorceryFromHand). What a blink or a bounce takes is the
+ * deck's choice (blinkValue, creatureToBlinkUntilNextEndStep, the pod's snipe).
  */
 import { FLYING_SPIRIT } from '../cards/tokens';
 import type { Answer } from '../game/answers';
@@ -105,6 +105,21 @@ export const CAST_TRIGGERS: CardRules[] = [
       // our second spell each turn: copied, twice after a completed dungeon
       if (!isOurSecondSpellThisTurn(game)) return;
       copySpell(game, spell, game.completedDungeons > 0 ? 2 : 1);
+    },
+  },
+  {
+    names: ['Gale, Waterdeep Prodigy'],
+    // an instant or sorcery cast from hand: we may cast a card of the other type from our graveyard (cast while the
+    // trigger resolves, so a sorcery ignores its timing); cast from the graveyard, it is exiled afterwards
+    // (castAndResolveInstantOrSorcery). Which card is the deck's choice.
+    onWeCastInstantOrSorceryFromHand(game, _gale, spell) {
+      const options = game.graveyard.filter(
+        (card) =>
+          (spell.isInstant ? card.isSorcery : card.isInstant) &&
+          game.canPay(game.effectiveCost(card, null, true), true),
+      );
+      const chosen = game.instantOrSorceryToCastFromGraveyard(spell, options);
+      if (chosen) game.castInstantOrSorcery(chosen, true);
     },
   },
 ];

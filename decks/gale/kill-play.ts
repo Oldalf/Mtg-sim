@@ -389,14 +389,11 @@ function resolveSingularityRupture(game: GaleGame): void {
     game.toGraveyard(card, true);
 }
 
-/** Unearth the creature the line names. */
+/** Unearth the creature the line names (Syr Konrad's trigger for the card leaving the graveyard is the engine's). */
 function unearthCreature(game: GaleGame, name: string): string | null {
   const creature = game.graveyard.find((card) => card.name === name);
   if (!creature) return `${name} is not in the graveyard`;
-  game.takeCard(creature, 'graveyard');
-  game.enter(creature, 'graveyard');
-  if (game.isOnBattlefield(KONRAD))
-    game.applyOpponentEvents([OPPONENT_EVENT.KONRAD, -1, 1]);
+  game.reanimate(creature);
   return null;
 }
 

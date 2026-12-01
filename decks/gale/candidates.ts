@@ -15,33 +15,29 @@ import type { GaleGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
+import { instantOrSorceryFromHandCastTriggers } from '../../engine/card-rules/card-rules';
 import {
-  canCastSorceriesNow,
   gainSorceryFlash,
   sorceryFlashCost,
 } from '../../engine/game/instant-speed';
 
-/** Best graveyard card of the other type for Gale, given we just paid for cd. */
-export function bestGaleRecastTarget(
+/** Gale's trigger (the engine's rule offers the payable cards of the other type): the one worth most to the
+ *  development, none if none is worth anything. During a self-counter only one that leaves the counterspell's mana. */
+export function chooseGaleRecast(
   game: GaleGame,
-  card: CardDef,
+  options: CardDef[],
 ): CardDef | null {
-  if (!game.isOnBattlefield(GALE)) return null;
-  const wantSorc = card.isInstant;
   let best: CardDef | null = null,
     bestScore = 0;
-  for (const candidate of game.graveyard) {
+  for (const candidate of options) {
+    const recastCost = game.effectiveCost(candidate, null, true);
     if (
-      candidate === card ||
-      !(wantSorc ? candidate.isSorcery : candidate.isInstant) ||
-      (candidate.isSorcery && !canCastSorceriesNow(game)) // the opponents' turns: a sorcery needs flash
+      game.manaKeptForSelfCounter !== null &&
+      !game.canPay(recastCost.plus(game.manaKeptForSelfCounter), true)
     )
       continue;
     const score = game.instantOrSorceryDevValue(candidate, true);
-    if (
-      score > bestScore &&
-      game.canPay(game.effectiveCost(candidate, null, true), true)
-    ) {
+    if (score > bestScore) {
       best = candidate;
       bestScore = score;
     }
@@ -94,7 +90,7 @@ export function buildOpponentsEndStepCandidates(game: GaleGame): Candidate[] {
         score,
         cost: game.effectiveCost(card),
         isInstantOrSorcery: true,
-        action: () => castWithGaleRecast(game, card),
+        action: () => game.castInstantOrSorcery(card),
       });
       continue;
     }
@@ -107,7 +103,7 @@ export function buildOpponentsEndStepCandidates(game: GaleGame): Candidate[] {
       action: () =>
         gainSorceryFlash(game, game.effectiveCost(card)) &&
         game.hand.includes(card) &&
-        castWithGaleRecast(game, card),
+        game.castInstantOrSorcery(card),
     });
   }
   return candidates;
@@ -198,7 +194,7 @@ function addInstantOrSorceryCandidate(
         score,
         cost: game.effectiveCost(card, baseCost),
         isInstantOrSorcery: true,
-        action: () => castWithGaleRecast(game, card, baseCost, mode),
+        action: () => game.castInstantOrSorcery(card, false, baseCost, mode),
       });
     }
     return;
@@ -220,7 +216,7 @@ function addInstantOrSorceryCandidate(
         score: 36,
         cost: game.effectiveCost(card),
         isInstantOrSorcery: true,
-        action: () => castWithGaleRecast(game, card),
+        action: () => game.castInstantOrSorcery(card),
       });
     return;
   }
@@ -231,7 +227,7 @@ function addInstantOrSorceryCandidate(
     score,
     cost: game.effectiveCost(card),
     isInstantOrSorcery: true,
-    action: () => castWithGaleRecast(game, card),
+    action: () => game.castInstantOrSorcery(card),
   });
 }
 
@@ -308,31 +304,18 @@ export function castSelfCounter(
     return false;
   }
   game.restore(snapshot);
-  // announced once the counter is paid: a Rhystic Study payment must not eat the mana it needs
+  // announced once the counter is paid: a Rhystic Study payment must not eat the mana it needs (Gale's recast is
+  // announced as it is cast)
   const spellsCast = [targetCard];
   game.pay(game.effectiveCost(targetCard), targetCard.isInstantOrSorcery);
   game.takeCard(targetCard, 'hand');
   game.say('cast', targetCard, 'to counter it with your own', card);
-  if (targetCard.isInstantOrSorcery) {
-    game.spellsCast += 1;
-    game.onCastInstantOrSorcery(false);
-    const firstRecast = bestGaleRecastTarget(game, targetCard);
-    if (firstRecast !== null) {
-      const secondSnapshot = game.takeSnapshot();
-      if (
-        game.pay(game.effectiveCost(firstRecast, null, true), true) &&
-        game.canPay(game.effectiveCost(card), true)
-      ) {
-        game.takeCard(firstRecast, 'graveyard');
-        game.say('  Gale recasts', firstRecast);
-        spellsCast.push(firstRecast);
-        game.spellsCast += 1;
-        game.onCastInstantOrSorcery(true);
-        game.resolve(firstRecast, true);
-        game.putCard(firstRecast, 'exile');
-      } else game.restore(secondSnapshot);
-    }
-  }
+  game.spellsCast += 1;
+  game.onCastInstantOrSorcery(false);
+  // Gale's trigger, keeping the counterspell's mana
+  game.manaKeptForSelfCounter = game.effectiveCost(card);
+  instantOrSorceryFromHandCastTriggers(game, targetCard);
+  game.manaKeptForSelfCounter = null;
   if (!game.hand.includes(card) || !game.pay(game.effectiveCost(card), true)) {
     // e.g. discarded by the recast
     game.putCard(targetCard, 'graveyard');
@@ -343,19 +326,7 @@ export function castSelfCounter(
   spellsCast.push(card);
   game.spellsCast += 1;
   game.onCastInstantOrSorcery(false);
-  const secondRecast = bestGaleRecastTarget(game, card);
-  if (
-    secondRecast !== null &&
-    game.pay(game.effectiveCost(secondRecast, null, true), true)
-  ) {
-    game.takeCard(secondRecast, 'graveyard');
-    game.say('  Gale recasts', secondRecast);
-    spellsCast.push(secondRecast);
-    game.spellsCast += 1;
-    game.onCastInstantOrSorcery(true);
-    game.resolve(secondRecast, true);
-    game.putCard(secondRecast, 'exile');
-  }
+  instantOrSorceryFromHandCastTriggers(game, card);
   game.putCards([targetCard, card], 'graveyard');
   announceSpells(game, spellsCast);
   if (card.name === "An Offer You Can't Refuse") {
@@ -383,21 +354,6 @@ export function missingPackagePieces(game: GaleGame, extra: string): number {
     );
   }
   return fewest;
-}
-
-export function castWithGaleRecast(
-  game: GaleGame,
-  card: CardDef,
-  base: Cost | null = null,
-  mode: string | null = null,
-): boolean {
-  const snapshot = game.takeSnapshot();
-  if (!game.pay(game.effectiveCost(card, base), true)) return false;
-  const tgt = bestGaleRecastTarget(game, card);
-  game.restore(snapshot);
-  return game.castInstantOrSorcery(card, false, base, mode, {
-    galeTarget: tgt,
-  });
 }
 
 export function manaSinkCandidates(game: GaleGame): Candidate[] {

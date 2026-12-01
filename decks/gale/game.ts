@@ -5,7 +5,7 @@
  * Files:
  *   roles.ts             what each card is for (combo pieces, engines, packages, scores)
  *   game.ts              this file: GaleGame, its state, hooks and what the AI values
- *   candidates.ts        everything the AI may do now, with a score each, and Gale's recasts
+ *   candidates.ts        everything the AI may do now, with a score each, and what Gale's trigger recasts
  *   tutoring.ts          what to tutor for, and which Gifts Ungiven pile to make
  *   spells.ts            what the spells only this deck uses do when they resolve
  *   snapshot.ts          builds the state the kill search starts from
@@ -25,7 +25,6 @@ import {
   PERM_SCORE,
   isUnearthLike,
   permScore,
-  unearthMaxManaValue,
 } from './roles';
 import {
   GaleKillStep,
@@ -39,11 +38,11 @@ import { chooseTutorTarget } from './tutoring';
 import {
   buildCandidates,
   buildOpponentsEndStepCandidates,
-  castWithGaleRecast,
+  chooseGaleRecast,
 } from './candidates';
 import { BORNE_UPON_A_WIND, QUICKEN } from '../../engine/game/instant-speed';
 import { buildKillSearchState } from './snapshot';
-import { chooseGiftsUngivenPile, resolveUnearth } from './spells';
+import { chooseGiftsUngivenPile } from './spells';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -139,30 +138,17 @@ export class GaleGame extends Game<KillSearchState> {
     return cardsDrawn;
   }
 
-  override castTriggers(
-    card: CardDef,
-    fromGraveyard: boolean,
-    triggerOptions: Record<string, unknown>,
-  ): void {
-    // Gale: casting an instant/sorcery from hand lets you cast one of the other type from the graveyard
-    const target = triggerOptions.galeTarget as CardDef | null | undefined;
-    if (target && !fromGraveyard && this.isOnBattlefield(GALE)) {
-      const gcost = this.effectiveCost(
-        target,
-        (triggerOptions.galeBase as Cost | undefined) ?? null,
-        true,
-      );
-      if (this.pay(gcost, true)) {
-        this.takeCard(target, 'graveyard');
-        if (target.isSorcery) this.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
-        this.say('  Gale recasts', target);
-        this.spellsCast += 1;
-        this.onCastInstantOrSorcery(true);
-        this.weCastSpell(target);
-        this.resolve(target, true, null);
-        this.putCard(target, 'exile');
-      }
-    }
+  /** While a self-counter casts its spells (castSelfCounter): the counterspell's mana, which Gale's recast leaves. */
+  manaKeptForSelfCounter: Cost | null = null;
+  override instantOrSorceryToCastFromGraveyard(
+    _spellCastFromHand: CardDef,
+    options: CardDef[],
+  ): CardDef | null {
+    return chooseGaleRecast(this, options);
+  }
+  /** Unearth and Zombify take back the creature the kill lines want most. */
+  override reanimationValue(card: CardDef): number {
+    return permScore(card.name, 30);
   }
 
   /** A pod: what the others can answer in our kill line. The spells it casts (the most expensive first: the finisher),
@@ -266,15 +252,6 @@ export class GaleGame extends Game<KillSearchState> {
     this.guildmageActivations = 0;
     this.emetSelchUsed = false;
     this.konradActivations = 0;
-  }
-  override resolve(
-    card: CardDef,
-    fromGraveyard = false,
-    mode: string | null = null,
-  ): void {
-    // Gale's own Unearth, not the engine's: it picks by the kill line's roles and triggers Syr Konrad
-    if (isUnearthLike(card.name)) resolveUnearth(this, card.name);
-    else super.resolve(card, fromGraveyard, mode);
   }
 
   buildKillSearchState(
@@ -448,7 +425,8 @@ export class GaleGame extends Game<KillSearchState> {
       return this.graveyard.some(
         (candidate) =>
           candidate.isCreature &&
-          candidate.manaValue <= unearthMaxManaValue(name) &&
+          candidate.manaValue <=
+            (Facts.REANIMATION_SPELLS[name].maxManaValue ?? Infinity) &&
           candidate.name in PERM_SCORE,
       )
         ? 60
@@ -486,10 +464,6 @@ export class GaleGame extends Game<KillSearchState> {
       !permanent.sick &&
       !this.attacked
     ); // it would rather attack (Gale never does)
-  }
-
-  override castRitual(card: CardDef): boolean {
-    return castWithGaleRecast(this, card);
   }
 
   /** Rough value of a position when no kill is in sight (higher is better). */

@@ -7,7 +7,10 @@
 import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
 import type { GameCore } from './game-core';
-import { rulesOf } from '../card-rules/card-rules';
+import {
+  instantOrSorceryFromHandCastTriggers,
+  rulesOf,
+} from '../card-rules/card-rules';
 import {
   castInstantOrSorceryTriggers,
   copyNextInstantOrSorcery,
@@ -46,6 +49,7 @@ export function castAndResolveInstantOrSorcery(
   game.onCastInstantOrSorcery(fromGraveyard);
   game.castTriggers(card, fromGraveyard, triggerOptions);
   copyNextInstantOrSorcery(game, card, mode);
+  if (!fromGraveyard) instantOrSorceryFromHandCastTriggers(game, card);
   game.weCastSpellSpending(card, cost.manaValue);
   game.lastSpellCast = { card, mode };
   if (game.podCounters(card)) {
