@@ -289,14 +289,19 @@ function crackEvolvingWilds(
   wildsInfo: LandInfo,
 ): void {
   const colour = colourNeededFromNewLand(game);
-  const basic =
-    game.library.find((card) => card.name === BASIC_OF[colour]) ??
-    game.library.find((card) => card.land && card.land.basic) ??
-    null;
   game.putCard(wilds, 'graveyard');
+  const basic = game.searchLibrary(() => {
+    const found =
+      game.library.find((card) => card.name === BASIC_OF[colour]) ??
+      game.library.find((card) => card.land && card.land.basic) ??
+      null;
+    if (found) {
+      game.takeCard(found, 'library');
+      game.shuffle();
+    }
+    return found;
+  });
   if (basic) {
-    game.takeCard(basic, 'library');
-    game.shuffle();
     const basicPermanent = new Permanent(basic, basic.land, true);
     game.putOntoBattlefield(basicPermanent);
     game.onLandEnter(new Permanent(wilds, wildsInfo), true);

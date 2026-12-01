@@ -169,6 +169,7 @@ import {
   leaveTriggers,
   opponentUpkeepTriggers,
   otherPlayersEndStepTriggers,
+  opponentSearchTriggers,
   creaturesDealtCombatDamageTriggers,
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
@@ -1092,13 +1093,28 @@ export abstract class GameCore<S = unknown> {
     toTop: boolean,
     spentCard: string | null = null,
   ): void {
-    const otherCard = this.tutorTarget(allowed, toTop, spentCard, true);
-    if (otherCard === null) return;
-    this.takeCard(otherCard, 'library');
-    this.shuffle();
-    if (toTop) this.putCardsOnTopOfLibrary([otherCard]);
-    else this.putCard(otherCard, 'hand');
-    this.say('tutor ->', otherCard, toTop ? '(top)' : '');
+    this.searchLibrary(() => {
+      const otherCard = this.tutorTarget(allowed, toTop, spentCard, true);
+      if (otherCard === null) return;
+      this.takeCard(otherCard, 'library');
+      this.shuffle();
+      if (toTop) this.putCardsOnTopOfLibrary([otherCard]);
+      else this.putCard(otherCard, 'hand');
+      this.say('tutor ->', otherCard, toTop ? '(top)' : '');
+    });
+  }
+
+  /** Set while one search of our library goes on (searchLibrary). */
+  isSearchingLibrary = false;
+  /** We search our library (a tutor, a land search): `search` takes the cards. However many it takes, it is one
+   *  search, which a pod hears of as it ends (Ob Nixilis, Unshackled). A search inside it is part of it. */
+  searchLibrary<Result>(search: () => Result): Result {
+    if (this.isSearchingLibrary) return search();
+    this.isSearchingLibrary = true;
+    const result = search();
+    this.isSearchingLibrary = false;
+    this.podAnnounceLibrarySearch();
+    return result;
   }
 
   // ================================================================ effects of common cards
@@ -1437,14 +1453,16 @@ export abstract class GameCore<S = unknown> {
   }
   /** "Search your library for a card, put it into your graveyard" (Vile Entomber): cardToPutInGraveyard picks it. */
   tutorToGraveyard(allowed: (card: CardDef) => boolean): void {
-    const candidates = this.library.filter(
-      (card) => allowed(card) && !this.graveyard.includes(card),
-    );
-    if (!candidates.length) return;
-    const chosen = this.cardToPutInGraveyard(candidates);
-    this.takeCardIfThere(chosen, 'library');
-    this.toGraveyard(chosen, true);
-    this.shuffle();
+    this.searchLibrary(() => {
+      const candidates = this.library.filter(
+        (card) => allowed(card) && !this.graveyard.includes(card),
+      );
+      if (!candidates.length) return;
+      const chosen = this.cardToPutInGraveyard(candidates);
+      this.takeCardIfThere(chosen, 'library');
+      this.toGraveyard(chosen, true);
+      this.shuffle();
+    });
   }
   /** Which card a graveyard tutor puts into our graveyard: the one we most want on the battlefield (to reanimate). */
   cardToPutInGraveyard(candidates: CardDef[]): CardDef {
@@ -2752,6 +2770,12 @@ export abstract class GameCore<S = unknown> {
   podAnnounceDeath(_permanent: Permanent): void {}
   /** We sacrificed a permanent: tell the other players ("whenever a player sacrifices a permanent"). */
   podAnnounceSacrifice(_permanent: Permanent): void {}
+  /** We searched our library (searchLibrary): tell the other players ("whenever an opponent searches their library"). */
+  podAnnounceLibrarySearch(): void {}
+  /** Opponent `searcherSlot` searched its library (a pod only): Ob Nixilis, Unshackled. */
+  onOpponentSearchesLibrary(searcherSlot: number): void {
+    opponentSearchTriggers(this, searcherSlot);
+  }
   /** A creature of another player died (a pod only): Syr Konrad, Sangromancer, Massacre Wurm. ownerSlot: that
    *  player's opponent slot. A deck overrides it. */
   onOtherPlayersCreatureDies(permanent: Permanent, ownerSlot: number): void {

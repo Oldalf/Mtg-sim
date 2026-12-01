@@ -72,12 +72,17 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Ob Nixilis, Unshackled', 'Venomcrawler'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: Ob Nixilis's punishment for an opponent's search is not modelled.
     onOurPermanentDies(game, permanent, dead) {
       if (isAnotherCreature(permanent, dead)) game.addCounters(permanent, 1);
     },
     onOtherPlayersCreatureDies(game, permanent) {
       game.addCounters(permanent, 1);
+    },
+    // Ob Nixilis only: "that player sacrifices a creature of their choice and loses 10 life"
+    onOpponentSearchesLibrary(game, permanent, searcherSlot) {
+      if (permanent.card.name !== 'Ob Nixilis, Unshackled') return;
+      game.opponentSacrificesCreature(searcherSlot, permanent.card.name);
+      game.opponentLosesLife(searcherSlot, 10);
     },
   },
   {

@@ -14,7 +14,9 @@ export const RAMP_SPELLS: CardRules[] = [
     names: ['Grow from the Ashes'],
     resolve(game, _spell, { mode }) {
       const basicCount = mode === 'kicked' ? 2 : 1;
-      for (let i = 0; i < basicCount; i++) fetchLand(game, 'basic', false);
+      game.searchLibrary(() => {
+        for (let i = 0; i < basicCount; i++) fetchLand(game, 'basic', false);
+      });
     },
   },
   {
@@ -46,8 +48,10 @@ export const RAMP_SPELLS: CardRules[] = [
     names: ['Skyshroud Claim'],
     resolve(game) {
       // two Forest cards onto the battlefield untapped
-      fetchLand(game, 'forest', false);
-      fetchLand(game, 'forest', false);
+      game.searchLibrary(() => {
+        fetchLand(game, 'forest', false);
+        fetchLand(game, 'forest', false);
+      });
     },
   },
   {
@@ -59,8 +63,10 @@ export const RAMP_SPELLS: CardRules[] = [
   {
     names: ['Circuitous Route', 'Reach the Horizon'],
     resolve(game) {
-      fetchLand(game, 'basic', true);
-      fetchLand(game, 'basic', true);
+      game.searchLibrary(() => {
+        fetchLand(game, 'basic', true);
+        fetchLand(game, 'basic', true);
+      });
     },
   },
   {
@@ -69,9 +75,11 @@ export const RAMP_SPELLS: CardRules[] = [
       // spell mastery (two or more instants and sorceries in our graveyard): one more Forest to hand
       const hasSpellMastery =
         game.graveyard.filter((card) => card.isInstantOrSorcery).length >= 2;
-      fetchLand(game, 'forest', true);
-      fetchLand(game, 'forest', false, true);
-      if (hasSpellMastery) fetchLand(game, 'forest', false, true);
+      game.searchLibrary(() => {
+        fetchLand(game, 'forest', true);
+        fetchLand(game, 'forest', false, true);
+        if (hasSpellMastery) fetchLand(game, 'forest', false, true);
+      });
     },
   },
   {
@@ -98,7 +106,10 @@ export const RAMP_SPELLS: CardRules[] = [
         .creatures()
         .some((creature) => game.power(creature) >= 4);
       const basicCount = !isHarrow && hasBigCreature ? 3 : 2;
-      for (let i = 0; i < basicCount; i++) fetchLand(game, 'basic', !isHarrow);
+      game.searchLibrary(() => {
+        for (let i = 0; i < basicCount; i++)
+          fetchLand(game, 'basic', !isHarrow);
+      });
     },
   },
   {

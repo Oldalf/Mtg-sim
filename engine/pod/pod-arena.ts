@@ -110,6 +110,14 @@ export function buildArena(table: PodTable): Arena {
               })),
       );
     },
+    announceLibrarySearch: (game) =>
+      table.runOffTurn(() => {
+        const searcher = table.playerOf(game);
+        for (const opponent of table.livingOpponents(searcher))
+          table.games[opponent].onOpponentSearchesLibrary(
+            table.opponentsOf[opponent].indexOf(searcher),
+          );
+      }),
     prefer: (game, slot) => attackPreference(table, game, slot),
     mustAttack: (_game, creature) => table.mustAttack(creature),
     goaderSlots: (game, creature) =>

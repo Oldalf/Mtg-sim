@@ -520,13 +520,15 @@ export function dumpLandsFromHand(game: AesiGame): boolean {
     game.takeCardIfThere(otherCard, 'hand');
     if (otherCard.land!.special === 'wilds') {
       game.putCard(otherCard, 'graveyard');
-      const anotherCard = game.library.find((card) => card.land?.basic);
-      if (anotherCard && game.library.length > game.libraryCardsToKeep()) {
-        game.takeCardIfThere(anotherCard, 'library');
-        const permanent = new Permanent(anotherCard, anotherCard.land, true);
-        permanent.sick = false;
-        game.putOntoBattlefield(permanent);
-      }
+      game.searchLibrary(() => {
+        const anotherCard = game.library.find((card) => card.land?.basic);
+        if (anotherCard && game.library.length > game.libraryCardsToKeep()) {
+          game.takeCardIfThere(anotherCard, 'library');
+          const permanent = new Permanent(anotherCard, anotherCard.land, true);
+          permanent.sick = false;
+          game.putOntoBattlefield(permanent);
+        }
+      });
     } else {
       const otherPermanent = new Permanent(
         otherCard,

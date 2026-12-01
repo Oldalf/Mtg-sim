@@ -207,6 +207,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
     return this.arena?.permanentsAffectingOtherPlayers(this) ?? [];
   }
+  override podAnnounceLibrarySearch(): void {
+    if (this.inArena()) this.arena!.announceLibrarySearch(this);
+  }
   override podAnswersWin(): boolean {
     return this.inArena() && this.arena!.answerWin(this);
   }

@@ -81,11 +81,13 @@ function opponentClosestToDyingLoses(game: GameCore, amount: number): void {
 }
 
 function basicLandToHand(game: GameCore): void {
-  const basic = game.library.find((card) => card.land?.basic);
-  if (!basic) return;
-  game.takeCard(basic, 'library');
-  game.putCard(basic, 'hand');
-  game.shuffle();
+  game.searchLibrary(() => {
+    const basic = game.library.find((card) => card.land?.basic);
+    if (!basic) return;
+    game.takeCard(basic, 'library');
+    game.putCard(basic, 'hand');
+    game.shuffle();
+  });
 }
 
 /** We sacrifice the least valuable permanent of ours that matches (Oubliette). */

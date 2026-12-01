@@ -181,7 +181,9 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     names: ['Gifts Ungiven'],
     resolve(game) {
       // which cards, and which two the opponent bins, are choices (giftsUngivenPile)
-      const { searched, toGraveyard } = game.giftsUngivenPile();
+      const { searched, toGraveyard } = game.searchLibrary(() =>
+        game.giftsUngivenPile(),
+      );
       game.shuffle();
       for (const card of toGraveyard) game.toGraveyard(card);
       game.putCards(

@@ -447,10 +447,14 @@ function tutorPartner(
   partnerName: string,
 ): void {
   if (permanent.token) return;
-  const card = game.library.find((candidate) => candidate.name === partnerName);
-  if (!card) return;
-  game.takeCardIfThere(card, 'library');
-  game.shuffle();
-  game.putCard(card, 'hand');
-  game.say('partner: tutor', card);
+  game.searchLibrary(() => {
+    const card = game.library.find(
+      (candidate) => candidate.name === partnerName,
+    );
+    if (!card) return;
+    game.takeCardIfThere(card, 'library');
+    game.shuffle();
+    game.putCard(card, 'hand');
+    game.say('partner: tutor', card);
+  });
 }

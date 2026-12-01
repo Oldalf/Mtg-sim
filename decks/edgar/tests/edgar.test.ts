@@ -306,6 +306,7 @@ export function runEdgarTests(): boolean {
       real: () => true,
       announceDeath: () => {},
       announceSacrifice: () => {},
+      announceLibrarySearch: () => {},
     } as unknown as Arena;
     return podGame;
   };

@@ -254,20 +254,21 @@ export function getWhatRemovalGives(
   else if (answer.gives === 'manifest')
     game.createTokens(C.makeToken('Manifest', 2, 2));
   else if (answer.gives === 'life') game.gainLife(game.power(permanent));
-  else if (answer.gives === 'land') {
-    const basic = game.library.find(
-      (card) =>
-        card.land !== null &&
-        /^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(
-          card.name,
-        ),
-    );
-    if (basic) {
-      game.takeCard(basic, 'library');
-      game.enter(basic, 'library', { tapped: true });
-      game.shuffle();
-    }
-  }
+  else if (answer.gives === 'land')
+    game.searchLibrary(() => {
+      const basic = game.library.find(
+        (card) =>
+          card.land !== null &&
+          /^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(
+            card.name,
+          ),
+      );
+      if (basic) {
+        game.takeCard(basic, 'library');
+        game.enter(basic, 'library', { tapped: true });
+        game.shuffle();
+      }
+    });
 }
 
 /** See Game.podRemove (also airbend: card-rules/airbend.ts). */

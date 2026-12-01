@@ -106,22 +106,24 @@ export function activateFiendArtisan(
   game.pay(cost, false);
   artisan.tapped = true;
   game.sacrifice(creature);
-  const choices = game.library.filter(
-    (card) => card.isCreature && card.manaValue <= x,
-  );
-  const target = choices.length ? chooseCard(choices) : null;
-  game.say(
-    FIEND_ARTISAN,
-    `(X = ${x}): sacrifice`,
-    creature.card,
-    'for',
-    target,
-  );
-  if (target) {
-    game.takeCard(target, 'library');
-    game.shuffle();
-    game.enter(target, 'library');
-  }
+  game.searchLibrary(() => {
+    const choices = game.library.filter(
+      (card) => card.isCreature && card.manaValue <= x,
+    );
+    const target = choices.length ? chooseCard(choices) : null;
+    game.say(
+      FIEND_ARTISAN,
+      `(X = ${x}): sacrifice`,
+      creature.card,
+      'for',
+      target,
+    );
+    if (target) {
+      game.takeCard(target, 'library');
+      game.shuffle();
+      game.enter(target, 'library');
+    }
+  });
   return true;
 }
 

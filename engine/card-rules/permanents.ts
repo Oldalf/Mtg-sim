@@ -450,7 +450,9 @@ export const PERMANENTS: CardRules[] = [
     names: ['Land Tax'],
     onUpkeep(game) {
       if (game.opponentHasMoreLands())
-        for (let i = 0; i < 3; i++) fetchLand(game, 'basic', false, true);
+        game.searchLibrary(() => {
+          for (let i = 0; i < 3; i++) fetchLand(game, 'basic', false, true);
+        });
     },
   },
   {
@@ -463,8 +465,10 @@ export const PERMANENTS: CardRules[] = [
     names: ["Archaeomancer's Map"],
     // CHECK WHEN ANOTHER DECK PLAYS IT: its land drop when an opponent's land enters is not modelled.
     onEnter(game) {
-      fetchLand(game, 'plains', false, true);
-      fetchLand(game, 'plains', false, true);
+      game.searchLibrary(() => {
+        fetchLand(game, 'plains', false, true);
+        fetchLand(game, 'plains', false, true);
+      });
     },
   },
   {
@@ -481,9 +485,11 @@ export const PERMANENTS: CardRules[] = [
         fetchLand(game, 'plains', false, true);
         return;
       }
-      game.takeCard(creature, 'library');
-      game.shuffle();
-      game.putCard(creature, 'hand');
+      game.searchLibrary(() => {
+        game.takeCard(creature, 'library');
+        game.shuffle();
+        game.putCard(creature, 'hand');
+      });
       game.say('  search ->', creature);
     },
   },

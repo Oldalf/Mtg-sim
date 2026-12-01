@@ -188,6 +188,12 @@ export interface CardRules {
     dead: Permanent,
     ownerSlot: number,
   ): void;
+  /** A pod, while it is on the battlefield: opponent `searcherSlot` searched its library (Ob Nixilis, Unshackled). */
+  onOpponentSearchesLibrary?(
+    game: GameCore,
+    permanent: Permanent,
+    searcherSlot: number,
+  ): void;
   /** Another player sacrificed a permanent (a pod only), while this is on our battlefield ("whenever a player
    *  sacrifices a permanent": Carmen, Mayhem Devil). Our own sacrifices are onOurPermanentDies with isSacrificing. */
   onOtherPlayerSacrifices?(
@@ -1187,6 +1193,21 @@ export function otherPlayersEndStepTriggers(game: GameCore): void {
     if (rules?.onOtherPlayersEndStep)
       runTrigger(game, permanent, () =>
         rules.onOtherPlayersEndStep!(game, permanent),
+      );
+  }
+}
+
+/** The triggers of our permanents for an opponent searching its library (a pod). GameCore.onOpponentSearchesLibrary
+ *  runs them. */
+export function opponentSearchTriggers(
+  game: GameCore,
+  searcherSlot: number,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOpponentSearchesLibrary)
+      runTrigger(game, permanent, () =>
+        rules.onOpponentSearchesLibrary!(game, permanent, searcherSlot),
       );
   }
 }

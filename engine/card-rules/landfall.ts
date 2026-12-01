@@ -132,8 +132,10 @@ export const LANDFALL: CardRules[] = [
         resolve(game, expedition) {
           game.sacrifice(expedition);
           game.say('Khalni Heart Expedition: two basics');
-          fetchLand(game, 'basic', true);
-          fetchLand(game, 'basic', true);
+          game.searchLibrary(() => {
+            fetchLand(game, 'basic', true);
+            fetchLand(game, 'basic', true);
+          });
         },
       },
     ],

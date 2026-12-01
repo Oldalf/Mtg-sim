@@ -141,18 +141,20 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
     names: ['Protean Hulk'],
     onDies(game) {
       // creatures with total mana value 6 or less onto the battlefield
-      let budget = 6;
-      for (;;) {
-        const choices = game.library.filter(
-          (card) => card.isCreature && card.manaValue <= budget,
-        );
-        if (!choices.length) break;
-        const best = firstMax(choices, (card) => game.battlefieldValue(card));
-        game.takeCardIfThere(best, 'library');
-        budget -= best.manaValue;
-        game.enter(best, 'library');
-      }
-      game.shuffle();
+      game.searchLibrary(() => {
+        let budget = 6;
+        for (;;) {
+          const choices = game.library.filter(
+            (card) => card.isCreature && card.manaValue <= budget,
+          );
+          if (!choices.length) break;
+          const best = firstMax(choices, (card) => game.battlefieldValue(card));
+          game.takeCardIfThere(best, 'library');
+          budget -= best.manaValue;
+          game.enter(best, 'library');
+        }
+        game.shuffle();
+      });
     },
   },
 ];

@@ -247,11 +247,16 @@ export function castBeseechTheMirror(
   game.spellsCast += 1;
   game.weCastSpell(card);
   if (bargainFodder) game.sacrifice(bargainFodder);
-  const found = game.tutorTarget(() => true, false);
+  const found = game.searchLibrary(() => {
+    const target = game.tutorTarget(() => true, false);
+    if (target) {
+      game.takeCard(target, 'library');
+      game.shuffle();
+    }
+    return target;
+  });
   game.putCard(card, 'graveyard');
   if (!found) return true;
-  game.takeCard(found, 'library');
-  game.shuffle();
   if (bargainFodder && found.manaValue <= 4 && found.land === null) {
     game.say('  cast for free', found);
     game.enter(found, 'hand');

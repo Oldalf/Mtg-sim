@@ -3,13 +3,15 @@
  * Unit and Soratami Savant, Shire Shirriff's exile, Vindictive Lich's three modes, Insidious Fungus's destroy mode,
  * Bushwhack's fight, Crypt Incursion on an opponent's graveyard, Wash Out and Soratami Mirror-Mage's bounce; Massacre
  * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
- * the other players' half of Blood Artist, Carmen, Lavaleaper and Gauntlet of Power (U1b step 5b).
+ * the other players' half of Blood Artist, Carmen, Lavaleaper, Gauntlet of Power and Ob Nixilis, Unshackled (U1b
+ * step 5b).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
 import { TREASURE } from '../cards/tokens';
+import { resolveLandSearch } from '../game/land-search';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import type { MerenGame } from '../../decks/meren/game';
@@ -424,6 +426,26 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
       "Lavaleaper and Gauntlet of Power (black): Mike's sick Titan can attack and is a 7/7, his Swamp makes BBB",
       [chosenColour, mike.canAttack(titan), mike.power(titan), mike.pool.B],
       ['B', true, 7, 3],
+    );
+  }
+
+  {
+    // Ob Nixilis, Unshackled: Mike's Cultivate takes two lands in one search, so he sacrifices one creature and loses
+    // 10 life once (U1b step 5b)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    putOnBattlefield(meren, 'Ob Nixilis, Unshackled');
+    putOnBattlefield(mike, 'Llanowar Elves');
+    putOnBattlefield(mike, 'Grave Titan');
+    mike.library.unshift(C.get('Forest'), C.get('Forest'));
+    table.startTurnLog(MIKE);
+    table.refreshView(MIKE);
+    resolveLandSearch(mike, C.get('Cultivate'));
+    check(
+      'Ob Nixilis, Unshackled: one search, one creature sacrificed (the Elves) and 10 life',
+      [mike.myLife, names(mike.creatures())],
+      [30, ['Grave Titan']],
     );
   }
 

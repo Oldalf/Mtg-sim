@@ -181,8 +181,10 @@ export function flashbackTutor(
   if (!game.pay(game.effectiveCost(card, null, true), true)) return false;
   game.takeCardIfThere(card, 'graveyard');
   game.putCard(card, 'exile');
-  game.takeCardIfThere(targetCard, 'library');
-  game.putCard(targetCard, 'hand');
+  game.searchLibrary(() => {
+    game.takeCardIfThere(targetCard, 'library');
+    game.putCard(targetCard, 'hand');
+  });
   return true;
 }
 
@@ -242,11 +244,13 @@ export function castTutor(
 ): boolean {
   const card = game.library.find((candidate) => candidate.name === target);
   if (!card || !spendSpell(game, spell)) return false;
-  game.takeCardIfThere(card, 'library');
-  if (top) {
-    game.putCardsOnTopOfLibrary([card]);
-    game.knownTop = 1;
-  } else game.putCard(card, 'hand');
+  game.searchLibrary(() => {
+    game.takeCardIfThere(card, 'library');
+    if (top) {
+      game.putCardsOnTopOfLibrary([card]);
+      game.knownTop = 1;
+    } else game.putCard(card, 'hand');
+  });
   return true;
 }
 
@@ -386,9 +390,12 @@ export function activateCodieForTutor(
   game.codieArmed -= 1; // used right away
   if (!spendSpell(game, spell)) return false;
   if (spell === 'Dark Ritual') game.pool.B += 3;
+  // Codie's free spell is Profane Tutor, cast from the library: it searches for the target
   game.takeCardIfThere(profaneTutor, 'library');
-  game.takeCardIfThere(card, 'library');
-  game.putCard(card, 'hand');
+  game.searchLibrary(() => {
+    game.takeCardIfThere(card, 'library');
+    game.putCard(card, 'hand');
+  });
   game.putCard(profaneTutor, 'graveyard');
   return true;
 }

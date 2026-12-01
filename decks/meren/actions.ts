@@ -57,17 +57,19 @@ export function castEldritchEvolution(
     card,
     `(sacrifice ${permanent.card.name}: find mana value ${maxManaValue} or less)`,
   );
-  const cards = game.library.filter(
-    (candidate) => candidate.isCreature && candidate.manaValue <= maxManaValue,
-  );
-  if (cards.length) {
+  game.searchLibrary(() => {
+    const cards = game.library.filter(
+      (candidate) =>
+        candidate.isCreature && candidate.manaValue <= maxManaValue,
+    );
+    if (!cards.length) return;
     const chosen =
       game.tutorTarget((candidate) => cards.includes(candidate), false) ??
       cards[0];
     game.takeCardIfThere(chosen, 'library');
     game.shuffle();
     game.enter(chosen, 'library');
-  }
+  });
   game.putCard(card, 'exile');
   return true;
 }

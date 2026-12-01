@@ -12,10 +12,13 @@ export function resolveLandSearch(game: GameCore, spell: CardDef): boolean {
   if (!search) return false;
   for (let i = 0; i < (search.landsToSacrifice ?? 0); i++)
     sacrificeLandForSearch(game);
-  for (let i = 0; i < search.landCount; i++) {
-    const toHand = search.toHand || (search.secondLandToHand && i === 1);
-    fetchLand(game, search.kind, search.tapped, !!toHand);
-  }
+  // every land it takes is one search
+  game.searchLibrary(() => {
+    for (let i = 0; i < search.landCount; i++) {
+      const toHand = search.toHand || (search.secondLandToHand && i === 1);
+      fetchLand(game, search.kind, search.tapped, !!toHand);
+    }
+  });
   return true;
 }
 
@@ -35,30 +38,33 @@ export function isLandOfKind(card: CardDef, kind: LandKind): boolean {
   return true;
 }
 
-/** Takes a land of this kind from the library (the deck picks which), then shuffles. It goes to the hand, or onto
- *  the battlefield (tapped when the spell says so or the land always enters tapped). Returns the land, or null. */
+/** Searches the library for a land of this kind (the deck picks which), then shuffles. It goes to the hand, or onto
+ *  the battlefield (tapped when the spell says so or the land always enters tapped). Returns the land, or null. A
+ *  card that takes several lands in one search calls it inside game.searchLibrary. */
 export function fetchLand(
   game: GameCore,
   kind: LandKind,
   tapped: boolean,
   toHand = false,
 ): CardDef | null {
-  const candidates = game.library.filter((card) => isLandOfKind(card, kind));
-  if (!candidates.length) return null;
-  const pick =
-    kind === 'any'
-      ? game.chooseAnyLandToFetch(candidates, toHand)
-      : game.chooseLandToFetch(candidates, toHand);
-  game.takeCardIfThere(pick, 'library');
-  if (toHand) {
-    game.shuffle();
-    game.putCard(pick, 'hand');
-  } else {
-    const entersTapped =
-      tapped || game.entersTapped(pick) || pick.land!.etb === 'tapped';
-    game.putSearchedLand(pick, entersTapped);
-  }
-  return pick;
+  return game.searchLibrary(() => {
+    const candidates = game.library.filter((card) => isLandOfKind(card, kind));
+    if (!candidates.length) return null;
+    const pick =
+      kind === 'any'
+        ? game.chooseAnyLandToFetch(candidates, toHand)
+        : game.chooseLandToFetch(candidates, toHand);
+    game.takeCardIfThere(pick, 'library');
+    if (toHand) {
+      game.shuffle();
+      game.putCard(pick, 'hand');
+    } else {
+      const entersTapped =
+        tapped || game.entersTapped(pick) || pick.land!.etb === 'tapped';
+      game.putSearchedLand(pick, entersTapped);
+    }
+    return pick;
+  });
 }
 
 /** Sacrifices a land for a spell's cost: a basic, tapped ones first. It goes to the graveyard. */
