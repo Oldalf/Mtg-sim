@@ -164,9 +164,12 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Ob Nixilis, the Ascended'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its enter trigger (destroy the opponents' tapped creatures) is not modelled, and
-    // the Angel comes only at our end step (the card: each end step).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its enter trigger (destroy the opponents' tapped creatures) is not modelled.
+    // "At the beginning of each end step, if you gained life this turn": ours and every other player's.
     onEndStep(game) {
+      if (game.lifeGainedThisTurn > 0) game.createTokens(FLYING_ANGEL);
+    },
+    onOtherPlayersEndStep(game) {
       if (game.lifeGainedThisTurn > 0) game.createTokens(FLYING_ANGEL);
     },
   },

@@ -450,6 +450,26 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Ob Nixilis, the Ascended');
+    const angelCount = () =>
+      game.battlefield.filter((permanent) => permanent.card.name === 'Angel')
+        .length;
+    game.gainLife(2); // in our turn
+    game.startOfOtherPlayersTurn();
+    game.otherPlayersEndStep();
+    const afterQuietTurn = angelCount();
+    game.startOfOtherPlayersTurn();
+    game.gainLife(1);
+    game.otherPlayersEndStep();
+    check(
+      "Ob Nixilis, the Ascended: an Angel at another player's end step only if we gained life in that turn",
+      [afterQuietTurn, angelCount()],
+      [0, 1],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

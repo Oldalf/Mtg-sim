@@ -164,6 +164,7 @@ import {
   bonusFromPermanents,
   leaveTriggers,
   opponentUpkeepTriggers,
+  otherPlayersEndStepTriggers,
   creaturesDealtCombatDamageTriggers,
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
@@ -332,7 +333,7 @@ export abstract class GameCore<S = unknown> {
   /** Each opponent's life when our turn began (after our upkeep; Archfiend of Despair). */
   opponentLifeAtTurnStart: number[] = [];
   /** The creature spells we cast this turn (Radagast) and the life we gained (Ob Nixilis, the Ascended), counted from
-   *  after our upkeep. */
+   *  after our upkeep. The life count starts again with each other player's turn too (startOfOtherPlayersTurn). */
   creatureSpellsCastThisTurn = 0;
   lifeGainedThisTurn = 0;
   /** Natural Affinity: every land is a 2/2 creature until end of turn (beginNextTurn clears it). */
@@ -1922,6 +1923,19 @@ export abstract class GameCore<S = unknown> {
    *  player's). */
   runDelayedTriggersAtEndStep(): void {
     delayedTriggersAtEndStep(this);
+  }
+
+  /** Another player's turn begins (a goldfish opponent's or a pod player's): the life we gain in it counts for its end
+   *  step (Ob Nixilis, the Ascended), not the life we gained in ours. */
+  startOfOtherPlayersTurn(): void {
+    this.lifeGainedThisTurn = 0;
+  }
+
+  /** The beginning of another player's end step: the delayed triggers waiting for it, then our "each end step"
+   *  triggers (Ob Nixilis, the Ascended). */
+  otherPlayersEndStep(): void {
+    this.runDelayedTriggersAtEndStep();
+    otherPlayersEndStepTriggers(this);
   }
 
   /** Rebound: at our upkeep, the cards exiled with rebound are cast again for free, then go to the graveyard. */

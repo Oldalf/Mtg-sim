@@ -46,8 +46,9 @@ export function playGoldfishOpponentsTurns(game: GameCore): void {
   game.isInOpponentsTurn = true;
   const opponentsAlive = game.countOpponentsAlive();
   for (let i = 0; i < opponentsAlive && !game.died; i++) {
+    game.startOfOtherPlayersTurn();
     game.opponentUpkeep();
-    game.runDelayedTriggersAtEndStep();
+    game.otherPlayersEndStep();
     game.opponentEndStep();
   }
   game.isInOpponentsTurn = false;

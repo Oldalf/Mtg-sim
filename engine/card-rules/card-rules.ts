@@ -336,6 +336,9 @@ export interface CardRules {
   onOurSecondMainPhase?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our end step, while it is on the battlefield. */
   onEndStep?(game: GameCore, permanent: Permanent): void;
+  /** At the beginning of another player's end step (a goldfish opponent's or a pod player's), while it is on the
+   *  battlefield: "at the beginning of each end step" (Ob Nixilis, the Ascended) has this and onEndStep. */
+  onOtherPlayersEndStep?(game: GameCore, permanent: Permanent): void;
   /** A delayed trigger it made (GameCore.atBeginningOfNextEndStep), at the beginning of the next end step: what it
    *  does to the card it was made for. It runs wherever the card that made it is now. */
   atNextEndStep?(game: GameCore, card: CardDef): void;
@@ -1079,6 +1082,20 @@ export function endStepTriggerOf(game: GameCore, permanent: Permanent): void {
   const rules = rulesOf(permanent.card);
   if (rules?.onEndStep)
     runTrigger(game, permanent, () => rules.onEndStep!(game, permanent));
+}
+
+/** The triggers of our permanents at the beginning of another player's end step. GameCore.otherPlayersEndStep runs
+ *  them. */
+export function otherPlayersEndStepTriggers(game: GameCore): void {
+  for (const permanent of game.orderSimultaneousTriggers(
+    game.battlefield.slice(),
+  )) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOtherPlayersEndStep)
+      runTrigger(game, permanent, () =>
+        rules.onOtherPlayersEndStep!(game, permanent),
+      );
+  }
 }
 
 /** A token we create, and whether a permanent of ours added it to the event (Peregrin Took's Food). */

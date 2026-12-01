@@ -96,7 +96,10 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   // "each upkeep" triggers of the other decks (e.g. Ophiomancer)
   table.runOffTurn(() => {
     for (const [other, otherGame] of table.games.entries())
-      if (other !== player && table.isAlive[other]) otherGame.opponentUpkeep();
+      if (other !== player && table.isAlive[other]) {
+        otherGame.startOfOtherPlayersTurn();
+        otherGame.opponentUpkeep();
+      }
   });
   table.prepareTurn(player);
   const waitsBefore = game.podWaits;
@@ -128,8 +131,8 @@ function playTurn(table: PodTable, player: number): PodGame | null {
     for (const [other, otherGame] of table.games.entries())
       if (other !== player && table.isAlive[other]) {
         otherGame.returnBlinkedCardsAtOpponentEndStep();
-        // their delayed triggers waiting for this end step (Avacyn's return)
-        otherGame.runDelayedTriggersAtEndStep();
+        // their delayed triggers waiting for this end step (Avacyn's return), then their "each end step" triggers
+        otherGame.otherPlayersEndStep();
       }
   });
   // what the others do at instant speed in this end step (Meren's sacrifices); a drain there can kill
