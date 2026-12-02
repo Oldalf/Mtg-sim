@@ -32,6 +32,7 @@ export function canActivateAbility(
   if (!game.battlefield.includes(permanent)) return false;
   if (ability.tapsIt && (permanent.tapped || isSummoningSick(game, permanent)))
     return false;
+  if (ability.isExhaust && permanent.hasUsedExhaustAbility) return false;
   if (ability.loyalty !== undefined) {
     if (hasUsedLoyaltyAbilityThisTurn(game, permanent)) return false;
     if ((permanent.loyalty ?? 0) + ability.loyalty < 0) return false;
@@ -62,6 +63,7 @@ export function activateAbility(
     if (ability.tapsIt) permanent.tapped = false;
     return false;
   }
+  if (ability.isExhaust) permanent.hasUsedExhaustAbility = true;
   if (ability.loyalty !== undefined) {
     permanent.loyaltyAbilityTurn = game.turn;
     permanent.loyalty = (permanent.loyalty ?? 0) + ability.loyalty;

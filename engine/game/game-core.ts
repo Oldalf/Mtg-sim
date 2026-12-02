@@ -1647,6 +1647,43 @@ export abstract class GameCore<S = unknown> {
   opponentControls(_cardName: string): boolean {
     return false;
   }
+  /** The other cards in our graveyard exiled to cast this one with escape (Woe Strider), or null when there aren't
+   *  `count`. Default: noncreature cards first, then the ones we want least. */
+  cardsToExileForEscape(card: CardDef, count: number): CardDef[] | null {
+    const others = this.graveyard.filter((otherCard) => otherCard !== card);
+    if (others.length < count) return null;
+    return others
+      .map((otherCard) => ({
+        card: otherCard,
+        score: +otherCard.isCreature * 1000 + this.cardValue(otherCard),
+      }))
+      .sort((first, second) => first.score - second.score)
+      .slice(0, count)
+      .map((scored) => scored.card);
+  }
+  /** The creature card a card makes us discard for its cost (Fauna Shaman), or null for none. Default: the one we
+   *  want least. */
+  creatureCardToDiscardFor(_source: Permanent): CardDef | null {
+    const creatures = this.hand.filter((card) => card.isCreature);
+    return creatures.length
+      ? firstMin(creatures, (card) => this.discardValue(card))
+      : null;
+  }
+  /** The permanent the deck picked for the spell being cast (a target: Saw in Half; a sacrifice: Eldritch
+   *  Evolution), else null. */
+  permanentChosenForSpell: Permanent | null = null;
+  /** The mana value of the creature sacrificed to cast the spell being cast (Eldritch Evolution). */
+  manaValueSacrificedForSpell = 0;
+  /** Casts an instant or sorcery with this permanent of ours as its pick (permanentChosenForSpell). */
+  castInstantOrSorceryChoosing(card: CardDef, permanent: Permanent): boolean {
+    if (!this.battlefield.includes(permanent)) return false;
+    this.permanentChosenForSpell = permanent;
+    try {
+      return this.castInstantOrSorcery(card);
+    } finally {
+      this.permanentChosenForSpell = null;
+    }
+  }
   /** The land from hand a card lets us put onto the battlefield (Growth Spiral), or null for none. Default the first. */
   landToPutFromHand(): CardDef | null {
     return this.hand.find((card) => card.land !== null) ?? null;

@@ -9,6 +9,8 @@ import * as C from '../cards/cards';
 import { DEATHTOUCH_SNAKE, MOBILIZE_WARRIOR } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import { fetchLand } from '../game/land-search';
+import { creatureToSacrifice } from './abilities';
 
 /** +1/+1 for each creature card in our graveyard, for the creature itself (Wight of the Reliquary, Fiend Artisan). */
 function bonusPerCreatureCardInGraveyard(
@@ -49,8 +51,26 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
     },
   },
   {
-    names: ['Wight of the Reliquary', 'Fiend Artisan'],
+    names: ['Fiend Artisan'],
     powerAndToughnessBonus: bonusPerCreatureCardInGraveyard,
+  },
+  {
+    names: ['Wight of the Reliquary'],
+    powerAndToughnessBonus: bonusPerCreatureCardInGraveyard,
+    activatedAbilities: [
+      {
+        // {T}, sacrifice another creature: a land card onto the battlefield tapped
+        name: 'land',
+        tapsIt: true,
+        canActivate: (game, wight, chosen) =>
+          creatureToSacrifice(game, wight, chosen) !== null,
+        resolve(game, wight, chosen) {
+          game.sacrifice(creatureToSacrifice(game, wight, chosen)!);
+          game.say('Wight of the Reliquary fetches a land');
+          fetchLand(game, 'any', true);
+        },
+      },
+    ],
   },
   {
     names: ['Ophiomancer'],
@@ -130,6 +150,19 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
   },
   {
     names: ['Liliana the Repentant'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its exhaust returns creature cards only (not planeswalker cards).
+    activatedAbilities: [
+      {
+        name: 'return a creature',
+        manaCost: '{5}{B}',
+        isExhaust: true,
+        canActivate: (game) => game.bestCreatureInGraveyard() !== null,
+        resolve(game, liliana) {
+          game.reanimate(game.bestCreatureInGraveyard()!);
+          game.addCounters(liliana, 1);
+        },
+      },
+    ],
     onAnotherOfOursEnters(game, _permanent, entered) {
       // another creature or planeswalker of ours enters: mill two
       if (entered.card.isCreature || entered.card.types.has('planeswalker'))

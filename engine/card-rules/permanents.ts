@@ -297,7 +297,7 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Woe Strider'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its escape is Meren's own (candidates.ts).
+    escape: { manaCost: '{3}{B}{B}', cardsToExile: 4, counters: 2 },
     onEnter(game) {
       game.createTokens(GOAT);
     },
@@ -324,6 +324,7 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Shriekmaw'],
+    evokeCost: '{1}{B}',
     onEnter(game) {
       game.podSnipe(SHRIEKMAW, 'Shriekmaw');
     },

@@ -3,6 +3,7 @@ import * as C from '../../engine/cards/cards';
 import {
   DEATHTOUCH_SNAKE,
   GOAT,
+  GRIST_INSECT,
   MOBILIZE_WARRIOR,
   ZOMBIE,
 } from '../../engine/cards/tokens';
@@ -35,10 +36,12 @@ export const SHRINK_KILLS_AT_LEAST = 2;
 export const STOLEN_MARK = 1;
 export const GRAY_MERCHANT = 'Gray Merchant of Asphodel';
 
+export const GRIST = 'Grist, the Hunger Tide';
+
 export const TOKENS = {
   goat: GOAT,
   zombie: ZOMBIE,
-  insect: makeToken('Insect', 1, 1, 'black green'),
+  insect: GRIST_INSECT,
   warrior: MOBILIZE_WARRIOR,
   beast: makeToken('Beast', 3, 3, 'green'),
   snake: DEATHTOUCH_SNAKE,

@@ -33,10 +33,11 @@ export function castAndResolveInstantOrSorcery(
     // the additional cost (a discard) is paid only when the mana is there too
     if (!additionalCost.canPay(game, card) || !game.canPay(cost, true))
       return false;
-    additionalCost.pay(game, card);
+    if (!additionalCost.isPaidAfterMana) additionalCost.pay(game, card);
   }
   if (!game.pay(cost, true)) return false;
   game.takeCard(card, fromGraveyard ? 'graveyard' : 'hand');
+  if (additionalCost?.isPaidAfterMana) additionalCost.pay(game, card);
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
   game.sayEvent(
     'cast',

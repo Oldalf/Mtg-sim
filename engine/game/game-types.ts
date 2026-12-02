@@ -46,6 +46,8 @@ export class Permanent {
   loyalty?: number;
   /** The turn it last activated a loyalty ability (one a turn); unset until it does. */
   loyaltyAbilityTurn?: number;
+  /** It used its exhaust ability (once for this permanent; a card has at most one so far); unset until it does. */
+  hasUsedExhaustAbility?: boolean;
   /** Power changes that aren't counters (e.g. Saw in Half copies at half power). */
   powerMod = 0;
   /** Toughness changes that aren't counters (-X/-X until end of turn: Massacre Wurm, D'Ghor Bloodletter). */
@@ -101,6 +103,7 @@ export class Permanent {
     if (this.loyalty !== undefined) permanent.loyalty = this.loyalty;
     if (this.loyaltyAbilityTurn !== undefined)
       permanent.loyaltyAbilityTurn = this.loyaltyAbilityTurn;
+    if (this.hasUsedExhaustAbility) permanent.hasUsedExhaustAbility = true;
     permanent.powerMod = this.powerMod;
     permanent.toughnessMod = this.toughnessMod;
     if (this.untilEndOfTurn)

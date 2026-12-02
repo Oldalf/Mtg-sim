@@ -10,20 +10,10 @@ import {
   TOKENS,
 } from './cards';
 import {
-  activateFaunaShaman,
-  activateGrist,
-  activateInsidiousFungus,
-  activateLiliana,
-  activatePriest,
-  castEldritchEvolution,
-  castGrist,
-  castSawInHalf,
-  escapeWoeStrider,
-  evokeCreature,
-  sacrificeThenCast,
-  activateWight,
-} from './actions';
-import { activateGrimBackwoods } from './actions';
+  castWithEscape,
+  castWithEvoke,
+} from '../../engine/game/alternative-casts';
+import { sacrificeThenCast } from './actions';
 import type { MerenGame } from './game';
 import {
   AYARA,
@@ -141,7 +131,7 @@ function addCreatureCandidate(
     // evoke for {1}{B}: it dies right away (a cheap Meren target and an experience counter)
     if (merenOut)
       add(48, game.effectiveCost(card, Cost.parse('{1}{B}')), false, () =>
-        evokeCreature(game, card),
+        castWithEvoke(game, card),
       );
     score = 20;
   }
@@ -189,7 +179,7 @@ function addRampAndDrawCandidate(
       add(55, cost, false, () => game.castPerm(card));
       return true;
     case 'Grist, the Hunger Tide':
-      add(70, cost, false, () => castGrist(game, card));
+      add(70, cost, false, () => game.castPerm(card));
       return true;
     case 'Dark Ritual':
     case 'Songs of the Damned':
@@ -322,7 +312,7 @@ function addReanimationCandidate(
       const toSacrifice = sacrificeOrder[0];
       if (toSacrifice)
         add(60, cost, false, () =>
-          castEldritchEvolution(game, card, toSacrifice),
+          game.castInstantOrSorceryChoosing(card, toSacrifice),
         );
       return true;
     }
@@ -331,7 +321,7 @@ function addReanimationCandidate(
         game.findPermanent(GRAY_MERCHANT) ?? game.findPermanent('Grave Titan');
       if (target)
         add(target.card.name === GRAY_MERCHANT ? 92 : 60, cost, true, () =>
-          castSawInHalf(game, card, target),
+          game.castInstantOrSorceryChoosing(card, target),
         );
       return true;
     }
@@ -351,6 +341,12 @@ function addReanimationCandidate(
   }
 }
 
+/** Grist's loyalty ability for the turn: the card's own pick (-5 when it drains enough, else +1). */
+function useGrist(game: MerenGame, grist: Permanent): boolean {
+  const abilityName = game.chooseGristAbility(grist);
+  return game.activateAbility(grist, abilityName);
+}
+
 /** The abilities of permanents on the battlefield. */
 function addPermanentAbilityCandidates(
   game: MerenGame,
@@ -365,21 +361,31 @@ function addPermanentAbilityCandidates(
       const expendable = game.expendableCreatures([permanent]);
       if (expendable.length >= 2)
         add(78, new Cost(), false, () =>
-          activatePriest(game, permanent, expendable[0], expendable[1]),
+          game.activateAbility(
+            permanent,
+            'sacrifice two',
+            expendable.slice(0, 2),
+          ),
         );
     } else if (name === 'Fauna Shaman' && isReady) {
       if (game.hand.some((card) => card.isCreature))
         add(58, new Cost(0, 0, 0, 0, 0, 0, 1), false, () =>
-          activateFaunaShaman(game, permanent),
+          game.activateAbility(permanent, 'tutor'),
         );
-    } else if (name === 'Liliana the Repentant' && !game.lilianaUsed) {
+    } else if (
+      name === 'Liliana the Repentant' &&
+      !permanent.hasUsedExhaustAbility
+    ) {
       const best = game.bestCreatureInGraveyard();
       if (best && game.battlefieldValue(best) >= 60)
         add(70, Cost.parse('{5}{B}'), false, () =>
-          activateLiliana(game, permanent),
+          game.activateAbility(permanent, 'return a creature'),
         );
-    } else if (name === 'Grist, the Hunger Tide' && !game.gristUsed)
-      add(64, new Cost(), false, () => activateGrist(game, permanent));
+    } else if (
+      name === 'Grist, the Hunger Tide' &&
+      permanent.loyaltyAbilityTurn !== game.turn
+    )
+      add(64, new Cost(), false, () => useGrist(game, permanent));
     else if (name === 'Studious First-Year' && permanent.isPrepared)
       add(72, Cost.parse('{1}{G}'), false, () =>
         game.castPreparedSpell(permanent),
@@ -399,7 +405,7 @@ function addPermanentAbilityCandidates(
       const toSacrifice = game.expendableCreatures([permanent])[0];
       if (toSacrifice && game.library.some((card) => card.land !== null))
         add(48, new Cost(), false, () =>
-          activateWight(game, permanent, toSacrifice),
+          game.activateAbility(permanent, 'land', [toSacrifice]),
         );
     } else if (name === SKULLCLAMP) {
       // equip {1} to a 1-toughness creature we don't mind losing: it dies and we draw two
@@ -425,7 +431,7 @@ function addPermanentAbilityCandidates(
       const toSacrifice = game.expendableCreatures()[0];
       if (toSacrifice)
         add(44, Cost.parse('{2}{B}{G}'), false, () =>
-          activateGrimBackwoods(game, permanent, toSacrifice),
+          game.activateAbility(permanent, 'draw', [toSacrifice]),
         );
     } else if (name === FIEND_ARTISAN && isReady)
       addFiendArtisanCandidate(game, permanent, add);
@@ -437,7 +443,7 @@ function addPermanentAbilityCandidates(
       );
     else if (main2 && name === 'Insidious Fungus')
       add(35, new Cost(2), false, () =>
-        activateInsidiousFungus(game, permanent),
+        game.activateAbility(permanent, 'destroy or draw'),
       );
     else if (main2 && name === 'Vampiric Rites') {
       const token = sacrificeOrder.find(
@@ -575,6 +581,6 @@ function addGraveyardAndMillCandidates(
       40,
       game.effectiveCost(woeStrider, Cost.parse('{3}{B}{B}')),
       false,
-      () => escapeWoeStrider(game, woeStrider),
+      () => castWithEscape(game, woeStrider),
     );
 }

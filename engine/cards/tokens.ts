@@ -24,6 +24,8 @@ export const FLYING_FAERIE = makeToken('Faerie', 1, 1, 'blue', ['flying']);
 export const FLYING_ILLUSION = makeToken('Illusion', 1, 1, 'blue', ['flying']);
 /** Kykar's 1/1 white Spirit with flying. */
 export const FLYING_SPIRIT = makeToken('Spirit', 1, 1, 'white', ['flying']);
+/** Grist, the Hunger Tide's Insect. */
+export const GRIST_INSECT = makeToken('Insect', 1, 1, 'black green');
 /** Woe Strider's Goat. */
 export const GOAT = makeToken('Goat', 0, 1, 'white');
 /** A 2/2 black Zombie (Grave Titan). */

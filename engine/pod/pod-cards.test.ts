@@ -16,7 +16,6 @@ import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import type { MerenGame } from '../../decks/meren/game';
 import type { MikeGame } from '../../decks/mike/game';
-import { activateInsidiousFungus } from '../../decks/meren/actions';
 import type { AesiGame } from '../../decks/aesi/game';
 import { bounceWithMirrorMage } from '../../decks/aesi/candidates';
 
@@ -161,7 +160,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     table.startTurnLog(MEREN);
     table.refreshView(MEREN);
     const handBefore = meren.hand.length;
-    activateInsidiousFungus(meren as MerenGame, fungus);
+    meren.activateAbility(fungus, 'destroy or draw');
     check(
       "Insidious Fungus: Mike's Sol Ring is destroyed, no card drawn",
       [

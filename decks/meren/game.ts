@@ -38,6 +38,7 @@ import {
   MEREN,
   TOKENS,
   VALUE,
+  GRIST,
 } from './cards';
 import { STOLEN_CREATURE } from '../../engine/cards/tokens';
 import { buildCandidates } from './candidates';
@@ -157,8 +158,6 @@ export class MerenGame extends CreatureDeckGame {
       hand6: this.handAtTurnEnd[6] ?? null,
     };
   }
-  lilianaUsed = false;
-  gristUsed = false; // Grist: one loyalty ability per turn
 
   // ---------------------------------------------------------------- log analyzer hooks
   override syncFromLog(board: LogBoardView): void {
@@ -351,6 +350,15 @@ export class MerenGame extends CreatureDeckGame {
     );
   }
 
+  /** Grist is one of the turn's candidates (candidates.ts), not used as the main phase begins. */
+  override chooseLoyaltyAbility(permanent: Permanent): string | null {
+    if (permanent.card.name === GRIST) return null;
+    return super.chooseLoyaltyAbility(permanent);
+  }
+  /** Grist's ability when we use it: the card's own pick. */
+  chooseGristAbility(grist: Permanent): string {
+    return super.chooseLoyaltyAbility(grist)!;
+  }
   /** Junji's death (engine/card-rules/modal-death-triggers.ts): the mode worth more (junji.ts). */
   override chooseMode(source: CardDef, modes: string[]): string {
     if (source.name !== JUNJI || !modes.includes(JUNJI_RETURN_MODE))
@@ -533,7 +541,6 @@ export class MerenGame extends CreatureDeckGame {
         this.findFreeSacrificeOutlet() !== null;
     }
     super.startTurn();
-    this.gristUsed = false;
   }
 
   override upkeep(): void {

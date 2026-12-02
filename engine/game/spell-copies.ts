@@ -118,7 +118,7 @@ export const MIZZIXS_MASTERY = "Mizzix's Mastery";
 export const OVERLOAD = 'overload';
 export const MIZZIXS_MASTERY_OVERLOAD_COST = Cost.parse('{5}{R}{R}{R}');
 /** Spells that exile themselves as they resolve (instead of going to the graveyard). */
-export const EXILES_ITSELF = new Set([MIZZIXS_MASTERY]);
+export const EXILES_ITSELF = new Set([MIZZIXS_MASTERY, 'Eldritch Evolution']);
 
 /** Mizzix's Mastery resolves: it exiles its target, an instant or sorcery card in our graveyard (`mode` names it; the
  *  best by cardValue when it doesn't), or with overload every one of them, then casts a copy of each for free. Each

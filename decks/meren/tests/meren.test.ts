@@ -3,7 +3,6 @@ import * as C from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
-import { castSawInHalf } from '../actions';
 import { MerenGame } from '../game';
 import { buildCandidates } from '../candidates';
 import { TREASURE } from '../../../engine/cards/tokens';
@@ -109,7 +108,7 @@ export function runMerenTests(): boolean {
   // Saw in Half on our Gray Merchant: it dies, two token copies enter: two more drains
   game = board(['Gray Merchant of Asphodel'], ['Saw in Half']);
   const permanent = game.findPermanent('Gray Merchant of Asphodel')!;
-  castSawInHalf(game, C.get('Saw in Half'), permanent);
+  game.castInstantOrSorceryChoosing(C.get('Saw in Half'), permanent);
   check(
     'Saw in Half on Gray Merchant: copies drain 2 then 4',
     game.life,

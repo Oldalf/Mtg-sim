@@ -399,8 +399,9 @@ const COPY_TYPE_LINES = new WeakMap<CardDef, string>();
 export interface CopyException {
   power: number;
   toughness: number;
-  colour: string;
-  creatureTypes: string[];
+  /** Unset: the card's own colours and creature types (Saw in Half changes power and toughness only). */
+  colour?: string;
+  creatureTypes?: string[];
 }
 
 /** A token copy of a card, except it has this power, toughness, colour and these creature types (Starscourge). It
@@ -409,12 +410,14 @@ export interface CopyException {
  *  CHECK WHEN ANOTHER DECK PLAYS IT: its colours are the new one plus the colours of its cost (coloursOf reads the
  *  cost); the rule: the new colour only. */
 export function makeTokenCopy(card: CardDef, except: CopyException): CardDef {
-  const key = `copy:${card.name}:${except.power}/${except.toughness}:${except.colour}:${except.creatureTypes.join(' ')}`;
+  const key = `copy:${card.name}:${except.power}/${except.toughness}:${except.colour}:${except.creatureTypes?.join(' ')}`;
   let copy = CACHE.get(key);
   if (copy === undefined) {
     const data = cardDatabase()[card.name] ?? {};
     const cardTypes = (data.type_line ?? 'Creature').split(' — ')[0];
-    const typeLine = `${cardTypes} — ${except.creatureTypes.join(' ')}`;
+    const typeLine = except.creatureTypes
+      ? `${cardTypes} — ${except.creatureTypes.join(' ')}`
+      : (data.type_line ?? cardTypes);
     copy = new CardDef(
       card.name,
       {
@@ -428,7 +431,9 @@ export function makeTokenCopy(card: CardDef, except: CopyException): CardDef {
         face: {
           power: except.power,
           toughness: except.toughness,
-          colours: colourWords(except.colour),
+          colours: except.colour
+            ? colourWords(except.colour)
+            : (card.tokenFace?.colours ?? []),
           keywords: [...card.keywords],
         },
       },

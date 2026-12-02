@@ -64,6 +64,7 @@ import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
 import { ANTHEMS } from './anthems';
 import { BATTLES } from './battles';
 import { MOONFOLK } from './moonfolk';
+import { CREATURE_SPELLS } from './creature-spells';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -78,6 +79,8 @@ export interface ActivatedAbility {
   manaCost?: string;
   /** {T} is part of its cost (a creature must not be summoning sick). */
   tapsIt?: boolean;
+  /** An exhaust ability: each permanent activates it only once (Liliana the Repentant). */
+  isExhaust?: boolean;
   /** Can it be activated now, besides the costs above (a target, something to sacrifice)? `chosen`: as for resolve. */
   canActivate?(
     game: GameCore,
@@ -104,6 +107,8 @@ export interface ZoneAbility {
 export interface AdditionalCost {
   canPay(game: GameCore, spell: CardDef): boolean;
   pay(game: GameCore, spell: CardDef): void;
+  /** Paid after the mana: a sacrificed creature may be tapped for it first (Eldritch Evolution). */
+  isPaidAfterMana?: boolean;
 }
 
 /** How a spell was cast, for a rule that cares. */
@@ -450,6 +455,11 @@ export interface CardRules {
   startingLoyalty?: number;
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
+  /** Its evoke cost: it may be cast for it, and is sacrificed as it enters (engine/game/alternative-casts.ts). */
+  evokeCost?: string;
+  /** Escape: it may be cast from our graveyard for this mana and by exiling that many other cards there, and enters
+   *  with that many +1/+1 counters (engine/game/alternative-casts.ts). */
+  escape?: { manaCost: string; cardsToExile: number; counters: number };
   /** Its offering's creature type ("Moonfolk offering": Patron of the Moon): it may be cast by sacrificing a creature
    *  of that type and paying the difference in mana costs (engine/game/offering.ts). */
   offeringType?: string;
@@ -542,6 +552,7 @@ for (const rules of [
   ...ANTHEMS,
   ...BATTLES,
   ...MOONFOLK,
+  ...CREATURE_SPELLS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

@@ -8,7 +8,6 @@ import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import type { MerenGame } from '../../decks/meren/game';
-import { castSawInHalf } from '../../decks/meren/actions';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
 
@@ -141,7 +140,7 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     const target = putOnBattlefield(meren, 'Eternal Witness');
     meren.pool.B = 3;
     meren.pool.G = 3;
-    const wasCast = castSawInHalf(meren, sawInHalf, target);
+    const wasCast = meren.castInstantOrSorceryChoosing(sawInHalf, target);
     check('Saw in Half was cast', wasCast, true);
     check('Saw in Half grows the Mauler', mauler.counters, 1);
   }

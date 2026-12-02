@@ -5,6 +5,9 @@
  */
 import type { CardRules } from './card-rules';
 import type { Answer } from '../game/answers';
+import { hasCreatureType } from '../cards/cards';
+import { GRIST_INSECT } from '../cards/tokens';
+import { creatureToSacrifice } from './abilities';
 
 /** Professor Dellian Fel's -3: destroy target creature (in a pod the biggest threat's best creature). */
 const DESTROY_TARGET_CREATURE: Answer = {
@@ -14,7 +17,60 @@ const DESTROY_TARGET_CREATURE: Answer = {
   how: 'destroy',
 };
 
+/** Grist's -2: destroy target creature or planeswalker. */
+const DESTROY_CREATURE_OR_PLANESWALKER: Answer = {
+  kind: 'removal',
+  instant: false,
+  hits: ['creature', 'planeswalker'],
+  how: 'destroy',
+};
+
 export const PLANESWALKERS: CardRules[] = [
+  {
+    names: ['Grist, the Hunger Tide'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it isn't a creature card in other zones, and the other players don't attack
+    // or damage planeswalkers.
+    startingLoyalty: 3,
+    activatedAbilities: [
+      {
+        name: '+1',
+        loyalty: 1,
+        resolve(game, grist) {
+          // an Insect, mill a card; an Insect card milled: a loyalty counter, and again
+          for (;;) {
+            game.createTokens(GRIST_INSECT);
+            const [milled] = game.millOurselves(1);
+            if (!milled || !hasCreatureType(milled, 'Insect')) return;
+            grist.loyalty! += 1;
+          }
+        },
+      },
+      {
+        name: '-2',
+        loyalty: -2,
+        canActivate: (game, grist, chosen) =>
+          creatureToSacrifice(game, grist, chosen) !== null,
+        resolve(game, grist, chosen) {
+          game.sacrifice(creatureToSacrifice(game, grist, chosen)!);
+          game.podSnipe(DESTROY_CREATURE_OR_PLANESWALKER, grist.card.name);
+        },
+      },
+      {
+        name: '-5',
+        loyalty: -5,
+        resolve(game) {
+          const loss = game.creaturesInGraveyard();
+          for (let i = 0; i < game.life.length; i++)
+            if (game.isOpponentAlive(i)) game.opponentLosesLife(i, loss);
+          game.say(
+            `Grist -5: each opponent loses ${loss}, ${game.describeOpponentLife()}`,
+          );
+        },
+      },
+    ],
+    chooseLoyaltyAbility: (game, grist) =>
+      grist.loyalty! >= 5 && game.creaturesInGraveyard() >= 6 ? '-5' : '+1',
+  },
   {
     names: ['Professor Dellian Fel'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the -6 (an emblem: each life gain drains an opponent) is not modelled, the

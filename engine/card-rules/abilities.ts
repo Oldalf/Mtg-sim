@@ -5,7 +5,6 @@
  */
 import type { ActivatedAbility, CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
-import type { Permanent } from '../game/game-types';
 import {
   CLUE,
   ELDRAZI,
@@ -16,6 +15,8 @@ import {
 } from '../cards/tokens';
 import { Cost, hasCreatureType } from '../cards/cards';
 import { fetchBasicsSharingALandType, fetchLand } from '../game/land-search';
+import { Permanent } from '../game/game-types';
+import type { Answer } from '../game/answers';
 
 /** The creature a cost makes us sacrifice: the deck's pick (null when it is no creature of ours), else the game's
  *  choice. */
@@ -53,6 +54,26 @@ export function creatureOrArtifactToSacrifice(
   return isOurs(game, chosen[0]) && chosen[0] !== source && isCreatureOrArtifact
     ? chosen[0]
     : null;
+}
+
+/** The two other creatures a cost makes us sacrifice (Priest of Forgotten Gods): the deck's picks, else the two we'd
+ *  miss least; null when we don't have two. */
+function twoOtherCreaturesToSacrifice(
+  game: GameCore,
+  source: Permanent,
+  chosen: Permanent[],
+): Permanent[] | null {
+  const others = game.creatures().filter((creature) => creature !== source);
+  const picks = chosen.length
+    ? chosen.filter((creature) => others.includes(creature))
+    : others
+        .sort(
+          (first, second) =>
+            game.battlefieldValue(first.card) -
+            game.battlefieldValue(second.card),
+        )
+        .slice(0, 2);
+  return picks.length === 2 ? picks : null;
 }
 
 /** Is the permanent on our battlefield? */
@@ -142,6 +163,18 @@ export function foodsToSacrifice(
 
 const isOnOurBattlefield = (game: GameCore, permanent: Permanent | null) =>
   permanent !== null && game.battlefield.includes(permanent);
+
+/** Insidious Fungus's modes. */
+const FUNGUS_DESTROY_MODE = 'destroy an artifact or enchantment';
+const FUNGUS_DRAW_MODE = 'draw a card';
+const DESTROY_ARTIFACT_OR_ENCHANTMENT: Answer = {
+  kind: 'removal',
+  instant: false,
+  hits: ['artifact', 'enchantment'],
+  how: 'destroy',
+};
+/** A pod: only a target its owner values at least this much (a mana rock or an engine, not a token). */
+const FUNGUS_TARGET_MINIMUM_VALUE = 40;
 
 export const ABILITIES: CardRules[] = [
   {
@@ -377,6 +410,101 @@ export const ABILITIES: CardRules[] = [
           game.sacrifice(landscape);
           game.say('Myriad Landscape: two basics');
           fetchBasicsSharingALandType(game, 2, true);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Fauna Shaman'],
+    activatedAbilities: [
+      {
+        name: 'tutor',
+        manaCost: '{G}',
+        tapsIt: true,
+        canActivate: (game) => game.hand.some((card) => card.isCreature),
+        resolve(game, shaman) {
+          const discarded = game.creatureCardToDiscardFor(shaman)!;
+          game.takeCard(discarded, 'hand');
+          game.toGraveyard(discarded);
+          game.podAnnounceDiscards(1);
+          game.doTutor((card) => card.isCreature, false);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Insidious Fungus'],
+    activatedAbilities: [
+      {
+        name: 'destroy or draw',
+        manaCost: '{2}',
+        resolve(game, fungus) {
+          game.sacrifice(fungus);
+          // destroy an artifact or enchantment (a pod, one worth it), else draw and maybe put a land in tapped
+          const mode = game.chooseMode(fungus.card, [
+            FUNGUS_DESTROY_MODE,
+            FUNGUS_DRAW_MODE,
+          ]);
+          if (
+            mode === FUNGUS_DESTROY_MODE &&
+            game.podSnipeUpTo(
+              DESTROY_ARTIFACT_OR_ENCHANTMENT,
+              fungus.card.name,
+              1,
+              FUNGUS_TARGET_MINIMUM_VALUE,
+            ) > 0
+          )
+            return;
+          game.draw(1, fungus.card.name);
+          const land = game.landToPutFromHand();
+          if (!land) return;
+          game.takeCard(land, 'hand');
+          const landPermanent = new Permanent(land, land.land, true);
+          landPermanent.sick = false;
+          game.putOntoBattlefield(landPermanent);
+          game.onLandEnter(landPermanent, false);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Grim Backwoods'],
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{2}{B}{G}',
+        tapsIt: true,
+        canActivate: (game, backwoods, chosen) =>
+          creatureToSacrifice(game, backwoods, chosen) !== null,
+        resolve(game, backwoods, chosen) {
+          game.sacrifice(creatureToSacrifice(game, backwoods, chosen)!);
+          game.draw(1, backwoods.card.name);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Priest of Forgotten Gods'],
+    activatedAbilities: [
+      {
+        name: 'sacrifice two',
+        tapsIt: true,
+        canActivate: (game, priest, chosen) =>
+          twoOtherCreaturesToSacrifice(game, priest, chosen) !== null,
+        resolve(game, priest, chosen) {
+          // every opponent loses 2 and sacrifices a creature; we add {B}{B} and draw
+          for (const creature of twoOtherCreaturesToSacrifice(
+            game,
+            priest,
+            chosen,
+          )!)
+            game.sacrifice(creature);
+          for (let i = 0; i < game.life.length; i++)
+            if (game.isOpponentAlive(i)) game.opponentLosesLife(i, 2);
+          game.podEdict(false);
+          game.pool.B += 2;
+          game.draw(1, priest.card.name);
+          game.say('Priest of Forgotten Gods: each opponent loses 2');
         },
       },
     ],

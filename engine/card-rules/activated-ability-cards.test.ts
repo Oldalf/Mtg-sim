@@ -8,6 +8,7 @@ import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { castAdventure, castFromAdventure } from '../game/adventures';
 import { castWithOffering, offeringCost } from '../game/offering';
+import { castWithEscape, castWithEvoke } from '../game/alternative-casts';
 import { RETURN_LANDS } from './moonfolk';
 import { newGame, putOnBattlefield } from './merged-cards.test';
 
@@ -16,6 +17,8 @@ type TestGame = ReturnType<typeof newGame>;
 const putLands = (game: TestGame, cardName: string, count: number) =>
   Array.from({ length: count }, () => putOnBattlefield(game, cardName));
 const namesOf = (cards: C.CardDef[]) => cards.map((card) => card.name);
+const cardsNamed = (cardName: string, count: number) =>
+  Array.from({ length: count }, () => C.get(cardName));
 const permanentNames = (permanents: Permanent[]) =>
   permanents.map((permanent) => permanent.card.name);
 
@@ -256,6 +259,195 @@ export function runActivatedAbilityCardTests(
       "Heartstone and Training Grounds: creatures' abilities cost less, never below one mana",
       [digCost, game.abilityManaCost(mindsweeper, RETURN_LANDS)!.manaValue],
       [5, 1],
+    );
+  }
+
+  {
+    // Meren's cards (U1c task 6)
+    const game = newGame(allDecks);
+    putLands(game, 'Forest', 2);
+    const shaman = putOnBattlefield(game, 'Fauna Shaman');
+    game.hand = [C.get('Llanowar Elves')];
+    game.activateAbility(shaman, 'tutor');
+    check(
+      'Fauna Shaman: {G}, tap, discard a creature card: a creature card to hand',
+      [namesOf(game.graveyard), shaman.tapped],
+      [['Llanowar Elves'], true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 12);
+    const liliana = putOnBattlefield(game, 'Liliana the Repentant');
+    game.graveyard = [C.get('Llanowar Elves'), C.get('Shriekmaw')];
+    game.activateAbility(liliana, 'return a creature');
+    const wasTwice = game.activateAbility(liliana, 'return a creature');
+    check(
+      'Liliana: return a creature once (exhaust), a +1/+1 counter on her, mill two as it enters',
+      [liliana.counters, wasTwice, game.graveyard.length],
+      [1, false, 3],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Sakura-Tribe Elder']);
+    const grist = game.enter(C.get('Grist, the Hunger Tide'));
+    const startingLoyalty = grist.loyalty;
+    game.activateAbility(grist, '+1');
+    const insects = game.battlefield.filter(
+      (permanent) => permanent.card.name === 'Insect',
+    );
+    check(
+      'Grist +1: loyalty 3 to 4, an Insect, mill a card',
+      [startingLoyalty, grist.loyalty, insects.length, game.graveyard.length],
+      [3, 4, 1, 1],
+    );
+    grist.loyalty = 5;
+    grist.loyaltyAbilityTurn = undefined;
+    const startingLife = game.life.slice();
+    game.activateAbility(grist, '-5');
+    check(
+      'Grist -5: each opponent loses the creature cards in our graveyard',
+      startingLife.map((life, slot) => life - game.life[slot]),
+      game.life.map(() => 1),
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Forest', 2);
+    const fungus = putOnBattlefield(game, 'Insidious Fungus');
+    game.hand = [C.get('Forest')];
+    game.library.unshift(C.get('Swamp'));
+    game.activateAbility(fungus, 'destroy or draw');
+    check(
+      'Insidious Fungus without a target: draw, a land from hand tapped',
+      [
+        game.landsOnBattlefield().length,
+        game.landsOnBattlefield()[2].tapped,
+        game.hand.length,
+      ],
+      [3, true, 1],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 2);
+    putLands(game, 'Forest', 2);
+    const backwoods = putOnBattlefield(game, 'Grim Backwoods');
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    game.activateAbility(backwoods, 'draw', [elves]);
+    check(
+      'Grim Backwoods: sacrifice a creature, draw',
+      [namesOf(game.graveyard), game.hand.length, backwoods.tapped],
+      [['Llanowar Elves'], 1, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const priest = putOnBattlefield(game, 'Priest of Forgotten Gods');
+    putOnBattlefield(game, 'Llanowar Elves');
+    putOnBattlefield(game, 'Llanowar Elves');
+    const startingLife = game.life.slice();
+    game.activateAbility(priest, 'sacrifice two');
+    check(
+      'Priest of Forgotten Gods: each opponent loses 2, {B}{B}, a card',
+      [
+        startingLife.map((life, slot) => life - game.life[slot]),
+        game.pool.B,
+        game.hand.length,
+        game.battlefield.length,
+      ],
+      [game.life.map(() => 2), 2, 1, 1],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const wight = putOnBattlefield(game, 'Wight of the Reliquary');
+    putOnBattlefield(game, 'Llanowar Elves');
+    game.activateAbility(wight, 'land');
+    check(
+      'Wight of the Reliquary: sacrifice a creature, a land tapped',
+      [game.landsOnBattlefield().length, game.landsOnBattlefield()[0]?.tapped],
+      [1, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 2);
+    const shriekmaw = C.get('Shriekmaw');
+    game.hand = [shriekmaw];
+    const wasCast = castWithEvoke(game, shriekmaw);
+    check(
+      'Shriekmaw evoked for {1}{B}: cast, then sacrificed',
+      [wasCast, game.spellsCast, namesOf(game.graveyard)],
+      [true, 1, ['Shriekmaw']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 5);
+    const strider = C.get('Woe Strider');
+    game.graveyard = [strider, ...cardsNamed('Swamp', 4)];
+    castWithEscape(game, strider);
+    check(
+      'Woe Strider escapes: four cards exiled, two +1/+1 counters, a Goat',
+      [
+        game.exile.length,
+        game.findPermanent('Woe Strider')?.counters,
+        permanentNames(game.battlefield).includes('Goat'),
+      ],
+      [4, 2, true],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Shriekmaw']);
+    putLands(game, 'Forest', 2);
+    // (the Elves tap for the third mana, then are sacrificed)
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    game.tutorTarget = (allowed) => game.library.find(allowed) ?? null;
+    const evolution = C.get('Eldritch Evolution');
+    game.hand = [evolution];
+    game.castInstantOrSorceryChoosing(evolution, elves);
+    check(
+      'Eldritch Evolution: sacrifice the Elves, no creature over mana value 3, exiled',
+      [
+        namesOf(game.graveyard),
+        namesOf(game.exile),
+        permanentNames(game.battlefield).includes('Shriekmaw'),
+      ],
+      [['Llanowar Elves'], ['Eldritch Evolution'], false],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 3);
+    const titan = putOnBattlefield(game, 'Grave Titan');
+    const sawInHalf = C.get('Saw in Half');
+    game.hand = [sawInHalf];
+    game.castInstantOrSorceryChoosing(sawInHalf, titan);
+    const copies = game.battlefield.filter(
+      (permanent) => permanent.card.name === 'Grave Titan',
+    );
+    check(
+      'Saw in Half: two token copies with half the power and toughness',
+      copies.map((copy) => [
+        copy.token,
+        game.power(copy),
+        game.toughness(copy),
+      ]),
+      [
+        [true, 3, 3],
+        [true, 3, 3],
+      ],
     );
   }
 
