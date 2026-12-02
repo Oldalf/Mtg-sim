@@ -250,7 +250,8 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     onWeSacrificeFood(game, permanent) {
       game.addCounters(permanent, 1);
     },
-    onDies(game, permanent) {
+    // "When this creature leaves the battlefield": dying, exiled or bounced
+    onLeaves(game, permanent) {
       game.targetOpponentLosesLife(game.power(permanent));
     },
   },

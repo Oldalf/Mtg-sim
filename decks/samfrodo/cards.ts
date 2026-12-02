@@ -130,12 +130,6 @@ export const OWN_KILL = [
   'Mortify',
   'Anguished Unmaking',
 ];
-export const OWN_KILL_EXILES = new Set([
-  'Swords to Plowshares',
-  'Path to Exile',
-  'Anguished Unmaking',
-]);
-
 export const HALFLING_CACHE = new Map<CardDef, boolean>();
 export function isHalfling(card: CardDef): boolean {
   let isHalflingCard = HALFLING_CACHE.get(card);

@@ -7,7 +7,13 @@
  */
 import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
-import { Answer, BOARD_COUNTERS, BoardCounter, PROTECTIONS } from './answers';
+import {
+  Answer,
+  ANSWERS,
+  BOARD_COUNTERS,
+  BoardCounter,
+  PROTECTIONS,
+} from './answers';
 import type { Game } from './game';
 import type { GameCore } from './game-core';
 import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
@@ -269,6 +275,22 @@ export function getWhatRemovalGives(
         game.shuffle();
       }
     });
+}
+
+/** We cast this removal spell (an `ANSWERS` card) on our own permanent (Sam & Frodo's Rapacious Guest): it is
+ *  destroyed or exiled, we get what the spell gives its controller, and we pay what it costs the caster. */
+export function removeOwnPermanentWithSpell(
+  game: Game<unknown>,
+  spell: CardDef,
+  permanent: Permanent,
+): void {
+  const answer = ANSWERS[spell.name];
+  if (!answer) return;
+  const power = game.power(permanent);
+  removeOurPermanent(game, permanent, answer.how ?? 'destroy');
+  if (answer.gives === 'life') game.gainLife(power);
+  else getWhatRemovalGives(game, permanent, answer);
+  if (answer.pay) game.loseLife(answer.pay);
 }
 
 /** See Game.podRemove (also airbend: card-rules/airbend.ts). */

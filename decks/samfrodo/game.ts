@@ -28,7 +28,6 @@ import {
   GOLLUM,
   HOLD,
   OWN_KILL,
-  OWN_KILL_EXILES,
   RAMP_EARLY,
   RING_TRACKER,
   SAM,
@@ -46,7 +45,7 @@ import type { TurnStep } from '../../engine/game/game-core';
 import { Candidate, Evasion, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { firstMax } from '../../engine/util/lists';
-import { fetchLand } from '../../engine/game/land-search';
+import { removeOwnPermanentWithSpell } from '../../engine/game/pod-answers';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { MULLIGAN } from './mulligan';
 
@@ -115,10 +114,6 @@ export class SamFrodoGame extends CreatureDeckGame {
       )
         best = i;
     return best;
-  }
-  drainTargetOpponent(amount: number): void {
-    const target = this.opponentWithMostLife();
-    if (target !== null && amount > 0) this.damageOpponent(target, amount);
   }
   /** The engine's "target opponent" (Sanguine Bond, Marionette Master, Rapacious Guest...): the one with the most
    *  life. */
@@ -430,24 +425,14 @@ export class SamFrodoGame extends CreatureDeckGame {
     fromGraveyard = false,
     mode: string | null = null,
   ): void {
-    const name = card.name;
-    if (name === 'Cultivate') {
-      fetchLand(this, 'basic', true);
-      fetchLand(this, 'basic', true, true);
-    } else if (name === 'Farseek') fetchLand(this, 'types', true);
-    else if (OWN_KILL.includes(name)) {
+    // our removal goes on our own Rapacious Guest: its leave trigger drains (the removal's effect is the engine's)
+    if (OWN_KILL.includes(card.name)) {
       const guest = this.findPermanent('Rapacious Guest');
       if (!guest) return;
-      const power = this.power(guest);
-      this.say(`${name} on our own Rapacious Guest (power ${power})`);
-      if (OWN_KILL_EXILES.has(name)) {
-        this.takeFromBattlefieldIfThere(guest);
-        this.putCard(guest.card, 'exile');
-        this.drainTargetOpponent(power); // leaves the battlefield: target opponent loses its power
-        if (name === 'Swords to Plowshares') this.gainLife(power);
-        else if (name === 'Path to Exile') fetchLand(this, 'basic', true);
-        else this.loseLife(3);
-      } else this.dies(guest); // destroyed: onDies drains its power (and the death triggers)
+      this.say(
+        `${card.name} on our own Rapacious Guest (power ${this.power(guest)})`,
+      );
+      removeOwnPermanentWithSpell(this, card, guest);
     } else super.resolve(card, fromGraveyard, mode);
   }
 
