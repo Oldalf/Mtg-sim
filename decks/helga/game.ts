@@ -11,7 +11,6 @@
  */
 import { HELGA, LIGHTNING_GREAVES, VALUE } from './cards';
 import { buildCandidates } from './candidates';
-import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { spellOnlyManaFor } from '../../engine/game/spell-only-mana';
@@ -70,15 +69,6 @@ export class HelgaGame extends CreatureDeckGame {
 
   hasCreatureWithPower(power: number): boolean {
     return this.creatures().some((permanent) => this.power(permanent) >= power);
-  }
-
-  // ================================================================ spells
-  override resolveOther(card: CardDef): void {
-    switch (card.name) {
-      case 'Explore':
-        this.draw(1); // (its extra land drop is not modelled)
-        break;
-    }
   }
 
   // ================================================================ the planner and the pod
