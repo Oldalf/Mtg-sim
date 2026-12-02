@@ -20,6 +20,8 @@ export const ELDRAZI_SPAWN = makeToken('Eldrazi Spawn', 0, 1);
 export const KRAKEN = makeToken('Kraken', 8, 8, 'blue');
 /** Mischievous Mystic's 1/1 Faerie with flying. */
 export const FLYING_FAERIE = makeToken('Faerie', 1, 1, 'blue', ['flying']);
+/** Meloku the Clouded Mirror's 1/1 blue Illusion with flying. */
+export const FLYING_ILLUSION = makeToken('Illusion', 1, 1, 'blue', ['flying']);
 /** Kykar's 1/1 white Spirit with flying. */
 export const FLYING_SPIRIT = makeToken('Spirit', 1, 1, 'white', ['flying']);
 /** Woe Strider's Goat. */

@@ -195,6 +195,23 @@ export const COST_AND_MANA: CardRules[] = [
       return isOfChosenColour(controller, permanent, creature.card) ? 1 : 0;
     },
   },
+  // ---------------------------------------------------------------- ability cost reducers
+  {
+    names: ["Biomancer's Familiar", 'Training Grounds'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a land that is a creature for now (Natural Affinity) isn't counted as one;
+    // Biomancer's Familiar's adapt isn't modelled.
+    reducesAbilityCostOf: (_game, _reducer, abilityPermanent) =>
+      abilityPermanent.isCreature ? 2 : 0,
+    leavesAbilityCostAtLeastOneMana: true,
+  },
+  {
+    names: ['Heartstone'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the other players' creatures' abilities (a pod) aren't made cheaper; a land
+    // that is a creature for now isn't counted as one.
+    reducesAbilityCostOf: (_game, _reducer, abilityPermanent) =>
+      abilityPermanent.isCreature ? 1 : 0,
+    leavesAbilityCostAtLeastOneMana: true,
+  },
 ];
 
 const BASIC_TYPE_OF_COLOUR: Record<string, string> = {

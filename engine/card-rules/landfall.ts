@@ -7,6 +7,8 @@ import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { ActivatedAbility } from './card-rules';
 import { fetchLand } from '../game/land-search';
+import { makeToken } from '../cards/cards';
+import { removeIfPresent } from '../util/lists';
 
 /** A level of Druid Class (a Class gains its next level as a sorcery): its mana cost, from the level below. */
 function druidClassLevelUp(level: number, manaCost: string): ActivatedAbility {
@@ -150,12 +152,57 @@ export const LANDFALL: CardRules[] = [
   {
     names: ['Loot, Exuberant Explorer'],
     landDropsItGives: () => 1,
+    activatedAbilities: [
+      {
+        name: 'dig',
+        manaCost: '{4}{G}{G}',
+        tapsIt: true,
+        resolve(game) {
+          // the top six: a creature card with mana value up to our land count onto the battlefield (the deck picks:
+          // creatureCardToPutOntoBattlefield); the rest on the bottom (in the order they were: a shuffled library's
+          // top cards are already in a random order)
+          const top = game.takeTopCardsOfLibrary(6);
+          const landCount = game.landsOnBattlefield().length;
+          const pick = game.creatureCardToPutOntoBattlefield(
+            top.filter(
+              (card) => card.isCreature && card.manaValue <= landCount,
+            ),
+          );
+          if (pick) removeIfPresent(top, pick);
+          game.putCards(top, 'library');
+          game.say('Loot digs:', pick ?? 'nothing');
+          if (pick) game.enter(pick, 'library');
+        },
+      },
+    ],
+  },
+  {
+    names: ['Budoka Gardener'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its "{T}: put a land card from your hand onto the battlefield" and the flip at
+    // ten lands are Aesi's land drops (decks/aesi/land-drops.ts); flipped is `transformed`.
+    activatedAbilities: [
+      {
+        name: 'elemental',
+        manaCost: '{4}{G}{G}',
+        tapsIt: true,
+        canActivate: (_game, budoka) => budoka.transformed,
+        resolve(game) {
+          // Dokai, Weaver of Life: an X/X green Elemental, X our land count
+          const size = game.landsOnBattlefield().length;
+          game.createTokens(makeToken('Elemental', size, size, 'green'));
+          game.say(`Dokai: a ${size}/${size} Elemental`);
+        },
+      },
+    ],
   },
   {
     names: ['Case of the Locked Hothouse'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: solved, playing lands and casting creatures and enchantments from the top is
-    // the deck's (Aesi).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: solved, playing lands from the top is the deck's (Aesi's land drops).
     landDropsItGives: () => 1,
+    // solved: creature and enchantment spells from the top of the library (the deck decides: castFromTopOfLibrary)
+    allowsCastingFromTopOfLibrary: (_game, caseCard, card) =>
+      caseCard.transformed &&
+      (card.isCreature || card.types.has('enchantment')),
     // to solve: seven or more lands (checked at our end step); solved is `transformed`
     onEndStep(game, permanent) {
       if (permanent.transformed || game.landsOnBattlefield().length < 7) return;

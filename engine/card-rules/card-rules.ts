@@ -63,6 +63,7 @@ import { EDICTS } from './edicts';
 import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
 import { ANTHEMS } from './anthems';
 import { BATTLES } from './battles';
+import { MOONFOLK } from './moonfolk';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -449,6 +450,19 @@ export interface CardRules {
   startingLoyalty?: number;
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
+  /** Its offering's creature type ("Moonfolk offering": Patron of the Moon): it may be cast by sacrificing a creature
+   *  of that type and paying the difference in mana costs (engine/game/offering.ts). */
+  offeringType?: string;
+  /** While it is on the battlefield: may we cast this card from the top of our library (Case of the Locked Hothouse,
+   *  solved: creature and enchantment spells)? GameCore.castFromTopOfLibrary asks it. */
+  allowsCastingFromTopOfLibrary?(
+    game: GameCore,
+    permanent: Permanent,
+    card: CardDef,
+  ): boolean;
+  /** Its adventure (rule 715): the instant or sorcery half, cast from hand; the card then waits in exile and its
+   *  permanent half may be cast from there (engine/game/adventures.ts). */
+  adventure?: { name: string; manaCost: string; resolve(game: GameCore): void };
   /** While it is on the battlefield: how much less generic mana the activated abilities of this other permanent of
    *  ours cost (Sam, Loyal Attendant: a Food's cost {1} less). */
   reducesAbilityCostOf?(
@@ -456,6 +470,8 @@ export interface CardRules {
     permanent: Permanent,
     abilityPermanent: Permanent,
   ): number;
+  /** Its reducesAbilityCostOf "can't reduce the mana in that cost to less than one mana" (Biomancer's Familiar). */
+  leavesAbilityCostAtLeastOneMana?: boolean;
   /** The abilities it has while in our graveyard. */
   graveyardAbilities?: ZoneAbility[];
   /** The abilities it has while in our hand. */
@@ -525,6 +541,7 @@ for (const rules of [
   ...THE_RING,
   ...ANTHEMS,
   ...BATTLES,
+  ...MOONFOLK,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

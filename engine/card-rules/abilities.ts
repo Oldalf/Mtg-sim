@@ -15,7 +15,7 @@ import {
   TREASURE,
 } from '../cards/tokens';
 import { Cost, hasCreatureType } from '../cards/cards';
-import { fetchLand } from '../game/land-search';
+import { fetchBasicsSharingALandType, fetchLand } from '../game/land-search';
 
 /** The creature a cost makes us sacrifice: the deck's pick (null when it is no creature of ours), else the game's
  *  choice. */
@@ -343,6 +343,40 @@ export const ABILITIES: CardRules[] = [
         resolve(game, terrace) {
           game.sacrifice(terrace);
           fetchLand(game, 'basic', true);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Demolition Field'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: destroying an opponent's nonbasic land (and its controller's basic) isn't
+    // modelled, nor is the need for a target.
+    activatedAbilities: [
+      {
+        name: 'basic land',
+        manaCost: '{2}',
+        tapsIt: true,
+        resolve(game, field) {
+          game.sacrifice(field);
+          game.say(
+            "Demolition Field: destroy an opponent's nonbasic land, fetch a basic",
+          );
+          fetchLand(game, 'basic', false);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Myriad Landscape'],
+    activatedAbilities: [
+      {
+        name: 'two basics',
+        manaCost: '{2}',
+        tapsIt: true,
+        resolve(game, landscape) {
+          game.sacrifice(landscape);
+          game.say('Myriad Landscape: two basics');
+          fetchBasicsSharingALandType(game, 2, true);
         },
       },
     ],

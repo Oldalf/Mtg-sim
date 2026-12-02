@@ -20,8 +20,8 @@ import {
   activateFiendArtisan,
   activateSidisi,
   castFoulRebirth,
-  castFromAdventure,
 } from '../../../engine/game/sacrifice-outlets';
+import { castFromAdventure } from '../../../engine/game/adventures';
 import { JUNJI } from '../junji';
 
 const repeatName = (cardName: string, count: number) =>

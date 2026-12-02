@@ -150,7 +150,19 @@ function canPayWithoutTappingIt(
   return canPay;
 }
 
-/** The ability's mana cost, less what our permanents take off it (Sam: a Food's abilities cost {1} less). */
+/** The mana cost of the permanent's ability of this name now (after manaCostNow), or null if it has no such ability
+ *  with a mana cost. */
+export function abilityManaCostNow(
+  game: GameCore,
+  permanent: Permanent,
+  abilityName: string,
+): Cost | null {
+  const manaCost = abilityNamed(permanent, abilityName)?.manaCost;
+  return manaCost ? manaCostNow(game, permanent, manaCost) : null;
+}
+
+/** The ability's mana cost, less what our permanents take off it (Sam: a Food's abilities cost {1} less; Biomancer's
+ *  Familiar {2} less, but never below one mana). */
 function manaCostNow(
   game: GameCore,
   permanent: Permanent,
@@ -159,13 +171,19 @@ function manaCostNow(
   const cost = Cost.parse(manaCost);
   if (!game.mayHaveStaticEffects) return cost;
   let reduction = 0;
-  for (const source of game.battlefield)
-    reduction +=
-      rulesOf(source.card)?.reducesAbilityCostOf?.(game, source, permanent) ??
-      0;
-  return reduction
-    ? cost.withGeneric(Math.max(0, cost.generic - reduction))
-    : cost;
+  let isAtLeastOneMana = false;
+  for (const source of game.battlefield) {
+    const rules = rulesOf(source.card);
+    const sourceReduction =
+      rules?.reducesAbilityCostOf?.(game, source, permanent) ?? 0;
+    reduction += sourceReduction;
+    if (sourceReduction > 0 && rules?.leavesAbilityCostAtLeastOneMana)
+      isAtLeastOneMana = true;
+  }
+  if (!reduction) return cost;
+  const colouredMana = cost.manaValue - cost.generic;
+  const leastGeneric = isAtLeastOneMana && colouredMana === 0 ? 1 : 0;
+  return cost.withGeneric(Math.max(leastGeneric, cost.generic - reduction));
 }
 
 function hasUsedLoyaltyAbilityThisTurn(

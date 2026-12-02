@@ -47,7 +47,6 @@ import {
   PUTTERS,
   RAFT,
   RAMP,
-  REDUCERS,
   RETREAT,
   SAGA,
   SPIRITS,
@@ -74,6 +73,7 @@ import {
   returnLandForGrowthChamber,
 } from './land-drops';
 import { SNAKE } from '../../engine/cards/tokens';
+import { RETURN_LANDS } from '../../engine/card-rules/moonfolk';
 import { CardDef, Cost, makeToken } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -106,7 +106,6 @@ export class AesiGame extends Game<AesiGame> {
   dropsUsed = 0; // land drops used this turn
   infMana = false; // a loop gives endless mana this turn
   comboKey: string | null = null; // the loop solver skips a board it has already looked at
-  footstepsExiled = false; // Beanstalk Giant on an adventure: castable from exile
   loopWinHow: string | null = null; // how the game was won (for the stats and the trace)
   // ---- measures for --diag (they change nothing in the game)
   aesiOut: number | null = null; // the turn Aesi first entered the battlefield
@@ -491,21 +490,6 @@ export class AesiGame extends Game<AesiGame> {
   }
 
   // ================================================================ mana
-  reduction(): number {
-    let total = 0;
-    for (const permanent of this.battlefield)
-      total += REDUCERS[permanent.card.name] ?? 0;
-    return total;
-  }
-  /** An activated ability of one of our creatures, after Familiar / Training Grounds / Heartstone. */
-  abilityCost(cost: Cost): Cost {
-    const coloured = cost.manaValue - cost.generic;
-    const generic = Math.max(
-      coloured > 0 ? 0 : 1,
-      cost.generic - this.reduction(),
-    );
-    return cost.withGeneric(generic);
-  }
   /** Untapped mana right now (roughly: each source counts what it makes). */
   availMana(): number {
     if (this.infMana) return 99;
@@ -661,12 +645,8 @@ export class AesiGame extends Game<AesiGame> {
     _fromGraveyard: boolean,
     _trig: Record<string, unknown>,
   ): void {
-    if (
-      !UYO_COPY.has(card.name) ||
-      !this.isOnBattlefield(UYO) ||
-      !this.canCastSpells()
-    )
-      return;
+    const uyo = this.findPermanent(UYO);
+    if (!UYO_COPY.has(card.name) || !uyo || !this.canCastSpells()) return;
     const basics = this.landsOnBattlefield().filter((permanent) =>
       this.untappedLand(permanent.card),
     );
@@ -674,24 +654,22 @@ export class AesiGame extends Game<AesiGame> {
       this.dropsAllowed() - this.dropsUsed + this.readyPutters().length;
     if (basics.length < 8 || !(FETCHES_TWO.has(card.name) || replays >= 2))
       return;
-    const cost = this.abilityCost(new Cost(2));
-    if (!this.pay(cost)) return;
-    const landsToReturn = basics
+    this.activateAbility(uyo, RETURN_LANDS); // (the lands: landsToReturnFor)
+  }
+  /** Uyo's lands: two that come back untapped, tapped ones first (an untapped one is tapped for mana first, after the
+   *  ability's mana is paid). The other Moonfolk: the engine's (tapped lands first). */
+  override landsToReturnFor(source: Permanent, count: number): Permanent[] {
+    if (source.card.name !== UYO) return super.landsToReturnFor(source, count);
+    const lands = this.landsOnBattlefield()
+      .filter((permanent) => this.untappedLand(permanent.card))
       .sort(
         (permanent, otherPermanent) =>
           +otherPermanent.tapped - +permanent.tapped,
       )
-      .slice(0, 2);
-    for (const anotherPermanent of landsToReturn) {
-      if (!anotherPermanent.tapped && this.manaSourceKind(anotherPermanent))
-        this.tap(anotherPermanent, 'N'); // float its mana first
-      this.takeFromBattlefieldIfThere(anotherPermanent);
-      this.putCard(anotherPermanent.card, 'hand');
-    }
-    this.say(
-      `Uyo copies ${card.name} (returning ${landsToReturn.map((permanent) => permanent.card.name).join(', ')})`,
-    );
-    this.resolve(card, false, 'copy');
+      .slice(0, count);
+    for (const land of lands)
+      if (!land.tapped && this.manaSourceKind(land)) this.tap(land, 'N'); // float its mana first
+    return lands;
   }
 
   // ================================================================ the planner's score

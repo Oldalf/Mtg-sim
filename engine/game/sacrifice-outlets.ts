@@ -196,17 +196,4 @@ export function castFoulRebirth(
   game.cardsOnAdventure.push(card);
   return true;
 }
-
-/** Cast a card that is on an adventure in exile as its permanent half (Promise of Aclazotz). */
-export function castFromAdventure(game: GameCore, card: CardDef): boolean {
-  if (!game.cardsOnAdventure.includes(card) || !game.exile.includes(card))
-    return false;
-  if (!game.pay(game.effectiveCost(card), false)) return false;
-  game.cardsOnAdventure.splice(game.cardsOnAdventure.indexOf(card), 1);
-  game.takeCard(card, 'exile');
-  game.spellsCast += 1;
-  game.sayEvent('cast', 'cast from its adventure', card);
-  game.weCastSpell(card);
-  game.enter(card, 'exile');
-  return true;
-}
+// (casting it from its adventure: adventures.ts)

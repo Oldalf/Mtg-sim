@@ -10,6 +10,18 @@ import type { CardRules } from './card-rules';
 
 export const RAMP_SPELLS: CardRules[] = [
   {
+    names: ['Beanstalk Giant'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its power and toughness (each equal to the lands we control) aren't modelled.
+    // its adventure Fertile Footsteps: a basic land onto the battlefield (untapped)
+    adventure: {
+      name: 'Fertile Footsteps',
+      manaCost: '{2}{G}',
+      resolve(game) {
+        fetchLand(game, 'basic', false);
+      },
+    },
+  },
+  {
     // a basic onto the battlefield; kicked ({4}), two
     names: ['Grow from the Ashes'],
     resolve(game, _spell, { mode }) {

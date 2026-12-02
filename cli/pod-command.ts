@@ -19,6 +19,7 @@ import { runPodRankTests } from '../engine/pod/pod-rank.test';
 import { runCardDrawTests } from '../engine/game/card-draw.test';
 import { runCommonCardTests } from '../engine/game/common-cards.test';
 import { runMergedCardTests } from '../engine/card-rules/merged-cards.test';
+import { runActivatedAbilityCardTests } from '../engine/card-rules/activated-ability-cards.test';
 import { runUntilEndOfTurnTests } from '../engine/card-rules/until-end-of-turn.test';
 import { runMonarchTests } from '../engine/card-rules/monarch.test';
 import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.test';
@@ -94,6 +95,7 @@ export async function runPodCommand(
     const areTreasuresRight = runTreasureTests(decks);
     const areCommonCardsRight = runCommonCardTests(decks);
     const areMergedCardsRight = runMergedCardTests(decks);
+    const areAbilityCardsRight = runActivatedAbilityCardTests(decks);
     const areUntilEndOfTurnEffectsRight = runUntilEndOfTurnTests(decks);
     const isMonarchRight = runMonarchTests(decks);
     const areDelayedTriggersRight = runDelayedTriggerTests(decks);
@@ -120,6 +122,7 @@ export async function runPodCommand(
         areTreasuresRight &&
         areCommonCardsRight &&
         areMergedCardsRight &&
+        areAbilityCardsRight &&
         areUntilEndOfTurnEffectsRight &&
         isMonarchRight &&
         areDelayedTriggersRight &&

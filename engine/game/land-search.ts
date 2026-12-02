@@ -69,6 +69,48 @@ export function fetchLand(
   });
 }
 
+const BASIC_LAND_TYPES = [
+  'plains',
+  'island',
+  'swamp',
+  'mountain',
+  'forest',
+] as const;
+
+function sharesBasicLandType(card: CardDef, otherCard: CardDef): boolean {
+  return BASIC_LAND_TYPES.some(
+    (landType) => card.land?.[landType] && otherCard.land?.[landType],
+  );
+}
+
+/** "Search for up to `count` basic land cards that share a land type" (Myriad Landscape), onto the battlefield: the
+ *  first among the basics whose type has `count` in the library (any basic when none has), then basics that share a
+ *  type with it. The deck picks each (chooseLandToFetch). */
+export function fetchBasicsSharingALandType(
+  game: GameCore,
+  count: number,
+  tapped: boolean,
+): void {
+  if (game.avoidsSearchingLibrary()) return;
+  game.searchLibrary(() => {
+    const basics = game.library.filter((card) => card.land?.basic);
+    const withEnoughOfType = basics.filter(
+      (card) =>
+        basics.filter((otherCard) => sharesBasicLandType(card, otherCard))
+          .length >= count,
+    );
+    let candidates = withEnoughOfType.length ? withEnoughOfType : basics;
+    for (let i = 0; i < count && candidates.length; i++) {
+      const pick = game.chooseLandToFetch(candidates, false);
+      game.takeCardIfThere(pick, 'library');
+      game.putSearchedLand(pick, tapped || game.entersTapped(pick));
+      candidates = game.library.filter(
+        (card) => card.land?.basic && sharesBasicLandType(card, pick),
+      );
+    }
+  });
+}
+
 /** Sacrifices a land for a spell's cost: a basic, tapped ones first. It goes to the graveyard. */
 function sacrificeLandForSearch(game: GameCore): void {
   const permanent =

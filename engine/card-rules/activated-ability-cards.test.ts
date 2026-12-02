@@ -1,0 +1,279 @@
+/**
+ * Checks of the cards whose abilities and special casts the decks used to code (U1c tasks 5 and 6): the Moonfolk,
+ * offering, adventures, casting from the top, and the lands and creatures with activated abilities.
+ * Run: npm run pod -- --test
+ */
+import * as C from '../cards/cards';
+import { Deck } from '../run/runner';
+import { Permanent } from '../game/game-types';
+import { castAdventure, castFromAdventure } from '../game/adventures';
+import { castWithOffering, offeringCost } from '../game/offering';
+import { RETURN_LANDS } from './moonfolk';
+import { newGame, putOnBattlefield } from './merged-cards.test';
+
+type TestGame = ReturnType<typeof newGame>;
+
+const putLands = (game: TestGame, cardName: string, count: number) =>
+  Array.from({ length: count }, () => putOnBattlefield(game, cardName));
+const namesOf = (cards: C.CardDef[]) => cards.map((card) => card.name);
+const permanentNames = (permanents: Permanent[]) =>
+  permanents.map((permanent) => permanent.card.name);
+
+/** A game whose library has these cards on top, in this order (the Game shuffles the one it is given). */
+function newGameWithTopCards(
+  allDecks: Record<string, Deck>,
+  topCards: string[],
+): TestGame {
+  const game = newGame(allDecks);
+  game.library.unshift(...topCards.map((cardName) => C.get(cardName)));
+  return game;
+}
+
+export function runActivatedAbilityCardTests(
+  allDecks: Record<string, Deck>,
+): boolean {
+  const checks: [string, unknown, unknown][] = [];
+  const check = (label: string, actual: unknown, expected: unknown) =>
+    checks.push([label, actual, expected]);
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 3);
+    const meloku = putOnBattlefield(game, 'Meloku the Clouded Mirror');
+    game.activateAbility(meloku, RETURN_LANDS);
+    check(
+      'Meloku: {1}, return a land: a 1/1 Illusion',
+      [
+        namesOf(game.hand),
+        game.landsOnBattlefield().length,
+        permanentNames(game.battlefield).includes('Illusion'),
+      ],
+      [['Island'], 2, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const lands = putLands(game, 'Island', 4);
+    const breezecaller = putOnBattlefield(game, 'Oboro Breezecaller');
+    lands[3].tapped = true;
+    game.landToUntapFor = () => lands[3];
+    game.activateAbility(breezecaller, RETURN_LANDS, [lands[0]]);
+    check('Oboro Breezecaller: untaps a land', lands[3].tapped, false);
+
+    const mindsweeper = putOnBattlefield(game, 'Soratami Mindsweeper');
+    putLands(game, 'Island', 2);
+    const librarySizes = game.opponentLibrarySizes.slice();
+    game.activateAbility(mindsweeper, RETURN_LANDS);
+    check(
+      'Soratami Mindsweeper: one opponent mills two',
+      librarySizes.reduce(
+        (milled, size, slot) => milled + size - game.opponentLibrarySizes[slot],
+        0,
+      ),
+      2,
+    );
+
+    const cloudskater = putOnBattlefield(game, 'Soratami Cloudskater');
+    putLands(game, 'Island', 3);
+    const librarySize = game.library.length;
+    game.activateAbility(cloudskater, RETURN_LANDS);
+    check(
+      'Soratami Cloudskater: draw a card, then discard one',
+      [librarySize - game.library.length, game.graveyard.length],
+      [1, 1],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest', 'Forest']);
+    putLands(game, 'Island', 4);
+    const uyo = putOnBattlefield(game, 'Uyo, Silent Prophet');
+    const withoutSpell = game.activateAbility(uyo, RETURN_LANDS);
+    game.instantOrSorceryBeingCast = {
+      card: C.get('Rampant Growth'),
+      mode: null,
+    };
+    game.activateAbility(uyo, RETURN_LANDS);
+    check(
+      'Uyo: only with an instant or sorcery on the stack; return two lands, copy it',
+      [
+        withoutSpell,
+        game.hand.length,
+        permanentNames(game.landsOnBattlefield()).includes('Forest'),
+      ],
+      [false, 2, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 4);
+    const meloku = putOnBattlefield(game, 'Meloku the Clouded Mirror');
+    const patron = C.get('Patron of the Moon');
+    game.hand = [patron];
+    const cost = offeringCost(patron, meloku);
+    const wasCast = castWithOffering(game, patron, meloku);
+    check(
+      'Patron of the Moon: sacrifice Meloku and pay the difference, {1}{U}',
+      [
+        cost.generic,
+        cost.blue,
+        wasCast,
+        permanentNames(game.battlefield).includes('Patron of the Moon'),
+        namesOf(game.graveyard),
+      ],
+      [1, 1, true, true, ['Meloku the Clouded Mirror']],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest']);
+    putLands(game, 'Forest', 10);
+    const giant = C.get('Beanstalk Giant');
+    game.hand = [giant];
+    castAdventure(game, giant);
+    const onAdventure = [namesOf(game.exile), game.landsOnBattlefield().length];
+    castFromAdventure(game, giant);
+    check(
+      'Beanstalk Giant: Fertile Footsteps fetches a basic and exiles it, then the Giant is cast from exile',
+      [
+        onAdventure,
+        namesOf(game.exile),
+        permanentNames(game.battlefield).includes('Beanstalk Giant'),
+      ],
+      [[['Beanstalk Giant'], 11], [], true],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Llanowar Elves']);
+    putLands(game, 'Forest', 3);
+    const caseCard = putOnBattlefield(game, 'Case of the Locked Hothouse');
+    const unsolved = game.castFromTopOfLibrary(game.library[0]);
+    caseCard.transformed = true;
+    game.castFromTopOfLibrary(game.library[0]);
+    check(
+      'Case of the Locked Hothouse: a creature from the top of the library once solved',
+      [
+        unsolved,
+        permanentNames(game.battlefield).includes('Llanowar Elves'),
+        game.library[0].name,
+      ],
+      [false, true, 'Island'],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, [
+      'Forest',
+      'Llanowar Elves',
+      'Forest',
+      'Forest',
+      'Forest',
+      'Forest',
+    ]);
+    putLands(game, 'Forest', 6);
+    const loot = putOnBattlefield(game, 'Loot, Exuberant Explorer');
+    game.activateAbility(loot, 'dig');
+    check(
+      'Loot: a creature from the top six onto the battlefield, the rest on the bottom',
+      [
+        permanentNames(game.battlefield).includes('Llanowar Elves'),
+        game.library[0].name,
+        namesOf(game.library.slice(-5)),
+      ],
+      [true, 'Island', new Array(5).fill('Forest')],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Forest', 6);
+    const budoka = putOnBattlefield(game, 'Budoka Gardener');
+    const unflipped = game.activateAbility(budoka, 'elemental');
+    budoka.transformed = true;
+    game.activateAbility(budoka, 'elemental');
+    const elemental = game.findPermanent('Elemental');
+    check(
+      'Dokai: a flipped Budoka Gardener makes an X/X Elemental, X our lands',
+      [unflipped, elemental?.card.power, elemental?.card.toughness],
+      [false, 6, 6],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest', 'Forest']);
+    putLands(game, 'Forest', 2);
+    const landscape = putOnBattlefield(game, 'Myriad Landscape');
+    game.activateAbility(landscape, 'two basics');
+    const fetched = game.landsOnBattlefield().slice(2);
+    check(
+      'Myriad Landscape: two basics that share a land type, tapped',
+      [
+        fetched.length,
+        new Set(permanentNames(fetched)).size,
+        fetched.every((land) => land.tapped),
+        namesOf(game.graveyard),
+      ],
+      [2, 1, true, ['Myriad Landscape']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Forest', 2);
+    const field = putOnBattlefield(game, 'Demolition Field');
+    game.activateAbility(field, 'basic land');
+    check(
+      'Demolition Field: sacrificed for a basic',
+      [game.landsOnBattlefield().length, namesOf(game.graveyard)],
+      [3, ['Demolition Field']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 6);
+    const zenith = C.get("Blue Sun's Zenith");
+    game.hand = [zenith];
+    game.castInstantOrSorceryWithX(zenith, 3);
+    check(
+      "Blue Sun's Zenith: we draw X, and it is shuffled back",
+      [game.hand.length, game.library.includes(zenith), game.xOfSpellBeingCast],
+      [3, true, 0],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const loot = putOnBattlefield(game, 'Loot, Exuberant Explorer');
+    const mindsweeper = putOnBattlefield(game, 'Soratami Mindsweeper');
+    putOnBattlefield(game, 'Heartstone');
+    const digCost = game.abilityManaCost(loot, 'dig')!.manaValue;
+    putOnBattlefield(game, 'Training Grounds');
+    check(
+      "Heartstone and Training Grounds: creatures' abilities cost less, never below one mana",
+      [digCost, game.abilityManaCost(mindsweeper, RETURN_LANDS)!.manaValue],
+      [5, 1],
+    );
+  }
+
+  const wrong = checks
+    .map(([label, actual, expected]): [string, string, string] => [
+      label,
+      JSON.stringify(actual),
+      JSON.stringify(expected),
+    ])
+    .filter(([, actual, expected]) => actual !== expected)
+    .map(
+      ([label, actual, expected]) =>
+        `${label}: ${actual}, expected ${expected}`,
+    );
+  const isGood = wrong.length === 0;
+  console.log(
+    `${isGood ? 'OK ' : 'BAD'} activated ability card rules: ${wrong.length} wrong of ${checks.length}`,
+  );
+  for (const difference of wrong) console.log(`      ${difference}`);
+  return isGood;
+}

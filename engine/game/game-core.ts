@@ -189,6 +189,7 @@ import {
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
 import {
+  abilityManaCostNow,
   activateAbility,
   activateFromGraveyard,
   activateFromHand,
@@ -1080,6 +1081,10 @@ export abstract class GameCore<S = unknown> {
   }
   /** The last spell we cast, and its mode (Slick Imitator copies it). */
   lastSpellCast: { card: CardDef; mode: string | null } | null = null;
+  /** The instant or sorcery of ours on the stack now, from its cast triggers until it resolves (Uyo copies it), else
+   *  null. */
+  instantOrSorceryBeingCast: { card: CardDef; mode: string | null } | null =
+    null;
 
   /** Discards cards, the ones we want least first. `_source` names the card that makes us discard. */
   discard(count: number, _source: string | null = null): void {
@@ -1677,6 +1682,19 @@ export abstract class GameCore<S = unknown> {
         this.turn,
     );
   }
+  /** Opponent `slot` mills `count` cards. One milled out counts as out now (they lose at their next draw). A pod's
+   *  Game mills the real library too. */
+  millOpponent(slot: number, count: number): void {
+    this.opponentLibrarySizes[slot] = Math.max(
+      0,
+      this.opponentLibrarySizes[slot] - count,
+    );
+    if (
+      this.opponentLibrarySizes[slot] === 0 &&
+      this.firstOpponentDeadTurn === null
+    )
+      this.firstOpponentDeadTurn = this.turn;
+  }
   /** Each opponent mills cards (Breach the Multiverse). A goldfish game counts their libraries only. */
   millEachOpponent(count: number): void {
     for (let i = 0; i < this.opponentLibrarySizes.length; i++)
@@ -1818,6 +1836,51 @@ export abstract class GameCore<S = unknown> {
     chosen: Permanent[] = [],
   ): boolean {
     return activateFromGraveyard(this, card, abilityName, chosen);
+  }
+  /** What the permanent's ability of this name costs now, after our reducers (Biomancer's Familiar), or null when it
+   *  has no such ability with a mana cost. */
+  abilityManaCost(permanent: Permanent, abilityName: string): Cost | null {
+    return abilityManaCostNow(this, permanent, abilityName);
+  }
+  /** The lands of ours a card returns to hand for its cost (a Moonfolk: Meloku, Uyo), `count` of them. Default:
+   *  tapped ones first. */
+  landsToReturnFor(_source: Permanent, count: number): Permanent[] {
+    return this.landsOnBattlefield()
+      .sort((first, second) => +second.tapped - +first.tapped)
+      .slice(0, count);
+  }
+  /** The land a card untaps (Oboro Breezecaller), or null for none. Default: the first tapped land that makes
+   *  mana. */
+  landToUntapFor(_source: Permanent): Permanent | null {
+    return (
+      this.landsOnBattlefield().find(
+        (land) => land.tapped && this.manaSourceKind(land) !== null,
+      ) ?? null
+    );
+  }
+  /** The opponent a card mills (Soratami Mindsweeper), or null for none. Default: the living one with the most cards
+   *  in library. */
+  opponentToMill(): number | null {
+    let target: number | null = null;
+    for (let i = 0; i < this.opponentLibrarySizes.length; i++)
+      if (
+        this.isOpponentAlive(i) &&
+        (target === null ||
+          this.opponentLibrarySizes[i] > this.opponentLibrarySizes[target])
+      )
+        target = i;
+    return target;
+  }
+  /** The creature card a card puts onto the battlefield from among these (Loot's dig), or null for none. Default: the
+   *  one we want most, not a second copy of a legendary one we have. */
+  creatureCardToPutOntoBattlefield(cards: CardDef[]): CardDef | null {
+    const allowed = cards.filter(
+      (card) =>
+        !(card.types.has('legendary') && this.isOnBattlefield(card.name)),
+    );
+    return allowed.length
+      ? firstMax(allowed, (card) => this.battlefieldValue(card))
+      : null;
   }
   /** The card a card makes us discard for its cost (Trading Post), or null for none. Default: the one we want least. */
   cardToDiscardFor(_source: Permanent): CardDef | null {
@@ -2116,8 +2179,8 @@ export abstract class GameCore<S = unknown> {
     triggerOnInstantOrSorceryCast(this, fromGraveyard);
   }
 
-  /** The X paid for the permanent spell being cast (castPermWithX), 0 otherwise: its enter rule reads it (Farmer
-   *  Cotton, Fated Firepower). */
+  /** The X paid for the spell being cast (castPermWithX, castInstantOrSorceryWithX), 0 otherwise: its rule reads it
+   *  (Farmer Cotton, Fated Firepower, Blue Sun's Zenith). */
   xOfSpellBeingCast = 0;
   /** Casts a permanent spell with {X} in its cost, X paid with the rest of the cost. */
   castPermWithX(card: CardDef, x: number, fromCommand = false): boolean {
@@ -2142,6 +2205,43 @@ export abstract class GameCore<S = unknown> {
     if (!castPermanentSpell(this, card, 'graveyard')) return false;
     permanentSpellCastTriggers(this, card, manaSpent);
     return true;
+  }
+  /** May we cast this card from the top of our library now (a solved Case of the Locked Hothouse:
+   *  `allowsCastingFromTopOfLibrary`)? */
+  mayCastFromTopOfLibrary(card: CardDef): boolean {
+    return (
+      this.library[0] === card &&
+      this.battlefield.some((permanent) =>
+        rulesOf(permanent.card)?.allowsCastingFromTopOfLibrary?.(
+          this,
+          permanent,
+          card,
+        ),
+      )
+    );
+  }
+  /** Casts the top card of our library, a permanent spell, when a permanent of ours lets us. */
+  castFromTopOfLibrary(card: CardDef): boolean {
+    if (!this.canCastSpells() || !this.mayCastFromTopOfLibrary(card))
+      return false;
+    const manaSpent = this.manaToCast(card);
+    if (!castPermanentSpell(this, card, 'library')) return false;
+    permanentSpellCastTriggers(this, card, manaSpent);
+    return true;
+  }
+  /** Casts an instant or sorcery with {X} in its cost from hand, X paid with the rest of the cost; its rule reads
+   *  xOfSpellBeingCast (Blue Sun's Zenith). */
+  castInstantOrSorceryWithX(card: CardDef, x: number): boolean {
+    this.xOfSpellBeingCast = x;
+    try {
+      return this.castInstantOrSorcery(
+        card,
+        false,
+        card.cost.plus(new Cost(x)),
+      );
+    } finally {
+      this.xOfSpellBeingCast = 0;
+    }
   }
 
   /** The mana we would pay to cast this permanent now (its cost after reductions, with the commander tax). */

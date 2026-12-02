@@ -14,7 +14,6 @@ import {
   SKYCLAVE,
 } from './cards';
 import { findLoopPutter } from './loops';
-import { castFromTopOfLibrary } from './actions';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 import { wildsBasicEntersTapped } from '../../engine/game/land-play';
@@ -192,7 +191,7 @@ export function playLandsFromTopWithCase(game: AesiGame): void {
       !(top.types.has('legendary') && game.isOnBattlefield(top.name)) &&
       game.canPay(game.effectiveCost(top))
     ) {
-      castFromTopOfLibrary(game, top);
+      game.castFromTopOfLibrary(top);
     } else return;
   }
 }

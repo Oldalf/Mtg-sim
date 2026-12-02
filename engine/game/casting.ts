@@ -47,17 +47,22 @@ export function castAndResolveInstantOrSorcery(
   );
   game.spellsCast += 1;
   game.onCastInstantOrSorcery(fromGraveyard);
-  game.castTriggers(card, fromGraveyard, triggerOptions);
-  copyNextInstantOrSorcery(game, card, mode);
-  if (!fromGraveyard) instantOrSorceryFromHandCastTriggers(game, card);
-  game.weCastSpellSpending(card, cost.manaValue);
-  game.lastSpellCast = { card, mode };
-  if (game.podCounters(card)) {
-    game.putCard(card, fromGraveyard ? 'exile' : 'graveyard');
-    shuffleBackIntoLibrary(game, card);
-    return true;
+  game.instantOrSorceryBeingCast = { card, mode };
+  try {
+    game.castTriggers(card, fromGraveyard, triggerOptions);
+    copyNextInstantOrSorcery(game, card, mode);
+    if (!fromGraveyard) instantOrSorceryFromHandCastTriggers(game, card);
+    game.weCastSpellSpending(card, cost.manaValue);
+    game.lastSpellCast = { card, mode };
+    if (game.podCounters(card)) {
+      game.putCard(card, fromGraveyard ? 'exile' : 'graveyard');
+      shuffleBackIntoLibrary(game, card);
+      return true;
+    }
+    game.resolve(card, fromGraveyard, mode);
+  } finally {
+    game.instantOrSorceryBeingCast = null;
   }
-  game.resolve(card, fromGraveyard, mode);
   if (card.keywords.has('epic')) startEpic(game, card);
   if (!fromGraveyard && card.keywords.has('rebound')) {
     // rebound: exiled as it resolves, cast again for free at our next upkeep
@@ -128,11 +133,12 @@ export function triggerOnInstantOrSorceryCast(
 }
 
 /** Pays for a permanent spell (a commander with its tax) and puts it onto the battlefield, unless it is countered.
- *  From the graveyard: a permission (graveyard-casting.ts); a countered one goes back there. */
+ *  From the graveyard or the top of the library: a permission (graveyard-casting.ts, GameCore.castFromTopOfLibrary);
+ *  a countered one goes to the graveyard. */
 export function castPermanentSpell(
   game: GameCore,
   card: CardDef,
-  fromZone: 'hand' | 'command' | 'graveyard',
+  fromZone: 'hand' | 'command' | 'graveyard' | 'library',
 ): boolean {
   const fromCommand = fromZone === 'command';
   let cost = game.effectiveCost(card);
@@ -149,6 +155,8 @@ export function castPermanentSpell(
   if (card.isCreature) game.creatureSpellsCastThisTurn += 1;
   if (fromZone === 'graveyard')
     game.sayEvent('cast', 'cast from the graveyard', card);
+  else if (fromZone === 'library')
+    game.sayEvent('cast', 'cast from the top of the library', card);
   else game.sayEvent('cast', 'cast', card);
   game.weCastSpellSpending(card, cost.manaValue);
   if (game.podCounters(card)) {
@@ -156,7 +164,10 @@ export function castPermanentSpell(
     game.putCard(card, fromCommand ? 'command' : 'graveyard');
     return true;
   }
-  game.enter(card, fromZone === 'graveyard' ? 'graveyard' : 'hand');
+  game.enter(
+    card,
+    fromZone === 'graveyard' || fromZone === 'library' ? fromZone : 'hand',
+  );
   return true;
 }
 

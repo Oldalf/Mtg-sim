@@ -5,6 +5,7 @@ import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { SNAKE } from '../../../engine/cards/tokens';
 import { CFG } from '../config';
+import { RETURN_LANDS } from '../../../engine/card-rules/moonfolk';
 import { keepsHand, DEFAULT_MULLIGAN } from '../../../engine/game/mulligan';
 import { MULLIGAN } from '../mulligan';
 import { AesiGame } from '../game';
@@ -52,7 +53,7 @@ function board(
   for (const cardName of battlefieldNames) {
     const otherPermanent = new Permanent(C.get(cardName));
     otherPermanent.sick = false;
-    game.battlefield.push(otherPermanent);
+    game.putOntoBattlefield(otherPermanent); // (it tells the game about static effects: Biomancer's Familiar)
   }
   game.hand = hand.map((cardName) => C.get(cardName));
   return game;
@@ -94,21 +95,33 @@ export function runAesiTests(): boolean {
     [2, 1],
   );
 
-  // ability costs: Familiar makes Dokai's {4}{G}{G} cost {2}{G}{G}; Meloku's {1} stays {1}; Training Grounds + Familiar: {G}{G}
-  game = board(["Biomancer's Familiar"]);
+  // ability costs (the engine's reducers): Familiar makes Loot's {4}{G}{G} cost {2}{G}{G}; Meloku's {1} stays {1},
+  // Mindsweeper's {2} becomes {1} (never below one mana); Training Grounds + Familiar: {G}{G}
+  game = board([
+    "Biomancer's Familiar",
+    'Loot, Exuberant Explorer',
+    MELOKU,
+    MINDSWEEPER,
+  ]);
+  const abilityManaValue = (cardName: string, abilityName: string) =>
+    game.abilityManaCost(game.findPermanent(cardName)!, abilityName)!.manaValue;
   check(
     'Familiar: {4}{G}{G} -> 4 mana, {1} -> 1, {2} -> 1',
     [
-      game.abilityCost(Cost.parse('{4}{G}{G}')).manaValue,
-      game.abilityCost(new Cost(1)).manaValue,
-      game.abilityCost(new Cost(2)).manaValue,
+      abilityManaValue('Loot, Exuberant Explorer', 'dig'),
+      abilityManaValue(MELOKU, RETURN_LANDS),
+      abilityManaValue(MINDSWEEPER, RETURN_LANDS),
     ],
     [4, 1, 1],
   );
-  game = board(["Biomancer's Familiar", 'Training Grounds']);
+  game = board([
+    "Biomancer's Familiar",
+    'Training Grounds',
+    'Loot, Exuberant Explorer',
+  ]);
   check(
     'Familiar + Training Grounds: {4}{G}{G} -> {G}{G}',
-    game.abilityCost(Cost.parse('{4}{G}{G}')).manaValue,
+    abilityManaValue('Loot, Exuberant Explorer', 'dig'),
     2,
   );
 

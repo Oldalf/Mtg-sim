@@ -681,6 +681,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
           this.arena!.millOpponent(this, slot, count);
     super.millEachOpponent(count);
   }
+  override millOpponent(slot: number, count: number): void {
+    if (this.inArena() && this.isOpponentAlive(slot))
+      this.arena!.millOpponent(this, slot, count);
+    super.millOpponent(slot, count);
+  }
   /** In a pod: the real graveyard (a planner copy reads it too). */
   override creatureCardsInOpponentGraveyard(slot: number): number {
     if (!this.isPodGame()) return super.creatureCardsInOpponentGraveyard(slot);

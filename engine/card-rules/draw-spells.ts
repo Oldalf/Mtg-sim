@@ -203,6 +203,14 @@ export const DRAW_SPELLS: CardRules[] = [
     },
   },
   {
+    names: ["Blue Sun's Zenith"],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the target is always us; an opponent drawing X (Aesi's mill) is Aesi's loop
+    // solver (decks/aesi/loops.ts). (Shuffled back into the library: casting.ts.)
+    resolve(game) {
+      game.draw(game.xOfSpellBeingCast);
+    },
+  },
+  {
     names: ['Preordain'],
     resolve(game) {
       game.scry(2);

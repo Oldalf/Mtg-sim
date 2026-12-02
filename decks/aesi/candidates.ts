@@ -1,4 +1,3 @@
-import * as C from '../../engine/cards/cards';
 import {
   AESI,
   AFFINITY,
@@ -37,32 +36,22 @@ import {
 } from './cards';
 import {
   bounceAndReplayLand,
-  castBeanstalkGiant,
-  castFertileFootsteps,
-  castPatronWithOffering,
-  castZenithForSelf,
   chooseOfferingFodder,
   melokuEndOfTurn,
-  useDemolitionField,
-  useDokai,
-  useLootDig,
 } from './actions';
 import type { AesiGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMax } from '../../engine/util/lists';
-import { Answer } from '../../engine/game/answers';
+import { RETURN_LANDS } from '../../engine/card-rules/moonfolk';
+import { castWithOffering, offeringCost } from '../../engine/game/offering';
+import {
+  adventureCost,
+  castAdventure,
+  castFromAdventure,
+} from '../../engine/game/adventures';
 
 const MIRROR_MAGE = 'Soratami Mirror-Mage';
-/** Mirror-Mage's ability: return target creature to its owner's hand. */
-const BOUNCE_A_CREATURE: Answer = {
-  kind: 'removal',
-  instant: true,
-  hits: ['creature'],
-  how: 'bounce',
-};
-/** Only a creature its owner values at least this much is worth three lands and {3}. */
-const MIRROR_MAGE_TARGET_MINIMUM_VALUE = 50;
 /** Bushwhack's fight needs a creature of ours with at least this much power. */
 const BUSHWHACK_FIGHTER_MINIMUM_POWER = 3;
 
@@ -102,12 +91,11 @@ export function buildCandidates(game: AesiGame, main2: boolean): Candidate[] {
       () => game.castPerm(commander, true),
     );
   addCardsInHandCandidates(game, add, main2, isEarly);
-  if (game.footstepsExiled) {
-    const giant = C.get(BEANSTALK);
-    add(isEarly ? 30 : 45, giant.cost, false, () =>
-      castBeanstalkGiant(game, giant),
+  // Beanstalk Giant, on its adventure: the creature from exile
+  for (const card of game.cardsOnAdventure.slice())
+    add(isEarly ? 30 : 45, game.effectiveCost(card), false, () =>
+      castFromAdventure(game, card),
     );
-  }
   abilityCandidates(game, add, main2);
   return candidates;
 }
@@ -147,10 +135,9 @@ function addCardsInHandCandidates(
       spellCandidates(game, card, add, main2, isEarly);
     } else if (card.name === BEANSTALK) {
       // the adventure first: Fertile Footsteps (a basic onto the battlefield, untapped)
-      if (!game.footstepsExiled)
-        add(isEarly ? 84 : 50, Cost.parse('{2}{G}'), true, () =>
-          castFertileFootsteps(game, card),
-        );
+      add(isEarly ? 84 : 50, adventureCost(card)!, true, () =>
+        castAdventure(game, card),
+      );
     } else {
       permanentCandidate(game, card, add, main2, isEarly);
     }
@@ -203,15 +190,10 @@ function permanentCandidate(
   if (name === MAP && wantsComboLand(game)) score = 90;
   if (name === PATRON) {
     const fodder = chooseOfferingFodder(game);
-    if (fodder) {
-      const offeringCost = new Cost(
-        Math.max(0, 5 - fodder.card.cost.generic),
-        Math.max(0, 2 - fodder.card.cost.blue),
+    if (fodder)
+      add(score + 2, offeringCost(card, fodder), false, () =>
+        castWithOffering(game, card, fodder),
       );
-      add(score + 2, offeringCost, false, () =>
-        castPatronWithOffering(game, card, fodder, offeringCost),
-      );
-    }
   }
   add(score, game.effectiveCost(card), false, () => game.castPerm(card));
 }
@@ -371,7 +353,7 @@ function otherSpellCandidates(
         game.library.length > game.libraryCardsToKeep() + xValue
       )
         add(38 + 5 * xValue, spell.cost.withGeneric(xValue), true, () =>
-          castZenithForSelf(game, spell, xValue),
+          game.castInstantOrSorceryWithX(spell, xValue),
         );
       return true;
     }
@@ -460,32 +442,17 @@ function addMirrorMageBounceCandidate(
     !game.opponentsHaveCreatures()
   )
     return;
-  add(38, game.abilityCost(new Cost(3)), false, () =>
+  add(38, game.abilityManaCost(mirrorMage, RETURN_LANDS)!, false, () =>
     bounceWithMirrorMage(game),
   );
 }
 
-/** Soratami Mirror-Mage's ability: pay {3} (less with Aesi's reducers), return three lands to hand (tapped ones
- *  first), and the best creature of the biggest threat returns to its owner's hand (only in the real pod game).
- *  False if it can't be paid. */
+/** Soratami Mirror-Mage's ability (engine/card-rules/moonfolk.ts): three lands to hand (tapped ones first), and the
+ *  best creature of the biggest threat returns to its owner's hand (only in the real pod game). False if it can't be
+ *  paid. */
 export function bounceWithMirrorMage(game: AesiGame): boolean {
-  if (!game.pay(game.abilityCost(new Cost(3)), false)) return false;
-  const lands = game
-    .landsOnBattlefield()
-    .sort((first, second) => +second.tapped - +first.tapped)
-    .slice(0, 3);
-  for (const land of lands) {
-    game.takeFromBattlefield(land);
-    game.putCard(land.card, 'hand');
-  }
-  if (game.inArena())
-    game.arena!.snipe(
-      game,
-      BOUNCE_A_CREATURE,
-      MIRROR_MAGE,
-      MIRROR_MAGE_TARGET_MINIMUM_VALUE,
-    );
-  return true;
+  const mirrorMage = game.findPermanent(MIRROR_MAGE);
+  return mirrorMage !== null && game.activateAbility(mirrorMage, RETURN_LANDS);
 }
 
 /** Return a land with a moonfolk and play it again: a landfall trigger (a card with Aesi) for the mana. */
@@ -500,11 +467,11 @@ function addBounceReplayCandidate(
   if (!way || way.kind === 'patron') return;
   const moonfolk = game.battlefield.filter((permanent) => {
     const returner = RETURNERS[permanent.card.name];
-    return returner && returner[1] === 1 && returner[2] !== 'counter';
+    return returner && returner[0] === 1 && returner[1] !== 'counter';
   });
   if (!moonfolk.length) return;
   const abilityMana = (permanent: Permanent) =>
-    game.abilityCost(new Cost(RETURNERS[permanent.card.name][0])).manaValue;
+    game.abilityManaCost(permanent, RETURN_LANDS)!.manaValue;
   const effectBonus: Record<string, number> = {
     token: 6,
     loot: 3,
@@ -516,7 +483,7 @@ function addBounceReplayCandidate(
     moonfolk,
     (permanent) =>
       -10 * abilityMana(permanent) +
-      effectBonus[RETURNERS[permanent.card.name][2]],
+      effectBonus[RETURNERS[permanent.card.name][1]],
   );
   const mana = abilityMana(best);
   const hasLandfallPayoff =
@@ -537,8 +504,9 @@ function addMelokuEndOfTurnCandidate(
   main2: boolean,
   landsInHand: number,
 ): void {
+  const meloku = game.findPermanent(MELOKU);
   if (
-    game.findPermanent(MELOKU) &&
+    meloku &&
     main2 &&
     landsInHand + 1 < game.dropsAllowed() &&
     game
@@ -546,7 +514,9 @@ function addMelokuEndOfTurnCandidate(
       .some((permanent) => permanent.tapped && permanent.land!.basic) &&
     game.landsOnBattlefield().length >= 6
   )
-    add(30, game.abilityCost(new Cost(1)), false, () => melokuEndOfTurn(game));
+    add(30, game.abilityManaCost(meloku, RETURN_LANDS)!, false, () =>
+      melokuEndOfTurn(game),
+    );
 }
 
 /** The ability of one permanent on the battlefield (a sacrifice for lands, a level up, a dig...). */
@@ -584,7 +554,9 @@ function addPermanentAbilityCandidate(
     !permanent.tapped &&
     game.library.filter((card) => card.land?.basic).length >= 2
   )
-    add(68, new Cost(2), false, () => useMyriadLandscape(game, permanent));
+    add(68, new Cost(2), false, () =>
+      game.activateAbility(permanent, 'two basics'),
+    );
   else if (
     name === 'Demolition Field' &&
     !permanent.tapped &&
@@ -592,7 +564,7 @@ function addPermanentAbilityCandidate(
     game.availMana() >= 3
   )
     add(main2 ? 46 : 40, new Cost(2), false, () =>
-      useDemolitionField(game, permanent),
+      game.activateAbility(permanent, 'basic land'),
     );
   else if (name === DRUID && permanent.counters === 1)
     add(72, Cost.parse('{2}{G}'), false, () =>
@@ -607,13 +579,14 @@ function addPermanentAbilityCandidate(
     add(48, Cost.parse('{4}{G}'), false, () =>
       game.activateAbility(permanent, 'level 3'),
     );
-  else if (name === 'Loot, Exuberant Explorer' && isReady && main2) {
-    const cost = game.abilityCost(Cost.parse('{4}{G}{G}'));
-    add(44, cost, false, () => useLootDig(game, permanent, cost));
-  } else if (name === BUDOKA && permanent.transformed && isReady && main2) {
-    const cost = game.abilityCost(Cost.parse('{4}{G}{G}'));
-    add(30, cost, false, () => useDokai(game, permanent, cost));
-  }
+  else if (name === 'Loot, Exuberant Explorer' && isReady && main2)
+    add(44, game.abilityManaCost(permanent, 'dig')!, false, () =>
+      game.activateAbility(permanent, 'dig'),
+    );
+  else if (name === BUDOKA && permanent.transformed && isReady && main2)
+    add(30, game.abilityManaCost(permanent, 'elemental')!, false, () =>
+      game.activateAbility(permanent, 'elemental'),
+    );
 }
 
 /** Our lands as 2/2 creatures would kill the table this turn (after paying this much, sick lands first;
@@ -701,24 +674,4 @@ export function chooseLandTutorTarget(game: AesiGame): CardDef | null {
   }
   const want = game.wantColour() === 'U' ? 'Island' : 'Forest';
   return landsInLibrary.find((card) => card.name === want) ?? landsInLibrary[0];
-}
-
-export function useMyriadLandscape(
-  game: AesiGame,
-  permanent: Permanent,
-): boolean {
-  if (!game.pay(new Cost(2))) return false;
-  game.takeFromBattlefieldIfThere(permanent);
-  game.putCard(permanent.card, 'graveyard');
-  const want = game.wantColour() === 'U' ? 'Island' : 'Forest';
-  const type =
-    game.library.filter((card) => card.name === want).length >= 2
-      ? want
-      : want === 'Island'
-        ? 'Forest'
-        : 'Island';
-  game.say('Myriad Landscape: two basics');
-  game.fetchBasic({ tapped: true, only: type });
-  game.fetchBasic({ tapped: true, only: type });
-  return true;
 }

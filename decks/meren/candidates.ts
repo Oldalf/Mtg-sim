@@ -44,10 +44,10 @@ import {
   activateFiendArtisan,
   activateSidisi,
   castFoulRebirth,
-  castFromAdventure,
   fiendArtisanCost,
   isDemon,
 } from '../../engine/game/sacrifice-outlets';
+import { castFromAdventure } from '../../engine/game/adventures';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 

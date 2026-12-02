@@ -13,7 +13,10 @@ import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { permanentSpellCastTriggers } from './card-rules';
 
-function newGame(allDecks: Record<string, Deck>, library: string[] = []) {
+export function newGame(
+  allDecks: Record<string, Deck>,
+  library: string[] = [],
+) {
   const deck = allDecks.goldfish;
   const game = new deck.Game(
     [],
@@ -25,9 +28,9 @@ function newGame(allDecks: Record<string, Deck>, library: string[] = []) {
   game.mayHaveStaticEffects = true;
   return game;
 }
-type TestGame = ReturnType<typeof newGame>;
+export type TestGame = ReturnType<typeof newGame>;
 
-function putOnBattlefield(game: TestGame, cardName: string): Permanent {
+export function putOnBattlefield(game: TestGame, cardName: string): Permanent {
   const card = C.get(cardName);
   const permanent = new Permanent(card, card.land, false);
   permanent.sick = false;

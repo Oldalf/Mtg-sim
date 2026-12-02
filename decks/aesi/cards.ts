@@ -2,6 +2,7 @@
 import * as C from '../../engine/cards/cards';
 import { AWAKENED_SKYCLAVE } from '../../engine/card-rules/battles';
 import { CardDef, makeToken } from '../../engine/cards/cards';
+import { FLYING_ILLUSION } from '../../engine/cards/tokens';
 
 export const AESI = 'Aesi, Tyrant of Gyre Strait';
 export const RETREAT = 'Retreat to Coralhelm';
@@ -76,26 +77,21 @@ export const PUTTERS = new Set([
   'PuPu UFO',
   BUDOKA,
 ]);
-/** Moonfolk "{c}, return n lands you control to their owner's hand: effect". */
-export const RETURNERS: Record<string, [number, number, string]> = {
-  [MELOKU]: [1, 1, 'token'],
-  Floodbringer: [2, 1, 'none'],
-  'Moonbow Illusionist': [2, 1, 'none'],
-  'Oboro Breezecaller': [2, 1, 'untap'],
-  [UYO]: [2, 2, 'copy'],
-  'Soratami Savant': [3, 1, 'counter'], // needs a spell to counter: not used in loops
-  'Soratami Cloudskater': [2, 1, 'loot'],
-  'Soratami Mirror-Guard': [2, 1, 'none'],
-  [MINDSWEEPER]: [2, 1, 'mill'],
-  'Oboro Envoy': [2, 1, 'none'],
-  'Soratami Rainshaper': [3, 1, 'none'],
-  'Soratami Mirror-Mage': [3, 3, 'none'],
-};
-/** Activated abilities of creatures cost this much less (never below one mana). */
-export const REDUCERS: Record<string, number> = {
-  "Biomancer's Familiar": 2,
-  'Training Grounds': 2,
-  Heartstone: 1,
+/** The loop solver's model of the Moonfolk "{c}, return n lands you control to their owner's hand: effect" (their
+ *  rules and costs: engine/card-rules/moonfolk.ts): how many lands each returns, and what its effect gives a loop. */
+export const RETURNERS: Record<string, [number, string]> = {
+  [MELOKU]: [1, 'token'],
+  Floodbringer: [1, 'none'],
+  'Moonbow Illusionist': [1, 'none'],
+  'Oboro Breezecaller': [1, 'untap'],
+  [UYO]: [2, 'copy'],
+  'Soratami Savant': [1, 'counter'], // needs a spell to counter: not used in loops
+  'Soratami Cloudskater': [1, 'loot'],
+  'Soratami Mirror-Guard': [1, 'none'],
+  [MINDSWEEPER]: [1, 'mill'],
+  'Oboro Envoy': [1, 'none'],
+  'Soratami Rainshaper': [1, 'none'],
+  'Soratami Mirror-Mage': [3, 'none'],
 };
 /** Spirits (Haru-Onna and Kiri-Onna return to hand when one is cast). */
 export const SPIRITS = new Set([
@@ -106,7 +102,8 @@ export const SPIRITS = new Set([
   'Kira, Great Glass-Spinner',
 ]);
 export const TOK = {
-  illusion: makeToken('Illusion', 1, 1, 'blue', ['flying']),
+  /** Meloku's (the engine's). */
+  illusion: FLYING_ILLUSION,
   /** Markers for endless 1/1s (so the sim knows a win is coming), logged as what they stand for. */
   illusionArmy: makeToken('Illusion army', 999, 999, 'blue', ['flying'], {
     loggedAs: { name: 'Illusion', power: 1, toughness: 1, copies: 999 },
@@ -252,7 +249,6 @@ C.registerKnown([
   ...HOLD,
   ...PUTTERS,
   ...Object.keys(RETURNERS),
-  ...Object.keys(REDUCERS),
   CHAMBER,
   'Demolition Field',
   'Terramorphic Expanse',

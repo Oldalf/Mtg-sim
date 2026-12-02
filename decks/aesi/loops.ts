@@ -23,6 +23,7 @@ import {
   UYO,
 } from './cards';
 import type { AesiGame } from './game';
+import { RETURN_LANDS } from '../../engine/card-rules/moonfolk';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 import { firstMax } from '../../engine/util/lists';
@@ -86,7 +87,6 @@ export function uyoTarget(game: AesiGame, budget: number): CardDef | null {
 /** What the board gives a loop: read once by findLoops and shared by its steps. */
 interface LoopContext {
   cobraBonus: 0 | 1; // Lotus Cobra makes one more mana for every landfall
-  abilityReduction: number; // what Familiar / Training Grounds / Heartstone take off an ability
   manaPerReplayedLand: number; // 0 when lands are summoning-sick creatures (Nature's Revolt, Natural Affinity)
   untappedLands: number; // lands that come back untapped
   availableMana: number;
@@ -114,7 +114,6 @@ export function findLoops(game: AesiGame): Loops {
   };
   const context: LoopContext = {
     cobraBonus: game.isOnBattlefield(COBRA) ? 1 : 0,
-    abilityReduction: game.reduction(),
     manaPerReplayedLand: game.replayMana(),
     untappedLands: game
       .landsOnBattlefield()
@@ -201,9 +200,10 @@ function findRetreatLoops(
     );
   for (const permanent of game.battlefield) {
     const returner = RETURNERS[permanent.card.name];
-    if (!returner || returner[2] === 'counter') continue;
-    const [abilityMana, landsReturned, effect] = returner;
-    const cost = Math.max(1, abilityMana - context.abilityReduction);
+    if (!returner || returner[1] === 'counter') continue;
+    const [landsReturned, effect] = returner;
+    // the ability's mana after Biomancer's Familiar, Training Grounds and Heartstone (never below one)
+    const cost = game.abilityManaCost(permanent, RETURN_LANDS)!.manaValue;
     if (context.untappedLands < landsReturned || context.availableMana < cost)
       continue;
     if (effect === 'copy' && !uyoTarget(game, context.availableMana - cost))
