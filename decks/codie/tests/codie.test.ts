@@ -10,7 +10,6 @@ import {
   castAdNauseamWithTeferi,
   castVault,
   flashbackTutor,
-  suspendProfaneTutor,
 } from '../solver-actions';
 import { finisherKills, reiterateCopyCost } from '../finishers';
 
@@ -442,10 +441,10 @@ export function runCodieTests(): boolean {
     [],
     ['Reiterate', ...repeatName('Island', 40)],
   );
-  suspendProfaneTutor(game, C.get('Profane Tutor'));
-  game.upkeep();
+  game.suspend(game.hand[0]);
+  game.upkeepTriggersOfTheGame(); // (suspend: engine/game/suspend.ts)
   const afterOne = game.hand.length;
-  game.upkeep();
+  game.upkeepTriggersOfTheGame();
   check(
     'Profane Tutor suspended for {1}{B}: nothing after one upkeep, a tutored card after two',
     [afterOne, game.hand.length],

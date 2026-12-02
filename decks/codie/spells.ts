@@ -1,4 +1,4 @@
-/** What a spell does when it resolves, for the cards only Codie's deck codes (the engine's card rules have the rest). Returns false for other cards (the engine handles them). */
+/** Codie's choices about spells: which land a search takes, which tutor target, and the solver's models of the card-selection spells. */
 import * as C from '../../engine/cards/cards';
 import {
   AD_NAUSEAM,
@@ -18,33 +18,6 @@ import { findKillLine } from './solver';
 import type { CodieGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
 import { firstMax } from '../../engine/util/lists';
-
-export function resolveCodieSpell(game: CodieGame, spell: CardDef): boolean {
-  return resolveManaSpell(game, spell) || resolveCardSelection(game, spell);
-}
-
-/** Rituals, Treasure makers and Manamorphose. */
-function resolveManaSpell(game: CodieGame, spell: CardDef): boolean {
-  switch (spell.name) {
-    default:
-      return false;
-  }
-}
-
-/** Draw and "look at the top" spells. */
-function resolveCardSelection(game: CodieGame, spell: CardDef): boolean {
-  switch (spell.name) {
-    case 'Brainstorm':
-      game.draw(3);
-      putCardsBackOnLibrary(game, 2);
-      return true;
-    case 'Stock Up':
-      lookAtTopAndKeep(game, 5, 2);
-      return true;
-    default:
-      return false;
-  }
-}
 
 /** Which land a land-search spell takes: one of a colour we are short of, a nonbasic before a basic, never a
  *  land that hurts us (Glacial Chasm, Maze of Ith, Volatile Fault). */

@@ -684,10 +684,10 @@ export function runAesiTests(): boolean {
     [...repeatName('Forest', 20), ...repeatName('Island', 20)],
   );
   const landsAfter = game.landsOnBattlefield().length;
-  game.suspendSearch(C.get('Search for Tomorrow'));
-  game.upkeep();
+  game.suspend(game.hand[0]);
+  game.upkeepTriggersOfTheGame(); // (suspend: engine/game/suspend.ts)
   const afterOne = game.landsOnBattlefield().length - landsAfter;
-  game.upkeep();
+  game.upkeepTriggersOfTheGame();
   check(
     'Search for Tomorrow: suspended for {G}, the land arrives at the second upkeep, untapped',
     [

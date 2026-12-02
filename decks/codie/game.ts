@@ -48,7 +48,6 @@ import {
   chooseCodieLand,
   chooseTutorTarget,
   coloursWeAreShortOf,
-  resolveCodieSpell,
 } from './spells';
 import { CodieKillStep, findKillLine } from './solver';
 import { castFinisher } from './finishers';
@@ -82,7 +81,6 @@ export class CodieGame extends Game<CodieGame> {
   winLine: string[] = []; // the kill line (for the trace)
   lines = 0; // solver calls (for the stats)
   digAll = false; // a Jeska's Will loop with Codie out: every copy also exiles three cards we may play, so the whole library is within reach
-  suspended: number[] = []; // Profane Tutor suspended: turns left
   knownTop = 0; // cards on top of the library the player knows (a tutor to the top, Lim-Dul's Vault): a draw spell may then be used in the kill search
   libraryInHand = false; // Ad Nauseam + Teferi's Protection drew the library
   nextTurn = false; // this copy is the next turn of a solver line
@@ -94,20 +92,7 @@ export class CodieGame extends Game<CodieGame> {
 
   override clone(): this {
     const copy = super.clone();
-    copy.suspended = this.suspended.slice();
     return copy;
-  }
-  /** Suspended Profane Tutor arrives: a free tutor. Mana Drain (flat option): 2 to 5 colourless from an opponent's spell. */
-  override upkeep(): void {
-    if (this.suspended.length) {
-      this.suspended = this.suspended.map((turnsLeft) => turnsLeft - 1);
-      const due = this.suspended.filter((turnsLeft) => turnsLeft <= 0).length;
-      this.suspended = this.suspended.filter((turnsLeft) => turnsLeft > 0);
-      for (let i = 0; i < due; i++) {
-        this.say('Profane Tutor arrives');
-        this.resolve(C.get(PROFANE_TUTOR));
-      }
-    }
   }
   /** Mana Drain (flat option, a goldfish game's stand-in for countering an opponent's spell) adds its mana at the
    *  start of the first main phase, where the real card does. In a pod the card counters for real (its engine rule). */
@@ -229,14 +214,6 @@ export class CodieGame extends Game<CodieGame> {
   }
 
   // ================================================================ spells
-  override resolve(
-    card: CardDef,
-    fromGraveyard = false,
-    mode: string | null = null,
-  ): void {
-    if (!resolveCodieSpell(this, card))
-      super.resolve(card, fromGraveyard, mode);
-  }
   /** Free copies (Mizzix's Mastery): only the mana spells and Demonic Tutor; a free Windfall would throw the hand
    *  away, and a free X spell has X = 0. */
   override wantsToCastCopy(card: CardDef): boolean {

@@ -95,6 +95,7 @@ import {
 import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
 import { castPreparedSpell, entersPrepared } from './prepared';
+import { removeTimeCounters, suspendCard, type SuspendedCard } from './suspend';
 import { resolveEpicCopies } from './epic';
 import { triggerOnOpponentCast } from './opponent-cast-triggers';
 import { enterTriggerCount } from './trigger-doublers';
@@ -1141,6 +1142,13 @@ export abstract class GameCore<S = unknown> {
     return this.combatHitsThisGame.includes(`${creatureName}|${slot}`);
   }
 
+  /** Our suspended cards, waiting in exile (engine/game/suspend.ts). */
+  suspendedCards: SuspendedCard[] = [];
+  /** Suspends this card from our hand (pays its suspend cost, exiles it with its time counters). False when it can't. */
+  suspend(card: CardDef): boolean {
+    return suspendCard(this, card);
+  }
+
   /** Set while one search of our library goes on (searchLibrary). */
   isSearchingLibrary = false;
   /** We search our library (a tutor, a land search): `search` takes the cards. However many it takes, it is one
@@ -2028,6 +2036,7 @@ export abstract class GameCore<S = unknown> {
   /** The upkeep triggers the game itself has: rebound, the epic spells' copies, and the initiative (its holder ventures into Undercity). */
   upkeepTriggersOfTheGame(): void {
     this.castReboundCards();
+    removeTimeCounters(this);
     resolveEpicCopies(this);
     if (this.hasInitiative) ventureIntoDungeon(this, true);
   }

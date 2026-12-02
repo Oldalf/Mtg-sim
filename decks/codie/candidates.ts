@@ -14,7 +14,7 @@ import {
   JESKAS_WILL,
 } from './cards';
 import { LAND_SEARCH } from '../../engine/cards/card-facts';
-import { activateCodie, suspendProfaneTutor } from './solver-actions';
+import { activateCodie } from './solver-actions';
 import type { CodieGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
@@ -178,9 +178,7 @@ function addCardInHandCandidate(
     }
     case PROFANE_TUTOR:
       // suspend 2: a free tutor two turns later
-      add(60, Cost.parse('{1}{B}'), false, () =>
-        suspendProfaneTutor(game, card),
-      );
+      add(60, Cost.parse('{1}{B}'), false, () => game.suspend(card));
       return;
     case 'Valakut Awakening': {
       const unwanted = game.hand.filter(

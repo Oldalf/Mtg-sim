@@ -188,15 +188,6 @@ export function flashbackTutor(
   return true;
 }
 
-export function suspendProfaneTutor(game: CodieGame, card: CardDef): boolean {
-  if (!game.pay(Cost.parse('{1}{B}'), true)) return false;
-  game.takeCardIfThere(card, 'hand');
-  game.putCard(card, 'exile');
-  game.suspended.push(2);
-  game.say('suspend Profane Tutor');
-  return true;
-}
-
 /** Cast a spell for its cost without resolving it (the solver applies the effect itself). */
 export function spendSpell(
   game: CodieGame,

@@ -90,7 +90,6 @@ import {
   Zone,
 } from '../../engine/game/game-types';
 import { Game } from '../../engine/game/game';
-import { removeIfPresent } from '../../engine/util/lists';
 import { fetchLand } from '../../engine/game/land-search';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { MULLIGAN } from './mulligan';
@@ -579,30 +578,7 @@ export class AesiGame extends Game<AesiGame> {
     this.lastLoopSay = '';
   }
 
-  /** Search for Tomorrow, suspended: it comes out two upkeeps later (cast for free) and fetches a basic. */
-  suspended: { card: CardDef; left: number }[] = [];
-  override clone(): this {
-    const copy = super.clone();
-    copy.suspended = this.suspended.map((entry) => ({ ...entry }));
-    return copy;
-  }
-  suspendSearch(card: CardDef): boolean {
-    if (!this.pay(Cost.parse('{G}'), true)) return false;
-    this.takeCardIfThere(card, 'hand');
-    this.putCard(card, 'exile'); // suspended cards are in exile (the log needs it)
-    this.suspended.push({ card: card, left: 2 });
-    this.say('suspend Search for Tomorrow');
-    return true;
-  }
   override upkeep(): void {
-    for (const entry of this.suspended.slice()) {
-      if (--entry.left > 0) continue;
-      removeIfPresent(this.suspended, entry);
-      this.takeCardIfThere(entry.card, 'exile');
-      this.say('Search for Tomorrow comes out of suspend');
-      this.resolve(entry.card);
-      this.putCard(entry.card, 'graveyard');
-    }
     // Eternal Dominion's copies (the engine resolves them after this upkeep: epic.ts): enough of them take the
     // opponents' best cards, a win
     if (this.eternalDominionCopies() >= (this.config.dominion_win as number)) {

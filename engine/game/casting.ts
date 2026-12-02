@@ -85,17 +85,25 @@ export function castCardsExiledWithRebound(game: GameCore): void {
   const rebounding = game.reboundCards;
   if (!rebounding.length) return;
   game.reboundCards = [];
-  for (const card of rebounding) {
-    if (!game.exile.includes(card)) continue;
-    game.takeCard(card, 'exile');
-    game.sayEvent('cast', 'cast', card, '(rebound, free)');
-    game.spellsCast += 1;
-    game.onCastInstantOrSorcery(false);
-    copyNextInstantOrSorcery(game, card, null);
-    game.weCastSpell(card);
-    game.resolve(card);
-    game.putCard(card, 'graveyard');
-  }
+  for (const card of rebounding)
+    if (game.exile.includes(card)) castFromExileForFree(game, card, 'rebound');
+}
+
+/** Casts an instant or sorcery from exile without paying its mana cost (rebound, suspend); then it goes to the
+ *  graveyard. */
+export function castFromExileForFree(
+  game: GameCore,
+  card: CardDef,
+  how: string,
+): void {
+  game.takeCard(card, 'exile');
+  game.sayEvent('cast', 'cast', card, `(${how}, free)`);
+  game.spellsCast += 1;
+  game.onCastInstantOrSorcery(false);
+  copyNextInstantOrSorcery(game, card, null);
+  game.weCastSpell(card);
+  game.resolve(card);
+  game.putCard(card, 'graveyard');
 }
 
 /** What casting any instant or sorcery triggers: the engine's cast triggers, Academy Wall, Secrets of the Dead (from

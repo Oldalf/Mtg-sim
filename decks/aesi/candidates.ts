@@ -259,9 +259,7 @@ function rampSpellCandidates(
     case SEARCH:
       // suspend for {G} (the land comes at our upkeep two turns later), or cast it for {2}{G} when we need it now
       if (basicsInLibrary)
-        add(rampScore + 3, Cost.parse('{G}'), true, () =>
-          game.suspendSearch(spell),
-        );
+        add(rampScore + 3, Cost.parse('{G}'), true, () => game.suspend(spell));
       if (basicsInLibrary) add(rampScore - 6, cost, true, cast);
       return true;
     case 'Rampant Growth':
