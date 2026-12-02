@@ -1,6 +1,11 @@
 /** The cards of the Meren deck that have rules of their own, and the facts about them. */
 import * as C from '../../engine/cards/cards';
-import { GOAT, ZOMBIE } from '../../engine/cards/tokens';
+import {
+  DEATHTOUCH_SNAKE,
+  GOAT,
+  MOBILIZE_WARRIOR,
+  ZOMBIE,
+} from '../../engine/cards/tokens';
 import { makeToken } from '../../engine/cards/cards';
 import {
   AYARA,
@@ -34,9 +39,9 @@ export const TOKENS = {
   goat: GOAT,
   zombie: ZOMBIE,
   insect: makeToken('Insect', 1, 1, 'black green'),
-  warrior: makeToken('Warrior', 1, 1, 'red'),
+  warrior: MOBILIZE_WARRIOR,
   beast: makeToken('Beast', 3, 3, 'green'),
-  snake: makeToken('Snake', 1, 1, 'black', ['deathtouch']),
+  snake: DEATHTOUCH_SNAKE,
 };
 
 /** How much we want a creature on the battlefield (Meren's target, tutors, reanimation). */

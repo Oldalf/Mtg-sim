@@ -47,7 +47,7 @@ function board(
   for (const cardName of battlefieldNames) {
     const otherPermanent = new Permanent(C.get(cardName));
     otherPermanent.sick = false;
-    game.battlefield.push(otherPermanent);
+    game.putOntoBattlefield(otherPermanent); // (a card with a static effect turns its checks on)
   }
   game.hand = hand.map((cardName) => C.get(cardName));
   game.graveyard = graveyardNames.map((cardName) => C.get(cardName));

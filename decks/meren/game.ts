@@ -56,7 +56,6 @@ import {
   playAtOpponentsEndStep,
   playsOnOpponentsTurns,
 } from './opponents-turns';
-import { fiendArtisanBonus } from '../../engine/game/sacrifice-outlets';
 import { onPermanentDied, onPermanentEntered } from './triggers';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { GREATER_GOOD } from '../../engine/game/card-draw';
@@ -68,7 +67,6 @@ import {
 } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
-  attackTriggerOf,
   endStepTriggerOf,
   upkeepOfCommonCards,
 } from '../../engine/card-rules/card-rules';
@@ -161,7 +159,6 @@ export class MerenGame extends CreatureDeckGame {
   }
   lilianaUsed = false;
   gristUsed = false; // Grist: one loyalty ability per turn
-  sacAtEnd: Permanent[] = []; // Mobilize warriors
 
   // ---------------------------------------------------------------- log analyzer hooks
   override syncFromLog(board: LogBoardView): void {
@@ -186,14 +183,6 @@ export class MerenGame extends CreatureDeckGame {
     copy.cardsDrawnBy = { ...this.cardsDrawnBy };
     copy.cardsPlayed = new Set(this.cardsPlayed);
     copy.cardsDiscardedBy = { ...this.cardsDiscardedBy };
-    const map = new Map(
-      this.battlefield.map(
-        (permanent, i) =>
-          [permanent, copy.battlefield[i]] as [Permanent, Permanent],
-      ),
-    );
-    const toCopy = (permanent: Permanent) => map.get(permanent) ?? permanent;
-    copy.sacAtEnd = this.sacAtEnd.map(toCopy);
     return copy;
   }
 
@@ -451,15 +440,6 @@ export class MerenGame extends CreatureDeckGame {
     onPermanentDied(this, permanent);
   }
 
-  override powerBonus(permanent: Permanent): number {
-    return permanent.card.name === 'Wight of the Reliquary'
-      ? this.creaturesInGraveyard()
-      : fiendArtisanBonus(this, permanent);
-  }
-  override toughnessBonus(permanent: Permanent): number {
-    return this.powerBonus(permanent);
-  }
-
   /** Counts the cards drawn once the game is on, and which card drew them (for --diag). */
   override draw(count = 1, source: string | null = null): void {
     const libraryBefore = this.library.length;
@@ -570,31 +550,14 @@ export class MerenGame extends CreatureDeckGame {
     }
     this.pendingCrackback = 0;
     this.fogUsed = false;
-    upkeepOfCommonCards(this); // Grave Researcher's surveil too
-    this.makeOphiomancerSnake();
-  }
-
-  override opponentUpkeep(): void {
-    this.makeOphiomancerSnake();
+    upkeepOfCommonCards(this); // Grave Researcher's surveil, Ophiomancer's Snake too
   }
 
   override opponentEndStep(): void {
     if (playsOnOpponentsTurns(this)) playAtOpponentsEndStep(this);
   }
 
-  /** Ophiomancer: at the beginning of each upkeep, a deathtouch Snake if we control none. */
-  private makeOphiomancerSnake(): void {
-    if (
-      this.isOnBattlefield('Ophiomancer') &&
-      !this.battlefield.some((permanent) => permanent.card === TOKENS.snake)
-    )
-      this.createTokens(TOKENS.snake);
-  }
-
   override endStep(): void {
-    for (const permanent of this.sacAtEnd)
-      if (this.battlefield.includes(permanent)) this.sacrifice(permanent);
-    this.sacAtEnd = [];
     if (this.isOnBattlefield(MEREN)) this.feedMerenAtEndStep();
     this.checkKill();
   }
@@ -628,27 +591,6 @@ export class MerenGame extends CreatureDeckGame {
   }
   override fogBlocker(): Permanent | null {
     return this.findPermanent('Spore Frog');
-  }
-  override onAttack(attackers: Permanent[]): Permanent[] {
-    const extra: Permanent[] = [];
-    for (const permanent of attackers) {
-      if (permanent.card.name === 'Grave Titan')
-        attackTriggerOf(this, permanent);
-      if (permanent.card.name === 'Avenger of the Fallen') {
-        // Mobilize X: tapped and attacking 1/1s, sacrificed at the end step
-        for (const warrior of this.createTokens(
-          TOKENS.warrior,
-          this.creaturesInGraveyard(),
-          {
-            tapped: true,
-          },
-        )) {
-          extra.push(warrior);
-          this.sacAtEnd.push(warrior);
-        }
-      }
-    }
-    return extra;
   }
   /** How close to winning the others think we are: Meren out, black devotion for Gray Merchant, a big graveyard. */
   override podClose(): number {

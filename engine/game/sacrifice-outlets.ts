@@ -66,16 +66,6 @@ export function sacrificeToEvolutionaryLeap(
 }
 
 // ================================================================ Birthing Pod-like
-/** Fiend Artisan gets +1/+1 for each creature card in our graveyard. */
-export function fiendArtisanBonus(
-  game: GameCore,
-  permanent: Permanent,
-): number {
-  return permanent.card.name === FIEND_ARTISAN
-    ? game.graveyard.filter((card) => card.isCreature).length
-    : 0;
-}
-
 /** Fiend Artisan's cost for X: {X}{B/G}, paid with black if we can, else green. Null when we can pay neither. */
 export function fiendArtisanCost(game: GameCore, x: number): Cost | null {
   for (const colour of ['B', 'G'])

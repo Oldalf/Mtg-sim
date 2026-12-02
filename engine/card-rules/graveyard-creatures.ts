@@ -5,8 +5,59 @@
  */
 import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
+import * as C from '../cards/cards';
+import { DEATHTOUCH_SNAKE, MOBILIZE_WARRIOR } from '../cards/tokens';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
+
+/** +1/+1 for each creature card in our graveyard, for the creature itself (Wight of the Reliquary, Fiend Artisan). */
+function bonusPerCreatureCardInGraveyard(
+  game: GameCore,
+  permanent: Permanent,
+  creature: Permanent,
+): number {
+  return creature === permanent ? game.creaturesInGraveyard() : 0;
+}
+
+/** Ophiomancer: a deathtouch Snake if we control no Snake. */
+function makeSnakeIfNone(game: GameCore): void {
+  const hasSnake = game.battlefield.some((permanent) =>
+    C.hasCreatureType(permanent.card, 'Snake'),
+  );
+  if (!hasSnake) game.createTokens(DEATHTOUCH_SNAKE);
+}
 
 export const GRAVEYARD_CREATURES: CardRules[] = [
+  {
+    names: ['Avenger of the Fallen'],
+    // mobilize X (creature cards in our graveyard): tapped and attacking 1/1 Warriors, sacrificed at the next end step
+    onAttacks(game, permanent) {
+      const warriors = game.createTokens(
+        MOBILIZE_WARRIOR,
+        game.creaturesInGraveyard(),
+        { tapped: true },
+      );
+      if (warriors.length)
+        game.atBeginningOfNextEndStep(permanent.card, MOBILIZE_WARRIOR);
+      return warriors;
+    },
+    atNextEndStep(game, warrior) {
+      for (const token of game.battlefield.filter(
+        (permanent) => permanent.card === warrior,
+      ))
+        game.sacrifice(token);
+    },
+  },
+  {
+    names: ['Wight of the Reliquary', 'Fiend Artisan'],
+    powerAndToughnessBonus: bonusPerCreatureCardInGraveyard,
+  },
+  {
+    names: ['Ophiomancer'],
+    // "at the beginning of each upkeep"
+    onUpkeep: makeSnakeIfNone,
+    onOpponentUpkeep: makeSnakeIfNone,
+  },
   {
     names: ['Puppeteer Clique'],
     // a goldfish game has a stand-in for the opponent's creature card (stealCreatureCards)

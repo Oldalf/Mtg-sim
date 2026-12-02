@@ -54,6 +54,12 @@ export const GREAT_BIRD = makeToken('Bird', 3, 3, 'white', ['flying']);
 
 /** Desolation Twin's. */
 export const ELDRAZI = makeToken('Eldrazi', 10, 10);
+/** Mobilize's attacking Warriors (Avenger of the Fallen). */
+export const MOBILIZE_WARRIOR = makeToken('Warrior', 1, 1, 'red');
+/** Ophiomancer's. */
+export const DEATHTOUCH_SNAKE = makeToken('Snake', 1, 1, 'black', [
+  'deathtouch',
+]);
 /** Terastodon's. */
 export const ELEPHANT = makeToken('Elephant', 3, 3, 'green');
 /** Ob Nixilis, the Ascended's. */

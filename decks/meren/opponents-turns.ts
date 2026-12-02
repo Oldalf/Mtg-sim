@@ -8,13 +8,9 @@
  * - Junji is sacrificed so it returns Gray Merchant, and Twilight Diviner copies it in that turn.
  * Off with --set opponents_turns=0 (the old play: nothing on the opponents' turns but the Snake).
  */
-import {
-  GRAY_MERCHANT,
-  GREATER_GOOD_MIN_LIBRARY,
-  MEREN,
-  TOKENS,
-} from './cards';
+import { GRAY_MERCHANT, GREATER_GOOD_MIN_LIBRARY, MEREN } from './cards';
 import type { MerenGame } from './game';
+import * as C from '../../engine/cards/cards';
 import { JUNJI, junjiDiscardWorth, junjiTargetWorth } from './junji';
 import {
   GREATER_GOOD,
@@ -36,7 +32,8 @@ export function playAtOpponentsEndStep(game: MerenGame): void {
 /** The Snake comes back at the next upkeep: sacrificed now, it is an experience counter (and a Morbid Opportunist card). */
 function sacrificeSnake(game: MerenGame): boolean {
   const snake = game.battlefield.find(
-    (permanent) => permanent.card === TOKENS.snake,
+    (permanent) =>
+      permanent.token && C.hasCreatureType(permanent.card, 'Snake'),
   );
   if (!snake || !game.hasOutletNow()) return false;
   const isWorthSomething =
