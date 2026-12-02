@@ -96,6 +96,7 @@ import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
 import { castPreparedSpell, entersPrepared } from './prepared';
 import { removeTimeCounters, suspendCard, type SuspendedCard } from './suspend';
+import { frontFaceOf } from '../card-rules/battles';
 import {
   BUY_INFORMATION,
   HIRE_A_MERCENARY,
@@ -819,7 +820,9 @@ export abstract class GameCore<S = unknown> {
 
   /** Puts a card into a zone, at the end of its list (in the library: on the bottom). A card another player owns
    *  goes to that player's zone instead. */
-  putCard(card: CardDef, toZone: CardListZone): void {
+  putCard(cardOrBackFace: CardDef, toZone: CardListZone): void {
+    // off the battlefield a transformed card is its front face again (Awakened Skyclave)
+    const card = frontFaceOf(cardOrBackFace);
     if (this.sendToItsOwner(card, toZone)) return;
     this[toZone].push(card);
     this.moveRecorder?.noteCardArrived(card, LOG_ZONE[toZone]);
@@ -2471,6 +2474,16 @@ export abstract class GameCore<S = unknown> {
     if (this.turn <= 8 && this.myLife > 8) modes.push(SELL_CONTRABAND);
     if (this.myLife > 25) modes.push(HIRE_A_MERCENARY);
     return modes;
+  }
+  /** A land from our library onto the battlefield (Into the Wilds), untapped: `how` names the card. A deck with its
+   *  own land play puts it its way (Aesi). */
+  putLandFromLibrary(land: CardDef, how: string): void {
+    this.takeCard(land, 'library');
+    const permanent = new Permanent(land, land.land, this.entersTapped(land));
+    permanent.sick = false;
+    this.putOntoBattlefield(permanent);
+    this.say(how, '->', land);
+    this.onLandEnter(permanent, false);
   }
   /** Jace, Wielder of Mysteries' +1 ("target player mills two"): do we mill ourselves? Default: no. */
   millsOurselves(_source: CardDef): boolean {

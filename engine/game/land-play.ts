@@ -309,7 +309,11 @@ function crackEvolvingWilds(
     return found;
   });
   if (basic) {
-    const basicPermanent = new Permanent(basic, basic.land, true);
+    const basicPermanent = new Permanent(
+      basic,
+      basic.land,
+      wildsBasicEntersTapped(game, wilds),
+    );
     game.putOntoBattlefield(basicPermanent);
     game.onLandEnter(new Permanent(wilds, wildsInfo), true);
     game.onLandEnter(basicPermanent, false);
@@ -334,4 +338,15 @@ function returnLandToHand(game: GameCore): void {
     game.tap(returned, 'N');
   game.takeFromBattlefield(returned);
   game.putCard(returned.card, 'hand');
+}
+
+/** Does the basic a "wilds" land fetches enter tapped? Fabled Passage untaps it with four or more lands (the basic
+ *  and three others); the others always tap it. */
+export function wildsBasicEntersTapped(
+  game: GameCore,
+  wilds: CardDef,
+): boolean {
+  return !(
+    wilds.name === 'Fabled Passage' && game.landsOnBattlefield().length >= 3
+  );
 }

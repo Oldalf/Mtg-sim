@@ -1,5 +1,6 @@
 /** The cards of the Aesi deck that have rules of their own, and the facts about them. */
 import * as C from '../../engine/cards/cards';
+import { AWAKENED_SKYCLAVE } from '../../engine/card-rules/battles';
 import { CardDef, makeToken } from '../../engine/cards/cards';
 
 export const AESI = 'Aesi, Tyrant of Gyre Strait';
@@ -30,9 +31,8 @@ export const CASE = 'Case of the Locked Hothouse';
 export const SAGA = "Azusa's Many Journeys";
 export const BEANSTALK = 'Beanstalk Giant';
 export const KHALNI = 'Khalni Heart Expedition';
-/** A Siege (defense 3): two basics tapped as it enters; defeated, it is cast as Awakened Skyclave. */
+/** A Siege (defense 3): two basics tapped as it enters; defeated, it is cast as Awakened Skyclave (the engine's). */
 export const INVASION = 'Invasion of Zendikar';
-export const SIEGE_DEFENSE = 3;
 // candidates for the list (Pontus, 2026-11-05)
 export const REVOLT = "Nature's Revolt";
 export const AFFINITY = 'Natural Affinity';
@@ -115,16 +115,8 @@ export const TOK = {
     loggedAs: { name: 'Snake', power: 1, toughness: 1, copies: 999 },
   }),
 };
-/** Invasion of Zendikar's back face: a 4/4 vigilance, haste creature that is also a land. If it leaves the
- *  battlefield it is Invasion of Zendikar again (AesiGame.putCard). */
-export const SKYCLAVE = new CardDef('Awakened Skyclave', {
-  name: 'Awakened Skyclave',
-  type_line: 'Creature — Elemental Land',
-  oracle: '{T}: Add one mana of any color.',
-  power: '4',
-  toughness: '4',
-  keywords: ['Vigilance', 'Haste'],
-} as never);
+/** Invasion of Zendikar's back face (the engine's: engine/card-rules/battles.ts). */
+export const SKYCLAVE = AWAKENED_SKYCLAVE;
 
 /** How much we want each card on the battlefield (casting order, discards, the planner's score). */
 export const VALUE: Record<string, number> = {

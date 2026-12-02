@@ -1,10 +1,11 @@
 /**
  * Aesi's combat: flyers attack whenever they can, ground creatures only when the attack kills the table (half of them
  * blocked), no crackback; and the Siege from Invasion of Zendikar (attacked with flyers until it is defeated, then it
- * becomes Awakened Skyclave). AesiGame's combat, attackSiege and defeatSiege call these.
+ * becomes Awakened Skyclave). AesiGame's combat and attackSiege call these (a defeated Siege: the engine's defeatBattle).
  */
 import type { AesiGame } from './game';
-import { DRUID, INVASION, SKYCLAVE, TOK } from './cards';
+import { DRUID, INVASION, TOK } from './cards';
+import { defeatBattle } from '../../engine/card-rules/battles';
 import { Permanent } from '../../engine/game/game-types';
 
 /** Flyers attack whenever they can; ground creatures only if attacking with everything kills the table
@@ -131,17 +132,6 @@ export function attackTheSiege(
   game.say(
     `attack Invasion of Zendikar with ${powerSent} power (defense ${Math.max(0, siege.counters)} left)`,
   );
-  if (siege.counters <= 0) game.defeatSiege(siege);
+  if (siege.counters <= 0) defeatBattle(game, siege);
   return powerSent;
-}
-
-/** A defeated Siege is exiled and cast transformed: Awakened Skyclave enters as a land (a landfall trigger). */
-export function defeatTheSiege(game: AesiGame, siege: Permanent): void {
-  game.takeFromBattlefieldIfThere(siege);
-  game.putCard(siege.card, 'exile'); // for the log: the Siege goes to exile first
-  game.takeCard(siege.card, 'exile');
-  const skyclave = new Permanent(SKYCLAVE, SKYCLAVE.land);
-  game.putOntoBattlefield(skyclave);
-  game.say('Invasion of Zendikar defeated: cast Awakened Skyclave (a land)');
-  game.onLandEnter(skyclave, false);
 }

@@ -32,14 +32,12 @@ import {
   AESI,
   BSZ,
   BUDOKA,
-  CASE,
   COBRA,
   DOMINION,
   DRUID,
   FETCHES_TWO,
   HARU,
   HOLD,
-  INVASION,
   KIRI,
   KODAMA,
   MELOKU,
@@ -52,8 +50,6 @@ import {
   REDUCERS,
   RETREAT,
   SAGA,
-  SIEGE_DEFENSE,
-  SKYCLAVE,
   SPIRITS,
   SWARM,
   TOK,
@@ -64,7 +60,7 @@ import {
 import { findLoops, solveLoops } from './loops';
 import type { Loops } from './loops';
 import { buildCandidates, chooseLandTutorTarget } from './candidates';
-import { attackAsAesi, attackTheSiege, defeatTheSiege } from './combat';
+import { attackAsAesi, attackTheSiege } from './combat';
 import {
   entersUntapped,
   creaturesReadyToPutALand,
@@ -77,12 +73,10 @@ import {
   putLandOntoBattlefield,
   returnLandForGrowthChamber,
 } from './land-drops';
-import * as C from '../../engine/cards/cards';
 import { SNAKE } from '../../engine/cards/tokens';
 import { CardDef, Cost, makeToken } from '../../engine/cards/cards';
 import {
   Candidate,
-  CardListZone,
   KillSearcher,
   LogBoardView,
   Permanent,
@@ -493,14 +487,7 @@ export class AesiGame extends Game<AesiGame> {
   override onEnter(permanent: Permanent, _from: Zone): void {
     const name = permanent.card.name;
     if (name === AESI && this.aesiOut === null) this.aesiOut = this.turn;
-    super.onEnter(permanent, _from); // the engine's enter triggers (Haru-Onna, Wood Elves, Druid Class...)
-    if (name === SAGA) permanent.counters = 1;
-    if (name === SAGA) this.extraLandDropsThisTurn += 1; // chapter I: an additional land this turn
-    if (name === INVASION && !permanent.token) {
-      permanent.counters = SIEGE_DEFENSE; // (a battle: its defense counters)
-      this.fetchBasic({ tapped: true });
-      this.fetchBasic({ tapped: true });
-    }
+    super.onEnter(permanent, _from); // the engine's enter triggers (Haru-Onna, Wood Elves, the saga, the Siege...)
   }
 
   // ================================================================ mana
@@ -590,31 +577,13 @@ export class AesiGame extends Game<AesiGame> {
       this.loopWinHow = 'Eternal Dominion copies';
       return;
     }
-    // the Saga's next chapter (really after the draw step; close enough)
-    for (const permanent of this.battlefield.filter(
-      (otherPermanent) => otherPermanent.card.name === SAGA,
-    )) {
-      this.addCounters(permanent, 1);
-      if (permanent.counters === 2) this.gainLife(3);
-      else if (permanent.counters >= 3) permanent.transformed = true; // Likeness of the Seeker (a 3/3 nobody minds)
-    }
-    // Into the Wilds: a land on top goes onto the battlefield
-    for (const _ of this.battlefield.filter(
-      (permanent) => permanent.card.name === 'Into the Wilds',
-    )) {
-      const top = this.library[0];
-      if (
-        top &&
-        top.land !== null &&
-        this.library.length > this.libraryCardsToKeep()
-      )
-        this.putLand(top, 'library', 'Into the Wilds');
-    }
+    // the engine's upkeep cards (Azusa's Many Journeys, Into the Wilds...)
+    super.upkeep();
   }
 
-  /** Awakened Skyclave off the battlefield is the Invasion of Zendikar card again. */
-  override putCard(card: CardDef, toZone: CardListZone): void {
-    super.putCard(card === SKYCLAVE ? C.get(INVASION) : card, toZone);
+  /** Into the Wilds: the land goes onto the battlefield our way (fetch lands crack, landfall). */
+  override putLandFromLibrary(land: CardDef, how: string): void {
+    this.putLand(land, 'library', how);
   }
 
   /** The Eternal Dominion copies that resolve at each upkeep (engine epic.ts). */
@@ -636,25 +605,11 @@ export class AesiGame extends Game<AesiGame> {
     return army;
   }
 
+  /** The engine's end of turn (its end step triggers: Case of the Locked Hothouse...), then the lands for --diag. */
   override endTurn(): void {
-    this.endStep();
-    if (this.turn <= 6) {
+    super.endTurn();
+    if (this.turn <= 6)
       this.landsEnd[this.turn] = this.landsOnBattlefield().length;
-    }
-    if (this.hand.length > 7 && !this.hasNoMaximumHandSize())
-      this.discard(this.hand.length - 7);
-  }
-
-  override endStep(): void {
-    const permanent = this.findPermanent(CASE);
-    if (
-      permanent &&
-      !permanent.transformed &&
-      this.landsOnBattlefield().length >= 7
-    ) {
-      permanent.transformed = true;
-      this.say('Case of the Locked Hothouse solved');
-    }
   }
 
   // ================================================================ combat
@@ -667,10 +622,6 @@ export class AesiGame extends Game<AesiGame> {
    *  protecting it can't block flyers in a goldfish game). Returns the power sent at it. */
   attackSiege(siege: Permanent, flyers: Permanent[]): number {
     return attackTheSiege(this, siege, flyers);
-  }
-  /** A defeated Siege is exiled and cast transformed: Awakened Skyclave enters as a land (a landfall trigger). */
-  defeatSiege(siege: Permanent): void {
-    defeatTheSiege(this, siege);
   }
   loops(): Loops {
     return findLoops(this);

@@ -519,6 +519,33 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // U1c task 4: Aesi's cards as engine rules
+    const game = newGame(allDecks, ['Forest', 'Island']);
+    for (let i = 0; i < 7; i++) putOnBattlefield(game, 'Forest');
+    const saga = game.enter(C.get("Azusa's Many Journeys"));
+    const extraDrops = game.extraLandDropsThisTurn;
+    putOnBattlefield(game, 'Into the Wilds');
+    const caseCard = putOnBattlefield(game, 'Case of the Locked Hothouse');
+    const lifeBefore = game.myLife;
+    const landsBefore = game.landsOnBattlefield().length;
+    game.upkeep();
+    const lifeAfterChapterTwo = game.myLife - lifeBefore;
+    const landsAfterUpkeep = game.landsOnBattlefield().length - landsBefore;
+    game.endStep();
+    check(
+      "Azusa's Many Journeys: chapter I a land drop, chapter II 3 life; Into the Wilds puts the top land in; Case of the Locked Hothouse solved with 7+ lands",
+      [
+        extraDrops,
+        saga.counters,
+        lifeAfterChapterTwo,
+        landsAfterUpkeep,
+        caseCard.transformed,
+      ],
+      [1, 2, 3, 1, true],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

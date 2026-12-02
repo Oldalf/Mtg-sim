@@ -148,8 +148,20 @@ export const LANDFALL: CardRules[] = [
     ],
   },
   {
-    names: ['Loot, Exuberant Explorer', 'Case of the Locked Hothouse'],
+    names: ['Loot, Exuberant Explorer'],
     landDropsItGives: () => 1,
+  },
+  {
+    names: ['Case of the Locked Hothouse'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: solved, playing lands and casting creatures and enchantments from the top is
+    // the deck's (Aesi).
+    landDropsItGives: () => 1,
+    // to solve: seven or more lands (checked at our end step); solved is `transformed`
+    onEndStep(game, permanent) {
+      if (permanent.transformed || game.landsOnBattlefield().length < 7) return;
+      permanent.transformed = true;
+      game.say('Case of the Locked Hothouse solved');
+    },
   },
   {
     names: ['Azusa, Lost but Seeking'],

@@ -62,6 +62,7 @@ import { EPIC } from './epic';
 import { EDICTS } from './edicts';
 import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
 import { ANTHEMS } from './anthems';
+import { BATTLES } from './battles';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -523,6 +524,7 @@ for (const rules of [
   ...AURAS_AND_EQUIPMENT,
   ...THE_RING,
   ...ANTHEMS,
+  ...BATTLES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

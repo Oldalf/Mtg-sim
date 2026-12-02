@@ -9,7 +9,6 @@ import {
   BUDOKA,
   CASE,
   HOLD,
-  PASSAGE,
   PATRON,
   PUTTERS,
   SKYCLAVE,
@@ -18,6 +17,7 @@ import { findLoopPutter } from './loops';
 import { castFromTopOfLibrary } from './actions';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
+import { wildsBasicEntersTapped } from '../../engine/game/land-play';
 import { firstMax } from '../../engine/util/lists';
 
 /** Lands that come back untapped (basics, Reliquary Tower, Demolition Field): they pay for a loop. */
@@ -223,7 +223,7 @@ export function placeLand(
     game.say(`${how}: ${card.name} (cracked)`);
     game.onLandEnter(new Permanent(card, landInfo), true);
     game.fetchBasic({
-      tapped: !(card.name === PASSAGE && game.landsOnBattlefield().length >= 3),
+      tapped: wildsBasicEntersTapped(game, card),
     });
     return null;
   }
