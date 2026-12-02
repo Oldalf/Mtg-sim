@@ -13,14 +13,14 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1 | U1 | Card rules out of the big deck files, the engine's big files split | Opus 5.5 | Done 2026-11-25 (`fdae0c3`..`9d81efb`) |
 | 1b | U1b | Every card's rules in the engine, each card doing what its text says (steps 1 to 5e) | Opus 5.5 | Done 2026-12-02 (`07b7177`..`6e06a7b`) |
 | 1c | [U1c](#u1c-no-card-rules-left-in-the-decks) | No card rules left in the decks | Opus 5.5 | In progress: Helga, Teval, Sam & Frodo, Meren's cards done |
-| 1c.1 | [U1c task 1](#the-tasks-left) | Re-record Meren, Sam & Frodo and the pod run (P approves) | any | **Next** |
-| 1c.2 | U1c task 2 | Mike: its cards and abilities | Opus 5.5 | |
-| 1c.3 | U1c task 3 | Suspend in the engine (Codie, Aesi), Codie's Brainstorm and Stock Up | Opus 5.5 | |
-| 1c.4 | U1c task 4 | Edgar's cards | Opus 5.5 | |
-| 1c.5 | U1c task 5 | Aesi's cards | Opus 5.5 | |
-| 1c.6 | U1c task 6 | Aesi's abilities | Opus 5.5 | |
-| 1c.7 | U1c task 7 | Meren's abilities | Opus 5.5 | |
-| 1c.8 | U1c task 8 | Gale, Teval and Azula's last three; close U1c | Opus 5.5 | |
+| 1c.1 | [U1c task 1](#the-tasks-left) | Mike: its cards and abilities | Opus 5.5 | **Next** |
+| 1c.2 | U1c task 2 | Suspend in the engine (Codie, Aesi), Codie's Brainstorm and Stock Up | Opus 5.5 | |
+| 1c.3 | U1c task 3 | Edgar's cards | Opus 5.5 | |
+| 1c.4 | U1c task 4 | Aesi's cards | Opus 5.5 | |
+| 1c.5 | U1c task 5 | Aesi's abilities | Opus 5.5 | |
+| 1c.6 | U1c task 6 | Meren's abilities | Opus 5.5 | |
+| 1c.7 | U1c task 7 | Gale, Teval and Azula's last three; close U1c | Opus 5.5 | |
+| 1c.8 | U1c task 8 | Re-record every baseline U1c changed, and the pod run (P approves) | any | |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
@@ -60,16 +60,16 @@ Opus 5.5. U1b's last goal: the decks only decide, they never make a card do what
 
 ### The tasks left
 
-Each task is a natural break: it ends with its commits made, before / after numbers reported, and Pontus asked to re-record the baselines it changed (re-record in the same task when he approves, so `verify` ends with VERIFY OK before the next task starts). A task moves the card rules to `engine/card-rules/` with a test for each card; the deck keeps the choice of when to use a card (a candidate calls `activateAbility` or a `GameCore` method), the engine gets what it does. Sizes: S about a third of a session, M about half, L most of one.
+Each task is a natural break: it ends with its commits made and its before / after numbers reported (in the commit message and the Done list below). The baselines are re-recorded once, in task 8 (Pontus, 2026-12-02), so until then `verify` reports the decks U1c changed as differing: a task checks that only the decks it touched (and those listed as differing below) differ, and that everything else passes. A task moves the card rules to `engine/card-rules/` with a test for each card; the deck keeps the choice of when to use a card (a candidate calls `activateAbility` or a `GameCore` method), the engine gets what it does. Sizes: S about a third of a session, M about half, L most of one.
 
-1. **Re-record (S, after P).** Meren (1 of 600 regress seeds), Sam & Frodo (3) and the saved pod run differ since the done moves below. No code change.
-2. **Mike (M).** Living Conundrum's base 10/10 with flying and vigilance while the library is empty; Wizard Class's level (set on entering, and its level-ups: a level is not a counter, so not through `addCounters`, which a doubler doubles); Jace's starting loyalty (`startingLoyalty`) and its +1; Harmonized Trio, Spectral Sailor, Strix Lookout, Ormos's draw five and Folio of Fancies as `activatedAbilities`; Treasure Cruise's delve (`actions.ts`, `candidates.ts`, `game.ts`).
-3. **Suspend and Codie (S).** One engine suspend (a card exiled with time counters, cast free when the last one goes): Codie's Profane Tutor and Aesi's Search for Tomorrow use it. Codie's own Brainstorm and Stock Up (`spells.ts`) become the engine's rules, with a choice for the cards put back if Codie's solver needs its own.
-4. **Edgar (M).** The Vampire anthems (the lords, Vanquisher's Banner, Lord of Lineage's +2/+2) as `powerAndToughnessBonus`; Eldrazi Monument (+1/+1, flying, indestructible, its upkeep sacrifice); Twilight Prophet; Sorin's +1 (a loyalty ability); Black Market Connections (its modes a choice). Edgar's own `powerBonus`, `toughnessBonus` and `evasive` go.
-5. **Aesi's cards (M).** Azusa's Many Journeys (chapters), Invasion of Zendikar (two basics as it enters; defeated, Awakened Skyclave), Into the Wilds, Case of the Locked Hothouse solved at the end step, the ability-cost reducers (Biomancer's Familiar, Training Grounds, Heartstone: `reducesAbilityCostOf`), Fabled Passage's untapped basic. Aesi's loop planner (`loops.ts`, `land-drops.ts`) keeps its own model of these cards.
-6. **Aesi's abilities (L).** Moonfolk bounce, Meloku, Patron's offering, Fertile Footsteps, Beanstalk Giant, casting from the top (the solved Case), Demolition Field, Loot's dig, Dokai, Myriad Landscape, the Zeniths on ourselves, Uyo's copies (`actions.ts`, `candidates.ts`, `game.ts`). The hardest: Aesi's planner calls these, so keep its results IDENTICAL where the card did what its text says.
-7. **Meren's abilities (M).** Fauna Shaman, Liliana's exhaust, Grist (cast and abilities), Insidious Fungus, Grim Backwoods, the Priest, Wight's land search, evoke, Eldritch Evolution, Saw in Half, Woe Strider's escape (`actions.ts`).
-8. **The last three, and close U1c (S).** Syr Konrad's mill (Gale), Phyrexian Reclamation (Teval), an X spell's X paid by Azula's deck. Then grep the decks again (`game.pay(` and card names in `game.ts`, `actions.ts`, `candidates.ts`), update `ENGINE.md` "Cards still handled outside `card-rules/`", and set U1c done.
+1. **Mike (M).** Living Conundrum's base 10/10 with flying and vigilance while the library is empty; Wizard Class's level (set on entering, and its level-ups: a level is not a counter, so not through `addCounters`, which a doubler doubles); Jace's starting loyalty (`startingLoyalty`) and its +1; Harmonized Trio, Spectral Sailor, Strix Lookout, Ormos's draw five and Folio of Fancies as `activatedAbilities`; Treasure Cruise's delve (`actions.ts`, `candidates.ts`, `game.ts`).
+2. **Suspend and Codie (S).** One engine suspend (a card exiled with time counters, cast free when the last one goes): Codie's Profane Tutor and Aesi's Search for Tomorrow use it. Codie's own Brainstorm and Stock Up (`spells.ts`) become the engine's rules, with a choice for the cards put back if Codie's solver needs its own.
+3. **Edgar (M).** The Vampire anthems (the lords, Vanquisher's Banner, Lord of Lineage's +2/+2) as `powerAndToughnessBonus`; Eldrazi Monument (+1/+1, flying, indestructible, its upkeep sacrifice); Twilight Prophet; Sorin's +1 (a loyalty ability); Black Market Connections (its modes a choice). Edgar's own `powerBonus`, `toughnessBonus` and `evasive` go.
+4. **Aesi's cards (M).** Azusa's Many Journeys (chapters), Invasion of Zendikar (two basics as it enters; defeated, Awakened Skyclave), Into the Wilds, Case of the Locked Hothouse solved at the end step, the ability-cost reducers (Biomancer's Familiar, Training Grounds, Heartstone: `reducesAbilityCostOf`), Fabled Passage's untapped basic. Aesi's loop planner (`loops.ts`, `land-drops.ts`) keeps its own model of these cards.
+5. **Aesi's abilities (L).** Moonfolk bounce, Meloku, Patron's offering, Fertile Footsteps, Beanstalk Giant, casting from the top (the solved Case), Demolition Field, Loot's dig, Dokai, Myriad Landscape, the Zeniths on ourselves, Uyo's copies (`actions.ts`, `candidates.ts`, `game.ts`). The hardest: Aesi's planner calls these, so keep its results IDENTICAL where the card did what its text says.
+6. **Meren's abilities (M).** Fauna Shaman, Liliana's exhaust, Grist (cast and abilities), Insidious Fungus, Grim Backwoods, the Priest, Wight's land search, evoke, Eldritch Evolution, Saw in Half, Woe Strider's escape (`actions.ts`).
+7. **The last three, and close U1c (S).** Syr Konrad's mill (Gale), Phyrexian Reclamation (Teval), an X spell's X paid by Azula's deck. Then grep the decks again (`game.pay(` and card names in `game.ts`, `actions.ts`, `candidates.ts`), update `ENGINE.md` "Cards still handled outside `card-rules/`", and set U1c done.
+8. **Re-record (S, after P).** Every baseline U1c changed and the saved pod run, in one go. Differing so far: Meren (1 of 600 regress seeds), Sam & Frodo (3), the pod run. No code change.
 
 ### Done
 
