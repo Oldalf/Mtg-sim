@@ -9,7 +9,6 @@
  *   end-step.ts    Meren's end step: feeding her and the card she returns
  *   triggers.ts    what happens when a permanent enters the battlefield or dies
  *   candidates.ts  everything the AI may do now, with a score each
- *   actions.ts     what the abilities and spells do when the AI picks them
  *
  * Win: 2 opponents dead, or config.win_damage damage dealt in total. Second measure: first opponent dead.
  * The win check, the two numbers and goldfish combat are the engine's CreatureDeckGame (engine/game/creature-deck.ts).

@@ -66,18 +66,31 @@ export function copySpell(
   count = 1,
   mode: string | null = null,
 ): void {
+  // a copy keeps the spell's X (rule 707.10), also one a cast trigger makes without naming a mode (Fire Lord Azula)
+  const modeCopied = mode ?? xModeOfSpellBeingCast(game, card);
   // counted once: a token copy of Twinning Staff doesn't add to the copies being made
   const copies = copiesMade(game, count);
   for (let i = 0; i < copies; i++) {
     if (card.isInstantOrSorcery) {
       game.say('  copy of', card);
       copyInstantOrSorceryTriggers(game);
-      game.resolve(card, false, mode);
+      game.resolve(card, false, modeCopied);
     } else if (!card.types.has('legendary')) {
       game.say('  token copy of', card);
       game.enter(card, 'token', { token: true });
     }
   }
+}
+
+/** 'x=N' when the card is the X spell of ours being cast now, else null. */
+function xModeOfSpellBeingCast(
+  game: GameCore<unknown>,
+  card: CardDef,
+): string | null {
+  const spell = game.instantOrSorceryBeingCast;
+  return spell?.card === card && spell.mode?.startsWith('x=')
+    ? spell.mode
+    : null;
 }
 
 export const THUNDERCLAP_DRAKE = 'Thunderclap Drake';

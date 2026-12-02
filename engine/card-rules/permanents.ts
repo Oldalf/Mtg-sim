@@ -370,6 +370,21 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    names: ['Phyrexian Reclamation'],
+    activatedAbilities: [
+      {
+        // {1}{B}, pay 2 life: a creature card from our graveyard to hand (bestCreatureInGraveyard)
+        name: 'return a creature',
+        manaCost: '{1}{B}',
+        canActivate: (game) =>
+          game.myLife >= 2 && game.bestCreatureInGraveyard() !== null,
+        resolve(game) {
+          returnBestCreatureCardToHand(game, 2);
+        },
+      },
+    ],
+  },
+  {
     names: ['Graveshifter'],
     onEnter(game) {
       returnBestCreatureCardToHand(game);

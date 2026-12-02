@@ -109,11 +109,9 @@ function addReanimationCandidate(
           game.battlefieldValue(second.card),
       )[0];
     if (creaturesInGraveyard >= 2 && fodder)
-      add(score, cost, true, () => {
-        if (!game.canPay(cost, true)) return false;
-        game.sacrifice(fodder);
-        return game.castInstantOrSorcery(card);
-      });
+      add(score, cost, true, () =>
+        game.castInstantOrSorceryChoosing(card, fodder),
+      );
     return;
   }
   add(score, cost, card.isInstantOrSorcery, () =>

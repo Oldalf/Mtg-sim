@@ -36,6 +36,9 @@ export function castAndResolveInstantOrSorcery(
     if (!additionalCost.isPaidAfterMana) additionalCost.pay(game, card);
   }
   if (!game.pay(cost, true)) return false;
+  // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
+  const modeWithX =
+    mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
   game.takeCard(card, fromGraveyard ? 'graveyard' : 'hand');
   if (additionalCost?.isPaidAfterMana) additionalCost.pay(game, card);
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
@@ -48,19 +51,19 @@ export function castAndResolveInstantOrSorcery(
   );
   game.spellsCast += 1;
   game.onCastInstantOrSorcery(fromGraveyard);
-  game.instantOrSorceryBeingCast = { card, mode };
+  game.instantOrSorceryBeingCast = { card, mode: modeWithX };
   try {
     game.castTriggers(card, fromGraveyard, triggerOptions);
-    copyNextInstantOrSorcery(game, card, mode);
+    copyNextInstantOrSorcery(game, card, modeWithX);
     if (!fromGraveyard) instantOrSorceryFromHandCastTriggers(game, card);
     game.weCastSpellSpending(card, cost.manaValue);
-    game.lastSpellCast = { card, mode };
+    game.lastSpellCast = { card, mode: modeWithX };
     if (game.podCounters(card)) {
       game.putCard(card, fromGraveyard ? 'exile' : 'graveyard');
       shuffleBackIntoLibrary(game, card);
       return true;
     }
-    game.resolve(card, fromGraveyard, mode);
+    game.resolve(card, fromGraveyard, modeWithX);
   } finally {
     game.instantOrSorceryBeingCast = null;
   }

@@ -118,6 +118,13 @@ export class GaleGame extends Game<KillSearchState> {
   override dealDamageToEachOpponent(amount: number): void {
     this.applyOpponentEvents([OPPONENT_EVENT.KONRAD, -1, amount]);
   }
+  /** An opponent's mill (Syr Konrad) goes through the kill search's opponents too (Mindcrank, Konrad's pings). */
+  override millEachOpponent(count: number): void {
+    const events: number[] = [];
+    for (let i = 0; i < this.life.length; i++)
+      if (this.isOpponentAlive(i)) events.push(OPPONENT_EVENT.MILL, i, count);
+    this.applyOpponentEvents(events);
+  }
   /** A goldfish opponent's hand: config opp_hand_size. */
   override goldfishOpponentHandSize(): number {
     return this.config.opp_hand_size as number;

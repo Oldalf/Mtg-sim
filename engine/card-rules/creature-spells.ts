@@ -1,11 +1,11 @@
 /**
- * Spells on a creature of ours: Eldritch Evolution (sacrificed to find a bigger one) and Saw in Half. The deck passes
- * the creature (GameCore.castInstantOrSorceryChoosing).
+ * Spells on a creature of ours: Eldritch Evolution (sacrificed to find a bigger one), Saw in Half, Victimize and the
+ * "sacrifice a creature" cost (Village Rites). The deck passes the creature (GameCore.castInstantOrSorceryChoosing).
  */
 import { makeTokenCopy } from '../cards/cards';
 import { firstMin } from '../util/lists';
 import type { GameCore } from '../game/game-core';
-import type { CardRules } from './card-rules';
+import type { AdditionalCost, CardRules } from './card-rules';
 
 /** The creature sacrificed for the spell: the deck's pick, else the one we'd miss least; null when we have none. */
 function creatureToSacrificeForSpell(game: GameCore) {
@@ -17,7 +17,32 @@ function creatureToSacrificeForSpell(game: GameCore) {
     : null;
 }
 
+/** "As an additional cost to cast this spell, sacrifice a creature" (Village Rites): after the mana, so it may be
+ *  tapped for it first. */
+export const SACRIFICE_A_CREATURE: AdditionalCost = {
+  isPaidAfterMana: true,
+  canPay: (game) => creatureToSacrificeForSpell(game) !== null,
+  pay(game) {
+    game.sacrifice(creatureToSacrificeForSpell(game)!);
+  },
+};
+
 export const CREATURE_SPELLS: CardRules[] = [
+  {
+    names: ['Victimize'],
+    // two creature cards of our graveyard are targeted, then we sacrifice a creature (as it resolves) and they return
+    // tapped: the one sacrificed now can't be one of them
+    resolve(game) {
+      const first = game.bestCreatureInGraveyard();
+      const second = game.bestCreatureInGraveyard((card) => card !== first);
+      const creature = creatureToSacrificeForSpell(game);
+      if (!creature) return;
+      game.sacrifice(creature);
+      for (const target of [first, second])
+        if (target && game.graveyard.includes(target))
+          game.reanimate(target, { tapped: true });
+    },
+  },
   {
     names: ['Eldritch Evolution'],
     // (exiled as it resolves: EXILES_ITSELF)

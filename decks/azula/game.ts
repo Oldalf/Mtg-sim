@@ -23,7 +23,6 @@ import {
   STORM_OF_SARUMAN,
   VALUE,
   VIVI,
-  X_SPELLS,
 } from './cards';
 import { buildCandidates } from './candidates';
 import { ComboWin, missingComboPiece } from './combos';
@@ -47,7 +46,6 @@ export class AzulaGame extends CreatureDeckGame {
     );
   }
   /** The X we chose for the X spell being cast (its copies have the same X). */
-  chosenX = 0;
   /** The combo we went off with this turn (for the pod's answers). */
   comboWin: ComboWin | null = null;
 
@@ -134,30 +132,6 @@ export class AzulaGame extends CreatureDeckGame {
     while (x < 30 && this.canPay(cost.withGeneric(cost.generic + x + 1), true))
       x++;
     return x;
-  }
-
-  // ================================================================ casting
-  /** A free copy (the engine's: Arcane Bombardment, Mysterious Stranger, Torrential Gearhulk) of an X spell has
-   *  X = 0. */
-  override castCopyWithoutPaying(
-    card: CardDef,
-    source: string | null = null,
-  ): void {
-    this.chosenX = 0;
-    super.castCopyWithoutPaying(card, source);
-  }
-
-  /** Our X spells and their copies resolve with the X we chose (the engine's rules read it from the mode). */
-  override resolve(
-    card: CardDef,
-    fromGraveyard = false,
-    mode: string | null = null,
-  ): void {
-    super.resolve(
-      card,
-      fromGraveyard,
-      mode ?? (X_SPELLS.has(card.name) ? `x=${this.chosenX}` : null),
-    );
   }
 
   // ================================================================ combat

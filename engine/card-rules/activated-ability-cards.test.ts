@@ -451,6 +451,119 @@ export function runActivatedAbilityCardTests(
     );
   }
 
+  {
+    const game = newGameWithTopCards(allDecks, ['Grave Titan']);
+    putLands(game, 'Swamp', 2);
+    const konrad = putOnBattlefield(game, 'Syr Konrad, the Grim');
+    const opponentLibraryBefore = game.opponentLibrarySizes[0];
+    game.activateAbility(konrad, 'each player mills');
+    check(
+      'Syr Konrad: each player mills one, our creature card pings each opponent',
+      [
+        opponentLibraryBefore - game.opponentLibrarySizes[0],
+        namesOf(game.graveyard),
+        game.life[0],
+      ],
+      [1, ['Grave Titan'], 39],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 2);
+    const reclamation = putOnBattlefield(game, 'Phyrexian Reclamation');
+    game.graveyard = [C.get('Grave Titan')];
+    const lifeBefore = game.myLife;
+    game.activateAbility(reclamation, 'return a creature');
+    check(
+      'Phyrexian Reclamation: pay 2 life, the creature card to hand',
+      [lifeBefore - game.myLife, namesOf(game.hand)],
+      [2, ['Grave Titan']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 3);
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    const victimize = C.get('Victimize');
+    game.hand = [victimize];
+    game.graveyard = [C.get('Grave Titan'), C.get('Shriekmaw')];
+    game.castInstantOrSorceryChoosing(victimize, elves);
+    check(
+      'Victimize: sacrifice the Elves, both creature cards return tapped, the Elves stay',
+      [
+        namesOf(game.graveyard).sort(),
+        game.battlefield
+          .filter((permanent) =>
+            ['Grave Titan', 'Shriekmaw'].includes(permanent.card.name),
+          )
+          .map((permanent) => permanent.tapped),
+      ],
+      [
+        ['Llanowar Elves', 'Victimize'],
+        [true, true],
+      ],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest', 'Forest']);
+    putLands(game, 'Swamp', 1);
+    const villageRites = C.get('Village Rites');
+    game.hand = [villageRites];
+    const castWithoutCreature = game.castInstantOrSorcery(villageRites);
+    putOnBattlefield(game, 'Llanowar Elves');
+    game.castInstantOrSorcery(villageRites);
+    check(
+      'Village Rites: needs a creature to sacrifice, then draws two',
+      [castWithoutCreature, namesOf(game.hand), namesOf(game.graveyard).sort()],
+      [false, ['Forest', 'Forest'], ['Llanowar Elves', 'Village Rites']],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest', 'Swamp']);
+    const prophet = putOnBattlefield(game, 'Skull Prophet');
+    prophet.sick = false;
+    game.activateAbility(prophet, 'mill');
+    check(
+      'Skull Prophet: {T}, mill two',
+      [prophet.tapped, namesOf(game.graveyard)],
+      [true, ['Forest', 'Swamp']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Swamp', 2);
+    const skeleton = C.get('Reassembling Skeleton');
+    game.graveyard = [skeleton];
+    game.activateFromGraveyard(skeleton, 'return');
+    check(
+      'Reassembling Skeleton: {1}{B}, back from the graveyard tapped',
+      game.battlefield
+        .filter((permanent) => permanent.card === skeleton)
+        .map((permanent) => permanent.tapped),
+      [true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Mountain', 5);
+    const azula = putOnBattlefield(game, 'Fire Lord Azula');
+    azula.isAttacking = true;
+    const electrodominance = C.get('Electrodominance');
+    game.hand = [electrodominance];
+    game.castInstantOrSorceryWithX(electrodominance, 3);
+    check(
+      "Electrodominance with X = 3: 3 damage, and Fire Lord Azula's copy deals 3 too",
+      game.life.reduce((total, life) => total + (40 - life), 0),
+      6,
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

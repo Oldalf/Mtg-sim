@@ -2267,7 +2267,7 @@ export abstract class GameCore<S = unknown> {
     return true;
   }
   /** Casts an instant or sorcery with {X} in its cost from hand, X paid with the rest of the cost; its rule reads
-   *  xOfSpellBeingCast (Blue Sun's Zenith). */
+   *  the mode 'x=N' (Electrodominance) or xOfSpellBeingCast (Blue Sun's Zenith). */
   castInstantOrSorceryWithX(card: CardDef, x: number): boolean {
     this.xOfSpellBeingCast = x;
     try {

@@ -6,6 +6,7 @@ import { TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import { firstMax, firstMin, sortDesc } from '../util/lists';
 import type { AdditionalCost, CardRules, HowCast } from './card-rules';
+import { SACRIFICE_A_CREATURE } from './creature-spells';
 import type { Permanent } from '../game/game-types';
 
 /** "As an additional cost to cast this spell, discard a card": our least wanted other card (discardValue). */
@@ -317,6 +318,7 @@ export const DRAW_SPELLS: CardRules[] = [
   },
   {
     names: ['Village Rites'],
+    additionalCost: SACRIFICE_A_CREATURE,
     resolve(game, spell) {
       game.draw(2, spell.name);
     },

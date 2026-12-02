@@ -6,6 +6,7 @@
 import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
 import * as C from '../cards/cards';
+import { Cost } from '../cards/cards';
 import { DEATHTOUCH_SNAKE, MOBILIZE_WARRIOR } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
@@ -68,6 +69,33 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
           game.sacrifice(creatureToSacrifice(game, wight, chosen)!);
           game.say('Wight of the Reliquary fetches a land');
           fetchLand(game, 'any', true);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Skull Prophet'],
+    activatedAbilities: [
+      {
+        name: 'mill',
+        tapsIt: true,
+        resolve(game) {
+          game.say('Skull Prophet mills two');
+          game.millOurselves(2);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Reassembling Skeleton'],
+    graveyardAbilities: [
+      {
+        // {1}{B}: back from the graveyard, tapped
+        name: 'return',
+        canActivate: (game) => game.canPay(Cost.parse('{1}{B}')),
+        resolve(game, skeleton) {
+          if (!game.pay(Cost.parse('{1}{B}'))) return;
+          game.reanimate(skeleton, { tapped: true });
         },
       },
     ],

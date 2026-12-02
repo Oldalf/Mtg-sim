@@ -75,9 +75,6 @@ export const FINISHERS = new Set([
   SCARRING_MEMORIES,
 ]);
 
-/** Our spells with X in their cost: they and their copies resolve with the X we chose (game.chosenX). */
-export const X_SPELLS = new Set([ELECTRODOMINANCE, TORMENT_OF_HAILFIRE]);
-
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Spells have a
  *  value too: it is how much we want them in hand (discards, tutors). */
 export const VALUE: Record<string, number> = {

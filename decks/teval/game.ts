@@ -14,7 +14,6 @@ import { TEVAL, VALUE, isZombie } from './cards';
 import { buildCandidates } from './candidates';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
-import { returnBestCreatureCardToHand } from '../../engine/card-rules/self-mill';
 
 export class TevalGame extends CreatureDeckGame {
   override colors = ['B', 'G', 'U'];
@@ -22,11 +21,6 @@ export class TevalGame extends CreatureDeckGame {
 
   zombies(): Permanent[] {
     return this.creatures().filter((permanent) => isZombie(permanent.card));
-  }
-
-  /** The best creature card in our graveyard to our hand (paying life if lifeCost is set). */
-  returnCreatureToHand(lifeCost = 0): boolean {
-    return returnBestCreatureCardToHand(this, lifeCost);
   }
 
   // ================================================================ the planner and the pod

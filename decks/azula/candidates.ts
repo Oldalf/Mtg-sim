@@ -164,9 +164,7 @@ function addBurnCandidate(
   else if (main2 && !game.isOnBattlefield('Fire Lord Azula')) score = 25;
   if (score === 0) return;
   if (card.name === ELECTRODOMINANCE) {
-    addXSpellCandidate(game, card, 2, score, add, () =>
-      game.castInstantOrSorcery(card),
-    );
+    addXSpellCandidate(game, card, 2, score, add);
     return;
   }
   add(score, game.effectiveCost(card), true, () =>
@@ -186,16 +184,13 @@ function addXSpellCandidate(
   smallestX: number,
   score: number,
   add: AddCandidate,
-  castIt: () => boolean,
 ): void {
   const x = game.largestX(card);
   if (x < smallestX) return;
   const cost = game.effectiveCost(card);
-  add(score + x, cost.withGeneric(cost.generic + x), true, () => {
-    if (!game.pay(new Cost(x), true)) return false;
-    game.chosenX = x;
-    return castIt();
-  });
+  add(score + x, cost.withGeneric(cost.generic + x), true, () =>
+    game.castInstantOrSorceryWithX(card, x),
+  );
 }
 
 /** Before combat: equipment onto Azula (haste from Greaves or Boots while she is summoning sick; protection). */

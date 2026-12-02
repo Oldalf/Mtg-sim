@@ -113,11 +113,9 @@ function addReanimationCandidate(
   if (card.name === 'Victimize') {
     const fodder = cheapestCreature(game);
     if (creaturesInGraveyard >= 2 && fodder)
-      add(score, cost, true, () => {
-        if (!game.canPay(cost, true)) return false;
-        game.sacrifice(fodder);
-        return game.castInstantOrSorcery(card);
-      });
+      add(score, cost, true, () =>
+        game.castInstantOrSorceryChoosing(card, fodder),
+      );
     return;
   }
   add(score, cost, card.isInstantOrSorcery, () =>
@@ -147,13 +145,9 @@ function addMainPhaseTwoAbilities(game: TevalGame, add: AddCandidate): void {
     add(47, Cost.parse('{2}{U}{B}'), false, () =>
       game.activateAbility(scarabGod, 'zombify a creature card'),
     );
-  if (
-    game.isOnBattlefield('Phyrexian Reclamation') &&
-    game.myLife > 15 &&
-    game.bestCreatureInGraveyard()
-  )
-    add(45, Cost.parse('{1}{B}'), false, () => {
-      if (!game.pay(Cost.parse('{1}{B}'), false)) return false;
-      return game.returnCreatureToHand(2);
-    });
+  const reclamation = game.findPermanent('Phyrexian Reclamation');
+  if (reclamation && game.myLife > 15 && game.bestCreatureInGraveyard())
+    add(45, Cost.parse('{1}{B}'), false, () =>
+      game.activateAbility(reclamation, 'return a creature'),
+    );
 }

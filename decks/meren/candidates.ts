@@ -13,7 +13,6 @@ import {
   castWithEscape,
   castWithEvoke,
 } from '../../engine/game/alternative-casts';
-import { sacrificeThenCast } from './actions';
 import type { MerenGame } from './game';
 import {
   AYARA,
@@ -200,7 +199,9 @@ function addRampAndDrawCandidate(
     case 'Village Rites': {
       const toSacrifice = game.expendableCreatures()[0];
       if (toSacrifice)
-        add(52, cost, true, () => sacrificeThenCast(game, card, toSacrifice));
+        add(52, cost, true, () =>
+          game.castInstantOrSorceryChoosing(card, toSacrifice),
+        );
       return true;
     }
     case 'Deadly Dispute':
@@ -305,7 +306,9 @@ function addReanimationCandidate(
       ).length;
       const toSacrifice = sacrificeOrder[0];
       if (creaturesInGraveyard >= 2 && toSacrifice)
-        add(75, cost, false, () => sacrificeThenCast(game, card, toSacrifice));
+        add(75, cost, false, () =>
+          game.castInstantOrSorceryChoosing(card, toSacrifice),
+        );
       return true;
     }
     case 'Eldritch Evolution': {
@@ -546,7 +549,7 @@ function addGraveyardAndMillCandidates(
   game: MerenGame,
   add: AddCandidate,
 ): void {
-  // Skull Prophet: {T}: mill two cards (its mana, B or G, is "any colour" here: the deck only uses those two)
+  // Skull Prophet mills while the library lasts (its mana, B or G, is "any colour": the deck only uses those two)
   const skullProphet = game.battlefield.find(
     (permanent) =>
       permanent.card.name === 'Skull Prophet' &&
@@ -554,22 +557,17 @@ function addGraveyardAndMillCandidates(
       !permanent.sick,
   );
   if (skullProphet && game.library.length > 6)
-    add(20, Cost.parse('{0}'), false, () => {
-      skullProphet.tapped = true;
-      game.millOurselves(2);
-      return true;
-    });
-  // Reassembling Skeleton: {1}{B} returns it from the graveyard tapped (only worth it with mana to spare)
+    add(20, Cost.parse('{0}'), false, () =>
+      game.activateAbility(skullProphet, 'mill'),
+    );
+  // Reassembling Skeleton returns (only worth it with mana to spare)
   const skeleton = game.graveyard.find(
     (card) => card.name === 'Reassembling Skeleton',
   );
   if (skeleton)
-    add(25, game.effectiveCost(skeleton, Cost.parse('{1}{B}')), false, () => {
-      if (!game.pay(game.effectiveCost(skeleton, Cost.parse('{1}{B}')), false))
-        return false;
-      game.reanimate(skeleton, { tapped: true });
-      return true;
-    });
+    add(25, Cost.parse('{1}{B}'), false, () =>
+      game.activateFromGraveyard(skeleton, 'return'),
+    );
   // Woe Strider: escape from the graveyard
   const woeStrider = game.graveyard.find((card) => card.name === 'Woe Strider');
   if (

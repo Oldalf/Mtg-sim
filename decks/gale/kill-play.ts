@@ -15,7 +15,7 @@ import {
   COST_MONUMENT_EXHAUST,
   OVERTURE_COST,
 } from './kill-moves';
-import { GaleAbility, GaleKillStep, OPPONENT_EVENT } from './kill-state';
+import { GaleAbility, GaleKillStep } from './kill-state';
 import {
   THUNDERCLAP_DRAKE,
   activateThunderclapDrake,
@@ -103,17 +103,12 @@ function activateAbility(game: GaleGame, ability: GaleAbility): string | null {
   }
 }
 
-/** Syr Konrad {1}{B}: each player mills a card (our own is a real card: a creature pings each opponent). */
+/** Syr Konrad's mill, the engine's ability (our own card is a real one: a creature pings each opponent). */
 function activateKonradMill(game: GaleGame): string | null {
-  if (!game.isOnBattlefield(KONRAD)) return `no ${KONRAD}`;
-  if (!game.pay(COST_KONRAD_MILL))
+  const konrad = game.findPermanent(KONRAD);
+  if (!konrad) return `no ${KONRAD}`;
+  if (!game.activateAbility(konrad, 'each player mills'))
     return `cannot pay ${COST_KONRAD_MILL} for Konrad's mill`;
-  const events: number[] = [];
-  for (let i = 0; i < game.life.length; i++)
-    if (game.isOpponentAlive(i)) events.push(OPPONENT_EVENT.MILL, i, 1);
-  game.applyOpponentEvents(events);
-  if (game.library.length)
-    game.toGraveyard(game.takeTopCardsOfLibrary(1)[0], true);
   game.say('Syr Konrad {1}{B}: each player mills 1', libraries(game));
   return null;
 }

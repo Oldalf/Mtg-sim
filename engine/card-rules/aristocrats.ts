@@ -38,6 +38,17 @@ export const ARISTOCRATS: CardRules[] = [
     onCreatureCardLeavesOurGraveyard(game) {
       game.dealDamageToEachOpponent(1);
     },
+    activatedAbilities: [
+      {
+        // (no log line: Gale's kill lines log it with the libraries)
+        name: 'each player mills',
+        manaCost: '{1}{B}',
+        resolve(game) {
+          game.millEachOpponent(1);
+          game.millOurselves(1);
+        },
+      },
+    ],
   },
   {
     names: ['Spinner of Souls'],

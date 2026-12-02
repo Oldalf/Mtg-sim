@@ -203,8 +203,7 @@ export function runAzulaTests(): boolean {
   }
   {
     const game = board();
-    game.chosenX = 9;
-    game.resolve(C.get('Torment of Hailfire'));
+    game.resolve(C.get('Torment of Hailfire'), false, 'x=9');
     check(
       'Torment of Hailfire X=9: a goldfish opponent pays 7 times (opp_hand), then loses 3 life twice',
       game.life,

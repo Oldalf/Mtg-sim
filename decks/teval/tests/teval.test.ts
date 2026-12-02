@@ -1,4 +1,5 @@
 /** Rules checks on hand-built boards. Run: npm run sim -- teval --test */
+import { returnBestCreatureCardToHand } from '../../../engine/card-rules/self-mill';
 import * as C from '../../../engine/cards/cards';
 import { Cost } from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
@@ -57,7 +58,7 @@ export function runTevalTests(): boolean {
 
   {
     const game = board([TEVAL], [], ['Eternal Witness']);
-    game.returnCreatureToHand();
+    returnBestCreatureCardToHand(game);
     check(
       'Teval: a card leaves the graveyard, a Zombie Druid',
       zombieTokens(game),
@@ -66,7 +67,7 @@ export function runTevalTests(): boolean {
   }
   {
     const game = board([TEVAL, 'Doubling Season'], [], ['Eternal Witness']);
-    game.returnCreatureToHand();
+    returnBestCreatureCardToHand(game);
     check('Doubling Season: two Zombie Druids', zombieTokens(game), 2);
   }
   {

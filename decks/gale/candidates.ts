@@ -13,7 +13,7 @@ import {
 import { OPPONENT_EVENT } from './kill-state';
 import type { GaleGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
-import { Candidate } from '../../engine/game/game-types';
+import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import { instantOrSorceryFromHandCastTriggers } from '../../engine/card-rules/card-rules';
 import {
@@ -370,23 +370,24 @@ export function manaSinkCandidates(game: GaleGame): Candidate[] {
       isInstantOrSorcery: false,
       action: () => game.cycle(cyc),
     });
-  if (game.findPermanent('Syr Konrad, the Grim') && game.isOnBattlefield(GALE))
+  const konrad = game.findPermanent('Syr Konrad, the Grim');
+  if (konrad && game.isOnBattlefield(GALE))
     out.push({
       score: 6,
       cost: new Cost(1, 0, 1),
       isInstantOrSorcery: false,
-      action: () => activateKonradMill(game),
+      action: () => activateKonradMill(game, konrad),
     });
   return out;
 }
 
-export function activateKonradMill(game: GaleGame): boolean {
-  if (game.konradActivations >= 3 || !game.pay(new Cost(1, 0, 1))) return false;
+/** Konrad's mill, at most three times a turn here. */
+function activateKonradMill(game: GaleGame, konrad: Permanent): boolean {
+  if (
+    game.konradActivations >= 3 ||
+    !game.activateAbility(konrad, 'each player mills')
+  )
+    return false;
   game.konradActivations += 1;
-  const events: number[] = [];
-  for (let i = 0; i < game.life.length; i++)
-    events.push(OPPONENT_EVENT.MILL, i, 1);
-  game.applyOpponentEvents(events);
-  if (game.library.length) game.toGraveyard(game.takeTopCardsOfLibrary(1)[0]);
   return true;
 }
