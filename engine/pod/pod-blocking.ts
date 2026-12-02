@@ -7,6 +7,10 @@ import { Fighter } from '../game/game-types';
 /** May this blocker block this attacker? */
 function canBlock(blocker: Fighter, attacker: Fighter): boolean {
   if (attacker.evasion === 'unblockable') return false;
+  if (
+    attacker.protectionFrom?.some((colour) => blocker.colours?.includes(colour))
+  )
+    return false;
   if (attacker.evasion === 'flying') return blocker.air;
   if (attacker.evasion === 'skulk') return blocker.power <= attacker.power;
   if (attacker.evasion === 'legendary') return !!blocker.legendary;

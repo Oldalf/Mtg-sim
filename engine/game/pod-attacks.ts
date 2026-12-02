@@ -6,6 +6,7 @@
  * (who blocks whom) are engine/pod/pod-blocking.ts, the defender's side engine/pod/pod-combat.ts.
  */
 import type { Game } from './game';
+import { coloursOf } from '../cards/cards';
 import { addFirebendingMana } from './firebending';
 import {
   Fighter,
@@ -35,7 +36,14 @@ export function describeFighter(
     trample:
       game.hasOwnKeyword(permanent, 'trample') ||
       game.ourCreaturesHave('trample'),
-    first: keywords.has('first strike') || keywords.has('double strike'),
+    first:
+      game.hasOwnKeyword(permanent, 'first strike') ||
+      game.hasOwnKeyword(permanent, 'double strike') ||
+      game.ourCreaturesHave('first strike'),
+    protectionFrom: ['B', 'R'].filter((colour) =>
+      game.ourCreaturesHave(`protection from ${colour}`),
+    ),
+    colours: coloursOf(permanent.card),
     menace: game.hasOwnKeyword(permanent, 'menace'),
     legendary: permanent.card.types.has('legendary'),
     mustBeBlocked: game.hasOwnKeyword(permanent, 'must be blocked'),
@@ -178,13 +186,19 @@ export function creaturesToKeepHome(
     .filter(
       (permanent) => !permanent.tapped && !pool.includes(permanent),
     ).length;
-  const vig = pool.filter((permanent) =>
-    game.hasOwnKeyword(permanent, 'vigilance'),
+  const vig = pool.filter(
+    (permanent) =>
+      game.hasOwnKeyword(permanent, 'vigilance') ||
+      game.ourCreaturesHave('vigilance'),
   ).length;
   const hold = need - others - vig;
   if (hold <= 0 || hold > pool.length) return stay;
   for (const otherPermanent of pool
-    .filter((permanent) => !game.hasOwnKeyword(permanent, 'vigilance'))
+    .filter(
+      (permanent) =>
+        !game.hasOwnKeyword(permanent, 'vigilance') &&
+        !game.ourCreaturesHave('vigilance'),
+    )
     .sort((first, second) => powerOf(first) - powerOf(second))
     .slice(0, hold))
     stay.add(otherPermanent);
@@ -347,7 +361,11 @@ export function attackInPod(
   game.attacked = true;
   const sent = groups.flatMap((x) => x.attackers);
   for (const permanent of sent)
-    if (!game.hasOwnKeyword(permanent, 'vigilance')) permanent.tapped = true;
+    if (
+      !game.hasOwnKeyword(permanent, 'vigilance') &&
+      !game.ourCreaturesHave('vigilance')
+    )
+      permanent.tapped = true;
   addFirebendingMana(game, sent);
   declareAttacking(sent);
   const joined = game.onAttack(sent);

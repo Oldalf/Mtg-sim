@@ -60,6 +60,8 @@ export function mayCastWithFlash(
   if (card.isInstant || card.keywords.has('flash')) return true;
   if (rulesOf(card)?.hasFlashWhen?.(game)) return true;
   return game.battlefield.some((permanent) => {
+    if (rulesOf(permanent.card)?.givesFlashTo?.(game, permanent, card))
+      return true;
     switch (rulesOf(permanent.card)?.flashFor) {
       case 'all':
         return true;

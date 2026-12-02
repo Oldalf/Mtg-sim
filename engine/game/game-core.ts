@@ -917,6 +917,7 @@ export abstract class GameCore<S = unknown> {
   toGraveyard(card: CardDef, _fromLibrary = false): void {
     this.putCard(card, 'graveyard');
     this.onToGraveyard(card);
+    rulesOf(card)?.onPutIntoOurGraveyard?.(this, card);
     if (
       card.isCreature &&
       !this.isPuttingDeadCardInGraveyard &&
@@ -1199,6 +1200,23 @@ export abstract class GameCore<S = unknown> {
 
   /** "You may cast a spell with mana value N or less from your hand for free" (Rishkar's Expertise): the permanent
    *  we want most on the battlefield (its cast triggers run). */
+  castFreeSpellFromHand(maxManaValue: number): void {
+    const choices = this.hand.filter(
+      (card) => card.land === null && card.manaValue <= maxManaValue,
+    );
+    if (!choices.length) return;
+    const chosen = this.spellToCastForFree(choices);
+    if (chosen.isInstantOrSorcery) {
+      this.say('cast for free:', chosen);
+      this.castInstantOrSorcery(chosen, false, new Cost());
+      return;
+    }
+    this.takeCard(chosen, 'hand');
+    this.say('cast for free:', chosen);
+    this.enter(chosen);
+    permanentSpellCastTriggers(this, chosen, 0);
+  }
+
   castFreePermanentFromHand(maxManaValue: number): void {
     const choices = this.hand.filter(
       (card) =>
@@ -1968,6 +1986,7 @@ export abstract class GameCore<S = unknown> {
   /** Another player's turn begins (a goldfish opponent's or a pod player's): the life we gain in it counts for its end
    *  step (Ob Nixilis, the Ascended), not the life we gained in ours. */
   startOfOtherPlayersTurn(): void {
+    this.creatureSpellsCastThisTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.opponentLifeAtTurnStart = this.life.slice();
   }
@@ -2693,6 +2712,10 @@ export abstract class GameCore<S = unknown> {
   }
   /** The cards in opponent `slot`'s hand that a discard can take: none counted in a goldfish game (its opponents do
    *  nothing with them), the real hand in a pod (Game). */
+  /** The cards in opponent `slot`'s graveyard: none in a goldfish game, the real ones in a pod (Game). */
+  cardsOfOpponentGraveyard(_slot: number): CardDef[] {
+    return [];
+  }
   cardsInOpponentHand(_slot: number): number {
     return 0;
   }
@@ -2705,9 +2728,38 @@ export abstract class GameCore<S = unknown> {
     return modes[0];
   }
   /** Our creatures fought or became blocked: Neyith of the Dire Hunt, Stormsurge Kraken. */
-  onOurCreaturesFightOrBecomeBlocked(creatures: Permanent[]): void {
+  onOurCreaturesFightOrBecomeBlocked(
+    creatures: Permanent[],
+    isFight = false,
+  ): void {
     if (this.mayHaveStaticEffects)
-      fightOrBecomeBlockedTriggers(this, creatures);
+      fightOrBecomeBlockedTriggers(this, creatures, isFight);
+  }
+  /** Opponent `slot` exiles the top `count` cards of its library (a pod only: the Ulamogs). */
+  podExileTopCards(_slot: number, _count: number): void {}
+  /** How many cards opponent `slot`'s library has: a goldfish opponent's is a stand-in count. */
+  opponentLibrarySize(slot: number): number {
+    return this.opponentLibrarySizes[slot] ?? 0;
+  }
+  /** The greatest mana value among cards in exile: ours, and in a pod every player's (Ulamog, the Defiler). */
+  greatestManaValueInExile(): number {
+    return Math.max(0, ...this.exile.map((card) => card.manaValue));
+  }
+  /** Opponent `slot` manifests up to `count` cards from its hand (a pod only). Returns how many it did. */
+  podManifestFromHand(_slot: number, count: number): number {
+    return count;
+  }
+  /** Destroys the opponents' tapped creatures (a pod only). Returns how many were destroyed. */
+  podDestroyTappedCreatures(): number {
+    return 0;
+  }
+  /** Which card Rishkar's Expertise casts for free: by default the one we value most. */
+  spellToCastForFree(choices: CardDef[]): CardDef {
+    return firstMax(choices, (card) =>
+      card.isInstantOrSorcery
+        ? this.cardValue(card)
+        : this.battlefieldValue(card),
+    );
   }
   /** Neyith of the Dire Hunt: the creature whose power we double at combat for {2}{R/G}, or null for none. By default
    *  the attack-ready creature with the greatest power. */
@@ -2848,8 +2900,8 @@ export abstract class GameCore<S = unknown> {
     triggersOnOtherPlayersCreatureDeath(this, permanent, ownerSlot);
   }
   /** Another player sacrificed a permanent (a pod only): Carmen, Mayhem Devil. */
-  onOtherPlayerSacrifices(permanent: Permanent): void {
-    triggersOnOtherPlayersSacrifice(this, permanent);
+  onOtherPlayerSacrifices(permanent: Permanent, ownerSlot: number): void {
+    triggersOnOtherPlayersSacrifice(this, permanent, ownerSlot);
   }
   /** Creatures attack us (a pod, after the attacker's removal answers): "whenever a creature attacks you" (Thantis). */
   onAttackedBy(attackerCount: number): void {

@@ -85,7 +85,10 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Radagast of Rhosgobel'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the flash for that spell is not modelled.
+    // the first creature spell each turn costs {2} less and has flash
+    givesFlashTo(game, _permanent, card) {
+      return card.isCreature && game.creatureSpellsCastThisTurn === 0;
+    },
     costReduction(game, _permanent, spell) {
       return spell.isCreature && game.creatureSpellsCastThisTurn === 0 ? 2 : 0;
     },

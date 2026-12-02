@@ -133,7 +133,16 @@ export interface CardRules {
     game: GameCore,
     permanent: Permanent,
     creatures: Permanent[],
+    isFight: boolean,
   ): void;
+  /** It attacks opponent `slot` in a pod (the defending player's part: Ulamog, the Ceaseless Hunger). */
+  onAttacksDefender?(game: GameCore, permanent: Permanent, slot: number): void;
+  /** This card was put into our graveyard from anywhere (Kozilek, Butcher of Truth). */
+  onPutIntoOurGraveyard?(game: GameCore, card: CardDef): void;
+  /** While it is on the battlefield: this card of ours may be cast as though it had flash (Radagast). */
+  givesFlashTo?(game: GameCore, permanent: Permanent, card: CardDef): boolean;
+  /** An opponent's removal aimed at it is countered (a ward the caster never pays: Ulamog, the Defiler). */
+  hasUnpayableWard?: boolean;
   /** While it is on the battlefield: our creature spells can't be countered (Rhythm of the Wild). */
   makesOurCreatureSpellsUncounterable?: boolean;
   /** At the beginning of our combat, while it is on the battlefield. */
@@ -226,6 +235,7 @@ export interface CardRules {
     game: GameCore,
     permanent: Permanent,
     sacrificed: Permanent,
+    ownerSlot: number,
   ): void;
   /** The first time we would draw a card this turn, while it is on the battlefield (a replacement: it runs before
    *  that draw). */
@@ -955,6 +965,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.onWeSacrifice !== undefined ||
       rules.onWeSacrificeFood !== undefined ||
       rules.onOurCreaturesFightOrBecomeBlocked !== undefined ||
+      rules.givesFlashTo !== undefined ||
       rules.onCreatureCardToOurGraveyard !== undefined ||
       rules.onCreatureCardLeavesOurGraveyard !== undefined)
   );
@@ -1106,12 +1117,13 @@ export function triggersOnOtherPlayersCreatureDeath(
 export function triggersOnOtherPlayersSacrifice(
   game: GameCore,
   sacrificed: Permanent,
+  ownerSlot: number,
 ): void {
   for (const permanent of game.battlefield.slice()) {
     const rules = rulesOf(permanent.card);
     if (rules?.onOtherPlayerSacrifices)
       runTrigger(game, permanent, () =>
-        rules.onOtherPlayerSacrifices!(game, permanent, sacrificed),
+        rules.onOtherPlayerSacrifices!(game, permanent, sacrificed, ownerSlot),
       );
   }
 }
@@ -1288,15 +1300,34 @@ export function opponentSearchTriggers(
 export function fightOrBecomeBlockedTriggers(
   game: GameCore,
   creatures: Permanent[],
+  isFight: boolean,
 ): void {
   if (!creatures.length) return;
   for (const permanent of game.battlefield.slice()) {
     const rules = rulesOf(permanent.card);
     if (rules?.onOurCreaturesFightOrBecomeBlocked)
       runTrigger(game, permanent, () =>
-        rules.onOurCreaturesFightOrBecomeBlocked!(game, permanent, creatures),
+        rules.onOurCreaturesFightOrBecomeBlocked!(
+          game,
+          permanent,
+          creatures,
+          isFight,
+        ),
       );
   }
+}
+
+/** An attacker's own "whenever it attacks" part aimed at the defending player (a pod: Game.strike). */
+export function attackDefenderTrigger(
+  game: GameCore,
+  attacker: Permanent,
+  slot: number,
+): void {
+  const rules = rulesOf(attacker.card);
+  if (rules?.onAttacksDefender)
+    runTrigger(game, attacker, () =>
+      rules.onAttacksDefender!(game, attacker, slot),
+    );
 }
 
 /** Does a permanent of ours stop our creature spells from being countered (Rhythm of the Wild)? */

@@ -4,7 +4,7 @@
  * -X/-X to all creatures. Every function takes the PodTable it works on.
  */
 import { Answer } from '../game/answers';
-import { CardDef, coloursOf } from '../cards/cards';
+import { CardDef, coloursOf, makeToken } from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent, Target } from '../game/game-types';
 import { PodTable } from './pod-table';
@@ -272,6 +272,77 @@ export function makeDefenderSacrifice(
     defender.podRemove(permanent, 'sacrifice');
 }
 
+/** Every opponent's tapped creatures are destroyed (Ob Nixilis, the Ascended). Returns how many. */
+export function destroyTappedCreatures(
+  table: PodTable,
+  game: Game<unknown>,
+): number {
+  let destroyed = 0;
+  for (const opponent of table.livingOpponents(table.playerOf(game))) {
+    const opponentGame = table.games[opponent];
+    for (const creature of opponentGame
+      .creatures()
+      .filter((candidate) => candidate.tapped)) {
+      opponentGame.podRemove(creature, 'destroy');
+      destroyed += 1;
+    }
+  }
+  return destroyed;
+}
+
+/** Opponent `slot` puts up to `count` cards from its hand onto the battlefield face down as 2/2 creatures (the ones
+ *  it wants least). Returns how many. */
+export function manifestFromHand(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  count: number,
+): number {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  const manifested = opponentGame.hand
+    .slice()
+    .sort(
+      (first, second) =>
+        opponentGame.discardValue(first) - opponentGame.discardValue(second),
+    )
+    .slice(0, count);
+  for (const card of manifested) {
+    opponentGame.takeCard(card, 'hand');
+    opponentGame.putCard(card, 'exile'); // (the face-down card itself is a 2/2 token here)
+  }
+  if (manifested.length)
+    opponentGame.createTokens(makeToken('Manifest', 2, 2), manifested.length);
+  table.sayAs(opponent, `manifests ${manifested.length} card(s)`, 'note');
+  return manifested.length;
+}
+
+/** Opponent `slot` exiles the top `count` cards of its library. */
+export function exileTopCards(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  count: number,
+): void {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  const cards = opponentGame.takeTopCardsOfLibrary(count);
+  opponentGame.putCards(cards, 'exile');
+  table.sayAs(
+    opponent,
+    `exiles ${cards.length} card(s) from the library`,
+    'note',
+  );
+}
+
+/** The greatest mana value among every player's exiled cards. */
+export function greatestManaValueInExile(table: PodTable): number {
+  return Math.max(
+    0,
+    ...table.games.flatMap((game) => game.exile.map((card) => card.manaValue)),
+  );
+}
+
 // ================================================================ effects on one opponent (step 11, T4)
 
 /** Opponent `slot` of a player sacrifices its least valuable creature (Vindictive Lich). Returns its name, or null. */
@@ -377,7 +448,7 @@ export function fightBestCreature(
     [sourceName, fighter.card.name, best.creature.card.name],
   );
   table.stats.removed[best.owner]++;
-  game.onOurCreaturesFightOrBecomeBlocked([fighter]);
+  game.onOurCreaturesFightOrBecomeBlocked([fighter], true);
   ownerGame.podRemove(best.creature, 'destroy');
   if (theirPower >= ourToughness) game.dies(fighter);
   return best.creature.card.name;

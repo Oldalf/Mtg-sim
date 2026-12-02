@@ -244,6 +244,9 @@ export interface Fighter {
   legendary?: boolean;
   /** "Must be blocked if able" (Neyith of the Dire Hunt). */
   mustBeBlocked?: boolean;
+  /** Protection from these colours: creatures of them can't block it (Akroma's Memorial). */
+  protectionFrom?: string[];
+  colours?: string[];
   /** What its owner would pay to keep it (tokens are cheap, the commander is dear). */
   value: number;
   commander: boolean;
@@ -342,6 +345,14 @@ export interface Arena {
   announceDiscards(game: Game<unknown>, count: number): void;
   /** A creature of ours entered: each other living player's `onOtherPlayersCreatureEnters` runs. */
   announceCreatureEnters(game: Game<unknown>, permanent: Permanent): void;
+  /** Destroys the opponents' tapped creatures (Ob Nixilis, the Ascended). Returns how many. */
+  destroyTappedCreatures(game: Game<unknown>): number;
+  /** Opponent `slot` manifests up to `count` cards from its hand. Returns how many. */
+  manifestFromHand(game: Game<unknown>, slot: number, count: number): number;
+  /** Opponent `slot` exiles the top `count` cards of its library. */
+  exileTopCards(game: Game<unknown>, slot: number, count: number): void;
+  /** The greatest mana value among every player's exiled cards. */
+  greatestManaValueInExile(game: Game<unknown>): number;
   /** We searched our library: each other living player's `onOpponentSearchesLibrary` runs. */
   announceLibrarySearch(game: Game<unknown>): void;
   /** The other living players' permanents that do something to our creatures or lands (Gauntlet of Power,

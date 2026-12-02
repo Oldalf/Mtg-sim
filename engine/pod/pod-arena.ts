@@ -27,6 +27,10 @@ import {
   exchangeForStormdrake,
   goadBestCreature,
   makeDefenderSacrifice,
+  destroyTappedCreatures,
+  manifestFromHand,
+  exileTopCards,
+  greatestManaValueInExile,
   makeOpponentsSacrifice,
   creaturesShrinkWouldKill,
   shrinkCreatures,
@@ -96,8 +100,12 @@ export function buildArena(table: PodTable): Arena {
     },
     announceSacrifice: (game, permanent) =>
       table.runOffTurn(() => {
-        for (const opponent of table.livingOpponents(table.playerOf(game)))
-          table.games[opponent].onOtherPlayerSacrifices(permanent);
+        const sacrificer = table.playerOf(game);
+        for (const opponent of table.livingOpponents(sacrificer))
+          table.games[opponent].onOtherPlayerSacrifices(
+            permanent,
+            table.opponentsOf[opponent].indexOf(sacrificer),
+          );
       }),
     permanentsAffectingOtherPlayers: (game) => {
       const affected = table.playerOrCopyOf(game);
@@ -130,6 +138,13 @@ export function buildArena(table: PodTable): Arena {
             table.opponentsOf[opponent].indexOf(searcher),
           );
       }),
+    destroyTappedCreatures: (game) =>
+      table.runOffTurn(() => destroyTappedCreatures(table, game)),
+    manifestFromHand: (game, slot, count) =>
+      table.runOffTurn(() => manifestFromHand(table, game, slot, count)),
+    exileTopCards: (game, slot, count) =>
+      table.runOffTurn(() => exileTopCards(table, game, slot, count)),
+    greatestManaValueInExile: () => greatestManaValueInExile(table),
     prefer: (game, slot) => attackPreference(table, game, slot),
     mustAttack: (_game, creature) => table.mustAttack(creature),
     goaderSlots: (game, creature) =>

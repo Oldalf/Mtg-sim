@@ -10,6 +10,8 @@ import { Cost, CardDef } from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS } from './answers';
 import {
   annihilatorOf,
+  attackDefenderTrigger,
+  rulesOf,
   areOurCreatureSpellsUncounterable,
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
@@ -198,6 +200,22 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podStopBestCreatureAttackingUs(): void {
     if (this.inArena()) this.arena!.stopBestCreatureAttackingUs(this);
   }
+  override podExileTopCards(slot: number, count: number): void {
+    if (this.inArena()) this.arena!.exileTopCards(this, slot, count);
+  }
+  override greatestManaValueInExile(): number {
+    return this.inArena()
+      ? this.arena!.greatestManaValueInExile(this)
+      : super.greatestManaValueInExile();
+  }
+  override podManifestFromHand(slot: number, count: number): number {
+    return this.inArena()
+      ? this.arena!.manifestFromHand(this, slot, count)
+      : super.podManifestFromHand(slot, count);
+  }
+  override podDestroyTappedCreatures(): number {
+    return this.inArena() ? this.arena!.destroyTappedCreatures(this) : 0;
+  }
   override podAnnounceCast(card: CardDef): void {
     if (this.inArena()) this.arena!.announceCast(this, card);
   }
@@ -289,6 +307,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     powerOf?: (permanent: Permanent) => number,
     toughnessOf?: (permanent: Permanent) => number,
   ): { damage: number; connected: Permanent[] } {
+    for (const attacker of attackers)
+      attackDefenderTrigger(this, attacker, slot);
     // annihilator: the defending player sacrifices that many permanents, before blocks
     for (const attacker of attackers) {
       const sacrifices = annihilatorOf(this, attacker);
@@ -515,6 +535,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     permanent: Permanent,
     _answer: Answer | null = null,
   ): string | null {
+    if (rulesOf(permanent.card)?.hasUnpayableWard)
+      return `${permanent.card.name}'s ward`;
     return shieldFromRemoval(this, permanent);
   }
   /** A board wipe is about to take these creatures of ours (all that it kills, the caster's own wipe too; `destroys`:
@@ -691,6 +713,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       stolen.push(this.stealCardFromGraveyard(slot, card));
     }
     return stolen;
+  }
+  override cardsOfOpponentGraveyard(slot: number): CardDef[] {
+    return this.inArena() ? this.arena!.cardsOfGraveyard(this, slot) : [];
   }
   /** A pod: this card from that opponent's graveyard onto our battlefield. */
   override stealCardFromGraveyard(slot: number, card: CardDef): Permanent {

@@ -67,20 +67,37 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Kozilek, Butcher of Truth'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its graveyard shuffle is not modelled.
     whenCast(game) {
       game.draw(4);
     },
     annihilator() {
       return 4;
     },
+    // "When put into a graveyard from anywhere, its owner shuffles their graveyard into their library"
+    onPutIntoOurGraveyard(game) {
+      game.putCards(game.takeAllCards('graveyard'), 'library');
+      game.shuffle();
+    },
   },
   {
     names: ['Kozilek, the Broken Reality'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: we draw four for the two opponents' manifests (their 2/2s are not modelled);
-    // "colourless" is a card without coloured pips, so every token counts (even a blue Koma's Coil).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: "colourless" is a card without coloured pips, so every token counts (even a
+    // blue Koma's Coil).
+    // two players (the opponents with the most cards) manifest two cards each; we draw a card for each (a goldfish
+    // opponent always has two)
     whenCast(game) {
-      game.draw(4);
+      const targets = game.life
+        .map((_life, slot) => slot)
+        .filter((slot) => game.isOpponentAlive(slot))
+        .sort(
+          (first, second) =>
+            game.cardsInOpponentHand(second) - game.cardsInOpponentHand(first),
+        )
+        .slice(0, 2);
+      let manifested = 0;
+      for (const slot of targets)
+        manifested += game.podManifestFromHand(slot, 2);
+      game.draw(manifested);
     },
     powerAndToughnessBonus(_game, permanent, creature) {
       return creature !== permanent && hasNoColouredPips(creature.card)
@@ -102,28 +119,57 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Ulamog, the Ceaseless Hunger'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its attack trigger (the defending player exiles twenty cards) is not modelled.
     whenCast(game, spell) {
       game.podSnipeUpTo(EXILE_ANY_PERMANENT, spell.name, 2, 0);
+    },
+    onAttacksDefender(game, _permanent, slot) {
+      game.podExileTopCards(slot, 20);
     },
   },
   {
     names: ['Ulamog, the Defiler'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its counters are a fixed 6 in a pod and none in a goldfish game (the opponent's
-    // exiled half library is not looked at); its ward is not modelled.
-    onEnter(game, permanent) {
-      if (game.inArena())
-        game.addCounters(permanent, DEFILER_COUNTERS_IN_A_POD);
+    // CHECK WHEN ANOTHER DECK PLAYS IT: no opponent ever pays its ward (sacrifice two permanents).
+    // when cast: an opponent exiles half its library; it enters with counters equal to the greatest mana value in exile
+    // (the cast trigger runs after it entered, so the counters are set again here)
+    whenCast(game, spell) {
+      const target = game.chooseTargetOpponent();
+      if (target !== null)
+        game.podExileTopCards(
+          target,
+          Math.ceil(game.opponentLibrarySize(target) / 2),
+        );
+      const defiler = game.findPermanent(spell.name);
+      if (defiler)
+        defiler.counters = Math.max(
+          defiler.counters,
+          game.greatestManaValueInExile(),
+        );
     },
+    onEnter(game, permanent) {
+      game.addCounters(permanent, game.greatestManaValueInExile());
+    },
+    hasUnpayableWard: true,
     annihilator(_game, permanent) {
       return permanent.counters;
     },
   },
   {
-    names: ["Ulamog's Crusher", 'It That Betrays'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: It That Betrays taking the opponents' sacrificed permanents is not modelled.
+    names: ["Ulamog's Crusher"],
     annihilator() {
       return 2;
+    },
+  },
+  {
+    names: ['It That Betrays'],
+    annihilator() {
+      return 2;
+    },
+    // "Whenever an opponent sacrifices a nontoken permanent, put that card onto the battlefield under your control"
+    onOtherPlayerSacrifices(game, _permanent, sacrificed, ownerSlot) {
+      if (sacrificed.token) return;
+      if (!game.cardsOfOpponentGraveyard(ownerSlot).includes(sacrificed.card))
+        return;
+      game.stealCardFromGraveyard(ownerSlot, sacrificed.card);
     },
   },
   {
@@ -157,14 +203,18 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Ohran Frostfang'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: deathtouch for our attackers is not modelled.
+    keywordsItGivesTo(_game, _permanent, creature) {
+      return creature.isAttacking ? ['deathtouch'] : [];
+    },
     onOurCreatureDealsCombatDamage(game) {
       game.draw(1);
     },
   },
   {
     names: ['Ob Nixilis, the Ascended'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its enter trigger (destroy the opponents' tapped creatures) is not modelled.
+    onEnter(game) {
+      game.gainLife(game.podDestroyTappedCreatures());
+    },
     // "At the beginning of each end step, if you gained life this turn": ours and every other player's.
     onEndStep(game) {
       if (game.lifeGainedThisTurn > 0) game.createTokens(FLYING_ANGEL);
@@ -175,24 +225,39 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Stormsurge Kraken'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its draw when blocked is not modelled.
     powerAndToughnessBonus(game, permanent, creature) {
       return creature === permanent && game.controlsACommander() ? 2 : 0;
+    },
+    // lieutenant: "whenever this creature becomes blocked, you may draw two cards"
+    onOurCreaturesFightOrBecomeBlocked(game, permanent, creatures, isFight) {
+      if (
+        !isFight &&
+        creatures.includes(permanent) &&
+        game.controlsACommander()
+      )
+        game.draw(2);
     },
   },
   {
     names: ["Akroma's Memorial"],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only flying (not first strike, vigilance, trample, haste or protection).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: protection only stops blockers of those colours (not removal or damage).
     givesOurCreaturesKeywords() {
-      return ['flying'];
+      return [
+        'flying',
+        'first strike',
+        'vigilance',
+        'trample',
+        'haste',
+        'protection from B',
+        'protection from R',
+      ];
     },
   },
   {
     names: ["Rishkar's Expertise"],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the free spell is a permanent (the card: any spell).
     resolve(game) {
       game.draw(game.greatestPower());
-      game.castFreePermanentFromHand(5);
+      game.castFreeSpellFromHand(5);
     },
   },
 ];

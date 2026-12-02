@@ -551,6 +551,52 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // Helga's big creatures (U1b step 5c)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    const mikeSlot = table.opponentsOf[MEREN].indexOf(MIKE);
+    for (const game of table.games) game.mayBeAffectedByOtherPlayers = true;
+    putOnBattlefield(meren, "Akroma's Memorial");
+    const titan = putOnBattlefield(meren, 'Grave Titan');
+    putOnBattlefield(meren, 'It That Betrays');
+    const tapped = putOnBattlefield(mike, 'Llanowar Elves');
+    tapped.tapped = true;
+    mike.hand = [C.get('Island'), C.get('Forest')];
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    const fighter = meren.fighter(titan);
+    const mikeLibraryBefore = mike.library.length;
+    meren.podExileTopCards(mikeSlot, 5);
+    const lifeBefore = meren.myLife;
+    meren.enter(C.get('Ob Nixilis, the Ascended'));
+    const shield = meren.podShield(
+      putOnBattlefield(meren, 'Ulamog, the Defiler'),
+    );
+    const kozilek = C.get('Kozilek, Butcher of Truth');
+    meren.graveyard = [C.get('Island')];
+    meren.toGraveyard(kozilek);
+    meren.hand = [];
+    meren.podManifestFromHand(mikeSlot, 2);
+    const treasureLike = putOnBattlefield(mike, 'Sol Ring');
+    mike.sacrifice(treasureLike);
+    check(
+      'Akroma: first strike; exile 5; Ob Nixilis destroys the tapped Elves for 1 life; ward; Kozilek shuffles the graveyard; manifest two; It That Betrays takes the Sol Ring',
+      [
+        fighter.first,
+        mikeLibraryBefore - mike.library.length,
+        meren.myLife - lifeBefore,
+        shield !== null,
+        meren.graveyard.length,
+        names(mike.creatures()),
+        meren.battlefield.some((p) => p.card.name === 'Sol Ring'),
+      ],
+      [true, 5, 1, true, 0, ['Manifest', 'Manifest'], true],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),
