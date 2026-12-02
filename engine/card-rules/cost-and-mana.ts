@@ -60,9 +60,9 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Mindsplice Apparatus'],
-    // its oil counters (Permanent.otherCounters); a counter doubler doesn't double them
-    onUpkeep(_game, permanent) {
-      permanent.otherCounters = (permanent.otherCounters ?? 0) + 1;
+    // its oil counters (Permanent.otherCounters)
+    onUpkeep(game, permanent) {
+      game.addOtherCounters(permanent, 1);
     },
     costReduction(_game, permanent, spell) {
       return spell.isInstantOrSorcery ? (permanent.otherCounters ?? 0) : 0;
@@ -112,17 +112,18 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Jet Medallion'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only spells with a {B} pip count (the card: every black spell, also {B/P} and
-    // hybrid ones such as K'rrik).
     costReduction(_game, _permanent, spell) {
-      return spell.cost.black > 0 ? 1 : 0;
+      return C.isBlackCard(spell) ? 1 : 0;
     },
   },
   {
     names: ['Ancient Cellarspawn'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: it reduces only Demons (the card: Demons, Horrors and Nightmares).
     costReduction(_game, _permanent, spell) {
-      return C.hasCreatureType(spell, 'Demon') ? 1 : 0;
+      return ['Demon', 'Horror', 'Nightmare'].some((type) =>
+        C.hasCreatureType(spell, type),
+      )
+        ? 1
+        : 0;
     },
     onWeCast(game, _permanent, spell, manaSpent) {
       // a permanent spell: less mana spent than its mana value, target opponent loses the difference
@@ -164,11 +165,10 @@ export const COST_AND_MANA: CardRules[] = [
   },
   {
     names: ['Caged Sun'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the extra mana comes from lands of the colour's basic type (the card: any land
-    // that made mana of that colour).
-    onLandTappedForMana(game, permanent, land) {
+    // any land that made mana of the chosen colour
+    onLandTappedForMana(game, permanent, _land, produced) {
       const colour = game.chosenColour(permanent.card);
-      if (hasBasicTypeOf(land, colour)) addMana(game, colour);
+      if (produced[colour] > 0) addMana(game, colour);
     },
     powerAndToughnessBonus(game, permanent, creature) {
       return isOfChosenColour(game, permanent, creature.card) ? 1 : 0;

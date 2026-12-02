@@ -272,6 +272,47 @@ export function makeDefenderSacrifice(
     defender.podRemove(permanent, 'sacrifice');
 }
 
+/** Deals `damage` to up to `count` of the opponents' creatures and planeswalkers that it kills, the biggest threat's
+ *  most valuable first (Crackle with Power). */
+export function damagePermanents(
+  table: PodTable,
+  game: Game<unknown>,
+  count: number,
+  damage: number,
+  sourceName: string,
+): void {
+  const targets = table
+    .livingOpponents(table.playerOf(game))
+    .flatMap((opponent) => {
+      const opponentGame = table.games[opponent];
+      return opponentGame.battlefield
+        .filter(
+          (permanent) =>
+            (opponentGame.isCreatureNow(permanent) &&
+              opponentGame.toughness(permanent) <= damage) ||
+            (permanent.card.types.has('planeswalker') &&
+              (permanent.loyalty ?? 0) <= damage),
+        )
+        .map((permanent) => ({
+          opponent,
+          permanent,
+          value:
+            opponentGame.cardValue(permanent.card) + table.threats[opponent],
+        }));
+    })
+    .sort((first, second) => second.value - first.value)
+    .slice(0, count);
+  for (const { opponent, permanent } of targets) {
+    table.sayAs(
+      opponent,
+      `${sourceName}: ${permanent.card.name} is destroyed`,
+      'note',
+      [sourceName, permanent.card.name],
+    );
+    table.games[opponent].podRemove(permanent, 'destroy');
+  }
+}
+
 /** Every opponent's tapped creatures are destroyed (Ob Nixilis, the Ascended). Returns how many. */
 export function destroyTappedCreatures(
   table: PodTable,

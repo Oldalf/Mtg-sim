@@ -23,7 +23,7 @@ export function triggersOfCreatureEntering(
 ): void {
   if (!game.isCreatureNow(entering)) return;
   for (let i = 0; i < game.countOnBattlefield(CATHARS_CRUSADE); i++)
-    for (const creature of game.creatures()) creature.counters += 1;
+    for (const creature of game.creatures()) game.addCounters(creature, 1);
   if (game.isOnBattlefield(AYARA) && coloursOf(entering.card).includes('B')) {
     game.drainEach(1);
     game.gainLife(1);

@@ -368,6 +368,7 @@ export interface CardRules {
     game: GameCore,
     permanent: Permanent,
     land: Permanent,
+    produced: Record<string, number>,
   ): void;
   /** While it is on the battlefield: what an opponent would lose is multiplied by this (Bloodletter of Aclazotz: 2). */
   opponentLifeLossMultiplier?(game: GameCore, permanent: Permanent): number;
@@ -400,6 +401,8 @@ export interface CardRules {
   whenItCountersSpell?(game: GameCore, countered: CardDef): void;
   /** At the beginning of our second main phase, while it is on the battlefield (Scheming Silvertongue). */
   onOurSecondMainPhase?(game: GameCore, permanent: Permanent): void;
+  /** At the beginning of our first main phase, while it is on the battlefield (Ripples of Undeath). */
+  onOurFirstMainPhase?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our end step, while it is on the battlefield. */
   onEndStep?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of another player's end step (a goldfish opponent's or a pod player's), while it is on the
@@ -1146,12 +1149,13 @@ export function costReductionFromPermanents(
 export function landTappedForManaTriggers(
   game: GameCore,
   land: Permanent,
+  produced: Record<string, number>,
 ): void {
   for (const permanent of game.battlefield.slice()) {
     const rules = rulesOf(permanent.card);
     if (rules?.onLandTappedForMana)
       runTrigger(game, permanent, () =>
-        rules.onLandTappedForMana!(game, permanent, land),
+        rules.onLandTappedForMana!(game, permanent, land, produced),
       );
   }
 }
@@ -1229,6 +1233,18 @@ export function makesAllLandsCreatures(game: GameCore): boolean {
 
 /** Our permanents' "at the beginning of your second main phase" triggers. Entering our second main phase runs them
  *  (turn.ts moveToStep). */
+export function firstMainPhaseTriggers(game: GameCore): void {
+  for (const permanent of game.orderSimultaneousTriggers(
+    game.battlefield.slice(),
+  )) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOurFirstMainPhase)
+      runTrigger(game, permanent, () =>
+        rules.onOurFirstMainPhase!(game, permanent),
+      );
+  }
+}
+
 export function secondMainPhaseTriggers(game: GameCore): void {
   for (const permanent of game.orderSimultaneousTriggers(
     game.battlefield.slice(),

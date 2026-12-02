@@ -90,7 +90,7 @@ export const DRAW_TRIGGERS: CardRules[] = [
     names: ['Ominous Seas'],
     // a foreshadow counter; eight make an 8/8 Kraken at once (they do nothing else, and the Kraken is better sooner)
     onWeDrawCard(game, seas) {
-      seas.otherCounters = (seas.otherCounters ?? 0) + 1;
+      game.addOtherCounters(seas, 1);
       while (game.activateAbility(seas, 'kraken'));
     },
     activatedAbilities: [

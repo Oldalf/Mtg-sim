@@ -148,7 +148,7 @@ export function activateLiliana(
   if (!card) return false;
   game.lilianaUsed = true;
   game.reanimate(card);
-  permanent.counters += 1;
+  game.addCounters(permanent, 1);
   return true;
 }
 
@@ -172,7 +172,7 @@ export function activateGrist(game: MerenGame, permanent: Permanent): boolean {
       game.putCard(permanent.card, 'graveyard');
     }
   } else {
-    permanent.counters += 1;
+    game.addCounters(permanent, 1);
     game.createTokens(TOKENS.insect);
     game.millOurselves(1);
   }
@@ -239,6 +239,6 @@ export function escapeWoeStrider(game: MerenGame, card: CardDef): boolean {
     game.putCard(exiledCard, 'exile');
   }
   const permanent = game.reanimate(card);
-  permanent.counters += 2;
+  game.addCounters(permanent, 2);
   return true;
 }

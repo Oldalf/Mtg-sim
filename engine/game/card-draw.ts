@@ -148,7 +148,7 @@ export function landfallOfCommonCards(game: GameCore): void {
 /** We sacrificed a Clue: Tireless Tracker gets a +1/+1 counter. */
 export function clueSacrificed(game: GameCore): void {
   const tracker = game.findPermanent(TIRELESS_TRACKER);
-  if (tracker) tracker.counters += 1;
+  if (tracker) game.addCounters(tracker, 1);
 }
 
 // ================================================================ outlets that draw

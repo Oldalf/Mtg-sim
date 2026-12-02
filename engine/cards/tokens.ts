@@ -54,6 +54,8 @@ export const GREAT_BIRD = makeToken('Bird', 3, 3, 'white', ['flying']);
 
 /** Desolation Twin's. */
 export const ELDRAZI = makeToken('Eldrazi', 10, 10);
+/** Terastodon's. */
+export const ELEPHANT = makeToken('Elephant', 3, 3, 'green');
 /** Ob Nixilis, the Ascended's. */
 export const FLYING_ANGEL = makeToken('Angel', 4, 4, 'white', ['flying']);
 /** Koma, World-Eater's. */

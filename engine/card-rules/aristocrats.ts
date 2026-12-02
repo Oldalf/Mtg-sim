@@ -148,11 +148,12 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Elenda, the Dusk Rose'],
-    onOurPermanentDies(_game, permanent, dead) {
-      if (permanent !== dead && dead.card.isCreature) permanent.counters += 1;
+    onOurPermanentDies(game, permanent, dead) {
+      if (permanent !== dead && dead.card.isCreature)
+        game.addCounters(permanent, 1);
     },
-    onOtherPlayersCreatureDies(_game, permanent) {
-      permanent.counters += 1;
+    onOtherPlayersCreatureDies(game, permanent) {
+      game.addCounters(permanent, 1);
     },
     onDies(game, permanent) {
       game.createTokens(LIFELINK_VAMPIRE, game.power(permanent));
@@ -176,12 +177,12 @@ export const ARISTOCRATS: CardRules[] = [
     // her attack picks by battlefieldValue
     onOurPermanentDies(game, permanent, dead) {
       if (game.isSacrificing && permanent !== dead) {
-        permanent.counters += 1;
+        game.addCounters(permanent, 1);
         game.gainLife(1);
       }
     },
     onOtherPlayerSacrifices(game, permanent) {
-      permanent.counters += 1;
+      game.addCounters(permanent, 1);
       game.gainLife(1);
     },
     onAttacks(game, permanent) {
@@ -266,7 +267,7 @@ function pingOpponentClosestToDead(game: GameCore): void {
 
 /** Put a +1/+1 counter on each Vampire we control. */
 export function addCounterToEachVampire(game: GameCore): void {
-  for (const vampire of vampiresOf(game)) vampire.counters += 1;
+  for (const vampire of vampiresOf(game)) game.addCounters(vampire, 1);
 }
 
 function vampiresOf(game: GameCore): Permanent[] {

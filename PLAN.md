@@ -18,8 +18,8 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1b.5a | [U1b step 5a](#5a-engine-pieces-the-cards-wait-for) | Engine pieces the cards wait for, then the cards that wait on them | Opus 5.5 | Done 2026-12-01 (`f0e9acb`..`99a6ada`) |
 | 1b.5b | [U1b step 5b](#5b-the-other-players-half-a-pod) | The other players' half of a card (a pod) | Opus 5.5 | Done 2026-12-01 (`cb46fae`..) |
 | 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | Done 2026-12-02 (Codie baseline to re-record) |
-| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | **Next** |
-| 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | |
+| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | Done 2026-12-02 (baselines to re-record) |
+| 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | **Next** |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
@@ -126,13 +126,13 @@ Done 2026-12-02, one commit per deck's cards (Thantis, Ardyn, Helga, then Meren,
 
 #### 5d. The wrong card, source or timing
 
-Six (one of the milled lands), Ripples of Undeath (first main phase, one of the milled cards, {1} and 3 life), Geode Rager (a land gone at once still triggers), Caged Sun (any land making the colour), Jet Medallion (hybrid and {B/P} black spells), Ancient Cellarspawn (Horrors and Nightmares), Kozilek, the Broken Reality's colourless check (a token's colours), Doubling Season and Nyxbloom Ancient (every counter and mana source), Crackle with Power (creatures and planeswalkers too), Lotus Cobra's colour (the deck's choice), Shriekmaw (nonartifact, nonblack), Terastodon on our own permanents, a creature cast from a graveyard for Liliana, the Repentant's count, Pensive Professor's mana really spent (it counts the mana value).
+Done 2026-12-02. New hook `onOurFirstMainPhase` (Ripples), choices `cardToTakeFromRipples`, `landfallManaColour` (Aesi picks), `permanentsToTradeForElephants`, `podDamagePermanents` (Crackle with Power), `isBlackCard` (hybrid and Phyrexian black: Jet Medallion, Shriekmaw), `produced` mana to `onLandTappedForMana` (Caged Sun), every counter through `addCounters` / `addOtherCounters` (so Doubling Season doubles them, Beastmaster Ascension's too, and Pensive Professor draws for them), planeswalker loyalty and spell-only mana multiplied, a permanent spell's mana really paid (`weCastSpellSpending`). Twilight Diviner was no gap: a card cast from a graveyard already enters from it. Left: a saga's lore counters are not doubled. Numbers, goldfish 4,000 games (win turn average): Teval 9.70 to 9.71, Ardyn 11.09 both, Helga 10.47 to 10.49, Thantis 12.22 both, Meren 9.30 both, Mike 8.98 both (1 of 600 regress seeds differ), DnD 10.14 both; pods of 400 games all within the noise. The Mike and Codie baselines and the saved pod run are waiting for approval.
 
 #### 5e. Behaviour fixes
 
 - The once-each-turn record cleared every turn for every deck (Meren clears it at each opponent's upkeep; clearing it every turn changes Edgar's pod games: Baron Bertram could trigger again on an opponent's turn).
 - Summer Bloom's extra land drops in the engine's own land play (`extraLandDropsThisTurn` is counted only by Aesi; Explore already plays its land at once).
-- Beastmaster Ascension's counters doubled.
+- ~~Beastmaster Ascension's counters doubled.~~ (done in 5d)
 - Buried Alive triggering Sidisi and the Grave-Reaver.
 
 ## U2. One board, not two (Sonnet 5.5)

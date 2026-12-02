@@ -63,7 +63,10 @@ const room = (
 function counterOnBestCreature(game: GameCore, count: number): void {
   const creatures = game.creatures();
   if (!creatures.length) return;
-  firstMax(creatures, (creature) => game.power(creature)).counters += count;
+  game.addCounters(
+    firstMax(creatures, (creature) => game.power(creature)),
+    count,
+  );
 }
 
 function eachOpponentLoses(game: GameCore, amount: number): void {
@@ -128,7 +131,7 @@ function bestOfTopTenOntoBattlefield(game: GameCore): void {
     const best = firstMax(creatures, (card) => game.reanimationValue(card));
     game.say('  onto the battlefield', best);
     game.takeCard(best, 'library');
-    game.enter(best, 'library').counters += 3;
+    game.addCounters(game.enter(best, 'library'), 3);
   }
   game.shuffle();
 }

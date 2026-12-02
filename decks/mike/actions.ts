@@ -46,7 +46,7 @@ export function levelUpWizardClass(
   effect: () => void,
 ): boolean {
   if (!game.pay(Cost.parse(cost))) return false;
-  permanent.counters += 1;
+  game.addCounters(permanent, 1);
   effect();
   return true;
 }
@@ -70,7 +70,7 @@ export function activateJacePlusOne(
   permanent: Permanent,
 ): boolean {
   permanent.exhausted = true;
-  permanent.counters += 1;
+  game.addCounters(permanent, 1);
   const mill = game.library.length > 3 && game.hasMillWinPiece();
   if (mill) {
     for (let i = 0; i < 2 && game.library.length; i++)

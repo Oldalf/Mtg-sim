@@ -35,7 +35,6 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Firebender Ascension'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a counter doubler doesn't double the quest counters (Permanent.otherCounters).
     onEnter(game) {
       game.createTokens(FIREBENDING_SOLDIER);
     },
@@ -43,8 +42,8 @@ export const ATTACK_TRIGGERS: CardRules[] = [
       for (const attacker of attackers) {
         const firebending = firebendingOf(attacker);
         if (firebending === 0) continue;
-        permanent.otherCounters = (permanent.otherCounters ?? 0) + 1;
-        if (permanent.otherCounters >= FIREBENDER_QUEST_COUNTERS) {
+        game.addOtherCounters(permanent, 1);
+        if (permanent.otherCounters! >= FIREBENDER_QUEST_COUNTERS) {
           game.pool.R += firebending;
           game.say(`  ${permanent.card.name} copies firebending`);
         }
@@ -121,9 +120,9 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Beastmaster Ascension'],
-    onWeAttack(_game, permanent, attackers) {
-      // a quest counter for each attacking creature (put on directly: as the deck had it, a doubler doesn't double them)
-      permanent.counters += attackers.length;
+    onWeAttack(game, permanent, attackers) {
+      // a quest counter for each attacking creature
+      game.addCounters(permanent, attackers.length);
     },
     powerAndToughnessBonus(_game, permanent) {
       return permanent.counters >= 7 ? 5 : 0;

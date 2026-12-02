@@ -132,7 +132,7 @@ function returnFromExile(
 ): Permanent {
   game.takeCard(card, 'exile');
   const returned = game.enter(card, 'exile', { tapped: options.tapped });
-  if (options.counters) returned.counters += options.counters;
+  if (options.counters) game.addCounters(returned, options.counters);
   return returned;
 }
 

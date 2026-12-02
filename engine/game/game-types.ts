@@ -345,6 +345,13 @@ export interface Arena {
   announceDiscards(game: Game<unknown>, count: number): void;
   /** A creature of ours entered: each other living player's `onOtherPlayersCreatureEnters` runs. */
   announceCreatureEnters(game: Game<unknown>, permanent: Permanent): void;
+  /** Deals `damage` to up to `count` of the opponents' creatures and planeswalkers that it kills. */
+  damagePermanents(
+    game: Game<unknown>,
+    count: number,
+    damage: number,
+    sourceName: string,
+  ): void;
   /** Destroys the opponents' tapped creatures (Ob Nixilis, the Ascended). Returns how many. */
   destroyTappedCreatures(game: Game<unknown>): number;
   /** Opponent `slot` manifests up to `count` cards from its hand. Returns how many. */

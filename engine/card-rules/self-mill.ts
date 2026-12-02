@@ -6,7 +6,7 @@
 import type { CardDef } from '../cards/cards';
 import * as C from '../cards/cards';
 import { TREASURE, ZOMBIE, ZOMBIE_DRUID } from '../cards/tokens';
-import { makeTokenCopy } from '../cards/cards';
+import { Cost, makeTokenCopy } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
@@ -138,11 +138,11 @@ export const SELF_MILL: CardRules[] = [
   },
   {
     names: ['Six'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the land comes from anywhere in the graveyard (the card: one of the three
-    // milled).
+    // may put a land card from among the three milled into our hand
     onAttacks(game) {
-      game.millOurselves(3);
-      const land = game.graveyard.find((card) => card.land !== null);
+      const land = game
+        .millOurselves(3)
+        .find((card) => card.land !== null && game.graveyard.includes(card));
       if (land) {
         game.takeCard(land, 'graveyard');
         game.putCard(land, 'hand');
@@ -239,11 +239,17 @@ export const SELF_MILL: CardRules[] = [
   },
   {
     names: ['Ripples of Undeath'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: at upkeep (the card: the first main phase); the creature card comes from the
-    // whole graveyard, for 3 life above 15 (the card: one of the milled cards, for {1} and 3 life).
-    onUpkeep(game) {
-      game.millOurselves(3);
-      if (game.myLife > 15) returnBestCreatureCardToHand(game, 3);
+    // first main phase: mill three, then may pay {1} and 3 life for one of them (cardToTakeFromRipples)
+    onOurFirstMainPhase(game) {
+      const milled = game
+        .millOurselves(3)
+        .filter((card) => game.graveyard.includes(card));
+      const card = game.cardToTakeFromRipples(milled);
+      if (!card || !game.pay(Cost.parse('{1}'), false)) return;
+      game.myLife -= 3;
+      game.takeCard(card, 'graveyard');
+      game.putCard(card, 'hand');
+      game.say('Ripples of Undeath ->', card);
     },
   },
   {

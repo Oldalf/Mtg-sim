@@ -14,6 +14,7 @@ import {
   beginningOfCombatTriggers,
   rulesOf,
   secondMainPhaseTriggers,
+  firstMainPhaseTriggers,
 } from '../card-rules/card-rules';
 
 /** Draws the opening hand: one free mulligan (a new 7), then London (draw 7, put cards back), kept by the deck's
@@ -190,6 +191,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
   if (step !== 'combat') endCombatForOurCreatures(game);
   game.onEnterStep(step);
   if (step === 'combat') beginningOfCombatTriggers(game);
+  if (step === 'main1' && game.isOurTurn()) firstMainPhaseTriggers(game);
   if (step === 'main2' && game.isOurTurn()) secondMainPhaseTriggers(game);
   if (step === 'end') game.endStepTriggersOfTheGame();
 }

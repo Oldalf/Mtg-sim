@@ -63,11 +63,8 @@ export const LANDFALL: CardRules[] = [
   },
   {
     names: ['Geode Rager'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a land that is gone at once (Evolving Wilds) doesn't trigger it (the card: it
-    // does).
-    onLandfall(game, _permanent, land) {
-      if (game.battlefield.includes(land))
-        game.podGoadStrongestOpponentsCreatures();
+    onLandfall(game) {
+      game.podGoadStrongestOpponentsCreatures();
     },
   },
   {
@@ -96,11 +93,10 @@ export const LANDFALL: CardRules[] = [
   },
   {
     names: ['Lotus Cobra'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its "any colour" mana is always blue or green (the colours of Aesi, who plays it): a deck of other colours needs a colour choice hook here
-    onLandfall(game) {
-      // one mana of any colour: blue or green, whichever the pool has less of
-      if (game.pool.U <= game.pool.G) game.pool.U += 1;
-      else game.pool.G += 1;
+    // one mana of any colour: the deck's choice (landfallManaColour)
+    onLandfall(game, permanent) {
+      const colour = game.landfallManaColour(permanent);
+      game.pool[colour as keyof typeof game.pool] += 1;
     },
   },
   {
@@ -122,8 +118,8 @@ export const LANDFALL: CardRules[] = [
   },
   {
     names: ['Khalni Heart Expedition'],
-    onLandfall(_game, permanent) {
-      permanent.counters += 1; // a quest counter
+    onLandfall(game, permanent) {
+      game.addCounters(permanent, 1); // a quest counter
     },
     activatedAbilities: [
       {

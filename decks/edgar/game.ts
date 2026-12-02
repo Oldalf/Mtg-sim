@@ -328,7 +328,10 @@ export class EdgarGame extends CreatureDeckGame {
     if (heraldsHorn) upkeepTriggerOf(this, heraldsHorn);
     const vampires = this.vampires();
     if (this.isOnBattlefield(SORIN) && vampires.length)
-      firstMax(vampires, (vampire) => this.power(vampire)).counters += 1;
+      this.addCounters(
+        firstMax(vampires, (vampire) => this.power(vampire)),
+        1,
+      );
     if (this.isOnBattlefield(ELDRAZI_MONUMENT)) {
       const fodder = spareFodder(this, [], true).find(
         (spare) => spare.card.isCreature,

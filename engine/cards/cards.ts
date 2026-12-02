@@ -586,6 +586,14 @@ export function loadDecklist(file: string): Decklist {
 
 /** A card's colours: the coloured mana symbols in its cost, or a creature token's colours (makeToken). Hybrid {U/B}
  *  counts as blue and black. */
+/** Is the card black (a black pip in its mana cost, hybrid or Phyrexian too)? */
+export function isBlackCard(card: CardDef): boolean {
+  const manaCost = cardDatabase()[card.name]?.mana_cost;
+  return manaCost !== undefined
+    ? manaCost.includes('B')
+    : coloursOf(card).includes('B');
+}
+
 export function coloursOf(card: CardDef): ('W' | 'U' | 'B' | 'R' | 'G')[] {
   const tokenColours = card.tokenFace?.colours ?? [];
   const isColour = (pips: number, word: string) =>

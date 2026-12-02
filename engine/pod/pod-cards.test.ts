@@ -634,6 +634,41 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // Caged Sun, Jet Medallion, Doubling Season, Crackle with Power, Terastodon, Ripples of Undeath (U1b step 5d)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    putOnBattlefield(meren, 'Caged Sun');
+    putOnBattlefield(meren, 'Jet Medallion');
+    const swamp = putOnBattlefield(meren, 'Swamp');
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    meren.tap(swamp, 'B');
+    const blackPips = meren.pool.B;
+    const rrikCost = meren.effectiveCost(
+      C.get("K'rrik, Son of Yawgmoth"),
+    ).manaValue;
+    putOnBattlefield(meren, 'Doubling Season');
+    const food = putOnBattlefield(meren, 'Khalni Heart Expedition');
+    meren.addCounters(food, 1);
+    putOnBattlefield(mike, 'Llanowar Elves');
+    putOnBattlefield(mike, 'Grave Titan');
+    meren.podDamagePermanents(1, 5, 'Crackle with Power');
+    meren.library = [C.get('Island'), C.get('Island'), C.get('Island')];
+    meren.graveyard = [];
+    meren.myLife = 40;
+    meren.hand = [];
+    meren.pool.C = 1;
+    meren.enterStep('main1');
+    check(
+      "Caged Sun (black) doubles a Swamp's mana; Jet Medallion cuts K'rrik; Doubling Season doubles a quest counter; Crackle kills the Elves",
+      [blackPips, rrikCost, food.counters, names(mike.creatures())],
+      [2, 6, 2, ['Grave Titan']],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),

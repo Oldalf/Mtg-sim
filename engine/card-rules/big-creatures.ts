@@ -4,7 +4,8 @@
  * cast picks is the deck's (battlefieldValue).
  */
 import type { CardDef } from '../cards/cards';
-import { ELDRAZI, FLYING_ANGEL, KOMAS_COIL } from '../cards/tokens';
+import { ELDRAZI, ELEPHANT, FLYING_ANGEL, KOMAS_COIL } from '../cards/tokens';
+import { coloursOf } from '../cards/cards';
 import type { Answer } from '../game/answers';
 import type { CardRules } from './card-rules';
 
@@ -81,8 +82,6 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Kozilek, the Broken Reality'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "colourless" is a card without coloured pips, so every token counts (even a
-    // blue Koma's Coil).
     // two players (the opponents with the most cards) manifest two cards each; we draw a card for each (a goldfish
     // opponent always has two)
     whenCast(game) {
@@ -100,7 +99,7 @@ export const BIG_CREATURES: CardRules[] = [
       game.draw(manifested);
     },
     powerAndToughnessBonus(_game, permanent, creature) {
-      return creature !== permanent && hasNoColouredPips(creature.card)
+      return creature !== permanent && coloursOf(creature.card).length === 0
         ? { power: 3, toughness: 2 }
         : 0;
     },
@@ -174,14 +173,18 @@ export const BIG_CREATURES: CardRules[] = [
   },
   {
     names: ['Terastodon'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: it never destroys our own permanents (for the Elephants).
+    // up to three noncreature permanents: the opponents' threats (a pod), then ours we trade for the Elephants
     onEnter(game, permanent) {
-      game.podSnipeUpTo(
+      const destroyed = game.podSnipeUpTo(
         DESTROY_NONCREATURE_PERMANENT,
         permanent.card.name,
         3,
         TERASTODON_MINIMUM_TARGET_VALUE,
       );
+      for (const own of game.permanentsToTradeForElephants(3 - destroyed)) {
+        game.dies(own);
+        game.createTokens(ELEPHANT);
+      }
     },
   },
   {
@@ -261,16 +264,3 @@ export const BIG_CREATURES: CardRules[] = [
     },
   },
 ];
-
-function hasNoColouredPips(card: CardDef): boolean {
-  const cost = card.cost;
-  return (
-    cost.white +
-      cost.blue +
-      cost.black +
-      cost.red +
-      cost.green +
-      cost.hybrid ===
-    0
-  );
-}

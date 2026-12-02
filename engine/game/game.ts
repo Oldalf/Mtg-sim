@@ -6,7 +6,7 @@
  * A deck subclasses Game. It may override the pod hooks too: evasion(), blockValue(), fogPrevent(), podClose(),
  * podShield(), winAttempt(), podWinStopped(), combatHit().
  */
-import { Cost, CardDef } from '../cards/cards';
+import { Cost, CardDef, isBlackCard } from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS } from './answers';
 import {
   annihilatorOf,
@@ -215,6 +215,14 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   override podDestroyTappedCreatures(): number {
     return this.inArena() ? this.arena!.destroyTappedCreatures(this) : 0;
+  }
+  override podDamagePermanents(
+    count: number,
+    damage: number,
+    sourceName: string,
+  ): void {
+    if (this.inArena())
+      this.arena!.damagePermanents(this, count, damage, sourceName);
   }
   override podAnnounceCast(card: CardDef): void {
     if (this.inArena()) this.arena!.announceCast(this, card);
@@ -519,7 +527,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     for (const x of answer.not ?? []) {
       if (x === 'artifact' && permanent.card.types.has('artifact'))
         return false;
-      if (x === 'black' && permanent.card.cost.black > 0) return false;
+      if (x === 'black' && isBlackCard(permanent.card)) return false;
       if (x === 'counters' && permanent.counters !== 0) return false;
     }
     return true;

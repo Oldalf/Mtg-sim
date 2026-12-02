@@ -150,9 +150,9 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   {
     names: ['Prize Pig'],
     // its ribbon counters (Permanent.otherCounters)
-    onWeGainLife(_game, permanent, amount) {
-      permanent.otherCounters = (permanent.otherCounters ?? 0) + amount;
-      if (permanent.otherCounters >= 3) {
+    onWeGainLife(game, permanent, amount) {
+      game.addOtherCounters(permanent, amount);
+      if (permanent.otherCounters! >= 3) {
         permanent.otherCounters = 0;
         permanent.tapped = false;
       }

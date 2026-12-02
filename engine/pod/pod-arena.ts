@@ -28,6 +28,7 @@ import {
   goadBestCreature,
   makeDefenderSacrifice,
   destroyTappedCreatures,
+  damagePermanents,
   manifestFromHand,
   exileTopCards,
   greatestManaValueInExile,
@@ -138,6 +139,10 @@ export function buildArena(table: PodTable): Arena {
             table.opponentsOf[opponent].indexOf(searcher),
           );
       }),
+    damagePermanents: (game, count, damage, sourceName) =>
+      table.runOffTurn(() =>
+        damagePermanents(table, game, count, damage, sourceName),
+      ),
     destroyTappedCreatures: (game) =>
       table.runOffTurn(() => destroyTappedCreatures(table, game)),
     manifestFromHand: (game, slot, count) =>

@@ -105,6 +105,11 @@ export class AesiGame extends Game<AesiGame> {
     return this.config.smart_mulligan ? MULLIGAN : null;
   }
   override colors = ['G', 'U'];
+
+  /** Lotus Cobra's mana: blue or green, whichever the pool has less of (blue on a tie). */
+  override landfallManaColour(_source: Permanent): string {
+    return this.pool.U <= this.pool.G ? 'U' : 'G';
+  }
   dropsUsed = 0; // land drops used this turn
   infMana = false; // a loop gives endless mana this turn
   comboKey: string | null = null; // the loop solver skips a board it has already looked at
@@ -613,7 +618,7 @@ export class AesiGame extends Game<AesiGame> {
     for (const permanent of this.battlefield.filter(
       (otherPermanent) => otherPermanent.card.name === SAGA,
     )) {
-      permanent.counters += 1;
+      this.addCounters(permanent, 1);
       if (permanent.counters === 2) this.gainLife(3);
       else if (permanent.counters >= 3) permanent.transformed = true; // Likeness of the Seeker (a 3/3 nobody minds)
     }

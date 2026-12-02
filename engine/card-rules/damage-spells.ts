@@ -15,9 +15,8 @@ export const DAMAGE_SPELLS: CardRules[] = [
   },
   {
     names: ['Crackle with Power'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: it targets only opponents, those with the most life first (never creatures or
-    // planeswalkers).
-    resolve(game, _spell, howCast) {
+    // up to X targets: the opponents with the most life first, then creatures and planeswalkers it kills (a pod)
+    resolve(game, spell, howCast) {
       const xValue = xValueOf(howCast);
       const targets = game.life
         .map((life, slot) => ({ life, slot }))
@@ -25,6 +24,12 @@ export const DAMAGE_SPELLS: CardRules[] = [
         .sort((first, second) => second.life - first.life)
         .slice(0, xValue);
       for (const { slot } of targets) game.damageOpponent(slot, 5 * xValue);
+      if (xValue > targets.length)
+        game.podDamagePermanents(
+          xValue - targets.length,
+          5 * xValue,
+          spell.name,
+        );
     },
   },
   {

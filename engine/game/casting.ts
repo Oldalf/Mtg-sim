@@ -142,7 +142,7 @@ export function castPermanentSpell(
   if (fromZone === 'graveyard')
     game.sayEvent('cast', 'cast from the graveyard', card);
   else game.sayEvent('cast', 'cast', card);
-  game.weCastSpell(card);
+  game.weCastSpellSpending(card, cost.manaValue);
   if (game.podCounters(card)) {
     // countered: a commander goes back to the command zone (its tax still counts this cast)
     game.putCard(card, fromCommand ? 'command' : 'graveyard');

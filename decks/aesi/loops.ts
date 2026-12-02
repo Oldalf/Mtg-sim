@@ -542,7 +542,7 @@ export function dumpLandsFromHand(game: AesiGame): boolean {
   }
   for (const anotherPermanent of game.battlefield)
     if (anotherPermanent.card.name === KHALNI)
-      anotherPermanent.counters += landCount;
+      game.addCounters(anotherPermanent, landCount);
   game.say(`LOOP: ${landCount} land(s) from hand onto the battlefield`);
   return true;
 }

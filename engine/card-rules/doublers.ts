@@ -6,8 +6,7 @@ import type { CardRules } from './card-rules';
 export const DOUBLERS: CardRules[] = [
   {
     names: ['Doubling Season'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only counters put through GameCore.addCounters double (planeswalker loyalty,
-    // and counters a rule adds directly, don't).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a saga's lore counters are not doubled.
     tokenMultiplier: () => 2,
     counterMultiplier: () => 2,
   },
@@ -17,7 +16,6 @@ export const DOUBLERS: CardRules[] = [
   },
   {
     names: ['Nyxbloom Ancient'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: every source tapped through GameCore.tap makes three times the mana.
     manaMultiplier: () => 3,
   },
 ];

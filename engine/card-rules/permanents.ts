@@ -56,7 +56,6 @@ export const PERMANENTS: CardRules[] = [
     // Increment: a spell with more mana spent than its power or toughness gives it a +1/+1 counter, and the counter
     // draws a card. The mana spent: what an instant or sorcery was paid (none for a free copy), a permanent spell's
     // mana value.
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a permanent spell's mana really spent (cost reductions, X).
     names: ['Pensive Professor'],
     onWeCastSpell(game, professor, spell) {
       const smaller = Math.min(
@@ -282,7 +281,7 @@ export const PERMANENTS: CardRules[] = [
     onEnter(game, permanent) {
       // enters with X fire counters
       if (game.xOfSpellBeingCast > 0)
-        permanent.otherCounters = game.xOfSpellBeingCast;
+        game.addOtherCounters(permanent, game.xOfSpellBeingCast);
     },
     // damage from our sources to an opponent: plus its fire counters
     extraDamageToAnOpponent(_game, permanent) {
@@ -325,7 +324,6 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Shriekmaw'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its target is the biggest threat's best creature: nonartifact and nonblack are not checked
     onEnter(game) {
       game.podSnipe(SHRIEKMAW, 'Shriekmaw');
     },

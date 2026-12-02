@@ -22,7 +22,7 @@ export function triggerOnOpponentCast(
 ): void {
   for (const permanent of watcher.battlefield.slice()) {
     if (permanent.name === TAUREAN_MAULER) {
-      permanent.counters += 1;
+      watcher.addCounters(permanent, 1);
       watcher.say(`${spell.name} was cast: +1/+1 counter on`, permanent.card);
     } else if (permanent.name === RURIC_THAR && !spell.isCreature) {
       watcher.say(

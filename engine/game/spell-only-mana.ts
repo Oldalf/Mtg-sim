@@ -6,7 +6,7 @@
  */
 import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
-import { rulesOf } from '../card-rules/card-rules';
+import { multiplierFromPermanents, rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
 import type { Permanent } from './game-types';
 
@@ -20,7 +20,12 @@ export function spellOnlyManaSource(
   for (const permanent of game.battlefield) {
     const manaFor = rulesOf(permanent.card)?.spellOnlyMana;
     if (!manaFor || permanent.tapped || permanent.sick) continue;
-    const amount = manaFor(game, permanent, spell);
+    // "if you tap a permanent for mana, it produces three times as much" (Nyxbloom Ancient)
+    const amount =
+      manaFor(game, permanent, spell) *
+      (game.mayHaveStaticEffects
+        ? multiplierFromPermanents(game, 'manaMultiplier')
+        : 1);
     if (amount > 0) return { source: permanent, amount };
   }
   return null;

@@ -174,8 +174,7 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
     // {C}) are not modelled.
     onEnter(game, rasputin) {
       // its dream counters (Permanent.otherCounters), one for each opponent
-      rasputin.otherCounters =
-        (rasputin.otherCounters ?? 0) + game.countOpponentsAlive();
+      game.addOtherCounters(rasputin, game.countOpponentsAlive());
     },
     activatedAbilities: [
       {
@@ -243,7 +242,10 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
     onLeaves(game) {
       const creatures = game.creatures();
       if (creatures.length)
-        firstMax(creatures, (creature) => game.power(creature)).counters += 1;
+        game.addCounters(
+          firstMax(creatures, (creature) => game.power(creature)),
+          1,
+        );
       else game.scry(2);
     },
   },
@@ -308,8 +310,7 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
       game.podSnipe(AIRBEND_A_CREATURE, permanent.card.name);
     },
     onAnotherOfOursEnters(game, permanent, entered) {
-      if (game.isCreatureNow(entered))
-        permanent.otherCounters = (permanent.otherCounters ?? 0) + 1;
+      if (game.isCreatureNow(entered)) game.addOtherCounters(permanent, 1);
     },
     onEndStep(game, permanent) {
       if ((permanent.otherCounters ?? 0) >= AIRBENDER_QUEST_COUNTERS)

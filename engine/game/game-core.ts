@@ -643,18 +643,27 @@ export abstract class GameCore<S = unknown> {
     const multiplier = this.mayHaveStaticEffects
       ? multiplierFromPermanents(this, 'manaMultiplier')
       : 1;
-    if (multiplier === 1) tapForMana(this, permanent, short);
-    else {
-      const poolBefore = { ...this.pool };
-      tapForMana(this, permanent, short);
-      for (const manaType of Object.keys(
-        this.pool,
-      ) as (keyof typeof this.pool)[])
+    const watchesLand = this.mayHaveStaticEffects && permanent.land !== null;
+    const poolBefore =
+      multiplier !== 1 || watchesLand ? { ...this.pool } : null;
+    tapForMana(this, permanent, short);
+    if (poolBefore === null) {
+      if (this.mayBeAffectedByOtherPlayers && permanent.land !== null)
+        otherPlayersLandTappedForManaTriggers(this, permanent);
+      return;
+    }
+    const manaTypes = Object.keys(this.pool) as (keyof typeof this.pool)[];
+    if (multiplier !== 1)
+      for (const manaType of manaTypes)
         this.pool[manaType] +=
           (multiplier - 1) * (this.pool[manaType] - poolBefore[manaType]);
+    if (watchesLand) {
+      // what the land produced, by colour (Caged Sun)
+      const produced: Record<string, number> = {};
+      for (const manaType of manaTypes)
+        produced[manaType] = this.pool[manaType] - poolBefore[manaType];
+      landTappedForManaTriggers(this, permanent, produced);
     }
-    if (this.mayHaveStaticEffects && permanent.land !== null)
-      landTappedForManaTriggers(this, permanent);
     if (this.mayBeAffectedByOtherPlayers && permanent.land !== null)
       otherPlayersLandTappedForManaTriggers(this, permanent);
   }
@@ -884,7 +893,11 @@ export abstract class GameCore<S = unknown> {
   putOntoBattlefield(permanent: Permanent): void {
     const startingLoyalty = rulesOf(permanent.card)?.startingLoyalty;
     if (permanent.loyalty === undefined && startingLoyalty !== undefined)
-      permanent.loyalty = startingLoyalty;
+      permanent.loyalty =
+        startingLoyalty *
+        (this.mayHaveStaticEffects
+          ? multiplierFromPermanents(this, 'counterMultiplier')
+          : 1);
     this.battlefield.push(permanent);
     if (hasStaticEffect(permanent.card)) this.mayHaveStaticEffects = true;
     this.moveRecorder?.noteCardArrived(
@@ -1255,7 +1268,7 @@ export abstract class GameCore<S = unknown> {
   ): Permanent {
     this.takeCardIfThere(card, 'graveyard');
     const permanent = this.enter(card, 'graveyard', { tapped: options.tapped });
-    if (options.counters) permanent.counters += options.counters;
+    if (options.counters) this.addCounters(permanent, options.counters);
     this.say('  reanimate', card);
     return permanent;
   }
@@ -1442,7 +1455,7 @@ export abstract class GameCore<S = unknown> {
     );
   }
   /** The top cards of our library into our graveyard. */
-  millOurselves(count: number): void {
+  millOurselves(count: number): CardDef[] {
     const milled: CardDef[] = [];
     for (let i = 0; i < count && this.library.length; i++) {
       const card = this.takeTopCardsOfLibrary(1)[0];
@@ -1451,7 +1464,38 @@ export abstract class GameCore<S = unknown> {
     }
     const creatureCards = milled.filter((card) => card.isCreature);
     if (creatureCards.length) millTriggers(this, creatureCards);
+    return milled;
   }
+  /** Ripples of Undeath: the card among those milled we pay {1} and 3 life for, or null. Default: the one we most
+   *  want in hand, while we have more than 15 life. */
+  cardToTakeFromRipples(milled: CardDef[]): CardDef | null {
+    if (this.myLife <= 15 || !milled.length) return null;
+    return firstMax(milled, (card) => this.returnToHandValue(card));
+  }
+  /** The colour of the one mana a landfall card adds (Lotus Cobra). Default: our colour the pool has least of. */
+  landfallManaColour(_source: Permanent): string {
+    return firstMin(
+      this.colors,
+      (colour) => this.pool[colour as keyof typeof this.pool],
+    );
+  }
+  /** Terastodon: up to `limit` noncreature permanents of ours to destroy for a 3/3 Elephant each. Default: our
+   *  noncreature tokens, then basic lands beyond the eighth. */
+  permanentsToTradeForElephants(limit: number): Permanent[] {
+    const tokens = this.battlefield.filter(
+      (permanent) => permanent.token && !permanent.card.isCreature,
+    );
+    const spareLands = this.landsOnBattlefield()
+      .filter((land) => land.card.land?.basic)
+      .slice(0, Math.max(0, this.landsOnBattlefield().length - 8));
+    return [...tokens, ...spareLands].slice(0, limit);
+  }
+  /** Crackle with Power: damage `count` of the opponents' creatures and planeswalkers that it kills (a pod only). */
+  podDamagePermanents(
+    _count: number,
+    _damage: number,
+    _sourceName: string,
+  ): void {}
   /** Land cards from our graveyard to the battlefield tapped: all of them, or the first few. One graveyard event. */
   returnLandsFromGraveyard(maxCount = Infinity): void {
     const lands = this.graveyard
@@ -1468,6 +1512,14 @@ export abstract class GameCore<S = unknown> {
     });
   }
   /** Puts counters on a permanent of ours (a doubler multiplies them). */
+  /** Counters that are not +1/+1 counters (quest, oil, ribbon...): a counter doubler doubles them too. */
+  addOtherCounters(permanent: Permanent, count: number): void {
+    permanent.otherCounters =
+      (permanent.otherCounters ?? 0) +
+      (this.mayHaveStaticEffects
+        ? count * multiplierFromPermanents(this, 'counterMultiplier')
+        : count);
+  }
   addCounters(permanent: Permanent, count: number): void {
     permanent.counters += this.mayHaveStaticEffects
       ? count * multiplierFromPermanents(this, 'counterMultiplier')
@@ -2842,7 +2894,7 @@ export abstract class GameCore<S = unknown> {
     )
       return;
     const returned = this.reanimate(permanent.card);
-    returned.counters -= 1;
+    this.addCounters(returned, -1);
   }
   /** The permanent card a card lets us put from hand onto the battlefield (Kodama of the East Tree), or null. Default:
    *  the nonland card we want most on the battlefield, else a land. */
