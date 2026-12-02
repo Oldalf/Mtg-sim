@@ -48,9 +48,21 @@ Rules for every task:
 
 Opus 5.5. U1b's last goal: the decks only decide, they never make a card do what its text says. On 2026-12-02 the decks still compared card names in about 146 places in 28 files (`grep -rn "card.name === \|name === '" decks --include=*.ts`, leaving out tests, candidates, Gale's kill search and Codie's solver). Most are strategy, which stays; some are rules (Meren's `onAttack` makes Avenger of the Fallen's mobilize Warriors; Helga's `resolveOther` still has a case for Explore, which the engine already resolves).
 
-1. Sort every hit into strategy (what to cast, keep, value; trigger order) or rule (what the card does). List the rules here, deck by deck.
-2. Move each rule to `engine/card-rules/` (with a test), and delete dead cases. One commit per deck; before / after numbers as for any card rule, ask before re-recording.
-3. Done when the remaining hits are all strategy. Update `ENGINE.md` "Cards still handled outside `card-rules/`" if the sort finds more of them.
+**The sort (2026-12-02).** Strategy, which stays: trigger orders, card values and tutor priorities, which creature attacks or stays home (Vnwxt without the Hand, Spore Frog), Gale's kill search, Codie's solver, Azula's combos, Aesi's loop planner (`loops.ts`, `land-drops.ts`), DnD's blink values and its Ephemerate shield, Edgar's choice of when to make Yahenni or the Pontiff indestructible, Sam & Frodo's sacrifice values. Goldfish stand-ins, which stay and are named as such: Meren's and Edgar's crackback, Codie's flat Mana Drain, Aesi's Eternal Dominion copies as a win and its one-token Snake army.
+
+Card rules still in a deck folder, to move (one commit per deck, with a test for each card):
+
+| Deck | Card rules in its folder |
+|---|---|
+| Helga, Teval | Dead code: Helga's `resolveOther` case for Explore and Teval's for Growth Spiral (the engine resolves both first). Teval's `onDies` gives Meren her experience counter (Meren's rule). |
+| Sam & Frodo | `resolve` codes Cultivate and Farseek (the engine's `LAND_SEARCH` has both), and what Swords to Plowshares, Path to Exile and the other removal do to our own Rapacious Guest. |
+| Meren | Avenger of the Fallen's mobilize, Wight of the Reliquary's and Fiend Artisan's +1/+1 per creature card, Ophiomancer's Snake. |
+| Mike | Living Conundrum's 10/10 with an empty library, Wizard Class's level and Jace's loyalty set on entering. |
+| Codie | Profane Tutor's suspend (the same mechanic as Aesi's Search for Tomorrow: one engine suspend for both); Brainstorm and Stock Up resolved by the deck (`spells.ts`), not the engine's rules. |
+| Edgar | The Vampire anthems (the lords, Vanquisher's Banner, Lord of Lineage's +2/+2), Eldrazi Monument (anthem, flying, indestructible, its upkeep sacrifice), Twilight Prophet, Sorin's +1, Black Market Connections (its modes are a choice). |
+| Aesi | Azusa's Many Journeys (its chapters), Invasion of Zendikar (two basics as it enters; defeated, Awakened Skyclave), Search for Tomorrow's suspend, Into the Wilds, Case of the Locked Hothouse solved, the ability-cost reducers (Biomancer's Familiar, Training Grounds, Heartstone: the engine's `reducesAbilityCostOf`), Fabled Passage's untapped basic. |
+
+Done when the table is empty: then the remaining card-name checks are all strategy. Update `ENGINE.md` "Cards still handled outside `card-rules/`" at the end.
 
 ## U2. One board, not two (Sonnet 5.5)
 
