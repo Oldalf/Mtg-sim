@@ -170,6 +170,7 @@ import {
   opponentUpkeepTriggers,
   otherPlayersEndStepTriggers,
   opponentSearchTriggers,
+  fightOrBecomeBlockedTriggers,
   opponentDiscardTriggers,
   otherPlayersCreatureEntersTriggers,
   isOurLifeGainStoppedByOtherPlayers,
@@ -2682,6 +2683,21 @@ export abstract class GameCore<S = unknown> {
   /** The mode a modal card takes (Junji's death trigger: modal-death-triggers.ts). Default: the first. */
   chooseMode(_source: CardDef, modes: string[]): string {
     return modes[0];
+  }
+  /** Our creatures fought or became blocked: Neyith of the Dire Hunt, Stormsurge Kraken. */
+  onOurCreaturesFightOrBecomeBlocked(creatures: Permanent[]): void {
+    if (this.mayHaveStaticEffects)
+      fightOrBecomeBlockedTriggers(this, creatures);
+  }
+  /** Neyith of the Dire Hunt: the creature whose power we double at combat for {2}{R/G}, or null for none. By default
+   *  the attack-ready creature with the greatest power. */
+  creatureToDoublePower(): Permanent | null {
+    const attackers = this.creatures().filter((creature) =>
+      this.canAttack(creature),
+    );
+    return attackers.length
+      ? firstMax(attackers, (creature) => this.power(creature))
+      : null;
   }
   /** The creature card a card returns from a graveyard (Junji), or null. Default: the one we want most on the
    *  battlefield. */

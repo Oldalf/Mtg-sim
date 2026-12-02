@@ -12,6 +12,11 @@ export const LEGIONS_LANDING = "Legion's Landing";
 /** Firebender Ascension copies the firebending triggers from this many quest counters on. */
 const FIREBENDER_QUEST_COUNTERS = 4;
 
+/** Glissa Sunslayer's modes. */
+export const GLISSA_DRAW = 'draw a card and lose 1 life';
+export const GLISSA_DESTROY_ENCHANTMENT = 'destroy an enchantment';
+export const GLISSA_REMOVE_COUNTERS = 'remove counters';
+
 export const ATTACK_TRIGGERS: CardRules[] = [
   {
     names: ['Shoreline Looter'],
@@ -48,7 +53,7 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Archon of Cruelty'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponent's sacrifice and discard are not modelled.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only a creature is sacrificed, never a planeswalker.
     onEnter(game) {
       archonStrikes(game);
     },
@@ -82,11 +87,29 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Glissa Sunslayer'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: always the draw mode, above 5 life (its other modes are not modelled).
-    onCombatDamageToPlayer(game) {
-      if (game.myLife <= 5) return;
-      game.draw(1);
-      game.loseLife(1);
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the counters it removes are only the -1/-1 counters on our permanents.
+    // "Choose one": which is the deck's choice (chooseMode)
+    onCombatDamageToPlayer(game, permanent) {
+      const mode = game.chooseMode(permanent.card, [
+        GLISSA_DRAW,
+        GLISSA_DESTROY_ENCHANTMENT,
+        GLISSA_REMOVE_COUNTERS,
+      ]);
+      if (mode === GLISSA_DRAW) {
+        game.draw(1);
+        game.loseLife(1);
+      } else if (mode === GLISSA_DESTROY_ENCHANTMENT)
+        game.podSnipe(
+          {
+            kind: 'removal',
+            instant: false,
+            hits: ['enchantment'],
+            how: 'destroy',
+            count: 1,
+          },
+          permanent.card.name,
+        );
+      else removeNegativeCounters(game);
     },
   },
   {
@@ -157,8 +180,26 @@ export const ATTACK_TRIGGERS: CardRules[] = [
   },
 ];
 
-/** Archon of Cruelty: the target opponent loses 3 life, we draw a card and gain 3 life. */
+/** Removes up to three -1/-1 counters from our creature that has the most (a persisted creature can persist again). */
+function removeNegativeCounters(game: GameCore): void {
+  const weakened = game.battlefield.filter(
+    (permanent) => permanent.counters < 0,
+  );
+  if (!weakened.length) return;
+  const worst = weakened.reduce((first, second) =>
+    second.counters < first.counters ? second : first,
+  );
+  worst.counters = Math.min(0, worst.counters + 3);
+}
+
+/** Archon of Cruelty: the target opponent sacrifices a creature, discards a card and loses 3 life; we draw a card and
+ *  gain 3 life. */
 function archonStrikes(game: GameCore): void {
+  const target = game.chooseTargetOpponent();
+  if (target !== null) {
+    game.opponentSacrificesCreature(target, 'Archon of Cruelty');
+    game.opponentDiscards(target, 1, 'Archon of Cruelty');
+  }
   game.targetOpponentLosesLife(3);
   game.draw(1);
   game.gainLife(3);

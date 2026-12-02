@@ -107,6 +107,9 @@ export function fightOpponent(
 
   for (const row of rows)
     if (row.blocker) table.creaturesThatBlocked.add(row.blocker.permanent);
+  attackingGame.onOurCreaturesFightOrBecomeBlocked(
+    rows.filter((row) => row.blocker).map((row) => row.attacker.permanent),
+  );
   const defence = defendAgainstDamage(table, defenderPlayer, damage, isKill);
   if (defence === 'fog') {
     table.fogActive = true;

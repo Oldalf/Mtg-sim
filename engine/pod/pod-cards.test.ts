@@ -490,6 +490,37 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // Neyith, Rhythm of the Wild, Archon of Cruelty and Glissa (U1b step 5c)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    putOnBattlefield(meren, 'Neyith of the Dire Hunt');
+    putOnBattlefield(meren, 'Rhythm of the Wild');
+    const titan = putOnBattlefield(meren, 'Grave Titan');
+    mike.hand = [C.get('Island')];
+    putOnBattlefield(mike, 'Llanowar Elves');
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    const handBefore = meren.hand.length;
+    meren.onOurCreaturesFightOrBecomeBlocked([titan]);
+    const drawnByNeyith = meren.hand.length - handBefore;
+    const creatureCountered = meren.podCounters(C.get('Craterhoof Behemoth'));
+    meren.enter(C.get('Archon of Cruelty'));
+    check(
+      'Neyith draws for a blocked creature; Rhythm: creature spells not countered; Archon: sacrifice, discard, 3 life',
+      [
+        drawnByNeyith,
+        creatureCountered,
+        mike.hand.length,
+        names(mike.creatures()),
+        meren.life[table.opponentsOf[MEREN].indexOf(MIKE)],
+      ],
+      [1, false, 0, [], 37],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),

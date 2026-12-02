@@ -368,6 +368,7 @@ export function fightBestCreature(
     [sourceName, fighter.card.name, best.creature.card.name],
   );
   table.stats.removed[best.owner]++;
+  game.onOurCreaturesFightOrBecomeBlocked([fighter]);
   ownerGame.podRemove(best.creature, 'destroy');
   if (theirPower >= ourToughness) game.dies(fighter);
   return best.creature.card.name;

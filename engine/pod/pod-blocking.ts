@@ -93,8 +93,17 @@ export function assignBlocks(
   const unblockedDamage = () =>
     unblockedAttackers().reduce((total, fighter) => total + fighter.power, 0);
 
+  // 0. attackers that must be blocked if able take the cheapest blocker that can
+  for (const index of biggestAttackerFirst) {
+    const attacker = attackers[index];
+    if (!attacker.mustBeBlocked) continue;
+    const able = freeBlockers.filter((fighter) => canBlock(fighter, attacker));
+    if (able.length) assign(index, cheapestOf(able));
+  }
+
   // 1. safe blocks
   for (const index of biggestAttackerFirst) {
+    if (blockerFor[index]) continue;
     const attacker = attackers[index];
     const safe = freeBlockers.filter(
       (fighter) =>

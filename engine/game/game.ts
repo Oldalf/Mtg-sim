@@ -10,6 +10,7 @@ import { Cost, CardDef } from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS } from './answers';
 import {
   annihilatorOf,
+  areOurCreatureSpellsUncounterable,
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
 import { GameCore } from './game-core';
@@ -72,6 +73,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return !this.inArena() || this.arena!.go(this);
   }
   override podCounters(card: CardDef): boolean {
+    if (card.isCreature && areOurCreatureSpellsUncounterable(this))
+      return false;
     return this.inArena() && this.arena!.counter(this, card);
   }
   override podBounceEveryPermanentOfColour(

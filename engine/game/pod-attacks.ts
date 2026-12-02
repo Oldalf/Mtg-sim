@@ -29,7 +29,7 @@ export function describeFighter(
     toughness: toughnessOf ? toughnessOf(permanent) : game.toughness(permanent),
     evasion: game.evasion(permanent),
     air: keywords.has('flying') || keywords.has('reach'),
-    deathtouch: keywords.has('deathtouch'),
+    deathtouch: game.hasOwnKeyword(permanent, 'deathtouch'),
     value: game.blockValue(permanent),
     commander: game.isCommander(permanent),
     trample:
@@ -38,6 +38,7 @@ export function describeFighter(
     first: keywords.has('first strike') || keywords.has('double strike'),
     menace: game.hasOwnKeyword(permanent, 'menace'),
     legendary: permanent.card.types.has('legendary'),
+    mustBeBlocked: game.hasOwnKeyword(permanent, 'must be blocked'),
   };
 }
 

@@ -127,6 +127,15 @@ export interface CardRules {
   onDies?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our upkeep, while it is on the battlefield. */
   onUpkeep?(game: GameCore, permanent: Permanent): void;
+  /** One or more of our creatures fought, or became blocked in a pod's combat, while it is on the battlefield
+   *  (Neyith of the Dire Hunt, Stormsurge Kraken). `creatures` are the ones that did. */
+  onOurCreaturesFightOrBecomeBlocked?(
+    game: GameCore,
+    permanent: Permanent,
+    creatures: Permanent[],
+  ): void;
+  /** While it is on the battlefield: our creature spells can't be countered (Rhythm of the Wild). */
+  makesOurCreatureSpellsUncounterable?: boolean;
   /** At the beginning of our combat, while it is on the battlefield. */
   onBeginningOfCombat?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of each opponent's upkeep, while it is on the battlefield. */
@@ -945,6 +954,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.onWeGainLife !== undefined ||
       rules.onWeSacrifice !== undefined ||
       rules.onWeSacrificeFood !== undefined ||
+      rules.onOurCreaturesFightOrBecomeBlocked !== undefined ||
       rules.onCreatureCardToOurGraveyard !== undefined ||
       rules.onCreatureCardLeavesOurGraveyard !== undefined)
   );
@@ -1272,6 +1282,29 @@ export function opponentSearchTriggers(
         rules.onOpponentSearchesLibrary!(game, permanent, searcherSlot),
       );
   }
+}
+
+/** The triggers of our permanents for our creatures fighting or becoming blocked. GameCore runs them. */
+export function fightOrBecomeBlockedTriggers(
+  game: GameCore,
+  creatures: Permanent[],
+): void {
+  if (!creatures.length) return;
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOurCreaturesFightOrBecomeBlocked)
+      runTrigger(game, permanent, () =>
+        rules.onOurCreaturesFightOrBecomeBlocked!(game, permanent, creatures),
+      );
+  }
+}
+
+/** Does a permanent of ours stop our creature spells from being countered (Rhythm of the Wild)? */
+export function areOurCreatureSpellsUncounterable(game: GameCore): boolean {
+  return game.battlefield.some(
+    (permanent) =>
+      rulesOf(permanent.card)?.makesOurCreatureSpellsUncounterable === true,
+  );
 }
 
 /** A token we create, and whether a permanent of ours added it to the event (Peregrin Took's Food). */

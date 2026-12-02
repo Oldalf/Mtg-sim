@@ -242,6 +242,8 @@ export interface Fighter {
   menace?: boolean;
   /** A legendary creature (it can block an attacker with 'legendary' evasion). */
   legendary?: boolean;
+  /** "Must be blocked if able" (Neyith of the Dire Hunt). */
+  mustBeBlocked?: boolean;
   /** What its owner would pay to keep it (tokens are cheap, the commander is dear). */
   value: number;
   commander: boolean;

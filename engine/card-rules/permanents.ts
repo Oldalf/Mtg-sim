@@ -8,6 +8,7 @@ import { GOAT, LIFELINK_VAMPIRE, ZOMBIE } from '../cards/tokens';
 import { SHRIEKMAW } from '../game/answers';
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
+import { Cost } from '../cards/cards';
 import type { Permanent } from '../game/game-types';
 import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
@@ -372,16 +373,28 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Neyith of the Dire Hunt'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a card and 1 life at each upkeep stand in for its draws (the card: draws when
-    // our creatures fight or become blocked, and doubles a creature's power at combat for {2}{R/G}).
-    onUpkeep(game) {
+    onOurCreaturesFightOrBecomeBlocked(game) {
       game.draw(1);
-      game.loseLife(1);
+    },
+    // at the beginning of our combat: {2}{R/G} to double a creature's power until end of turn; it must be blocked
+    onBeginningOfCombat(game) {
+      const creature = game.creatureToDoublePower();
+      // {R/G}: the engine's hybrid mana is blue or black, so try each colour
+      const isPaid =
+        creature !== null &&
+        (game.pay(Cost.parse('{2}{R}'), true) ||
+          game.pay(Cost.parse('{2}{G}'), true));
+      if (!creature || !isPaid) return;
+      game.say(`  Neyith doubles ${creature.card.name}'s power`);
+      game.giveUntilEndOfTurn(creature, {
+        power: game.power(creature),
+        keywords: ['must be blocked'],
+      });
     },
   },
   {
     names: ['Rhythm of the Wild'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "creature spells can't be countered" is not modelled.
+    makesOurCreatureSpellsUncounterable: true,
     asAnotherOfOursEnters(game, _permanent, entering) {
       // riot for our nontoken creatures: haste or a +1/+1 counter (the deck's choice)
       if (!entering.card.isCreature || entering.token) return;

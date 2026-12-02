@@ -13,6 +13,11 @@ import { GRAVE_VENERATIONS, MEREN, SYR_KONRAD, THANTIS, VALUE } from './cards';
 import { buildCandidates } from './candidates';
 import { Candidate, Permanent, Zone } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
+import type { CardDef } from '../../engine/cards/cards';
+import {
+  GLISSA_DESTROY_ENCHANTMENT,
+  GLISSA_DRAW,
+} from '../../engine/card-rules/attack-triggers';
 import {
   deathTriggerOfCommonCard,
   enterTriggerOfCommonCard,
@@ -25,11 +30,9 @@ import {
   combatDamageTriggerOf,
 } from '../../engine/card-rules/card-rules';
 
-const NEYITH = 'Neyith of the Dire Hunt';
-
 const INDULGENT_TORMENTOR = 'Indulgent Tormentor';
 /** The upkeep cards Thantis runs after the engine's others, in battlefield order. */
-const UPKEEP_IN_ORDER = [NEYITH, INDULGENT_TORMENTOR];
+const UPKEEP_IN_ORDER = [INDULGENT_TORMENTOR];
 
 export class ThantisGame extends CreatureDeckGame {
   override colors = ['B', 'R', 'G'];
@@ -52,8 +55,7 @@ export class ThantisGame extends CreatureDeckGame {
   }
 
   // ================================================================ upkeep and end step
-  /** Our upkeep triggers in Thantis's order: the engine's cards first, then Neyith and Indulgent Tormentor in
-   *  battlefield order. */
+  /** Our upkeep triggers in Thantis's order: the engine's cards first, then Indulgent Tormentor. */
   override upkeep(): void {
     for (const permanent of this.battlefield.slice())
       if (!UPKEEP_IN_ORDER.includes(permanent.card.name))
@@ -86,6 +88,13 @@ export class ThantisGame extends CreatureDeckGame {
   override onCombatDamage(connected: Permanent[]): void {
     this.gainLifeFromLifelink(connected);
     for (const permanent of connected) combatDamageTriggerOf(this, permanent);
+  }
+
+  /** Glissa: a card while the 1 life is safe, else destroy an enchantment. */
+  override chooseMode(source: CardDef, modes: string[]): string {
+    if (modes[0] === GLISSA_DRAW && this.myLife <= 5)
+      return GLISSA_DESTROY_ENCHANTMENT;
+    return super.chooseMode(source, modes);
   }
 
   // ================================================================ the planner and the pod
