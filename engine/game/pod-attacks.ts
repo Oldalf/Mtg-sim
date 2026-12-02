@@ -73,6 +73,10 @@ export function attackOpponentForReal(
   if (fightResult.kills)
     game.damageOpponent(slot, Math.max(fightResult.damage, game.life[slot]));
   else if (fightResult.damage > 0) game.combatHit(slot, fightResult.damage);
+  if (fightResult.damage > 0)
+    for (const row of fightResult.rows)
+      if (row.blocker === null)
+        game.recordCombatHit(row.attacker.permanent.card.name, slot);
   return {
     damage: fightResult.damage,
     connected:

@@ -1125,6 +1125,22 @@ export abstract class GameCore<S = unknown> {
     });
   }
 
+  /** How many times the Ring tempted us, and our Ring-bearer's name (engine/card-rules/the-ring.ts). */
+  ringTempts = 0;
+  ringBearerName: string | null = null;
+  /** "name|slot" for each opponent a creature of that name dealt combat damage this game (Gollum, Obsessed Stalker). */
+  combatHitsThisGame: string[] = [];
+  /** A creature of ours dealt combat damage to opponent `slot`. */
+  recordCombatHit(creatureName: string, slot: number): void {
+    const key = `${creatureName}|${slot}`;
+    if (!this.combatHitsThisGame.includes(key))
+      this.combatHitsThisGame.push(key);
+  }
+  /** Has a creature of ours with this name dealt combat damage to opponent `slot` this game? */
+  wasHitBy(creatureName: string, slot: number): boolean {
+    return this.combatHitsThisGame.includes(`${creatureName}|${slot}`);
+  }
+
   /** Set while one search of our library goes on (searchLibrary). */
   isSearchingLibrary = false;
   /** We search our library (a tutor, a land search): `search` takes the cards. However many it takes, it is one

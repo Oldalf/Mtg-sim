@@ -1,4 +1,4 @@
-import { FOOD, FRODO, GOLLUM, isHalfling } from './cards';
+import { FRODO, GOLLUM } from './cards';
 import type { SamFrodoGame } from './game';
 import { Permanent } from '../../engine/game/game-types';
 
@@ -26,16 +26,15 @@ export function playCombat(game: SamFrodoGame): void {
   game.attacked = true;
   for (const attacker of attackers)
     if (attacker !== frodo) attacker.tapped = true; // Frodo has vigilance
-  if (attackers.some((permanent) => isHalfling(permanent.card)))
-    makeFoodsForMeriadoc(game);
-  let dealtDamage = false;
+  // the attack triggers are the engine's: Frodo's Ring, the Ring's loot, Meriadoc's Food
+  game.onAttack(attackers);
+  const connected: Permanent[] = [];
   if (attackers.includes(frodo!)) {
-    resolveRingTemptation(game);
     const target = game.opponentWithMostLife();
     if (target !== null) {
       game.damageOpponent(target, game.power(frodo!));
-      dealtDamage = true;
-      if (game.ringTempts >= 4) game.drainEach(3);
+      game.recordCombatHit(FRODO, target);
+      connected.push(frodo!);
     }
   }
   if (attackers.includes(gollum!)) {
@@ -44,53 +43,23 @@ export function playCombat(game: SamFrodoGame): void {
     for (let i = 0; i < game.life.length; i++)
       if (
         game.isOpponentAlive(i) &&
-        !game.gollumHit[i] &&
+        !game.wasHitBy(GOLLUM, i) &&
         (target === null || game.life[i] > game.life[target])
       )
         target = i;
     if (target === null) target = game.opponentWithMostLife();
     if (target !== null) {
       game.damageOpponent(target, game.power(gollum!));
-      game.gollumHit[target] = true;
-      dealtDamage = true;
+      game.recordCombatHit(GOLLUM, target);
+      connected.push(gollum!);
     }
   }
-  if (dealtDamage) makeFoodsForRapaciousGuests(game);
+  // the Ring's drain, Rapacious Guest's Food
+  game.onCombatDamage(connected);
   game.say(
     `attack with ${attackers.map((permanent) => permanent.card.name.split(',')[0]).join(' + ')}: ${game.describeOpponentLife()}`,
   );
   game.checkKill();
-}
-
-/** Meriadoc Brandybuck: a Food each time a Halfling attacks. */
-function makeFoodsForMeriadoc(game: SamFrodoGame): void {
-  for (const _ of game.battlefield.filter(
-    (permanent) => permanent.card.name === 'Meriadoc Brandybuck',
-  ))
-    game.createTokenGroup([FOOD]);
-}
-
-/** Rapacious Guest: a Food each time a creature of ours deals combat damage to an opponent. */
-function makeFoodsForRapaciousGuests(game: SamFrodoGame): void {
-  for (const _ of game.battlefield.filter(
-    (permanent) => permanent.card.name === 'Rapacious Guest',
-  ))
-    game.createTokenGroup([FOOD]);
-}
-
-/** Frodo attacks: with 3 life gained the Ring tempts us. The Ring's second ability (draw, then discard) only works if it
- *  was already there when Frodo attacked. */
-function resolveRingTemptation(game: SamFrodoGame): void {
-  const hadSecondAbility = game.ringTempts >= 2;
-  if (game.lifeGainedThisTurn >= 3) {
-    game.ringTempts++;
-    game.say(`the Ring tempts you (${game.ringTempts})`);
-    if (game.ringTempts >= 2) game.draw(1); // Frodo: then if the Ring has tempted you twice, draw
-  }
-  if (hadSecondAbility) {
-    game.draw(1);
-    game.discard(1);
-  }
 }
 
 /** Combat in a pod: Frodo and Gollum each pick an opponent whose blockers can't stop them; the rest of the team
@@ -106,34 +75,33 @@ export function playPodCombat(game: SamFrodoGame): void {
     isReady(frodo) && (game.lifeGainedThisTurn >= 3 || game.ringTempts >= 1)
       ? game.pickDefender([frodo!])
       : null;
-  const attackerNames: string[] = [];
-  let dealtDamage = false;
-  if (frodoTarget) {
-    game.attacked = true;
-    attackerNames.push('Frodo');
-    makeFoodsForMeriadoc(game);
-    resolveRingTemptation(game);
-    if (game.strike(frodoTarget.slot, [frodo!]).damage > 0) {
-      dealtDamage = true;
-      if (game.ringTempts >= 4) game.drainEach(3);
-    }
-  }
   // Gollum: an opponent it hasn't hit yet first
-  const gollumTarget =
-    isReady(gollum) && game.battlefield.includes(gollum!)
-      ? game.pickDefender([gollum!], (slot) => (game.gollumHit[slot] ? 0 : 50))
-      : null;
-  if (gollumTarget) {
+  const gollumTarget = isReady(gollum)
+    ? game.pickDefender([gollum!], (slot) =>
+        game.wasHitBy(GOLLUM, slot) ? 0 : 50,
+      )
+    : null;
+  const declared = [
+    ...(frodoTarget ? [frodo!] : []),
+    ...(gollumTarget ? [gollum!] : []),
+  ];
+  const attackerNames = declared.map((permanent) =>
+    permanent === frodo ? 'Frodo' : 'Gollum',
+  );
+  const connected: Permanent[] = [];
+  if (declared.length) {
     game.attacked = true;
-    attackerNames.push('Gollum');
-    gollum!.tapped = true;
-    if (!frodoTarget && isHalfling(gollum!.card)) makeFoodsForMeriadoc(game);
-    if (game.strike(gollumTarget.slot, [gollum!]).damage > 0) {
-      game.gollumHit[gollumTarget.slot] = true;
-      dealtDamage = true;
-    }
+    if (gollumTarget) gollum!.tapped = true;
+    game.onAttack(declared); // Frodo's Ring, the Ring's loot, Meriadoc's Food
+    if (frodoTarget)
+      connected.push(...game.strike(frodoTarget.slot, [frodo!]).connected);
+    if (gollumTarget && game.battlefield.includes(gollum!))
+      connected.push(...game.strike(gollumTarget.slot, [gollum!]).connected);
+    // the Ring's drain, Rapacious Guest's Food (a strike records Gollum's hits)
+    game.onCombatDamage(
+      connected.filter((permanent) => game.battlefield.includes(permanent)),
+    );
   }
-  if (dealtDamage) makeFoodsForRapaciousGuests(game);
   if (attackerNames.length)
     game.say(
       `attack with ${attackerNames.join(' + ')}: ${game.describeOpponentLife()}`,

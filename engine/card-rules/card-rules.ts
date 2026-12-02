@@ -61,6 +61,7 @@ import { LANDS_AS_CREATURES } from './lands-as-creatures';
 import { EPIC } from './epic';
 import { EDICTS } from './edicts';
 import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
+import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
  *  it costs and what it does; the deck says when to activate it (GameCore.activateAbility) and which loyalty ability
@@ -513,6 +514,7 @@ for (const rules of [
   ...EDICTS,
   ...MODAL_DEATH_TRIGGERS,
   ...AURAS_AND_EQUIPMENT,
+  ...THE_RING,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -700,11 +702,16 @@ export function attackTriggerOf(
   attacker: Permanent,
 ): Permanent[] {
   const joined: Permanent[] = [];
+  const loots = hasRingLoot(game, attacker); // the Ring's loot, as it was when the bearer attacked
   const rules = rulesOf(attacker.card);
   if (rules?.onAttacks)
     runTrigger(game, attacker, () =>
       joined.push(...(rules.onAttacks!(game, attacker) ?? [])),
     );
+  if (loots) {
+    game.draw(1);
+    game.discard(1);
+  }
   for (const card of attacker.attached) {
     const attachment = game.battlefield.find(
       (permanent) => permanent.card === card,
@@ -1478,6 +1485,7 @@ export function combatDamageTriggerOf(
     runTrigger(game, creature, () =>
       rules.onCombatDamageToPlayer!(game, creature),
     );
+  ringBearerDealtCombatDamage(game, creature);
   for (const permanent of game.battlefield.slice()) {
     const permanentRules = rulesOf(permanent.card);
     if (permanentRules?.onOurCreatureDealsCombatDamage)

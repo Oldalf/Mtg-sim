@@ -75,13 +75,16 @@ export class SamFrodoGame extends CreatureDeckGame {
   }
   override colors = ['W', 'B', 'G'];
   phase: Phase = 'main1';
-  ringTempts = 0; // the Ring tempted us (Frodo is always the Ring-bearer)
-  gollumHit: boolean[] = new Array(this.life.length).fill(false); // opponents dealt combat damage by Gollum this game
+  /** The opponents Gollum dealt combat damage to this game (the engine records it: GameCore.wasHitBy). */
+  get gollumHit(): boolean[] {
+    return this.life.map((_life, slot) => this.wasHitBy(GOLLUM, slot));
+  }
   allInWin = false; // the win came from an all-in attack (for the stats)
 
   // ---------------------------------------------------------------- log analyzer hooks
   override syncFromLog(board: { trackers: Record<string, number> }): void {
     this.ringTempts = board.trackers[RING_TRACKER] ?? 0;
+    if (this.ringTempts > 0) this.ringBearerName = FRODO; // Frodo is always the Ring-bearer
   }
   override logToken(name: string): CardDef | null {
     const lowerCaseName = name.toLowerCase();
@@ -95,12 +98,6 @@ export class SamFrodoGame extends CreatureDeckGame {
     if (lowerCaseName.includes('bird')) return TOK.bird;
     if (lowerCaseName.includes('servo')) return TOK.servo;
     return null;
-  }
-
-  override clone(): this {
-    const copy = super.clone();
-    copy.gollumHit = this.gollumHit.slice();
-    return copy;
   }
 
   // ================================================================ drains
@@ -372,13 +369,11 @@ export class SamFrodoGame extends CreatureDeckGame {
     this.phase = 'end';
     for (const permanent of this.battlefield.slice())
       if (permanent.card.name === GWAIHIR) endStepTriggerOf(this, permanent);
-    const gainedThisTurn = this.lifeGainedThisTurn;
-    if (this.isOnBattlefield(GOLLUM) && gainedThisTurn > 0)
-      for (let i = 0; i < this.life.length; i++)
-        if (this.gollumHit[i] && this.isOpponentAlive(i))
-          this.damageOpponent(i, gainedThisTurn);
     for (const permanent of this.battlefield.slice())
-      if (permanent.card.name !== GWAIHIR) endStepTriggerOf(this, permanent);
+      if (permanent.card.name === GOLLUM) endStepTriggerOf(this, permanent);
+    for (const permanent of this.battlefield.slice())
+      if (permanent.card.name !== GWAIHIR && permanent.card.name !== GOLLUM)
+        endStepTriggerOf(this, permanent);
     this.checkKill();
   }
   /** The combat phase begins before its triggers (Sam's Food), so they see it. */

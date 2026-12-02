@@ -54,14 +54,13 @@ Card rules still in a deck folder, to move (one commit per deck, with a test for
 
 | Deck | Card rules in its folder |
 |---|---|
-| Sam & Frodo | `resolve` codes Cultivate and Farseek (the engine's `LAND_SEARCH` has both), and what Swords to Plowshares, Path to Exile and the other removal do to our own Rapacious Guest. |
 | Meren | Avenger of the Fallen's mobilize, Wight of the Reliquary's and Fiend Artisan's +1/+1 per creature card, Ophiomancer's Snake. |
 | Mike | Living Conundrum's 10/10 with an empty library, Wizard Class's level and Jace's loyalty set on entering. |
 | Codie | Profane Tutor's suspend (the same mechanic as Aesi's Search for Tomorrow: one engine suspend for both); Brainstorm and Stock Up resolved by the deck (`spells.ts`), not the engine's rules. |
 | Edgar | The Vampire anthems (the lords, Vanquisher's Banner, Lord of Lineage's +2/+2), Eldrazi Monument (anthem, flying, indestructible, its upkeep sacrifice), Twilight Prophet, Sorin's +1, Black Market Connections (its modes are a choice). |
 | Aesi | Azusa's Many Journeys (its chapters), Invasion of Zendikar (two basics as it enters; defeated, Awakened Skyclave), Search for Tomorrow's suspend, Into the Wilds, Case of the Locked Hothouse solved, the ability-cost reducers (Biomancer's Familiar, Training Grounds, Heartstone: the engine's `reducesAbilityCostOf`), Fabled Passage's untapped basic. |
 
-Done 2026-12-02: Helga and Teval (Helga's dead Explore case; Teval's own `onEnter`, `onDies`, `upkeep`, `endStep`, `onLandEnter` and `onAttack` ran only part of the engine's dispatchers, so its other cards' enter, death and end step triggers never ran: now the engine's defaults; Teval and Helga 4,000 games IDENTICAL, pod Meren, Helga, Edgar, Teval within 0.3 points).
+Done 2026-12-02: Helga and Teval (Helga's dead Explore case; Teval's own `onEnter`, `onDies`, `upkeep`, `endStep`, `onLandEnter` and `onAttack` ran only part of the engine's dispatchers, so its other cards' enter, death and end step triggers never ran: now the engine's defaults; Teval and Helga 4,000 games IDENTICAL, pod Meren, Helga, Edgar, Teval within 0.3 points). Sam & Frodo (Rapacious Guest's leave trigger and the removal on it, `removeOwnPermanentWithSpell`; the deck's copies of Cultivate and Farseek; Frodo, the Ring (`engine/card-rules/the-ring.ts`), Meriadoc's and Rapacious Guest's Food and Gollum's drain are engine rules, the deck's combat calls the attack and combat damage dispatchers; `GameCore.recordCombatHit`: 3 of 600 regress seeds differ, 4,000 games average 9.68 both, pod within the noise).
 
 Done when the table is empty: then the remaining card-name checks are all strategy. Update `ENGINE.md` "Cards still handled outside `card-rules/`" at the end.
 

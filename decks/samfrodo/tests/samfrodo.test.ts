@@ -221,6 +221,7 @@ export function runSamFrodoTests(): boolean {
   // the Ring's fourth temptation: Frodo's combat damage makes each opponent lose 3
   game = board([FRODO, SAM]);
   game.ringTempts = 3;
+  game.ringBearerName = FRODO;
   const hand0 = game.hand.length;
   playCombatStep(game);
   check(

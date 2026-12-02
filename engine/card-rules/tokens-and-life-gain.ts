@@ -247,6 +247,9 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Rapacious Guest'],
+    onOurCreaturesDealCombatDamage(game) {
+      game.createTokenGroup([FOOD]);
+    },
     onWeSacrificeFood(game, permanent) {
       game.addCounters(permanent, 1);
     },
