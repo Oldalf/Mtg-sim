@@ -470,6 +470,36 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // U1c task 1: Mike's cards as engine rules
+    const game = newGame(allDecks, ['Brainstorm', 'Opt', 'Ponder', 'Island']);
+    for (let i = 0; i < 6; i++) putOnBattlefield(game, 'Island');
+    const conundrum = putOnBattlefield(game, 'Living Conundrum');
+    const wizardClass = game.enter(C.get('Wizard Class'));
+    const levelAfterEntering = wizardClass.counters;
+    const handBefore = game.hand.length;
+    game.activateAbility(wizardClass, 'level 2');
+    const drawnByLevel = game.hand.length - handBefore;
+    const jace = game.enter(C.get('Jace, Wielder of Mysteries'));
+    const loyaltyAfterEntering = jace.loyalty;
+    game.activateAbility(jace, '+1');
+    game.library = [];
+    check(
+      'Wizard Class enters at level 1, level 2 draws two; Jace enters with 4 loyalty, +1 makes 5; Living Conundrum is a 10/10 flyer with an empty library',
+      [
+        levelAfterEntering,
+        wizardClass.counters,
+        drawnByLevel,
+        loyaltyAfterEntering,
+        jace.loyalty,
+        game.power(conundrum),
+        game.toughness(conundrum),
+        game.hasOwnKeyword(conundrum, 'flying'),
+      ],
+      [1, 2, 2, 4, 5, 10, 10, true],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

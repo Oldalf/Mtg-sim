@@ -3,8 +3,42 @@ import type { CardRules } from './card-rules';
 import { hasCreatureType } from '../cards/cards';
 import { becomePrepared } from '../game/prepared';
 import { blinkBestCreature } from '../game/blink';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
+
+/** Our other untapped creatures, the ones we value least first. */
+function otherUntappedCreatures(game: GameCore, permanent: Permanent) {
+  return game
+    .creatures()
+    .filter((creature) => creature !== permanent && !creature.tapped)
+    .sort(
+      (first, second) =>
+        game.battlefieldValue(first.card) - game.battlefieldValue(second.card),
+    );
+}
 
 export const PREPARED: CardRules[] = [
+  {
+    names: ['Harmonized Trio'],
+    // {T}, tap two untapped creatures we control (the deck picks them, else the two we value least): it becomes
+    // prepared (its spell, Brainstorm, is cast with GameCore.castPreparedSpell)
+    activatedAbilities: [
+      {
+        name: 'prepare',
+        tapsIt: true,
+        canActivate: (game, trio, chosen) =>
+          (chosen.length ? chosen : otherUntappedCreatures(game, trio))
+            .length >= 2,
+        resolve(game, trio, chosen) {
+          const tapped = (
+            chosen.length ? chosen : otherUntappedCreatures(game, trio)
+          ).slice(0, 2);
+          for (const creature of tapped) creature.tapped = true;
+          becomePrepared(game, trio);
+        },
+      },
+    ],
+  },
   {
     names: ['Emeritus of Woe'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: only our own creatures dying count (in a pod, other players' do too)

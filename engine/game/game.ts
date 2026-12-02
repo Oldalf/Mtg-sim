@@ -227,6 +227,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override opponentControls(cardName: string): boolean {
     return this.arena !== null && this.arena.opponentControls(this, cardName);
   }
+  override eachOpponentDraws(count: number): void {
+    if (this.inArena()) this.arena!.eachDraws(this, count);
+  }
   override podAnnounceCast(card: CardDef): void {
     if (this.inArena()) this.arena!.announceCast(this, card);
   }

@@ -29,13 +29,6 @@ import {
   abilityNamed,
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
-import {
-  activateHarmonizedTrio,
-  activateJacePlusOne,
-  castTreasureCruise,
-  levelUpWizardClass,
-  payAndTap,
-} from './actions';
 import type { MikeGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -295,7 +288,7 @@ function addDrawSpellCandidate(
           score + (context.hasWinPiece ? 30 : 0) - (delve < 3 ? 25 : 0),
           delvedCost,
           true,
-          () => castTreasureCruise(game, card, delve),
+          () => game.castWithDelve(card, delve),
         );
       return true;
     }
@@ -426,46 +419,33 @@ function addDrawAbilityCandidate(
   switch (permanent.card.name) {
     case SPECTRAL_SAILOR:
       if (game.mayDraw(1))
-        add(
-          40 + winPieceBonus,
-          Cost.parse('{3}{U}'),
-          () => game.pay(Cost.parse('{3}{U}')) && (game.draw(1), true),
+        add(40 + winPieceBonus, Cost.parse('{3}{U}'), () =>
+          game.activateAbility(permanent, 'draw'),
         );
       return true;
     case STRIX_LOOKOUT:
       if (isReady)
         add(34, Cost.parse('{1}{U}'), () =>
-          payAndTap(game, permanent, '{1}{U}', () => {
-            game.draw(1);
-            game.discard(1);
-          }),
+          game.activateAbility(permanent, 'loot'),
         );
       return true;
     case SHIELDED_AETHER_THIEF:
       if (isReady && game.energyCounters >= 3 && game.mayDraw(1))
-        add(44 + winPieceBonus, new Cost(), () => {
-          permanent.tapped = true;
-          game.payEnergy(3);
-          game.draw(1);
-          return true;
-        });
+        add(44 + winPieceBonus, new Cost(), () =>
+          game.activateAbility(permanent, 'draw'),
+        );
       return true;
     case ROIL_CARTOGRAPHER:
       if (isReady && game.energyCounters >= 6 && game.mayDraw(3))
-        add(60 + winPieceBonus, new Cost(), () => {
-          permanent.tapped = true;
-          game.payEnergy(6);
-          game.draw(3);
-          return true;
-        });
+        add(60 + winPieceBonus, new Cost(), () =>
+          game.activateAbility(permanent, 'draw three'),
+        );
       return true;
     case COMMANDERS_SPHERE:
       if (game.mayDraw(1) && isMain2)
-        add(30 + winPieceBonus, new Cost(), () => {
-          game.dies(permanent);
-          game.draw(1);
-          return true;
-        });
+        add(30 + winPieceBonus, new Cost(), () =>
+          game.activateAbility(permanent, 'draw'),
+        );
       return true;
     case AVISHKAR_RACEWAY:
       if (
@@ -495,38 +475,34 @@ function addEngineAbilityCandidate(
   switch (permanent.card.name) {
     case FOLIO_OF_FANCIES:
       if (isReady) {
-        const xValue = Math.min(game.maxAffordableX(0, 2), drawRoom);
+        const xValue = Math.min(game.xForFolio(), drawRoom);
         if (xValue >= 1)
           add(
             Math.min(96, 30 + 6 * xValue + winPieceBonus),
             new Cost(2 * xValue),
-            () =>
-              payAndTap(game, permanent, '{' + 2 * xValue + '}', () => {
-                game.draw(xValue);
-                if (game.inArena()) game.arena!.eachDraws(game, xValue);
-              }),
+            () => game.activateAbility(permanent, 'each player draws'),
           );
       }
       return true;
     case ORMOS_ARCHIVE_KEEPER:
-      addOrmosCandidate(game, add, winPieceBonus);
+      addOrmosCandidate(game, permanent, add, winPieceBonus);
       return true;
     case WIZARD_CLASS:
       if (permanent.counters === 1)
         add(62, Cost.parse('{2}{U}'), () =>
-          levelUpWizardClass(game, permanent, '{2}{U}', () => game.draw(2)),
+          game.activateAbility(permanent, 'level 2'),
         );
       else if (permanent.counters === 2 && game.cardsDrawnBy(1) >= 1)
         add(48, Cost.parse('{4}{U}'), () =>
-          levelUpWizardClass(game, permanent, '{4}{U}', () => {}),
+          game.activateAbility(permanent, 'level 3'),
         );
       return true;
     case JACE:
-      if (permanent.counters < 90 && !permanent.exhausted)
+      if (canActivateAbility(game, permanent, abilityNamed(permanent, '+1')!))
         add(
           hasWinPiece || game.isSafeToEmptyLibrary() ? 99 : 70,
           new Cost(),
-          () => activateJacePlusOne(game, permanent),
+          () => game.activateAbility(permanent, '+1'),
         );
       return true;
     case HARMONIZED_TRIO:
@@ -535,8 +511,12 @@ function addEngineAbilityCandidate(
           .creatures()
           .filter((candidate) => candidate !== permanent && !candidate.tapped);
         if (others.length >= 2 && game.mayDraw(3))
-          add(50 + winPieceBonus, Cost.parse('{U}'), () =>
-            activateHarmonizedTrio(game, permanent, others),
+          add(
+            50 + winPieceBonus,
+            Cost.parse('{U}'),
+            () =>
+              game.activateAbility(permanent, 'prepare', others.slice(0, 2)) &&
+              game.castPreparedSpell(permanent),
           );
       }
       return true;
@@ -545,32 +525,17 @@ function addEngineAbilityCandidate(
   }
 }
 
-/** Ormos: put three cheap cards from hand into the graveyard and draw five. */
+/** Ormos: discard three cheap cards with different names (cardsToDiscardForOrmos) and draw five. */
 function addOrmosCandidate(
   game: MikeGame,
+  permanent: Permanent,
   add: AddAbility,
   winPieceBonus: number,
 ): void {
-  const names = new Set<string>();
-  const picks: CardDef[] = [];
-  for (const card of game.hand
-    .slice()
-    .sort((first, second) => game.cardValue(first) - game.cardValue(second))) {
-    if (names.has(card.name) || game.cardValue(card) > 50) continue;
-    names.add(card.name);
-    picks.push(card);
-    if (picks.length === 3) break;
-  }
-  if (picks.length === 3 && game.mayDraw(5))
-    add(50 + winPieceBonus, Cost.parse('{1}{U}{U}'), () => {
-      if (!game.pay(Cost.parse('{1}{U}{U}'))) return false;
-      for (const card of picks) {
-        game.takeCardIfThere(card, 'hand');
-        game.toGraveyard(card);
-      }
-      game.draw(5);
-      return true;
-    });
+  if (game.cardsToDiscardForOrmos() !== null && game.mayDraw(5))
+    add(50 + winPieceBonus, Cost.parse('{1}{U}{U}'), () =>
+      game.activateAbility(permanent, 'draw five'),
+    );
 }
 
 /** Abilities that help the attack: Thunderclap Drake, Rogue's Passage and the equipment. */

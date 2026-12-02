@@ -105,6 +105,13 @@ export const DRAW_SPELLS: CardRules[] = [
     },
   },
   {
+    names: ['Treasure Cruise'],
+    // (delve: GameCore.castWithDelve)
+    resolve(game) {
+      game.draw(3);
+    },
+  },
+  {
     names: ['Brainstorm'],
     resolve(game) {
       game.draw(3);

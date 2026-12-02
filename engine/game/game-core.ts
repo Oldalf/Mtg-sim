@@ -2447,6 +2447,53 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(candidates, (card) => this.cardValue(card))
       : null;
   }
+  /** Jace, Wielder of Mysteries' +1 ("target player mills two"): do we mill ourselves? Default: no. */
+  millsOurselves(_source: CardDef): boolean {
+    return false;
+  }
+  /** Ormos, Archive Keeper: three cards with different names to discard for its draw five, or null to keep them.
+   *  Default: the three we want least, each worth 50 or less. */
+  cardsToDiscardForOrmos(): CardDef[] | null {
+    const names = new Set<string>();
+    const picks: CardDef[] = [];
+    for (const card of this.hand
+      .slice()
+      .sort(
+        (first, second) => this.cardValue(first) - this.cardValue(second),
+      )) {
+      if (names.has(card.name) || this.cardValue(card) > 50) continue;
+      names.add(card.name);
+      picks.push(card);
+      if (picks.length === 3) return picks;
+    }
+    return null;
+  }
+  /** Folio of Fancies' X ({X}{X}, {T}: each player draws X). Default: the largest X we can pay. */
+  xForFolio(): number {
+    let x = 0;
+    while (x < 30 && this.canPay(new Cost(2 * (x + 1)))) x++;
+    return x;
+  }
+  /** Each opponent draws `count` (Folio of Fancies): only in a pod (Game). */
+  eachOpponentDraws(_count: number): void {}
+  /** Casts a spell with delve (Treasure Cruise): `delveCount` cards from our graveyard are exiled and each pays {1}
+   *  of its generic cost. False (and nothing exiled) when the rest can't be paid. */
+  castWithDelve(card: CardDef, delveCount: number): boolean {
+    const base = this.effectiveCost(card);
+    const exiledCount = Math.min(
+      delveCount,
+      base.generic,
+      this.graveyard.length,
+    );
+    const cost = base.withGeneric(base.generic - exiledCount);
+    if (!this.canPay(cost, true)) return false;
+    for (let i = 0; i < exiledCount; i++)
+      this.putCard(
+        this.takeCardAt('graveyard', this.graveyard.length - 1),
+        'exile',
+      );
+    return this.castInstantOrSorcery(card, false, cost);
+  }
   /** Burning-Rune Demon: up to two different cards (not the Demon) from our library, the one an opponent gives us
    *  first, the one it bins second. The deck picks them (tutorTarget); by default the opponent bins the better. */
   twoCardsForOpponentToChoose(source: CardDef): (CardDef | null)[] {

@@ -35,6 +35,17 @@ export const LANDFALL: CardRules[] = [
     onLandfall(game, _permanent, land) {
       if (game.battlefield.includes(land)) game.gainEnergy(1);
     },
+    activatedAbilities: [
+      {
+        name: 'draw three',
+        tapsIt: true,
+        canActivate: (game) => game.energyCounters >= 6,
+        resolve(game) {
+          game.payEnergy(6);
+          game.draw(3);
+        },
+      },
+    ],
   },
   {
     names: ['Mystic Sanctuary'],

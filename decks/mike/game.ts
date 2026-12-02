@@ -7,7 +7,6 @@
  *   game.ts        this file: MikeGame, its state, win checks, combat and spells
  *   drawing.ts     the order of the draw triggers and of the empty-library replacements
  *   candidates.ts  everything the AI may do now, with a score each (cards in hand and abilities)
- *   actions.ts     what some abilities do when the AI picks them
  *
  * Wins (any of them ends the game):
  *   - mill: draw from an empty library with Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield;
@@ -21,19 +20,9 @@
  * Combat: flyers and unblockable creatures connect, half the ground attackers are blocked (engine rules).
  * The game itself (mana, zones, casting, turns) is the shared engine in engine/game/game-core.ts.
  */
-import {
-  raiseSpeedAsOpponentLosesLife,
-  startsYourEngines,
-  startYourEngines,
-} from '../../engine/game/speed';
-import { landEnterTrigger } from '../../engine/game/land-play';
-import {
-  landfallTriggers,
-  enterTriggerOfCommonCard,
-} from '../../engine/card-rules/card-rules';
+import { raiseSpeedAsOpponentLosesLife } from '../../engine/game/speed';
 import * as C from '../../engine/cards/cards';
 import {
-  AQUEOUS_FORM,
   LIVING_CONUNDRUM,
   COUNTERSPELLS,
   PSYCHOSIS_CRAWLER,
@@ -44,7 +33,6 @@ import {
   SLICK_IMITATOR,
   JACE,
   LABORATORY_MANIAC,
-  NERD_RAGE,
   ORMOS_ARCHIVE_KEEPER,
   OMINOUS_SEAS,
   AURORA_SHIFTER,
@@ -55,7 +43,6 @@ import {
   VALUE,
   HAND_OF_VECNA,
   VNWXT,
-  WIZARD_CLASS,
 } from './cards';
 import { buildCandidates } from './candidates';
 import {
@@ -419,6 +406,7 @@ export class MikeGame extends GameWithoutKillSearch {
     const card = this.effectiveCard(permanent);
     return (
       card.flying ||
+      this.hasOwnKeyword(permanent, 'flying') ||
       UNBLOCKABLE.has(card.name) ||
       this.hasOwnKeyword(permanent, 'unblockable')
     );
@@ -430,25 +418,22 @@ export class MikeGame extends GameWithoutKillSearch {
       this.hasOwnKeyword(permanent, 'unblockable')
     )
       return 'unblockable';
-    return card.flying ? 'flying' : 'none';
+    return card.flying || this.hasOwnKeyword(permanent, 'flying')
+      ? 'flying'
+      : 'none';
   }
-  /** The engine's (the Equipment, the hand-size creatures), a copy's power and Living Conundrum's 10/10. */
+  /** The engine's (the Equipment, the hand-size creatures, Living Conundrum's 10/10) and a copy's power. */
   override powerBonus(permanent: Permanent): number {
     const card = this.effectiveCard(permanent);
-    let bonus = super.powerBonus(permanent) + card.power - permanent.card.power;
-    if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
-      bonus += 8;
-    return bonus;
+    return super.powerBonus(permanent) + card.power - permanent.card.power;
   }
   override toughnessBonus(permanent: Permanent): number {
     const card = this.effectiveCard(permanent);
-    let bonus =
+    return (
       super.toughnessBonus(permanent) +
       card.toughness -
-      permanent.card.toughness;
-    if (permanent.card.name === LIVING_CONUNDRUM && !this.library.length)
-      bonus += 5;
-    return bonus;
+      permanent.card.toughness
+    );
   }
   override canAttack(permanent: Permanent): boolean {
     if (
@@ -460,15 +445,11 @@ export class MikeGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ entering
-  override onEnter(permanent: Permanent, _from: Zone): void {
-    const name = permanent.card.name;
-    if (startsYourEngines(permanent.card)) startYourEngines(this);
-    if (name === VNWXT) {
-      if (this.vnwxtOut === null) this.vnwxtOut = this.turn;
-    } else if (name === WIZARD_CLASS) permanent.counters = 1;
-    else if (name === NERD_RAGE || name === AQUEOUS_FORM)
-      enterTriggerOfCommonCard(this, permanent); // it enters attached (Nerd Rage draws two)
-    else if (name === JACE) permanent.counters = 4;
+  /** The engine's enter triggers; the turn Vnwxt first came (for --diag). */
+  override onEnter(permanent: Permanent, from: Zone): void {
+    if (permanent.card.name === VNWXT && this.vnwxtOut === null)
+      this.vnwxtOut = this.turn;
+    super.onEnter(permanent, from);
   }
   /** Our Auras go on our best attacker. */
   override creatureToEnchant(_aura: Permanent): Permanent | null {
@@ -478,10 +459,6 @@ export class MikeGame extends GameWithoutKillSearch {
   override creatureToEquip(_equipment: Permanent): Permanent | null {
     return this.carrier();
   }
-  override onLandEnter(permanent: Permanent, gone: boolean): void {
-    landEnterTrigger(this, permanent, gone);
-    landfallTriggers(this, permanent); // Roil Cartographer, Mystic Sanctuary
-  }
   /** Mystic Sanctuary takes back our best draw spell. */
   override instantOrSorceryToPutOnTop(): CardDef | null {
     return (
@@ -490,7 +467,6 @@ export class MikeGame extends GameWithoutKillSearch {
       ).find((found) => found !== undefined) ?? null
     );
   }
-  override onDies(permanent: Permanent): void {}
 
   // ================================================================ mana
   override manaSourceKind(
@@ -533,6 +509,14 @@ export class MikeGame extends GameWithoutKillSearch {
       mana += kind === 'C2' ? 2 : 1;
     }
     return mana;
+  }
+  /** Jace's +1 mills us when the mill is the plan. */
+  override millsOurselves(_source: CardDef): boolean {
+    return this.library.length > 3 && this.hasMillWinPiece();
+  }
+  /** Folio of Fancies: as many as we can pay for, within the draws the library allows. */
+  override xForFolio(): number {
+    return Math.min(this.maxAffordableX(0, 2), this.maxDrawEvents());
   }
   maxAffordableX(extra: number, per = 1): number {
     let affordableX = 0;
