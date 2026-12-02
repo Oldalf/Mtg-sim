@@ -55,7 +55,6 @@ import { scoreForMerenToReturn, feedMeren } from './end-step';
 import {
   playAtOpponentsEndStep,
   playsOnOpponentsTurns,
-  resetOnceEachTurnAbilities,
 } from './opponents-turns';
 import { fiendArtisanBonus } from '../../engine/game/sacrifice-outlets';
 import { onPermanentDied, onPermanentEntered } from './triggers';
@@ -576,7 +575,6 @@ export class MerenGame extends CreatureDeckGame {
   }
 
   override opponentUpkeep(): void {
-    if (playsOnOpponentsTurns(this)) resetOnceEachTurnAbilities(this);
     this.makeOphiomancerSnake();
   }
 

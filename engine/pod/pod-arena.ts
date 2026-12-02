@@ -143,6 +143,14 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         damagePermanents(table, game, count, damage, sourceName),
       ),
+    opponentControls: (game, cardName) =>
+      table
+        .livingOpponents(table.playerOrCopyOf(game))
+        .some((opponent) =>
+          table.games[opponent].battlefield.some(
+            (permanent) => permanent.card.name === cardName,
+          ),
+        ),
     destroyTappedCreatures: (game) =>
       table.runOffTurn(() => destroyTappedCreatures(table, game)),
     manifestFromHand: (game, slot, count) =>

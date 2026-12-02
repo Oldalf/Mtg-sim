@@ -26,13 +26,15 @@ export const SELF_MILL: CardRules[] = [
     // which creatures is the deck's choice (cardToPutInGraveyard)
     resolve(game) {
       game.searchLibrary(() => {
+        const chosen: CardDef[] = [];
         for (let i = 0; i < 3; i++) {
           const creatures = game.library.filter((card) => card.isCreature);
           if (!creatures.length) break;
           const card = game.cardToPutInGraveyard(creatures);
           game.takeCard(card, 'library');
-          game.toGraveyard(card, true);
+          chosen.push(card);
         }
+        game.cardsFromLibraryToGraveyard(chosen);
         game.shuffle();
       });
     },

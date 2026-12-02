@@ -352,6 +352,8 @@ export interface Arena {
     damage: number,
     sourceName: string,
   ): void;
+  /** Does a living opponent control a permanent with this name? */
+  opponentControls(game: Game<unknown>, cardName: string): boolean;
   /** Destroys the opponents' tapped creatures (Ob Nixilis, the Ascended). Returns how many. */
   destroyTappedCreatures(game: Game<unknown>): number;
   /** Opponent `slot` manifests up to `count` cards from its hand. Returns how many. */

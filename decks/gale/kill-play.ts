@@ -383,10 +383,9 @@ function resolveSingularityRupture(game: GaleGame): void {
   const konrad = game.findPermanent(KONRAD);
   if (konrad) game.dies(konrad);
   for (const creature of game.creatures()) game.dies(creature);
-  for (const card of game.takeTopCardsOfLibrary(
-    Math.floor(game.library.length / 2),
-  ))
-    game.toGraveyard(card, true);
+  game.cardsFromLibraryToGraveyard(
+    game.takeTopCardsOfLibrary(Math.floor(game.library.length / 2)),
+  );
 }
 
 /** Unearth the creature the line names (Syr Konrad's trigger for the card leaving the graveyard is the engine's). */

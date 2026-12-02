@@ -47,6 +47,8 @@ export function fetchLand(
   tapped: boolean,
   toHand = false,
 ): CardDef | null {
+  // "you may search": not into Ob Nixilis, Unshackled
+  if (game.avoidsSearchingLibrary()) return null;
   return game.searchLibrary(() => {
     const candidates = game.library.filter((card) => isLandOfKind(card, kind));
     if (!candidates.length) return null;

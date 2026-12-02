@@ -552,6 +552,7 @@ function checkOpponentsTurns(check: Check): void {
   // Seer 1) for each drain.
   game = board([JUNJI, 'Twilight Diviner', 'Viscera Seer', GRAY_MERCHANT]);
   game.useOnceEachTurn('Twilight Diviner');
+  game.startOfOtherPlayersTurn();
   game.opponentUpkeep();
   game.opponentEndStep();
   check(

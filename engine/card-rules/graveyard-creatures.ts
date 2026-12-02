@@ -113,9 +113,8 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
       // the top four: a land to hand, the rest to the graveyard
       const top = game.takeTopCardsOfLibrary(4);
       const land = top.find((card) => card.land !== null);
-      for (const card of top)
-        if (card === land) game.putCard(card, 'hand');
-        else game.toGraveyard(card, true);
+      if (land) game.putCard(land, 'hand');
+      game.cardsFromLibraryToGraveyard(top.filter((card) => card !== land));
     },
   },
   {

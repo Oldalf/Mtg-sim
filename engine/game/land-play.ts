@@ -103,11 +103,12 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   return false;
 }
 
-/** Plays the best land from hand, if we haven't played one this turn (or it is an additional land drop: Explore). */
-export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
-  if (game.landPlayed && !isAdditionalDrop) return;
+/** Plays the best land from hand, if we have a land drop left this turn (GameCore.landDropsAllowed). Returns
+ *  whether it played one. */
+export function playBestLand(game: GameCore): boolean {
+  if (game.landDropsUsed >= game.landDropsAllowed()) return false;
   const lands = landsWeCouldPlay(game);
-  if (!lands.length) return;
+  if (!lands.length) return false;
   const landsOnBattlefield = game.landsOnBattlefield().length;
   const needManaNow = needsManaThisTurn(game);
 
@@ -118,10 +119,11 @@ export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
   if (fromGraveyard) useLandPermission(game);
   game.takeCard(land, fromGraveyard ? 'graveyard' : 'hand');
   game.landPlayed = true;
+  game.landDropsUsed += 1;
   const landInfo = { ...landInfoOf(land) };
   if (landInfo.special === 'wilds') {
     crackEvolvingWilds(game, land, landInfo);
-    return;
+    return true;
   }
   const permanent = new Permanent(land, landInfo, landEntersTapped(game, land));
   permanent.sick = false;
@@ -134,6 +136,7 @@ export function playBestLand(game: GameCore, isAdditionalDrop = false): void {
   if (landInfo.special === 'bounce') returnLandToHand(game);
   game.putOntoBattlefield(permanent);
   game.onLandEnter(permanent, false);
+  return true;
 }
 
 /** The lands in our graveyard we may play (Muldrotha; first, so they win a tie and the hand keeps its card), then
@@ -290,6 +293,10 @@ function crackEvolvingWilds(
 ): void {
   const colour = colourNeededFromNewLand(game);
   game.putCard(wilds, 'graveyard');
+  if (game.avoidsSearchingLibrary()) {
+    game.sayEvent('land', 'play Evolving Wilds -> no search (Ob Nixilis)');
+    return;
+  }
   const basic = game.searchLibrary(() => {
     const found =
       game.library.find((card) => card.name === BASIC_OF[colour]) ??

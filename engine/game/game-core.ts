@@ -169,6 +169,7 @@ import {
   leaveTriggers,
   opponentUpkeepTriggers,
   otherPlayersEndStepTriggers,
+  landDropsFromPermanents,
   opponentSearchTriggers,
   fightOrBecomeBlockedTriggers,
   opponentDiscardTriggers,
@@ -324,6 +325,8 @@ export abstract class GameCore<S = unknown> {
   /** Copies to make of the next instant or sorcery we cast this turn (Thunderclap Drake, spell-copies.ts). */
   copiesOfNextInstantOrSorcery = 0;
   landPlayed = false;
+  /** The lands we played this turn (the land drops used). */
+  landDropsUsed = 0;
   /** Pain damage of the lands tapped by the payment in progress (dealt when pay() commits). */
   painTaps = 0;
   /** Mana paid so far in the game (spells and abilities), and the total at the end of each turn (for diag()). */
@@ -1097,10 +1100,8 @@ export abstract class GameCore<S = unknown> {
       ).push(card);
     sortDesc(keep, (card) => this.cardValue(card));
     this.putCardsOnTopOfLibrary(keep);
-    for (const otherCard of away) {
-      if (surveil) this.toGraveyard(otherCard);
-      else this.putCard(otherCard, 'library');
-    }
+    if (surveil) this.cardsFromLibraryToGraveyard(away);
+    else for (const otherCard of away) this.putCard(otherCard, 'library');
   }
 
   shuffle(): void {
@@ -1112,6 +1113,7 @@ export abstract class GameCore<S = unknown> {
     toTop: boolean,
     spentCard: string | null = null,
   ): void {
+    if (this.avoidsSearchingLibrary()) return;
     this.searchLibrary(() => {
       const otherCard = this.tutorTarget(allowed, toTop, spentCard, true);
       if (otherCard === null) return;
@@ -1456,15 +1458,18 @@ export abstract class GameCore<S = unknown> {
   }
   /** The top cards of our library into our graveyard. */
   millOurselves(count: number): CardDef[] {
-    const milled: CardDef[] = [];
-    for (let i = 0; i < count && this.library.length; i++) {
-      const card = this.takeTopCardsOfLibrary(1)[0];
-      milled.push(card);
-      this.toGraveyard(card, true);
-    }
-    const creatureCards = milled.filter((card) => card.isCreature);
-    if (creatureCards.length) millTriggers(this, creatureCards);
+    const milled = this.takeTopCardsOfLibrary(
+      Math.min(count, this.library.length),
+    );
+    this.cardsFromLibraryToGraveyard(milled);
     return milled;
+  }
+  /** These cards, already taken from our library, go to our graveyard as one event: "whenever one or more creature
+   *  cards are put into your graveyard from your library" triggers once (Sidisi, Colossal Grave-Reaver). */
+  cardsFromLibraryToGraveyard(cards: CardDef[]): void {
+    for (const card of cards) this.toGraveyard(card, true);
+    const creatureCards = cards.filter((card) => card.isCreature);
+    if (creatureCards.length) millTriggers(this, creatureCards);
   }
   /** Ripples of Undeath: the card among those milled we pay {1} and 3 life for, or null. Default: the one we most
    *  want in hand, while we have more than 15 life. */
@@ -1532,6 +1537,7 @@ export abstract class GameCore<S = unknown> {
   }
   /** "Search your library for a card, put it into your graveyard" (Vile Entomber): cardToPutInGraveyard picks it. */
   tutorToGraveyard(allowed: (card: CardDef) => boolean): void {
+    if (this.avoidsSearchingLibrary()) return;
     this.searchLibrary(() => {
       const candidates = this.library.filter(
         (card) => allowed(card) && !this.graveyard.includes(card),
@@ -1539,7 +1545,7 @@ export abstract class GameCore<S = unknown> {
       if (!candidates.length) return;
       const chosen = this.cardToPutInGraveyard(candidates);
       this.takeCardIfThere(chosen, 'library');
-      this.toGraveyard(chosen, true);
+      this.cardsFromLibraryToGraveyard([chosen]);
       this.shuffle();
     });
   }
@@ -1588,7 +1594,21 @@ export abstract class GameCore<S = unknown> {
    *  that plays lands in its own loop counts the drop instead (Aesi). */
   useAdditionalLandDrop(): void {
     this.extraLandDropsThisTurn += 1;
-    playBestLand(this, true);
+    playBestLand(this);
+  }
+  /** The lands we may play this turn: one, plus this turn's extra drops (Summer Bloom, Explore) and those our
+   *  permanents give (Azusa). */
+  landDropsAllowed(): number {
+    return 1 + this.extraLandDropsThisTurn + landDropsFromPermanents(this);
+  }
+  /** Do we stay away from searching our library now? In a pod, while an opponent controls Ob Nixilis, Unshackled
+   *  (each search costs a creature and 10 life). */
+  avoidsSearchingLibrary(): boolean {
+    return this.opponentControls('Ob Nixilis, Unshackled');
+  }
+  /** Does an opponent control a permanent with this name (a pod only: Game)? */
+  opponentControls(_cardName: string): boolean {
+    return false;
   }
   /** The land from hand a card lets us put onto the battlefield (Growth Spiral), or null for none. Default the first. */
   landToPutFromHand(): CardDef | null {
@@ -2040,6 +2060,8 @@ export abstract class GameCore<S = unknown> {
   /** Another player's turn begins (a goldfish opponent's or a pod player's): the life we gain in it counts for its end
    *  step (Ob Nixilis, the Ascended), not the life we gained in ours. */
   startOfOtherPlayersTurn(): void {
+    // "once each turn" is each player's turn (Twilight Diviner, Baron Bertram)
+    this.onceEachTurnUsed = [];
     this.creatureSpellsCastThisTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.opponentLifeAtTurnStart = this.life.slice();
@@ -2105,9 +2127,9 @@ export abstract class GameCore<S = unknown> {
     return entersTappedByItsText(this, card);
   }
 
-  /** Plays the best land from hand, if we haven't played one this turn. */
+  /** Plays the best lands from hand, as many as our land drops allow. */
   playLand(): void {
-    playBestLand(this);
+    while (playBestLand(this));
   }
 
   /** A land entered the battlefield under our control (landfall). gone = it was sacrificed right away (Evolving Wilds). */

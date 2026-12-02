@@ -17,9 +17,9 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1b.4 | U1b step 4 | The cards one deck coded and others play | Opus 5.5 | Done 2026-11-26 (`f249fb6`) |
 | 1b.5a | [U1b step 5a](#5a-engine-pieces-the-cards-wait-for) | Engine pieces the cards wait for, then the cards that wait on them | Opus 5.5 | Done 2026-12-01 (`f0e9acb`..`99a6ada`) |
 | 1b.5b | [U1b step 5b](#5b-the-other-players-half-a-pod) | The other players' half of a card (a pod) | Opus 5.5 | Done 2026-12-01 (`cb46fae`..) |
-| 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | Done 2026-12-02 (Codie baseline to re-record) |
-| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | Done 2026-12-02 (baselines to re-record) |
-| 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | **Next** |
+| 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | Done 2026-12-02 |
+| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | Done 2026-12-02 |
+| 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | Done 2026-12-02 |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
@@ -130,10 +130,7 @@ Done 2026-12-02. New hook `onOurFirstMainPhase` (Ripples), choices `cardToTakeFr
 
 #### 5e. Behaviour fixes
 
-- The once-each-turn record cleared every turn for every deck (Meren clears it at each opponent's upkeep; clearing it every turn changes Edgar's pod games: Baron Bertram could trigger again on an opponent's turn).
-- Summer Bloom's extra land drops in the engine's own land play (`extraLandDropsThisTurn` is counted only by Aesi; Explore already plays its land at once).
-- ~~Beastmaster Ascension's counters doubled.~~ (done in 5d)
-- Buried Alive triggering Sidisi and the Grave-Reaver.
+Done 2026-12-02. The once-each-turn record starts again with every player's turn (`startOfOtherPlayersTurn`; Meren's own reset is gone). Extra land drops in the engine's land play (`landDropsAllowed`, `landDropsUsed`: Summer Bloom, Explore, Azusa). Library to graveyard as one event (`cardsFromLibraryToGraveyard`: Buried Alive, entomb tutors, surveil, Satyr Wayfinder, the "look at the top N, the rest to the graveyard" cards), so Sidisi and the Grave-Reaver trigger. Beastmaster Ascension was done in 5d. Added: no "you may search" while an opponent controls Ob Nixilis, Unshackled (`avoidsSearchingLibrary`: land searches, Evolving Wilds, tutors). Numbers: goldfish 4,000 games, Meren 9.30 both (10 of 600 regress seeds differ), Teval 9.71 to 9.69, Thantis, Helga, Ardyn, DnD and Azula identical; pods of 400 games all within the noise. The Meren, Mike and Codie baselines and the saved pod run were re-recorded after it (Pontus approved).
 
 ## U2. One board, not two (Sonnet 5.5)
 

@@ -26,11 +26,6 @@ export function playsOnOpponentsTurns(game: MerenGame): boolean {
   return game.config.opponents_turns !== 0;
 }
 
-/** Another player's turn starts: our "once each turn" abilities can trigger again. */
-export function resetOnceEachTurnAbilities(game: MerenGame): void {
-  game.onceEachTurnUsed = []; // the engine's "once each turn" cards (Twilight Diviner, Morbid Opportunist)
-}
-
 /** At another player's end step: Junji for Gray Merchant, then the Snake. */
 export function playAtOpponentsEndStep(game: MerenGame): void {
   const isJunjiSacrificed = sacrificeJunjiForGrayMerchant(game);

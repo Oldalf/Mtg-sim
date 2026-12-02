@@ -317,9 +317,10 @@ export const DRAW_SPELLS: CardRules[] = [
       const kept = keep.length
         ? firstMax(keep, (candidate) => game.cardValue(candidate))
         : null;
-      for (const topCard of top)
-        if (topCard === kept) game.putCard(topCard, 'hand');
-        else game.toGraveyard(topCard, true);
+      if (kept) game.putCard(kept, 'hand');
+      game.cardsFromLibraryToGraveyard(
+        top.filter((topCard) => topCard !== kept),
+      );
     },
   },
   {
@@ -371,8 +372,8 @@ function keepTheseRestToGraveyard(
   lookedAt: CardDef[],
   keep: CardDef[],
 ): void {
-  for (const card of lookedAt) {
-    if (keep.includes(card)) game.putCard(card, 'hand');
-    else game.toGraveyard(card, true);
-  }
+  for (const card of keep) game.putCard(card, 'hand');
+  game.cardsFromLibraryToGraveyard(
+    lookedAt.filter((card) => !keep.includes(card)),
+  );
 }

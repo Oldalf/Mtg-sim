@@ -669,6 +669,35 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // 5e: Buried Alive triggers Sidisi once; extra land drops in the engine's land play; no search into Ob Nixilis
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    putOnBattlefield(meren, 'Sidisi, Brood Tyrant');
+    meren.library.unshift(C.get('Grave Titan'), C.get('Llanowar Elves'));
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    meren.resolve(C.get('Buried Alive'));
+    const zombies = meren
+      .creatures()
+      .filter((permanent) => permanent.card.name === 'Zombie').length;
+    meren.hand = [C.get('Swamp'), C.get('Forest'), C.get('Island')];
+    meren.extraLandDropsThisTurn = 1;
+    meren.landDropsUsed = 0;
+    meren.playLand();
+    const landsInHand = meren.hand.length;
+    putOnBattlefield(mike, 'Ob Nixilis, Unshackled');
+    const lifeBefore = meren.myLife;
+    meren.doTutor(() => true, false);
+    check(
+      'Buried Alive: one Zombie from Sidisi; two land drops play two lands; no tutor while Mike has Ob Nixilis, Unshackled',
+      [zombies, landsInHand, meren.myLife - lifeBefore],
+      [1, 1, 0],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),
