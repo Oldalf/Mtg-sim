@@ -717,6 +717,13 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override cardsOfOpponentGraveyard(slot: number): CardDef[] {
     return this.inArena() ? this.arena!.cardsOfGraveyard(this, slot) : [];
   }
+  override exileCreatureCardFromOpponentGraveyard(
+    slot: number,
+    card: CardDef,
+  ): void {
+    if (this.inArena())
+      this.arena!.takeCreatureCardFromGraveyard(this, slot, card);
+  }
   /** A pod: this card from that opponent's graveyard onto our battlefield. */
   override stealCardFromGraveyard(slot: number, card: CardDef): Permanent {
     if (!this.inArena()) return super.stealCardFromGraveyard(slot, card);

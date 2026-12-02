@@ -56,8 +56,7 @@ export const PERMANENTS: CardRules[] = [
     // Increment: a spell with more mana spent than its power or toughness gives it a +1/+1 counter, and the counter
     // draws a card. The mana spent: what an instant or sorcery was paid (none for a free copy), a permanent spell's
     // mana value.
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a permanent spell's mana really spent (cost reductions, X), and the draw for
-    // +1/+1 counters put on it by other cards (proliferate, Hardened Scales).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a permanent spell's mana really spent (cost reductions, X).
     names: ['Pensive Professor'],
     onWeCastSpell(game, professor, spell) {
       const smaller = Math.min(
@@ -66,7 +65,10 @@ export const PERMANENTS: CardRules[] = [
       );
       const manaSpent = game.manaSpentOnSpellBeingCast ?? spell.manaValue;
       if (manaSpent <= smaller) return;
-      professor.counters += 1;
+      game.addCounters(professor, 1);
+    },
+    // "whenever one or more +1/+1 counters are put on this creature, draw a card" (its own counters and others')
+    onCountersPutOnIt(game) {
       game.draw(1);
     },
   },
@@ -139,7 +141,7 @@ export const PERMANENTS: CardRules[] = [
   {
     names: ['Scion of Halaster'],
     // Our commander creatures have: the first draw each turn looks at the top two, any number go to the graveyard.
-    // CHECK WHEN ANOTHER DECK PLAYS IT: exactly one of the two goes to the graveyard (the lower discardValue).
+    // The one we want less goes to the graveyard, the other back on top.
     beforeFirstDrawEachTurn(game) {
       const hasCommanderCreatureOut = game.battlefield.some(
         (permanent) =>
@@ -314,8 +316,10 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Grave Titan'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its attack trigger (two more Zombies) is not modelled
     onEnter(game) {
+      game.createTokens(ZOMBIE, 2);
+    },
+    onAttacks(game) {
       game.createTokens(ZOMBIE, 2);
     },
   },

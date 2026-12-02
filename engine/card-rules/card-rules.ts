@@ -137,6 +137,8 @@ export interface CardRules {
   ): void;
   /** It attacks opponent `slot` in a pod (the defending player's part: Ulamog, the Ceaseless Hunger). */
   onAttacksDefender?(game: GameCore, permanent: Permanent, slot: number): void;
+  /** One or more +1/+1 counters were put on it (GameCore.addCounters: Pensive Professor). */
+  onCountersPutOnIt?(game: GameCore, permanent: Permanent): void;
   /** This card was put into our graveyard from anywhere (Kozilek, Butcher of Truth). */
   onPutIntoOurGraveyard?(game: GameCore, card: CardDef): void;
   /** While it is on the battlefield: this card of ours may be cast as though it had flash (Radagast). */

@@ -1472,6 +1472,8 @@ export abstract class GameCore<S = unknown> {
     permanent.counters += this.mayHaveStaticEffects
       ? count * multiplierFromPermanents(this, 'counterMultiplier')
       : count;
+    if (count > 0)
+      rulesOf(permanent.card)?.onCountersPutOnIt?.(this, permanent);
   }
   creaturesInGraveyard(): number {
     return this.graveyard.filter((card) => card.isCreature).length;
@@ -2702,6 +2704,8 @@ export abstract class GameCore<S = unknown> {
   creatureCardsOfOpponentGraveyard(_slot: number): CardDef[] {
     return [];
   }
+  /** Exiles this creature card from opponent `slot`'s graveyard (The Scarab God; a pod only). */
+  exileCreatureCardFromOpponentGraveyard(_slot: number, _card: CardDef): void {}
   /** A creature card from opponent `slot`'s graveyard onto our battlefield (in a pod Game takes it from there). */
   stealCardFromGraveyard(_slot: number, card: CardDef): Permanent {
     return this.enterFromAnotherGraveyard(card);

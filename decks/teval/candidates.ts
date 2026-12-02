@@ -142,6 +142,11 @@ function addMainPhaseTwoAbilities(game: TevalGame, add: AddCandidate): void {
   const elder = game.findPermanent('Sakura-Tribe Elder');
   if (elder && game.library.some((card) => card.land?.basic))
     add(50, new Cost(), false, () => game.activateAbility(elder, 'basic land'));
+  const scarabGod = game.findPermanent('The Scarab God');
+  if (scarabGod && game.bestCreatureInGraveyard())
+    add(47, Cost.parse('{2}{U}{B}'), false, () =>
+      game.activateAbility(scarabGod, 'zombify a creature card'),
+    );
   if (
     game.isOnBattlefield('Phyrexian Reclamation') &&
     game.myLife > 15 &&

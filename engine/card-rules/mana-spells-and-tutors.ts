@@ -9,6 +9,11 @@ import type { Permanent } from '../game/game-types';
 import { TREASURE } from '../cards/tokens';
 import type { CardRules } from './card-rules';
 
+/** Turnabout's modes. */
+const TURNABOUT_LANDS = 'untap all lands';
+const TURNABOUT_ARTIFACTS = 'untap all artifacts';
+const TURNABOUT_CREATURES = 'untap all creatures';
+
 export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   {
     names: ["Dina's Guidance"],
@@ -51,9 +56,24 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   },
   {
     names: ['Turnabout'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only the "untap all lands you control" mode is modelled.
-    resolve(game) {
-      game.untapLands(game.landsOnBattlefield().length);
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only its untap modes on our own permanents (never tapping an opponent's).
+    // artifact, creature or land: the deck's choice (chooseMode)
+    resolve(game, spell) {
+      const mode = game.chooseMode(spell, [
+        TURNABOUT_LANDS,
+        TURNABOUT_ARTIFACTS,
+        TURNABOUT_CREATURES,
+      ]);
+      if (mode === TURNABOUT_LANDS)
+        game.untapLands(game.landsOnBattlefield().length);
+      else
+        for (const permanent of game.battlefield)
+          if (
+            mode === TURNABOUT_CREATURES
+              ? permanent.card.isCreature
+              : permanent.card.types.has('artifact')
+          )
+            permanent.tapped = false;
     },
   },
   {

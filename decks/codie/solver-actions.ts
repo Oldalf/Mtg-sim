@@ -283,7 +283,10 @@ export function castDrawSpellOnKnownTop(
     lookAtTopAndKeep(game, 5, 2);
     game.knownTop = 0;
   } else if (name === 'Flow State') {
-    lookAtTopAndKeep(game, 3, 1);
+    const hasInstantAndSorcery =
+      game.graveyard.some((card) => card.isInstant) &&
+      game.graveyard.some((card) => card.isSorcery);
+    lookAtTopAndKeep(game, 3, hasInstantAndSorcery ? 2 : 1);
     game.knownTop = Math.max(0, game.knownTop - 3);
   }
   return true;

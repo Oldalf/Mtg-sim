@@ -17,8 +17,8 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1b.4 | U1b step 4 | The cards one deck coded and others play | Opus 5.5 | Done 2026-11-26 (`f249fb6`) |
 | 1b.5a | [U1b step 5a](#5a-engine-pieces-the-cards-wait-for) | Engine pieces the cards wait for, then the cards that wait on them | Opus 5.5 | Done 2026-12-01 (`f0e9acb`..`99a6ada`) |
 | 1b.5b | [U1b step 5b](#5b-the-other-players-half-a-pod) | The other players' half of a card (a pod) | Opus 5.5 | Done 2026-12-01 (`cb46fae`..) |
-| 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | **Next** |
-| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | |
+| 1b.5c | [U1b step 5c](#5c-missing-parts-and-modes) | Missing parts and modes | Opus 5.5 | Done 2026-12-02 (Codie baseline to re-record) |
+| 1b.5d | [U1b step 5d](#5d-the-wrong-card-source-or-timing) | The wrong card, source or timing | Opus 5.5 | **Next** |
 | 1b.5e | [U1b step 5e](#5e-behaviour-fixes) | Behaviour fixes for every deck | Opus 5.5 | |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
@@ -122,7 +122,7 @@ Each piece first, then its cards move into `engine/card-rules/` (they are coded 
 
 #### 5c. Missing parts and modes
 
-Archon of Cruelty's sacrifice and discard, Glissa's other modes (the deck choosing the mode), Taborax's lifelink and Cleric draw, Kozilek, Butcher of Truth's shuffle, Kozilek, the Broken Reality's manifests, Ulamog, the Ceaseless Hunger's attack, Ulamog, the Defiler's real counters and ward, It That Betrays, Ohran Frostfang's deathtouch, Ob Nixilis, the Ascended's enter trigger, Stormsurge Kraken's draw, Akroma's Memorial's other keywords, Radagast's flash, Rishkar's Expertise on any spell, Rhythm of the Wild's "can't be countered", Neyith's real triggers, Grave Titan's attack, The Scarab God's scry and ability, Teval's Judgment's third mode, Will of the Abzan's sacrifice, Turnabout's other modes, Flow State's second part, Burning-Rune Demon's two cards and the opponent's pick, Scion of Halaster binning any number, Pensive Professor's draw for counters from other cards.
+Done 2026-12-02, one commit per deck's cards (Thantis, Ardyn, Helga, then Meren, Teval, Gale, Codie and the DnD / Mike card). Scion of Halaster was no gap: its card puts exactly one of the two in the graveyard. Left as `CHECK` comments: Archon of Cruelty sacrifices no planeswalker; Glissa's counter mode only removes our -1/-1 counters; Akroma's protection only stops blockers; no opponent pays Ulamog, the Defiler's ward; Turnabout never taps an opponent's permanents. Numbers: the pods of 400 games were all within the noise; goldfish 4,000 games, Ardyn average 11.16 to 11.09, Helga 10.55 to 10.47, Teval 9.75 to 9.70, DnD 10.15 to 10.14, Codie 8.59 both (Flow State: 64 of 600 regress seeds differ, baseline waiting for approval).
 
 #### 5d. The wrong card, source or timing
 

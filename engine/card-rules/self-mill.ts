@@ -5,7 +5,8 @@
  */
 import type { CardDef } from '../cards/cards';
 import * as C from '../cards/cards';
-import { ZOMBIE, ZOMBIE_DRUID } from '../cards/tokens';
+import { TREASURE, ZOMBIE, ZOMBIE_DRUID } from '../cards/tokens';
+import { makeTokenCopy } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
@@ -13,6 +14,11 @@ import type { CardRules } from './card-rules';
 /** Will of the Abzan's modes. */
 const WILL_DRAIN = 'each opponent sacrifices a creature and loses 3 life';
 const WILL_REANIMATE = 'return a creature card';
+
+/** Teval's Judgment's modes (also the once-each-turn keys). */
+const JUDGMENT_DRAW = "Teval's Judgment: draw";
+const JUDGMENT_TREASURE = "Teval's Judgment: treasure";
+const JUDGMENT_ZOMBIE = "Teval's Judgment: zombie";
 
 export const SELF_MILL: CardRules[] = [
   {
@@ -117,11 +123,17 @@ export const SELF_MILL: CardRules[] = [
   },
   {
     names: ["Teval's Judgment"],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: two of its modes, always draw first, then the Zombie Druid.
-    onCardsLeaveOurGraveyard(game) {
-      if (game.useOnceEachTurn("Teval's Judgment: draw")) game.draw(1);
-      else if (game.useOnceEachTurn("Teval's Judgment: zombie"))
-        game.createTokens(ZOMBIE_DRUID);
+    // one mode not chosen yet this turn (chooseMode)
+    onCardsLeaveOurGraveyard(game, permanent) {
+      const open = [JUDGMENT_DRAW, JUDGMENT_TREASURE, JUDGMENT_ZOMBIE].filter(
+        (mode) => !game.onceEachTurnUsed.includes(mode),
+      );
+      if (!open.length) return;
+      const mode = game.chooseMode(permanent.card, open);
+      game.useOnceEachTurn(mode);
+      if (mode === JUDGMENT_DRAW) game.draw(1);
+      else if (mode === JUDGMENT_TREASURE) game.createTokens(TREASURE);
+      else game.createTokens(ZOMBIE_DRUID);
     },
   },
   {
@@ -184,10 +196,40 @@ export const SELF_MILL: CardRules[] = [
   },
   {
     names: ['The Scarab God'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its scry and its activated ability are not modelled.
     onUpkeep(game) {
-      game.drainEach(zombiesOf(game).length);
+      const zombieCount = zombiesOf(game).length;
+      game.drainEach(zombieCount);
+      if (zombieCount > 0) game.scry(zombieCount);
     },
+    // {2}{U}{B}: exile a creature card from a graveyard; a 4/4 black Zombie copy of it
+    activatedAbilities: [
+      {
+        name: 'zombify a creature card',
+        manaCost: '{2}{U}{B}',
+        canActivate: (game) => creatureCardsInAnyGraveyard(game).length > 0,
+        resolve(game) {
+          const choices = creatureCardsInAnyGraveyard(game);
+          if (!choices.length) return;
+          const best = choices.reduce((first, second) =>
+            game.battlefieldValue(second.card) >
+            game.battlefieldValue(first.card)
+              ? second
+              : first,
+          );
+          if (best.slot === null)
+            game.moveCard(best.card, 'graveyard', 'exile');
+          else
+            game.exileCreatureCardFromOpponentGraveyard(best.slot, best.card);
+          const copy = makeTokenCopy(best.card, {
+            power: 4,
+            toughness: 4,
+            colour: 'black',
+            creatureTypes: ['Zombie'],
+          });
+          game.enter(copy, 'exile', { token: true });
+        },
+      },
+    ],
   },
   {
     names: ['Oversold Cemetery'],
@@ -247,4 +289,20 @@ export function returnBestCreatureCardToHand(
   game.takeCard(creature, 'graveyard');
   game.putCard(creature, 'hand');
   return true;
+}
+
+/** The creature cards in our graveyard (slot null) and, in a pod, in each opponent's. */
+function creatureCardsInAnyGraveyard(
+  game: GameCore,
+): { card: CardDef; slot: number | null }[] {
+  const ours = game.graveyard
+    .filter((card) => card.isCreature)
+    .map((card) => ({ card, slot: null as number | null }));
+  const theirs = game.life.flatMap((_life, slot) =>
+    game
+      .cardsOfOpponentGraveyard(slot)
+      .filter((card) => card.isCreature)
+      .map((card) => ({ card, slot: slot as number | null })),
+  );
+  return [...ours, ...theirs];
 }

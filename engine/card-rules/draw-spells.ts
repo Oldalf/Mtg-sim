@@ -230,9 +230,12 @@ export const DRAW_SPELLS: CardRules[] = [
   },
   {
     names: ['Flow State'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the "instant and sorcery in your graveyard: two to hand" part is not modelled.
+    // with an instant card and a sorcery card in our graveyard, two go to hand instead of one
     resolve(game) {
-      keepBestOfTopRestToBottom(game, 3, 1);
+      const hasBoth =
+        game.graveyard.some((card) => card.isInstant) &&
+        game.graveyard.some((card) => card.isSorcery);
+      keepBestOfTopRestToBottom(game, 3, hasBoth ? 2 : 1);
     },
   },
   {

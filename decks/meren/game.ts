@@ -69,6 +69,7 @@ import {
 } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import {
+  attackTriggerOf,
   endStepTriggerOf,
   upkeepOfCommonCards,
 } from '../../engine/card-rules/card-rules';
@@ -634,7 +635,7 @@ export class MerenGame extends CreatureDeckGame {
     const extra: Permanent[] = [];
     for (const permanent of attackers) {
       if (permanent.card.name === 'Grave Titan')
-        this.createTokens(TOKENS.zombie, 2);
+        attackTriggerOf(this, permanent);
       if (permanent.card.name === 'Avenger of the Fallen') {
         // Mobilize X: tapped and attacking 1/1s, sacrificed at the end step
         for (const warrior of this.createTokens(

@@ -597,6 +597,43 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // The Scarab God, Teval's Judgment, Flow State, Pensive Professor (U1b step 5c)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    const scarab = putOnBattlefield(meren, 'The Scarab God');
+    const professor = putOnBattlefield(meren, 'Pensive Professor');
+    putOnBattlefield(meren, "Teval's Judgment");
+    for (let i = 0; i < 6; i++) putOnBattlefield(meren, 'Swamp');
+    for (let i = 0; i < 6; i++) putOnBattlefield(meren, 'Island');
+    mike.graveyard = [C.get('Grave Titan')];
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    meren.hand = [];
+    meren.graveyard = [C.get('Opt'), C.get('Damnation')];
+    meren.resolve(C.get('Flow State'));
+    const handAfterFlowState = meren.hand.length;
+    const activated = meren.activateAbility(scarab, 'zombify a creature card');
+    const copy = meren.battlefield.find(
+      (permanent) => permanent.card.name === 'Grave Titan',
+    );
+    const handBefore = meren.hand.length;
+    meren.addCounters(professor, 1);
+    check(
+      'Flow State takes two; The Scarab God makes a 4/4 Zombie copy of Mikes Titan; a counter draws the Professor a card',
+      [
+        handAfterFlowState,
+        activated,
+        copy && meren.power(copy),
+        mike.graveyard.length,
+        meren.hand.length - handBefore,
+      ],
+      [2, true, 4, 0, 1],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),
