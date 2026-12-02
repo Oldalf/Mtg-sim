@@ -204,13 +204,22 @@ export function makeOpponentsSacrifice(
   table: PodTable,
   game: Game<unknown>,
   nontokenOnly: boolean,
+  greatestPower = false,
 ): void {
   for (const opponent of table.livingOpponents(table.playerOf(game))) {
     const opponentGame = table.games[opponent];
-    const creatures = opponentGame
+    let creatures = opponentGame
       .creatures()
       .filter((creature) => !nontokenOnly || !creature.token);
     if (!creatures.length) continue;
+    if (greatestPower) {
+      const biggest = Math.max(
+        ...creatures.map((creature) => opponentGame.power(creature)),
+      );
+      creatures = creatures.filter(
+        (creature) => opponentGame.power(creature) === biggest,
+      );
+    }
     const leastValuable = creatures.reduce((least, creature) =>
       opponentGame.blockValue(creature) < opponentGame.blockValue(least)
         ? creature

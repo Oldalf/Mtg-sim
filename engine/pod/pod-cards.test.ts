@@ -521,6 +521,36 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // Taborax, Will of the Abzan and Burning-Rune Demon (U1b step 5c)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    const taborax = putOnBattlefield(meren, "Taborax, Hope's Demise");
+    taborax.counters = 5;
+    putOnBattlefield(mike, 'Llanowar Elves');
+    putOnBattlefield(mike, 'Grave Titan');
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    meren.graveyard = [];
+    meren.resolve(C.get('Will of the Abzan')); // no commander, no creature card: the drain mode
+    const handBefore = meren.hand.length;
+    const graveyardBefore = meren.graveyard.length;
+    meren.enter(C.get('Burning-Rune Demon'));
+    check(
+      'Taborax has lifelink at five counters; Will of the Abzan: Mike sacrifices his biggest creature, loses 3; the Demon: a card to hand and one to graveyard',
+      [
+        meren.hasOwnKeyword(taborax, 'lifelink'),
+        names(mike.creatures()),
+        meren.life[table.opponentsOf[MEREN].indexOf(MIKE)],
+        meren.hand.length - handBefore,
+        meren.graveyard.length - graveyardBefore,
+      ],
+      [true, ['Llanowar Elves'], 37, 1, 1],
+    );
+  }
+
   const wrong = checks.filter(
     ([, actual, expected]) =>
       JSON.stringify(actual) !== JSON.stringify(expected),

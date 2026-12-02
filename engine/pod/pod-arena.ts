@@ -55,8 +55,10 @@ export function buildArena(table: PodTable): Arena {
       const fight = () => fightOpponent(table, game, slot, attackers, apply);
       return apply ? table.runOffTurn(fight) : fight();
     },
-    edict: (game, nontokenOnly) =>
-      table.runOffTurn(() => makeOpponentsSacrifice(table, game, nontokenOnly)),
+    edict: (game, nontokenOnly, greatestPower) =>
+      table.runOffTurn(() =>
+        makeOpponentsSacrifice(table, game, nontokenOnly, greatestPower),
+      ),
     annihilate: (game, slot, count, sourceName) =>
       table.runOffTurn(() =>
         makeDefenderSacrifice(table, game, slot, count, sourceName),

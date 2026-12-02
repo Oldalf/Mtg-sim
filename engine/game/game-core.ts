@@ -2336,6 +2336,25 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(candidates, (card) => this.cardValue(card))
       : null;
   }
+  /** Burning-Rune Demon: up to two different cards (not the Demon) from our library, the one an opponent gives us
+   *  first, the one it bins second. The deck picks them (tutorTarget); by default the opponent bins the better. */
+  twoCardsForOpponentToChoose(source: CardDef): (CardDef | null)[] {
+    const first = this.tutorTarget((card) => card.name !== source.name, false);
+    const second =
+      first &&
+      this.tutorTarget(
+        (card) => card.name !== source.name && card.name !== first.name,
+        false,
+      );
+    if (!first || !second) return [first, null];
+    return this.cardValue(first) <= this.cardValue(second)
+      ? [first, second]
+      : [second, first];
+  }
+  /** Do we draw a card for 1 life (Taborax)? By default while we have more than 5 life. */
+  wantsToPayLifeForCard(_source: CardDef): boolean {
+    return this.myLife > 5;
+  }
   /** Gifts Ungiven: the cards we search for (up to four with different names, already taken from the library) and
    *  the two of them the opponent puts into our graveyard. By default the best card of each name, and the opponent
    *  bins the two we value most. */
@@ -2592,8 +2611,9 @@ export abstract class GameCore<S = unknown> {
   podGoadEachOpponentsCreatures(): void {}
   /** Goad the creatures of the opponent with the most power on the board (a pod only: Geode Rager). */
   podGoadStrongestOpponentsCreatures(): void {}
-  /** Each opponent sacrifices a creature (a pod only; nontoken: Accursed Marauder). */
-  podEdict(_nontoken: boolean): void {}
+  /** Each opponent sacrifices a creature (a pod only; nontoken: Accursed Marauder; greatestPower: one with the
+   *  greatest power, Will of the Abzan). */
+  podEdict(_nontoken: boolean, _greatestPower = false): void {}
   /** An enter trigger's removal takes the biggest threat's best legal target (a pod only: Shriekmaw). */
   podSnipe(_answer: Answer, _sourceName: string): void {}
   /** Every creature of every living opponent goes back to its owner's hand (a pod only: Avatar's Wrath). */

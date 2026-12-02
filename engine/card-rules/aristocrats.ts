@@ -89,10 +89,22 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ["Taborax, Hope's Demise"],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its lifelink at five counters and the draw for a Cleric are not modelled.
+    // lifelink while it has five or more +1/+1 counters; a dead Cleric: may draw for 1 life (wantsToPayLifeForCard)
+    keywordsItGivesTo(_game, permanent, creature) {
+      return creature === permanent && permanent.counters >= 5
+        ? ['lifelink']
+        : [];
+    },
     onOurPermanentDies(game, permanent, dead) {
-      if (isAnotherCreature(permanent, dead) && !dead.token)
-        game.addCounters(permanent, 1);
+      if (!isAnotherCreature(permanent, dead) || dead.token) return;
+      game.addCounters(permanent, 1);
+      if (
+        C.hasCreatureType(dead.card, 'Cleric') &&
+        game.wantsToPayLifeForCard(permanent.card)
+      ) {
+        game.draw(1);
+        game.loseLife(1);
+      }
     },
   },
   {

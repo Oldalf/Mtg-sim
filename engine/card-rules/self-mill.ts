@@ -10,6 +10,10 @@ import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
 
+/** Will of the Abzan's modes. */
+const WILL_DRAIN = 'each opponent sacrifices a creature and loses 3 life';
+const WILL_REANIMATE = 'return a creature card';
+
 export const SELF_MILL: CardRules[] = [
   {
     names: ['Buried Alive'],
@@ -151,13 +155,24 @@ export const SELF_MILL: CardRules[] = [
   },
   {
     names: ['Will of the Abzan'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents don't sacrifice a creature; without a commander out, only the
-    // creature comes back.
-    resolve(game) {
-      // with a commander out (both modes) each opponent loses 3 life; a creature card from our graveyard comes back
-      if (game.controlsACommander()) game.drainEach(3);
+    // choose one, or both with a commander out: each opponent sacrifices its biggest creature and loses 3 life; a
+    // creature card from our graveyard comes back (chooseMode with one)
+    resolve(game, spell) {
+      const both = game.controlsACommander();
       const creature = game.bestCreatureInGraveyard();
-      if (creature) game.reanimate(creature);
+      const mode = both
+        ? null
+        : game.chooseMode(
+            spell,
+            creature ? [WILL_REANIMATE, WILL_DRAIN] : [WILL_DRAIN],
+          );
+      if (both || mode === WILL_DRAIN) {
+        game.podEdict(false, true);
+        for (let i = 0; i < game.life.length; i++)
+          if (game.isOpponentAlive(i)) game.opponentLosesLife(i, 3);
+      }
+      if ((both || mode === WILL_REANIMATE) && creature)
+        game.reanimate(creature);
     },
   },
   {

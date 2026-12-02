@@ -328,10 +328,17 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Burning-Rune Demon'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the best card to hand (the card: up to two with different names, an opponent
-    // picks which one goes to the hand and the other to the graveyard).
-    onEnter(game) {
-      game.doTutor(() => true, false);
+    // up to two cards with different names: an opponent picks one for our hand (the one we value less), the other
+    // goes to our graveyard
+    onEnter(game, permanent) {
+      game.searchLibrary(() => {
+        const [kept, binned] = game.twoCardsForOpponentToChoose(permanent.card);
+        for (const card of [kept, binned])
+          if (card) game.takeCard(card, 'library');
+        game.shuffle();
+        if (kept) game.putCard(kept, 'hand');
+        if (binned) game.toGraveyard(binned);
+      });
     },
   },
   {

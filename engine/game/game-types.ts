@@ -299,8 +299,9 @@ export interface Arena {
   handSize(game: Game<unknown>, slot: number): number;
   /** How many tapped lands opponent `slot` controls (Mana Geyser). */
   tappedLands(game: Game<unknown>, slot: number): number;
-  /** Each opponent sacrifices its least valuable creature (nontoken only: Accursed Marauder). */
-  edict(game: Game<unknown>, nontoken: boolean): void;
+  /** Each opponent sacrifices its least valuable creature (nontoken only: Accursed Marauder; of those with the
+   *  greatest power: Will of the Abzan). */
+  edict(game: Game<unknown>, nontoken: boolean, greatestPower?: boolean): void;
   /** Opponent `slot` sacrifices `count` permanents of its choice (annihilator): tokens first, then the cheapest
    *  nonland permanents, then lands. `sourceName` names it in the log. */
   annihilate(
