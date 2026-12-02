@@ -28,7 +28,6 @@ import {
   PITILESS_PONTIFF,
   TOKENS,
   VALUE,
-  VAMPIRE_LORDS,
   VANQUISHERS_BANNER,
   YAHENNI,
   isVampire,
@@ -190,90 +189,18 @@ export class EdgarGame extends CreatureDeckGame {
     return name;
   }
 
-  /** The +1/+1 the other Vampires give this Vampire: the lords, Vanquisher's Banner and Lord of Lineage. */
-  vampireAnthem(permanent: Permanent): number {
-    if (!isVampire(permanent.card)) return 0;
-    let bonus = 0;
-    for (const other of this.battlefield) {
-      const name = other.card.name;
-      if (name === VANQUISHERS_BANNER) bonus += 1;
-      else if (other === permanent) continue;
-      else if (VAMPIRE_LORDS.has(name)) bonus += 1;
-      else if (name === BLOODLINE_KEEPER && other.transformed) bonus += 2;
-    }
-    return bonus;
-  }
-
-  /** Eldrazi Monument: +1/+1 for each creature of ours. */
-  monumentBonus(permanent: Permanent): number {
-    return permanent.card.isCreature && this.isOnBattlefield(ELDRAZI_MONUMENT)
-      ? 1
-      : 0;
-  }
-
-  override powerBonus(permanent: Permanent): number {
-    const lordOfLineage =
-      permanent.card.name === BLOODLINE_KEEPER && permanent.transformed;
-    return (
-      this.vampireAnthem(permanent) +
-      this.monumentBonus(permanent) +
-      (lordOfLineage ? 2 : 0)
-    );
-  }
-  override toughnessBonus(permanent: Permanent): number {
-    const lordOfLineage =
-      permanent.card.name === BLOODLINE_KEEPER && permanent.transformed;
-    return (
-      this.vampireAnthem(permanent) +
-      this.monumentBonus(permanent) +
-      (lordOfLineage ? 2 : 0)
-    );
-  }
-
-  override evasive(permanent: Permanent): boolean {
-    return (
-      permanent.card.flying ||
-      (permanent.card.isCreature && this.isOnBattlefield(ELDRAZI_MONUMENT))
-    );
-  }
-
   // ================================================================ casting
-  /** Eminence: casting another Vampire makes a 1/1 Vampire while Edgar is in the command zone or on the battlefield.
-   *  Vanquisher's Banner draws a card for each Vampire spell. */
-  override castPerm(card: CardDef, fromCommand = false): boolean {
-    const wasCast = super.castPerm(card, fromCommand);
-    if (!wasCast) return false;
-    if (card.isCreature) this.creatureSpellMonumentsTrigger();
-    if (card.name === EDGAR || !isVampire(card)) return true;
-    if (this.isEdgarAvailable()) this.createTokens(TOKENS.vampire);
-    if (this.isOnBattlefield(VANQUISHERS_BANNER)) this.draw(1);
-    return true;
+  /** Herald's Horn and Vanquisher's Banner name Vampire. */
+  override chosenCreatureType(_card: CardDef): string | null {
+    return 'Vampire';
   }
-
-  /** Oketra's Monument: each creature spell makes a 1/1 Warrior (Bontu's Monument's drain is the engine's). */
-  creatureSpellMonumentsTrigger(): void {
-    for (let i = 0; i < this.countOnBattlefield(OKETRAS_MONUMENT); i++)
-      this.createTokens(TOKENS.warrior);
-  }
-
-  /** Herald's Horn names Vampire. */
-  override chosenCreatureType(card: CardDef): string | null {
-    return card.name === HERALDS_HORN ? 'Vampire' : null;
-  }
-
-  /** Oketra's Monument makes white creature spells cost {1} less (Bontu's Monument's and Herald's Horn's are the
-   *  engine's). */
-  override effectiveCost(
-    card: CardDef,
-    base: Cost | null = null,
-    fromGraveyard = false,
-  ): Cost {
-    const cost = super.effectiveCost(card, base, fromGraveyard);
-    if (!card.isCreature) return cost;
-    let reduction = 0;
-    if (card.cost.white > 0)
-      reduction += this.countOnBattlefield(OKETRAS_MONUMENT);
-    return cost.withGeneric(Math.max(0, cost.generic - reduction));
+  /** Eldrazi Monument eats the creature we can spare most. */
+  override creatureToSacrificeFor(source: Permanent): Permanent | null {
+    if (source.card.name !== ELDRAZI_MONUMENT)
+      return super.creatureToSacrificeFor(source);
+    return (
+      spareFodder(this, [], true).find((spare) => spare.card.isCreature) ?? null
+    );
   }
 
   // ================================================================ sacrifice, death and triggers
@@ -301,60 +228,13 @@ export class EdgarGame extends CreatureDeckGame {
     }
     this.pendingCrackback = 0;
     this.fogUsed = false;
+    // the engine's upkeep cards (Twilight Prophet, Sorin, Eldrazi Monument...), Herald's Horn last
     upkeepOfCommonCards(
       this,
       (permanent) => permanent.card.name === HERALDS_HORN,
     );
-    this.upkeepOfNewCards();
-    if (this.isOnBattlefield('Black Market Connections'))
-      this.chooseBlackMarketModes();
-  }
-
-  /** Twilight Prophet (ten permanents: the city's blessing) takes the top card and drains its mana value; Herald's Horn
-   *  takes a Vampire from the top; Sorin's +1 puts a counter on our best Vampire (his other abilities are not
-   *  modelled); Eldrazi Monument sacrifices a creature, or itself when we have none. */
-  upkeepOfNewCards(): void {
-    if (
-      this.isOnBattlefield(TWILIGHT_PROPHET) &&
-      this.battlefield.length >= 10
-    ) {
-      const top = this.library[0];
-      if (top) {
-        this.putCard(this.takeTopCardsOfLibrary(1)[0], 'hand');
-        this.drainAllOpponents(top.manaValue);
-      }
-    }
     const heraldsHorn = this.findPermanent(HERALDS_HORN);
     if (heraldsHorn) upkeepTriggerOf(this, heraldsHorn);
-    const vampires = this.vampires();
-    if (this.isOnBattlefield(SORIN) && vampires.length)
-      this.addCounters(
-        firstMax(vampires, (vampire) => this.power(vampire)),
-        1,
-      );
-    if (this.isOnBattlefield(ELDRAZI_MONUMENT)) {
-      const fodder = spareFodder(this, [], true).find(
-        (spare) => spare.card.isCreature,
-      );
-      if (fodder) this.sacrifice(fodder);
-      else this.sacrifice(this.findPermanent(ELDRAZI_MONUMENT)!);
-    }
-  }
-
-  /** Black Market Connections: a card (2 life) when we can afford it, a Treasure early on, a 3/2 when life is high. */
-  chooseBlackMarketModes(): void {
-    if (this.myLife > 12) {
-      this.draw(1);
-      this.loseLife(2);
-    }
-    if (this.turn <= 8 && this.myLife > 8) {
-      this.createTokens(TREASURE);
-      this.loseLife(1);
-    }
-    if (this.myLife > 25) {
-      this.createTokens(TOKENS.shapeshifter);
-      this.loseLife(3);
-    }
   }
 
   /** The engine's end step triggers (Emeritus of Woe prepares again), then the kill check. */

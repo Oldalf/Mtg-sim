@@ -54,6 +54,14 @@ export const GREAT_BIRD = makeToken('Bird', 3, 3, 'white', ['flying']);
 
 /** Desolation Twin's. */
 export const ELDRAZI = makeToken('Eldrazi', 10, 10);
+/** Edgar Markov's eminence. */
+export const VAMPIRE = makeToken('Vampire', 1, 1, 'black');
+/** Oketra's Monument's. */
+export const VIGILANT_WARRIOR = makeToken('Warrior', 1, 1, 'white', [
+  'vigilance',
+]);
+/** Black Market Connections' 3/2 changeling. */
+export const SHAPESHIFTER = makeToken('Shapeshifter', 3, 2);
 /** Mobilize's attacking Warriors (Avenger of the Fallen). */
 export const MOBILIZE_WARRIOR = makeToken('Warrior', 1, 1, 'red');
 /** Ophiomancer's. */

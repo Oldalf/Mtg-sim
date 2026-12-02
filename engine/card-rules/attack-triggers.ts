@@ -1,7 +1,12 @@
 /**
  * Cards with attack triggers: a creature's own ("whenever this attacks") and our permanents' "whenever you attack".
  */
-import { FIREBENDING_SOLDIER, LIFELINK_VAMPIRE } from '../cards/tokens';
+import * as C from '../cards/cards';
+import {
+  FIREBENDING_SOLDIER,
+  LIFELINK_VAMPIRE,
+  VAMPIRE,
+} from '../cards/tokens';
 import { firebendingOf } from '../game/firebending';
 import { addCounterToEachVampire } from './aristocrats';
 import type { GameCore } from '../game/game-core';
@@ -132,6 +137,11 @@ export const ATTACK_TRIGGERS: CardRules[] = [
     names: ['Edgar Markov'],
     onAttacks(game) {
       addCounterToEachVampire(game);
+    },
+    // eminence: another Vampire spell makes a 1/1 Vampire
+    eminenceOnWeCastSpell(game, edgar, spell) {
+      if (spell.name !== edgar.name && C.hasCreatureType(spell, 'Vampire'))
+        game.createTokens(VAMPIRE);
     },
   },
   {

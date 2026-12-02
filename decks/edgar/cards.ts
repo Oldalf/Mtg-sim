@@ -5,7 +5,13 @@ import {
   makeArtifactToken,
   makeToken,
 } from '../../engine/cards/cards';
-import { FLYING_VAMPIRE, LIFELINK_VAMPIRE } from '../../engine/cards/tokens';
+import {
+  FLYING_VAMPIRE,
+  LIFELINK_VAMPIRE,
+  SHAPESHIFTER,
+  VAMPIRE,
+  VIGILANT_WARRIOR,
+} from '../../engine/cards/tokens';
 
 export const EDGAR = 'Edgar Markov';
 export const YAHENNI = 'Yahenni, Undying Partisan';
@@ -25,24 +31,16 @@ export const SORIN = 'Sorin, Imperious Bloodlord';
 
 export const TOKENS = {
   /** Edgar's eminence and Bloodline-less Vampire tokens: no lifelink. */
-  vampire: makeToken('Vampire', 1, 1, 'black'),
+  vampire: VAMPIRE,
   /** Preacher of the Schism, Legion's Landing, Baron Bertram, Elenda. */
   lifelinkVampire: LIFELINK_VAMPIRE,
   /** Oketra's Monument. */
-  warrior: makeToken('Warrior', 1, 1, 'white', ['vigilance']),
+  warrior: VIGILANT_WARRIOR,
   /** Bloodline Keeper's tokens. */
   flyingVampire: FLYING_VAMPIRE,
-  shapeshifter: makeToken('Shapeshifter', 3, 2),
+  shapeshifter: SHAPESHIFTER,
   servo: makeArtifactToken('Servo', 1, 1),
 };
-
-/** Other Vampires you control get +1/+1. */
-export const VAMPIRE_LORDS = new Set([
-  'Legion Lieutenant',
-  'Markov Baron',
-  'Stromkirk Captain',
-  'Captivating Vampire',
-]);
 
 /** How much we want each card on the battlefield (casting order, discards, the planner's score). */
 export const VALUE: Record<string, number> = {

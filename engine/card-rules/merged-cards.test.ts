@@ -500,6 +500,25 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // U1c task 3: Edgar's cards as engine rules
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Legion Lieutenant');
+    putOnBattlefield(game, 'Stromkirk Captain');
+    const keeper = putOnBattlefield(game, 'Bloodline Keeper');
+    keeper.transformed = true;
+    const token = game.enter(C.get('Welcoming Vampire'));
+    check(
+      'two lords and Lord of Lineage: another Vampire gets +4/+4 and first strike; Lord of Lineage is a 5/5',
+      [
+        game.power(token) - token.card.power,
+        game.hasOwnKeyword(token, 'first strike'),
+        game.power(keeper),
+      ],
+      [4, true, 3 + 2 + 2],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

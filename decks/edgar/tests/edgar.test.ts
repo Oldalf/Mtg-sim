@@ -39,7 +39,7 @@ function board(
   for (const cardName of battlefieldNames) {
     const otherPermanent = new Permanent(C.get(cardName));
     otherPermanent.sick = false;
-    game.battlefield.push(otherPermanent);
+    game.putOntoBattlefield(otherPermanent); // (a card with a static effect turns its checks on)
   }
   game.hand = hand.map((cardName) => C.get(cardName));
   game.graveyard = graveyardNames.map((cardName) => C.get(cardName));
@@ -487,7 +487,7 @@ export function runEdgarTests(): boolean {
   game = board(['Twilight Prophet', 'Legion Lieutenant']);
   for (let i = 0; i < 8; i++) game.createTokens(TOKENS.vampire);
   const handBefore = game.hand.length;
-  game.upkeepOfNewCards();
+  game.upkeep();
   check(
     'Twilight Prophet with ten permanents: a card from the top of the library',
     game.hand.length,
@@ -496,8 +496,8 @@ export function runEdgarTests(): boolean {
   game = board(['Eldrazi Monument']);
   const token = game.createTokens(TOKENS.vampire)[0];
   check('Eldrazi Monument: creatures get +1/+1', game.power(token), 2);
-  game.upkeepOfNewCards();
-  game.upkeepOfNewCards();
+  game.upkeep();
+  game.upkeep();
   check(
     'Eldrazi Monument: the token is sacrificed, then with no creature the Monument itself',
     [

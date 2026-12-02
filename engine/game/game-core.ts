@@ -96,6 +96,11 @@ import { PaymentRecord } from './search-mana';
 import { untapBestLands } from './untap-lands';
 import { castPreparedSpell, entersPrepared } from './prepared';
 import { removeTimeCounters, suspendCard, type SuspendedCard } from './suspend';
+import {
+  BUY_INFORMATION,
+  HIRE_A_MERCENARY,
+  SELL_CONTRABAND,
+} from '../card-rules/anthems';
 import { resolveEpicCopies } from './epic';
 import { triggerOnOpponentCast } from './opponent-cast-triggers';
 import { enterTriggerCount } from './trigger-doublers';
@@ -2455,6 +2460,17 @@ export abstract class GameCore<S = unknown> {
     return candidates.length
       ? firstMax(candidates, (card) => this.cardValue(card))
       : null;
+  }
+  /** Did ascend give us the city's blessing (Twilight Prophet)? It lasts the rest of the game. */
+  hasCitysBlessing = false;
+  /** Black Market Connections' modes this turn (engine/card-rules/anthems.ts). Default: a card (2 life) above 12
+   *  life, a Treasure (1 life) up to turn 8 above 8 life, a 3/2 (3 life) above 25 life. */
+  blackMarketModes(): string[] {
+    const modes: string[] = [];
+    if (this.myLife > 12) modes.push(BUY_INFORMATION);
+    if (this.turn <= 8 && this.myLife > 8) modes.push(SELL_CONTRABAND);
+    if (this.myLife > 25) modes.push(HIRE_A_MERCENARY);
+    return modes;
   }
   /** Jace, Wielder of Mysteries' +1 ("target player mills two"): do we mill ourselves? Default: no. */
   millsOurselves(_source: CardDef): boolean {

@@ -282,7 +282,13 @@ export const ABILITIES: CardRules[] = [
   },
   {
     names: ['Bloodline Keeper'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: Lord of Lineage's +2/+2 for the other Vampires is Edgar's (game.ts).
+    // transformed, it is Lord of Lineage: a 5/5 (+2/+2 over the Keeper) and other Vampires get +2/+2
+    powerAndToughnessBonus(_game, keeper, creature) {
+      if (!keeper.transformed) return 0;
+      return creature === keeper || hasCreatureType(creature.card, 'Vampire')
+        ? 2
+        : 0;
+    },
     activatedAbilities: [
       {
         name: 'vampire',

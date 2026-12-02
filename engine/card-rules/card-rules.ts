@@ -61,6 +61,7 @@ import { LANDS_AS_CREATURES } from './lands-as-creatures';
 import { EPIC } from './epic';
 import { EDICTS } from './edicts';
 import { MODAL_DEATH_TRIGGERS } from './modal-death-triggers';
+import { ANTHEMS } from './anthems';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -214,6 +215,12 @@ export interface CardRules {
     game: GameCore,
     permanent: Permanent,
     searcherSlot: number,
+  ): void;
+  /** Eminence: we cast a spell while this commander is in the command zone or on the battlefield (Edgar Markov). */
+  eminenceOnWeCastSpell?(
+    game: GameCore,
+    commander: CardDef,
+    spell: CardDef,
   ): void;
   /** A pod, while it is on the battlefield: opponent discarded `count` cards (Sangromancer). */
   onOpponentDiscards?(
@@ -515,6 +522,7 @@ for (const rules of [
   ...MODAL_DEATH_TRIGGERS,
   ...AURAS_AND_EQUIPMENT,
   ...THE_RING,
+  ...ANTHEMS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -1214,7 +1222,12 @@ export function spellCastTriggers(game: GameCore, spell: CardDef): void {
       runTrigger(game, permanent, () =>
         rules.onWeCastSpell!(game, permanent, spell),
       );
+    if (rules?.eminenceOnWeCastSpell)
+      rules.eminenceOnWeCastSpell(game, permanent.card, spell);
   }
+  // eminence works from the command zone too
+  for (const commander of game.command.slice())
+    rulesOf(commander)?.eminenceOnWeCastSpell?.(game, commander, spell);
 }
 
 /** Our permanents' "whenever you cast an instant or sorcery spell from your hand" triggers (Gale). */
