@@ -146,8 +146,8 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Sanguine Bond'],
-    onWeGainLife(game, _permanent, amount) {
-      game.targetOpponentLosesLife(amount);
+    onWeGainLife(game, permanent, amount) {
+      game.targetOpponentLosesLife(amount, permanent.card.name);
     },
   },
   {
@@ -236,8 +236,9 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   // ---------------------------------------------------------------- sacrificing, Food
   {
     names: ['Popular Egotist'],
-    onWeSacrifice(game) {
-      game.targetOpponentLosesLife(1);
+    // CHECK: the life is gained even when the drain is countered (Siren Stormtamer) or no opponent is left
+    onWeSacrifice(game, permanent) {
+      game.targetOpponentLosesLife(1, permanent.card.name);
       game.gainLife(1);
     },
   },
@@ -258,7 +259,7 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     },
     // "When this creature leaves the battlefield": dying, exiled or bounced
     onLeaves(game, permanent) {
-      game.targetOpponentLosesLife(game.power(permanent));
+      game.targetOpponentLosesLife(game.power(permanent), permanent.card.name);
     },
   },
   {
@@ -409,7 +410,10 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     },
     onOurPermanentDies(game, permanent, dead) {
       if (dead.card.types.has('artifact'))
-        game.targetOpponentLosesLife(game.power(permanent));
+        game.targetOpponentLosesLife(
+          game.power(permanent),
+          permanent.card.name,
+        );
     },
   },
   {

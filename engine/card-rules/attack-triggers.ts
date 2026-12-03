@@ -204,12 +204,12 @@ function removeNegativeCounters(game: GameCore): void {
 /** Archon of Cruelty: the target opponent sacrifices a creature, discards a card and loses 3 life; we draw a card and
  *  gain 3 life. */
 function archonStrikes(game: GameCore): void {
-  const target = game.chooseTargetOpponent();
-  if (target !== null) {
-    game.opponentSacrificesCreature(target, 'Archon of Cruelty');
-    game.opponentDiscards(target, 1, 'Archon of Cruelty');
-  }
-  game.targetOpponentLosesLife(3);
+  // countered (Siren Stormtamer), the whole trigger does nothing
+  const target = game.targetOpponentFor('Archon of Cruelty', 3);
+  if (target === null) return;
+  game.opponentSacrificesCreature(target, 'Archon of Cruelty');
+  game.opponentDiscards(target, 1, 'Archon of Cruelty');
+  game.damageOpponent(target, 3);
   game.draw(1);
   game.gainLife(3);
 }

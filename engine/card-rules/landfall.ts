@@ -90,7 +90,7 @@ export const LANDFALL: CardRules[] = [
     names: ['Ob Nixilis, the Fallen'],
     onLandfall(game, permanent) {
       // may have an opponent lose 3 life; then three +1/+1 counters on it
-      const target = game.chooseTargetOpponent();
+      const target = game.targetOpponentFor(permanent.card.name, 3);
       if (target === null) return;
       game.damageOpponent(target, 3);
       game.addCounters(permanent, 3);

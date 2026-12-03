@@ -42,7 +42,7 @@ export const FLASH: CardRules[] = [
     },
     resolve(game) {
       // target opponent (the one closest to dead) loses 3 life
-      const target = game.chooseTargetOpponent();
+      const target = game.targetOpponentFor('Scarring Memories', 3);
       if (target !== null) game.opponentLosesLife(target, 3);
     },
   },

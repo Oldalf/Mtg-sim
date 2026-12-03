@@ -29,6 +29,7 @@ import {
   removalTargets,
   removeOurPermanent,
   shieldFromRemoval,
+  shieldPlayerFromTargeting,
   spendCountersAgainst,
   useCounterAbility,
 } from './pod-answers';
@@ -552,6 +553,32 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (rulesOf(permanent.card)?.hasUnpayableWard)
       return `${permanent.card.name}'s ward`;
     return shieldFromRemoval(this, permanent);
+  }
+  /** An opponent's spell or ability `sourceName` targets us and would take `lifeLoss` life: do we counter it (Siren
+   *  Stormtamer)? Returns the card that did it. */
+  podShieldPlayer(sourceName: string, lifeLoss: number): string | null {
+    return shieldPlayerFromTargeting(this, sourceName, lifeLoss);
+  }
+  /** Could we counter a spell or ability that targets us (a Siren Stormtamer on the battlefield)? */
+  podCanShieldPlayer(): boolean {
+    return (
+      this.config.pod_legal !== false &&
+      this.isOnBattlefield('Siren Stormtamer')
+    );
+  }
+  /** Our spell or ability that targets opponent `slot`: does that player counter it? Only in a real game (a planner
+   *  copy must not make the real player sacrifice its Stormtamer). */
+  override isTargetingCountered(
+    slot: number,
+    sourceName: string,
+    lifeLoss: number,
+  ): boolean {
+    const arena = this.arena;
+    return (
+      !!arena &&
+      arena.real(this) &&
+      arena.counterTargetingPlayer(this, slot, sourceName, lifeLoss)
+    );
   }
   /** A board wipe is about to take these creatures of ours (all that it kills, the caster's own wipe too; `destroys`:
    *  it destroys them, so indestructible helps). A deck may answer at instant speed, e.g. by blinking them (what has

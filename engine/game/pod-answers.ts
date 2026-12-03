@@ -236,10 +236,34 @@ export function shieldFromRemoval(
     }
     return 'Soratami Rainshaper';
   }
+  return useStormtamer(game, permanent);
+}
+
+/** See Game.podShieldPlayer: Siren Stormtamer counters an opponent's spell or ability that targets us, if we want to
+ *  (GameCore.wantsToCounterTargetingUs). */
+export function shieldPlayerFromTargeting(
+  game: Game<unknown>,
+  sourceName: string,
+  lifeLoss: number,
+): string | null {
+  if (
+    !game.podCanShieldPlayer() ||
+    !game.wantsToCounterTargetingUs(sourceName, lifeLoss)
+  )
+    return null;
+  return useStormtamer(game, null);
+}
+
+/** Siren Stormtamer: {U}, sacrifice it: counter a spell or ability that targets us or a creature we control (not
+ *  the Stormtamer itself: it is gone before the counter). Returns its name if it was used. */
+function useStormtamer(
+  game: Game<unknown>,
+  targetedCreature: Permanent | null,
+): string | null {
   const siren = game.findPermanent('Siren Stormtamer');
   if (
     siren &&
-    siren !== permanent &&
+    siren !== targetedCreature &&
     game.openMana() >= 1 &&
     game.canPay(Cost.parse('{U}'), true)
   ) {

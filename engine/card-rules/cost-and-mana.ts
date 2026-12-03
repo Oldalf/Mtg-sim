@@ -291,5 +291,6 @@ function loseLifeForManaSaved(
   manaSpent: number,
 ): void {
   const manaSaved = spell.manaValue - manaSpent;
-  if (manaSaved > 0) game.targetOpponentLosesLife(manaSaved);
+  if (manaSaved > 0)
+    game.targetOpponentLosesLife(manaSaved, 'Ancient Cellarspawn');
 }

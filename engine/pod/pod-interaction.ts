@@ -86,6 +86,29 @@ export function hitWithRemoval(
   return true;
 }
 
+/** A player's spell or ability targets opponent `slot` of its game: does that player counter it (Siren Stormtamer)?
+ *  Returns whether it was countered. */
+export function counterTargetingPlayer(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  sourceName: string,
+  lifeLoss: number,
+): boolean {
+  const caster = table.playerOf(game);
+  const target = table.opponentsOf[caster][slot];
+  const shield = table.games[target].podShieldPlayer(sourceName, lifeLoss);
+  if (!shield) return false;
+  table.stats.shields[target]++;
+  table.sayAs(
+    caster,
+    `${sourceName} on ${table.playerName(target)} is countered by ${shield}`,
+    'answer',
+    [sourceName, shield],
+  );
+  return true;
+}
+
 /** An enters-the-battlefield removal effect (Shriekmaw): hits the best target worth at least `minimumValue`.
  *  Returns the name of what it hit. */
 export function snipeBestTarget(

@@ -131,7 +131,7 @@ export const BIG_CREATURES: CardRules[] = [
     // when cast: an opponent exiles half its library; it enters with counters equal to the greatest mana value in exile
     // (the cast trigger runs after it entered, so the counters are set again here)
     whenCast(game, spell) {
-      const target = game.chooseTargetOpponent();
+      const target = game.targetOpponentFor(spell.name, 0);
       if (target !== null)
         game.podExileTopCards(
           target,

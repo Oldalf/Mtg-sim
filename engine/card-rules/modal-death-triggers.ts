@@ -28,6 +28,7 @@ export const MODAL_DEATH_TRIGGERS: CardRules[] = [
   {
     names: ['Vindictive Lich'],
     // choose one or more, each mode on a different opponent
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a target's Siren Stormtamer doesn't counter it (targetOpponentFor).
     onDies(game, lich) {
       const targets = game.chooseVindictiveLichTargets();
       const sourceName = lich.card.name;

@@ -237,9 +237,12 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
   },
   {
     names: ['Lotleth Giant'],
-    onEnter(game) {
+    onEnter(game, permanent) {
       // 1 damage to target opponent for each creature card in our graveyard
-      const target = game.chooseTargetOpponent();
+      const target = game.targetOpponentFor(
+        permanent.card.name,
+        game.creaturesInGraveyard(),
+      );
       if (target !== null)
         game.damageOpponent(target, game.creaturesInGraveyard());
       game.say(

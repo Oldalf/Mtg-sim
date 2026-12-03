@@ -4,7 +4,8 @@
  * Bushwhack's fight, Crypt Incursion on an opponent's graveyard, Wash Out and Soratami Mirror-Mage's bounce; Massacre
  * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
  * the other players' half of Blood Artist, Carmen, Lavaleaper, Gauntlet of Power, Ob Nixilis, Unshackled,
- * Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz (U1b step 5b).
+ * Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz (U1b step 5b); Siren Stormtamer's "targets
+ * you" half (U3).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -537,6 +538,46 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
         meren.life[table.opponentsOf[MEREN].indexOf(MIKE)],
       ],
       [1, false, 0, [], 37],
+    );
+  }
+
+  {
+    // Siren Stormtamer's "targets you" half (U3): it counters a spell or ability aimed at Mike that would kill him
+    const boltMike = (
+      mikeLife: number,
+      mikeCards: string[],
+      cardName: string,
+    ) => {
+      const table = newTable(allDecks);
+      const meren = table.games[MEREN];
+      const mike = table.games[MIKE];
+      for (const name of mikeCards) putOnBattlefield(mike, name);
+      mike.myLife = mikeLife;
+      table.startTurnLog(MEREN);
+      table.currentPlayer = MEREN;
+      table.refreshView(MEREN);
+      if (cardName === 'Blood Artist') meren.drainOne(1, cardName);
+      else meren.resolve(C.get(cardName));
+      return [
+        meren.life[table.opponentsOf[MEREN].indexOf(MIKE)],
+        meren.myLife,
+        names(mike.battlefield.filter((permanent) => !permanent.tapped)),
+      ];
+    };
+    check(
+      'Siren Stormtamer: counters a lethal Lightning Bolt ({U}, sacrificed); not one that does not kill; not without {U}; a countered Blood Artist gains nothing',
+      [
+        boltMike(3, ['Siren Stormtamer', 'Island'], 'Lightning Bolt'),
+        boltMike(10, ['Siren Stormtamer', 'Island'], 'Lightning Bolt'),
+        boltMike(3, ['Siren Stormtamer'], 'Lightning Bolt'),
+        boltMike(1, ['Siren Stormtamer', 'Island'], 'Blood Artist'),
+      ],
+      [
+        [3, 40, []],
+        [7, 40, ['Island', 'Siren Stormtamer']],
+        [0, 40, ['Siren Stormtamer']],
+        [1, 40, []],
+      ],
     );
   }
 

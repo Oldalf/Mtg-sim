@@ -123,8 +123,8 @@ export const PERMANENTS: CardRules[] = [
     names: ['Indulgent Tormentor'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the opponent always pays 3 life (the card: or sacrifices a creature, else we
     // draw a card).
-    onUpkeep(game) {
-      game.targetOpponentLosesLife(3);
+    onUpkeep(game, permanent) {
+      game.targetOpponentLosesLife(3, permanent.card.name);
     },
   },
   {

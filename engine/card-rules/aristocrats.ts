@@ -166,25 +166,25 @@ export const ARISTOCRATS: CardRules[] = [
   },
   {
     names: ['Blood Artist'],
-    onOurPermanentDies(game, _permanent, dead) {
-      if (dead.card.isCreature) game.drainOne(1);
+    onOurPermanentDies(game, permanent, dead) {
+      if (dead.card.isCreature) game.drainOne(1, permanent.card.name);
     },
-    onOtherPlayersCreatureDies(game) {
-      game.drainOne(1);
+    onOtherPlayersCreatureDies(game, permanent) {
+      game.drainOne(1, permanent.card.name);
     },
   },
   {
     names: ['Vengeful Bloodwitch'],
-    onOurPermanentDies(game, _permanent, dead) {
-      if (dead.card.isCreature) game.drainOne(1);
+    onOurPermanentDies(game, permanent, dead) {
+      if (dead.card.isCreature) game.drainOne(1, permanent.card.name);
     },
   },
   {
     // "Whenever this or another creature or artifact you control dies, target opponent loses 1 life and you gain 1."
     names: ['Susurian Voidborn'],
-    onOurPermanentDies(game, _permanent, dead) {
+    onOurPermanentDies(game, permanent, dead) {
       if (dead.card.isCreature || dead.card.types.has('artifact'))
-        game.drainOne(1);
+        game.drainOne(1, permanent.card.name);
     },
   },
   {
@@ -318,7 +318,7 @@ export const ARISTOCRATS: CardRules[] = [
 
 /** 1 damage to the opponent closest to dead (Mayhem Devil). */
 function pingOpponentClosestToDead(game: GameCore): void {
-  const target = game.chooseTargetOpponent();
+  const target = game.targetOpponentFor('Mayhem Devil', 1);
   if (target !== null) game.damageOpponent(target, 1);
 }
 

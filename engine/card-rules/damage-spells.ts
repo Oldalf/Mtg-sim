@@ -23,6 +23,13 @@ export const DAMAGE_SPELLS: CardRules[] = [
         .filter(({ slot }) => game.isOpponentAlive(slot))
         .sort((first, second) => second.life - first.life)
         .slice(0, xValue);
+      // one target counters it (Siren Stormtamer): the whole spell does nothing
+      if (
+        targets.some(({ slot }) =>
+          game.isTargetingCountered(slot, spell.name, 5 * xValue),
+        )
+      )
+        return;
       for (const { slot } of targets) game.damageOpponent(slot, 5 * xValue);
       if (xValue > targets.length)
         game.podDamagePermanents(
@@ -36,16 +43,16 @@ export const DAMAGE_SPELLS: CardRules[] = [
     names: ['Lightning Bolt', 'Kill! Maim! Burn!'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: as a finisher it deals 3 to the opponent closest to dead (never a creature;
     // Kill! Maim! Burn!'s other modes are the pod's removal, answers.ts).
-    resolve(game) {
-      damageTargetOpponent(game, 3);
+    resolve(game, spell) {
+      damageTargetOpponent(game, 3, spell.name);
     },
   },
   {
     names: ['Electrodominance'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: X to the opponent closest to dead (never a creature); the free cast of a spell
     // with mana value X or less is not modelled.
-    resolve(game, _spell, howCast) {
-      damageTargetOpponent(game, xValueOf(howCast));
+    resolve(game, spell, howCast) {
+      damageTargetOpponent(game, xValueOf(howCast), spell.name);
     },
   },
   {
@@ -73,7 +80,11 @@ export const DAMAGE_SPELLS: CardRules[] = [
 ];
 
 /** "Deals N damage to any target", at the opponent closest to dead. */
-function damageTargetOpponent(game: GameCore, damage: number): void {
-  const target = game.chooseTargetOpponent();
+function damageTargetOpponent(
+  game: GameCore,
+  damage: number,
+  sourceName: string,
+): void {
+  const target = game.targetOpponentFor(sourceName, damage);
   if (target !== null) game.damageOpponent(target, damage);
 }

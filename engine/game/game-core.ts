@@ -2044,17 +2044,43 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** "Target opponent loses N life": the opponent closest to dead. */
-  targetOpponentLosesLife(amount: number): void {
-    const target = this.chooseTargetOpponent();
+  targetOpponentLosesLife(amount: number, sourceName: string): void {
+    const target = this.targetOpponentFor(sourceName, amount);
     if (target !== null) this.damageOpponent(target, amount);
   }
 
   /** "Target opponent loses N life and you gain N": the opponent closest to dead. */
-  drainOne(amount: number): void {
-    const target = this.chooseTargetOpponent();
+  drainOne(amount: number, sourceName: string): void {
+    const target = this.targetOpponentFor(sourceName, amount);
     if (target === null) return;
     this.damageOpponent(target, amount);
     this.gainLife(amount);
+  }
+
+  /** The target of our spell or ability `sourceName` that targets an opponent: the one closest to dead. Null if no
+   *  one is alive, or the target counters it (a pod: Siren Stormtamer), so the whole spell or ability does nothing.
+   *  `lifeLoss`: the life it would take from the target. */
+  targetOpponentFor(sourceName: string, lifeLoss: number): number | null {
+    const target = this.chooseTargetOpponent();
+    if (
+      target === null ||
+      this.isTargetingCountered(target, sourceName, lifeLoss)
+    )
+      return null;
+    return target;
+  }
+  /** A pod: does opponent `slot` counter our spell or ability `sourceName` that targets it? A goldfish game: never. */
+  isTargetingCountered(
+    _slot: number,
+    _sourceName: string,
+    _lifeLoss: number,
+  ): boolean {
+    return false;
+  }
+  /** An opponent's spell or ability targets us and would take `lifeLoss` life: counter it if we can (Siren
+   *  Stormtamer)? Default: only when it would kill us (a deck keeps its Stormtamer for its win). */
+  wantsToCounterTargetingUs(_sourceName: string, lifeLoss: number): boolean {
+    return lifeLoss >= this.myLife;
   }
 
   /** "Each opponent loses N life and you gain N". */

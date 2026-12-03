@@ -74,7 +74,8 @@ function eachOpponentLoses(game: GameCore, amount: number): void {
     if (game.life[i] > 0) game.damageOpponent(i, amount);
 }
 
-/** "Target player loses 5 life": the living opponent closest to dying. */
+/** "Target player loses 5 life": the living opponent closest to dying. CHECK: a target's Siren Stormtamer doesn't
+ *  counter it (targetOpponentFor). */
 function opponentClosestToDyingLoses(game: GameCore, amount: number): void {
   let target = -1;
   for (let i = 0; i < game.life.length; i++)

@@ -326,6 +326,14 @@ export interface Arena {
   /** Every creature each opponent controls goes back to its owner's hand (a commander to the command zone, a token is
    *  gone). Not targeted: no shield stops it. `sourceName` names it in the log. */
   bounceAllCreatures(game: Game<unknown>, sourceName: string): void;
+  /** Our spell or ability `sourceName` targets opponent `slot` and would take `lifeLoss` life: does that player
+   *  counter it (Siren Stormtamer)? */
+  counterTargetingPlayer(
+    game: Game<unknown>,
+    slot: number,
+    sourceName: string,
+    lifeLoss: number,
+  ): boolean;
   /** We declared a win in the middle of our turn: the others may answer it now. True = it was stopped (the turn goes on). */
   answerWin(game: Game<unknown>): boolean;
   /** We cast this spell (paid, on the stack): does an opponent counter it? */

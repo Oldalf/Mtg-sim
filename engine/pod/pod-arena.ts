@@ -11,6 +11,7 @@ import { answerWin, counterSpell, shouldGoForKill } from './pod-win-answers';
 import {
   attackPreference,
   bounceEveryOpponentsCreatures,
+  counterTargetingPlayer,
   snipeBestTarget,
 } from './pod-interaction';
 import {
@@ -76,6 +77,14 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         bounceEveryOpponentsCreatures(table, game, sourceName),
       ),
+    counterTargetingPlayer: (game, slot, sourceName, lifeLoss) => {
+      // most targets can't counter anything: no off-turn window for them (it would sync the views and change games)
+      const target = table.opponentsOf[table.playerOf(game)][slot];
+      if (!table.games[target].podCanShieldPlayer()) return false;
+      return table.runOffTurn(() =>
+        counterTargetingPlayer(table, game, slot, sourceName, lifeLoss),
+      );
+    },
     answerWin: (game) => table.runOffTurn(() => answerWin(table, game)),
     counter: (game, spell) =>
       table.runOffTurn(() => counterSpell(table, game, spell)),
