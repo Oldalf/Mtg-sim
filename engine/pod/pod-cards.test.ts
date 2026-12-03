@@ -582,6 +582,29 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    // a card stolen from a graveyard that has left it in the meantime (seed 125 of the pod Meren, Edgar, Helga,
+    // Thantis: a pending mill shuffled Helga's graveyard away): nothing is stolen, no crash
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const mike = table.games[MIKE];
+    const titan = C.get('Grave Titan');
+    mike.graveyard = [titan];
+    table.startTurnLog(MEREN);
+    table.currentPlayer = MEREN;
+    table.refreshView(MEREN);
+    const mikeSlot = table.opponentsOf[MEREN].indexOf(MIKE);
+    mike.graveyard = [];
+    const gone = meren.stealCardFromGraveyard(mikeSlot, titan);
+    mike.graveyard = [titan];
+    const there = meren.stealCardFromGraveyard(mikeSlot, titan);
+    check(
+      'stealing a card no longer in the graveyard takes nothing; one still there enters',
+      [gone, there?.card.name, mike.graveyard.length],
+      [null, 'Grave Titan', 0],
+    );
+  }
+
+  {
     // Taborax, Will of the Abzan and Burning-Rune Demon (U1b step 5c)
     const table = newTable(allDecks);
     const meren = table.games[MEREN];

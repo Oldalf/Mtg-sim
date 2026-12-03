@@ -26,7 +26,7 @@ Forced combat: every creature must attack each combat (Thantis, Ruric Thar, Ares
 
 An engine rule (`engine/card-rules/black-mana.ts`): a charge counter whenever any creature dies (ours, or another player's in a pod), {B} for each as our first main phase begins. Before, it was an enchantment that did nothing. Pods of 400 on the same seeds, before / after: Ardyn, Meren, Thantis, Teval: Thantis 17.0% both (its results identical; a few of the other decks' games changed); Meren, Edgar, Helga, Thantis: identical (Thantis 11.0%). Thantis casts it in 7 of 400 games, late; it made 5 to 12 {B}, and some of it was lost unspent at the end of the first main phase (6 and 9 {B} in two games; not checked whether the hand still held something to cast).
 
-Found, not new: seed 125 of the pod Meren, Edgar, Helga, Thantis crashes before and after (Meren takes Demolisher Spawn from Helga's graveyard when it is no longer there: `takeCreatureCardFromGraveyard`).
+Found, not new: seed 125 of the pod Meren, Edgar, Helga, Thantis crashed before and after (Meren took Demolisher Spawn from Helga's graveyard when it was no longer there). Fixed 2026-12-03: Meren had milled Helga earlier in the turn, the pod applies that only as its next off-turn window opens, and a milled Eldrazi shuffled Helga's graveyard away; the steal now checks inside the window and takes nothing (`takeCreatureCardFromGraveyard` returns false). Seed 125 plays (Edgar wins in round 8); the other 399 games are unchanged.
 
 ## Not modelled
 

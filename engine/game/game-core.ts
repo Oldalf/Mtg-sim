@@ -3096,7 +3096,7 @@ export abstract class GameCore<S = unknown> {
   /** Exiles this creature card from opponent `slot`'s graveyard (The Scarab God; a pod only). */
   exileCreatureCardFromOpponentGraveyard(_slot: number, _card: CardDef): void {}
   /** A creature card from opponent `slot`'s graveyard onto our battlefield (in a pod Game takes it from there). */
-  stealCardFromGraveyard(_slot: number, card: CardDef): Permanent {
+  stealCardFromGraveyard(_slot: number, card: CardDef): Permanent | null {
     return this.enterFromAnotherGraveyard(card);
   }
   /** The total power of opponent `slot`'s creatures: none in a goldfish game, the real board in a pod (Game). */

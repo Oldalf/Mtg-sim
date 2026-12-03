@@ -440,12 +440,13 @@ export interface Arena {
   /** The creature cards in opponent `slot`'s graveyard. */
   creatureCardsOfGraveyard(game: Game<unknown>, slot: number): CardDef[];
   /** A creature card leaves opponent `slot`'s graveyard for our battlefield (Sepulchral Primordial, Rise of the Dark
-   *  Realms): the caller puts it onto the battlefield as a token. */
+   *  Realms): the caller puts it onto the battlefield as a token. False if the card is no longer there (the
+   *  changes applied as the pod's off-turn window opens can move it: a mill that shuffles the graveyard away). */
   takeCreatureCardFromGraveyard(
     game: Game<unknown>,
     slot: number,
     card: CardDef,
-  ): void;
+  ): boolean;
   /** Exile every creature card in opponent `slot`'s graveyard (Crypt Incursion). Returns how many. */
   exileCreaturesFromGraveyard(
     game: Game<unknown>,

@@ -549,8 +549,9 @@ export function takeCreatureCardFromGraveyard(
   game: Game<unknown>,
   slot: number,
   card: CardDef,
-): void {
+): boolean {
   const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  if (!table.games[opponent].graveyard.includes(card)) return false;
   table.games[opponent].moveCard(card, 'graveyard', 'exile');
   table.sayAs(
     table.playerOf(game),
@@ -558,6 +559,7 @@ export function takeCreatureCardFromGraveyard(
     'note',
     [card.name],
   );
+  return true;
 }
 
 /** Every creature card in opponent `slot`'s graveyard is exiled (Crypt Incursion). Returns how many. */

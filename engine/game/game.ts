@@ -755,8 +755,10 @@ export abstract class Game<S = unknown> extends GameCore<S> {
         continue;
       // taking one can move others (the owner's triggers on cards leaving its graveyard)
       if (!arena.cardsOfGraveyard(this, slot).includes(card)) continue;
+      const permanent = this.stealCardFromGraveyard(slot, card);
+      if (!permanent) continue;
       taken.set(slot, (taken.get(slot) ?? 0) + 1);
-      stolen.push(this.stealCardFromGraveyard(slot, card));
+      stolen.push(permanent);
     }
     return stolen;
   }
@@ -770,10 +772,14 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (this.inArena())
       this.arena!.takeCreatureCardFromGraveyard(this, slot, card);
   }
-  /** A pod: this card from that opponent's graveyard onto our battlefield. */
-  override stealCardFromGraveyard(slot: number, card: CardDef): Permanent {
+  /** A pod: this card from that opponent's graveyard onto our battlefield (null if it is no longer there). */
+  override stealCardFromGraveyard(
+    slot: number,
+    card: CardDef,
+  ): Permanent | null {
     if (!this.inArena()) return super.stealCardFromGraveyard(slot, card);
-    this.arena!.takeCreatureCardFromGraveyard(this, slot, card);
+    if (!this.arena!.takeCreatureCardFromGraveyard(this, slot, card))
+      return null;
     return this.enterFromAnotherGraveyard(card);
   }
 
