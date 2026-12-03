@@ -2,7 +2,8 @@
  * Black mana that needs more than a tap: Urborg makes every land a Swamp, Cabal Coffers turns {2} into {B} for each
  * Swamp (a ritual on the battlefield: the planner tries it, planner.ts), and Master of Dark Rites makes {B}{B}{B} for
  * a Vampire, Cleric or Demon spell by sacrificing another creature (spell-only mana: the deck casts with it,
- * engine/game/spell-only-mana.ts).
+ * engine/game/spell-only-mana.ts). Black Market grows with every creature that dies and adds its {B} in our first main
+ * phase.
  */
 import type { CardDef } from '../cards/cards';
 import { hasCreatureType } from '../cards/cards';
@@ -70,6 +71,22 @@ export const BLACK_MANA: CardRules[] = [
     paySpellOnlyManaCost(game, master) {
       const creature = creatureToSacrificeForMaster(game, master);
       if (creature) game.sacrifice(creature);
+    },
+  },
+  {
+    names: ['Black Market'],
+    // a charge counter (Permanent.otherCounters) whenever any creature dies; {B} for each as our first main phase begins
+    onOurPermanentDies(game, market, dead) {
+      if (dead.card.isCreature) game.addOtherCounters(market, 1);
+    },
+    onOtherPlayersCreatureDies(game, market) {
+      game.addOtherCounters(market, 1);
+    },
+    onOurFirstMainPhase(game, market) {
+      const chargeCounters = market.otherCounters ?? 0;
+      if (chargeCounters === 0) return;
+      game.pool.B += chargeCounters;
+      game.say(market.card, `adds ${chargeCounters} {B}`);
     },
   },
 ];

@@ -22,9 +22,15 @@ Forced combat: every creature must attack each combat (Thantis, Ruric Thar, Ares
 - **Value:** Grave Venerations (the monarch: a card and a creature back at each end step while we are it; combat damage to us takes it), Professor Dellian Fel (loyalty 5; in each of our turns' first main phase: +2 below 12 life, else 0; the -3 is the engine's but not chosen), Neyith (upkeep draw), Indulgent Tormentor (the opponent pays 3), Meren's end step, Graveshifter, the engine's reanimation spells, ramp, draw and the Witnesses.
 - Removal is held in a goldfish game; in a pod it answers (Assassin's Trophy, Chaos Warp and Deadly Rollick are in the engine's `answers.ts` now).
 
+## U3: Black Market (2026-12-03)
+
+An engine rule (`engine/card-rules/black-mana.ts`): a charge counter whenever any creature dies (ours, or another player's in a pod), {B} for each as our first main phase begins. Before, it was an enchantment that did nothing. Pods of 400 on the same seeds, before / after: Ardyn, Meren, Thantis, Teval: Thantis 17.0% both (identical but for Ardyn's "declared" share); Meren, Edgar, Helga, Thantis: identical (Thantis 11.0%). Thantis casts it in 7 of 400 games, late; it made 5 to 12 {B}, and some of it was lost unspent at the end of the first main phase (the deck's play: it has nothing more to cast).
+
+Found, not new: seed 125 of the pod Meren, Edgar, Helga, Thantis crashes before and after (Meren takes Demolisher Spawn from Helga's graveyard when it is no longer there: `takeCreatureCardFromGraveyard`).
+
 ## Not modelled
 
-Shredder's copies and "lose half their life" (a plain 5/5), Titan Hunter's end step damage (a plain 4/5), Archon of Cruelty's sacrifice and discard, Archfiend of Depravity's end step, Kardur's drain, Ares returning attackers, Neyith's pump and draw on blocks, Dellian Fel's -3 (never chosen) and -6, Chainer, Whip of Erebos's reanimation, Black Market, Tortured Existence, Yavimaya Elder and Icetill Explorer's extras, Selvala's big mana, Zopandrel's sacrifice, Lavaleaper and Zopandrel on other players' turns, creature cards milled or discarded for Syr Konrad, Chaos Warp's top card, another player's graveyard.
+Shredder's copies and "lose half their life" (a plain 5/5), Titan Hunter's end step damage (a plain 4/5), Archon of Cruelty's sacrifice and discard, Archfiend of Depravity's end step, Kardur's drain, Ares returning attackers, Neyith's pump and draw on blocks, Dellian Fel's -3 (never chosen) and -6, Chainer, Whip of Erebos's reanimation, Tortured Existence, Yavimaya Elder and Icetill Explorer's extras, Selvala's big mana, Zopandrel's sacrifice, Lavaleaper and Zopandrel on other players' turns, creature cards milled or discarded for Syr Konrad, Chaos Warp's top card, another player's graveyard.
 
 ## First numbers (2026-11-16)
 

@@ -1,11 +1,12 @@
 /**
- * Checks of the black mana cards (U3, Edgar): Urborg, Cabal Coffers and Master of Dark Rites.
+ * Checks of the black mana cards (U3, Edgar): Urborg, Cabal Coffers and Master of Dark Rites; Black Market (U3,
+ * Thantis).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
 import { Deck } from '../run/runner';
-import { Candidate } from '../game/game-types';
+import { Candidate, Permanent } from '../game/game-types';
 import {
   castWithSpellOnlyMana,
   spellOnlyManaFor,
@@ -125,6 +126,24 @@ export function runBlackManaTests(allDecks: Record<string, Deck>): boolean {
         ['Master of Dark Rites', 'Vampire Nighthawk'],
         ['Llanowar Elves'],
       ],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const market = putOnBattlefield(game, 'Black Market');
+    game.sacrifice(putOnBattlefield(game, 'Llanowar Elves'));
+    game.sacrifice(putOnBattlefield(game, 'Mind Stone')); // not a creature
+    game.onOtherPlayersCreatureDies(
+      new Permanent(C.get('Grizzly Bears'), null, false),
+      0,
+    );
+    const chargeCounters = market.otherCounters;
+    game.enterStep('main1');
+    check(
+      "Black Market: a charge counter for our creature and another player's dying (not an artifact); {B} for each in our first main phase",
+      [chargeCounters, game.pool.B],
+      [2, 2],
     );
   }
 
