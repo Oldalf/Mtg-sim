@@ -329,10 +329,7 @@ export function castSelfCounter(
   instantOrSorceryFromHandCastTriggers(game, card);
   game.putCards([targetCard, card], 'graveyard');
   announceSpells(game, spellsCast);
-  if (card.name === "An Offer You Can't Refuse") {
-    game.pool.U += 1; // 2 Treasures (used this turn)
-    game.pool.B += 1;
-  } else game.untapLands(card.name === 'Rewind' ? 4 : 3);
+  game.weCounteredOurOwnSpell(card);
   return true;
 }
 

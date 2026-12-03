@@ -381,6 +381,8 @@ export abstract class GameCore<S = unknown> {
   colourlessManaAtNextMainPhase = 0;
   /** The Foods we sacrificed this turn (Elanor Gardner). */
   foodsSacrificedThisTurn = 0;
+  /** The life an opponent loses for each card put into their graveyard, until end of turn (Duskmantle Guildmage). */
+  lifeLostPerCardToOpponentGraveyardThisTurn = 0;
 
   /**
    * mode "any": go for the first kill found.  mode "protected": only go when a counterspell can
@@ -1740,6 +1742,12 @@ export abstract class GameCore<S = unknown> {
         this.opponentLibrarySizes[i] - count,
       );
   }
+  /** Each opponent mills as many cards as their graveyard holds (Riverchurn Monument's exhaust). */
+  millEachOpponentTheirGraveyard(): void {
+    for (let i = 0; i < this.life.length; i++)
+      if (this.isOpponentAlive(i))
+        this.millOpponent(i, this.opponentGraveyardSizes[i]);
+  }
   /** How many creature cards are in opponent `slot`'s graveyard (Crypt Incursion). A goldfish opponent's graveyard
    *  holds none; in a pod Game reads the real one. */
   creatureCardsInOpponentGraveyard(_slot: number): number {
@@ -2424,6 +2432,7 @@ export abstract class GameCore<S = unknown> {
     this.creaturesDiedThisTurn = 0;
     this.hasCreatedTokenThisTurn = false;
     this.foodsSacrificedThisTurn = 0;
+    this.lifeLostPerCardToOpponentGraveyardThisTurn = 0;
     this.hasSpeedRisenThisTurn = false;
     this.cardsDrawnThisTurn = 0;
     this.isDamageToUsPreventedUntilOurTurn = false;
@@ -2510,6 +2519,11 @@ export abstract class GameCore<S = unknown> {
   /** A counterspell of ours countered this spell (a pod): the counterspell's own rule runs (Mana Drain). */
   weCounteredSpell(counterspell: CardDef, countered: CardDef): void {
     rulesOf(counterspell)?.whenItCountersSpell?.(this, countered);
+  }
+
+  /** We countered a spell of our own with this counterspell: what it gives us (Gale's self-counter). */
+  weCounteredOurOwnSpell(counterspell: CardDef): void {
+    rulesOf(counterspell)?.whenItCountersOurSpell?.(this);
   }
 
   /** A pod: every player's permanents of this colour return to their owners' hands (Wash Out). False in a goldfish

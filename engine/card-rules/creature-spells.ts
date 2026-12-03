@@ -1,8 +1,11 @@
 /**
- * Spells on a creature of ours: Eldritch Evolution (sacrificed to find a bigger one), Saw in Half, Victimize and the
- * "sacrifice a creature" cost (Village Rites). The deck passes the creature (GameCore.castInstantOrSorceryChoosing).
+ * Spells that use a permanent of ours: Eldritch Evolution (a creature sacrificed to find a bigger one), Saw in Half,
+ * Victimize, the "sacrifice a creature" cost (Village Rites, Corrupted Conviction, Diabolic Intent) and Beseech the
+ * Mirror's bargain. The deck passes the permanent (GameCore.castInstantOrSorceryChoosing).
  */
-import { makeTokenCopy } from '../cards/cards';
+import { CardDef, makeTokenCopy } from '../cards/cards';
+import { castCardWithoutPaying } from '../game/spell-copies';
+import { permanentSpellCastTriggers } from './card-rules';
 import { firstMin } from '../util/lists';
 import type { GameCore } from '../game/game-core';
 import type { AdditionalCost, CardRules } from './card-rules';
@@ -10,7 +13,9 @@ import type { AdditionalCost, CardRules } from './card-rules';
 /** The creature sacrificed for the spell: the deck's pick, else the one we'd miss least; null when we have none. */
 function creatureToSacrificeForSpell(game: GameCore) {
   const chosen = game.permanentChosenForSpell;
-  if (chosen) return chosen.isCreature ? chosen : null;
+  // (a pick that was sacrificed for the spell's mana, an Eldrazi Spawn, is gone: another one pays)
+  if (chosen && game.battlefield.includes(chosen))
+    return chosen.isCreature ? chosen : null;
   const creatures = game.creatures();
   return creatures.length
     ? firstMin(creatures, (creature) => game.battlefieldValue(creature.card))
@@ -23,11 +28,90 @@ export const SACRIFICE_A_CREATURE: AdditionalCost = {
   isPaidAfterMana: true,
   canPay: (game) => creatureToSacrificeForSpell(game) !== null,
   pay(game) {
-    game.sacrifice(creatureToSacrificeForSpell(game)!);
+    const creature = creatureToSacrificeForSpell(game);
+    if (creature) game.sacrifice(creature);
   },
 };
 
+/** The mana value up to which a bargained Beseech the Mirror casts the card it found for free. */
+const BESEECH_FREE_CAST_MANA_VALUE = 4;
+
+/** Casts the card itself from exile without paying its mana cost: it is cast, so the cast triggers fire. */
+function castExiledCardForFree(
+  game: GameCore,
+  card: CardDef,
+  source: string,
+): void {
+  if (card.isInstantOrSorcery) {
+    castCardWithoutPaying(game, card, source);
+    return;
+  }
+  game.say('  cast for free', card);
+  game.spellsCast += 1;
+  if (card.isCreature) game.creatureSpellsCastThisTurn += 1;
+  game.weCastSpellSpending(card, 0);
+  permanentSpellCastTriggers(game, card, 0);
+  if (game.podCounters(card)) game.putCard(card, 'graveyard');
+  else game.enter(card, 'exile');
+}
+
 export const CREATURE_SPELLS: CardRules[] = [
+  {
+    names: ['Corrupted Conviction'],
+    additionalCost: SACRIFICE_A_CREATURE,
+    resolve(game, spell) {
+      game.draw(2, spell.name);
+    },
+  },
+  {
+    names: ['Diabolic Intent'],
+    additionalCost: SACRIFICE_A_CREATURE,
+    resolve(game) {
+      game.doTutor(() => true, false);
+    },
+  },
+  {
+    names: ['Beseech the Mirror'],
+    // bargain: an artifact, enchantment or token of ours may be sacrificed as it is cast (the deck passes it, or casts
+    // the spell without one)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a card cast for free doesn't pay its own additional cost.
+    additionalCost: {
+      isPaidAfterMana: true,
+      canPay(game) {
+        const chosen = game.permanentChosenForSpell;
+        return (
+          chosen === null ||
+          chosen.token ||
+          chosen.card.types.has('artifact') ||
+          chosen.card.types.has('enchantment')
+        );
+      },
+      pay(game) {
+        const chosen = game.permanentChosenForSpell;
+        if (chosen) game.sacrifice(chosen);
+      },
+    },
+    resolve(game) {
+      const isBargained = game.permanentChosenForSpell !== null;
+      game.permanentChosenForSpell = null; // not the pick of the spell cast for free
+      const found = game.searchLibrary(() => {
+        const target = game.tutorTarget(() => true, false);
+        if (target) {
+          game.takeCard(target, 'library');
+          game.shuffle();
+        }
+        return target;
+      });
+      if (!found) return;
+      if (
+        isBargained &&
+        found.manaValue <= BESEECH_FREE_CAST_MANA_VALUE &&
+        found.land === null
+      )
+        castExiledCardForFree(game, found, 'Beseech the Mirror');
+      else game.putCard(found, 'hand');
+    },
+  },
   {
     names: ['Victimize'],
     // two creature cards of our graveyard are targeted, then we sacrifice a creature (as it resolves) and they return

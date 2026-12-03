@@ -118,6 +118,21 @@ function sacrificeCreature(
   };
 }
 
+/** "Sacrifice another creature: <effect>" (Yahenni, Pitiless Pontiff). */
+function sacrificeAnotherCreature(
+  name: string,
+  manaCost: string | undefined,
+  effect: (game: GameCore, source: Permanent) => void,
+): ActivatedAbility {
+  return {
+    ...sacrificeCreature(name, manaCost, effect),
+    canActivate: (game, source, chosen) => {
+      const creature = creatureToSacrifice(game, source, chosen);
+      return creature !== null && creature !== source;
+    },
+  };
+}
+
 /** A Spirit Guide's "Exile this card from your hand: add one mana of its colour". */
 function spiritGuide(name: string, colour: 'G' | 'R'): CardRules {
   return {
@@ -230,9 +245,10 @@ export const ABILITIES: CardRules[] = [
   },
   {
     names: ['Yahenni, Undying Partisan'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet (the pod's removal destroys it anyway).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet, so the pod's removal destroys it anyway
+    // (Edgar's podShield answers for it).
     activatedAbilities: [
-      sacrificeCreature('indestructible', undefined, (game, yahenni) => {
+      sacrificeAnotherCreature('indestructible', undefined, (game, yahenni) => {
         if (game.battlefield.includes(yahenni))
           game.giveUntilEndOfTurn(yahenni, { keywords: ['indestructible'] });
       }),
@@ -267,23 +283,16 @@ export const ABILITIES: CardRules[] = [
     names: ['Pitiless Pontiff'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: nothing reads indestructible yet, and deathtouch only in the pod's combat.
     activatedAbilities: [
-      {
-        ...sacrificeCreature(
-          'deathtouch and indestructible',
-          '{1}',
-          (game, pontiff) => {
-            if (game.battlefield.includes(pontiff))
-              game.giveUntilEndOfTurn(pontiff, {
-                keywords: ['deathtouch', 'indestructible'],
-              });
-          },
-        ),
-        // "another creature"
-        canActivate: (game, pontiff, chosen) => {
-          const creature = creatureToSacrifice(game, pontiff, chosen);
-          return creature !== null && creature !== pontiff;
+      sacrificeAnotherCreature(
+        'deathtouch and indestructible',
+        '{1}',
+        (game, pontiff) => {
+          if (game.battlefield.includes(pontiff))
+            game.giveUntilEndOfTurn(pontiff, {
+              keywords: ['deathtouch', 'indestructible'],
+            });
         },
-      },
+      ),
     ],
   },
   {

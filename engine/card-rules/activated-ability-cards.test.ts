@@ -1,9 +1,11 @@
 /**
- * Checks of the cards whose abilities and special casts the decks used to code (U1c tasks 5 and 6): the Moonfolk,
- * offering, adventures, casting from the top, and the lands and creatures with activated abilities.
+ * Checks of the cards whose abilities and special casts the decks used to code (U1c tasks 5 to 7b): the Moonfolk,
+ * offering, adventures, casting from the top, the lands and creatures with activated abilities, and the last ones
+ * (task 7b): sacrifice spells, Pippin, Gale's Guildmage and Monument and the counters on our own spells.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
+import { FOOD, GOAT } from '../cards/tokens';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { castAdventure, castFromAdventure } from '../game/adventures';
@@ -561,6 +563,146 @@ export function runActivatedAbilityCardTests(
       "Electrodominance with X = 3: 3 damage, and Fire Lord Azula's copy deals 3 too",
       game.life.reduce((total, life) => total + (40 - life), 0),
       6,
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Forest', 'Swamp']);
+    putLands(game, 'Swamp', 1);
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    const conviction = C.get('Corrupted Conviction');
+    game.hand = [conviction];
+    game.castInstantOrSorceryChoosing(conviction, elves);
+    check(
+      'Corrupted Conviction: sacrifice the picked creature, draw two',
+      [namesOf(game.hand), namesOf(game.graveyard).sort()],
+      [
+        ['Forest', 'Swamp'],
+        ['Corrupted Conviction', 'Llanowar Elves'],
+      ],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Grave Titan']);
+    putLands(game, 'Swamp', 2);
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    const intent = C.get('Diabolic Intent');
+    game.hand = [intent];
+    game.tutorTarget = (allowed) => game.library.find(allowed) ?? null;
+    game.castInstantOrSorceryChoosing(intent, elves);
+    check(
+      'Diabolic Intent: sacrifice the picked creature, search for a card',
+      [namesOf(game.hand), namesOf(game.graveyard).sort()],
+      [['Grave Titan'], ['Diabolic Intent', 'Llanowar Elves']],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Grave Titan']);
+    putLands(game, 'Swamp', 4);
+    const beseech = C.get('Beseech the Mirror');
+    game.hand = [beseech];
+    game.tutorTarget = (allowed) => game.library.find(allowed) ?? null;
+    game.castInstantOrSorcery(beseech);
+    check(
+      'Beseech the Mirror without a bargain: the card to hand',
+      [namesOf(game.hand), game.spellsCast],
+      [['Grave Titan'], 1],
+    );
+  }
+
+  {
+    const game = newGameWithTopCards(allDecks, ['Llanowar Elves']);
+    putLands(game, 'Swamp', 4);
+    const [goat] = game.createTokens(GOAT);
+    const beseech = C.get('Beseech the Mirror');
+    game.hand = [beseech];
+    game.tutorTarget = (allowed) => game.library.find(allowed) ?? null;
+    game.castInstantOrSorceryChoosing(beseech, goat);
+    check(
+      'Beseech the Mirror bargained: the token goes, the card found is cast for free',
+      [permanentNames(game.creatures()), game.spellsCast, game.hand.length],
+      [['Llanowar Elves'], 2, 0],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const yahenni = putOnBattlefield(game, 'Yahenni, Undying Partisan');
+    check(
+      'Yahenni: "another creature", it can not sacrifice itself',
+      game.activateAbility(yahenni, 'indestructible'),
+      false,
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const pippin = putOnBattlefield(game, 'Pippin, Warden of Isengard');
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
+    game.createTokens(FOOD, 4);
+    game.activateAbility(pippin, 'pump');
+    check(
+      'Pippin: four Foods, the other creatures get +3/+3 and haste',
+      [
+        game.foodsOnBattlefield().length,
+        game.power(elves),
+        game.hasOwnKeyword(elves, 'haste'),
+        pippin.tapped,
+        game.hasOwnKeyword(pippin, 'haste'),
+      ],
+      [0, 4, true, true, false],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 8);
+    putLands(game, 'Swamp', 3);
+    const guildmage = putOnBattlefield(game, 'Duskmantle Guildmage');
+    const monument = putOnBattlefield(game, 'Riverchurn Monument');
+    const libraryTotal = () =>
+      game.opponentLibrarySizes.reduce((total, size) => total + size, 0);
+    const before = libraryTotal();
+    game.activateAbility(guildmage, 'life loss');
+    game.activateAbility(guildmage, 'mill two');
+    check(
+      'Duskmantle Guildmage: life per card until end of turn; one opponent mills two',
+      [
+        game.lifeLostPerCardToOpponentGraveyardThisTurn,
+        before - libraryTotal(),
+      ],
+      [1, 2],
+    );
+    game.opponentGraveyardSizes = game.life.map(() => 5);
+    const beforeExhaust = libraryTotal();
+    game.activateAbility(monument, 'mill their graveyards');
+    monument.tapped = false;
+    check(
+      'Riverchurn Monument exhaust: each opponent mills their graveyard size, once',
+      [
+        beforeExhaust - libraryTotal(),
+        game.activateAbility(monument, 'mill their graveyards'),
+      ],
+      [5 * game.life.length, false],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const lands = putLands(game, 'Island', 5);
+    for (const land of lands) land.tapped = true;
+    game.weCounteredOurOwnSpell(C.get('Rewind'));
+    game.weCounteredOurOwnSpell(C.get("An Offer You Can't Refuse"));
+    check(
+      'our own counters: Rewind untaps four lands, An Offer gives two Treasures',
+      [
+        lands.filter((land) => !land.tapped).length,
+        permanentNames(game.battlefield).filter((name) => name === 'Treasure')
+          .length,
+      ],
+      [4, 2],
     );
   }
 

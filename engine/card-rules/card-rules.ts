@@ -414,6 +414,9 @@ export interface CardRules {
   ): void;
   /** This counterspell of ours countered a spell (a pod: GameCore.weCounteredSpell): Mana Drain's mana. */
   whenItCountersSpell?(game: GameCore, countered: CardDef): void;
+  /** This counterspell of ours countered a spell of our own (GameCore.weCounteredOurOwnSpell): what it gives the
+   *  countered spell's controller, and its untap. */
+  whenItCountersOurSpell?(game: GameCore): void;
   /** At the beginning of our second main phase, while it is on the battlefield (Scheming Silvertongue). */
   onOurSecondMainPhase?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of our first main phase, while it is on the battlefield (Ripples of Undeath). */

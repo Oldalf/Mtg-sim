@@ -3,7 +3,7 @@
 import { ELDRAZI_SPAWN, TREASURE } from '../../engine/cards/tokens';
 import { EDGAR, EVERETH, SKULLCLAMP, TOKENS, isVampire } from './cards';
 import type { EdgarGame } from './game';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { Cost } from '../../engine/cards/cards';
 import {
   abilityNamed,
   canActivateAbility,
@@ -221,49 +221,6 @@ export function sacrificeTurnWins(game: EdgarGame): boolean {
   const copy = game.clone();
   sacrificeEverything(copy);
   return copy.hasWon();
-}
-
-// ================================================================ spells with a sacrifice cost
-/** Corrupted Conviction / Diabolic Intent: sacrifice a creature as an additional cost, then cast. */
-export function castWithSacrifice(
-  game: EdgarGame,
-  card: CardDef,
-  fodder: Permanent,
-): boolean {
-  if (!game.canPay(game.effectiveCost(card), true)) return false;
-  game.sacrifice(fodder);
-  return game.castInstantOrSorcery(card);
-}
-
-/** Beseech the Mirror: bargain with a token or artifact, then cast the card found for free if its mana value is 4 or less. */
-export function castBeseechTheMirror(
-  game: EdgarGame,
-  card: CardDef,
-  bargainFodder: Permanent | null,
-): boolean {
-  if (!game.pay(game.effectiveCost(card), true)) return false;
-  game.takeCard(card, 'hand');
-  game.sayEvent('cast', 'cast', card, bargainFodder ? '(bargained)' : '');
-  game.spellsCast += 1;
-  game.weCastSpell(card);
-  if (bargainFodder) game.sacrifice(bargainFodder);
-  const found = game.searchLibrary(() => {
-    const target = game.tutorTarget(() => true, false);
-    if (target) {
-      game.takeCard(target, 'library');
-      game.shuffle();
-    }
-    return target;
-  });
-  game.putCard(card, 'graveyard');
-  if (!found) return true;
-  if (bargainFodder && found.manaValue <= 4 && found.land === null) {
-    game.say('  cast for free', found);
-    game.enter(found, 'hand');
-    if (isVampire(found) && game.isEdgarAvailable())
-      game.createTokens(TOKENS.vampire);
-  } else game.putCard(found, 'hand');
-  return true;
 }
 
 // ================================================================ activated abilities

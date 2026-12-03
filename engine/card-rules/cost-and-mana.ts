@@ -5,6 +5,7 @@
  */
 import * as C from '../cards/cards';
 import type { CardDef } from '../cards/cards';
+import { TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
@@ -22,6 +23,27 @@ export const COST_AND_MANA: CardRules[] = [
     // what it counters is answers.ts; at the beginning of our next main phase, {C} equal to that spell's mana value
     whenItCountersSpell(game, countered) {
       game.colourlessManaAtNextMainPhase += countered.manaValue;
+    },
+  },
+  // The counterspells we may turn on our own spell. What they counter is answers.ts.
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the untap when they counter an opponent's spell isn't modelled.
+  {
+    names: ["An Offer You Can't Refuse"],
+    // its controller (us) creates two Treasures
+    whenItCountersOurSpell(game) {
+      game.createTokens(TREASURE, 2);
+    },
+  },
+  {
+    names: ['Unwind'],
+    whenItCountersOurSpell(game) {
+      game.untapLands(3);
+    },
+  },
+  {
+    names: ['Rewind'],
+    whenItCountersOurSpell(game) {
+      game.untapLands(4);
     },
   },
   {

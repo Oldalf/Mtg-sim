@@ -51,6 +51,52 @@ export const ARISTOCRATS: CardRules[] = [
     ],
   },
   {
+    names: ['Duskmantle Guildmage'],
+    // (no log lines: Gale's kill lines log them with the libraries)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only Gale's opponents lose life for the cards put into their graveyards.
+    activatedAbilities: [
+      {
+        name: 'life loss',
+        manaCost: '{1}{U}{B}',
+        resolve(game) {
+          game.lifeLostPerCardToOpponentGraveyardThisTurn += 1;
+        },
+      },
+      {
+        name: 'mill two',
+        manaCost: '{2}{U}{B}',
+        resolve(game) {
+          const slot = game.opponentToMill();
+          if (slot !== null) game.millOpponent(slot, 2);
+        },
+      },
+    ],
+  },
+  {
+    names: ['Riverchurn Monument'],
+    // each opponent is targeted; (no log lines: Gale's kill lines log them with the libraries)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a goldfish opponent's graveyard size is only counted for Gale.
+    activatedAbilities: [
+      {
+        name: 'mill two',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game) {
+          game.millEachOpponent(2);
+        },
+      },
+      {
+        name: 'mill their graveyards',
+        manaCost: '{2}{U}{U}',
+        tapsIt: true,
+        isExhaust: true,
+        resolve(game) {
+          game.millEachOpponentTheirGraveyard();
+        },
+      },
+    ],
+  },
+  {
     names: ['Spinner of Souls'],
     onOurPermanentDies(game, permanent, dead) {
       // another nontoken creature of ours died: the first creature card from the top to our hand

@@ -151,17 +151,10 @@ function tryPippinPumpAttack(
     if (!game.isOpponentAlive(slot)) continue;
     const plan = game.planAttack(slot, team, pumpedPower, pumpedToughness);
     if (plan.score < 1000) continue;
-    pippin.tapped = true;
-    for (const food of game.foodsOnBattlefield().slice(0, 4))
-      game.sacrifice(food);
+    if (!game.activateAbility(pippin, 'pump')) return;
     for (const attacker of plan.attackers) attacker.tapped = true;
     game.attacked = true;
-    const result = game.strike(
-      slot,
-      plan.attackers,
-      pumpedPower,
-      pumpedToughness,
-    );
+    const result = game.strike(slot, plan.attackers);
     game.say(
       `Pippin: +3/+3 and haste, attack ${game.opponentName(slot)} with ${plan.attackers.length} creature(s): ${result.damage} damage`,
     );
@@ -217,10 +210,7 @@ export function tryAllInAttack(game: SamFrodoGame): boolean {
     [attackers, damage] = deal(true);
     if (!game.winsWith(damage)) return false;
     pump = true;
-    pip.tapped = true;
-    for (const food of game.foodsOnBattlefield().slice(0, 4))
-      game.sacrifice(food);
-    game.say('Pippin: other creatures get +3/+3 and haste');
+    if (!game.activateAbility(pip, 'pump')) return false;
   }
   game.attacked = true;
   for (const attacker of attackers) attacker.tapped = true;

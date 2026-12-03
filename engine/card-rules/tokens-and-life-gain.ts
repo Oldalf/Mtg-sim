@@ -23,6 +23,9 @@ import { fetchLand } from '../game/land-search';
 import type { ActivatedAbility, CardRules } from './card-rules';
 import { foodsToSacrifice } from './abilities';
 
+/** Pippin's pump sacrifices this many Foods. */
+const PIPPIN_PUMP_FOODS = 4;
+
 /** Shire Shirriff's "exile target creature an opponent controls", as the pod's removal. */
 const EXILE_CREATURE: Answer = {
   kind: 'removal',
@@ -338,8 +341,28 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   },
   {
     names: ['Pippin, Warden of Isengard'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: his {T}, sacrifice four Foods (+3/+3 and haste) is Sam & Frodo's all-in attack.
-    activatedAbilities: [makeFoodAbility()],
+    activatedAbilities: [
+      makeFoodAbility(),
+      {
+        // "activate only as a sorcery" is left to the deck (it uses it in its combat)
+        name: 'pump',
+        tapsIt: true,
+        canActivate: (game, _pippin, chosen) =>
+          foodsToSacrifice(game, PIPPIN_PUMP_FOODS, chosen) !== null,
+        resolve(game, pippin, chosen) {
+          const foods = foodsToSacrifice(game, PIPPIN_PUMP_FOODS, chosen)!;
+          for (const food of foods) game.sacrifice(food);
+          game.say('Pippin: other creatures get +3/+3 and haste');
+          for (const creature of game.creatures())
+            if (creature !== pippin)
+              game.giveUntilEndOfTurn(creature, {
+                power: 3,
+                toughness: 3,
+                keywords: ['haste'],
+              });
+        },
+      },
+    ],
     onEnter(game, permanent) {
       tutorPartner(game, permanent, 'Merry, Warden of Isengard');
     },

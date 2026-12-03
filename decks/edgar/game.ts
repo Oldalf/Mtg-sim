@@ -49,6 +49,12 @@ import { MULLIGAN } from './mulligan';
 /** Where damage to an opponent comes from: attacking, drain triggers (and pings), or Evereth's explosion. */
 export type DamageSource = 'combat' | 'drain' | 'explosion';
 
+/** The permanents that can make themselves indestructible by sacrificing another creature, and that ability's name. */
+const INDESTRUCTIBLE_ABILITIES: Record<string, string> = {
+  [YAHENNI]: 'indestructible',
+  [PITILESS_PONTIFF]: 'deathtouch and indestructible',
+};
+
 export class EdgarGame extends CreatureDeckGame {
   readonly values = VALUE;
   override mulliganRule(): MulliganRule | null {
@@ -170,18 +176,18 @@ export class EdgarGame extends CreatureDeckGame {
 
   private makeIndestructible(permanent: Permanent): string | null {
     const name = permanent.card.name;
-    if (name !== YAHENNI && name !== PITILESS_PONTIFF) return null;
+    const abilityName = INDESTRUCTIBLE_ABILITIES[name];
+    if (abilityName === undefined) return null;
     if (!this.battlefield.includes(permanent)) return null;
     if (this.podShielded.has(permanent)) return name; // already indestructible this turn
-    const pontiffCost = Cost.parse('{1}');
-    if (name === PITILESS_PONTIFF && !this.canPay(pontiffCost, true))
-      return null;
     const creatureToSacrifice = spareFodder(this, [permanent], true).find(
       (spare) => spare.card.isCreature,
     );
-    if (!creatureToSacrifice) return null;
-    if (name === PITILESS_PONTIFF) this.pay(pontiffCost, true);
-    this.sacrifice(creatureToSacrifice);
+    if (
+      !creatureToSacrifice ||
+      !this.activateAbility(permanent, abilityName, [creatureToSacrifice])
+    )
+      return null;
     this.podShielded.add(permanent);
     this.say(
       `  ${name}: sacrifice ${creatureToSacrifice.card.name}, indestructible`,

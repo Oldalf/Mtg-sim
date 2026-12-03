@@ -72,7 +72,6 @@ export class GaleGame extends Game<KillSearchState> {
   opponentCreatureAccumulator: number[] = new Array(
     this.config.opponents as number,
   ).fill(0);
-  guildmageActivations = 0;
   konradActivations = 0;
   emetSelchUsed = false;
   override chanceName = 'Konrad chain';
@@ -124,6 +123,16 @@ export class GaleGame extends Game<KillSearchState> {
     for (let i = 0; i < this.life.length; i++)
       if (this.isOpponentAlive(i)) events.push(OPPONENT_EVENT.MILL, i, count);
     this.applyOpponentEvents(events);
+  }
+  override millEachOpponentTheirGraveyard(): void {
+    this.applyOpponentStep(['eachOpponentMills', 'graveyardSize']);
+  }
+  /** Duskmantle Guildmage's target: the opponent the kill search mills. */
+  override opponentToMill(): number | null {
+    return buildKillSearchState(this).biggestLibraryOpponent();
+  }
+  override millOpponent(slot: number, count: number): void {
+    this.applyOpponentEvents([OPPONENT_EVENT.MILL, slot, count]);
   }
   /** A goldfish opponent's hand: config opp_hand_size. */
   override goldfishOpponentHandSize(): number {
@@ -256,7 +265,6 @@ export class GaleGame extends Game<KillSearchState> {
   override startTurn(): void {
     if (this.turn > 0) this.recordEndOfTurnMeasures();
     super.startTurn();
-    this.guildmageActivations = 0;
     this.emetSelchUsed = false;
     this.konradActivations = 0;
   }

@@ -82,7 +82,9 @@ function addBoard(
 ): void {
   state.hasGale = game.isOnBattlefield(GALE);
   state.hasGuildmage = game.isOnBattlefield('Duskmantle Guildmage');
-  state.guildmageActivations = nextTurn ? 0 : game.guildmageActivations;
+  state.guildmageActivations = nextTurn
+    ? 0
+    : game.lifeLostPerCardToOpponentGraveyardThisTurn;
   state.hasMindcrank = game.isOnBattlefield('Mindcrank');
   state.hasKonrad = game.isOnBattlefield('Syr Konrad, the Grim');
   const mindskinner = game.findPermanent('The Mindskinner');
@@ -91,7 +93,8 @@ function addBoard(
     mindskinner !== null && (nextTurn || (!mindskinner.sick && !game.attacked));
   const monument = game.findPermanent('Riverchurn Monument');
   state.hasMonument = monument !== null && (nextTurn || !monument.tapped);
-  state.monumentCanExhaust = monument !== null && !monument.exhausted;
+  state.monumentCanExhaust =
+    monument !== null && !monument.hasUsedExhaustAbility;
   state.hasEmetSelch = game.isOnBattlefield('Emet-Selch of the Third Seat');
   state.emetSelchUsed = nextTurn ? false : game.emetSelchUsed;
   state.hasThunderclapDrake = game.isOnBattlefield(THUNDERCLAP_DRAKE);

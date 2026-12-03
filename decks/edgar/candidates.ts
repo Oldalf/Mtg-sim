@@ -1,8 +1,6 @@
 import { preparedSpellOf } from '../../engine/game/prepared';
 import { BLOODLINE_KEEPER, ELDRAZI_MONUMENT, EVERETH, HOLD } from './cards';
 import {
-  castBeseechTheMirror,
-  castWithSacrifice,
   chooseOutlet,
   sacrificeOneSpare,
   sacrificeEverything,
@@ -69,17 +67,19 @@ function addHandCardCandidate(
 ): void {
   const cost = game.effectiveCost(card);
   const fodder = spareFodder(game, [], true).find(
-    (permanent) => permanent.card.name !== EVERETH,
+    (permanent) => permanent.card.isCreature && permanent.card.name !== EVERETH,
   );
   switch (card.name) {
     case 'Corrupted Conviction':
       if (fodder && spareFodder(game).includes(fodder))
-        add(55, cost, true, () => castWithSacrifice(game, card, fodder));
+        add(55, cost, true, () =>
+          game.castInstantOrSorceryChoosing(card, fodder),
+        );
       return;
     case 'Diabolic Intent':
       if (fodder)
         add(game.turn >= 4 ? 52 : 25, cost, true, () =>
-          castWithSacrifice(game, card, fodder),
+          game.castInstantOrSorceryChoosing(card, fodder),
         );
       return;
     case 'Beseech the Mirror': {
@@ -87,7 +87,9 @@ function addHandCardCandidate(
         (permanent) => permanent.token && permanent.card.isCreature,
       );
       add(50, cost, true, () =>
-        castBeseechTheMirror(game, card, bargainFodder ?? null),
+        bargainFodder
+          ? game.castInstantOrSorceryChoosing(card, bargainFodder)
+          : game.castInstantOrSorcery(card),
       );
       return;
     }

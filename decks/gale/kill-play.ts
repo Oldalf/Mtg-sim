@@ -3,18 +3,10 @@
  * played in the real game: every cost is paid with pay(), every card moves, and the effects on the opponents are
  * the search's own rules (KillSearchState), applied to the game's opponents.
  */
-import { TREASURE } from '../../engine/cards/tokens';
 import * as C from '../../engine/cards/cards';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { GALE } from './roles';
-import {
-  COST_GUILDMAGE_DRAIN,
-  COST_GUILDMAGE_MILL,
-  COST_KONRAD_MILL,
-  COST_MONUMENT,
-  COST_MONUMENT_EXHAUST,
-  OVERTURE_COST,
-} from './kill-moves';
+import { OVERTURE_COST } from './kill-moves';
 import { GaleAbility, GaleKillStep } from './kill-state';
 import {
   THUNDERCLAP_DRAKE,
@@ -74,20 +66,18 @@ function castPermanentFromHand(game: GaleGame, name: string): string | null {
 // ---------------------------------------------------------------- abilities and the attack
 function activateAbility(game: GaleGame, ability: GaleAbility): string | null {
   switch (ability) {
-    case 'guildmageDrain':
-      if (!game.isOnBattlefield(GUILDMAGE)) return `no ${GUILDMAGE}`;
-      if (!game.pay(COST_GUILDMAGE_DRAIN))
-        return `cannot pay ${COST_GUILDMAGE_DRAIN} for Guildmage's drain`;
-      game.guildmageActivations += 1;
-      game.say('activate Guildmage {1}{U}{B}: opponents lose life per card');
-      return null;
-    case 'guildmageMill':
-      if (!game.isOnBattlefield(GUILDMAGE)) return `no ${GUILDMAGE}`;
-      if (!game.pay(COST_GUILDMAGE_MILL))
-        return `cannot pay ${COST_GUILDMAGE_MILL} for Guildmage's mill`;
-      game.applyOpponentStep(['millBiggestLibrary', 2]);
-      game.say('Guildmage {2}{U}{B}: an opponent mills 2', libraries(game));
-      return null;
+    case 'guildmageDrain': {
+      const failure = activatePermanent(game, GUILDMAGE, 'life loss');
+      if (failure === null)
+        game.say('activate Guildmage {1}{U}{B}: opponents lose life per card');
+      return failure;
+    }
+    case 'guildmageMill': {
+      const failure = activatePermanent(game, GUILDMAGE, 'mill two');
+      if (failure === null)
+        game.say('Guildmage {2}{U}{B}: an opponent mills 2', libraries(game));
+      return failure;
+    }
     case 'konradMill':
       return activateKonradMill(game);
     case 'monumentExhaust':
@@ -103,36 +93,42 @@ function activateAbility(game: GaleGame, ability: GaleAbility): string | null {
   }
 }
 
-/** Syr Konrad's mill, the engine's ability (our own card is a real one: a creature pings each opponent). */
-function activateKonradMill(game: GaleGame): string | null {
-  const konrad = game.findPermanent(KONRAD);
-  if (!konrad) return `no ${KONRAD}`;
-  if (!game.activateAbility(konrad, 'each player mills'))
-    return `cannot pay ${COST_KONRAD_MILL} for Konrad's mill`;
-  game.say('Syr Konrad {1}{B}: each player mills 1', libraries(game));
-  return null;
+/** An ability of a permanent of ours: the engine pays it and does what it does. Returns why it could not, or null. */
+function activatePermanent(
+  game: GaleGame,
+  name: string,
+  abilityName: string,
+): string | null {
+  const permanent = game.findPermanent(name);
+  if (!permanent) return `no ${name}`;
+  return game.activateAbility(permanent, abilityName)
+    ? null
+    : `cannot activate ${name}: ${abilityName}`;
 }
 
-/** Riverchurn Monument (it taps): exhaust {2}{U}{U} mills each opponent as many as their graveyard holds, {1} mills 2. */
+/** Syr Konrad's mill (our own card is a real one: a creature pings each opponent). */
+function activateKonradMill(game: GaleGame): string | null {
+  const failure = activatePermanent(game, KONRAD, 'each player mills');
+  if (failure === null)
+    game.say('Syr Konrad {1}{B}: each player mills 1', libraries(game));
+  return failure;
+}
+
+/** Riverchurn Monument: exhaust mills each opponent as many as their graveyard holds, {1} mills 2. */
 function activateMonument(game: GaleGame, isExhaust: boolean): string | null {
-  const monument = game.findPermanent(MONUMENT);
-  if (!monument || monument.tapped) return `no untapped ${MONUMENT}`;
-  if (isExhaust && monument.exhausted) return `${MONUMENT} is exhausted`;
-  const cost = isExhaust ? COST_MONUMENT_EXHAUST : COST_MONUMENT;
-  if (!game.pay(cost)) return `cannot pay ${cost} for ${MONUMENT}`;
-  monument.tapped = true;
-  if (isExhaust) monument.exhausted = true;
-  game.applyOpponentStep([
-    'eachOpponentMills',
-    isExhaust ? 'graveyardSize' : 2,
-  ]);
-  game.say(
-    isExhaust
-      ? 'Riverchurn Monument exhaust {2}{U}{U}: each opponent mills their graveyard size'
-      : 'Riverchurn Monument {1}: each opponent mills 2',
-    libraries(game),
+  const failure = activatePermanent(
+    game,
+    MONUMENT,
+    isExhaust ? 'mill their graveyards' : 'mill two',
   );
-  return null;
+  if (failure === null)
+    game.say(
+      isExhaust
+        ? 'Riverchurn Monument exhaust {2}{U}{U}: each opponent mills their graveyard size'
+        : 'Riverchurn Monument {1}: each opponent mills 2',
+      libraries(game),
+    );
+  return failure;
 }
 
 /** The Mindskinner attacks: its damage is prevented and each opponent mills that many. */
@@ -262,8 +258,8 @@ function castFromGraveyard(
   return failure;
 }
 
-/** Cast a cheap spell, then counter it with our own counterspell. Both casts can trigger Gale. An Offer You Can't
- *  Refuse gives us two Treasures (used at once), Unwind untaps three lands and Rewind four. */
+/** Cast a cheap spell, then counter it with our own counterspell. Both casts can trigger Gale; what the counterspell
+ *  gives us is its card rule (Treasures, untaps). */
 function castAndCounterOwnSpell(
   game: GaleGame,
   step: GaleKillStep,
@@ -297,10 +293,7 @@ function castAndCounterOwnSpell(
     if (failure !== null) return failure;
   }
   game.putCards([target, counter], 'graveyard');
-  if (counter.name === "An Offer You Can't Refuse")
-    game.createTokens(TREASURE, 2);
-  else if (counter.name === 'Unwind') game.untapLands(3);
-  else if (counter.name === 'Rewind') game.untapLands(4);
+  game.weCounteredOurOwnSpell(counter);
   return null;
 }
 
