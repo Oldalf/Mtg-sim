@@ -3,6 +3,7 @@ import * as C from '../../../engine/cards/cards';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { GaleGame } from '../game';
+import { castSelfCounter } from '../candidates';
 
 /** A game on turn 5 whose library is these cards. */
 function gameWithLibrary(libraryNames: string[]): GaleGame {
@@ -82,6 +83,22 @@ export function runNewCardTests(): boolean {
       recastGame.exile.map((card) => card.name),
     ],
     [['Opt'], ["Night's Whisper"]],
+  );
+
+  // Mana Sculpt on our own Opt, Gale (a Wizard) out: {C} for the mana spent on Opt, as the next main phase begins
+  const sculptGame = gameWithLibrary(new Array(30).fill('Island') as string[]);
+  sculptGame.enter(C.get('Gale, Waterdeep Prodigy'));
+  const sculptTarget = C.get('Opt');
+  const manaSculpt = C.get('Mana Sculpt');
+  sculptGame.hand = [sculptTarget, manaSculpt];
+  sculptGame.pool.U = 4;
+  const isCountered = castSelfCounter(sculptGame, manaSculpt, sculptTarget);
+  const poolBefore = sculptGame.pool.C;
+  sculptGame.enterStep('main2');
+  check(
+    'Mana Sculpt counters our Opt with Gale out: 1 colourless, not now but as the next main phase begins',
+    [isCountered, poolBefore, sculptGame.pool.C],
+    [true, 0, 1],
   );
   return allPassed;
 }

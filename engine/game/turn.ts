@@ -184,9 +184,10 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
   if (isOurMainPhase && game.colourlessManaAtNextMainPhase > 0) {
     game.pool.C += game.colourlessManaAtNextMainPhase;
     game.say(
-      `Mana Drain: ${game.colourlessManaAtNextMainPhase} colourless mana as the main phase begins`,
+      `${game.colourlessManaAtNextMainPhaseFrom}: ${game.colourlessManaAtNextMainPhase} colourless mana as the main phase begins`,
     );
     game.colourlessManaAtNextMainPhase = 0;
+    game.colourlessManaAtNextMainPhaseFrom = '';
   }
   game.step = step;
   if (step !== 'combat') endCombatForOurCreatures(game);

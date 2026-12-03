@@ -22,7 +22,24 @@ export const COST_AND_MANA: CardRules[] = [
     names: ['Mana Drain'],
     // what it counters is answers.ts; at the beginning of our next main phase, {C} equal to that spell's mana value
     whenItCountersSpell(game, countered) {
-      game.colourlessManaAtNextMainPhase += countered.manaValue;
+      game.addColourlessManaAtNextMainPhase(countered.manaValue, 'Mana Drain');
+    },
+  },
+  {
+    names: ['Mana Sculpt'],
+    // what it counters is answers.ts; if we control a Wizard, at the beginning of our next main phase {C} equal to
+    // the mana spent on that spell (in main phase 1 that is main phase 2 of this turn)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: an opponent's spell (a pod) counts its mana value as the mana spent on it.
+    whenItCountersSpell(game, countered) {
+      if (game.controlsWizard())
+        game.addColourlessManaAtNextMainPhase(
+          countered.manaValue,
+          'Mana Sculpt',
+        );
+    },
+    whenItCountersOurSpell(game, _countered, manaSpent) {
+      if (game.controlsWizard())
+        game.addColourlessManaAtNextMainPhase(manaSpent, 'Mana Sculpt');
     },
   },
   // The counterspells we may turn on our own spell. What they counter is answers.ts.

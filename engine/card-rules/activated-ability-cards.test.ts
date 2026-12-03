@@ -695,8 +695,9 @@ export function runActivatedAbilityCardTests(
     const game = newGame(allDecks);
     const lands = putLands(game, 'Island', 5);
     for (const land of lands) land.tapped = true;
-    game.weCounteredOurOwnSpell(C.get('Rewind'));
-    game.weCounteredOurOwnSpell(C.get("An Offer You Can't Refuse"));
+    const opt = C.get('Opt');
+    game.weCounteredOurOwnSpell(C.get('Rewind'), opt, 1);
+    game.weCounteredOurOwnSpell(C.get("An Offer You Can't Refuse"), opt, 1);
     check(
       'our own counters: Rewind untaps four lands, An Offer gives two Treasures',
       [
@@ -705,6 +706,25 @@ export function runActivatedAbilityCardTests(
           .length,
       ],
       [4, 2],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const manaSculpt = C.get('Mana Sculpt');
+    const ponder = C.get('Ponder');
+    game.weCounteredOurOwnSpell(manaSculpt, ponder, 3);
+    const withoutWizard = game.colourlessManaAtNextMainPhase;
+    putOnBattlefield(game, 'Baral, Chief of Compliance');
+    game.weCounteredOurOwnSpell(manaSculpt, ponder, 3);
+    const withWizard = game.colourlessManaAtNextMainPhase;
+    game.weCounteredSpell(manaSculpt, C.get('Grave Titan'));
+    game.enterStep('main2');
+    check(
+      "Mana Sculpt: no mana without a Wizard; with one, the mana spent on our own spell (3), an opponent's spell's " +
+        'mana value (6), all as the next main phase begins',
+      [withoutWizard, withWizard, game.pool.C],
+      [0, 3, 9],
     );
   }
 

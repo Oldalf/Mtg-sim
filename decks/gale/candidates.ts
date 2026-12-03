@@ -307,7 +307,8 @@ export function castSelfCounter(
   // announced once the counter is paid: a Rhystic Study payment must not eat the mana it needs (Gale's recast is
   // announced as it is cast)
   const spellsCast = [targetCard];
-  game.pay(game.effectiveCost(targetCard), targetCard.isInstantOrSorcery);
+  const targetCost = game.effectiveCost(targetCard);
+  game.pay(targetCost, targetCard.isInstantOrSorcery);
   game.takeCard(targetCard, 'hand');
   game.say('cast', targetCard, 'to counter it with your own', card);
   game.spellsCast += 1;
@@ -329,7 +330,7 @@ export function castSelfCounter(
   instantOrSorceryFromHandCastTriggers(game, card);
   game.putCards([targetCard, card], 'graveyard');
   announceSpells(game, spellsCast);
-  game.weCounteredOurOwnSpell(card);
+  game.weCounteredOurOwnSpell(card, targetCard, targetCost.manaValue);
   return true;
 }
 

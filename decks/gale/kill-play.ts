@@ -293,7 +293,7 @@ function castAndCounterOwnSpell(
     if (failure !== null) return failure;
   }
   game.putCards([target, counter], 'graveyard');
-  game.weCounteredOurOwnSpell(counter);
+  game.weCounteredOurOwnSpell(counter, target, targetCost.manaValue);
   return null;
 }
 

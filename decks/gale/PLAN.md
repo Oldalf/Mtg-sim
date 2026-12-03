@@ -201,5 +201,10 @@ All within noise; the win with counter backup by T8 is up about 0.7 to 0.9 every
 ## Open
 
 - Pontus's goldfish feedback on the adopted list; whether to add a protection card, and for what.
-- Ideas, none started: Mana Sculpt's mana.
+
+## U3: Mana Sculpt's mana (2026-12-03)
+
+Mana Sculpt is an engine rule (`card-rules/cost-and-mana.ts`): with a Wizard out (Gale, Guildmage, Baral, Wizards of Thay), countering our own spell gives {C} equal to the mana spent on it as our next main phase begins (main phase 2 when it was cast in main phase 1), the same delayed mana as Mana Drain (`addColourlessManaAtNextMainPhase`). In a pod, an opponent's spell gives its mana value. The kill search doesn't count it: a kill is one main phase, and the mana comes in the next. `weCounteredOurOwnSpell` now takes the countered spell and the mana spent on it.
+
+4,000 games, same seeds: identical (by turn 8 69.5%, average 7.14; 0 of 600 regress seeds differ, kill misses 0). The self-counter outside a kill is rare and the mana comes after it. Pod of 400 (with Meren, Sam & Frodo, Aesi): Gale 29.8 → 30.5%, within noise. Only the regress baseline's saved test output differs (the new test).
 - Housekeeping: `lists/` holds `original.txt`, `proposed.txt` and `speed.txt`; older test lists and cut tests are in git history.

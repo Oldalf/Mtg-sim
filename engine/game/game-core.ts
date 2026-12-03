@@ -377,8 +377,19 @@ export abstract class GameCore<S = unknown> {
   hasNoMaximumHandSizeForTheGame = false;
   /** Did we create a token this turn (Idol of Oblivion)? */
   hasCreatedTokenThisTurn = false;
-  /** Colourless mana added as our next main phase begins (Mana Drain); turn.ts moveToStep adds it. */
+  /** Colourless mana added as our next main phase begins (Mana Drain, Mana Sculpt); turn.ts moveToStep adds it. */
   colourlessManaAtNextMainPhase = 0;
+  /** The cards that give it, for the log ('Mana Drain', 'Mana Sculpt', or both joined by "and"). */
+  colourlessManaAtNextMainPhaseFrom = '';
+  /** Adds colourless mana that comes as our next main phase begins. */
+  addColourlessManaAtNextMainPhase(amount: number, fromCard: string): void {
+    this.colourlessManaAtNextMainPhase += amount;
+    if (!this.colourlessManaAtNextMainPhaseFrom.includes(fromCard))
+      this.colourlessManaAtNextMainPhaseFrom = this
+        .colourlessManaAtNextMainPhaseFrom
+        ? `${this.colourlessManaAtNextMainPhaseFrom} and ${fromCard}`
+        : fromCard;
+  }
   /** The Foods we sacrificed this turn (Elanor Gardner). */
   foodsSacrificedThisTurn = 0;
   /** The life an opponent loses for each card put into their graveyard, until end of turn (Duskmantle Guildmage). */
@@ -2535,9 +2546,21 @@ export abstract class GameCore<S = unknown> {
     rulesOf(counterspell)?.whenItCountersSpell?.(this, countered);
   }
 
-  /** We countered a spell of our own with this counterspell: what it gives us (Gale's self-counter). */
-  weCounteredOurOwnSpell(counterspell: CardDef): void {
-    rulesOf(counterspell)?.whenItCountersOurSpell?.(this);
+  /** We countered a spell of our own (we paid manaSpent for it) with this counterspell: what it gives us (Gale's
+   *  self-counter). */
+  weCounteredOurOwnSpell(
+    counterspell: CardDef,
+    countered: CardDef,
+    manaSpent: number,
+  ): void {
+    rulesOf(counterspell)?.whenItCountersOurSpell?.(this, countered, manaSpent);
+  }
+
+  /** Do we control a Wizard (Mana Sculpt)? */
+  controlsWizard(): boolean {
+    return this.creatures().some((creature) =>
+      C.hasCreatureType(this.effectiveCard(creature), 'Wizard'),
+    );
   }
 
   /** A pod: every player's permanents of this colour return to their owners' hands (Wash Out). False in a goldfish
