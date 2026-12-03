@@ -658,8 +658,8 @@ export function runActivatedAbilityCardTests(
 
   {
     const game = newGame(allDecks);
-    putLands(game, 'Island', 8);
-    putLands(game, 'Swamp', 3);
+    const islands = putLands(game, 'Island', 8);
+    const swamps = putLands(game, 'Swamp', 3);
     const guildmage = putOnBattlefield(game, 'Duskmantle Guildmage');
     const monument = putOnBattlefield(game, 'Riverchurn Monument');
     const libraryTotal = () =>
@@ -678,7 +678,9 @@ export function runActivatedAbilityCardTests(
     game.opponentGraveyardSizes = game.life.map(() => 5);
     const beforeExhaust = libraryTotal();
     game.activateAbility(monument, 'mill their graveyards');
-    monument.tapped = false;
+    // everything untaps, so only the exhaust stops a second use
+    for (const permanent of [monument, ...islands, ...swamps])
+      permanent.tapped = false;
     check(
       'Riverchurn Monument exhaust: each opponent mills their graveyard size, once',
       [

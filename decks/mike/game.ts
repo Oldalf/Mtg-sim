@@ -553,9 +553,6 @@ export class MikeGame extends GameWithoutKillSearch {
     this.purgeSpawns();
     super.startTurn();
     this.opponentLostLifeThisTurn = false;
-    for (const permanent of this.battlefield) {
-      permanent.exhausted = false;
-    }
   }
   override playLand(): void {
     this.applyTableLifeLoss();

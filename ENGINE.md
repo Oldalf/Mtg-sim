@@ -103,7 +103,7 @@ Moving a deck's card here changes every deck whose list plays it and reaches the
 
 Cards still handled outside `card-rules/` (to move here step by step): the per-card tables (`ANSWERS`, `BLINK_SPELLS`, `SACRIFICE_DRAW_SPELLS`, `LAND_SEARCH`, `REANIMATION_SPELLS`), the if-chains in the other topic files of `engine/game/`, Baleful Strix and the untap-on-enter cards in `GameCore.enter`, Windfall in `Game.resolveOther`, and the decks' own card code.
 
-The decks' folders hold no card rules (U1c, closed 2026-12-03). Left on purpose as the decks' own models of what a line of moves would do: Gale's kill search, Codie's solver, Azula's combos and Aesi's loop planner. The deck keeps the order of a play of several cards (Gale's self-counter casts both spells itself, then asks `weCounteredOurOwnSpell` for what the counterspell gives: the hook `whenItCountersOurSpell`).
+U1c moved the decks' card rules to the engine (closed 2026-12-03). Left on purpose as the decks' own models of what a line of moves would do: Gale's kill search and how its lines are played (`kill-play.ts`: what the mill spells do to the opponents, casualty, Singularity Rupture, The Mindskinner's attack), Codie's solver, Azula's combos, Aesi's loop planner, and Edgar's pod explosion with Evereth (`declareExplosion`). The deck keeps the order of a play of several cards (Gale's self-counter casts both spells itself, then asks `weCounteredOurOwnSpell` for what the counterspell gives: the hook `whenItCountersOurSpell`).
 
 ## How the game class is split
 

@@ -33,7 +33,6 @@ export interface DelayedTrigger {
 export class Permanent {
   tapped: boolean;
   sick: boolean;
-  exhausted = false;
   transformed = false;
   /** A token (or a token copy of a card): it doesn't go to the graveyard when it dies. */
   token = false;
@@ -94,7 +93,6 @@ export class Permanent {
   copy(): Permanent {
     const permanent = new Permanent(this.card, this.land, this.tapped);
     permanent.sick = this.sick;
-    permanent.exhausted = this.exhausted;
     permanent.transformed = this.transformed;
     permanent.token = this.token;
     permanent.counters = this.counters;
