@@ -201,16 +201,20 @@ export class EdgarGame extends CreatureDeckGame {
   override chosenCreatureType(_card: CardDef): string | null {
     return 'Vampire';
   }
-  /** Eldrazi Monument and Master of Dark Rites eat the creature we can spare most (never Master itself). */
+  /** Eldrazi Monument and Master of Dark Rites eat the creature we can spare most (never Master itself; for the
+   *  Master's mana, no mana source: the rest of the spell may need it). */
   override creatureToSacrificeFor(source: Permanent): Permanent | null {
     if (
       source.card.name !== ELDRAZI_MONUMENT &&
       source.card.name !== MASTER_OF_DARK_RITES
     )
       return super.creatureToSacrificeFor(source);
+    const isForMastersMana = source.card.name === MASTER_OF_DARK_RITES;
     return (
       spareFodder(this, [source], true).find(
-        (spare) => spare.card.isCreature,
+        (spare) =>
+          spare.card.isCreature &&
+          !(isForMastersMana && this.manaSourceKind(spare, true) !== null),
       ) ?? null
     );
   }

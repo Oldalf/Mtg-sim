@@ -5,7 +5,7 @@
  * Answering a win and countering a spell are in pod-win-answers.ts, what one card does to the others in
  * pod-card-effects.ts. Every function takes the PodTable it works on.
  */
-import { Answer } from '../game/answers';
+import { Answer, canAnswerAWin } from '../game/answers';
 import { CardDef, hasCreatureType } from '../cards/cards';
 import { SHAPESHIFTER } from '../cards/tokens';
 import { Game } from '../game/game';
@@ -141,14 +141,14 @@ export function useRemovalAfterTurn(table: PodTable, player: number): void {
   const game = table.games[player];
   const isInstantKeptForDefence = (card: CardDef) => {
     const answer = game.answer(card);
-    return !!answer && answer.instant && answer.kind !== 'wipe';
+    return !!answer && canAnswerAWin(answer);
   };
   for (const card of game.hand.slice()) {
     const answer = game.answer(card);
     if (!answer || !game.hand.includes(card)) continue;
     if (answer.kind === 'removal') {
       const keepsItForDefence =
-        answer.instant &&
+        canAnswerAWin(answer) &&
         game.hand.filter(isInstantKeptForDefence).length < 2 &&
         !(
           table.settings.fireChance > 0 &&

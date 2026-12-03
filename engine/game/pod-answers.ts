@@ -10,6 +10,7 @@ import { CardDef, Cost } from '../cards/cards';
 import {
   Answer,
   ANSWERS,
+  canAnswerAWin,
   BOARD_COUNTERS,
   BoardCounter,
   PROTECTIONS,
@@ -117,7 +118,7 @@ export function answerWinAttempt(
   for (const card of game.hand.slice()) {
     if (out.filter((x) => !x.shield).length >= need) break;
     const answer = game.answer(card);
-    if (!answer || !answer.instant || answer.kind === 'wipe') continue;
+    if (!answer || !canAnswerAWin(answer)) continue;
     const isStoppedByVeil =
       PROTECTIONS[winAttempt.protect ?? '']?.stops === 'blue-black-cards' &&
       (card.isBlue || card.isBlack);

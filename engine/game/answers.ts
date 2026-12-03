@@ -32,6 +32,14 @@ export interface Answer {
   tapsOurVampire?: boolean;
 }
 
+/** Can it answer a win attempt at instant speed? Not a wipe, and not Saw in Half: the owner's two copies of the win
+ *  piece would go on with the win. */
+export function canAnswerAWin(answer: Answer): boolean {
+  return (
+    answer.instant && answer.kind !== 'wipe' && answer.gives !== 'half-copies'
+  );
+}
+
 const counter = (spells: Answer['spells'] = 'any', cost?: string): Answer => ({
   kind: 'counter',
   instant: true,

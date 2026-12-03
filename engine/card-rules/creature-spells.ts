@@ -158,8 +158,9 @@ export const CREATURE_SPELLS: CardRules[] = [
   },
   {
     names: ['Saw in Half'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only a creature of ours the deck picks (without one it does nothing); an
-    // opponent's creature isn't modelled; a token's copy takes the printed card of its name.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only a creature of ours the deck picks (without one it does nothing); on an
+    // opponent's creature it is pod removal (answers.ts, 'half-copies'); a token's copy takes the printed card of its
+    // name.
     resolve(game) {
       const target = game.permanentChosenForSpell;
       if (!target || !game.battlefield.includes(target)) return;

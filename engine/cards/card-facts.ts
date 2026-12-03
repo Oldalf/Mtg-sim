@@ -54,6 +54,9 @@ export const LANDS: Record<string, LandInfo> = {
   'Command Tower': { mana: 'A' },
   // a Swamp only on the battlefield (its rule, card-rules/black-mana.ts): a search for a Swamp can't find it
   'Urborg, Tomb of Yawgmoth': { mana: 'B' },
+  // no "{T}: Add" of its own: its {2}, {T} ability is its rule (card-rules/black-mana.ts); land play and the
+  // mulligan don't count it as a black source
+  'Cabal Coffers': { mana: '' },
   'Darkwater Catacombs': { mana: 'F' },
   'Overflowing Basin': { mana: 'FGU' },
   'Dimir Aqueduct': { mana: 'UB', etb: 'tapped', special: 'bounce' },

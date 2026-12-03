@@ -7,7 +7,7 @@
  * podShield(), winAttempt(), podWinStopped(), combatHit().
  */
 import { Cost, CardDef, isBlackCard } from '../cards/cards';
-import { ANSWERS, Answer, KEY_SPELLS } from './answers';
+import { ANSWERS, Answer, KEY_SPELLS, canAnswerAWin } from './answers';
 import {
   annihilatorOf,
   attackDefenderTrigger,
@@ -476,7 +476,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     let best = 0;
     for (const card of this.hand) {
       const answer = this.answer(card);
-      if (!answer || !answer.instant || answer.kind === 'wipe') continue;
+      if (!answer || !canAnswerAWin(answer)) continue;
       const manaValue = this.answerCost(card).manaValue;
       if (best === 0 || manaValue < best) best = manaValue;
     }

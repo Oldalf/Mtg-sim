@@ -42,8 +42,7 @@ export const BLACK_MANA: CardRules[] = [
   },
   {
     names: ['Cabal Coffers'],
-    // it has no plain "{T}: Add" ability (with Urborg out it is a Swamp, so it taps for {B} too)
-    manaSourceKind: () => null,
+    // (its LANDS entry makes no mana; with Urborg out it is a Swamp, so it taps for {B} too)
     activatedAbilities: [
       {
         name: 'mana',
