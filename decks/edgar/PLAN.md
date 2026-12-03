@@ -18,7 +18,7 @@ Mardu Vampire tribal / aristocrats, bracket 2–3. It is William's deck, not Pon
 - **Opponents:** 3, at 40 life each, tracked separately. **Win: all three at 0.** Second measure: first opponent dead.
 - **Combat:** the engine's goldfish combat for creature decks (flyers connect, opponents block half of the other attackers, the biggest first; the crackback for a big swing; `combat_safety` 10). Edgar attacks with haste and first strike; his attack puts a +1/+1 counter on each Vampire.
 - **Single-target drains** ("target opponent loses ...") hit the opponent closest to dead.
-- **Not modelled:** removal (no targets in a goldfish game: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held), Culling the Weak and Songs of the Damned (held), Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
+- **Not modelled:** removal in a goldfish game (no targets: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held; in a pod they are answers, see U3), Culling the Weak and Songs of the Damned (held), Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
 
 ## How the AI plays (the main rules in `game.ts`, `actions.ts`)
 
@@ -46,6 +46,8 @@ The log of a game names permanents by name only, so identical Vampire tokens wit
 
 Engine rules (`engine/card-rules/black-mana.ts`): Urborg taps for {B} and makes every land a Swamp (before: a colourless land); Cabal Coffers no longer taps for a free {B}, its ability makes {B} for each Swamp; Master of Dark Rites' mana pays for a Vampire, Cleric or Demon spell. 4,000 games, the same seeds: win by turn 10 **68.3 → 66.0%**, average turn **9.92 → 9.97**. All of the drop is Cabal Coffers being the real card: with Coffers as the old {B} land (and the two others modelled) 69.1%, 9.87; without the Master's casts 65.7%, 10.00. In a three-colour deck with 13 Swamps, Coffers makes nothing until three Swamps are out (it is used in about one game in eight, the Master in one in nine). Pods of 400 within the noise: with Gale, Meren, Sam & Frodo, Aesi 13.5 → 11.0%; with Ardyn, Thantis, Meren 32.8 → 32.3% (Ardyn 24.0 → 23.5%, its Coffers); with Meren, Helga, Teval 19.5 → 21.8% (Teval 28.8 → 27.8%, its Coffers and Urborg); Azula (Urborg) 7.3 → 8.0%.
 
+**Its removal in a pod** (`engine/game/answers.ts`, cast after its turn like the other decks' removal): Feed the Swarm (Edgar loses life equal to the mana value), New Blood (a steal: `giveControlTo`; it taps an untapped Vampire; the text change is not modelled), Kindred Dominance (every creature not of the type Edgar names, Vampire, dies; a changeling lives) and Saw in Half (an instant: the owner gets two token copies at half size, none for a commander). Meren keeps its Saw in Half for its combo (`answer` override); Ardyn's Saw in Half and Kindred Dominance (Demon) are answers now too. Pods of 400 (after the mana cards above), within the noise: Edgar 11.0 → 11.3%, 32.3 → 32.3%, 21.8 → 20.5%, removal cast 0.18 to 0.20 a game (0 before); Ardyn 23.5 → 21.0% (0.06 a game); Meren 22.5 → 24.0%, 26.8 → 28.8%, 33.3 → 33.8%. A goldfish game doesn't change.
+
 ## Opening hands (`--hands`, 8,000 hands, 2026-11-14)
 
 2–5 lands are all fine (avg turn 10.1–10.5), 0–1 lands are a mulligan (1 land: 11.3, 0 lands: 12.5). A black source and a second colour is worth +0.56 turns, all three colours +0.43. Best cards in the opening 7: Bloodline Keeper (+1.04), Welcoming Vampire (+0.69), Preacher of the Schism (+0.66), Sol Ring, Arcane Signet, Fellwar Stone (+0.6 each). A token maker in the opening 7 is worth +0.63; a drain engine or an outlet alone is worth nothing (they need each other).
@@ -68,7 +70,7 @@ The engine pays for a Dark Ritual by really paying and then undoing it. A paymen
 
 ## Open
 
-- Pod: interaction cards of this deck in `engine/game/answers.ts` (its counterspell-free removal is only held), and a better model of the explosion (the outlet and the {1}{B} are paid before the others may answer; response by a counterspell on the ability is not modelled).
+- Pod: a better model of the explosion (the outlet and the {1}{B} are paid before the others may answer; response by a counterspell on the ability is not modelled).
 - The cards not modelled (see Simulation rules).
 - Pontus's game logs: none yet.
 - Cuts and replacements: wait for Pontus's ideas (the deck is William's).

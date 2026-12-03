@@ -6,7 +6,8 @@
  * pod-card-effects.ts. Every function takes the PodTable it works on.
  */
 import { Answer } from '../game/answers';
-import { CardDef } from '../cards/cards';
+import { CardDef, hasCreatureType } from '../cards/cards';
+import { SHAPESHIFTER } from '../cards/tokens';
 import { Game } from '../game/game';
 import { Permanent, Target } from '../game/game-types';
 import { PodTable } from './pod-table';
@@ -51,7 +52,7 @@ export function bestRemovalTarget(
 }
 
 /** A player's removal card hits another player's permanent, unless that player's Kira / Rainshaper / Stormtamer
- *  counters it. */
+ *  counters it. Returns whether it hit. */
 export function hitWithRemoval(
   table: PodTable,
   caster: number,
@@ -59,7 +60,7 @@ export function hitWithRemoval(
   owner: number,
   permanent: Permanent,
   answer: Answer,
-): void {
+): boolean {
   const shield = table.games[owner].podShield(permanent, answer);
   const ownerName = table.playerName(owner);
   if (shield) {
@@ -70,7 +71,7 @@ export function hitWithRemoval(
       'answer',
       [cardName, permanent.card.name, shield],
     );
-    return;
+    return false;
   }
   table.sayAs(
     caster,
@@ -79,7 +80,10 @@ export function hitWithRemoval(
     [cardName, permanent.card.name],
   );
   table.stats.removed[owner]++;
-  table.games[owner].podSuffer(permanent, answer);
+  if (answer.how === 'steal')
+    table.games[owner].giveControlTo(permanent, table.games[caster]);
+  else table.games[owner].podSuffer(permanent, answer);
+  return true;
 }
 
 /** An enters-the-battlefield removal effect (Shriekmaw): hits the best target worth at least `minimumValue`.
@@ -167,7 +171,17 @@ function castTargetedRemoval(
   const minimumValue =
     (game.config.removal_min as number) ?? DEFAULT_REMOVAL_MIN_VALUE;
   if (!bestRemovalTarget(table, player, answer, minimumValue)) return;
+  const vampireToTap = answer.tapsOurVampire
+    ? game
+        .creatures()
+        .find(
+          (creature) =>
+            !creature.tapped && hasCreatureType(creature.card, 'Vampire'),
+        )
+    : null;
+  if (vampireToTap === undefined) return; // (New Blood: no untapped Vampire)
   if (!game.podCast(card)) return;
+  if (vampireToTap) vampireToTap.tapped = true;
   table.stats.removals[player]++;
   for (let hitNumber = 0; hitNumber < (answer.count ?? 1); hitNumber++) {
     // only the first target has to be worth the card
@@ -178,7 +192,7 @@ function castTargetedRemoval(
       hitNumber === 0 ? minimumValue : 0,
     );
     if (!hit) break;
-    hitWithRemoval(
+    const wasHit = hitWithRemoval(
       table,
       player,
       card.name,
@@ -186,7 +200,18 @@ function castTargetedRemoval(
       hit.target.permanent,
       answer,
     );
+    if (wasHit && answer.losesLifeEqualToManaValue)
+      game.loseLife(hit.target.token ? 0 : hit.target.permanent.card.manaValue);
   }
+}
+
+/** Is the creature of this type? A changeling is of every type (Black Market Connections' Shapeshifter token). */
+function isOfCreatureType(card: CardDef, creatureType: string): boolean {
+  return (
+    hasCreatureType(card, creatureType) ||
+    card.keywords.has('changeling') ||
+    card === SHAPESHIFTER
+  );
 }
 
 function castBoardWipe(
@@ -196,12 +221,23 @@ function castBoardWipe(
   answer: Answer,
 ): void {
   const game = table.games[player];
-  const ownPower = table.boardPower(player);
+  // Kindred Dominance: the creatures of the type we name live
+  const typeSpared =
+    answer.wipe === 'other-types' ? game.chosenCreatureType(card) : null;
+  const isSpared = (creatureCard: CardDef) =>
+    typeSpared !== null && isOfCreatureType(creatureCard, typeSpared);
+  // the power on a player's board that the wipe would take (all of it, unless a type is spared)
+  const powerHit = (owner: number) => {
+    const ownerGame = table.games[owner];
+    return ownerGame
+      .creatures()
+      .filter((creature) => !isSpared(creature.card))
+      .reduce((total, creature) => total + ownerGame.power(creature), 0);
+  };
+  const ownPower = powerHit(player);
   const topOpponentPower = Math.max(
     0,
-    ...table
-      .livingOpponents(player)
-      .map((opponent) => table.boardPower(opponent)),
+    ...table.livingOpponents(player).map(powerHit),
   );
   const wipeAtPower = (game.config.wipe_at as number) ?? DEFAULT_WIPE_AT_POWER;
   if (!(topOpponentPower >= wipeAtPower && ownPower * 2 <= topOpponentPower))
@@ -240,7 +276,7 @@ function castBoardWipe(
       ? creature.power >= 3
       : answer.wipe === 'bigger'
         ? creature.power > powerFloor
-        : true,
+        : !isSpared(creature.creature.card),
   );
   if (
     !dying.some((creature) => creature.owner !== player) ||

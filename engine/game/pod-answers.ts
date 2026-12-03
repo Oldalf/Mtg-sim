@@ -260,7 +260,15 @@ export function getWhatRemovalGives(
   else if (answer.gives === 'manifest')
     game.createTokens(C.makeToken('Manifest', 2, 2));
   else if (answer.gives === 'life') game.gainLife(game.power(permanent));
-  else if (answer.gives === 'land')
+  else if (answer.gives === 'half-copies') {
+    // Saw in Half: a creature that dies makes two copies (a commander goes to the command zone instead)
+    if (game.isCommander(permanent)) return;
+    const copy = C.makeTokenCopy(permanent.card, {
+      power: Math.ceil(game.power(permanent) / 2),
+      toughness: Math.ceil(game.toughness(permanent) / 2),
+    });
+    game.createTokens(copy, 2);
+  } else if (answer.gives === 'land')
     game.searchLibrary(() => {
       const basic = game.library.find(
         (card) =>

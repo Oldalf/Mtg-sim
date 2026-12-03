@@ -58,6 +58,7 @@ import {
 } from './opponents-turns';
 import { onPermanentDied, onPermanentEntered } from './triggers';
 import { CardDef, Cost } from '../../engine/cards/cards';
+import type { Answer } from '../../engine/game/answers';
 import { GREATER_GOOD } from '../../engine/game/card-draw';
 import {
   Candidate,
@@ -264,6 +265,11 @@ export class MerenGame extends CreatureDeckGame {
 
   override ritualsEnableSeveralPlays(): boolean {
     return this.config.ritual_several_plays === 1;
+  }
+
+  /** Saw in Half is a combo piece here (on our Gray Merchant), not removal for the pod. */
+  override answer(card: CardDef): Answer | null {
+    return card.name === 'Saw in Half' ? null : super.answer(card);
   }
 
   /** Rise of the Dark Realms: every creature card in the opponents' graveyards comes too. */

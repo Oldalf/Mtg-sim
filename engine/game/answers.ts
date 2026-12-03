@@ -2,10 +2,11 @@
  * Interaction cards, as a pod uses them (see POD_PLAN.md, step 3). A card is a card in every deck, so this is one shared table.
  *
  * - counter: an instant that counters a spell on the stack (`spells` says which spells it may target).
- * - removal: takes one permanent (or `count` of them) off the battlefield. `instant` ones can answer a win attempt.
+ * - removal: takes one permanent (or `count` of them) off the battlefield (or steals it: `how` "steal"). `instant`
+ *   ones can answer a win attempt.
  * - wipe: all creatures ("all"), those with power 3 or more ("power3"), those bigger than our smallest ("bigger"),
- *   all creatures back to their owners' hands ("bounce"), or the attacking creatures back to hand ("attackers", cast
- *   when we are attacked).
+ *   all creatures back to their owners' hands ("bounce"), the attacking creatures back to hand ("attackers", cast
+ *   when we are attacked), or all but those of the creature type the caster names ("other-types").
  * `cost` replaces the printed mana cost (Wash Away: the cleave cost, the mode that counters any spell).
  */
 export type Hit = 'creature' | 'artifact' | 'enchantment' | 'planeswalker';
@@ -14,16 +15,21 @@ export interface Answer {
   instant: boolean;
   spells?: 'any' | 'noncreature' | 'instant' | 'instant-sorcery';
   hits?: Hit[];
-  how?: 'destroy' | 'exile' | 'bounce';
+  how?: 'destroy' | 'exile' | 'bounce' | 'steal';
   count?: number;
-  wipe?: 'all' | 'power3' | 'bigger' | 'bounce' | 'attackers';
+  wipe?: 'all' | 'power3' | 'bigger' | 'bounce' | 'attackers' | 'other-types';
   cost?: string;
   /** Targets it can't take: "artifact" (nonartifact), "black" (nonblack), "counters" (a creature with counters on it). */
   not?: ('artifact' | 'black' | 'counters')[];
-  /** What the target's owner gets: a 3/3 token, a basic land (tapped), life equal to its power, a 2/2 (manifest). */
-  gives?: 'token3' | 'land' | 'life' | 'manifest';
+  /** What the target's owner gets: a 3/3 token, a basic land (tapped), life equal to its power, a 2/2 (manifest),
+   *  two token copies of it with half its power and toughness (Saw in Half). */
+  gives?: 'token3' | 'land' | 'life' | 'manifest' | 'half-copies';
   /** Life the caster pays. */
   pay?: number;
+  /** The caster loses life equal to the target's mana value (Feed the Swarm). */
+  losesLifeEqualToManaValue?: boolean;
+  /** Its additional cost: tap an untapped Vampire we control (New Blood). */
+  tapsOurVampire?: boolean;
 }
 
 const counter = (spells: Answer['spells'] = 'any', cost?: string): Answer => ({
@@ -103,13 +109,24 @@ export const ANSWERS: Record<string, Answer> = {
   'Kill! Maim! Burn!': kill(['creature', 'artifact']),
   "Isildur's Fateful Strike": kill(['creature']),
   'Untimely Malfunction': kill(['artifact']),
+  // (a commander goes to the command zone, so it doesn't die: no copies)
+  'Saw in Half': kill(['creature'], 'destroy', true, 1, {
+    gives: 'half-copies',
+  }),
   // ---- sorcery-speed removal
   'Aether Gale': kill(NONLAND, 'bounce', false, 6),
+  'Feed the Swarm': kill(['creature', 'enchantment'], 'destroy', false, 1, {
+    losesLifeEqualToManaValue: true,
+  }),
+  // (the text change to Vampire isn't modelled)
+  'New Blood': kill(['creature'], 'steal', false, 1, { tapsOurVampire: true }),
   // ---- wipes
   'Toxic Deluge': wipe('all'),
   'Day of Judgment': wipe('all'),
   'Singularity Rupture': wipe('all'),
   Dusk: wipe('power3'),
+  // (the type is the caster's chosenCreatureType; without one, every creature dies)
+  'Kindred Dominance': wipe('other-types'),
   'Fell the Mighty': wipe('bigger'),
   Evacuation: wipe('bounce', true),
   Aetherize: wipe('attackers', true),

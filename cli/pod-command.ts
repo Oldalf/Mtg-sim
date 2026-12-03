@@ -27,6 +27,7 @@ import { runPlaneswalkerTests } from '../engine/card-rules/planeswalkers.test';
 import { runBlackManaTests } from '../engine/card-rules/black-mana.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
+import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
 import {
   runPodExactMoveTests,
@@ -90,6 +91,7 @@ export async function runPodCommand(
     const areForcedAttacksRight = runForcedAttackTests(decks);
     const areOpponentCastTriggersRight = runOpponentCastTests(decks);
     const areBlinkAnswersRight = runBlinkAnswerTests(decks);
+    const isEdgarRemovalRight = runEdgarRemovalTests(decks);
     const isSearchManaRight = runSearchManaTests();
     const isBlinkRight = runBlinkTests(decks);
     const areDungeonsRight = runDungeonTests(decks);
@@ -118,6 +120,7 @@ export async function runPodCommand(
         areForcedAttacksRight &&
         areOpponentCastTriggersRight &&
         areBlinkAnswersRight &&
+        isEdgarRemovalRight &&
         isSearchManaRight &&
         isBlinkRight &&
         areDungeonsRight &&
