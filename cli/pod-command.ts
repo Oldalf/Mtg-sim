@@ -26,6 +26,7 @@ import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.te
 import { runPlaneswalkerTests } from '../engine/card-rules/planeswalkers.test';
 import { runBlackManaTests } from '../engine/card-rules/black-mana.test';
 import { runSpiritReturnTests } from '../engine/card-rules/spirit-returns.test';
+import { runCodieCardTests } from '../engine/card-rules/codie-cards.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
@@ -107,6 +108,7 @@ export async function runPodCommand(
     const areBlackManaCardsRight = runBlackManaTests(decks);
     const areCardDrawCardsRight = runCardDrawTests(decks);
     const doSpiritsReturnRight = runSpiritReturnTests(decks);
+    const areCodieCardsRight = runCodieCardTests(decks);
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
@@ -137,6 +139,7 @@ export async function runPodCommand(
         areBlackManaCardsRight &&
         areCardDrawCardsRight &&
         doSpiritsReturnRight &&
+        areCodieCardsRight &&
         isPodRankRight &&
         areEldraziRight &&
         isProtectionRight

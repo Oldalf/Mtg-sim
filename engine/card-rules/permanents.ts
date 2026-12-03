@@ -188,6 +188,24 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    // a sorcery (its back face is a land): "Return target card from your graveyard to your hand", as Eternal Witness
+    names: ['Bala Ged Recovery'],
+    resolve(game) {
+      returnBestCardToHand(game);
+    },
+  },
+  {
+    names: ['Field of the Dead'],
+    // whenever it or another land of ours enters (landfall runs for its own entry too): a 2/2 Zombie with seven or
+    // more lands of different names
+    onLandfall(game) {
+      const landNames = new Set(
+        game.landsOnBattlefield().map((land) => land.card.name),
+      );
+      if (landNames.size >= 7) game.createTokens(ZOMBIE);
+    },
+  },
+  {
     names: [MASSACRE_WURM],
     onEnter(game) {
       // creatures your opponents control get -2/-2 until end of turn

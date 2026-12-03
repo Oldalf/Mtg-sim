@@ -76,7 +76,6 @@ export const HOLD = new Set([
   'Spelltwine',
   'Flashback',
   'Bala Ged Recovery',
-  'Splendid Reclamation',
   'Mana Geyser',
   EXSANGUINATE,
   CRACKLE_WITH_POWER,
@@ -96,6 +95,7 @@ export const VALUE: Record<string, number> = {
   Cultivate: 84,
   'Grow from the Ashes': 78,
   'Explosive Vegetation': 74,
+  'Splendid Reclamation': 72, // cast with two or more land cards in the graveyard (candidates.ts)
   'Cycle of Renewal': 40,
   'Planar Engineering': 50,
   'Hour of Promise': 60,

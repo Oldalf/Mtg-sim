@@ -125,6 +125,13 @@ export const RAMP_SPELLS: CardRules[] = [
     },
   },
   {
+    names: ['Splendid Reclamation'],
+    // every land card in our graveyard onto the battlefield tapped
+    resolve(game) {
+      game.returnLandsFromGraveyard();
+    },
+  },
+  {
     names: ['Summer Bloom'],
     resolve(game) {
       game.extraLandDropsThisTurn += 3;

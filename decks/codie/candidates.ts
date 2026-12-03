@@ -149,6 +149,10 @@ function addCardInHandCandidate(
     return;
   }
   switch (name) {
+    case 'Splendid Reclamation':
+      if (game.graveyard.filter((card) => card.land !== null).length >= 2)
+        add(score, cost, true, cast);
+      return;
     case 'Frantic Search':
       if (
         game.landsOnBattlefield().filter((permanent) => permanent.tapped)
