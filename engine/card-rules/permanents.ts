@@ -22,6 +22,21 @@ import { returnBestCreatureCardToHand } from './self-mill';
 
 export const MASSACRE_WURM = 'Massacre Wurm';
 
+/** Haru-Onna and Kiri-Onna: "Whenever you cast a Spirit or Arcane spell, you may return this creature to its owner's
+ *  hand" (the deck's choice: wantsToReturnToHand). Arcane is a spell subtype, on the type line like a creature type. */
+function returnToHandOnSpiritOrArcaneCast(
+  game: GameCore,
+  permanent: Permanent,
+  spell: CardDef,
+): void {
+  const isSpiritOrArcane =
+    C.hasCreatureType(spell, 'Spirit') || C.hasCreatureType(spell, 'Arcane');
+  if (!isSpiritOrArcane || !game.wantsToReturnToHand(permanent, spell)) return;
+  if (!game.takeFromBattlefieldIfThere(permanent)) return;
+  game.putCard(permanent.card, 'hand');
+  game.say(permanent.card, `returns to hand (${spell.name} was cast)`);
+}
+
 /** Necron Deathmark's "destroy target creature", as the pod's removal. */
 const DESTROY_CREATURE: Answer = {
   kind: 'removal',
@@ -242,6 +257,13 @@ export const PERMANENTS: CardRules[] = [
     onEnter(game) {
       game.draw(1);
     },
+    onWeCastSpell: returnToHandOnSpiritOrArcaneCast,
+  },
+  {
+    names: ['Kiri-Onna'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its "return target creature to its owner's hand" on entering isn't modelled
+    // (a goldfish opponent has no creature; Aesi's Omniscience loop counts the bounces itself).
+    onWeCastSpell: returnToHandOnSpiritOrArcaneCast,
   },
   {
     names: ['Gas Guzzler'],

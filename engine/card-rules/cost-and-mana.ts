@@ -221,7 +221,8 @@ export const COST_AND_MANA: CardRules[] = [
   {
     names: ["Biomancer's Familiar", 'Training Grounds'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: a land that is a creature for now (Natural Affinity) isn't counted as one;
-    // Biomancer's Familiar's adapt isn't modelled.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Biomancer's Familiar's "{T}: the next time target creature adapts this
+    // turn..." isn't modelled: no deck's list has a creature with adapt (checked 2026-12-03).
     reducesAbilityCostOf: (_game, _reducer, abilityPermanent) =>
       abilityPermanent.isCreature ? 2 : 0,
     leavesAbilityCostAtLeastOneMana: true,

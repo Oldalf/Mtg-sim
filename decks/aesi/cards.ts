@@ -71,6 +71,7 @@ export const FETCHES_TWO = new Set([
 ]);
 
 /** "{T}: You may put a land card from your hand onto the battlefield." (Budoka flips at 10 lands.) */
+// (PuPu UFO's "{3}: base power becomes the number of Towns you control" isn't used: no list of this deck has a Town.)
 export const PUTTERS = new Set([
   'Walking Atlas',
   'Sakura-Tribe Scout',
@@ -93,14 +94,6 @@ export const RETURNERS: Record<string, [number, string]> = {
   'Soratami Rainshaper': [1, 'none'],
   'Soratami Mirror-Mage': [3, 'none'],
 };
-/** Spirits (Haru-Onna and Kiri-Onna return to hand when one is cast). */
-export const SPIRITS = new Set([
-  KIRI,
-  HARU,
-  KODAMA,
-  PATRON,
-  'Kira, Great Glass-Spinner',
-]);
 export const TOK = {
   /** Meloku's (the engine's). */
   illusion: FLYING_ILLUSION,

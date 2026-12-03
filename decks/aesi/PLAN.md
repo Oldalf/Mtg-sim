@@ -120,7 +120,13 @@ Average win turn by lands in the 7: 0 lands 11.3, 1 land 10.1, 2 lands 9.1, 3 la
 ## Open
 
 - Settled 2026-11-15: Pontus's own list is the default `decklist.txt` (regress baseline re-recorded); Many Journeys, Wood Elves and Botanical Sanctum are out, Search for Tomorrow is in.
-- **Not modelled yet:** Haru-Onna returning when a Spirit is cast without Omniscience; Familiar's adapt ability; PuPu UFO's Town ability; Likeness of the Seeker's untap.
+- **Not modelled:** Familiar's adapt ability and PuPu UFO's Town ability do nothing with these lists (no creature with adapt, no Town); Kiri-Onna's bounce on entering (no opposing creature in a goldfish game). See "U3" below.
+
+## U3: Haru-Onna returns to hand (2026-12-03)
+
+Haru-Onna's and Kiri-Onna's "whenever you cast a Spirit or Arcane spell, you may return this creature to its owner's hand" is an engine rule (`engine/card-rules/permanents.ts`; the choice is `wantsToReturnToHand`). Aesi returns Haru-Onna when it has the mana to cast her again this turn (one more card), never with Omniscience out (the Omniscience loop counts those draws already, and both Onnas returning each other would never end); Kiri-Onna stays. The deck's empty `spiritCast` hook and its `SPIRITS` list are gone. Biomancer's Familiar's adapt and PuPu UFO's Town ability stay unused: no deck's list has a creature with adapt, and Aesi's lists have no Town (only Gale plays one), so they can't do anything.
+
+4,000 games before → after: win by turn 10 90.3 → 90.6%, average turn 8.48 → 8.48 (within noise). Pod of 400 (Gale, Meren, Sam & Frodo, Aesi): Aesi 24.5 → 24.3%. 50 of 600 regress seeds differ, and `pod.txt`.
 - **To check:** the low-ranked cards (Mirror-Mage, Savant, Patron of the Moon, Uyo, Endless Swarm, Graceful Adept): is the AI playing them well, or are they weak in a goldfish game? The old ranking predates the package.
 - More logs (the sim rarely wins via Uyo or Endless Swarm, so games that do would help), then further cut ideas.
 - Housekeeping (2026-11-14): the other swap test lists were removed; they are in git history before that date. `lists/` holds `proposed.txt` and the three `proposed_*.txt` alternatives.

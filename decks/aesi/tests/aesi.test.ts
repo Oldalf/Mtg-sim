@@ -262,6 +262,26 @@ export function runAesiTests(): boolean {
     [true, true],
   );
 
+  // Haru-Onna goes back to hand when a Spirit is cast and we can cast her again; Kiri-Onna stays; never with
+  // Omniscience (its loop counts the draws). 8 lands, none tapped: {3}{G} left over.
+  {
+    const answers = (battlefield: string[], landsTapped: number) => {
+      const testGame = board(battlefield);
+      for (const land of testGame.landsOnBattlefield().slice(0, landsTapped))
+        land.tapped = true;
+      const kodama = C.get(KODAMA);
+      return [HARU, KIRI]
+        .map((name) => testGame.findPermanent(name))
+        .filter((permanent) => permanent !== null)
+        .map((onna) => testGame.wantsToReturnToHand(onna!, kodama));
+    };
+    check(
+      'a Spirit cast: Haru-Onna returns with mana to recast her, not without it, not with Omniscience; Kiri-Onna stays',
+      [answers([HARU, KIRI], 0), answers([HARU], 6), answers([HARU, OMNI], 0)],
+      [[true, false], [false], [false]],
+    );
+  }
+
   // Omniscience + Kiri-Onna + Haru-Onna: endless draws; the library has Kodama and Meloku -> Illusion army
   game = board(
     [OMNI],

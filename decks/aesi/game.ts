@@ -49,7 +49,6 @@ import {
   RAMP,
   RETREAT,
   SAGA,
-  SPIRITS,
   SWARM,
   TOK,
   UYO,
@@ -512,13 +511,14 @@ export class AesiGame extends Game<AesiGame> {
     if (this.infMana) return true;
     return super.pay(cost, isInstantOrSorcery, commit);
   }
-  override castPerm(card: CardDef, fromCommand = false): boolean {
-    const wasCast = super.castPerm(card, fromCommand);
-    if (wasCast && SPIRITS.has(card.name)) this.spiritCast();
-    return wasCast;
+  /** A Spirit was cast: Haru-Onna goes back to hand when we can cast her again this turn (another card drawn).
+   *  Never with Omniscience out: the Omniscience loop (loops.ts) already counts those draws, and Haru and Kiri
+   *  returning each other would recast forever. Kiri-Onna stays (her bounce does nothing against a goldfish). */
+  override wantsToReturnToHand(permanent: Permanent, _spellCast: CardDef) {
+    if (permanent.card.name !== HARU || this.isOnBattlefield(OMNI))
+      return false;
+    return this.canPay(this.effectiveCost(permanent.card)); // (true with endless mana: pay)
   }
-  /** A Spirit was cast: Haru-Onna and Kiri-Onna may return to hand (only worth it with Omniscience). */
-  spiritCast(): void {}
 
   // ================================================================ card values
   override battlefieldValue(card: CardDef): number {

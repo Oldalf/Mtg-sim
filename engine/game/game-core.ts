@@ -3165,6 +3165,11 @@ export abstract class GameCore<S = unknown> {
   shouldShrinkAllOtherCreatures(_source: Permanent): boolean {
     return false;
   }
+  /** Haru-Onna's and Kiri-Onna's "you may return this creature to its owner's hand" when we cast a Spirit or Arcane
+   *  spell. Default: it stays. */
+  wantsToReturnToHand(_permanent: Permanent, _spellCast: CardDef): boolean {
+    return false;
+  }
   /** The card we return from our graveyard to hand (Deadly Brew), or null. Default: the one returnToHandValue likes
    *  most. */
   cardToReturnToHand(cards: CardDef[]): CardDef | null {
