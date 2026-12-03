@@ -23,7 +23,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1c.7b | [U1c task 7b](#the-tasks-left) | The card rules the closing grep found; close U1c | Opus 5.5 | Done 2026-12-03 |
 | 1c.8 | U1c task 8 | Re-record every baseline U1c changed, and the pod run (P approves) | any | Done 2026-12-03 |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | Done 2026-12-03 |
-| 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | 1 Edgar, 2 Aesi, 3 Gale done 2026-12-03 (baselines re-recorded after Codie) |
+| 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | 1 Edgar, 2 Aesi, 3 Gale, 6 Codie (part) done 2026-12-03; 4 and 5 open |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
 
 U2 is done (one log board in `shared/game-log-board.ts`). U3 comes after U1c, so its new card rules go straight into `engine/card-rules/`. U4 comes last.
@@ -103,7 +103,7 @@ Opus 5.5; a single card with a clear rule may go to Sonnet 5.5. From the decks' 
 3. ~~**Gale**~~ Done 2026-12-03 (`decks/gale/PLAN.md` "U3"): Mana Sculpt's mana is an engine rule (with a Wizard, {C} for the mana spent, as the next main phase begins; the kill search doesn't count it, the mana comes after a kill's phase). Gale goldfish identical (0 of 600 seeds, kill misses 0); pod Gale 29.8 → 30.5%. Its regress baseline differs only in the saved test output. Pontus (2026-12-03): finish Gale and Codie, then re-record Aesi, Gale and Codie and `pod.txt` together.
 4. **Pod:** Siren Stormtamer's "targets you" half (`POD_PLAN.md`), with a pod test.
 5. **Thantis:** Black Market (played generically today).
-6. **Codie** (last; Pontus said on 2026-11-18 each is worth about a point at most): Narset's Reversal, Bring to Light, Spelltwine, Scapeshift, Splendid Reclamation, Bala Ged Recovery, and the lands Field of the Dead, Mistrise Village and Vesuva. (Crop Rotation works since U1b step 4, Mana Drain since step 5a.) After the first three or four, report the gain; if it stays within noise, ask Pontus whether to go on.
+6. ~~**Codie**~~ Partly done 2026-12-03 (`decks/codie/PLAN.md` "U3"): Splendid Reclamation, Bala Ged Recovery's spell side and Field of the Dead are engine rules; win by turn 10 54.7 → 55.4%, within noise; Pontus chose to stop there (the rest stays open in Codie's PLAN.md). Was: (last; Pontus said on 2026-11-18 each is worth about a point at most): Narset's Reversal, Bring to Light, Spelltwine, Scapeshift, Splendid Reclamation, Bala Ged Recovery, and the lands Field of the Dead, Mistrise Village and Vesuva. (Crop Rotation works since U1b step 4, Mana Drain since step 5a.) After the first three or four, report the gain; if it stays within noise, ask Pontus whether to go on.
 
 ## U4. The app: the commands it is missing, editing lists, a card's print
 
