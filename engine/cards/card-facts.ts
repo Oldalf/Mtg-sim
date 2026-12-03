@@ -52,6 +52,8 @@ export const LANDS: Record<string, LandInfo> = {
   Plains: { mana: 'W', plains: true, basic: true },
   Mountain: { mana: 'R', mountain: true, basic: true },
   'Command Tower': { mana: 'A' },
+  // a Swamp only on the battlefield (its rule, card-rules/black-mana.ts): a search for a Swamp can't find it
+  'Urborg, Tomb of Yawgmoth': { mana: 'B' },
   'Darkwater Catacombs': { mana: 'F' },
   'Overflowing Basin': { mana: 'FGU' },
   'Dimir Aqueduct': { mana: 'UB', etb: 'tapped', special: 'bounce' },

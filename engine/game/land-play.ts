@@ -59,10 +59,15 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   const flag = (land: LandInfo | null, landType: string) =>
     !!(land && (land as unknown as Record<string, boolean>)[landType]);
   const lands = game.landsOnBattlefield();
+  // (with Urborg out, every land on the battlefield is a Swamp)
+  const isEveryLandASwamp = game.isEveryLandASwamp();
+  const hasLandType = (permanent: Permanent, landType: string) =>
+    flag(permanent.land, landType) ||
+    (landType === 'swamp' && isEveryLandASwamp);
   if (etbRule === 'catacomb')
     return !lands.some(
       (permanent) =>
-        permanent.land && (permanent.land.island || permanent.land.swamp),
+        hasLandType(permanent, 'island') || hasLandType(permanent, 'swamp'),
     );
   if (etbRule === 'hollow')
     return (
@@ -83,13 +88,13 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   if (cond.startsWith('check:')) {
     const types = cond.slice(6).split(',');
     return !lands.some((permanent) =>
-      types.some((landType) => flag(permanent.land, landType)),
+      types.some((landType) => hasLandType(permanent, landType)),
     );
   }
   if (cond.startsWith('others:')) {
     const [, count, landType] = cond.split(':');
     return (
-      lands.filter((permanent) => flag(permanent.land, landType)).length <
+      lands.filter((permanent) => hasLandType(permanent, landType)).length <
       Number(count)
     );
   }

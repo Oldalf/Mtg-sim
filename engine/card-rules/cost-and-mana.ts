@@ -182,7 +182,7 @@ export const COST_AND_MANA: CardRules[] = [
   {
     names: ['Crypt Ghast', 'Nirkana Revenant'],
     onLandTappedForMana(game, _permanent, land) {
-      if (land.land?.swamp) game.pool.B += 1;
+      if (game.swampTyped(land)) game.pool.B += 1;
     },
   },
   {

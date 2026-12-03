@@ -628,7 +628,21 @@ export abstract class GameCore<S = unknown> {
   swampTyped(permanent: Permanent): boolean {
     return (
       permanent.land !== null &&
-      (!!permanent.land.swamp || this.isEnergybendingActive)
+      (!!permanent.land.swamp ||
+        this.isEnergybendingActive ||
+        this.isEveryLandASwamp())
+    );
+  }
+
+  /** Is every land a Swamp now (Urborg, Tomb of Yawgmoth on our battlefield)? */
+  isEveryLandASwamp(): boolean {
+    return (
+      this.mayHaveStaticEffects &&
+      this.battlefield.some(
+        (permanent) =>
+          permanent.land !== null &&
+          rulesOf(permanent.card)?.makesEveryLandASwamp === true,
+      )
     );
   }
 

@@ -31,6 +31,7 @@ import {
   VANQUISHERS_BANNER,
   YAHENNI,
   isVampire,
+  MASTER_OF_DARK_RITES,
 } from './cards';
 import { buildCandidates } from './candidates';
 import { findOutlets, spareFodder } from './actions';
@@ -200,12 +201,17 @@ export class EdgarGame extends CreatureDeckGame {
   override chosenCreatureType(_card: CardDef): string | null {
     return 'Vampire';
   }
-  /** Eldrazi Monument eats the creature we can spare most. */
+  /** Eldrazi Monument and Master of Dark Rites eat the creature we can spare most (never Master itself). */
   override creatureToSacrificeFor(source: Permanent): Permanent | null {
-    if (source.card.name !== ELDRAZI_MONUMENT)
+    if (
+      source.card.name !== ELDRAZI_MONUMENT &&
+      source.card.name !== MASTER_OF_DARK_RITES
+    )
       return super.creatureToSacrificeFor(source);
     return (
-      spareFodder(this, [], true).find((spare) => spare.card.isCreature) ?? null
+      spareFodder(this, [source], true).find(
+        (spare) => spare.card.isCreature,
+      ) ?? null
     );
   }
 

@@ -2,7 +2,8 @@
  * Mana a permanent makes for some spells only (rule 106.6: "spend this mana only to cast ..."; Helga, Skittish
  * Seer: her power, for creature spells of mana value 4 or more). The card rule says how much it makes for a spell
  * (CardRules.spellOnlyMana); casting with it taps the permanent for what the spell needs and no more, so none is left
- * in the pool for another spell. The mana is one colour: the one the spell needs most.
+ * in the pool for another spell. The mana is one colour: the rule's (Master of Dark Rites: {B}), else the one the
+ * spell needs most. A rule may add a cost to the tap (Master of Dark Rites sacrifices another creature).
  */
 import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
@@ -63,13 +64,22 @@ function payableWith(cost: Cost, colour: Colour): number {
   return cost.generic + pipsOfColour;
 }
 
+/** The colour of the mana this source makes for the spell. */
+function manaColourFor(source: Permanent, spell: CardDef): Colour {
+  return (
+    rulesOf(source.card)?.spellOnlyManaColour ?? colourSpellNeedsMost(spell)
+  );
+}
+
 /** What is left to pay after the spell-only mana: the generic part first, then pips of its colour. */
 export function costAfterSpellOnlyMana(game: GameCore, spell: CardDef): Cost {
   const cost = game.effectiveCost(spell);
-  let manaLeft = spellOnlyManaFor(game, spell);
+  const found = spellOnlyManaSource(game, spell);
+  if (!found) return cost;
+  let manaLeft = found.amount;
   const fromGeneric = Math.min(manaLeft, cost.generic);
   manaLeft -= fromGeneric;
-  const colour = colourSpellNeedsMost(spell);
+  const colour = manaColourFor(found.source, spell);
   const pipsPaid = (pips: number, isItsColour: boolean) =>
     isItsColour ? Math.min(manaLeft, pips) : 0;
   return new Cost(
@@ -88,12 +98,13 @@ export function costAfterSpellOnlyMana(game: GameCore, spell: CardDef): Cost {
 export function castWithSpellOnlyMana(game: GameCore, spell: CardDef): boolean {
   const found = spellOnlyManaSource(game, spell);
   if (!found) return false;
-  const colour = colourSpellNeedsMost(spell);
+  const colour = manaColourFor(found.source, spell);
   const manaMade = Math.min(
     found.amount,
     payableWith(game.effectiveCost(spell), colour),
   );
   found.source.tapped = true;
+  rulesOf(found.source.card)?.paySpellOnlyManaCost?.(game, found.source);
   game.pool[colour] += manaMade;
   game.say(found.source.card, `taps for ${manaMade}`);
   return game.castPerm(spell);

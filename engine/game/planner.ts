@@ -6,8 +6,11 @@
  * GameCore's ritualCandidates, orderedCandidates, plan and develop call these.
  */
 import { Rng } from '../util/rng';
+import { Cost } from '../cards/cards';
+import { rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
-import { Candidate, Permanent } from './game-types';
+import { Candidate, ManaPool, Permanent } from './game-types';
+import { abilityManaCostNow, canActivateAbility } from './activated-abilities';
 import { playOpponentsEndStep } from './instant-speed';
 import { playGoldfishOpponentsTurns } from './turn';
 
@@ -41,23 +44,28 @@ function affordablePlays(
   return { total, count };
 }
 
+/** The score of the best play we can pay for now (0 for none). */
+function bestAffordableScore(game: GameCore, candidates: Candidate[]): number {
+  return Math.max(
+    0,
+    ...candidates
+      .filter((candidate) =>
+        game.canPay(candidate.cost, candidate.isInstantOrSorcery),
+      )
+      .map((candidate) => candidate.score),
+  );
+}
+
 /** Use a ritual only if it lets us cast something good we otherwise can't (see GameCore.ritualCandidates). A deck that
  *  asks for it (ritualsEnableSeveralPlays) also uses one that lets us make one more play, even a smaller one: two
- *  creatures instead of one. That ritual goes first, before the plays it pays for. */
+ *  creatures instead of one. That ritual goes first, before the plays it pays for. Our permanents' mana abilities
+ *  that cost more than {T} come after (manaAbilityCandidatesThatHelp). */
 export function ritualCandidatesThatHelp(
   game: GameCore,
   candidates: Candidate[],
 ): Candidate[] {
   const out: Candidate[] = [];
-  const bestAffordable = () =>
-    Math.max(
-      0,
-      ...candidates
-        .filter((candidate) =>
-          game.canPay(candidate.cost, candidate.isInstantOrSorcery),
-        )
-        .map((candidate) => candidate.score),
-    );
+  const bestAffordable = () => bestAffordableScore(game, candidates);
   let affordableBest: number | null = null; // (worked out only if there is a ritual in hand)
   const severalPlays = game.ritualsEnableSeveralPlays();
   const playsWithoutRitual = severalPlays
@@ -103,6 +111,51 @@ export function ritualCandidatesThatHelp(
         isInstantOrSorcery: true,
         action: () => game.castRitual(card),
       });
+  }
+  out.push(...manaAbilityCandidatesThatHelp(game, candidates));
+  return out;
+}
+
+/** Our permanents' mana abilities that cost more than {T} (Cabal Coffers: {2}, {T}: {B} for each Swamp), tried like a
+ *  ritual. They cost no card, so one is used whenever its mana lets us cast something better than we can now, or make
+ *  one more play. */
+function manaAbilityCandidatesThatHelp(
+  game: GameCore,
+  candidates: Candidate[],
+): Candidate[] {
+  const out: Candidate[] = [];
+  let bestWithout: number | null = null; // (worked out only if an ability can be activated)
+  let playsWithout = 0;
+  for (const permanent of game.battlefield) {
+    const abilities = rulesOf(permanent.card)?.activatedAbilities ?? [];
+    for (const ability of abilities) {
+      if (!ability.manaMade || !canActivateAbility(game, permanent, ability))
+        continue;
+      if (bestWithout === null) {
+        bestWithout = bestAffordableScore(game, candidates);
+        playsWithout = affordablePlays(game, candidates).count;
+      }
+      const cost = abilityManaCostNow(game, permanent, ability.name);
+      const snapshot = game.takeSnapshot();
+      if (ability.tapsIt) permanent.tapped = true;
+      if (cost && !game.pay(cost)) {
+        game.restore(snapshot);
+        continue;
+      }
+      const manaMade = ability.manaMade(game, permanent);
+      for (const manaType of Object.keys(manaMade) as (keyof ManaPool)[])
+        game.pool[manaType] += manaMade[manaType] ?? 0;
+      const bestWith = bestAffordableScore(game, candidates);
+      const playsWith = affordablePlays(game, candidates).count;
+      game.restore(snapshot);
+      if (bestWith > bestWithout || playsWith > playsWithout)
+        out.push({
+          score: Math.max(bestWith, bestWithout) + 1,
+          cost: cost ?? new Cost(),
+          isInstantOrSorcery: false,
+          action: () => game.activateAbility(permanent, ability.name),
+        });
+    }
   }
   return out;
 }

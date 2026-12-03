@@ -1,4 +1,9 @@
 import { preparedSpellOf } from '../../engine/game/prepared';
+import {
+  castWithSpellOnlyMana,
+  costAfterSpellOnlyMana,
+  spellOnlyManaFor,
+} from '../../engine/game/spell-only-mana';
 import { BLOODLINE_KEEPER, ELDRAZI_MONUMENT, EVERETH, HOLD } from './cards';
 import {
   chooseOutlet,
@@ -107,7 +112,15 @@ function addHandCardCandidate(
   }
   if (card.isInstantOrSorcery)
     add(30, cost, true, () => game.castInstantOrSorcery(card));
-  else
+  else {
+    // Master of Dark Rites' mana (it eats a spare creature): only for a spell we can't pay for without it
+    if (spellOnlyManaFor(game, card) > 0 && !game.canPay(cost, false))
+      add(
+        game.battlefieldValue(card),
+        costAfterSpellOnlyMana(game, card),
+        false,
+        () => castWithSpellOnlyMana(game, card),
+      );
     add(
       game.battlefieldValue(card),
       cost,
@@ -115,6 +128,7 @@ function addHandCardCandidate(
       () => game.castPerm(card),
       card.rock ? card : undefined,
     );
+  }
 }
 
 /** Abilities of permanents on the battlefield. */

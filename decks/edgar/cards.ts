@@ -28,6 +28,7 @@ export const HERALDS_HORN = "Herald's Horn";
 export const ELDRAZI_MONUMENT = 'Eldrazi Monument';
 export const TWILIGHT_PROPHET = 'Twilight Prophet';
 export const SORIN = 'Sorin, Imperious Bloodlord';
+export const MASTER_OF_DARK_RITES = 'Master of Dark Rites';
 
 export const TOKENS = {
   /** Edgar's eminence and Bloodline-less Vampire tokens: no lifelink. */
@@ -83,7 +84,7 @@ export const VALUE: Record<string, number> = {
   'Scheming Silvertongue': 58,
   'Vampiric Rites': 55,
   'Vampire Gourmand': 55,
-  'Master of Dark Rites': 55,
+  [MASTER_OF_DARK_RITES]: 55,
   'ClavileÃ±o, First of the Blessed': 55,
   'Vampire of the Dire Moon': 50,
   'Falkenrath Pit Fighter': 48,
@@ -129,4 +130,5 @@ C.registerKnown([
   'Diabolic Intent',
   'Beseech the Mirror',
   'Dark Ritual',
+  'Cabal Coffers', // (its rule is the engine's: card-rules/black-mana.ts)
 ]);

@@ -18,7 +18,7 @@ Mardu Vampire tribal / aristocrats, bracket 2–3. It is William's deck, not Pon
 - **Opponents:** 3, at 40 life each, tracked separately. **Win: all three at 0.** Second measure: first opponent dead.
 - **Combat:** the engine's goldfish combat for creature decks (flyers connect, opponents block half of the other attackers, the biggest first; the crackback for a big swing; `combat_safety` 10). Edgar attacks with haste and first strike; his attack puts a +1/+1 counter on each Vampire.
 - **Single-target drains** ("target opponent loses ...") hit the opponent closest to dead.
-- **Not modelled:** removal (no targets in a goldfish game: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held), Culling the Weak and Songs of the Damned (held), Master of Dark Rites' mana, Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, Cabal Coffers (played as a land that makes {B}), Urborg, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
+- **Not modelled:** removal (no targets in a goldfish game: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held), Culling the Weak and Songs of the Damned (held), Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
 
 ## How the AI plays (the main rules in `game.ts`, `actions.ts`)
 
@@ -29,7 +29,7 @@ Mardu Vampire tribal / aristocrats, bracket 2–3. It is William's deck, not Pon
 - **Deaths:** Blood Artist, Vengeful Bloodwitch, Susurian Voidborn (one target opponent loses 1), Cruel Celebrant (each opponent loses 1), Cordial Vampire (counters on every Vampire), Elenda (counters, then tokens when it dies), Pitiless Plunderer (Treasure), Pawn of Ulamog (Eldrazi Spawn), Carmen and Mayhem Devil (sacrifices only).
 - **Sacrifice outlets:** Evereth, Viscera Seer, Ashnod's Altar (makes {C}{C}), Phyrexian Altar (makes {B}), Pitiless Pontiff ({1}), Vampiric Rites and Baron Bertram ({1}{B}, draw). In the second main phase the AI sacrifices spare tokens when it has drain engines (a Vampire token only with two drains or more: it attacks and takes anthems). Skullclamp kills a 1-toughness token for two cards.
 - **The all-in sacrifice turn:** when an outlet and enough fodder could kill the table (a cheap guess first, then a tried play on a copy of the game), the AI sacrifices everything that is not a drain engine, then Evereth itself to a second outlet and pays {1}{B}: Evereth hits each opponent for its power.
-- **Mana:** Treasures and Eldrazi Spawn are spent only when lands and rocks are not enough (an engine rule since task M6).
+- **Mana:** Treasures and Eldrazi Spawn are spent only when lands and rocks are not enough (an engine rule since task M6). Cabal Coffers ({2}, {T}: {B} for each Swamp) is used by the engine's planner like a ritual: when its mana pays for a better play, or one more. Urborg makes every land a Swamp (each taps for {B} too). Master of Dark Rites' {B}{B}{B} casts a Vampire we can't pay for otherwise, sacrificing the creature we can spare most (engine rules: `engine/card-rules/black-mana.ts`, U3).
 - **Life:** Phyrexian Arena above 20, Black Market Connections above 20 (it draws, makes Treasures early and a 3/2 when life is high).
 - **Tutors:** the AI wants a missing drain engine or outlet first (`tutorValue`). Beseech the Mirror is bargained with a token and casts what it finds for free up to mana value 4.
 - **Prepared spells:** Emeritus of Woe (Demonic Tutor, {1}{B}) and Scheming Silvertongue (Sign in Blood, {B}{B}); Emeritus is prepared again at our end step after two creatures died this turn, Silvertongue as our second main phase begins after two life gained (engine rules: `engine/card-rules/prepared.ts`; the deck decides when to cast).
@@ -41,6 +41,10 @@ The log of a game names permanents by name only, so identical Vampire tokens wit
 ## First results (decklist as given, 2026-11-14)
 
 8,000 games: win by turn 8 / 10 / 12 / 14: **12.2 / 67.4 / 89.4 / 95.2%**, average turn 9.94; first opponent dead by turn 10: 95.7%; no win by turn 14: 4.8%. Edgar is cast from the command zone on turn 6 or later (six mana), so the early game is made by the cheap Vampires, lords and the eminence tokens.
+
+## U3: Master of Dark Rites, Cabal Coffers, Urborg (2026-12-03)
+
+Engine rules (`engine/card-rules/black-mana.ts`): Urborg taps for {B} and makes every land a Swamp (before: a colourless land); Cabal Coffers no longer taps for a free {B}, its ability makes {B} for each Swamp; Master of Dark Rites' mana pays for a Vampire, Cleric or Demon spell. 4,000 games, the same seeds: win by turn 10 **68.3 → 66.0%**, average turn **9.92 → 9.97**. All of the drop is Cabal Coffers being the real card: with Coffers as the old {B} land (and the two others modelled) 69.1%, 9.87; without the Master's casts 65.7%, 10.00. In a three-colour deck with 13 Swamps, Coffers makes nothing until three Swamps are out (it is used in about one game in eight, the Master in one in nine). Pods of 400 within the noise: with Gale, Meren, Sam & Frodo, Aesi 13.5 → 11.0%; with Ardyn, Thantis, Meren 32.8 → 32.3% (Ardyn 24.0 → 23.5%, its Coffers); with Meren, Helga, Teval 19.5 → 21.8% (Teval 28.8 → 27.8%, its Coffers and Urborg); Azula (Urborg) 7.3 → 8.0%.
 
 ## Opening hands (`--hands`, 8,000 hands, 2026-11-14)
 
@@ -65,6 +69,6 @@ The engine pays for a Dark Ritual by really paying and then undoing it. A paymen
 ## Open
 
 - Pod: interaction cards of this deck in `engine/game/answers.ts` (its counterspell-free removal is only held), and a better model of the explosion (the outlet and the {1}{B} are paid before the others may answer; response by a counterspell on the ability is not modelled).
-- The cards not modelled (see Simulation rules), most of all Master of Dark Rites' mana and Cabal Coffers.
+- The cards not modelled (see Simulation rules).
 - Pontus's game logs: none yet.
 - Cuts and replacements: wait for Pontus's ideas (the deck is William's).

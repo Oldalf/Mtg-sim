@@ -96,24 +96,7 @@ export function manaSourceKindOf(
       permanent.land.mana
     )
       return 'A';
-    // "Activate only if you control a Swamp" (Tainted Wood): colourless without one
-    const need = permanent.land.colourIf;
-    if (
-      need &&
-      !game.battlefield.some(
-        (otherPermanent) =>
-          otherPermanent !== permanent &&
-          otherPermanent.land !== null &&
-          (otherPermanent.land as unknown as Record<string, boolean>)[need],
-      )
-    )
-      return 'C';
-    const landKindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
-    if (landKindFromItsRule) return landKindFromItsRule(game, permanent);
-    const landMana = permanent.land.mana;
-    if (landMana.length === 3 && landMana[1] === '/')
-      return game.colors.length <= 2 ? 'A' : landMana; // a two-colour land
-    return landMana || null;
+    return withBlackOfASwamp(game, landManaKind(game, permanent));
   }
   if (permanent.card.name === "Sarevok's Tome" && game.hasInitiative)
     return 'C2';
@@ -137,6 +120,41 @@ export function manaSourceKindOf(
   if (manaCreatureKind && (ignoreSick || !permanent.sick))
     return manaCreatureKind;
   return null;
+}
+
+/** What a land taps for by its own text (see manaSourceKindOf). */
+function landManaKind(game: GameCore, permanent: Permanent): string | null {
+  const land = permanent.land!;
+  // "Activate only if you control a Swamp" (Tainted Wood): colourless without one
+  const need = land.colourIf;
+  if (
+    need &&
+    !game.battlefield.some(
+      (otherPermanent) =>
+        otherPermanent !== permanent &&
+        otherPermanent.land !== null &&
+        (need === 'swamp'
+          ? game.swampTyped(otherPermanent)
+          : (otherPermanent.land as unknown as Record<string, boolean>)[need]),
+    )
+  )
+    return 'C';
+  const landKindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
+  if (landKindFromItsRule) return landKindFromItsRule(game, permanent);
+  const landMana = land.mana;
+  if (landMana.length === 3 && landMana[1] === '/')
+    return game.colors.length <= 2 ? 'A' : landMana; // a two-colour land
+  return landMana || null;
+}
+
+/** Urborg makes every land a Swamp, so a land also taps for {B} (for a deck that plays black): a land of one colour
+ *  becomes a two-colour one ("R/B"), a two-colour one a three-colour one, a land of no colour makes {B}. */
+function withBlackOfASwamp(game: GameCore, kind: string | null): string | null {
+  if (!game.colors.includes('B') || !game.isEveryLandASwamp()) return kind;
+  if (kind === null || kind === 'C') return 'B';
+  if (/^[WURG]$/.test(kind) || /^[WURG]\/[WURG]$/.test(kind))
+    return `${kind}/B`;
+  return kind; // any colour, {B} already, or a kind that makes more than one mana
 }
 
 /** What the pool is still short of to pay cost (null = enough). With mutate, pays it. */
@@ -261,7 +279,10 @@ function tapPainLand(
   permanent.tapped = true;
   const land = permanent.land!;
   const pain = land.pain ?? '';
-  const makes = (colour: string) => C.landMakes(permanent.card, colour);
+  // (with Urborg out it is a Swamp: {B} without pain)
+  const makes = (colour: string) =>
+    C.landMakes(permanent.card, colour) ||
+    (colour === 'B' && game.isEveryLandASwamp());
   let colour: string | null = null;
   if (COLOURS.includes(short) && makes(short)) colour = short;
   else if (short === 'H') colour = ['U', 'B'].find(makes) ?? null;

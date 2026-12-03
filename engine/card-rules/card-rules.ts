@@ -5,7 +5,7 @@
  *
  * The topic files (draw-spells.ts, mana-spells-and-tutors.ts, permanents.ts, aristocrats.ts, attack-triggers.ts,
  * ramp-spells.ts, landfall.ts,
- * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts, lands-as-creatures.ts, epic.ts, edicts.ts, modal-death-triggers.ts) list
+ * graveyard-creatures.ts, damage-spells.ts, self-mill.ts, doublers.ts, cost-and-mana.ts, life-loss.ts, big-creatures.ts, blink-and-dungeons.ts, tokens-and-life-gain.ts, until-end-of-turn.ts, monarch.ts, token-copies.ts, planeswalkers.ts, abilities.ts, speed.ts, draw-triggers.ts, copies.ts, alternate-wins.ts, auras-and-equipment.ts, cast-triggers.ts, free-casts.ts, flash.ts, airbend.ts, prepared.ts, lands-as-creatures.ts, epic.ts, edicts.ts, modal-death-triggers.ts, black-mana.ts) list
  * the cards; this file collects them
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
@@ -14,7 +14,7 @@ import { CARD_RULES } from '../cards/cards';
 import { FOOD } from '../cards/tokens';
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
-import type { Permanent, Zone } from '../game/game-types';
+import type { ManaPool, Permanent, Zone } from '../game/game-types';
 import {
   takesInitiativeOnEnter,
   ventureIntoDungeon,
@@ -65,6 +65,7 @@ import { ANTHEMS } from './anthems';
 import { BATTLES } from './battles';
 import { MOONFOLK } from './moonfolk';
 import { CREATURE_SPELLS } from './creature-spells';
+import { BLACK_MANA } from './black-mana';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -81,6 +82,9 @@ export interface ActivatedAbility {
   tapsIt?: boolean;
   /** An exhaust ability: each permanent activates it only once (Liliana the Repentant). */
   isExhaust?: boolean;
+  /** A mana ability that costs more than {T} (Cabal Coffers): the mana it would add now. The planner tries it like a
+   *  ritual (planner.ts); resolve adds the mana. */
+  manaMade?(game: GameCore, permanent: Permanent): Partial<ManaPool>;
   /** Can it be activated now, besides the costs above (a target, something to sacrifice)? `chosen`: as for resolve. */
   canActivate?(
     game: GameCore,
@@ -207,6 +211,9 @@ export interface CardRules {
   unspentManaBecomesRed?: boolean;
   /** While it is on the battlefield, every land is a 2/2 creature (Nature's Revolt; GameCore.areAllLandsCreatures). */
   makesAllLandsCreatures?: boolean;
+  /** While it is on our battlefield, every land is a Swamp too, so it can tap for {B} (Urborg, Tomb of Yawgmoth;
+   *  GameCore.isEveryLandASwamp). */
+  makesEveryLandASwamp?: boolean;
   /** The additional land drops it gives each turn while it is on the battlefield. */
   landDropsItGives?(game: GameCore, permanent: Permanent): number;
   /** Another player's creature died (a pod only), while this is on our battlefield ("whenever another creature
@@ -498,6 +505,10 @@ export interface CardRules {
   /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
    *  more). engine/game/spell-only-mana.ts casts with it. */
   spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;
+  /** The one colour its spellOnlyMana is (Master of Dark Rites: B); unset, the colour the spell needs most (Helga). */
+  spellOnlyManaColour?: 'W' | 'U' | 'B' | 'R' | 'G';
+  /** What tapping it for spellOnlyMana costs besides {T} (Master of Dark Rites: sacrifice another creature). */
+  paySpellOnlyManaCost?(game: GameCore, permanent: Permanent): void;
   /** On the battlefield: does its "if you would draw a card, draw two cards instead" apply to the draw now (Vnwxt at
    *  max speed, Teferi's Ageless Insight)? GameCore.draw asks before each card (drawReplacementFor). */
   drawsTwoInstead?(game: GameCore, permanent: Permanent): boolean;
@@ -556,6 +567,7 @@ for (const rules of [
   ...BATTLES,
   ...MOONFOLK,
   ...CREATURE_SPELLS,
+  ...BLACK_MANA,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -1009,6 +1021,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.opponentLifeLossMultiplier !== undefined ||
       rules.extraDamageToAnOpponent !== undefined ||
       rules.makesAllLandsCreatures !== undefined ||
+      rules.makesEveryLandASwamp !== undefined ||
       rules.onOpponentLosesLife !== undefined ||
       rules.onWeLoseLife !== undefined ||
       rules.extraTokensWhenWeCreate !== undefined ||
