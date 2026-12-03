@@ -237,6 +237,26 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    // the planner takes option numbers from the real game to its copies, so both must list the same plays
+    const table = newTable(allDecks);
+    const mike = table.games[MIKE];
+    for (let i = 0; i < 5; i++)
+      putOnBattlefield(table.games[MEREN], 'Grave Titan');
+    for (let i = 0; i < 3; i++) putOnBattlefield(mike, 'Island');
+    mike.hand = [C.get('Wash Out')];
+    mike.command = []; // only Wash Out to play
+    table.refreshView(MIKE);
+    const playScores = (game: Game<unknown>) =>
+      game.orderedCandidates(false).map((candidate) => candidate.score);
+    const realScores = playScores(mike);
+    check(
+      "Wash Out: a planner copy sees the opponents' permanents and lists the same plays",
+      [realScores.length, playScores(mike.copyForSearch())],
+      [1, realScores],
+    );
+  }
+
+  {
     // Soratami Mirror-Mage: {3} and three lands back to hand, the biggest threat's best creature returns to hand
     const table = newTable(allDecks);
     const aesi = table.games[AESI];

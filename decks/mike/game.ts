@@ -631,7 +631,7 @@ export class MikeGame extends GameWithoutKillSearch {
         ).length;
       // (a goldfish game has no opponents' permanents: the colour that costs us least)
       for (let slot = 0; slot < this.life.length; slot++)
-        if (this.inArena() && this.isOpponentAlive(slot))
+        if (this.isPodGame() && this.isOpponentAlive(slot))
           score += this.arena!.countPermanentsOfColour(this, slot, colour);
       if (score > best.score) best = { colour, score };
     }
