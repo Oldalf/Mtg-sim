@@ -158,5 +158,5 @@ Files still over the guide's 800 lines (step 12, U1, 2026-11-25), and why:
 
 ## Ideas for later
 
-- Game logs: Meren is about 30% slower with the log on (7.4 s against 5.7 s for 3,000 games; the other decks 1 to 7%), because the table is compared at every log line. The analyzer's `Board` in `tools/log-board.ts` and the log's board in `shared/game-log-board.ts` each have their own code for applying a move. A game that crashes keeps its log so far, but no game has crashed, so that path is untested.
+- Game logs: Meren is about 30% slower with the log on (7.4 s against 5.7 s for 3,000 games; the other decks 1 to 7%), because the table is compared at every log line. A game that crashes keeps its log so far, but no game has crashed, so that path is untested.
 - Planner only when the top plays are close (about 40% of Gale's run time).

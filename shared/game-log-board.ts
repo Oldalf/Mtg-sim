@@ -5,6 +5,10 @@
  *
  *   boardAt(gameLog, eventIndex)   every player's board after that event
  *   TableBoards                    the same, stepping through the events one by one
+ *
+ * The one board of a logged game. The log analyzer builds on it too (engine/tools/log-board.ts), and keeps there
+ * the places where it reads a real log differently. The engine replays every simulated log through applyMove
+ * (engine/game-log/game-log-moves.ts), so a change to its rules changes the logs.
  */
 import {
   PLAYER_COUNTER_KINDS,
@@ -24,7 +28,13 @@ export interface BoardPermanent {
   isToken: boolean;
   /** A creature token's face, when the log gives one (see CardMove.token). */
   token?: TokenFace;
+  /** Set by the log analyzer only: summoning sick, and a flip card turned over. */
+  isSick?: boolean;
+  isFlipped?: boolean;
 }
+
+/** The card a line is about. */
+type MovedCard = Pick<CardMove, 'card' | 'token'>;
 
 /** "2/2 black flying", "1/1 blue flying x999". */
 export function describeTokenFace(face: TokenFace): string {
@@ -43,7 +53,10 @@ export function describeLoggedCard(name: string, face?: TokenFace): string {
 
 /** Is this permanent the one a line is about? A line with a face wants the same face; a line without one (a real
  *  log, an older log) goes by the name only. */
-function isPermanentOfMove(permanent: BoardPermanent, move: CardMove): boolean {
+function isPermanentOfMove(
+  permanent: BoardPermanent,
+  move: MovedCard,
+): boolean {
   if (permanent.name !== move.card) return false;
   if (!move.token) return true;
   return (
@@ -52,14 +65,18 @@ function isPermanentOfMove(permanent: BoardPermanent, move: CardMove): boolean {
   );
 }
 
-/** One player's side of the table. */
-export interface PlayerBoard {
+/** The cards of one player's side of the table: what the card moves change. */
+export interface BoardZones {
   hand: string[];
   battlefield: BoardPermanent[];
   graveyard: string[];
   exile: string[];
   commandZone: string[];
   librarySize: number;
+}
+
+/** One player's side of the table. */
+export interface PlayerBoard extends BoardZones {
   /** Null when the log has no life totals (a real Archidekt log). */
   life: number | null;
   /** Energy, experience and poison: only the kinds above 0 (a real Archidekt log has none). */
@@ -83,10 +100,20 @@ function removeFirst<T>(items: T[], matches: (item: T) => boolean): T | null {
   return index < 0 ? null : items.splice(index, 1)[0];
 }
 
+/** Takes the first permanent the line is about off the battlefield, tapped or not. */
+export function takeFirstPermanent(
+  board: BoardZones,
+  move: MovedCard,
+): BoardPermanent | null {
+  return removeFirst(board.battlefield, (permanent) =>
+    isPermanentOfMove(permanent, move),
+  );
+}
+
 /** Takes a card out of a zone of the board. Returns the permanent if it left the battlefield. */
-function takeFromZone(
-  board: PlayerBoard,
-  move: CardMove,
+export function takeFromZone(
+  board: BoardZones,
+  move: MovedCard,
   zone: string,
 ): BoardPermanent | null {
   if (zone === 'library') board.librarySize -= 1;
@@ -96,33 +123,48 @@ function takeFromZone(
       removeFirst(
         board.battlefield,
         (permanent) => isPermanentOfMove(permanent, move) && !permanent.tapped,
-      ) ??
-      removeFirst(board.battlefield, (permanent) =>
-        isPermanentOfMove(permanent, move),
-      )
+      ) ?? takeFirstPermanent(board, move)
     );
   else if (isNameListZone(zone))
     removeFirst(board[zone], (name) => name === move.card);
   return null;
 }
 
-function putIntoZone(
-  board: PlayerBoard,
-  move: CardMove,
+/** Puts a card into a zone of the board. Returns the new permanent if it entered the battlefield. */
+export function putIntoZone(
+  board: BoardZones,
+  move: MovedCard,
   zone: string,
   isToken: boolean,
-): void {
+): BoardPermanent | null {
   if (zone === 'library') board.librarySize += 1;
-  else if (zone === 'battlefield')
-    board.battlefield.push({
+  else if (zone === 'battlefield') {
+    const permanent: BoardPermanent = {
       name: move.card,
       tapped: false,
       counters: 0,
       isToken,
       ...(move.token ? { token: move.token } : {}),
-    });
-  else if (isNameListZone(zone)) board[zone].push(move.card);
+    };
+    board.battlefield.push(permanent);
+    return permanent;
+  } else if (isNameListZone(zone)) board[zone].push(move.card);
   // anything else (miscCards, opponentsCards): the card is off this player's table
+  return null;
+}
+
+/** Taps or untaps the first permanent the line is about that isn't so already, and returns it. */
+export function setPermanentTapped(
+  board: BoardZones,
+  move: MovedCard,
+  isTapped: boolean,
+): BoardPermanent | null {
+  const permanent = board.battlefield.find(
+    (other) => isPermanentOfMove(other, move) && other.tapped !== isTapped,
+  );
+  if (!permanent) return null;
+  permanent.tapped = isTapped;
+  return permanent;
 }
 
 /** Applies one line of Archidekt's simple format to a player's board. Lines it does not know change nothing. */
@@ -138,11 +180,7 @@ export function applyMove(board: PlayerBoard, move: CardMove): void {
     return;
   }
   if (action === 'tapped' || action === 'untapped') {
-    const isTapped = action === 'tapped';
-    const permanent = board.battlefield.find(
-      (other) => isPermanentOfMove(other, move) && other.tapped !== isTapped,
-    );
-    if (permanent) permanent.tapped = isTapped;
+    setPermanentTapped(board, move, action === 'tapped');
     return;
   }
   const counterChange = PLUS_ONE_COUNTER_ACTION.exec(action);

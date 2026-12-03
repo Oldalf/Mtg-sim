@@ -22,11 +22,11 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1c.7 | U1c task 7 | Gale, Teval and Azula's last three, Meren's leftovers | Opus 5.5 | Done 2026-12-03 |
 | 1c.7b | [U1c task 7b](#the-tasks-left) | The card rules the closing grep found; close U1c | Opus 5.5 | Done 2026-12-03 |
 | 1c.8 | U1c task 8 | Re-record every baseline U1c changed, and the pod run (P approves) | any | Done 2026-12-03 |
-| 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
+| 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | Done 2026-12-03 |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
 
-U2 can run any time (it touches only the log boards and the page). U3 comes after U1c, so its new card rules go straight into `engine/card-rules/`. U4 comes last.
+U2 is done (one log board in `shared/game-log-board.ts`). U3 comes after U1c, so its new card rules go straight into `engine/card-rules/`. U4 comes last.
 
 What U1 and U1b left: every card rule is one object in `engine/card-rules/` (`ENGINE.md` "Card rules": the hooks, the choices, the rules a card rule follows). A half of a card not modelled yet is a `// CHECK WHEN ANOTHER DECK PLAYS IT:` comment (100 on 2026-12-02); they are fixed when a deck that needs them comes along (the `/add-deck` skill checks them card by card), not chased one by one.
 
@@ -79,11 +79,20 @@ Done 2026-12-02: Helga and Teval (Helga's dead Explore case; Teval's own `onEnte
 
 ## U2. One board, not two (Sonnet 5.5)
 
-The analyzer and `npm run logs` rebuild the board from the logged card moves in `engine/tools/log-board.ts` (395 lines); the game viewer does it in `shared/game-log-board.ts` (286 lines). A fix in one can be missed in the other (roadmap idea 1, `ENGINE.md` "Ideas for later").
+Done 2026-12-03. The one board is `shared/game-log-board.ts`; the analyzer's `Board` (`engine/tools/log-board.ts`) is a layer on it. The viewer and `npm run logs` already used the shared board (`logs` only took the line parser from `log-board.ts`). The shared board's rules did not change: the engine replays every simulated log through them, so a change there changes the logs.
 
-1. Compare the two and list here what each does that the other doesn't (the analyzer's extras: tokens read from the log, `logSacOnTap`, `logTrackers`, counters carried over; the viewer's: what it shows per seat).
-2. Keep one board in `shared/` (the page may import `shared/`, never `engine/`), with the analyzer's extras either in it or as a thin layer in `engine/tools/` on top of it. No behaviour change.
-3. Checks: every deck's regress (it replays each real log through the analyzer) IDENTICAL, `npm run logs` prints the same for a few saved games, `ng build` and `ng test` pass, and the viewer shows a real log (Sam & Frodo's game 2, one of Gale's) the same as before. Remove the note in `ENGINE.md` "Ideas for later" and roadmap idea 1.
+Only the analyzer has: the stack, the draw order, summoning sickness, flipped cards, the lands played from hand, the attack flag, the floating mana estimate, commander casts, trackers (`logTrackers`), `logSacOnTap` and the Game it builds for the kill finder. Only the viewer has: life, player counters, the event's mana pool, token faces, more than one player and the text of a board.
+
+Where the two read the same line of a real log differently (kept as they were; making them agree would be a change of its own):
+
+| Line | Analyzer | Viewer and `logs` |
+|---|---|---|
+| An instant or sorcery to the battlefield | onto the stack; Dark Ritual, High Tide and the like count when it leaves | a permanent |
+| A permanent leaves, two of that name | the first one | an untapped one first |
+| A token leaves the battlefield | gone | in the zone the line names |
+| From `miscCards` | a tracker, or a token if to the battlefield; else ignored | whatever the line says |
+| To `opponentsCards` | the card stays where it was | the card is gone |
+| A counter line | any kind, every permanent of that name, trackers, Dark Ritual's floating mana | +1/+1 only, one permanent |
 
 ## U3. The cards not modelled yet
 

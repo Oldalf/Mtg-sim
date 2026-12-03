@@ -227,13 +227,7 @@ function applyEvent(
       if ((deck.logTrackers ?? []).includes(card))
         board.trackers[card] = board.trackers[card] ?? 0;
       else if (destination === 'battlefield') {
-        board.battlefield.push({
-          name: card,
-          tapped: false,
-          sick: true,
-          counters: 0,
-          token: true,
-        });
+        board.addToken(card);
         console.log(`  (token: ${card})`);
       }
       return false;
@@ -257,7 +251,8 @@ function applyEvent(
   } else if (action.startsWith('flipped') || action.startsWith('upsideDown')) {
     // "upsideDown:true": a flip card turned over (Budoka Gardener -> Dokai)
     for (const permanent of board.battlefield)
-      if (permanent.name === card) permanent.flipped = action.endsWith('true');
+      if (permanent.name === card)
+        permanent.isFlipped = action.endsWith('true');
   }
   return true;
 }

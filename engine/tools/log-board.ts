@@ -1,8 +1,17 @@
 /**
- * The board rebuilt from an Archidekt playtest log (used by analyze.ts): hand, battlefield, graveyard, exile, the
- * stack, the draw order, and an estimate of the floating mana. It can turn itself into a Game for the deck's kill finder.
+ * What the log analyzer (analyze.ts) adds to the board of a logged game (shared/game-log-board.ts) for a real
+ * Archidekt playtest log: the stack, the draw order, summoning sickness and an estimate of the floating mana. It can
+ * turn itself into a Game for the deck's kill finder.
  */
 import * as fs from 'fs';
+import {
+  BoardPermanent,
+  BoardZones,
+  putIntoZone,
+  setPermanentTapped,
+  takeFirstPermanent,
+  takeFromZone,
+} from '../../shared/game-log-board';
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
 import { Config, Permanent, emptyPool } from '../game/game-types';
@@ -12,16 +21,6 @@ import { Deck } from '../run/runner';
 
 /** One line of the log: the turn, the card, and what happened to it ("moved hand => battlefield", "tapped", ...). */
 export type LogEvent = [number, string, string];
-
-/** A permanent on the logged battlefield. */
-export type BoardPermanent = {
-  name: string;
-  tapped: boolean;
-  sick: boolean;
-  counters: number;
-  flipped?: boolean;
-  token?: boolean;
-};
 
 /** Floating mana. A = either colour (Signet, Hollow...), S = only for instants and sorceries. */
 type FloatingMana = { U: number; B: number; A: number; C: number; S: number };
@@ -49,15 +48,17 @@ export function parseLog(file: string): LogEvent[] {
 }
 
 /** Zones rebuilt from the log. */
-export class Board {
+export class Board implements BoardZones {
   hand: string[] = [];
+  battlefield: BoardPermanent[] = [];
   graveyard: string[] = [];
   exile: string[] = [];
+  commandZone: string[];
+  librarySize: number;
+  /** Instants and sorceries the log has on the battlefield. */
   stack: string[] = [];
   /** Trackers the player keeps in Archidekt's misc zone (e.g. Meren's experience as "Start Your Engines!"): value. */
   trackers: Record<string, number> = {};
-  command: string[];
-  battlefield: BoardPermanent[] = [];
   /** Cards in the order they left the library. */
   drawOrder: string[] = [];
   landPlayed = false;
@@ -81,7 +82,8 @@ export class Board {
     public deckCards: string[],
     private deck: Deck,
   ) {
-    this.command = commanders.slice();
+    this.commandZone = commanders.slice();
+    this.librarySize = deckCards.length;
     this.resetPool();
   }
 
@@ -155,7 +157,7 @@ export class Board {
     if (
       manaKind === null &&
       card === 'Curious Homunculus' &&
-      !permanent.flipped
+      !permanent.isFlipped
     )
       manaKind = 'S';
     const pool = this.pool;
@@ -199,87 +201,64 @@ export class Board {
   /** A card moves from one zone to another. */
   moveCard(card: string, from: string, destination: string): void {
     const cardDef = C.get(card);
-    if (
-      from === 'battlefield' &&
-      this.stack.includes(card) &&
-      (destination === 'graveyard' || destination === 'exile')
-    ) {
+    if (from === 'battlefield' && this.stack.includes(card)) {
       // an instant/sorcery leaving the "stack" has resolved (or was countered: rare for these)
-      if (card === 'High Tide') this.highTides += 1;
-      else if (card === 'Bubbling Muck') this.mucks += 1;
-      else if (card === 'Energybending') this.isEnergybendingActive = true;
-      else if (card === 'Dark Ritual') this.pool.B += 3;
+      if (destination === 'graveyard' || destination === 'exile')
+        this.resolveManaSpell(card);
+      this.stack.splice(this.stack.indexOf(card), 1);
+    } else if (from === 'battlefield') {
+      // not takeFromZone: a real log doesn't untap a permanent before it leaves, so the first one goes
+      const leaving = takeFirstPermanent(this, { card });
+      if (leaving?.isToken) return; // a token that leaves the battlefield is gone
+    } else {
+      takeFromZone(this, { card }, from);
+      if (from === 'library') this.drawOrder.push(card);
     }
-    // remove from the source
-    const removeFrom = (zone: string[]) => zone.splice(zone.indexOf(card), 1);
-    if (from === 'hand' && this.hand.includes(card)) removeFrom(this.hand);
-    else if (from === 'graveyard' && this.graveyard.includes(card))
-      removeFrom(this.graveyard);
-    else if (from === 'exile' && this.exile.includes(card))
-      removeFrom(this.exile);
-    else if (from === 'commandZone' && this.command.includes(card))
-      removeFrom(this.command);
-    else if (from === 'battlefield') {
-      if (this.stack.includes(card)) removeFrom(this.stack);
-      else {
-        const index = this.battlefield.findIndex(
-          (boardCard) => boardCard.name === card,
-        );
-        if (index >= 0) {
-          const [removed] = this.battlefield.splice(index, 1);
-          if (removed.token) return; // a token that leaves the battlefield is gone
-        }
-      }
-    } else if (from === 'library') this.drawOrder.push(card);
-    // add to the destination
-    if (destination === 'hand') this.hand.push(card);
-    else if (destination === 'graveyard') this.graveyard.push(card);
-    else if (destination === 'exile') this.exile.push(card);
-    else if (destination === 'commandZone') this.command.push(card);
-    else if (destination === 'library') {
+
+    if (destination === 'battlefield' && cardDef.isInstantOrSorcery) {
+      this.stack.push(card);
+      return;
+    }
+    if (destination === 'library') {
       // put back on top: it will be "drawn" again, so forget the earlier draw
       const index = this.drawOrder.lastIndexOf(card);
       if (index >= 0) this.drawOrder.splice(index, 1);
-    } else if (destination === 'battlefield') {
-      if (cardDef.isInstantOrSorcery) this.stack.push(card);
-      else {
-        if (
-          (cardDef.land !== null || (cardDef.mdfcLand && from === 'hand')) &&
-          from === 'hand'
-        ) {
-          this.landPlayed = true;
-          this.landsFromHand += 1;
-        }
-        this.battlefield.push({
-          name: card,
-          tapped: false,
-          sick: cardDef.isCreature,
-          counters: 0,
-        });
-      }
+    }
+    const arrived = putIntoZone(this, { card }, destination, false);
+    if (!arrived) return;
+    arrived.isSick = cardDef.isCreature;
+    if (from === 'hand' && (cardDef.land !== null || cardDef.mdfcLand)) {
+      this.landPlayed = true;
+      this.landsFromHand += 1;
     }
   }
 
-  setTapped(card: string, tapped: boolean): void {
-    const permanent = this.battlefield.find(
-      (boardCard) => boardCard.name === card && boardCard.tapped !== tapped,
-    );
-    if (!permanent) return;
-    permanent.tapped = tapped;
-    if (tapped) this.addManaFromTap(card, permanent);
-    if (tapped && card === 'The Mindskinner' && !permanent.sick)
-      this.attacked = true;
+  /** The spells whose effect the mana estimate counts. */
+  private resolveManaSpell(card: string): void {
+    if (card === 'High Tide') this.highTides += 1;
+    else if (card === 'Bubbling Muck') this.mucks += 1;
+    else if (card === 'Energybending') this.isEnergybendingActive = true;
+    else if (card === 'Dark Ritual') this.pool.B += 3;
+  }
+
+  /** One of our tokens enters (the log moves it from miscCards). */
+  addToken(name: string): void {
+    const token = putIntoZone(this, { card: name }, 'battlefield', true)!;
+    token.isSick = true;
+  }
+
+  setTapped(card: string, isTapped: boolean): void {
+    const permanent = setPermanentTapped(this, { card }, isTapped);
+    if (!permanent || !isTapped) return;
+    this.addManaFromTap(card, permanent);
+    if (card === 'The Mindskinner' && !permanent.isSick) this.attacked = true;
     // tokens whose only tap ability sacrifices them (Food, Treasure): Archidekt doesn't log them leaving
-    if (
-      tapped &&
-      permanent.token &&
-      (this.deck.logSacOnTap ?? []).includes(card)
-    )
+    if (permanent.isToken && (this.deck.logSacOnTap ?? []).includes(card))
       this.battlefield.splice(this.battlefield.indexOf(permanent), 1);
   }
 
   newTurn(): void {
-    for (const permanent of this.battlefield) permanent.sick = false;
+    for (const permanent of this.battlefield) permanent.isSick = false;
     this.landPlayed = false;
     this.landsFromHand = 0;
     this.attacked = false;
@@ -327,20 +306,20 @@ export class Board {
   /** The board as a Game, for the deck's kill finder. */
   toGame(turn: number, config: Config): BoardGame {
     const game = new this.deck.Game(
-      this.command.slice(),
+      this.commandZone.slice(),
       this.deckCards,
       new Rng(0),
       config,
     ) as BoardGame;
     game.turn = turn;
-    game.command = this.command.map((name) => C.get(name));
+    game.command = this.commandZone.map((name) => C.get(name));
     game.hand = this.hand.map((name) => C.get(name));
     game.graveyard = this.graveyard.map((name) => C.get(name));
     game.exile = this.exile.map((name) => C.get(name));
     game.battlefield = [];
     for (const permanent of this.battlefield) {
       // tokens: the deck says what they are (e.g. Meren's "Demon" = a stolen 5/5); unknown ones are left out
-      const cardDef = permanent.token
+      const cardDef = permanent.isToken
         ? game.logToken(permanent.name)
         : C.get(permanent.name);
       if (!cardDef) continue;
@@ -350,9 +329,9 @@ export class Board {
           ? cardDef.mdfcLand
           : null);
       const gamePermanent = new Permanent(cardDef, landInfo, permanent.tapped);
-      gamePermanent.sick = permanent.sick;
-      gamePermanent.transformed = !!permanent.flipped;
-      gamePermanent.token = !!permanent.token;
+      gamePermanent.sick = !!permanent.isSick;
+      gamePermanent.transformed = !!permanent.isFlipped;
+      gamePermanent.token = permanent.isToken;
       gamePermanent.counters = permanent.counters;
       game.battlefield.push(gamePermanent);
     }
@@ -360,10 +339,10 @@ export class Board {
       ...this.hand,
       ...this.graveyard,
       ...this.exile,
-      ...this.command,
+      ...this.commandZone,
       ...this.stack,
       ...this.battlefield
-        .filter((boardCard) => !boardCard.token)
+        .filter((boardCard) => !boardCard.isToken)
         .map((boardCard) => boardCard.name),
     ];
     const libraryNames = this.deckCards.slice();
