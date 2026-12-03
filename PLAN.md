@@ -21,7 +21,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | 1c.6 | U1c task 6 | Meren's abilities | Opus 5.5 | Done 2026-12-02 |
 | 1c.7 | U1c task 7 | Gale, Teval and Azula's last three, Meren's leftovers | Opus 5.5 | Done 2026-12-03 |
 | 1c.7b | [U1c task 7b](#the-tasks-left) | The card rules the closing grep found; close U1c | Opus 5.5 | Done 2026-12-03 |
-| 1c.8 | U1c task 8 | Re-record every baseline U1c changed, and the pod run (P approves) | any | **Next** |
+| 1c.8 | U1c task 8 | Re-record every baseline U1c changed, and the pod run (P approves) | any | Done 2026-12-03 |
 | 2 | [U2](#u2-one-board-not-two-sonnet-55) | One board, not two (the analyzer's and the viewer's) | Sonnet 5.5 | |
 | 3 | [U3](#u3-the-cards-not-modelled-yet) | The cards not modelled yet: Edgar, Aesi, Gale, then Codie | Opus 5.5 | |
 | 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | |
@@ -71,7 +71,7 @@ Each task is a natural break: it ends with its commits made and its before / aft
 6. ~~**Meren's abilities (M).**~~ Done. Fauna Shaman, Liliana's exhaust, Grist (cast and abilities), Insidious Fungus, Grim Backwoods, the Priest, Wight's land search, evoke, Eldritch Evolution, Saw in Half, Woe Strider's escape (`actions.ts`).
 7. **The last three, and close U1c (S).** Syr Konrad's mill (Gale), Phyrexian Reclamation (Teval), an X spell's X paid by Azula's deck. Also three of Meren's left over from task 6: Victimize's sacrifice (`decks/meren/actions.ts`), Skull Prophet's mill and Reassembling Skeleton's return (`candidates.ts`). Then grep the decks again (`game.pay(` and card names in `game.ts`, `actions.ts`, `candidates.ts`), update `ENGINE.md` "Cards still handled outside `card-rules/`", and set U1c done.
 7b. **What the closing grep found (M).** Done. Edgar's Corrupted Conviction and Diabolic Intent (`castWithSacrifice`: an `additionalCost`, `SACRIFICE_A_CREATURE`), Beseech the Mirror (`castBeseechTheMirror`), Yahenni's and Pitiless Pontiff's indestructible abilities (`EdgarGame.makeIndestructible`); Pippin's +3/+3 and haste (`decks/samfrodo/combat.ts`); Gale's Duskmantle Guildmage and Riverchurn Monument (`kill-play.ts`) and `castSelfCounter` (Gale's kill misses must stay 0). Then update `ENGINE.md` and set U1c done.
-8. **Re-record (S, after P).** Every baseline U1c changed and the saved pod run, in one go. Differing so far: Meren (33 of 600 regress seeds), Sam & Frodo (3), Mike (38, and its saved log), Edgar (183), Aesi (41), Gale (4; `original.txt` 3, `proposed.txt` 1), the pod run. No code change.
+8. **Re-record (S, after P).** Done 2026-12-03 (Pontus approved): gale, meren, samfrodo, aesi, mike, edgar and `pod.txt`; `verify --full` VERIFY OK. Every baseline U1c changed and the saved pod run, in one go. Differing so far: Meren (33 of 600 regress seeds), Sam & Frodo (3), Mike (38, and its saved log), Edgar (183), Aesi (41), Gale (4; `original.txt` 3, `proposed.txt` 1), the pod run. No code change.
 
 ### Done
 
