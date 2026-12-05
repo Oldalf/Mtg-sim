@@ -35,6 +35,23 @@ export function createGoldfishRunFolder(
   );
 }
 
+/** Makes the folder of a run that logs no games and keeps only its report (the app's --rank and --hands),
+ *  e.g. "01-meren-decklist-rank". The games list of such a run is empty. */
+export function createReportRunFolder(
+  deck: Deck,
+  listFile: string,
+  gameCount: number,
+  config: Config,
+  measureName: 'rank' | 'hands',
+): string {
+  const listName = path.basename(listFile, path.extname(listFile));
+  return createRunFolder(
+    `${deck.name}-${listName}-${measureName}`,
+    { mode: 'goldfish', gameCount, decks: [deck.name], config },
+    [listFile],
+  );
+}
+
 /** Makes the folder of a pod run, e.g. "01-pod-gale-meren-samfrodo-aesi". */
 export function createPodRunFolder(spec: PodSpec, gameCount: number): string {
   return createRunFolder(

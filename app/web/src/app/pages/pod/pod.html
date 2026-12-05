@@ -189,7 +189,7 @@
         @if (run.request.mode === 'pod') {
           The pod: {{ run.request.decks.length }} seats
         } @else {
-          A goldfish run is going (see Simulate)
+          A run is going (see Simulate)
         }
       </h2>
       <app-run-progress [run]="run" (stop)="currentRun.stop()" />

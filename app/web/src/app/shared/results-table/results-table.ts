@@ -4,7 +4,8 @@ import { MatTableModule } from '@angular/material/table';
 /** A column of numbers: its heading and its unit (the same shape as a measure of DiagReport). */
 export interface ResultColumn {
   label: string;
-  unit: '%' | 'turn' | 'n';
+  /** 'gain' and 'points' always show their sign (turns sooner, percentage points more); 'count' is a whole number. */
+  unit: '%' | 'turn' | 'n' | 'gain' | 'points' | 'count';
 }
 
 /** A row: its label and one value per column (null = none, shown as a dash). */
@@ -76,19 +77,26 @@ export class ResultsTable {
   });
 }
 
-/** Percentages with one decimal, turns and counts with two (as the command line prints them). */
+/** Percentages and points with one decimal, turns with two (as the command line prints them). */
 export function formatResult(
   value: number | null,
   unit: ResultColumn['unit'],
 ): string {
   if (value === null || Number.isNaN(value)) return '–';
-  return unit === '%' ? `${value.toFixed(1)}%` : value.toFixed(2);
+  if (unit === '%') return `${value.toFixed(1)}%`;
+  if (unit === 'count') return value.toFixed(0);
+  if (unit === 'gain') return formatSigned(value, 2);
+  if (unit === 'points') return formatSigned(value, 1);
+  return value.toFixed(2);
+}
+
+function formatSigned(value: number, decimals: number): string {
+  return (value >= 0 ? '+' : '') + value.toFixed(decimals);
 }
 
 function formatDifference(
   difference: number,
   unit: ResultColumn['unit'],
 ): string {
-  const decimals = unit === '%' ? 1 : 2;
-  return (difference >= 0 ? '+' : '') + difference.toFixed(decimals);
+  return formatSigned(difference, unit === '%' ? 1 : 2);
 }

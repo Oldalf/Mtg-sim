@@ -8,7 +8,9 @@ import type { Deck } from '../../engine/run/runner';
 import { GOLDFISH_ONLY_SETTINGS } from '../../engine/run/setting-descriptions';
 import type {
   GoldfishRunRequest,
+  HandsRunRequest,
   PodRunRequest,
+  RankRunRequest,
   RunRequest,
 } from '../api-types';
 import { RequestError, resolveListFile } from './decks-routes';
@@ -103,6 +105,12 @@ function checkPodSettings(settings: unknown, decks: Deck[]): Settings {
   return checkedSettings;
 }
 
+function checkOptionalTurns(value: unknown): number | undefined {
+  return value === undefined
+    ? undefined
+    : checkWholeNumber(value, 'turns', 1, MAX_TURNS);
+}
+
 function checkGoldfishRequest(
   body: Record<string, unknown>,
 ): GoldfishRunRequest {
@@ -117,12 +125,25 @@ function checkGoldfishRequest(
     deck: deck.name,
     lists: body.lists.map((listName) => checkList(deck, listName)),
     games: checkWholeNumber(body.games, 'games', 1, MAX_GAMES),
-    turns:
-      body.turns === undefined
-        ? undefined
-        : checkWholeNumber(body.turns, 'turns', 1, MAX_TURNS),
+    turns: checkOptionalTurns(body.turns),
     settings: checkSettings(body.settings, [deck]),
     diag,
+    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+  };
+}
+
+function checkOneListRequest(
+  body: Record<string, unknown>,
+  mode: 'rank' | 'hands',
+): RankRunRequest | HandsRunRequest {
+  const deck = checkDeck(body.deck);
+  return {
+    mode,
+    deck: deck.name,
+    list: checkList(deck, body.list),
+    games: checkWholeNumber(body.games, 'games', 1, MAX_GAMES),
+    turns: checkOptionalTurns(body.turns),
+    settings: checkSettings(body.settings, [deck]),
     powerSave: checkBoolean(body.powerSave, 'powerSave'),
   };
 }
@@ -159,5 +180,7 @@ export function checkRunRequest(body: unknown): RunRequest {
   if (!isObject(body)) refuse('the request must be a JSON object');
   if (body.mode === 'goldfish') return checkGoldfishRequest(body);
   if (body.mode === 'pod') return checkPodRequest(body);
-  return refuse('mode must be "goldfish" or "pod"');
+  if (body.mode === 'rank' || body.mode === 'hands')
+    return checkOneListRequest(body, body.mode);
+  return refuse('mode must be "goldfish", "pod", "rank" or "hands"');
 }

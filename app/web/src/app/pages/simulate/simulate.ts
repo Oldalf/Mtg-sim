@@ -20,6 +20,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckbox } from '@angular/material/checkbox';
 import {
   MatError,
@@ -32,7 +33,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatOption, MatSelect } from '@angular/material/select';
-import type { DeckSummary, GoldfishRunRequest } from '../../../../../api-types';
+import { Router } from '@angular/router';
+import type { DeckSummary, RunRequest } from '../../../../../api-types';
 import { ApiService } from '../../core/api';
 import { CurrentRunService } from '../../core/current-run';
 import { HelpIcon } from '../../shared/help-icon/help-icon';
@@ -40,6 +42,8 @@ import { RunProgress } from '../../shared/run-progress/run-progress';
 import { goldfishSettingHelp } from '../../shared/setting-help/setting-help';
 import type { RunState } from '../../../../../api-types';
 import { GoldfishResult, goldfishRunFolders } from './goldfish-result';
+import { HandsResult } from './hands-result';
+import { RankResult } from './rank-result';
 
 /** The most games the server plays in one run (app/server/run-requests.ts). */
 const MOST_GAMES = 50_000;
@@ -48,8 +52,23 @@ const DEFAULT_GAMES = 5_000;
 /** The deck setting that --turns changes: the form shows it as "Turns", not among the other settings. */
 const TURNS_SETTING = 'max_turn';
 
+/** What the form runs: kill turns (compare lists, --diag), --rank or --hands. */
+type SimulateMode = 'kills' | 'rank' | 'hands';
+
+const MODE_DESCRIPTIONS: Record<SimulateMode, string> = {
+  kills: 'On which turn the deck wins; compare lists or changed settings.',
+  rank: 'Which cards help most when seen early (--rank).',
+  hands:
+    'How opening hands do (--hands): each game plays a seven and a mulligan to six.',
+};
+
+function modeOf(modeText: string | undefined): SimulateMode {
+  return modeText === 'rank' || modeText === 'hands' ? modeText : 'kills';
+}
+
 /** The form's model. Settings are split by type, so a number field and a checkbox each get a plain value. */
 interface SimulateFormModel {
+  mode: SimulateMode;
   deck: string;
   /** List files, relative to the deck folder; the first is the base. */
   lists: string[];
@@ -67,9 +86,10 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
   applyEach(path.lists, (listPath) =>
     required(listPath, { message: 'Choose a list' }),
   );
-  validate(path.lists, ({ value }) => {
+  validate(path.lists, ({ value, valueOf }) => {
     const lists = value();
-    return new Set(lists).size < lists.length
+    // only a kill-turn run takes several lists; the others play the first
+    return valueOf(path.mode) === 'kills' && new Set(lists).size < lists.length
       ? { kind: 'repeated', message: 'A list is chosen twice' }
       : undefined;
   });
@@ -93,7 +113,8 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
 /**
  * Simulate: run one deck with one or more lists (the first is the base the others are compared to), follow the run
  * and read its result. The deck and lists can come from the query string (`?deck=gale&lists=decklist.txt`, from the
- * deck page); with `compare=1` a second list is added to compare with.
+ * deck page); with `compare=1` a second list is added to compare with. `mode` picks what to run (--rank and --hands
+ * play only the first list).
  */
 @Component({
   selector: 'app-simulate',
@@ -101,8 +122,10 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
     FormField,
     FormRoot,
     GoldfishResult,
+    HandsResult,
     HelpIcon,
     MatButton,
+    MatButtonToggleModule,
     MatCheckbox,
     MatError,
     MatFormField,
@@ -115,6 +138,7 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
     MatOption,
     MatProgressBar,
     MatSelect,
+    RankResult,
     RunProgress,
   ],
   templateUrl: './simulate.html',
@@ -122,16 +146,19 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
 })
 export class Simulate {
   /** From the query string. */
+  readonly mode = input<string>();
   readonly deck = input<string>();
   /** One list or several (`lists=a.txt&lists=b.txt`). */
   readonly lists = input<string | string[]>();
   readonly compare = input<string>();
 
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
   protected readonly currentRun = inject(CurrentRunService);
   protected readonly decks = rxResource({ stream: () => this.api.decks() });
 
   protected readonly formModel = signal<SimulateFormModel>({
+    mode: 'kills',
     deck: '',
     lists: [],
     games: DEFAULT_GAMES,
@@ -171,21 +198,39 @@ export class Simulate {
     );
   });
   protected readonly turnsSetting = TURNS_SETTING;
+  protected readonly isKillTurns = computed(
+    () => this.formModel().mode === 'kills',
+  );
+  protected readonly modeDescription = computed(
+    () => MODE_DESCRIPTIONS[this.formModel().mode],
+  );
 
   protected readonly goldfishRunFolders = goldfishRunFolders;
 
   protected deckOf(run: RunState): string {
-    return run.request.mode === 'goldfish' ? run.request.deck : '';
+    return run.request.mode === 'pod' ? '' : run.request.deck;
   }
 
-  /** The page shows the last goldfish run; a pod run shows on the Pod page (but its progress shows here too). */
-  protected readonly goldfishRun = computed(() => {
+  protected runTitle({ request }: RunState): string {
+    if (request.mode === 'pod') return 'A pod run';
+    if (request.mode === 'goldfish')
+      return `${request.deck}: ${request.lists.map((list) => this.listLabel(list)).join(', ')}`;
+    const what = request.mode === 'rank' ? 'rank cards' : 'opening hands';
+    return `${request.deck}: ${this.listLabel(request.list)} (${what})`;
+  }
+
+  /** The page shows the last run of one deck; a pod run shows on the Pod page (but its progress shows here too). */
+  protected readonly deckRun = computed(() => {
     const run = this.currentRun.run();
-    return run?.request.mode === 'goldfish' ? run : undefined;
+    return run && run.request.mode !== 'pod' ? run : undefined;
   });
 
   constructor() {
     this.currentRun.refresh();
+    effect(() => {
+      const mode = modeOf(this.mode());
+      untracked(() => this.formModel.update((model) => ({ ...model, mode })));
+    });
     effect(() => {
       const decks = this.decks.value();
       if (decks && untracked(() => this.formModel().deck) === '')
@@ -199,6 +244,16 @@ export class Simulate {
 
   protected listLabel(listFile: string): string {
     return listFile.replace(/\.txt$/, '');
+  }
+
+  /** Changes what to run and keeps it in the URL, so a refresh or a link opens the same form. */
+  protected chooseMode(mode: SimulateMode): void {
+    this.formModel.update((model) => ({ ...model, mode }));
+    void this.router.navigate([], {
+      queryParams: { mode: mode === 'kills' ? null : mode },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected addList(): void {
@@ -268,7 +323,7 @@ export class Simulate {
   }
 
   /** The run request: only the settings and turns that differ from the deck's defaults (as --set and --turns). */
-  private buildRequest(deck: DeckSummary): GoldfishRunRequest {
+  private buildRequest(deck: DeckSummary): RunRequest {
     const model = this.formModel();
     const settings: Record<string, number | boolean> = {};
     for (const { name, value } of model.numberSettings)
@@ -276,15 +331,20 @@ export class Simulate {
     for (const { name, isOn } of model.switchSettings)
       if (isOn !== defaultOf(deck, name)) settings[name] = isOn;
     const isDefaultTurns = model.turns === defaultOf(deck, TURNS_SETTING);
-    return {
-      mode: 'goldfish',
+    const shared = {
       deck: deck.name,
-      lists: model.lists,
       games: model.games,
       ...(isDefaultTurns ? {} : { turns: model.turns }),
       settings,
-      diag: model.diag && deck.hasDiag,
       powerSave: model.powerSave,
+    };
+    if (model.mode !== 'kills')
+      return { ...shared, mode: model.mode, list: model.lists[0] };
+    return {
+      ...shared,
+      mode: 'goldfish',
+      lists: model.lists,
+      diag: model.diag && deck.hasDiag,
     };
   }
 }

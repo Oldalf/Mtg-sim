@@ -4,19 +4,12 @@ import * as path from 'path';
 import * as C from '../cards/cards';
 import { Config } from '../game/game-types';
 import { buildKillTurnReport, printCompare, table } from './report';
-import { Deck, simulate } from '../run/runner';
+import { Deck, simulate, WinTurnAndCards } from '../run/runner';
+import type { RankReport, RankRow } from '../../app/api-types';
 
 const signed = (x: number, decimals: number) =>
   (x >= 0 ? '+' : '') + x.toFixed(decimals);
 const padLeft = (text: string, width: number) => text.padStart(width);
-
-/** One card's row of the ranking. */
-interface CardRanking {
-  card: string;
-  turnsSooner: number; // how many turns sooner the average game kills when the card was seen by turn 4
-  percentPointsMore: number; // how many more points of games kill by the deck's rank turn
-  gamesSeen: number;
-}
 
 /** --rank: how much sooner the deck kills when it has seen a card by turn 4. This shows correlation, not proof. */
 export async function rank(
@@ -29,7 +22,18 @@ export async function rank(
   const games = (
     await simulate(deck, listFile, gameCount, config, workers, 'seen4')
   ).seen4!;
-  const decklist = C.loadDecklist(listFile);
+  printRankReport(
+    buildRankReport(deck, C.loadDecklist(listFile), games, config),
+  );
+}
+
+/** The ranking as data, from games played with 'seen4': what `printRankReport` prints and the page shows. */
+export function buildRankReport(
+  deck: Deck,
+  decklist: C.Decklist,
+  games: WinTurnAndCards[],
+  config: Config,
+): RankReport {
   const maxTurn = config.max_turn as number;
   const rankTurn = deck.rankTurn ?? 7;
   const protection = deck.rankProtect;
@@ -46,7 +50,7 @@ export async function rank(
   const mean = (numbers: number[]) =>
     numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
 
-  const rankings: CardRanking[] = [];
+  const rankings: RankRow[] = [];
   for (const card of [...new Set(decklist.library)].sort()) {
     const turnsWithCard = games
       .filter(([, cardsSeen]) => cardsSeen.includes(card))
@@ -58,19 +62,32 @@ export async function rank(
     rankings.push({
       card,
       turnsSooner: mean(turnsWithoutCard) - mean(turnsWithCard),
-      percentPointsMore:
+      winByRankTurnPointsMore:
         percentKillingBy(turnsWithCard) - percentKillingBy(turnsWithoutCard),
-      gamesSeen: turnsWithCard.length,
+      seenPercent: (turnsWithCard.length / games.length) * 100,
     });
   }
   rankings.sort(
     (first, second) =>
       second.turnsSooner - first.turnsSooner ||
-      second.percentPointsMore - first.percentPointsMore,
+      second.winByRankTurnPointsMore - first.winByRankTurnPointsMore,
   );
+  const notJudged = rankings.filter((row) => isProtected(row.card));
+  return {
+    kind: 'rank',
+    gameCount: games.length,
+    maxTurn,
+    rankTurn,
+    rows: rankings.filter((row) => !isProtected(row.card)),
+    notJudged,
+    notJudgedSections: protection?.sections ?? [],
+  };
+}
 
+export function printRankReport(report: RankReport): void {
+  const { maxTurn, rankTurn, notJudged } = report;
   console.log(
-    `${games.length} games. 'Faster' = how many turns sooner you kill on average when you had seen the card by turn 4`,
+    `${report.gameCount} games. 'Faster' = how many turns sooner you kill on average when you had seen the card by turn 4`,
   );
   console.log(
     `(no kill by turn ${maxTurn} counts as turn ${maxTurn + 1}).  Noise is roughly +/-0.08 turns and +/-3 points.`,
@@ -78,20 +95,19 @@ export async function rank(
   console.log(
     'This shows correlation, not proof: test a low-ranked card with a cut test before cutting it.\n',
   );
-  const printRow = (row: CardRanking) =>
+  const printRow = (row: RankRow) =>
     console.log(
-      `  ${row.card.padEnd(38)} ${padLeft(signed(row.turnsSooner, 2), 7)} ${padLeft(signed(row.percentPointsMore, 1), 10)}% ` +
-        `${padLeft(((row.gamesSeen / games.length) * 100).toFixed(0), 7)}%`,
+      `  ${row.card.padEnd(38)} ${padLeft(signed(row.turnsSooner, 2), 7)} ${padLeft(signed(row.winByRankTurnPointsMore, 1), 10)}% ` +
+        `${padLeft(row.seenPercent.toFixed(0), 7)}%`,
     );
   console.log(
     `  ${'card'.padEnd(38)} ${padLeft('faster', 7)} ${padLeft(`win by T${rankTurn}`, 11)} ${padLeft('seen in', 8)}`,
   );
-  for (const row of rankings) if (!isProtected(row.card)) printRow(row);
-  const notJudged = rankings.filter((row) => isProtected(row.card));
+  for (const row of report.rows) printRow(row);
   if (notJudged.length) {
     console.log(
       `
-  Not judged (${protection!.sections.join(' / ')}: interaction does nothing against goldfish opponents, like ` +
+  Not judged (${report.notJudgedSections.join(' / ')}: interaction does nothing against goldfish opponents, like ` +
         'counterspells; keep or cut them on judgement):',
     );
     for (const row of notJudged) printRow(row);

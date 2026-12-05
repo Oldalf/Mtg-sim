@@ -14,6 +14,8 @@ import { ErrorBox } from '../../shared/error-box/error-box';
 import { TagChip } from '../../shared/tag-chip/tag-chip';
 import { PodResult } from '../pod/pod-result';
 import { GoldfishResult } from '../simulate/goldfish-result';
+import { HandsResult } from '../simulate/hands-result';
+import { RankResult } from '../simulate/rank-result';
 
 const ALL = 'all';
 const GAMES_PER_PAGE = 50;
@@ -23,6 +25,8 @@ const GAMES_PER_PAGE = 50;
   selector: 'app-run-games',
   imports: [
     GoldfishResult,
+    HandsResult,
+    RankResult,
     MatButton,
     MatExpansionModule,
     PodResult,
@@ -41,113 +45,124 @@ const GAMES_PER_PAGE = 50;
   template: `
     <h1>{{ run() }}</h1>
     @if (report.value(); as shownReport) {
-      <mat-accordion>
-        <mat-expansion-panel>
-          <mat-expansion-panel-header>
-            <mat-panel-title>Stats of the run</mat-panel-title>
-          </mat-expansion-panel-header>
-          <ng-template matExpansionPanelContent>
-            @if (runInfo(); as info) {
-              @if (info.mode === 'pod') {
-                <app-pod-result [report]="shownReport" />
-              } @else {
-                <app-goldfish-result
-                  [report]="shownReport"
-                  [deck]="info.decks[0]"
-                />
+      @if (shownReport.kind === 'rank') {
+        <app-rank-result [report]="shownReport" />
+      } @else if (shownReport.kind === 'hands') {
+        <app-hands-result [report]="shownReport" />
+      } @else {
+        <mat-accordion>
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Stats of the run</mat-panel-title>
+            </mat-expansion-panel-header>
+            <ng-template matExpansionPanelContent>
+              @if (runInfo(); as info) {
+                @if (info.mode === 'pod') {
+                  <app-pod-result [report]="shownReport" />
+                } @else {
+                  <app-goldfish-result
+                    [report]="shownReport"
+                    [deck]="info.decks[0]"
+                  />
+                }
               }
-            }
-          </ng-template>
-        </mat-expansion-panel>
-      </mat-accordion>
+            </ng-template>
+          </mat-expansion-panel>
+        </mat-accordion>
+      }
     }
     <p><a routerLink="/games">All runs</a></p>
-    @if (summary.isLoading() || games.isLoading()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
-    @if (summary.hasValue() && !runInfo()) {
-      <app-error-box
-        title="No such run"
-        message="The runs are cleared when the app starts."
-      />
-    }
-    @if (runInfo(); as info) {
-      <div class="filters">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Tag</mat-label>
-          <mat-select [value]="tag()" (valueChange)="changeTag($event)">
-            <mat-option [value]="ALL">all games</mat-option>
-            @for (tagName of tagNames(); track tagName) {
-              <mat-option [value]="tagName">
-                {{ tagName }} ({{ tagCounts()[tagName] }})
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (info.mode === 'pod' && info.pod) {
+    @if (!keepsOnlyItsReport()) {
+      @if (summary.isLoading() || games.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (summary.hasValue() && !runInfo()) {
+        <app-error-box
+          title="No such run"
+          message="The runs are cleared when the app starts."
+        />
+      }
+      @if (runInfo(); as info) {
+        <div class="filters">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Winner</mat-label>
-            <mat-select [value]="winner()" (valueChange)="changeWinner($event)">
-              <mat-option [value]="ALL">anyone</mat-option>
-              @for (deck of info.pod.decks; track $index) {
-                <mat-option [value]="'' + $index">{{ deck }}</mat-option>
+            <mat-label>Tag</mat-label>
+            <mat-select [value]="tag()" (valueChange)="changeTag($event)">
+              <mat-option [value]="ALL">all games</mat-option>
+              @for (tagName of tagNames(); track tagName) {
+                <mat-option [value]="tagName">
+                  {{ tagName }} ({{ tagCounts()[tagName] }})
+                </mat-option>
               }
-              <mat-option value="none">nobody</mat-option>
             </mat-select>
           </mat-form-field>
-        }
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Seed</mat-label>
-          <input
-            matInput
-            type="number"
-            #seedField
-            (keydown.enter)="openSeed(seedField.value)"
-          />
-        </mat-form-field>
-        <button matButton="outlined" (click)="openSeed(seedField.value)">
-          Open seed
-        </button>
-      </div>
-    }
+          @if (info.mode === 'pod' && info.pod) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Winner</mat-label>
+              <mat-select
+                [value]="winner()"
+                (valueChange)="changeWinner($event)"
+              >
+                <mat-option [value]="ALL">anyone</mat-option>
+                @for (deck of info.pod.decks; track $index) {
+                  <mat-option [value]="'' + $index">{{ deck }}</mat-option>
+                }
+                <mat-option value="none">nobody</mat-option>
+              </mat-select>
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Seed</mat-label>
+            <input
+              matInput
+              type="number"
+              #seedField
+              (keydown.enter)="openSeed(seedField.value)"
+            />
+          </mat-form-field>
+          <button matButton="outlined" (click)="openSeed(seedField.value)">
+            Open seed
+          </button>
+        </div>
+      }
 
-    <table mat-table [dataSource]="rows()">
-      <ng-container matColumnDef="seed">
-        <th mat-header-cell *matHeaderCellDef>Seed</th>
-        <td mat-cell *matCellDef="let row">
-          <a class="row-link" [routerLink]="['/games', run(), row.seed]">{{
-            row.seed
-          }}</a>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="result">
-        <th mat-header-cell *matHeaderCellDef>Result</th>
-        <td mat-cell *matCellDef="let row">{{ row.result }}</td>
-      </ng-container>
-      <ng-container matColumnDef="tags">
-        <th mat-header-cell *matHeaderCellDef>Tags</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="tags">
-            @for (rowTag of row.tags; track rowTag) {
-              <app-tag-chip [tag]="rowTag" />
-            }
-          </span>
-        </td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns"></tr>
-    </table>
-    @if (games.hasValue() && rows().length === 0) {
-      <p class="note">No games match.</p>
+      <table mat-table [dataSource]="rows()">
+        <ng-container matColumnDef="seed">
+          <th mat-header-cell *matHeaderCellDef>Seed</th>
+          <td mat-cell *matCellDef="let row">
+            <a class="row-link" [routerLink]="['/games', run(), row.seed]">{{
+              row.seed
+            }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="result">
+          <th mat-header-cell *matHeaderCellDef>Result</th>
+          <td mat-cell *matCellDef="let row">{{ row.result }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tags">
+          <th mat-header-cell *matHeaderCellDef>Tags</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="tags">
+              @for (rowTag of row.tags; track rowTag) {
+                <app-tag-chip [tag]="rowTag" />
+              }
+            </span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      @if (games.hasValue() && rows().length === 0) {
+        <p class="note">No games match.</p>
+      }
+      <mat-paginator
+        [length]="total()"
+        [pageSize]="GAMES_PER_PAGE"
+        [pageIndex]="pageIndex()"
+        [hidePageSize]="true"
+        [showFirstLastButtons]="true"
+        (page)="changePage($event)"
+      />
     }
-    <mat-paginator
-      [length]="total()"
-      [pageSize]="GAMES_PER_PAGE"
-      [pageIndex]="pageIndex()"
-      [hidePageSize]="true"
-      [showFirstLastButtons]="true"
-      (page)="changePage($event)"
-    />
   `,
   styles: `
     .filters {
@@ -216,6 +231,12 @@ export class RunGames {
   protected readonly report = rxResource({
     params: () => this.run(),
     stream: ({ params: runFolder }) => this.api.runReport(runFolder),
+  });
+
+  /** A --rank or --hands run logs no games: only its report is shown. */
+  protected readonly keepsOnlyItsReport = computed(() => {
+    const kind = this.report.value()?.kind;
+    return kind === 'rank' || kind === 'hands';
   });
 
   protected readonly games = rxResource({

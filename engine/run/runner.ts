@@ -102,7 +102,7 @@ export interface Job {
 }
 
 /** A game's win turn and a list of card names: the opening hand (--hands), or the cards seen by turn 4 (--rank). */
-type WinTurnAndCards = [number | null, string[]];
+export type WinTurnAndCards = [number | null, string[]];
 
 export type JobResult = {
   kills?: KillTurns[];

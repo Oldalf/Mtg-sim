@@ -4,6 +4,7 @@
  */
 import * as path from 'path';
 import { DECKS } from '../../decks/index';
+import * as C from '../../engine/cards/cards';
 import {
   correctGameCount,
   runFolderOf,
@@ -14,6 +15,7 @@ import { Config } from '../../engine/game/game-types';
 import {
   createGoldfishRunFolder,
   createPodRunFolder,
+  createReportRunFolder,
   GoldfishMeasure,
 } from '../../engine/game-log/logged-runs';
 import * as Pod from '../../engine/pod/pod';
@@ -24,8 +26,10 @@ import {
   powerSaveWorkers,
   setLowPriority,
 } from '../../engine/run/power-save';
+import { buildRankReport } from '../../engine/tools/ranking';
 import {
   buildDiagReport,
+  buildHandsReport,
   buildKillTurnReport,
   table,
 } from '../../engine/tools/report';
@@ -35,8 +39,11 @@ import type {
   CurrentRunAnswer,
   GameIndexRow,
   GoldfishRunRequest,
+  HandsRunRequest,
   PodRunRequest,
+  RankRunRequest,
   RunReport,
+  RunRequest,
   RunState,
   StartRunAnswer,
 } from '../api-types';
@@ -68,10 +75,7 @@ export function startRun(body: unknown): StartRunAnswer {
   if (currentRun?.state.status === 'running')
     throw new RequestError(409, 'a run is going: wait for it or stop it');
   const request = checkRunRequest(body);
-  const prepared =
-    request.mode === 'goldfish'
-      ? prepareGoldfishRun(request)
-      : preparePodRun(request);
+  const prepared = prepareRun(request);
   const run: AppRun = {
     state: {
       runId: String(++runsStarted),
@@ -105,6 +109,19 @@ export function stopCurrentRun(): CurrentRunAnswer {
 }
 
 // ================================================================ playing a run
+
+function prepareRun(request: RunRequest): PreparedRun {
+  switch (request.mode) {
+    case 'goldfish':
+      return prepareGoldfishRun(request);
+    case 'pod':
+      return preparePodRun(request);
+    case 'rank':
+      return prepareRankRun(request);
+    case 'hands':
+      return prepareHandsRun(request);
+  }
+}
 
 /** Workers and their busy share: all but one core, or what power-save mode (--eco) uses. */
 function machineUse(powerSave: boolean): {
@@ -311,6 +328,96 @@ function goldfishReport(
   );
   report.rows.forEach((row, index) => (row.runFolder = runFolders[index]));
   return report;
+}
+
+// ================================================================ rank and hands
+
+/** The deck's settings with the turns and changed settings of the request. */
+function configOfOneListRun(
+  deck: Runner.Deck,
+  request: RankRunRequest | HandsRunRequest,
+): Config {
+  const config: Config = { ...deck.config, ...request.settings };
+  if (request.turns) config.max_turn = request.turns;
+  return config;
+}
+
+/** Plays games without logging them (they are not kept, only the report is). */
+async function playUnlogged(
+  run: AppRun,
+  request: RankRunRequest | HandsRunRequest,
+  what: 'seen4' | 'hands',
+  handSize = 7,
+): Promise<Runner.JobResult> {
+  const deck = DECKS[request.deck];
+  const { workers, busyPercent } = machineUse(request.powerSave);
+  Runner.setDuty(busyPercent);
+  return Runner.simulate(
+    deck,
+    Runner.resolveList(deck, request.list),
+    request.games,
+    configOfOneListRun(deck, request),
+    workers,
+    what,
+    handSize,
+    undefined,
+    controlOf(run),
+  );
+}
+
+/** Makes a run folder with no games, so the report (saved by playRun) shows on the Games page. */
+function addReportFolder(
+  run: AppRun,
+  request: RankRunRequest | HandsRunRequest,
+): void {
+  const deck = DECKS[request.deck];
+  const runFolder = createReportRunFolder(
+    deck,
+    Runner.resolveList(deck, request.list),
+    request.games,
+    configOfOneListRun(deck, request),
+    request.mode,
+  );
+  run.state.runFolders.push(path.basename(runFolder));
+}
+
+function prepareRankRun(request: RankRunRequest): PreparedRun {
+  const deck = DECKS[request.deck];
+  return {
+    gamesTotal: request.games,
+    play: async (run) => {
+      const result = await playUnlogged(run, request, 'seen4');
+      if (result.wasStopped) return undefined;
+      addReportFolder(run, request);
+      return buildRankReport(
+        deck,
+        C.loadDecklist(Runner.resolveList(deck, request.list)),
+        result.seen4!,
+        configOfOneListRun(deck, request),
+      );
+    },
+  };
+}
+
+/** Plays the opening sevens, then the mulligans to six. */
+function prepareHandsRun(request: HandsRunRequest): PreparedRun {
+  const deck = DECKS[request.deck];
+  return {
+    gamesTotal: 2 * request.games,
+    play: async (run) => {
+      const sevens = await playUnlogged(run, request, 'hands', 7);
+      if (sevens.wasStopped) return undefined;
+      const sixes = await playUnlogged(run, request, 'hands', 6);
+      if (sixes.wasStopped) return undefined;
+      addReportFolder(run, request);
+      return buildHandsReport(
+        deck,
+        sevens.hands!,
+        sixes.hands!,
+        configOfOneListRun(deck, request),
+      );
+    },
+  };
 }
 
 // ================================================================ pod

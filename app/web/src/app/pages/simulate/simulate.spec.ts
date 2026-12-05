@@ -99,6 +99,37 @@ describe('Simulate form', () => {
     expect(lastRequest().settings).toEqual({});
   });
 
+  it('sends one list and no --diag when ranking cards', async () => {
+    fixture.componentRef.setInput('mode', 'rank');
+    fixture.componentRef.setInput('deck', 'beta');
+    fixture.componentRef.setInput('lists', ['lists/beta-two.txt']);
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(fakeApi.startedRuns).toEqual([
+      {
+        mode: 'rank',
+        deck: 'beta',
+        list: 'lists/beta-two.txt',
+        games: 5000,
+        settings: {},
+        powerSave: false,
+      },
+    ]);
+  });
+
+  it('runs opening hands after choosing it in the toggle', async () => {
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const handsButton = [...page.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Opening hands',
+    )!;
+    handsButton.click();
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(fakeApi.startedRuns.at(-1)?.mode).toBe('hands');
+    expect(page.textContent).not.toContain('Add a list to compare');
+  });
+
   it('sends nothing while the number of games is out of range', async () => {
     await fixture.whenStable();
     await typeInto(fixture, numberField('Games'), '0');

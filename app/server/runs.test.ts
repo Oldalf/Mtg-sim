@@ -9,6 +9,7 @@ import { DECKS } from '../../decks/index';
 import {
   readIndex,
   readRunInfo,
+  readRunReport,
   runFolderOf,
 } from '../../engine/game-log/game-log-files';
 import type {
@@ -222,6 +223,16 @@ async function checkWrongRequests(port: number): Promise<boolean> {
         powerSave: false,
       },
     ],
+    [
+      'a rank run without a list',
+      {
+        mode: 'rank',
+        deck: 'meren',
+        games: 10,
+        settings: {},
+        powerSave: false,
+      },
+    ],
   ];
   const runBefore = await callApi<CurrentRunAnswer>(port, '/api/runs/current');
   let allRefused = true;
@@ -245,6 +256,50 @@ async function checkWrongRequests(port: number): Promise<boolean> {
   );
 }
 
+/** --rank and --hands: they log no games, but their report is kept in a run folder of its own. */
+async function checkRankAndHandsRuns(
+  port: number,
+  runFolders: string[],
+): Promise<boolean> {
+  const games = 200;
+  const results: boolean[] = [];
+  for (const mode of ['rank', 'hands'] as const) {
+    await callApi(port, '/api/runs', {
+      mode,
+      deck: 'meren',
+      list: DECKS.meren.defaultList,
+      games,
+      settings: {},
+      powerSave: false,
+    });
+    const state = await pollRunUntil(port, isOver);
+    runFolders.push(...state.runFolders);
+    const gamesPlayed = mode === 'hands' ? 2 * games : games;
+    const savedReport = readRunReport(runFolderOf(state.runFolders[0] ?? ''));
+    results.push(
+      check(
+        `${mode}: done with ${state.gamesPlayed} of ${state.gamesTotal} games`,
+        state.status === 'done' &&
+          state.gamesPlayed === gamesPlayed &&
+          state.gamesTotal === gamesPlayed,
+      ),
+      check(
+        `${mode}: gives its report`,
+        (state.report?.kind === 'rank' && state.report.rows.length > 0) ||
+          (state.report?.kind === 'hands' &&
+            state.report.byLandCount.length === 9),
+      ),
+      check(
+        `${mode}: keeps the report in a run folder without games`,
+        state.runFolders.length === 1 &&
+          savedReport?.kind === mode &&
+          readIndex(runFolderOf(state.runFolders[0])).length === 0,
+      ),
+    );
+  }
+  return results.every(Boolean);
+}
+
 export async function runRunsTests(): Promise<boolean> {
   const server = await startServer(0);
   const port = (server.address() as AddressInfo).port;
@@ -254,6 +309,7 @@ export async function runRunsTests(): Promise<boolean> {
       await checkGoldfishRun(port, runFolders),
       await checkPodRun(port, runFolders),
       await checkStoppedRun(port, runFolders),
+      await checkRankAndHandsRuns(port, runFolders),
       await checkWrongRequests(port),
     ];
     return results.every(Boolean);

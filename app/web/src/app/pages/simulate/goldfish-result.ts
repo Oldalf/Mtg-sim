@@ -20,11 +20,16 @@ export interface LabelledRunFolder {
   runFolder: string;
 }
 
+/** The rows of a goldfish report; none for the reports of other runs. */
+function listRowsOf(report: RunReport | undefined) {
+  return report?.kind === 'kill-turns' || report?.kind === 'diag'
+    ? report.rows
+    : [];
+}
+
 /** The report's rows know their folders; a stopped run has no report, so its folders are named after themselves. */
 export function goldfishRunFolders(run: RunState): LabelledRunFolder[] {
-  const report = run.report;
-  const reportRows = report && report.kind !== 'pod' ? report.rows : [];
-  const labelled = reportRows.flatMap((row) =>
+  const labelled = listRowsOf(run.report).flatMap((row) =>
     row.runFolder ? [{ label: row.label, runFolder: row.runFolder }] : [],
   );
   if (labelled.length > 0) return labelled;
@@ -120,12 +125,9 @@ export class GoldfishResult {
   /** Set to list the games worth a look of each list under the tables. */
   readonly runFolders = input<LabelledRunFolder[]>([]);
 
-  protected readonly isComparison = computed(() => {
-    const report = this.report();
-    return report !== undefined && report.kind !== 'pod'
-      ? report.rows.length > 1
-      : false;
-  });
+  protected readonly isComparison = computed(
+    () => listRowsOf(this.report()).length > 1,
+  );
 
   protected readonly shownTable = computed<ShownTable | undefined>(() => {
     const report = this.report();
@@ -163,7 +165,7 @@ export class GoldfishResult {
 
   protected readonly summary = computed(() => {
     const report = this.report();
-    if (!report || report.kind === 'pod') return '';
+    if (report?.kind !== 'kill-turns' && report?.kind !== 'diag') return '';
     const deck = this.deck();
     const games = `${report.gameCount.toLocaleString('en')} games`;
     if (report.kind === 'diag')

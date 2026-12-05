@@ -4,6 +4,20 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
+<div class="mode">
+  <span class="mode-label" id="mode-label">What to run</span>
+  <mat-button-toggle-group
+    aria-labelledby="mode-label"
+    [value]="formModel().mode"
+    (change)="chooseMode($event.value)"
+  >
+    <mat-button-toggle value="kills">Kill turns</mat-button-toggle>
+    <mat-button-toggle value="rank">Rank cards</mat-button-toggle>
+    <mat-button-toggle value="hands">Opening hands</mat-button-toggle>
+  </mat-button-toggle-group>
+  <p class="note">{{ modeDescription() }}</p>
+</div>
+
 <form class="run-form" [formRoot]="simulateForm">
   <div class="row">
     <mat-form-field appearance="outline" floatLabel="always" class="deck-field">
@@ -37,53 +51,65 @@
   </div>
 
   <fieldset>
-    <legend>Lists (the first is the base)</legend>
+    <legend>
+      {{ isKillTurns() ? 'Lists (the first is the base)' : 'List' }}
+    </legend>
     @for (
       listField of simulateForm.lists;
       track $index;
       let listIndex = $index
     ) {
-      <div class="row list-row">
-        <mat-form-field
-          appearance="outline"
-          floatLabel="always"
-          class="list-field"
-        >
-          <mat-label>
-            {{ listIndex === 0 ? 'Base list' : 'Compare with' }}
-          </mat-label>
-          <mat-select [formField]="listField">
-            @for (listFile of chosenDeck()?.lists; track listFile) {
-              <mat-option [value]="listFile">{{
-                listLabel(listFile)
-              }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (simulateForm.lists.length > 1) {
-          <button
-            mat-icon-button
-            type="button"
-            [attr.aria-label]="'Remove list ' + (listIndex + 1)"
-            (click)="removeList(listIndex)"
+      @if (isKillTurns() || listIndex === 0) {
+        <div class="row list-row">
+          <mat-form-field
+            appearance="outline"
+            floatLabel="always"
+            class="list-field"
           >
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-      </div>
+            <mat-label>
+              {{
+                !isKillTurns()
+                  ? 'List to play'
+                  : listIndex === 0
+                    ? 'Base list'
+                    : 'Compare with'
+              }}
+            </mat-label>
+            <mat-select [formField]="listField">
+              @for (listFile of chosenDeck()?.lists; track listFile) {
+                <mat-option [value]="listFile">{{
+                  listLabel(listFile)
+                }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (isKillTurns() && simulateForm.lists.length > 1) {
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Remove list ' + (listIndex + 1)"
+              (click)="removeList(listIndex)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+      }
     }
     @if (simulateForm.lists().errors()[0]; as error) {
       <p class="error">{{ error.message }}</p>
     }
-    <button
-      mat-stroked-button
-      type="button"
-      [disabled]="unchosenLists().length === 0"
-      (click)="addList()"
-    >
-      <mat-icon>add</mat-icon>
-      Add a list to compare
-    </button>
+    @if (isKillTurns()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="unchosenLists().length === 0"
+        (click)="addList()"
+      >
+        <mat-icon>add</mat-icon>
+        Add a list to compare
+      </button>
+    }
   </fieldset>
 
   @if (
@@ -138,7 +164,7 @@
   }
 
   <div class="row">
-    @if (chosenDeck()?.hasDiag) {
+    @if (isKillTurns() && chosenDeck()?.hasDiag) {
       <mat-checkbox [formField]="simulateForm.diag">
         The deck's own measures (<code>--diag</code>)
       </mat-checkbox>
@@ -167,22 +193,22 @@
 
 @if (currentRun.run(); as run) {
   <section class="run" aria-label="The run">
-    <h2>
-      @if (run.request.mode === 'goldfish') {
-        {{ run.request.deck }}:
-        {{ run.request.lists.map(listLabel).join(', ') }}
-      } @else {
-        A pod run
-      }
-    </h2>
+    <h2>{{ runTitle(run) }}</h2>
     <app-run-progress [run]="run" (stop)="currentRun.stop()" />
-    @if (goldfishRun(); as finishedRun) {
+    @if (deckRun(); as finishedRun) {
       @if (finishedRun.status !== 'running') {
-        <app-goldfish-result
-          [report]="finishedRun.report"
-          [deck]="deckOf(finishedRun)"
-          [runFolders]="goldfishRunFolders(finishedRun)"
-        />
+        @let report = finishedRun.report;
+        @if (report?.kind === 'rank') {
+          <app-rank-result [report]="report" />
+        } @else if (report?.kind === 'hands') {
+          <app-hands-result [report]="report" />
+        } @else if (finishedRun.request.mode === 'goldfish') {
+          <app-goldfish-result
+            [report]="report"
+            [deck]="deckOf(finishedRun)"
+            [runFolders]="goldfishRunFolders(finishedRun)"
+          />
+        }
       }
     }
   </section>

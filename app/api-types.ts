@@ -120,7 +120,31 @@ export interface PodRunRequest {
   powerSave: boolean;
 }
 
-export type RunRequest = GoldfishRunRequest | PodRunRequest;
+/** A run of one deck with one list: what `--rank` and `--hands` play. */
+interface OneListRunRequest {
+  deck: string;
+  /** List file, relative to the deck folder. */
+  list: string;
+  games: number;
+  /** Turns to play (`--turns`); the deck's max_turn when left out. */
+  turns?: number;
+  /** Settings that differ from the deck's defaults (`--set`). */
+  settings: Record<string, number | boolean>;
+  powerSave: boolean;
+}
+
+/** POST /api/runs: which cards help most when seen early (`--rank`). */
+export interface RankRunRequest extends OneListRunRequest {
+  mode: 'rank';
+}
+
+/** POST /api/runs: how opening hands do (`--hands`); plays `games` sevens and `games` mulligans to six. */
+export interface HandsRunRequest extends OneListRunRequest {
+  mode: 'hands';
+}
+
+export type RunRequest =
+  GoldfishRunRequest | PodRunRequest | RankRunRequest | HandsRunRequest;
 
 /** POST /api/runs (409 with an ErrorAnswer when a run is going). */
 export interface StartRunAnswer {
@@ -150,7 +174,73 @@ export type CurrentRunAnswer = RunState | null;
 
 // ================================================================ reports
 
-export type RunReport = KillTurnReport | DiagReport | PodReport;
+export type RunReport =
+  KillTurnReport | DiagReport | PodReport | RankReport | HandsReport;
+
+/** A `--rank` run: how much sooner the deck wins when it has seen a card by turn 4 (correlation, not proof). */
+export interface RankReport {
+  kind: 'rank';
+  /** The games that reached turn 4 (a few less than asked for can be). */
+  gameCount: number;
+  maxTurn: number;
+  /** The "win by turn" the ranking counts (Deck.rankTurn, default 7). */
+  rankTurn: number;
+  /** Best first. */
+  rows: RankRow[];
+  /** The deck's protected cards (Deck.rankProtect): interaction does nothing against goldfish opponents. */
+  notJudged: RankRow[];
+  notJudgedSections: string[];
+}
+
+export interface RankRow {
+  card: string;
+  /** How many turns sooner the average game wins when the card was seen by turn 4. */
+  turnsSooner: number;
+  /** How many more points of games win by `rankTurn`. */
+  winByRankTurnPointsMore: number;
+  /** Share of games in which the card was seen by turn 4. */
+  seenPercent: number;
+}
+
+/** A `--hands` run: how opening hands do. A value is null when no hand had it. */
+export interface HandsReport {
+  kind: 'hands';
+  /** Raw opening sevens played. */
+  gameCount: number;
+  /** A game without a win counts as this turn. */
+  noWinTurn: number;
+  winByTurn: number;
+  /** 0 to 7 lands in the seven, then the keep rule's "2-5". */
+  byLandCount: HandsByLandsRow[];
+  mulliganToSix: { averageTurn: number | null; winByPercent: number | null };
+  allSevensAverageTurn: number | null;
+  /** Among hands with 2-5 lands: the generic questions, then the deck's. */
+  features: HandFeatureRow[];
+  /** Nonland cards of kept hands with enough hands to say something, most helpful first. */
+  cardsInOpeningHand: OpeningHandCard[];
+}
+
+export interface HandsByLandsRow {
+  lands: string;
+  sharePercent: number;
+  averageTurn: number | null;
+  winByPercent: number | null;
+}
+
+export interface HandFeatureRow {
+  label: string;
+  sharePercent: number;
+  averageTurnWith: number | null;
+  averageTurnWithout: number | null;
+  /** Turns sooner with the feature than without it. */
+  gain: number | null;
+}
+
+export interface OpeningHandCard {
+  card: string;
+  handCount: number;
+  turnsSooner: number;
+}
 
 /** A goldfish run: the kill-turn table of each list (what `printSingle` and `printCompare` print). */
 export interface KillTurnReport {

@@ -7,10 +7,11 @@ import { Config } from '../engine/game/game-types';
 import * as Runner from '../engine/run/runner';
 import {
   buildDiagReport,
+  buildHandsReport,
   buildKillTurnReport,
   printCompare,
   printDiag,
-  printHands,
+  printHandsReport,
   printSingle,
   Table,
   table,
@@ -215,5 +216,5 @@ async function printHandReport(
       6,
     )
   ).hands!;
-  printHands(deck, handsOfSeven, handsOfSix, config);
+  printHandsReport(buildHandsReport(deck, handsOfSeven, handsOfSix, config));
 }

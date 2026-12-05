@@ -4,7 +4,14 @@ import * as C from '../cards/cards';
 import { Config } from '../game/game-types';
 import { Deck, DiagRow, KillTurns } from '../run/runner';
 import type { KillKind, Table } from '../../shared/run-types';
-import type { DiagReport, KillTurnReport } from '../../app/api-types';
+import type {
+  DiagReport,
+  HandFeatureRow,
+  HandsByLandsRow,
+  HandsReport,
+  KillTurnReport,
+  OpeningHandCard,
+} from '../../app/api-types';
 
 export type { Table };
 
@@ -232,16 +239,38 @@ export function printDiag(report: DiagReport): void {
 /** One game's opening hand and the turn the game was won (null = not won). */
 export type HandResult = [number | null, string[]];
 
+interface OpeningHand {
+  turn: number; // the turn the game was won (or the "no win" turn)
+  cardNames: string[];
+  lands: number;
+}
+
+/** A card needs this many hands before it says anything. */
+const MIN_HANDS_WITH_CARD = 150;
+
+const mean = (numbers: number[]): number | null =>
+  numbers.length
+    ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+    : null;
+const percentWinningBy = (turns: number[], turn: number): number | null =>
+  turns.length
+    ? (100 * turns.filter((x) => x <= turn).length) / turns.length
+    : null;
+const fixed1 = (x: number | null, width = 5) =>
+  (x === null ? '-' : x.toFixed(1)).padStart(width);
+const fixed2 = (x: number | null, width = 5) =>
+  (x === null ? '-' : x.toFixed(2)).padStart(width);
+
 /**
- * --hands: how opening hands do, by land count and by what is in them (no mulligans; the sim's keep rule is 2-5
- * lands). `handsOfSeven` are raw opening sevens, `handsOfSix` are a mulligan to six.
+ * --hands as data: how opening hands do, by land count and by what is in them (no mulligans; the sim's keep rule is
+ * 2-5 lands). `handsOfSeven` are raw opening sevens, `handsOfSix` are a mulligan to six.
  */
-export function printHands(
+export function buildHandsReport(
   deck: Deck,
   handsOfSeven: HandResult[],
   handsOfSix: HandResult[],
   config: Config,
-): void {
+): HandsReport {
   const noWinTurn = (config.max_turn as number) + 1; // a game with no win counts as this turn
   const winByTurn = deck.rankTurn ?? 7;
   const turnOf = (winTurn: number | null) =>
@@ -256,63 +285,51 @@ export function printHands(
     lands: landCount(cardNames),
   }));
   const keptHands = hands.filter((hand) => hand.lands >= 2 && hand.lands <= 5);
-
-  console.log(
-    `${hands.length} raw opening hands of 7 (no mulligans). "avg turn" = the turn you win (no win by turn ${noWinTurn - 1} counts as ${noWinTurn}); "win by T${winByTurn}" in %. Lower avg turn is better.\n`,
-  );
-  printHandsByLandCount(hands, keptHands, winByTurn);
   const turnsOfSix = handsOfSix.map(([winTurn]) => turnOf(winTurn));
-  console.log(
-    `  a mulligan to 6 (draw 7, bottom the worst, kept whatever it is): avg turn ${fixed2(mean(turnsOfSix))}, win by T${winByTurn} ${fixed1(percentWinningBy(turnsOfSix, winByTurn))}%`,
-  );
-  console.log(
-    `  all raw 7s (what the free mulligan gives, before any further mulligan): avg turn ${fixed2(mean(hands.map((hand) => hand.turn)))}`,
-  );
-  printHandFeatures(deck, keptHands);
-  printCardsInOpeningHand(keptHands);
+  return {
+    kind: 'hands',
+    gameCount: hands.length,
+    noWinTurn,
+    winByTurn,
+    byLandCount: handsByLandCount(hands, keptHands, winByTurn),
+    mulliganToSix: {
+      averageTurn: mean(turnsOfSix),
+      winByPercent: percentWinningBy(turnsOfSix, winByTurn),
+    },
+    allSevensAverageTurn: mean(hands.map((hand) => hand.turn)),
+    features: handFeatureRows(deck, keptHands),
+    cardsInOpeningHand: cardsInOpeningHand(keptHands),
+  };
 }
 
-interface OpeningHand {
-  turn: number; // the turn the game was won (or the "no win" turn)
-  cardNames: string[];
-  lands: number;
-}
-
-const mean = (numbers: number[]) =>
-  numbers.length
-    ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length
-    : NaN;
-const percentWinningBy = (turns: number[], turn: number) =>
-  turns.length
-    ? (100 * turns.filter((x) => x <= turn).length) / turns.length
-    : NaN;
-const fixed1 = (x: number, width = 5) =>
-  (Number.isNaN(x) ? '-' : x.toFixed(1)).padStart(width);
-const fixed2 = (x: number, width = 5) =>
-  (Number.isNaN(x) ? '-' : x.toFixed(2)).padStart(width);
-
-function printHandsByLandCount(
+function handsByLandCount(
   hands: OpeningHand[],
   keptHands: OpeningHand[],
   winByTurn: number,
-): void {
-  console.log('lands in the 7   share    avg turn   win by T' + winByTurn);
-  for (let lands = 0; lands <= 7; lands++) {
-    const turns = hands
-      .filter((openingHand) => openingHand.lands === lands)
-      .map((openingHand) => openingHand.turn);
-    console.log(
-      `  ${lands} lands      ${fixed1((100 * turns.length) / hands.length, 5)}%   ${fixed2(mean(turns), 6)}     ${fixed1(percentWinningBy(turns, winByTurn), 5)}`,
-    );
-  }
-  const keptTurns = keptHands.map((hand) => hand.turn);
-  console.log(
-    `  2-5 lands (the sim's keep rule)  ${fixed1((100 * keptHands.length) / hands.length)}%   ${fixed2(mean(keptTurns), 6)}     ${fixed1(percentWinningBy(keptTurns, winByTurn), 5)}`,
+): HandsByLandsRow[] {
+  const rowOf = (lands: string, group: OpeningHand[]): HandsByLandsRow => {
+    const turns = group.map((hand) => hand.turn);
+    return {
+      lands,
+      sharePercent: (100 * group.length) / hands.length,
+      averageTurn: mean(turns),
+      winByPercent: percentWinningBy(turns, winByTurn),
+    };
+  };
+  const rows = [0, 1, 2, 3, 4, 5, 6, 7].map((lands) =>
+    rowOf(
+      String(lands),
+      hands.filter((hand) => hand.lands === lands),
+    ),
   );
+  return [...rows, rowOf('2-5', keptHands)];
 }
 
 /** Yes/no questions about the hand (the deck's own, and a few that fit every deck): how much sooner it wins with them. */
-function printHandFeatures(deck: Deck, keptHands: OpeningHand[]): void {
+function handFeatureRows(
+  deck: Deck,
+  keptHands: OpeningHand[],
+): HandFeatureRow[] {
   const isSpell = (card: C.CardDef) =>
     card.land === null && card.mdfcLand === null;
   const genericFeatures: {
@@ -339,15 +356,9 @@ function printHandFeatures(deck: Deck, keptHands: OpeningHand[]): void {
         !hand.some((card) => isSpell(card) && card.manaValue <= 3),
     },
   ];
-  const features = [...genericFeatures, ...(deck.handFeatures ?? [])];
-  if (!features.length) return;
   const cardsOf = (hand: OpeningHand) =>
     hand.cardNames.map((name) => C.get(name));
-  console.log(
-    `\nAmong hands with 2-5 lands (avg turn; a difference under about 0.1 is noise):`,
-  );
-  console.log('feature'.padEnd(64) + 'share   with     without  gain');
-  for (const feature of features) {
+  return [...genericFeatures, ...(deck.handFeatures ?? [])].map((feature) => {
     const withFeature = keptHands.filter((openingHand) =>
       feature.matches(cardsOf(openingHand)),
     );
@@ -358,22 +369,26 @@ function printHandFeatures(deck: Deck, keptHands: OpeningHand[]): void {
     const turnsWithout = mean(
       withoutFeature.map((openingHand) => openingHand.turn),
     );
-    const gain = turnsWithout - turnsWith;
-    console.log(
-      feature.label.padEnd(64) +
-        `${fixed1((100 * withFeature.length) / keptHands.length)}%  ${fixed2(turnsWith, 6)}  ${fixed2(turnsWithout, 6)}  ${(gain >= 0 ? '+' : '') + gain.toFixed(2)}`,
-    );
-  }
+    return {
+      label: feature.label,
+      sharePercent: (100 * withFeature.length) / keptHands.length,
+      averageTurnWith: turnsWith,
+      averageTurnWithout: turnsWithout,
+      gain:
+        turnsWith === null || turnsWithout === null
+          ? null
+          : turnsWithout - turnsWith,
+    };
+  });
 }
 
 /** Cards in the opening hand (2-5 lands, nonlands): how much sooner you win with the card in your first 7. */
-function printCardsInOpeningHand(keptHands: OpeningHand[]): void {
-  const MIN_HANDS_WITH_CARD = 150; // fewer than this is too noisy to say anything
+function cardsInOpeningHand(keptHands: OpeningHand[]): OpeningHandCard[] {
   const cardNames = new Set<string>();
   for (const hand of keptHands)
     for (const name of hand.cardNames)
       if (C.get(name).land === null) cardNames.add(name);
-  const rows: [string, number, number][] = []; // card, hands with it, turns sooner
+  const rows: OpeningHandCard[] = [];
   for (const name of cardNames) {
     const turnsWith = keptHands
       .filter((openingHand) => openingHand.cardNames.includes(name))
@@ -382,15 +397,62 @@ function printCardsInOpeningHand(keptHands: OpeningHand[]): void {
       .filter((openingHand) => !openingHand.cardNames.includes(name))
       .map((openingHand) => openingHand.turn);
     if (turnsWith.length >= MIN_HANDS_WITH_CARD)
-      rows.push([name, turnsWith.length, mean(turnsWithout) - mean(turnsWith)]);
+      rows.push({
+        card: name,
+        handCount: turnsWith.length,
+        turnsSooner: mean(turnsWithout)! - mean(turnsWith)!,
+      });
   }
-  rows.sort((first, second) => second[2] - first[2]);
-  const show = ([name, handCount, turnsSooner]: [string, number, number]) =>
+  return rows.sort((first, second) => second.turnsSooner - first.turnsSooner);
+}
+
+export function printHandsReport(report: HandsReport): void {
+  const { noWinTurn, winByTurn, byLandCount, mulliganToSix } = report;
+  console.log(
+    `${report.gameCount} raw opening hands of 7 (no mulligans). "avg turn" = the turn you win (no win by turn ${noWinTurn - 1} counts as ${noWinTurn}); "win by T${winByTurn}" in %. Lower avg turn is better.\n`,
+  );
+  console.log('lands in the 7   share    avg turn   win by T' + winByTurn);
+  for (const row of byLandCount) {
+    const numbers = `${fixed1(row.sharePercent)}%   ${fixed2(row.averageTurn, 6)}     ${fixed1(row.winByPercent)}`;
     console.log(
-      `  ${name.padEnd(40)} in ${String(handCount).padStart(5)} hands  ${(turnsSooner >= 0 ? '+' : '') + turnsSooner.toFixed(2)} turns sooner`,
+      row.lands === '2-5'
+        ? `  2-5 lands (the sim's keep rule)  ${numbers}`
+        : `  ${row.lands} lands      ${numbers}`,
+    );
+  }
+  console.log(
+    `  a mulligan to 6 (draw 7, bottom the worst, kept whatever it is): avg turn ${fixed2(mulliganToSix.averageTurn)}, win by T${winByTurn} ${fixed1(mulliganToSix.winByPercent)}%`,
+  );
+  console.log(
+    `  all raw 7s (what the free mulligan gives, before any further mulligan): avg turn ${fixed2(report.allSevensAverageTurn)}`,
+  );
+  printHandFeatures(report.features);
+  printCardsInOpeningHand(report.cardsInOpeningHand);
+}
+
+function printHandFeatures(features: HandFeatureRow[]): void {
+  console.log(
+    `\nAmong hands with 2-5 lands (avg turn; a difference under about 0.1 is noise):`,
+  );
+  console.log('feature'.padEnd(64) + 'share   with     without  gain');
+  for (const feature of features) {
+    const { gain } = feature;
+    const gainText =
+      gain === null ? 'NaN' : (gain >= 0 ? '+' : '') + gain.toFixed(2);
+    console.log(
+      feature.label.padEnd(64) +
+        `${fixed1(feature.sharePercent)}%  ${fixed2(feature.averageTurnWith, 6)}  ${fixed2(feature.averageTurnWithout, 6)}  ${gainText}`,
+    );
+  }
+}
+
+function printCardsInOpeningHand(cards: OpeningHandCard[]): void {
+  const show = ({ card, handCount, turnsSooner }: OpeningHandCard) =>
+    console.log(
+      `  ${card.padEnd(40)} in ${String(handCount).padStart(5)} hands  ${(turnsSooner >= 0 ? '+' : '') + turnsSooner.toFixed(2)} turns sooner`,
     );
   console.log('\nCards that help most in the opening 7 (2-5 land hands):');
-  rows.slice(0, 14).forEach(show);
+  cards.slice(0, 14).forEach(show);
   console.log('Cards that help least (or are a drag) in the opening 7:');
-  rows.slice(-8).forEach(show);
+  cards.slice(-8).forEach(show);
 }
