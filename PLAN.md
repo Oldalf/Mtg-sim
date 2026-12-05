@@ -247,18 +247,20 @@ export interface SetPrintRequest {
 ### Rules per feature
 
 - **Editing lists.** The file is text and stays text: the page never sorts, regroups or rewrites lines; the server saves the text as sent (with one newline at the end). `DecklistAnswer` groups cards, so it can't be the editor's model. A new list is `lists/<name>.txt` (letters, digits, `-`, `_`), a new path check, since `resolveListFile` requires the file to exist. Saving refuses with a 409 and a message when a needed flag is missing. The page then asks in a Material dialog (never the browser's `confirm`), naming the file and what it is ("decklist.txt is the built deck"; "lists/proposed.txt holds the approved swaps"), and sends again with the flag. `lists/cuts/` cannot be saved to. After saving, `addMissingCards([file])` adds new cards from the bulk data, as a run does. The check panel shows the count (red unless 100), the cards out and in, missing and generic cards, and a warning when `isOrderChanged`. That needs `loadDecklist` split into `parseDecklistText(text)` and the file read (IDENTICAL).
-- **One line parser.** `parseDecklistLine(line) → { count, name, print? } | null` in `engine/cards/`, used by `loadDecklist` and `cutVariant`, the only two readers of a decklist line today (checked 2026-12-05). `cutVariant` has its own regex now (it does not split `A // B`), so it then reads double-faced cards right too. No list has a print today, so every deck stays IDENTICAL.
+- **One line parser.** `parseDecklistLine(line) → { count, name, print? } | null` in `engine/cards/`, used by `loadDecklist` and `cutVariant`, the only two readers of a decklist line today (checked 2026-12-05: every `readFileSync` in `engine`, `cli`, `app/server`, `shared`, `scripts`, `decks`). `cutVariant` changes only the count of a line it lowers and keeps the rest (the print). `cutVariant` has its own regex now (it does not split `A // B`), so it then reads double-faced cards right too. No list has a print today, so every deck stays IDENTICAL.
 - **Prints.**
   - Scryfall's search: `q=!"<name>"`, `unique=prints`, `order=released`, following `has_more`, with the User-Agent `card-images.ts` sends.
   - It is cached in `data/scryfall/prints.json` (name → prints; not in git). The cache is filled when the panel opens a card, and when a list names a print it has not seen.
   - The id of a named print comes from that cache. Offline, the default print shows.
   - Setting a print rewrites only the lines naming that card: the suffix changes, nothing else does.
   - The image route already takes `?print=<scryfall id>`.
+  - An Archidekt export may split one card over two lines with two prints (basics). B5 decides from Pontus's export (question 2) whether `prints` keeps one per name or one per line.
+  - A saved game's replay compares its list file's hash (`hashOfFile`, `game-log-replay.ts`): a print change makes older logs of that list say the list changed. Results do not change.
   - The viewer and the Games page keep the default prints (see question 3).
 
 ### Build order (Sonnet 5.5, one commit each)
 
-Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng test`), `ng build`, checked at 390 px (no page scrolls sideways), and `npm run verify` ending VERIFY OK. B1, B2, B3 and B5 touch `engine/`, so verify runs every deck: ask Pontus eco or full power. Keep page logic in plain functions with specs (`rank-tables.ts`, `hands-tables.ts`, `analysis-rows.ts`), each result in its own component next to `goldfish-result.ts`; `simulate.ts` (298 lines) must not grow past about 400.
+Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng test`), `ng build`, checked at 390 px (no page scrolls sideways), and `npm run verify` ending VERIFY OK. Every B task touches `engine/` (B4 splits `loadDecklist`), so verify runs every deck: ask Pontus eco or full power. Keep page logic in plain functions with specs (`rank-tables.ts`, `hands-tables.ts`, `analysis-rows.ts`), each result in its own component next to `goldfish-result.ts`; `simulate.ts` (298 lines) must not grow past about 400.
 
 | # | What | Status |
 |---|---|---|
