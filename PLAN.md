@@ -18,7 +18,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 
 | # | Task | What | Model | Status |
 |---|---|---|---|---|
-| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Next: step 1, the design |
+| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Design written 2026-12-05; waits for P (four questions at the end of U4) |
 
 ## How to read this plan
 
@@ -45,13 +45,234 @@ Rules for every task:
 
 ## U4. The app: the commands it is missing, editing lists, a card's print
 
-Opus 5.5 design, then Sonnet 5.5. Roadmap step 4 lists what is still only on the command line: `--rank`, `--cut`, `--hands`, `--analyze`, editing lists, and picking the print of a card for its image.
 
-1. **Design (Opus 5.5), then P:** where each one goes in the page (for example: the Simulate page gets a mode for rank, cut and hands; the Games page analyzes a deck's real log; the Decks page edits lists and picks prints), the API shapes in `app/api-types.ts`, and the order. Write it here and let Pontus approve it before building.
-2. **Build (Sonnet 5.5), one feature per commit**, each with server tests (`npm run app -- --test`) and page tests (`ng test`), `ng build` passing, checked at phone width:
-   - `--hands` and `--rank` (tables, like the report tables).
-   - `--cut` (a cut test runs only when Pontus names the cards; the page only makes it easier to run).
-   - `--analyze` of a real log, linked to the viewer at the turns it flags.
-   - Editing lists: save as a new list in `lists/` or over an existing test list; never re-sort (the order deals the hands); never overwrite `decklist.txt` (the built deck) or `lists/proposed.txt` without asking in the page.
-   - A card's print: the list of prints from Scryfall's search (not in the bulk data), and the choice kept in the decklist file in a form Archidekt imports (the design says which).
-3. Update `README.md` and roadmap step 4's "Left for later" when done.
+Opus 5.5 design (below, written 2026-12-05), then Sonnet 5.5 builds it in five commits (B1 to B5). Roadmap step 4 lists what is still only on the command line: `--rank`, `--cut`, `--hands`, `--analyze`, editing lists, and picking the print of a card for its image.
+
+**Status: the design waits for Pontus** (the questions at the end). Nothing is built until he approves it.
+
+### Where each one goes
+
+| What | Page | How it looks |
+|---|---|---|
+| `--rank`, `--cut`, `--hands` | Simulate | A "What to run" toggle above the form: **Kill turns** (today's form, the only one with `--diag` and several lists), **Rank cards**, **Cut test**, **Opening hands**. The last three take one list. Settings and turns stay. The mode is in the URL (`?mode=rank`), like the deck and lists. |
+| `--cut`'s cards | Simulate, Cut test | Cards are picked from the chosen list's nonland cards (chips with autocomplete, no free text, no suggestions, nothing pre-filled from the rank table: cuts wait for Pontus). The replacement is a select of the list's basic lands, defaulting to the one with the most copies (the command line's default, Island, is wrong for decks without blue). |
+| `--analyze` | Games, real logs | Each real log row gets an **Analyze** button that opens `games/real/:deck/:file/analysis`: a list picker (default the deck's default list, kept in `?list=`), AI runs (default 200), Start. The result: one summary line (log ends turn N, first kill found turn M), a warning for cards in the log that are not in the list, the turns as rows (turns with a kill are open and marked), each check with **Open in viewer** (`games/real/:deck/:file?line=<eventIndex + 1>`), the AI replay's "kill by turn" table, and the one shown AI replay as text in a fold. |
+| Editing lists | Decks, the deck page | **Edit** and **New list from this** next to "Simulate this list" open `decks/:deck/edit?list=`: a plain text area holding the file as it is, a check panel beside it (below on a phone), and Save. |
+| A card's print | Decks, the deck page | Clicking a card opens a side panel (full width on a phone) with the card's prints as small images, the chosen one marked. Picking one saves it into the list file. |
+
+Stays on the command line (roadmap step 4's "Left for later" says so when U4 is done): the pod's `--rank` (`--rank-save`, `--rank-merge`), `--regress`, `--trace` and the card data commands.
+
+### First, in the engine: every command builds a report, the command line prints it
+
+Today `rank`, `cuts`, `printHands` and the analyzer print as they go, and `rank`/`cuts` call `simulate` without the `RunControl` the server needs for progress and stop. Each B task starts by splitting its command like `buildKillTurnReport` / `printCompare` already are: a builder returns the report (types in `app/api-types.ts`, as `KillTurnReport` is), the command line prints it, and the server calls `simulate` itself with its `RunControl`:
+
+- `engine/tools/ranking.ts`: `buildRankReport(deck, decklist, games, config)` and `printRankReport`; `writeCutVariants(deck, listFile, cards, replacement) → files` (the cut's report is the `KillTurnReport` `cuts` already builds).
+- `engine/tools/report.ts`: `buildHandsReport(deck, handsOfSeven, handsOfSix, config)` and `printHandsReport`.
+- `engine/tools/analyze.ts`: `analyzeRealLog(deck, logFile, listFile, aiRuns, budget, onProgress) → AnalyzeReport` and `printAnalyzeReport`.
+- The split must change no printed character. `--regress check` does not cover these commands, so before each split save the output, and diff it afterwards: `gale --rank -n 2000`, `aesi --hands -n 2000`, `gale --cut "Consider" "Dispel" -n 1000`, and `--analyze` of every real log of every deck. All IDENTICAL.
+- `mean` and `percentWinningBy` give NaN on no games, and JSON turns NaN into `null`: those fields are `number | null`, and the print functions write `-` for null as today.
+- The analyzer's per-turn loop loses an event's place in the log. Its checks carry `eventIndex`, the index into `parseLog`'s events. The viewer reads a real log through the same `parseLog`, one event per line (`readArchidektLog`), so the index is the viewer's line minus 1. Where the viewer's board differs from the analyzer's (U2's table), the link still goes there; that difference is not fixed here.
+
+### Runs
+
+- Rank, cut, hands and analyze are runs: one at a time, with progress and Stop, through `POST /api/runs`, like goldfish and pod. `gamesTotal`: rank `games`; hands `2 × games` (sevens, then a mulligan to six); cut `games × (1 + cards)`; analyze `turns of the log + aiRuns` (progress counts checked turns, then replays).
+- The analyzer is synchronous and takes up to about 27 s (Sam & Frodo's longest log; Mike 19 s; others under 1 s, measured 2026-12-05). It must not run on the server's thread: it runs in one worker thread (the runner's worker pattern), and Stop ends that worker.
+- Like the command line, these runs write no session logs and save no report: `runFolders` stays empty, and the report lives in `RunState` until the next run.
+- Cut writes its variant lists to `lists/cuts/` as today. The deck page does not list that folder.
+
+### The API (`app/api-types.ts`)
+
+The minimum shapes. A build task may add a field where printing the report needs it (to keep the command line IDENTICAL), and says so in its commit message.
+
+```ts
+// ---------------------------------------------------------------- runs
+interface OneListRun {
+  deck: string;
+  list: string; // relative to the deck folder
+  games: number;
+  turns?: number;
+  settings: Record<string, number | boolean>;
+  powerSave: boolean;
+}
+export interface RankRunRequest extends OneListRun { mode: 'rank' }
+export interface HandsRunRequest extends OneListRun { mode: 'hands' }
+export interface CutRunRequest extends OneListRun {
+  mode: 'cut';
+  cards: string[]; // each must be in the list
+  replacement: string; // a basic land
+}
+export interface AnalyzeRunRequest {
+  mode: 'analyze';
+  deck: string;
+  logFile: string; // a file of the deck's logs/ folder
+  list: string;
+  aiRuns: number;
+  powerSave: boolean;
+}
+export type RunRequest =
+  | GoldfishRunRequest | PodRunRequest
+  | RankRunRequest | HandsRunRequest | CutRunRequest | AnalyzeRunRequest;
+// a cut run answers a KillTurnReport (the base list first, then "cut <card>" rows)
+export type RunReport = KillTurnReport | DiagReport | PodReport | RankReport | HandsReport | AnalyzeReport;
+
+// ---------------------------------------------------------------- --rank
+export interface RankReport {
+  kind: 'rank';
+  gameCount: number;
+  maxTurn: number;
+  rankTurn: number; // Deck.rankTurn, default 7
+  rows: RankRow[]; // best first, as printed
+  notJudged: RankRow[]; // the deck's protected cards (Deck.rankProtect)
+  notJudgedSections: string[];
+}
+export interface RankRow {
+  card: string;
+  turnsSooner: number; // when seen by turn 4
+  winByRankTurnPointsMore: number;
+  seenPercent: number;
+}
+
+// ---------------------------------------------------------------- --hands
+export interface HandsReport {
+  kind: 'hands';
+  gameCount: number;
+  noWinTurn: number; // a game without a win counts as this turn
+  winByTurn: number;
+  byLandCount: HandsByLandsRow[]; // 0 to 7 lands, then the keep rule's 2 to 5
+  mulliganToSix: { averageTurn: number | null; winByPercent: number | null };
+  allSevensAverageTurn: number | null;
+  features: HandFeatureRow[]; // the generic ones, then the deck's
+  cardsInOpeningHand: { card: string; handCount: number; turnsSooner: number }[]; // best first, all of them (the page shows the top 14 and bottom 8, as printed)
+}
+export interface HandsByLandsRow {
+  lands: string; // "3" or "2-5"
+  sharePercent: number;
+  averageTurn: number | null;
+  winByPercent: number | null;
+}
+export interface HandFeatureRow {
+  label: string;
+  sharePercent: number;
+  averageTurnWith: number | null;
+  averageTurnWithout: number | null;
+  gain: number | null;
+}
+
+// ---------------------------------------------------------------- --analyze
+export interface AnalyzeReport {
+  kind: 'analyze';
+  deck: string;
+  logFile: string;
+  list: string;
+  lastTurn: number;
+  firstKillTurn: number | null;
+  cardsNotInList: string[]; // in the log but not in the list (could be the opponents')
+  turns: AnalyzedTurn[];
+  /** null when the log drew cards that are not in the list (then drawnNotInList names them). */
+  aiReplay: AiReplay | null;
+  drawnNotInList: string[];
+}
+export interface AnalyzedTurn {
+  turn: number;
+  onlyDraws: boolean;
+  checks: KillCheckResult[];
+}
+export interface KillCheckResult {
+  when: 'start' | 'mid' | 'end';
+  eventIndex: number; // parseLog's index: the viewer's ?line= is eventIndex + 1
+  afterEvent?: string; // mid-turn: "<card> <action>"
+  killLevel: 0 | 1 | 2; // 2 = with counterspell backup
+  note: string;
+  killLine: string[];
+  board: string[]; // the board as the command line prints it
+}
+export interface AiReplay {
+  runs: number;
+  killByTurnPercent: { turn: number; percent: number }[]; // turns 4 to 10
+  shownKillTurn: number | null;
+  shownGameLines: string[];
+}
+
+// ---------------------------------------------------------------- editing lists
+/** GET /api/decks/<deck>/list-text/<list> */
+export interface ListTextAnswer {
+  deck: string;
+  list: string;
+  text: string; // the file as it is
+  needsConfirm: boolean; // decklist.txt or lists/proposed.txt
+}
+/** POST /api/decks/<deck>/list-check: the text as a list, compared with the list the edit started from. Saves nothing. */
+export interface ListCheckRequest {
+  text: string;
+  baseList: string;
+}
+export interface ListCheckAnswer {
+  decklist: DecklistAnswer; // count (100?), missing, generic, sections
+  cardsOut: string[]; // in the base list, not in the text (by copies)
+  cardsIn: string[];
+  /** The cards both share are in another order: the hands dealt differ beyond the swapped cards. */
+  isOrderChanged: boolean;
+}
+/** POST /api/decks/<deck>/list-save: answers the saved list's DecklistAnswer. */
+export interface SaveListRequest {
+  list: string; // "lists/<name>.txt", or an existing list
+  text: string;
+  replaceExisting: boolean; // needed for any list that exists
+  confirmedProtected: boolean; // also needed for decklist.txt and lists/proposed.txt
+}
+
+// ---------------------------------------------------------------- a card's print
+/** A print as a decklist line names it, in Archidekt's form: "1x Sol Ring (cmm) 400". */
+export interface CardPrintRef {
+  set: string; // lower case
+  collectorNumber: string;
+}
+export interface CardPrint extends CardPrintRef {
+  scryfallId: string;
+  setName: string;
+  releasedAt: string;
+}
+/** GET /api/cards/prints?name=: every print, newest first (503 with an ErrorAnswer when Scryfall can't be reached). */
+export type CardPrintsAnswer = CardPrint[];
+/** POST /api/decks/<deck>/list-print: answers the list's DecklistAnswer. */
+export interface SetPrintRequest {
+  list: string;
+  card: string;
+  print: CardPrintRef | null; // null: back to the default print
+  confirmedProtected: boolean;
+}
+// DecklistCard gains `print?: CardPrintRef`; its scryfallId is then that print's.
+```
+
+### Rules per feature
+
+- **Editing lists.** The file is text and stays text: the page never sorts, regroups or rewrites lines; the server saves the text as sent (with one newline at the end). `DecklistAnswer` groups cards, so it can't be the editor's model. A new list is `lists/<name>.txt` (letters, digits, `-`, `_`), a new path check, since `resolveListFile` requires the file to exist. Saving refuses with a 409 and a message when a needed flag is missing. The page then asks in a Material dialog (never the browser's `confirm`), naming the file and what it is ("decklist.txt is the built deck"; "lists/proposed.txt holds the approved swaps"), and sends again with the flag. `lists/cuts/` cannot be saved to. After saving, `addMissingCards([file])` adds new cards from the bulk data, as a run does. The check panel shows the count (red unless 100), the cards out and in, missing and generic cards, and a warning when `isOrderChanged`. That needs `loadDecklist` split into `parseDecklistText(text)` and the file read (IDENTICAL).
+- **One line parser.** `parseDecklistLine(line) → { count, name, print? } | null` in `engine/cards/`, used by `loadDecklist` and `cutVariant`, the only two readers of a decklist line today (checked 2026-12-05). `cutVariant` has its own regex now (it does not split `A // B`), so it then reads double-faced cards right too. No list has a print today, so every deck stays IDENTICAL.
+- **Prints.**
+  - Scryfall's search: `q=!"<name>"`, `unique=prints`, `order=released`, following `has_more`, with the User-Agent `card-images.ts` sends.
+  - It is cached in `data/scryfall/prints.json` (name → prints; not in git). The cache is filled when the panel opens a card, and when a list names a print it has not seen.
+  - The id of a named print comes from that cache. Offline, the default print shows.
+  - Setting a print rewrites only the lines naming that card: the suffix changes, nothing else does.
+  - The image route already takes `?print=<scryfall id>`.
+  - The viewer and the Games page keep the default prints (see question 3).
+
+### Build order (Sonnet 5.5, one commit each)
+
+Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng test`), `ng build`, checked at 390 px (no page scrolls sideways), and `npm run verify` ending VERIFY OK. B1, B2, B3 and B5 touch `engine/`, so verify runs every deck: ask Pontus eco or full power. Keep page logic in plain functions with specs (`rank-tables.ts`, `hands-tables.ts`, `analysis-rows.ts`), each result in its own component next to `goldfish-result.ts`; `simulate.ts` (298 lines) must not grow past about 400.
+
+| # | What | Status |
+|---|---|---|
+| B1 | `--hands` and `--rank`: the engine split (output IDENTICAL), the two run modes, the Simulate toggle, both result tables | after P |
+| B2 | `--cut`: `writeCutVariants`, the run mode, the card picker and replacement, the compare tables with "Each card replaced by 1 <land>" | after B1 |
+| B3 | `--analyze`: the split with `eventIndex`, the worker, the run mode, the analysis page, viewer links | after B1 |
+| B4 | Editing lists: the parser split, text / check / save routes, the edit page and its dialogs | after P |
+| B5 | Prints: `parseDecklistLine` with prints, the prints route and cache, the panel, `list-print` (uses B4's confirm) | after B4 |
+
+When all are done: update `README.md` (the app's pages) and roadmap step 4's "Left for later".
+
+### Questions for Pontus
+
+1. **Prints in `decklist.txt`.** It matters most there (the built deck's images), and the rules say never to overwrite it without asking. A print suffix changes neither the cards nor their order, so no result changes. May it be set behind the same confirm dialog?
+2. **Archidekt's form.** The design writes `1x Sol Ring (cmm) 400` (set code in brackets, then the collector number), which is the form I believe Archidekt imports and exports; no list in the repo has one to compare with. Can you confirm by importing one such line into Archidekt (or paste an export with prints), before B5?
+3. **Prints elsewhere.** Should the game viewer show the deck's chosen prints too? The design says no for now: a game log names cards, not prints, so it would need the log's list.
+4. **Logging.** Rank, cut, hands and analyze runs keep nothing in `session-logs/`, as on the command line. Fine, or should their reports be kept for the Games page?
