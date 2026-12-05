@@ -272,7 +272,7 @@ Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng 
 | B4 | Editing lists: the parser split, text / check / save routes, the edit page and its dialogs | after P |
 | B5 | Prints: `parseDecklistLine` with prints, the prints route and cache, the panel, setting a print in every list of the deck (with B4's confirm), the deck's prints in the viewer | after B4 |
 
-B1, for the next tasks: `buildRankReport` / `buildHandsReport` with their printers; the server's one-list runs are in `runs.ts` ("rank and hands", `createReportRunFolder` keeps a report without games: `mode` stays `goldfish`, the Games page picks the view by `report.kind`); the page's `mode` is in the form model and the URL; `ResultColumn` has the units `gain`, `points` and `count`.
+B1, for the next tasks: `buildRankReport` / `buildHandsReport` with their printers; the server's one-list runs are in `runs.ts` ("rank and hands", `createReportRunFolder` keeps a report without games: `mode` stays `goldfish`, the Games page picks the view by `report.kind`); the page's `mode` is in the form model and the URL; `ResultColumn` has the units `gain`, `points` and `count`. At 390 px the three-button mode toggle already takes about 325 of 358 px, so B2's "Cut test" button needs the toggle to wrap or shorter labels.
 
 When all are done: update `README.md` (the app's pages) and roadmap step 4's "Left for later".
 
