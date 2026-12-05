@@ -18,7 +18,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 
 | # | Task | What | Model | Status |
 |---|---|---|---|---|
-| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Design written 2026-12-05; waits for P (four questions at the end of U4) |
+| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Design approved 2026-12-06 (Pontus's answers under U4); next B1 |
 
 ## How to read this plan
 
@@ -48,7 +48,7 @@ Rules for every task:
 
 Opus 5.5 design (below, written 2026-12-05), then Sonnet 5.5 builds it in five commits (B1 to B5). Roadmap step 4 lists what is still only on the command line: `--rank`, `--cut`, `--hands`, `--analyze`, editing lists, and picking the print of a card for its image.
 
-**Status: the design waits for Pontus** (the questions at the end). Nothing is built until he approves it.
+**Status: approved by Pontus on 2026-12-06** (his answers are at the end and are worked into the design). Next: B1.
 
 ### Where each one goes
 
@@ -58,7 +58,7 @@ Opus 5.5 design (below, written 2026-12-05), then Sonnet 5.5 builds it in five c
 | `--cut`'s cards | Simulate, Cut test | Cards are picked from the chosen list's nonland cards (chips with autocomplete, no free text, no suggestions, nothing pre-filled from the rank table: cuts wait for Pontus). The replacement is a select of the list's basic lands, defaulting to the one with the most copies (the command line's default, Island, is wrong for decks without blue). |
 | `--analyze` | Games, real logs | Each real log row gets an **Analyze** button that opens `games/real/:deck/:file/analysis`: a list picker (default the deck's default list, kept in `?list=`), AI runs (default 200), Start. The result: one summary line (log ends turn N, first kill found turn M), a warning for cards in the log that are not in the list, the turns as rows (turns with a kill are open and marked), each check with **Open in viewer** (`games/real/:deck/:file?line=<eventIndex + 1>`), the AI replay's "kill by turn" table, and the one shown AI replay as text in a fold. |
 | Editing lists | Decks, the deck page | **Edit** and **New list from this** next to "Simulate this list" open `decks/:deck/edit?list=`: a plain text area holding the file as it is, a check panel beside it (below on a phone), and Save. |
-| A card's print | Decks, the deck page | Clicking a card opens a side panel (full width on a phone) with the card's prints as small images, the chosen one marked. Picking one saves it into the list file. |
+| A card's print | Decks, the deck page | Clicking a card opens a side panel (full width on a phone) with the card's prints as small images, the chosen one marked. Picking one sets it for the whole deck: every list of the deck that names the card gets it (see Prints). |
 
 Stays on the command line (roadmap step 4's "Left for later" says so when U4 is done): the pod's `--rank` (`--rank-save`, `--rank-merge`), `--regress`, `--trace` and the card data commands.
 
@@ -77,7 +77,7 @@ Today `rank`, `cuts`, `printHands` and the analyzer print as they go, and `rank`
 
 - Rank, cut, hands and analyze are runs: one at a time, with progress and Stop, through `POST /api/runs`, like goldfish and pod. `gamesTotal`: rank `games`; hands `2 × games` (sevens, then a mulligan to six); cut `games × (1 + cards)`; analyze `turns of the log + aiRuns` (progress counts checked turns, then replays).
 - The analyzer is synchronous and takes up to about 27 s (Sam & Frodo's longest log; Mike 19 s; others under 1 s, measured 2026-12-05). It must not run on the server's thread: it runs in one worker thread (the runner's worker pattern), and Stop ends that worker.
-- Like the command line, these runs write no session logs and save no report: `runFolders` stays empty, and the report lives in `RunState` until the next run.
+- These runs log no games (as on the command line; logging would slow the run), but they keep their report: when the run is done the server makes a run folder with `createRunFolder` and writes only `run.json` and the report (`writeRunReport`). That is one small file at the end, and adds no time to the run. The Games page lists it with no games and shows its report with the same result components as Simulate. Pontus wants this only if it is easy: if the folder code or the Games page needs more than small changes for a run without games, the task leaves the report out, says so, and adds it to "Left for later".
 - Cut writes its variant lists to `lists/cuts/` as today. The deck page does not list that folder.
 
 ### The API (`app/api-types.ts`)
@@ -222,7 +222,7 @@ export interface SaveListRequest {
 }
 
 // ---------------------------------------------------------------- a card's print
-/** A print as a decklist line names it, in Archidekt's form: "1x Sol Ring (cmm) 400". */
+/** A print as a decklist line names it, in Archidekt's form: "1x Sisay, Weatherlight Captain (sld) 2778". */
 export interface CardPrintRef {
   set: string; // lower case
   collectorNumber: string;
@@ -234,13 +234,14 @@ export interface CardPrint extends CardPrintRef {
 }
 /** GET /api/cards/prints?name=: every print, newest first (503 with an ErrorAnswer when Scryfall can't be reached). */
 export type CardPrintsAnswer = CardPrint[];
-/** POST /api/decks/<deck>/list-print: answers the list's DecklistAnswer. */
+/** POST /api/decks/<deck>/prints: sets a card's print in every list of the deck; answers the deck's prints. */
 export interface SetPrintRequest {
-  list: string;
   card: string;
   print: CardPrintRef | null; // null: back to the default print
-  confirmedProtected: boolean;
+  confirmedProtected: boolean; // needed when decklist.txt or lists/proposed.txt name the card
 }
+/** GET /api/decks/<deck>/prints: card name → the Scryfall id of the deck's print (only cards with a chosen print). */
+export type DeckPrintsAnswer = Record<string, string>;
 // DecklistCard gains `print?: CardPrintRef`; its scryfallId is then that print's.
 ```
 
@@ -252,11 +253,12 @@ export interface SetPrintRequest {
   - Scryfall's search: `q=!"<name>"`, `unique=prints`, `order=released`, following `has_more`, with the User-Agent `card-images.ts` sends.
   - It is cached in `data/scryfall/prints.json` (name → prints; not in git). The cache is filled when the panel opens a card, and when a list names a print it has not seen.
   - The id of a named print comes from that cache. Offline, the default print shows.
-  - Setting a print rewrites only the lines naming that card: the suffix changes, nothing else does.
+  - **One print per card per deck** (Pontus: every list of a deck shares its prints). The deck's prints are read from its lists: `decklist.txt` first, then `lists/proposed.txt`, then the other lists by name; the first print named for a card wins. `lists/cuts/` is left out.
+  - Setting a print writes the suffix on every line that names the card, in every list of the deck except `lists/cuts/`. Nothing else in a line or a file changes. One confirm dialog covers the whole write when `decklist.txt` or `lists/proposed.txt` is among the files (Pontus said yes to prints in `decklist.txt` behind the confirm).
   - The image route already takes `?print=<scryfall id>`.
-  - An Archidekt export may split one card over two lines with two prints (basics). B5 decides from Pontus's export (question 2) whether `prints` keeps one per name or one per line.
+  - A file that names two prints for one card (Archidekt can split basics that way): the first one counts, as above.
   - A saved game's replay compares its list file's hash (`hashOfFile`, `game-log-replay.ts`): a print change makes older logs of that list say the list changed. Results do not change.
-  - The viewer and the Games page keep the default prints (see question 3).
+  - The game viewer shows each player's deck prints, from `GET /api/decks/<deck>/prints` for each player's `deckName` (a real log: the deck in its URL). Game logs do not record prints.
 
 ### Build order (Sonnet 5.5, one commit each)
 
@@ -268,13 +270,13 @@ Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng 
 | B2 | `--cut`: `writeCutVariants`, the run mode, the card picker and replacement, the compare tables with "Each card replaced by 1 <land>" | after B1 |
 | B3 | `--analyze`: the split with `eventIndex`, the worker, the run mode, the analysis page, viewer links | after B1 |
 | B4 | Editing lists: the parser split, text / check / save routes, the edit page and its dialogs | after P |
-| B5 | Prints: `parseDecklistLine` with prints, the prints route and cache, the panel, `list-print` (uses B4's confirm) | after B4 |
+| B5 | Prints: `parseDecklistLine` with prints, the prints route and cache, the panel, setting a print in every list of the deck (with B4's confirm), the deck's prints in the viewer | after B4 |
 
 When all are done: update `README.md` (the app's pages) and roadmap step 4's "Left for later".
 
-### Questions for Pontus
+### Pontus's answers (2026-12-06)
 
-1. **Prints in `decklist.txt`.** It matters most there (the built deck's images), and the rules say never to overwrite it without asking. A print suffix changes neither the cards nor their order, so no result changes. May it be set behind the same confirm dialog?
-2. **Archidekt's form.** The design writes `1x Sol Ring (cmm) 400` (set code in brackets, then the collector number), which is the form I believe Archidekt imports and exports; no list in the repo has one to compare with. Can you confirm by importing one such line into Archidekt (or paste an export with prints), before B5?
-3. **Prints elsewhere.** Should the game viewer show the deck's chosen prints too? The design says no for now: a game log names cards, not prints, so it would need the log's list.
-4. **Logging.** Rank, cut, hands and analyze runs keep nothing in `session-logs/`, as on the command line. Fine, or should their reports be kept for the Games page?
+1. Prints in `decklist.txt`: yes, behind the confirm dialog.
+2. Archidekt's form, from his export: `1x Sisay, Weatherlight Captain (sld) 2778` (set code in lower case in brackets, then the collector number). The design uses it.
+3. The viewer should show prints, without logging them: it takes them from the deck. A deck has one print per card, shared by all its lists.
+4. Keep the reports of rank, cut, hands and analyze runs if it is easy and adds no time to a run, otherwise later.
