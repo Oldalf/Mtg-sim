@@ -68,6 +68,7 @@ import { CREATURE_SPELLS } from './creature-spells';
 import { BLACK_MANA } from './black-mana';
 import { MANA_SOURCES } from './mana-sources';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
+import { UNTAPPERS } from './untappers';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -320,6 +321,11 @@ export interface CardRules {
   ): number | { power: number; toughness: number };
   /** While it is on the battlefield: the keywords our creatures have from it (Lavaleaper: haste). */
   givesOurCreaturesKeywords?(game: GameCore, permanent: Permanent): string[];
+  /** While it is on the battlefield: we may activate our creatures' abilities, mana abilities too, as though they had
+   *  haste (Tyvar, Shang-Chi). Not haste: they still can't attack. GameCore.mayActivateAsThoughHaste asks it. */
+  letsOurCreaturesActivateAsThoughHaste?: boolean;
+  /** It has all activated abilities of our creatures with another name (Marvin): activated-abilities.ts. */
+  hasActivatedAbilitiesOfOurOtherCreatures?: boolean;
   /** While it is on the battlefield: the keywords one creature of ours has from it (Ardyn: Demons have menace,
    *  lifelink and haste). GameCore.hasOwnKeyword asks it. */
   keywordsItGivesTo?(
@@ -603,6 +609,7 @@ for (const rules of [
   ...BLACK_MANA,
   ...MANA_SOURCES,
   ...TUTORS_ONTO_BATTLEFIELD,
+  ...UNTAPPERS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -1047,6 +1054,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.manaMultiplier !== undefined ||
       rules.powerAndToughnessBonus !== undefined ||
       rules.givesOurCreaturesKeywords !== undefined ||
+      rules.letsOurCreaturesActivateAsThoughHaste !== undefined ||
       rules.keywordsItGivesTo !== undefined ||
       rules.givesOurCreaturesKeywordsFromGraveyard !== undefined ||
       rules.costReduction !== undefined ||

@@ -1,0 +1,190 @@
+/**
+ * Untaps, haste and Mount Doom, added for Sisay (cEDH, step 13 C2d): Ioreth of the Healing House, Formidable
+ * Speaker's untap, Marvin (the activated abilities of our other creatures), Tyvar and Shang-Chi ("as though they had
+ * haste": GameCore.mayActivateAsThoughHaste), Samut (haste), Derevi's untap, Emiel's blink, Teferi, Who Slows the
+ * Sunset's +1, and Mount Doom's damage.
+ *
+ * What an untap untaps: the permanents the deck passes as `chosen` to activateAbility, else the deck's choice
+ * GameCore.permanentsToUntap (a trigger, Derevi's, always asks it). The deck's loops (decks/sisay/loops.ts) use the
+ * abilities' names: 'untap ...' for an untap, 'blink' for Emiel's, 'damage' for Mount Doom's.
+ */
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
+import { blink, bestCreatureToBlink } from '../game/blink';
+import type { CardRules } from './card-rules';
+
+export const IORETH = 'Ioreth of the Healing House';
+export const FORMIDABLE_SPEAKER = 'Formidable Speaker';
+export const MARVIN = 'Marvin, Murderous Mimic';
+export const MOUNT_DOOM = 'Mount Doom';
+
+const isLegendaryCreature = (permanent: Permanent) =>
+  permanent.isCreature && permanent.card.types.has('legendary');
+
+/** Untaps up to `count` permanents that pass `allowed`: the deck's picks in `chosen`, else GameCore.permanentsToUntap.
+ *  `source` names the card for the log. */
+export function untapPermanents(
+  game: GameCore,
+  source: Permanent,
+  chosen: Permanent[],
+  count: number,
+  allowed: (permanent: Permanent) => boolean,
+): void {
+  const targets = chosen.length
+    ? chosen.filter(allowed).slice(0, count)
+    : game.permanentsToUntap(source, count, allowed);
+  if (!targets.length) return;
+  for (const target of targets) target.tapped = false;
+  game.say(
+    source.card,
+    `untaps ${targets.map((target) => target.card.name).join(' and ')}`,
+  );
+}
+
+/** "Untap another target permanent." */
+const anotherPermanent = (source: Permanent) => (permanent: Permanent) =>
+  permanent !== source;
+
+export const UNTAPPERS: CardRules[] = [
+  {
+    names: [IORETH],
+    activatedAbilities: [
+      {
+        name: 'untap one',
+        tapsIt: true,
+        resolve(game, source, chosen) {
+          untapPermanents(game, source, chosen, 1, anotherPermanent(source));
+        },
+      },
+      {
+        name: 'untap two legends',
+        tapsIt: true,
+        resolve(game, source, chosen) {
+          untapPermanents(
+            game,
+            source,
+            chosen,
+            2,
+            (permanent) =>
+              permanent !== source && isLegendaryCreature(permanent),
+          );
+        },
+      },
+    ],
+  },
+  {
+    // it has all activated abilities of our creatures with another name (engine/game/activated-abilities.ts)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: their mana abilities are not copied (Marvin makes no mana of his own).
+    names: [MARVIN],
+    hasActivatedAbilitiesOfOurOtherCreatures: true,
+  },
+  {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its mana (two of one colour, only for creatures' abilities) is not modelled.
+    names: ['Shang-Chi, Master of Kung Fu'],
+    letsOurCreaturesActivateAsThoughHaste: true,
+  },
+  {
+    names: ["Samut, Hazoret's Champion"],
+    givesOurCreaturesKeywords: () => ['haste'],
+  },
+  {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: -2 (mill three, a creature with mana value 2 or less back) is never chosen.
+    names: ['Tyvar, Jubilant Brawler'],
+    letsOurCreaturesActivateAsThoughHaste: true,
+    startingLoyalty: 3,
+    activatedAbilities: [
+      {
+        name: '+1',
+        loyalty: 1,
+        resolve(game, tyvar, chosen) {
+          untapPermanents(
+            game,
+            tyvar,
+            chosen,
+            1,
+            (permanent) => permanent.isCreature,
+          );
+        },
+      },
+    ],
+    chooseLoyaltyAbility: () => '+1',
+  },
+  {
+    // +1: untap up to one artifact, one creature and one land of ours, gain 2 life
+    // CHECK WHEN ANOTHER DECK PLAYS IT: -2 (one of the top three to hand) and -7 (the emblem) are never chosen.
+    names: ['Teferi, Who Slows the Sunset'],
+    startingLoyalty: 4,
+    activatedAbilities: [
+      {
+        name: '+1',
+        loyalty: 1,
+        resolve(game, teferi, chosen) {
+          for (const isOfType of [
+            (permanent: Permanent) => permanent.card.types.has('artifact'),
+            (permanent: Permanent) => permanent.isCreature,
+            (permanent: Permanent) => permanent.land !== null,
+          ])
+            untapPermanents(game, teferi, chosen.filter(isOfType), 1, isOfType);
+          game.gainLife(2);
+        },
+      },
+    ],
+    chooseLoyaltyAbility: () => '+1',
+  },
+  {
+    // as it enters (and when our creature deals combat damage to a player): untap a permanent (tapping one of the
+    // opponents' is not modelled)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its command zone ability (it is in the library here) is not modelled.
+    names: ['Derevi, Empyrial Tactician'],
+    onEnter(game, derevi) {
+      untapPermanents(game, derevi, [], 1, () => true);
+    },
+    onOurCreaturesDealCombatDamage(game, derevi) {
+      untapPermanents(game, derevi, [], 1, () => true);
+    },
+  },
+  {
+    // {3}: blink another creature of ours
+    // CHECK WHEN ANOTHER DECK PLAYS IT: {G/W} for a +1/+1 counter on a creature that enters is never paid.
+    names: ['Emiel the Blessed'],
+    activatedAbilities: [
+      {
+        name: 'blink',
+        manaCost: '{3}',
+        canActivate: (game, emiel, chosen) =>
+          chosen.length
+            ? chosen[0] !== emiel && chosen[0].isCreature
+            : bestCreatureToBlink(game, (creature) => creature !== emiel) !==
+              null,
+        resolve(game, emiel, chosen) {
+          const creature =
+            chosen[0] ??
+            bestCreatureToBlink(game, (creature) => creature !== emiel);
+          if (creature && game.battlefield.includes(creature))
+            blink(game, creature);
+        },
+      },
+    ],
+  },
+  {
+    // {1}{B}{R}, {T}: 1 damage to each opponent
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its sweep ({5}{B}{R}, sacrifice it and a legendary artifact) is not modelled.
+    names: [MOUNT_DOOM],
+    activatedAbilities: [
+      {
+        name: 'damage',
+        manaCost: '{1}{B}{R}',
+        tapsIt: true,
+        resolve(game) {
+          game.withCardDealingDamage(MOUNT_DOOM, () => {
+            for (let i = 0; i < game.life.length; i++)
+              if (game.isOpponentAlive(i)) game.damageOpponent(i, 1);
+          });
+          game.say(
+            `Mount Doom: 1 damage to each opponent, ${game.describeOpponentLife()}`,
+          );
+        },
+      },
+    ],
+  },
+];

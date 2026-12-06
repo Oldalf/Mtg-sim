@@ -15,6 +15,7 @@ import {
   VAMPIRIC_TUTOR,
 } from './cards';
 import type { SisayGame } from './game';
+import { goForTheLoops, mayHaveLoop } from './loops';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import {
@@ -48,6 +49,8 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
   [NATURES_RHYTHM]: { isGreenOnly: false, score: 72 },
   [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
 };
+/** The loops come before everything else. */
+const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
 const SISAY_SEARCH_SCORE = 90;
 /** Summoner's Pact is cast once we can pay its {2}{G}{G} at the next upkeep with mana to spare. */
@@ -65,6 +68,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       false,
       () => game.castPerm(commander, true),
     );
+  addLoopCandidate(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
@@ -89,6 +93,13 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     );
   }
   return candidates;
+}
+
+/** The loops (loops.ts), first of all: a free action that looks for them and plays them (false when there are
+ *  none; a position is searched once). */
+function addLoopCandidate(game: SisayGame, add: AddCandidate): void {
+  if (mayHaveLoop(game))
+    add(LOOP_SCORE, new Cost(), false, () => goForTheLoops(game));
 }
 
 /** The end step window of the opponents' turns: Sisay's search, then the instant tutors. */

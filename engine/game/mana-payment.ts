@@ -95,6 +95,16 @@ export function manaSourceKindOf(
   ignoreSick: boolean,
   ignoreEnergybending: boolean,
 ): string | null {
+  // a creature with haste, or one we may activate as though it had (Tyvar), taps for mana the turn it entered
+  if (
+    permanent.sick &&
+    !ignoreSick &&
+    permanent.isCreature &&
+    (game.mayActivateAsThoughHaste() ||
+      game.hasOwnKeyword(permanent, 'haste') ||
+      game.ourCreaturesHave('haste'))
+  )
+    ignoreSick = true;
   if (permanent.card === TREASURE)
     return game.isKeepingExpendableManaBack ? null : 'A';
   if (permanent.card === ELDRAZI_SPAWN)

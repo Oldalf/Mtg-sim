@@ -11,6 +11,7 @@ import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
 import { SACRIFICE_A_CREATURE } from './creature-spells';
+import { FORMIDABLE_SPEAKER, untapPermanents } from './untappers';
 
 export const SISAY = 'Sisay, Weatherlight Captain';
 /** What Summoner's Pact costs at our next upkeep (we lose the game if we can't pay). */
@@ -198,13 +199,29 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
     },
   },
   {
-    // it may discard a card (the one we want least) to find a creature card; its untap ability is the deck's to use
-    names: ['Formidable Speaker'],
+    // it may discard a card (the one we want least) to find a creature card; {1}, {T}: untap another permanent
+    names: [FORMIDABLE_SPEAKER],
     onEnter(game) {
       if (!game.hand.length) return;
       game.discard(1);
       game.doTutor((card) => card.isCreature, false);
     },
+    activatedAbilities: [
+      {
+        name: 'untap one for {1}',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game, speaker, chosen) {
+          untapPermanents(
+            game,
+            speaker,
+            chosen,
+            1,
+            (permanent) => permanent !== speaker,
+          );
+        },
+      },
+    ],
   },
 ];
 

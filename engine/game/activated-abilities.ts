@@ -21,6 +21,27 @@ export function abilityNamed(
   );
 }
 
+/** The permanent's ability of this name, also one it has from another card (Marvin: the activated abilities of our
+ *  other creatures with another name, loyalty abilities aside), or undefined. */
+export function abilityOfPermanent(
+  game: GameCore,
+  permanent: Permanent,
+  abilityName: string,
+): ActivatedAbility | undefined {
+  const ownAbility = abilityNamed(permanent, abilityName);
+  if (
+    ownAbility ||
+    !rulesOf(permanent.card)?.hasActivatedAbilitiesOfOurOtherCreatures
+  )
+    return ownAbility;
+  for (const creature of game.creatures()) {
+    if (creature.card.name === permanent.card.name) continue;
+    const ability = abilityNamed(creature, abilityName);
+    if (ability && ability.loyalty === undefined) return ability;
+  }
+  return undefined;
+}
+
 /** Can this ability of the permanent be activated now: it is on the battlefield, its costs can be paid and the card
  *  allows it? (The mana is checked without paying.) */
 export function canActivateAbility(
@@ -51,7 +72,7 @@ export function activateAbility(
   abilityName: string,
   chosen: Permanent[] = [],
 ): boolean {
-  const ability = abilityNamed(permanent, abilityName);
+  const ability = abilityOfPermanent(game, permanent, abilityName);
   if (!ability || !canActivateAbility(game, permanent, ability, chosen))
     return false;
   // {T} first: a permanent that makes mana can't also tap for its own ability's mana (Dungeon Map)
@@ -159,7 +180,7 @@ export function abilityManaCostNow(
   permanent: Permanent,
   abilityName: string,
 ): Cost | null {
-  const manaCost = abilityNamed(permanent, abilityName)?.manaCost;
+  const manaCost = abilityOfPermanent(game, permanent, abilityName)?.manaCost;
   return manaCost ? manaCostNow(game, permanent, manaCost) : null;
 }
 
@@ -195,12 +216,14 @@ function hasUsedLoyaltyAbilityThisTurn(
   return permanent.loyaltyAbilityTurn === game.turn;
 }
 
-/** A creature can't pay {T} the turn it came under our control, unless it has haste. */
+/** A creature can't pay {T} the turn it came under our control, unless it has haste or we may activate its abilities
+ *  as though it had (Tyvar). */
 function isSummoningSick(game: GameCore, permanent: Permanent): boolean {
   return (
     permanent.card.isCreature &&
     permanent.sick &&
     !game.hasOwnKeyword(permanent, 'haste') &&
-    !game.ourCreaturesHave('haste')
+    !game.ourCreaturesHave('haste') &&
+    !game.mayActivateAsThoughHaste()
   );
 }

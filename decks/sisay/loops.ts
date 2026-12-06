@@ -1,0 +1,433 @@
+/**
+ * Sisay's endless loops: endless mana, then endless untaps of Mount Doom. The check asks what the board can do, not
+ * which named combo is out. It tries short rounds of the loop pieces' abilities (an untap, Emiel's blink, Mount Doom's
+ * damage: their rules are the engine's, engine/card-rules/untappers.ts) on copies of the game:
+ *
+ * - a mana round comes back to the same pieces tapped and untapped with more mana than before (Derevi blinked by
+ *   Emiel untapping a big Selvala; Ioreth and Marvin untapping each other and a legend that makes mana);
+ * - a damage round comes back to the same pieces with the opponents lower.
+ *
+ * Then it plays them for real: mana rounds until a damage round can be paid, then the damage round, three times. If
+ * each real round did what the copy said, the rest is shortcut: the opponents lose the life they have left to Mount
+ * Doom. With endless mana and no damage round yet, Sisay fetches legends first (her search costs WUBRG).
+ *
+ * A piece's mana is never spent on a cost while a round is played (SisayGame.loopPieceNames): an untapper tapped for
+ * mana would break the round.
+ */
+import { rulesOf } from '../../engine/card-rules/card-rules';
+import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
+import { Cost } from '../../engine/cards/cards';
+import { abilityOfPermanent } from '../../engine/game/activated-abilities';
+import { Permanent } from '../../engine/game/game-types';
+import type { SisayGame } from './game';
+
+/** One step of a round: a permanent's ability with its picks, by card name (the pieces are legends). */
+export interface LoopMove {
+  source: string;
+  ability: string;
+  targets: string[];
+  /** For a blink: what the blinked creature untaps as it enters (Derevi). */
+  untapOnEnter: string | null;
+}
+
+/** A round found on a copy: the moves to play once, then the moves that repeat. */
+export interface Round {
+  setup: LoopMove[];
+  repeat: LoopMove[];
+}
+
+/** The abilities a round is made of (by the engine's names). */
+const isLoopAbility = (abilityName: string) =>
+  abilityName.startsWith('untap') ||
+  abilityName === 'blink' ||
+  abilityName === 'damage';
+
+const MOST_MOVES_IN_A_ROUND = 4;
+const MOST_POSITIONS_TRIED = 3000;
+/** How many mana rounds may be played to pay for one damage round or one search. */
+const MOST_MANA_ROUNDS_FOR_ONE_PAYMENT = 30;
+const DAMAGE_ROUNDS_PLAYED_FOR_REAL = 3;
+/** The damage round is looked for with mana to spare: this many mana rounds first (on a copy). */
+const MANA_ROUNDS_BEFORE_DAMAGE_SEARCH = 10;
+const MOST_SISAY_SEARCHES = 10;
+const SISAY_SEARCH_COST = Cost.parse('{W}{U}{B}{R}{G}');
+
+// ================================================================ the pieces
+/** The loop abilities a permanent has now: its own, and for Marvin those of our other creatures. */
+export function loopAbilitiesOf(
+  game: SisayGame,
+  permanent: Permanent,
+): string[] {
+  const names = new Set<string>();
+  const addFrom = (owner: Permanent) => {
+    for (const ability of rulesOf(owner.card)?.activatedAbilities ?? [])
+      if (ability.loyalty === undefined && isLoopAbility(ability.name))
+        names.add(ability.name);
+  };
+  addFrom(permanent);
+  if (rulesOf(permanent.card)?.hasActivatedAbilitiesOfOurOtherCreatures)
+    for (const creature of game.creatures())
+      if (creature.card.name !== permanent.card.name) addFrom(creature);
+  return [...names];
+}
+
+/** Our permanents with a loop ability (Ioreth, Marvin, Emiel, Formidable Speaker, Mount Doom). */
+function loopPieces(game: SisayGame): Permanent[] {
+  return game.battlefield.filter(
+    (permanent) => loopAbilitiesOf(game, permanent).length > 0,
+  );
+}
+
+/** Could a round repeat at all: two untappers (they untap each other), or a blink and a creature with an enter
+ *  trigger (Emiel and Derevi); and Mount Doom or Sisay to use the mana? A cheap check before the search. */
+export function mayHaveLoop(game: SisayGame): boolean {
+  if (!game.isOnBattlefield(MOUNT_DOOM) && !game.sisay()) return false;
+  let untappers = 0;
+  let hasBlink = false;
+  for (const permanent of game.battlefield) {
+    const abilities = loopAbilitiesOf(game, permanent);
+    if (abilities.some((abilityName) => abilityName.startsWith('untap')))
+      untappers++;
+    if (abilities.includes('blink')) hasBlink = true;
+  }
+  const hasCreatureWithEnterTrigger = () =>
+    game.creatures().some((creature) => !!rulesOf(creature.card)?.onEnter);
+  return untappers >= 2 || (hasBlink && hasCreatureWithEnterTrigger());
+}
+
+// ================================================================ a position
+/** How much mana a source makes in one tap ('A3' three, '+WG' two, 'C2' two, others one). */
+function manaAmount(kind: string): number {
+  const counted = /^[AC](\d+)$/.exec(kind);
+  if (counted) return Number(counted[1]);
+  if (kind.startsWith('+')) return kind.length - 1;
+  return 1;
+}
+
+/** The mana we could have now: the pool, and what our untapped sources (not the pieces) make. */
+function manaAvailable(game: SisayGame): number {
+  let mana = Object.values(game.pool).reduce((total, amount) => total + amount);
+  for (const permanent of game.battlefield) {
+    if (permanent.tapped) continue;
+    const kind = game.manaSourceKind(permanent);
+    if (kind !== null) mana += manaAmount(kind);
+  }
+  return mana;
+}
+
+/** The pieces, tapped or not: a round must bring them back as they were. */
+function piecesState(game: SisayGame): string {
+  return loopPieces(game)
+    .map((piece) => `${piece.card.name}:${piece.tapped ? 'T' : 'U'}`)
+    .sort()
+    .join('|');
+}
+
+/** What a search for the loops depends on: the turn, our permanents (tapped, summoning sick) and the mana in the
+ *  pool. */
+function loopPositionKey(game: SisayGame): string {
+  return (
+    `${game.turn}:` +
+    game.battlefield
+      .map(
+        (permanent) =>
+          `${permanent.card.name}:${+permanent.tapped}${+permanent.sick}`,
+      )
+      .join('|') +
+    JSON.stringify(game.pool)
+  );
+}
+
+const totalLife = (game: SisayGame) =>
+  game.life.reduce((total, life) => total + Math.max(0, life), 0);
+
+interface Position {
+  pieces: string;
+  mana: number;
+  life: number;
+}
+
+const positionOf = (game: SisayGame): Position => ({
+  pieces: piecesState(game),
+  mana: manaAvailable(game),
+  life: totalLife(game),
+});
+
+// ================================================================ moves
+/** Our three biggest mana sources, biggest first. */
+function biggestManaSources(game: SisayGame): Permanent[] {
+  const sources: { permanent: Permanent; amount: number }[] = [];
+  for (const permanent of game.battlefield) {
+    const kind = game.manaSourceKind(permanent, true);
+    if (kind !== null) sources.push({ permanent, amount: manaAmount(kind) });
+  }
+  return sources
+    .sort((first, second) => second.amount - first.amount)
+    .slice(0, 3)
+    .map((source) => source.permanent);
+}
+
+/** The moves that can be tried now. An untap aims at a tapped piece or one of our two biggest mana sources (an
+ *  untapped one is tapped for its mana first). */
+function movesNow(game: SisayGame): LoopMove[] {
+  const moves: LoopMove[] = [];
+  const pieces = loopPieces(game);
+  const manaSources = biggestManaSources(game);
+  const untapTargets = (source: Permanent) => [
+    ...pieces.filter((piece) => piece !== source && piece.tapped),
+    ...manaSources.filter((permanent) => permanent !== source).slice(0, 2),
+  ];
+  for (const source of pieces) {
+    for (const ability of loopAbilitiesOf(game, source)) {
+      const add = (targets: Permanent[], untapOnEnter: string | null = null) =>
+        moves.push({
+          source: source.card.name,
+          ability,
+          targets: targets.map((target) => target.card.name),
+          untapOnEnter,
+        });
+      if (ability === 'damage') add([]);
+      else if (ability === 'blink') {
+        // (always a planned untap: the default choice may untap something else in another round)
+        const enterUntaps = untapTargets(source);
+        for (const creature of game.creatures())
+          if (creature !== source && rulesOf(creature.card)?.onEnter)
+            for (const untapped of enterUntaps)
+              if (untapped !== creature) add([creature], untapped.card.name);
+      } else if (ability === 'untap two legends') {
+        const legends = untapTargets(source).filter(
+          (permanent) =>
+            permanent.isCreature && permanent.card.types.has('legendary'),
+        );
+        for (let first = 0; first < legends.length; first++) {
+          add([legends[first]]);
+          for (let second = first + 1; second < legends.length; second++)
+            add([legends[first], legends[second]]);
+        }
+      } else for (const target of untapTargets(source)) add([target]);
+    }
+  }
+  return moves;
+}
+
+/** Plays one move. False when it can't be played now. */
+export function playMove(game: SisayGame, move: LoopMove): boolean {
+  const source = game.findPermanent(move.source);
+  const targets = move.targets.map((name) => game.findPermanent(name));
+  if (!source || targets.some((target) => target === null)) return false;
+  const untapped = [...(targets as Permanent[])];
+  if (move.untapOnEnter) {
+    const onEnter = game.findPermanent(move.untapOnEnter);
+    if (!onEnter) return false;
+    untapped.push(onEnter);
+  }
+  const ability = abilityOfPermanent(game, source, move.ability);
+  if (!ability) return false;
+  // an untapped mana source we untap gives its mana first
+  if (move.ability !== 'damage')
+    for (const permanent of move.ability === 'blink'
+      ? untapped.slice(1)
+      : untapped)
+      if (!permanent.tapped && game.manaSourceKind(permanent) !== null)
+        game.tap(permanent, 'N');
+  game.plannedUntap = move.untapOnEnter;
+  try {
+    const isActivated = game.activateAbility(
+      source,
+      move.ability,
+      targets as Permanent[],
+    );
+    // a blinked creature must have untapped what was planned (Derevi): another enter trigger (a tutor) is no round
+    const wasUntapUsed = game.plannedUntap === null;
+    return isActivated && wasUntapUsed;
+  } finally {
+    game.plannedUntap = null;
+  }
+}
+
+function playMoves(game: SisayGame, moves: LoopMove[]): boolean {
+  return moves.every((move) => playMove(game, move));
+}
+
+// ================================================================ the search
+/** A copy to try moves on, without a log. */
+function quietCopy(game: SisayGame): SisayGame {
+  const copy = game.clone();
+  copy.verbose = false;
+  return copy;
+}
+
+/** A round from this position, by a search on copies: for 'mana', one that comes back to the same pieces with more
+ *  mana (after a setup); for 'damage', one that comes back to the start with the opponents lower. A position is
+ *  searched once (SisayGame.roundsFound). */
+function findRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
+  if (goal === 'damage' && !hasDamageAbility(game)) return null;
+  // (the damage round is looked for with mana to spare: which sources are tapped does not matter, only the pieces)
+  const key =
+    goal === 'mana'
+      ? `mana|${loopPositionKey(game)}`
+      : `damage|${game.turn}:${game.battlefield.map((permanent) => permanent.card.name).join('|')}:${piecesState(game)}`;
+  if (game.roundsFound.has(key)) return game.roundsFound.get(key)!;
+  const round = searchRound(game, goal);
+  game.roundsFound.set(key, round);
+  return round;
+}
+
+/** Does a permanent of ours deal damage in a round (Mount Doom)? */
+function hasDamageAbility(game: SisayGame): boolean {
+  return game.battlefield.some((permanent) =>
+    loopAbilitiesOf(game, permanent).includes('damage'),
+  );
+}
+
+function searchRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
+  let positionsTried = 0;
+  const path: LoopMove[] = [];
+  const positions: Position[] = [positionOf(game)];
+  const search = (position: SisayGame): Round | null => {
+    if (path.length >= MOST_MOVES_IN_A_ROUND) return null;
+    for (const move of movesNow(position)) {
+      if (++positionsTried > MOST_POSITIONS_TRIED) return null;
+      const next = quietCopy(position);
+      if (!playMove(next, move)) continue;
+      path.push(move);
+      const reached = positionOf(next);
+      const round = roundEndingHere(reached, goal);
+      if (round) return round;
+      positions.push(reached);
+      const found = search(next);
+      positions.pop();
+      path.pop();
+      if (found) return found;
+    }
+    return null;
+  };
+  const roundEndingHere = (
+    reached: Position,
+    goal: 'mana' | 'damage',
+  ): Round | null => {
+    const firstStart = goal === 'mana' ? positions.length - 1 : 0;
+    for (let start = 0; start <= firstStart; start++) {
+      const before = positions[start];
+      if (before.pieces !== reached.pieces) continue;
+      const isRound =
+        goal === 'mana'
+          ? reached.mana > before.mana && reached.life <= before.life
+          : reached.life < before.life;
+      if (isRound)
+        return { setup: path.slice(0, start), repeat: path.slice(start) };
+    }
+    return null;
+  };
+  return withPiecesKept(game, () => search(game));
+}
+
+/** Runs `play` with the loop pieces kept out of payments. */
+function withPiecesKept<T>(game: SisayGame, play: () => T): T {
+  const before = game.loopPieceNames;
+  game.loopPieceNames = loopPieces(game).map((piece) => piece.card.name);
+  try {
+    return play();
+  } finally {
+    game.loopPieceNames = before;
+  }
+}
+
+// ================================================================ playing it
+/** Plays mana rounds until `canPayNow` (on a copy: a damage round, a search). False if it never can. */
+function makeManaUntil(
+  game: SisayGame,
+  manaRound: LoopMove[],
+  canPayNow: () => boolean,
+): boolean {
+  for (let rounds = 0; rounds <= MOST_MANA_ROUNDS_FOR_ONE_PAYMENT; rounds++) {
+    if (canPayNow()) return true;
+    if (!playManaRound(game, manaRound)) return false;
+  }
+  return false;
+}
+
+/** Plays a mana round for real: false unless it came back to the same pieces with more mana, as the copy said. A
+ *  round that starts from other pieces (something untapped one in between: Derevi entering) is played once more. */
+function playManaRound(game: SisayGame, manaRound: LoopMove[]): boolean {
+  for (let tries = 0; tries < 2; tries++) {
+    const before = positionOf(game);
+    if (!playMoves(game, manaRound)) return false;
+    const after = positionOf(game);
+    if (after.pieces === before.pieces) return after.mana > before.mana;
+  }
+  return false;
+}
+
+/** Does this round work from here (tried on a copy)? */
+function worksFromHere(game: SisayGame, moves: LoopMove[]): boolean {
+  return playMoves(quietCopy(game), moves);
+}
+
+/** With endless mana: Sisay fetches the legends she can, one search at a time. */
+function searchWithSisay(game: SisayGame, manaRound: LoopMove[]): void {
+  for (let searches = 0; searches < MOST_SISAY_SEARCHES; searches++) {
+    const sisay = game.sisay();
+    if (!sisay || !game.sisayCanSearch()) return;
+    const canPay = () => game.canPay(SISAY_SEARCH_COST, true);
+    if (!makeManaUntil(game, manaRound, canPay)) return;
+    if (!game.activateAbility(sisay, 'search')) return;
+  }
+}
+
+/** Looks for the loops and plays them (the win is then the engine's check). False when there was no endless mana. */
+export function goForTheLoops(game: SisayGame): boolean {
+  const manaRound = findRound(game, 'mana');
+  if (!manaRound) return false;
+  withPiecesKept(game, () => {
+    if (!playMoves(game, manaRound.setup)) return;
+    if (!playManaRound(game, manaRound.repeat)) return;
+    game.say('endless mana:', describeMoves(manaRound.repeat));
+    searchWithSisay(game, manaRound.repeat);
+    playDamageRounds(game, manaRound.repeat);
+  });
+  return true;
+}
+
+/** The damage rounds: three for real, then the rest shortcut. */
+function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
+  // the damage round is looked for with mana to spare (some mana rounds first, on a copy)
+  const withMana = quietCopy(game);
+  for (let rounds = 0; rounds < MANA_ROUNDS_BEFORE_DAMAGE_SEARCH; rounds++)
+    playMoves(withMana, manaRound);
+  const damageRound = findRound(withMana, 'damage');
+  if (!damageRound) return false;
+  // the pieces as the damage round starts (where the mana rounds leave them)
+  const damageRoundStart = piecesState(withMana);
+  for (let round = 0; round < DAMAGE_ROUNDS_PLAYED_FOR_REAL; round++) {
+    if (game.hasWon()) return true;
+    const before = positionOf(game);
+    const canPlayRound = () =>
+      piecesState(game) === damageRoundStart &&
+      worksFromHere(game, damageRound.repeat);
+    if (!makeManaUntil(game, manaRound, canPlayRound)) return false;
+    if (!playMoves(game, damageRound.repeat)) return false;
+    const after = positionOf(game);
+    if (after.pieces !== damageRoundStart || after.life >= before.life)
+      return false;
+  }
+  game.sayHighlight(
+    `endless Mount Doom: ${describeMoves(damageRound.repeat)}, repeated`,
+  );
+  game.withCardDealingDamage(MOUNT_DOOM, () => {
+    for (let i = 0; i < game.life.length; i++)
+      if (game.isOpponentAlive(i)) game.damageOpponent(i, game.life[i]);
+  });
+  return game.hasWon();
+}
+
+function describeMoves(moves: LoopMove[]): string {
+  return moves
+    .map((move) => {
+      const targets = [...move.targets, move.untapOnEnter ?? '']
+        .filter(Boolean)
+        .join(', ');
+      return `${move.source} ${move.ability}${targets ? ` (${targets})` : ''}`;
+    })
+    .join(', then ');
+}

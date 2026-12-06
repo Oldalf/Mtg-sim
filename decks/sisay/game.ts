@@ -14,11 +14,12 @@
 import { SISAY, VALUE } from './cards';
 import { FETCH_ORDERS, FetchStep } from './fetch-order';
 import { buildCandidates, buildEndStepCandidates } from './candidates';
+import type { Round } from './loops';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { abilityNamed } from '../../engine/game/activated-abilities';
-import { firstMax } from '../../engine/util/lists';
+import { firstMax, firstMin } from '../../engine/util/lists';
 
 /** Sisay's ability costs WUBRG. */
 const SISAY_SEARCH_MANA = 5;
@@ -29,6 +30,62 @@ export class SisayGame extends CreatureDeckGame {
 
   sisay(): Permanent | null {
     return this.findPermanent(SISAY) ?? null;
+  }
+
+  /** Can Sisay's search find a legend now (her power is high enough), mana aside? */
+  sisayCanSearch(): boolean {
+    const sisay = this.sisay();
+    return (
+      !!sisay && !!abilityNamed(sisay, 'search')?.canActivate?.(this, sisay, [])
+    );
+  }
+
+  // ================================================================ the loops (loops.ts)
+  /** While a loop round is played: the pieces whose mana no cost may use (an untapper tapped for mana breaks it). */
+  loopPieceNames: string[] = [];
+  /** While a blink of the loop is played: what the creature that enters untaps (Derevi), or null. */
+  plannedUntap: string | null = null;
+  /** The rounds found by position (loops.ts), so each position is searched once. The planner's copies share it on
+   *  purpose (clone copies arrays, not a Map): they look at the same positions. */
+  roundsFound = new Map<string, Round | null>();
+
+  override manaSourceKind(
+    permanent: Permanent,
+    ignoreSick = false,
+    ignoreEnergybending = false,
+  ): string | null {
+    if (
+      this.loopPieceNames.length &&
+      this.loopPieceNames.includes(permanent.card.name)
+    )
+      return null;
+    return super.manaSourceKind(permanent, ignoreSick, ignoreEnergybending);
+  }
+
+  /** In a loop the mana is for anything (Sisay's WUBRG, Mount Doom's {B}{R}): the colours the pool has least of. */
+  override manaColoursToAdd(count: number): string[] {
+    if (!this.loopPieceNames.length) return super.manaColoursToAdd(count);
+    const inPool: Record<string, number> = { ...this.pool };
+    const colours: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const colour = firstMin(this.colors, (option) => inPool[option]);
+      inPool[colour] += 1;
+      colours.push(colour);
+    }
+    return colours;
+  }
+
+  override permanentsToUntap(
+    source: Permanent,
+    count: number,
+    allowed: (permanent: Permanent) => boolean,
+  ): Permanent[] {
+    const planned = this.plannedUntap && this.findPermanent(this.plannedUntap);
+    if (planned && allowed(planned)) {
+      this.plannedUntap = null; // used (loops.ts checks it was)
+      return [planned];
+    }
+    return super.permanentsToUntap(source, count, allowed);
   }
 
   // ================================================================ what to fetch
@@ -82,11 +139,10 @@ export class SisayGame extends CreatureDeckGame {
 
   /** With Sisay out and a legend for her to find, keep her WUBRG untapped for the end step window. */
   override podReserve(): number {
-    const sisay = this.sisay();
-    const canSearch =
-      !!sisay &&
-      !!abilityNamed(sisay, 'search')?.canActivate?.(this, sisay, []);
-    return Math.max(super.podReserve(), canSearch ? SISAY_SEARCH_MANA : 0);
+    return Math.max(
+      super.podReserve(),
+      this.sisayCanSearch() ? SISAY_SEARCH_MANA : 0,
+    );
   }
 
   // ================================================================ colours

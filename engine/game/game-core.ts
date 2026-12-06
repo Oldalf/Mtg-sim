@@ -2719,6 +2719,31 @@ export abstract class GameCore<S = unknown> {
   ): CardDef {
     return firstMax(candidates, (card) => this.battlefieldValue(card));
   }
+  /** What an untap effect untaps (Ioreth, Derevi, Tyvar; engine/card-rules/untappers.ts): up to `count` of our
+   *  permanents that pass `allowed`. By default the tapped ones we want most on the battlefield. */
+  permanentsToUntap(
+    _source: Permanent,
+    count: number,
+    allowed: (permanent: Permanent) => boolean,
+  ): Permanent[] {
+    return sortDesc(
+      this.battlefield.filter(
+        (permanent) =>
+          permanent.tapped && permanent.owner === null && allowed(permanent),
+      ),
+      (permanent) => this.battlefieldValue(permanent.card),
+    ).slice(0, count);
+  }
+  /** May we activate our creatures' abilities as though they had haste (Tyvar, Shang-Chi)? */
+  mayActivateAsThoughHaste(): boolean {
+    return (
+      this.mayHaveStaticEffects &&
+      this.battlefield.some(
+        (permanent) =>
+          rulesOf(permanent.card)?.letsOurCreaturesActivateAsThoughHaste,
+      )
+    );
+  }
   /** Did ascend give us the city's blessing (Twilight Prophet)? It lasts the rest of the game. */
   hasCitysBlessing = false;
   /** Black Market Connections' modes this turn (engine/card-rules/anthems.ts). Default: a card (2 life) above 12

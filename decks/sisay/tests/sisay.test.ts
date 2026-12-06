@@ -15,6 +15,7 @@ import {
   SELVALA,
 } from '../fetch-order';
 import { SISAY } from '../cards';
+import { goForTheLoops } from '../loops';
 
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const repeatName = (cardName: string, count: number) =>
@@ -136,6 +137,64 @@ export function runSisayTests(): boolean {
       'a colour none of our sources makes is short by one (Sisay needs all five)',
       [game.colourShortfall('G'), game.colourShortfall('R')],
       [0, 1],
+    );
+  }
+
+  // ---------------------------------------------------------------- the loops (loops.ts)
+  const MOUNT_DOOM = 'Mount Doom';
+  const SICK = true;
+  /** A board for the loops: these permanents (summoning sick or not) with these cards on top of the library. */
+  const loopBoard = (
+    names: string[],
+    library: string[] = [],
+    isSick = false,
+  ) => {
+    const game = board([...BASICS, ...names], [], library);
+    if (isSick) for (const permanent of game.creatures()) permanent.sick = true;
+    return game;
+  };
+  const loopResult = (game: SisayGame) => [goForTheLoops(game), game.life];
+  {
+    // Sisay 5/5 (green, white and blue among the legends): Selvala makes four, Emiel's blink costs three
+    const game = loopBoard([SISAY, SELVALA, DEREVI, EMIEL, MOUNT_DOOM]);
+    check(
+      'loops: Emiel blinks Derevi, who untaps Selvala (four mana for three) or Mount Doom: the opponents are dead',
+      loopResult(game),
+      [true, [0, 0, 0]],
+    );
+  }
+  {
+    // without Sisay the greatest power is Emiel's 4: Selvala makes three, the blink costs three
+    const game = loopBoard([SELVALA, DEREVI, EMIEL, MOUNT_DOOM]);
+    check(
+      'loops: a round that makes no more mana than it costs is no loop',
+      loopResult(game),
+      [false, [40, 40, 40]],
+    );
+  }
+  {
+    const pieces = [SISAY, IORETH, MARVIN, SELVALA, MOUNT_DOOM];
+    const sick = loopBoard(pieces, [DEREVI, EMIEL], SICK);
+    const notSick = loopBoard(pieces, [DEREVI, EMIEL]);
+    check(
+      'loops: Ioreth and Marvin untap each other and Selvala (endless mana), Sisay fetches Derevi and Emiel; not while summoning sick',
+      [loopResult(sick), loopResult(notSick)],
+      [
+        [false, [40, 40, 40]],
+        [true, [0, 0, 0]],
+      ],
+    );
+  }
+  {
+    const game = loopBoard(
+      [SISAY, IORETH, MARVIN, SELVALA, MOUNT_DOOM, 'Tyvar, Jubilant Brawler'],
+      [DEREVI, EMIEL],
+      SICK,
+    );
+    check(
+      'loops: with Tyvar the summoning-sick pieces go off too',
+      loopResult(game),
+      [true, [0, 0, 0]],
     );
   }
 
