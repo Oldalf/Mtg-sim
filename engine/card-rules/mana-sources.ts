@@ -1,0 +1,260 @@
+/**
+ * Mana sources that need more than a line in card-facts.ts: fast mana (Mana Vault, Lotus Petal, the Moxen), lands
+ * with a cost or a count (Ancient Tomb, Gaea's Cradle), sources of several colours (Bloom Tender), mana that other
+ * permanents add or grant (Kinnan, Badgermole Cub, Esika, Cryptolith Rite, Enduring Vitality, Katilda, Relic of
+ * Legends) and Treasure makers (Smothering Tithe, Lotho, Ragavan). Added for Sisay (cEDH), 2026-12-06.
+ *
+ * Mana kinds (GameCore.manaSourceKind): 'A3' is three mana in any combination of colours, '+WG' is one {W} and one
+ * {G} (engine/game/mana-payment.ts).
+ */
+import { coloursOf, hasCreatureType } from '../cards/cards';
+import type { CardDef } from '../cards/cards';
+import { TREASURE } from '../cards/tokens';
+import type { GameCore } from '../game/game-core';
+import type { ManaPool, Permanent } from '../game/game-types';
+import type { CardRules } from './card-rules';
+import { isOurSecondSpellThisTurn } from './cast-triggers';
+
+const COLOUR_ORDER = ['W', 'U', 'B', 'R', 'G'] as const;
+
+/** The kind of a source that makes one mana of any of these colours: one colour, or "W/U" style, or null for none. */
+function oneManaOfColours(colours: Set<string>): string | null {
+  const ordered = COLOUR_ORDER.filter((colour) => colours.has(colour));
+  if (!ordered.length) return null;
+  return ordered.join('/');
+}
+
+const isLegendary = (card: CardDef) => card.types.has('legendary');
+
+/** The colours among our permanents (Bloom Tender), or among some of them. */
+function coloursAmong(permanents: Permanent[]): Set<string> {
+  const colours = new Set<string>();
+  for (const permanent of permanents)
+    for (const colour of coloursOf(permanent.card)) colours.add(colour);
+  return colours;
+}
+
+const grantsAnyColour = { kind: 'A' };
+
+/** A card of ours that left the battlefield as it entered (Mox Diamond without a land to discard). */
+function putIntoGraveyardInstead(game: GameCore, permanent: Permanent): void {
+  game.takeFromBattlefield(permanent);
+  game.putCard(permanent.card, 'graveyard');
+}
+
+export const MANA_SOURCES: CardRules[] = [
+  // ---------------------------------------------------------------- lands
+  {
+    names: ['Ancient Tomb'],
+    onTappedForMana(game) {
+      game.loseLife(2);
+    },
+  },
+  {
+    names: ["Gaea's Cradle"],
+    manaSourceKind(game) {
+      const creatures = game.creatures().length;
+      return creatures ? '+' + 'G'.repeat(creatures) : null;
+    },
+  },
+  // ---------------------------------------------------------------- fast mana
+  {
+    names: ['Mana Vault'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: paying {4} in the upkeep to untap it, and the 1 damage in the draw step while
+    // it is tapped, are not modelled: it is used once.
+    manaSourceKind: () => 'C3',
+    doesNotUntapInOurUntapStep: true,
+  },
+  {
+    names: ['Lotus Petal'],
+    manaSourceKind: (game) => (game.isKeepingExpendableManaBack ? null : 'A'),
+    isSacrificedForMana: true,
+  },
+  {
+    // imprint: the card in hand we want least that has a colour; it makes one mana of the card's colours
+    names: ['Chrome Mox'],
+    onEnter(game, mox) {
+      const colouredCards = game.hand.filter(
+        (card) =>
+          card.land === null &&
+          !card.types.has('artifact') &&
+          coloursOf(card).length > 0,
+      );
+      if (!colouredCards.length) return;
+      const imprinted = colouredCards.reduce((least, card) =>
+        game.discardValue(card) < game.discardValue(least) ? card : least,
+      );
+      game.takeCard(imprinted, 'hand');
+      game.putCard(imprinted, 'exile');
+      mox.cardsExiledWithIt = [imprinted];
+      game.say(mox.card, `imprints ${imprinted.name}`);
+    },
+    manaSourceKind: (_game, mox) =>
+      oneManaOfColours(
+        new Set(coloursOf(mox.cardsExiledWithIt?.[0] ?? mox.card)),
+      ),
+  },
+  {
+    // it enters only by discarding a land card (the one we want least); with none it goes to the graveyard
+    names: ['Mox Diamond'],
+    onEnter(game, mox) {
+      const lands = game.hand.filter((card) => card.land !== null);
+      if (!lands.length) {
+        putIntoGraveyardInstead(game, mox);
+        game.say(mox.card, 'no land to discard: to the graveyard');
+        return;
+      }
+      const land = lands.reduce((least, card) =>
+        game.discardValue(card) < game.discardValue(least) ? card : least,
+      );
+      game.takeCard(land, 'hand');
+      game.toGraveyard(land);
+      game.say(mox.card, `discards ${land.name}`);
+    },
+    manaSourceKind: () => 'A',
+  },
+  {
+    // one mana of any colour among our legendary creatures and planeswalkers
+    names: ['Mox Amber'],
+    manaSourceKind: (game) =>
+      oneManaOfColours(
+        coloursAmong(
+          game.battlefield.filter(
+            (permanent) =>
+              isLegendary(permanent.card) &&
+              (permanent.card.isCreature ||
+                permanent.card.types.has('planeswalker')),
+          ),
+        ),
+      ),
+  },
+  {
+    // metalcraft: three or more artifacts (itself too)
+    names: ['Mox Opal'],
+    manaSourceKind: (game) =>
+      game.battlefield.filter((permanent) =>
+        permanent.card.types.has('artifact'),
+      ).length >= 3
+        ? 'A'
+        : null,
+  },
+  // ---------------------------------------------------------------- mana creatures
+  {
+    // one mana of each colour among permanents we control
+    names: ['Bloom Tender'],
+    manaSourceKind(game) {
+      const colours = coloursAmong(game.battlefield);
+      return (
+        '+' + COLOUR_ORDER.filter((colour) => colours.has(colour)).join('')
+      );
+    },
+  },
+  {
+    // exile a land card from a graveyard (ours: a goldfish opponent's graveyard is not kept)
+    names: ['Deathrite Shaman'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents' graveyards, and its other two abilities, are not used.
+    manaSourceKind: (game) =>
+      game.graveyard.some((card) => card.land !== null) ? 'A' : null,
+    onTappedForMana(game) {
+      const land = game.graveyard.find((card) => card.land !== null);
+      if (!land) return;
+      game.takeCard(land, 'graveyard');
+      game.putCard(land, 'exile');
+    },
+  },
+  {
+    // whenever we tap a nonland permanent for mana, one more mana of a type it made
+    names: ['Kinnan, Bonder Prodigy'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {5}{G}{U} ability (a non-Human creature from the top five) is not used.
+    onOurPermanentTappedForMana(game, _kinnan, _tapped, produced) {
+      const madeTypes = (Object.keys(produced) as (keyof ManaPool)[]).filter(
+        (manaType) => produced[manaType] > 0,
+      );
+      if (!madeTypes.length) return;
+      const payment = game.costBeingPaid;
+      const needed = payment
+        ? game.short(payment.cost, payment.isInstantOrSorcery)
+        : null;
+      const manaType =
+        madeTypes.find((type) => type === needed) ?? madeTypes[0];
+      game.pool[manaType] += 1;
+    },
+    extraManaWhenTapped: () => 1,
+  },
+  {
+    // whenever we tap a creature for mana, one more {G}
+    names: ['Badgermole Cub'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its earthbend 1 as it enters (a land becomes a 0/0 creature with a +1/+1
+    // counter) is not modelled.
+    onOurPermanentTappedForMana(game, _cub, tapped) {
+      if (tapped.isCreature) game.pool.G += 1;
+    },
+    extraManaWhenTapped: (_game, _cub, tapped) => (tapped.isCreature ? 1 : 0),
+  },
+  {
+    names: ['Esika, God of the Tree'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the back face (The Prismatic Bridge) is never cast; vigilance for the other
+    // legendary creatures is not given.
+    manaSourceKind: () => 'A',
+    grantsManaAbility: (_game, esika, creature) =>
+      creature !== esika && isLegendary(creature.card) ? grantsAnyColour : null,
+  },
+  {
+    names: ['Cryptolith Rite', 'Enduring Vitality'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Enduring Vitality coming back as an enchantment when it dies is not modelled.
+    grantsManaAbility: () => grantsAnyColour,
+  },
+  {
+    // Humans have "{T}: Add one mana of any of this creature's colors"
+    names: ['Katilda, Dawnhart Prime'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {4}{G}{W} counters ability is not used.
+    grantsManaAbility(_game, _katilda, creature) {
+      if (!hasCreatureType(creature.card, 'Human')) return null;
+      const kind = oneManaOfColours(new Set(coloursOf(creature.card)));
+      return kind ? { kind } : null;
+    },
+  },
+  {
+    // {T}: one mana of any colour; and "tap an untapped legendary creature you control": a cost, so a creature that
+    // just arrived can pay it
+    names: ['Relic of Legends'],
+    manaSourceKind: () => 'A',
+    grantsManaAbility: (_game, _relic, creature) =>
+      isLegendary(creature.card) ? { kind: 'A', evenIfSick: true } : null,
+  },
+  // ---------------------------------------------------------------- Treasures
+  {
+    // whenever an opponent draws a card, a Treasure unless that player pays {2}: they never pay (Pontus, 2026-12-06);
+    // each opponent's draw step is counted at its upkeep
+    names: ['Smothering Tithe'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: an opponent's other draws are not counted, and in a pod no one pays.
+    onOpponentUpkeep(game) {
+      game.createTokens(TREASURE);
+    },
+  },
+  {
+    // whenever a player casts their second spell each turn: we lose 1 life and get a Treasure
+    names: ['Lotho, Corrupt Shirriff'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only our own second spell is seen, not another player's in a pod.
+    onWeCastSpell(game) {
+      if (!isOurSecondSpellThisTurn(game)) return;
+      game.loseLife(1);
+      game.createTokens(TREASURE);
+    },
+  },
+  {
+    names: ['Ragavan, Nimble Pilferer'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the exiled card it may cast and its dash are not modelled.
+    onCombatDamageToPlayer(game) {
+      game.createTokens(TREASURE);
+    },
+  },
+  {
+    names: ['Tataru Taru'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponent's draw is taken as declined, so Scions' Secretary makes nothing in
+    // a goldfish game; in a pod the opponents' draws outside their turns are not watched.
+    onEnter(game) {
+      game.draw(1);
+    },
+  },
+];

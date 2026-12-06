@@ -9,6 +9,7 @@ import { FILTER_COLOURS, isFilterKind } from '../cards/card-facts';
 import { Cost } from '../cards/cards';
 import * as C from '../cards/cards';
 import type { GameCore } from './game-core';
+import { rulesOf } from '../card-rules/card-rules';
 import { Permanent } from './game-types';
 
 /** How many tries the search makes before it gives up. */
@@ -58,6 +59,8 @@ function canMake(
   if (kind === 'UB') return colour === 'U' || colour === 'B';
   if (isFilterKind(kind)) return FILTER_COLOURS[kind].includes(colour);
   if (kind === 'GU') return colour === 'G' || colour === 'U';
+  if (/^A\d+$/.test(kind)) return true;
+  if (kind.startsWith('+')) return kind.includes(colour);
   return kind.includes('/') && kind.includes(colour);
 }
 
@@ -66,11 +69,18 @@ function manaOf(game: GameCore<unknown>, permanent: Permanent): number {
   const kind = game.manaSourceKind(permanent) ?? '';
   let mana = 1;
   if (kind === 'C2' || kind === 'UB' || kind === 'GU') mana = 2;
-  else if (/^C\d+$/.test(kind)) mana = parseInt(kind.slice(1), 10);
+  else if (/^[CA]\d+$/.test(kind)) mana = parseInt(kind.slice(1), 10);
+  else if (kind.startsWith('+')) mana = kind.length - 1;
   if (permanent.land !== null) {
     if (game.islandTyped(permanent)) mana += game.highTidesThisTurn;
     if (game.swampTyped(permanent)) mana += game.muck;
-  }
+  } else if (game.mayHaveStaticEffects)
+    // what our other permanents add when it is tapped (Kinnan, Badgermole Cub)
+    for (const other of game.battlefield)
+      if (other !== permanent)
+        mana +=
+          rulesOf(other.card)?.extraManaWhenTapped?.(game, other, permanent) ??
+          0;
   return mana;
 }
 

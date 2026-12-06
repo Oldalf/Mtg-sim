@@ -57,7 +57,9 @@ export const PERMANENTS: CardRules[] = [
         0,
         ...game.creatures().map((creature) => game.power(creature)),
       );
-      return greatestPower >= 2 ? `C${greatestPower - 1}` : null;
+      // {G}, {T}: X mana in any combination of colours (the {G} is netted out)
+      if (greatestPower < 2) return null;
+      return greatestPower === 2 ? 'A' : `A${greatestPower - 1}`;
     },
     onAnotherOfOursEnters(game, _selvala, entered) {
       if (entered.card.isCreature && hasGreatestPower(game, entered))

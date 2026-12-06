@@ -1,0 +1,291 @@
+/**
+ * Checks of the mana sources added for Sisay (cEDH, step 13 C2b): fetch lands, the lands with a cost or a count, the
+ * fast mana, the mana creatures and what other permanents add or grant, and the Treasure makers.
+ * Run: npm run pod -- --test
+ */
+import * as C from '../cards/cards';
+import { Cost } from '../cards/cards';
+import { TREASURE } from '../cards/tokens';
+import { Deck } from '../run/runner';
+import { enterTriggerOfCommonCard, rulesOf } from './card-rules';
+import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
+
+const FIVE_COLOURS = ['W', 'U', 'B', 'R', 'G'];
+
+export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
+  const checks: [string, unknown, unknown][] = [];
+  const check = (label: string, actual: unknown, expected: unknown) =>
+    checks.push([label, actual, expected]);
+  const fiveColourGame = (library: string[] = []): TestGame => {
+    const game = newGame(allDecks, library);
+    game.colors = FIVE_COLOURS.slice();
+    return game;
+  };
+  const pays = (game: TestGame, cost: string) =>
+    game.pay(Cost.parse(cost), false, true);
+  const names = (cards: C.CardDef[]) => cards.map((card) => card.name);
+  const battlefieldNames = (game: TestGame) =>
+    game.battlefield.map((permanent) => permanent.card.name);
+
+  {
+    const game = fiveColourGame(['Volcanic Island']);
+    game.hand = [C.get('Scalding Tarn')];
+    game.playLand();
+    const land = game.battlefield[0];
+    check(
+      'Scalding Tarn: 1 life, to the graveyard, finds a land with an Island or Mountain type, untapped',
+      [land?.card.name, land?.tapped, game.myLife, names(game.graveyard)],
+      ['Volcanic Island', false, 39, ['Scalding Tarn']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Selvala, Heart of the Wilds');
+    const alone = game.manaSourceKind(game.battlefield[0]);
+    putOnBattlefield(game, 'Emiel the Blessed');
+    check(
+      'Selvala: X mana of any colours, less her {G} (power 2: one; with a 4/4: three), and it pays {W}{U}{B}',
+      [
+        alone,
+        game.manaSourceKind(game.battlefield[0]),
+        pays(game, '{W}{U}{B}'),
+      ],
+      ['A', 'A3', true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Sisay, Weatherlight Captain');
+    const tender = putOnBattlefield(game, 'Bloom Tender');
+    check(
+      'Bloom Tender: one mana of each colour among our permanents (Sisay white, itself green)',
+      [game.manaSourceKind(tender), pays(game, '{W}{G}')],
+      ['+WG', true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const cradle = putOnBattlefield(game, "Gaea's Cradle");
+    const withoutCreatures = game.manaSourceKind(cradle);
+    for (const name of [
+      'Birds of Paradise',
+      'Bloom Tender',
+      'Kinnan, Bonder Prodigy',
+    ])
+      putOnBattlefield(game, name).tapped = true;
+    check(
+      "Gaea's Cradle: {G} for each creature (none without creatures)",
+      [withoutCreatures, pays(game, '{G}{G}{G}')],
+      [null, true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Ancient Tomb');
+    check(
+      'Ancient Tomb: {C}{C} and 2 damage to us',
+      [pays(game, '{2}'), game.myLife],
+      [true, 38],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Tarnished Citadel');
+    const paidRed = pays(game, '{R}');
+    const lifeAfterRed = game.myLife;
+    check(
+      'Tarnished Citadel: a colour costs 3 life',
+      [paidRed, lifeAfterRed],
+      [true, 37],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.turn = 3;
+    const onTurnThree = game.entersTapped(C.get('Starting Town'));
+    game.turn = 4;
+    check(
+      'Starting Town: untapped on our first three turns, tapped after',
+      [onTurnThree, game.entersTapped(C.get('Starting Town'))],
+      [false, true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const vault = putOnBattlefield(game, 'Mana Vault');
+    const paid = pays(game, '{3}');
+    game.beginNewTurn();
+    check(
+      "Mana Vault: {C}{C}{C}, and it doesn't untap in our untap step",
+      [paid, vault.tapped],
+      [true, true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Lotus Petal');
+    check(
+      'Lotus Petal: one mana of any colour, sacrificed',
+      [pays(game, '{R}'), battlefieldNames(game), names(game.graveyard)],
+      [true, [], ['Lotus Petal']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.hand = [C.get('Force of Will'), C.get('Volcanic Island')];
+    const mox = putOnBattlefield(game, 'Chrome Mox');
+    enterTriggerOfCommonCard(game, mox);
+    check(
+      'Chrome Mox: imprints a coloured nonland card from hand and taps for its colour',
+      [names(game.hand), names(game.exile), game.manaSourceKind(mox)],
+      [['Volcanic Island'], ['Force of Will'], 'U'],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.hand = [C.get('Volcanic Island')];
+    const mox = putOnBattlefield(game, 'Mox Diamond');
+    enterTriggerOfCommonCard(game, mox);
+    const withLand = [
+      names(game.hand),
+      names(game.graveyard),
+      battlefieldNames(game),
+    ];
+    const emptyHanded = fiveColourGame();
+    const lonelyMox = putOnBattlefield(emptyHanded, 'Mox Diamond');
+    enterTriggerOfCommonCard(emptyHanded, lonelyMox);
+    check(
+      'Mox Diamond: discards a land card; with none it goes to the graveyard',
+      [withLand, battlefieldNames(emptyHanded), names(emptyHanded.graveyard)],
+      [[[], ['Volcanic Island'], ['Mox Diamond']], [], ['Mox Diamond']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const amber = putOnBattlefield(game, 'Mox Amber');
+    const alone = game.manaSourceKind(amber);
+    putOnBattlefield(game, 'Sisay, Weatherlight Captain');
+    putOnBattlefield(game, 'Kinnan, Bonder Prodigy');
+    check(
+      'Mox Amber: a colour among our legendary creatures and planeswalkers (none alone)',
+      [alone, game.manaSourceKind(amber)],
+      [null, 'W/U/G'],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const opal = putOnBattlefield(game, 'Mox Opal');
+    putOnBattlefield(game, 'Sol Ring');
+    const withTwo = game.manaSourceKind(opal);
+    putOnBattlefield(game, 'Mana Vault');
+    check(
+      'Mox Opal: any colour with three artifacts out',
+      [withTwo, game.manaSourceKind(opal)],
+      [null, 'A'],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Kinnan, Bonder Prodigy').tapped = true;
+    putOnBattlefield(game, 'Sol Ring');
+    check(
+      'Kinnan: Sol Ring makes one {C} more ({3} from Sol Ring alone)',
+      pays(game, '{3}'),
+      true,
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Badgermole Cub').tapped = true;
+    putOnBattlefield(game, 'Birds of Paradise');
+    check(
+      'Badgermole Cub: a creature tapped for mana adds one more {G} ({W}{G} from Birds alone)',
+      pays(game, '{W}{G}'),
+      true,
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const sisay = putOnBattlefield(game, 'Sisay, Weatherlight Captain');
+    const withoutGranter = game.manaSourceKind(sisay);
+    putOnBattlefield(game, 'Esika, God of the Tree').tapped = true;
+    const withEsika = game.manaSourceKind(sisay);
+    const elf = putOnBattlefield(game, 'Formidable Speaker');
+    const elfWithEsika = game.manaSourceKind(elf);
+    putOnBattlefield(game, 'Cryptolith Rite');
+    check(
+      'Esika: other legendary creatures tap for any colour; Cryptolith Rite: every creature',
+      [withoutGranter, withEsika, elfWithEsika, game.manaSourceKind(elf)],
+      [null, 'A', null, 'A'],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Relic of Legends').tapped = true;
+    const sisay = putOnBattlefield(game, 'Sisay, Weatherlight Captain');
+    sisay.sick = true;
+    check(
+      'Relic of Legends: tapping a legendary creature is a cost, so one that just arrived pays {R}',
+      [pays(game, '{R}'), sisay.tapped],
+      [true, true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const shaman = putOnBattlefield(game, 'Deathrite Shaman');
+    const withoutLand = game.manaSourceKind(shaman);
+    game.graveyard = [C.get('Scalding Tarn')];
+    check(
+      'Deathrite Shaman: exiles a land card from our graveyard for any colour',
+      [withoutLand, pays(game, '{B}'), names(game.exile)],
+      [null, true, ['Scalding Tarn']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const tithe = putOnBattlefield(game, 'Smothering Tithe');
+    rulesOf(tithe.card)!.onOpponentUpkeep!(game, tithe);
+    check(
+      "Smothering Tithe: a Treasure at each opponent's draw (they never pay)",
+      game.battlefield.filter((permanent) => permanent.card === TREASURE)
+        .length,
+      1,
+    );
+  }
+
+  const wrong = checks
+    .map(([label, actual, expected]): [string, string, string] => [
+      label,
+      JSON.stringify(actual),
+      JSON.stringify(expected),
+    ])
+    .filter(([, actual, expected]) => actual !== expected)
+    .map(
+      ([label, actual, expected]) =>
+        `${label}: ${actual}, expected ${expected}`,
+    );
+  const isGood = wrong.length === 0;
+  console.log(
+    `${isGood ? 'OK ' : 'BAD'} mana sources (Sisay, C2b): ${wrong.length} wrong of ${checks.length}`,
+  );
+  for (const difference of wrong) console.log(`      ${difference}`);
+  return isGood;
+}

@@ -66,6 +66,7 @@ import { BATTLES } from './battles';
 import { MOONFOLK } from './moonfolk';
 import { CREATURE_SPELLS } from './creature-spells';
 import { BLACK_MANA } from './black-mana';
+import { MANA_SOURCES } from './mana-sources';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -506,6 +507,33 @@ export interface CardRules {
   /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
    *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
   onTappedForMana?(game: GameCore, permanent: Permanent): void;
+  /** On the battlefield: another nonland permanent of ours was tapped for mana and made `produced` (by mana type);
+   *  the extra mana it adds (Kinnan, Badgermole Cub). GameCore.tap runs it. */
+  onOurPermanentTappedForMana?(
+    game: GameCore,
+    permanent: Permanent,
+    tapped: Permanent,
+    produced: Record<string, number>,
+  ): void;
+  /** How much mana its onOurPermanentTappedForMana adds when that permanent is tapped for mana (for the payment
+   *  search's count, engine/game/payment-search.ts). */
+  extraManaWhenTapped?(
+    game: GameCore,
+    permanent: Permanent,
+    tapped: Permanent,
+  ): number;
+  /** On the battlefield: the mana ability it gives one of our creatures that has none of its own (Cryptolith Rite,
+   *  Esika), as a manaSourceKind; `evenIfSick` when it is no {T} ability of the creature (Relic of Legends taps the
+   *  creature as a cost). manaSourceKindOf asks it. */
+  grantsManaAbility?(
+    game: GameCore,
+    permanent: Permanent,
+    creature: Permanent,
+  ): { kind: string; evenIfSick?: boolean } | null;
+  /** It doesn't untap during our untap step (Mana Vault). */
+  doesNotUntapInOurUntapStep?: boolean;
+  /** It is sacrificed for its mana (Lotus Petal): spent last, as a Treasure is (GameCore.isExpendableManaSource). */
+  isSacrificedForMana?: boolean;
   /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
    *  more). engine/game/spell-only-mana.ts casts with it. */
   spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;
@@ -572,6 +600,7 @@ for (const rules of [
   ...MOONFOLK,
   ...CREATURE_SPELLS,
   ...BLACK_MANA,
+  ...MANA_SOURCES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
@@ -1022,6 +1051,8 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.reducesAbilityCostOf !== undefined ||
       rules.onLandTappedForMana !== undefined ||
       rules.onTappedForMana !== undefined ||
+      rules.onOurPermanentTappedForMana !== undefined ||
+      rules.grantsManaAbility !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||
       rules.extraDamageToAnOpponent !== undefined ||
       rules.makesAllLandsCreatures !== undefined ||

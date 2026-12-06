@@ -64,6 +64,25 @@ function extraRank(short: string, sourceKind: string): number | null {
     return sourceKind.includes(short) ? 1.2 : null;
   }
   if (/^C\d+$/.test(sourceKind)) return short === 'N' ? 0.5 : null;
+  if (/^[WUBRG](\/[WUBRG]){3,4}$/.test(sourceKind)) {
+    // four or five colours (Mox Amber with legends of four colours)
+    if (short === 'N') return 5.7;
+    if (short === 'H') return 1.7;
+    return sourceKind.includes(short) ? 1.3 : null;
+  }
+  // several mana a tap: tapped last, so they are not spent on small costs
+  if (/^A\d+$/.test(sourceKind))
+    return short === 'N'
+      ? 6.5
+      : COLOURS.includes(short) || short === 'H'
+        ? 2.5
+        : null;
+  if (/^\+[WUBRGC]+$/.test(sourceKind)) {
+    if (short === 'N') return 6.4;
+    if (short === 'H')
+      return sourceKind.includes('U') || sourceKind.includes('B') ? 2.4 : null;
+    return sourceKind.includes(short) ? 2.4 : null;
+  }
   if (sourceKind === 'GU')
     return short === 'G' || short === 'U' ? 1 : short === 'N' ? 5 : null; // Simic Growth Chamber: both
   return null;
@@ -119,6 +138,25 @@ export function manaSourceKindOf(
   const manaCreatureKind = Facts.MANA_CREATURES[permanent.card.name];
   if (manaCreatureKind && (ignoreSick || !permanent.sick))
     return manaCreatureKind;
+  if (permanent.isCreature && game.mayHaveStaticEffects)
+    return grantedManaKind(game, permanent, ignoreSick);
+  return null;
+}
+
+/** The mana ability another permanent of ours gives this creature (Cryptolith Rite, Esika, Relic of Legends), or
+ *  null. A {T} ability can't be used while the creature is summoning sick; Relic's taps it as a cost, so it can. */
+function grantedManaKind(
+  game: GameCore,
+  creature: Permanent,
+  ignoreSick: boolean,
+): string | null {
+  for (const granter of game.battlefield) {
+    const grants = rulesOf(granter.card)?.grantsManaAbility;
+    if (!grants) continue;
+    const granted = grants(game, granter, creature);
+    if (granted && (ignoreSick || granted.evenIfSick || !creature.sick))
+      return granted.kind;
+  }
   return null;
 }
 
@@ -302,7 +340,7 @@ function tapPainLand(
     return;
   }
   game.pool[colour as keyof ManaPool] += 1;
-  if (pain.includes(colour)) game.painTaps += 1;
+  if (pain.includes(colour)) game.painTaps += land.painAmount ?? 1;
 }
 
 /** Taps a source for the mana we are short of and adds it to the pool (see GameCore.tap). */
@@ -345,6 +383,11 @@ export function tapForMana(
   else if (sourceKind === 'C2') pool.C += 2;
   else if (sourceKind !== null && /^C\d+$/.test(sourceKind))
     pool.C += parseInt(sourceKind.slice(1), 10);
+  else if (sourceKind !== null && /^A\d+$/.test(sourceKind))
+    addManaOfAnyColours(game, parseInt(sourceKind.slice(1), 10), short);
+  else if (sourceKind !== null && sourceKind.startsWith('+'))
+    for (const manaType of sourceKind.slice(1))
+      pool[manaType as keyof ManaPool] += 1;
   else if (sourceKind !== null && sourceKind.includes('/')) {
     // a two- or three-colour land ("G/W", "W/U/B"): the colour we're short of if it makes it, else its first colour
     const colour =
@@ -371,6 +414,32 @@ export function tapForMana(
     pool[secondColour as keyof ManaPool] += 1;
   }
   addLandTypeBonus(game, permanent);
+}
+
+/** "Add N mana in any combination of colors" (Selvala): the colour we are short of first, then what the cost being
+ *  paid still needs, then the colours we are shortest of (GameCore.manaColoursToAdd). */
+function addManaOfAnyColours(
+  game: GameCore,
+  count: number,
+  short: string,
+): void {
+  const pool = game.pool;
+  let manaLeft = count;
+  if (COLOURS.includes(short)) {
+    pool[short as keyof ManaPool] += 1;
+    manaLeft -= 1;
+  }
+  const payment = game.costBeingPaid;
+  while (manaLeft > 0 && payment) {
+    const stillShort = game.short(payment.cost, payment.isInstantOrSorcery);
+    if (stillShort === null) break;
+    const colour =
+      stillShort === 'H' ? 'U' : stillShort === 'N' ? 'C' : stillShort;
+    pool[colour as keyof ManaPool] += 1;
+    manaLeft -= 1;
+  }
+  for (const colour of game.manaColoursToAdd(manaLeft))
+    pool[colour as keyof ManaPool] += 1;
 }
 
 /** High Tide's {U} for a tapped Island and Bubbling Muck's {B} for a tapped Swamp. */
@@ -455,6 +524,34 @@ function payFromSources(
     game.painTaps = 0;
   };
   game.painTaps = 0;
+  const outerPayment = game.costBeingPaid;
+  game.costBeingPaid = { cost, isInstantOrSorcery };
+  try {
+    return payFromSourcesFor(game, cost, isInstantOrSorcery, commit, {
+      poolBefore,
+      tapped,
+      made,
+      undo,
+    });
+  } finally {
+    game.costBeingPaid = outerPayment;
+  }
+}
+
+/** payFromSources' work, while game.costBeingPaid names the cost. */
+function payFromSourcesFor(
+  game: GameCore,
+  cost: Cost,
+  isInstantOrSorcery: boolean,
+  commit: boolean,
+  payment: {
+    poolBefore: ManaPool;
+    tapped: Permanent[];
+    made: string[];
+    undo: () => void;
+  },
+): boolean {
+  const { poolBefore, tapped, made, undo } = payment;
   const shortAtTheEnd = payGreedily(
     game,
     cost,

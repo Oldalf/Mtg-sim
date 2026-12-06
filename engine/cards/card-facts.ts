@@ -18,7 +18,9 @@ export interface LandInfo {
   plains?: boolean;
   mountain?: boolean;
   basic?: boolean;
-  special?: string; // bounce | wilds
+  special?: string; // bounce | wilds | fetch
+  /** A fetch land: the basic land types of the land cards it finds ("island", "mountain"). */
+  fetches?: string[];
   cycling?: number;
   /** "Enters tapped unless ...", read from the card text: check:forest,island = you control a land of one of
    *  those types; fast = two or fewer other lands; slow = two or more other lands; basics2 = two or more basic
@@ -28,6 +30,8 @@ export interface LandInfo {
   /** The colours that cost 1 life when this land taps for them ("{T}: Add {G} or {U}. This land deals 1 damage to
    *  you." = "GU"; a pain land's {C} ability is free). */
   pain?: string;
+  /** The life its coloured mana costs, when not 1 (Tarnished Citadel: 3). */
+  painAmount?: number;
   /** It has a free "{T}: Add {C}." ability (pain lands, Tainted Wood). */
   colourless?: boolean;
   /** Its coloured mana needs a land with this type or subtype ("Activate only if you control a Swamp": swamp). */
@@ -114,7 +118,47 @@ export const LANDS: Record<string, LandInfo> = {
   'Volatile Fault': { mana: 'C' },
   'Maze of Ith': { mana: '' },
   'Glacial Chasm': { mana: '', special: 'chasm' }, // never played by the AI (creatures can't attack, 2 life a turn)
+  // fetch lands: pay 1 life, sacrifice it, put a land card with one of its two basic land types onto the battlefield
+  // (cracked as it is played, engine/game/land-play.ts)
+  'Flooded Strand': fetchLand('plains', 'island'),
+  'Polluted Delta': fetchLand('island', 'swamp'),
+  'Bloodstained Mire': fetchLand('swamp', 'mountain'),
+  'Wooded Foothills': fetchLand('mountain', 'forest'),
+  'Windswept Heath': fetchLand('forest', 'plains'),
+  'Marsh Flats': fetchLand('plains', 'swamp'),
+  'Scalding Tarn': fetchLand('island', 'mountain'),
+  'Verdant Catacombs': fetchLand('swamp', 'forest'),
+  'Arid Mesa': fetchLand('mountain', 'plains'),
+  'Misty Rainforest': fetchLand('forest', 'island'),
+  // {T}: Add {C}{C}; it deals 2 damage to us (its rule, card-rules/mana-sources.ts)
+  'Ancient Tomb': { mana: 'C2' },
+  // {G} for each creature we control (its rule)
+  "Gaea's Cradle": { mana: '' },
+  'City of Brass': { mana: 'A', pain: 'WUBRG' },
+  'Mana Confluence': { mana: 'A', pain: 'WUBRG' },
+  'Tarnished Citadel': {
+    mana: 'A',
+    pain: 'WUBRG',
+    painAmount: 3,
+    colourless: true,
+  },
+  // CHECK WHEN ANOTHER DECK PLAYS IT: in a pod the opponent we target gets a 1/1 Spirit for each tap.
+  'Forbidden Orchard': { mana: 'A' },
+  // enters tapped unless it is our first, second or third turn; any colour for 1 life, {C} for free
+  'Starting Town': {
+    mana: 'A',
+    pain: 'WUBRG',
+    colourless: true,
+    cond: 'firstThreeTurns',
+  },
+  // {T}, pay 1 life: {B} or {R}. Its damage ability is the deck's to use.
+  'Mount Doom': { mana: 'B/R', pain: 'BR' },
 };
+
+/** A fetch land that finds a land card of either basic land type. */
+function fetchLand(firstType: string, secondType: string): LandInfo {
+  return { mana: '', special: 'fetch', fetches: [firstType, secondType] };
+}
 /** Modal double-faced spells that may be played as a land instead. */
 export const MDFC_LAND_BACK: Record<string, LandInfo> = {
   'Waterlogged Teachings': { mana: 'A', etb: 'tapped' },
@@ -142,6 +186,8 @@ export const ROCKS: Record<string, string> = {
   'Midnight Clock': 'U',
   'Dungeon Map': 'C',
   "Sarevok's Tome": 'C', // {C}{C} with the initiative (GameCore.manaSourceKind)
+  // CHECK WHEN ANOTHER DECK PLAYS IT: its enter trigger (steal a creature until end of turn) does nothing yet.
+  "Loki's Scepter": 'A',
 };
 
 // cost reducers (+ Voracious Reader, the transformed Curious Homunculus)
@@ -184,6 +230,11 @@ export const MANA_CREATURES: Record<string, string> = {
   'Skull Prophet': 'A',
   'Birds of Paradise': 'A',
   'Prize Pig': 'A',
+  'Noble Hierarch': 'G/W/U',
+  'Ignoble Hierarch': 'B/R/G',
+  "Avacyn's Pilgrim": 'W',
+  // CHECK WHEN ANOTHER DECK PLAYS IT: its mana of any colour for legendary spells is not modelled ({C} only).
+  'Delighted Halfling': 'C',
 };
 /** Creatures that untap lands when they enter (Peregrine Drake 5, Cloud of Faeries 2). */
 export const UNTAP_ON_ETB: Record<string, number> = {

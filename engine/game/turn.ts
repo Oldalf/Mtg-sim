@@ -140,7 +140,8 @@ export function beginNextTurn(game: GameCore): void {
         game.life[i] > 0 ? Math.max(0, librarySize - 1) : librarySize,
     );
   for (const permanent of game.battlefield) {
-    permanent.tapped = false;
+    if (!rulesOf(permanent.card)?.doesNotUntapInOurUntapStep)
+      permanent.tapped = false;
     permanent.sick = false;
   }
   endCombatForOurCreatures(game);

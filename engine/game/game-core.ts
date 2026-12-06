@@ -337,6 +337,8 @@ export abstract class GameCore<S = unknown> {
   landDropsUsed = 0;
   /** Pain damage of the lands tapped by the payment in progress (dealt when pay() commits). */
   painTaps = 0;
+  /** The cost of the payment in progress (a source of several mana of any colours makes what it still needs). */
+  costBeingPaid: { cost: Cost; isInstantOrSorcery: boolean } | null = null;
   /** Mana paid so far in the game (spells and abilities), and the total at the end of each turn (for diag()). */
   spent = 0;
   spentEnd: number[] = [];
@@ -682,8 +684,19 @@ export abstract class GameCore<S = unknown> {
       ? multiplierFromPermanents(this, 'manaMultiplier')
       : 1;
     const watchesLand = this.mayHaveStaticEffects && permanent.land !== null;
+    // Kinnan, Badgermole Cub: they add to what another nonland permanent made
+    const watchers =
+      this.mayHaveStaticEffects && permanent.land === null
+        ? this.battlefield.filter(
+            (other) =>
+              other !== permanent &&
+              rulesOf(other.card)?.onOurPermanentTappedForMana,
+          )
+        : [];
     const poolBefore =
-      multiplier !== 1 || watchesLand ? { ...this.pool } : null;
+      multiplier !== 1 || watchesLand || watchers.length
+        ? { ...this.pool }
+        : null;
     tapForMana(this, permanent, short);
     if (poolBefore === null) {
       if (this.mayBeAffectedByOtherPlayers && permanent.land !== null)
@@ -701,6 +714,18 @@ export abstract class GameCore<S = unknown> {
       for (const manaType of manaTypes)
         produced[manaType] = this.pool[manaType] - poolBefore[manaType];
       landTappedForManaTriggers(this, permanent, produced);
+    }
+    if (watchers.length) {
+      const produced: Record<string, number> = {};
+      for (const manaType of manaTypes)
+        produced[manaType] = this.pool[manaType] - poolBefore[manaType];
+      for (const watcher of watchers)
+        rulesOf(watcher.card)!.onOurPermanentTappedForMana!(
+          this,
+          watcher,
+          permanent,
+          produced,
+        );
     }
     if (this.mayBeAffectedByOtherPlayers && permanent.land !== null)
       otherPlayersLandTappedForManaTriggers(this, permanent);
@@ -736,7 +761,11 @@ export abstract class GameCore<S = unknown> {
 
   /** Treasures and Eldrazi Spawn: mana sources that are sacrificed for their mana. */
   isExpendableManaSource(permanent: Permanent): boolean {
-    return permanent.card === TREASURE || permanent.card === ELDRAZI_SPAWN;
+    return (
+      permanent.card === TREASURE ||
+      permanent.card === ELDRAZI_SPAWN ||
+      !!rulesOf(permanent.card)?.isSacrificedForMana
+    );
   }
 
   /** While true, Treasures and Eldrazi Spawn are not mana sources (manaSourceKind gives null). */

@@ -206,12 +206,12 @@ export function runThantisTests(): boolean {
       'Zopandrel, Hunger Dominus',
     ]);
     check(
-      "Selvala makes X - 1 (X: Zopandrel's power 4, less the {G} it costs), Zopandrel no mana (it has no mana ability)",
+      "Selvala makes X - 1 of any colours (X: Zopandrel's power 4, less the {G} it costs), Zopandrel no mana (it has no mana ability)",
       [
         game.manaSourceKind(game.findPermanent('Selvala, Heart of the Wilds')!),
         game.manaSourceKind(game.findPermanent('Zopandrel, Hunger Dominus')!),
       ],
-      ['C3', null],
+      ['A3', null],
     );
   }
   {

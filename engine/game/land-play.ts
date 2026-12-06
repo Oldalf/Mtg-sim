@@ -100,6 +100,7 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   }
   if (cond === 'fast') return lands.length > 2;
   if (cond === 'slow') return lands.length < 2;
+  if (cond === 'firstThreeTurns') return game.turn > 3; // Starting Town
   if (cond === 'basics2')
     return (
       lands.filter((permanent) => permanent.land && permanent.land.basic)
@@ -128,6 +129,10 @@ export function playBestLand(game: GameCore): boolean {
   const landInfo = { ...landInfoOf(land) };
   if (landInfo.special === 'wilds') {
     crackEvolvingWilds(game, land, landInfo);
+    return true;
+  }
+  if (landInfo.special === 'fetch') {
+    crackFetchLand(game, land, landInfo);
     return true;
   }
   const permanent = new Permanent(land, landInfo, landEntersTapped(game, land));
@@ -199,6 +204,7 @@ function scoreLandToPlay(
   )
     score += 1.5;
   if (info.special === 'bounce') score = landsOnBattlefield >= 1 ? 8 : -5;
+  if (info.special === 'fetch') score = LAND_MANA_SCORE.A;
   if (landEntersTapped(game, land)) score += needManaNow ? -6 : 4;
   if (land.mdfcLand) score -= 3;
   score += game.landBias(land);
@@ -324,6 +330,44 @@ function crackEvolvingWilds(
     game.onLandEnter(basicPermanent, false);
   }
   game.sayEvent('land', 'play Evolving Wilds -> crack for', basic ?? 'None');
+}
+
+/** A fetch land: pay 1 life, sacrifice it, and put a land card with one of its basic land types onto the
+ *  battlefield untapped (the deck picks: chooseLandToFetch). Cracked as it is played. */
+function crackFetchLand(
+  game: GameCore,
+  fetch: CardDef,
+  fetchInfo: LandInfo,
+): void {
+  game.putCard(fetch, 'graveyard');
+  game.loseLife(1);
+  if (game.avoidsSearchingLibrary()) {
+    game.sayEvent('land', 'play', fetch, '-> no search (Ob Nixilis)');
+    return;
+  }
+  const landTypes = fetchInfo.fetches ?? [];
+  const hasType = (card: CardDef) =>
+    card.land !== null &&
+    landTypes.some(
+      (landType) =>
+        (card.land as unknown as Record<string, boolean>)[landType] === true,
+    );
+  const found = game.searchLibrary(() => {
+    const candidates = game.library.filter(hasType);
+    if (!candidates.length) return null;
+    const land = game.chooseLandToFetch(candidates, false);
+    game.takeCard(land, 'library');
+    game.shuffle();
+    return land;
+  });
+  game.onLandEnter(new Permanent(fetch, fetchInfo), true);
+  if (found) {
+    const permanent = new Permanent(found, found.land, false);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+    game.onLandEnter(permanent, false);
+  }
+  game.sayEvent('land', 'play', fetch, '-> crack for', found ?? 'None');
 }
 
 /** A land that returns another land to hand (a bounce land): returns the best one, preferring a nonbasic and a tapped
