@@ -101,9 +101,9 @@ The plan and its notes per task are in git (`PLAN.md` at commit `29f352e`), task
 - Meren: impact measured in three levels, card-draw and outlet rounds, plays on the opponents' turns from Pontus's hand playtests. Sam & Frodo: game 2 analyzed, the Marionette Master finish.
 - Faster `verify`: Codie's and Sam & Frodo's slow seeds, kill misses checked in the regress games, checks by changed files, `verify --quick`.
 
-## 12. A heavier engine, one board, missing cards and the app's missing commands (in progress)
+## 12. A heavier engine, one board, missing cards and the app's missing commands (done 2026-12-06)
 
-The plan is in `PLAN.md` (tasks U1 to U4, picked by Pontus on 2026-11-24): card rules out of the big deck files and the engine's big files split, one board for the analyzer and the viewer, the cards not modelled yet (Edgar, Aesi, Gale, Codie), and the app's missing commands (`--rank`, `--cut`, `--hands`, `--analyze`, editing lists, a card's print). U1b (2026-11-25) moves every card's rules into the engine; its step 5 then makes every card do what its text says (the `CHECK WHEN ANOTHER DECK PLAYS IT` comments and the cards a deck still codes because the engine lacks a piece: until-end-of-turn effects, the monarch, delayed triggers, token copies' types, activated abilities). U1 to U3 were done by 2026-12-03 (their write-ups: `PLAN.md` at commit `cc29da9`); `PLAN.md` now holds only U4 and what waits on Pontus.
+The plan and its notes per task are in git (`PLAN.md` at commit `9b787a2`), tasks U1 to U4, picked by Pontus on 2026-11-24: card rules out of the big deck files and the engine's big files split, one board for the analyzer and the viewer, the cards not modelled yet (Edgar, Aesi, Gale, Codie), and the app's missing commands (`--rank`, `--cut`, `--hands`, `--analyze`, editing lists, a card's print). U1b (2026-11-25) moves every card's rules into the engine; its step 5 then makes every card do what its text says (the `CHECK WHEN ANOTHER DECK PLAYS IT` comments and the cards a deck still codes because the engine lacks a piece: until-end-of-turn effects, the monarch, delayed triggers, token copies' types, activated abilities). U1 to U3 were done by 2026-12-03 (their write-ups: `PLAN.md` at commit `cc29da9`), U4 on 2026-12-06. The 390 px look at the new app pages was skipped on purpose.
 
 ## Ideas not decided (Pontus picks)
 

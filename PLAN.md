@@ -4,16 +4,14 @@ Cleaned up 2026-12-06. U1, U1b, U1c, U2, U3 and U4 are done (U4's design and bui
 
 The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: no goldfish tuning, no swap tests, no card rounds for them unless the owner asks (Pontus, 2026-11-15).
 
-## Waiting on Pontus
+## Decided by Pontus (2026-12-06), not tasks
 
-- The app's new pages were never looked at in a browser at 390 px (the Chrome extension was not connected): the analysis page (`games/real/:deck/:file/analysis`), the list editor (`decks/:deck/edit`) and the prints panel on the deck page. Check that no page scrolls sideways (`scrollWidth === clientWidth`); the editor drops to one column below 800 px and the panel is full width below 700 px.
-- Whether to adopt `decks/gale/lists/speed.txt` (step 10).
-- The answer from Codie's creator on how often he wins by turn 5 (step 11, T3).
-- Left open, model them only if Pontus asks:
-  - Kiri-Onna's enter bounce (Aesi; in a goldfish game it would bounce one of Aesi's own creatures).
-  - Codie's last cards: Bring to Light, Narset's Reversal, Spelltwine, Scapeshift, Vesuva, Mistrise Village's ability (`decks/codie/PLAN.md`).
-  - Siren Stormtamer doesn't counter Vindictive Lich or the dungeon's Trap! (`CHECK` comments).
-  - Where the analyzer and the viewer read a real log's line differently (U2's table, in git at `cc29da9`): kept as they are; making them agree would be a task of its own.
+- The app's new pages at 390 px were not checked in a browser; phones are nice to have, not a requirement.
+- Gale: `decklist.txt` is the deck Pontus will build and stays the baseline until he has the cards; `lists/speed.txt` is the fastest list and the plan for it, not adopted.
+- Codie's last cards and its turn-5 question stay in `decks/codie/PLAN.md`.
+- Azula's pilot (B7) stays parked in `decks/azula/PLAN.md`.
+- Cards not fully modelled (Kiri-Onna's enter bounce, Siren Stormtamer against Vindictive Lich) are `CHECK WHEN ANOTHER DECK PLAYS IT` comments or "Not modelled" lines in a deck's `PLAN.md`; `/add-deck` reads them when a deck plays the card.
+- Where the analyzer and the viewer read a real log's line differently (U2's table, in git at `cc29da9`): kept as they are; making them agree would be a task of its own.
 
 ## Order
 
