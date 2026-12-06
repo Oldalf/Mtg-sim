@@ -13,6 +13,7 @@
   >
     <mat-button-toggle value="kills">Kill turns</mat-button-toggle>
     <mat-button-toggle value="rank">Rank cards</mat-button-toggle>
+    <mat-button-toggle value="cut">Cut test</mat-button-toggle>
     <mat-button-toggle value="hands">Opening hands</mat-button-toggle>
   </mat-button-toggle-group>
   <p class="note">{{ modeDescription() }}</p>
@@ -112,6 +113,17 @@
     }
   </fieldset>
 
+  @if (formModel().mode === 'cut' && formModel().lists[0]) {
+    <app-cut-picker
+      [deck]="formModel().deck"
+      [list]="formModel().lists[0]"
+      [cards]="formModel().cutCards"
+      (cardsChange)="setCutCards($event)"
+      [replacement]="formModel().replacement"
+      (replacementChange)="setReplacement($event)"
+    />
+  }
+
   @if (
     simulateForm.numberSettings.length + simulateForm.switchSettings.length > 0
   ) {
@@ -202,6 +214,9 @@
           <app-rank-result [report]="report" />
         } @else if (report?.kind === 'hands') {
           <app-hands-result [report]="report" />
+        } @else if (finishedRun.request.mode === 'cut') {
+          <!-- a cut test logs no games, so there are none worth a look -->
+          <app-goldfish-result [report]="report" [deck]="deckOf(finishedRun)" />
         } @else if (finishedRun.request.mode === 'goldfish') {
           <app-goldfish-result
             [report]="report"

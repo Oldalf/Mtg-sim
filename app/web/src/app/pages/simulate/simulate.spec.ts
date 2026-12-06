@@ -130,6 +130,32 @@ describe('Simulate form', () => {
     expect(page.textContent).not.toContain('Add a list to compare');
   });
 
+  it('cuts the picked cards, with the basic land of most copies', async () => {
+    fixture.componentRef.setInput('mode', 'cut');
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(fakeApi.startedRuns).toEqual([]);
+
+    const search = fieldLabelled<HTMLInputElement>(fixture, 'Cards to cut');
+    search.dispatchEvent(new Event('focusin'));
+    await typeInto(fixture, search, 'ring');
+    document.querySelector<HTMLElement>('mat-option')!.click();
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(fakeApi.startedRuns).toEqual([
+      {
+        mode: 'cut',
+        deck: 'alpha',
+        list: 'decklist.txt',
+        games: 5000,
+        settings: {},
+        powerSave: false,
+        cards: ['Sol Ring'],
+        replacement: 'Swamp',
+      },
+    ]);
+  });
+
   it('sends nothing while the number of games is out of range', async () => {
     await fixture.whenStable();
     await typeInto(fixture, numberField('Games'), '0');

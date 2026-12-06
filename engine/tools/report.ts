@@ -371,7 +371,9 @@ function handFeatureRows(
     );
     return {
       label: feature.label,
-      sharePercent: (100 * withFeature.length) / keptHands.length,
+      sharePercent: keptHands.length
+        ? (100 * withFeature.length) / keptHands.length
+        : null,
       averageTurnWith: turnsWith,
       averageTurnWithout: turnsWithout,
       gain:

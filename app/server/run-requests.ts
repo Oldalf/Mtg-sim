@@ -7,6 +7,7 @@ import * as C from '../../engine/cards/cards';
 import type { Deck } from '../../engine/run/runner';
 import { GOLDFISH_ONLY_SETTINGS } from '../../engine/run/setting-descriptions';
 import type {
+  CutRunRequest,
   GoldfishRunRequest,
   HandsRunRequest,
   PodRunRequest,
@@ -132,19 +133,52 @@ function checkGoldfishRequest(
   };
 }
 
-function checkOneListRequest(
-  body: Record<string, unknown>,
-  mode: 'rank' | 'hands',
-): RankRunRequest | HandsRunRequest {
+/** The fields every run of one list has (--rank, --hands, --cut). */
+function checkOneListFields(body: Record<string, unknown>) {
   const deck = checkDeck(body.deck);
   return {
-    mode,
     deck: deck.name,
     list: checkList(deck, body.list),
     games: checkWholeNumber(body.games, 'games', 1, MAX_GAMES),
     turns: checkOptionalTurns(body.turns),
     settings: checkSettings(body.settings, [deck]),
     powerSave: checkBoolean(body.powerSave, 'powerSave'),
+  };
+}
+
+/** The cards to cut: nonland cards of the list, each once. */
+function checkCardsToCut(cards: unknown, decklist: C.Decklist): string[] {
+  if (!Array.isArray(cards) || cards.length === 0)
+    refuse('cards must hold at least one card to cut');
+  if (new Set(cards).size < cards.length) refuse('a card is cut twice');
+  return cards.map((card: unknown) => {
+    if (typeof card !== 'string' || !decklist.library.includes(card))
+      refuse(`${String(card)} is not a card of the list`);
+    if (C.get(card).land !== null) refuse(`${card} is a land`);
+    return card;
+  });
+}
+
+function checkBasicLand(name: unknown): string {
+  const typeLine =
+    typeof name === 'string' && Object.hasOwn(C.cardDatabase(), name)
+      ? (C.cardDatabase()[name].type_line ?? '')
+      : '';
+  if (!typeLine.startsWith('Basic') || !typeLine.includes('Land'))
+    refuse(`replacement must be a basic land, not ${String(name)}`);
+  return name as string;
+}
+
+function checkCutRequest(body: Record<string, unknown>): CutRunRequest {
+  const fields = checkOneListFields(body);
+  const decklist = C.loadDecklist(
+    resolveListFile(DECKS[fields.deck], fields.list),
+  );
+  return {
+    mode: 'cut',
+    ...fields,
+    cards: checkCardsToCut(body.cards, decklist),
+    replacement: checkBasicLand(body.replacement),
   };
 }
 
@@ -181,6 +215,7 @@ export function checkRunRequest(body: unknown): RunRequest {
   if (body.mode === 'goldfish') return checkGoldfishRequest(body);
   if (body.mode === 'pod') return checkPodRequest(body);
   if (body.mode === 'rank' || body.mode === 'hands')
-    return checkOneListRequest(body, body.mode);
-  return refuse('mode must be "goldfish", "pod", "rank" or "hands"');
+    return { mode: body.mode, ...checkOneListFields(body) };
+  if (body.mode === 'cut') return checkCutRequest(body);
+  return refuse('mode must be "goldfish", "pod", "rank", "hands" or "cut"');
 }

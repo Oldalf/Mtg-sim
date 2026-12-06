@@ -94,6 +94,13 @@ legend {
 }
 
 @media (max-width: 600px) {
+  // four choices do not fit side by side on a phone
+  .mode mat-button-toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
   .deck-field,
   .list-field,
   .setting-field {

@@ -125,9 +125,12 @@ export function cutVariant(
   const outLines: string[] = [];
   let removed = false;
   let added = false;
+  // a double-faced card may be written "Front // Back"; its name is the front face (as loadDecklist reads it)
+  const isCardToCut = (writtenName: string) =>
+    writtenName === card || writtenName.split(' // ')[0].trim() === card;
   for (const line of lines) {
     const entry = /^\s*(\d+)x?\s+(.+?)\s*$/.exec(line);
-    if (entry && !removed && entry[2] === card) {
+    if (entry && !removed && isCardToCut(entry[2])) {
       const copies = parseInt(entry[1], 10);
       removed = true;
       if (copies > 1) outLines.push(`${copies - 1}x ${card}`);
@@ -145,6 +148,28 @@ export function cutVariant(
   fs.writeFileSync(outFile, outLines.join('\n').replace(/\n*$/, '\n'), 'utf-8');
 }
 
+const cutFolderOf = (deck: Deck) => path.join(deck.dir, 'lists', 'cuts');
+
+/** The variant lists of a cut test, written to the deck's lists/cuts/: one per card, in the order of the cards. */
+export function writeCutVariants(
+  deck: Deck,
+  listFile: string,
+  cards: string[],
+  replacement: string,
+): string[] {
+  fs.mkdirSync(cutFolderOf(deck), { recursive: true });
+  return cards.map((card) => {
+    const variantFile = path.join(
+      cutFolderOf(deck),
+      'cut_' +
+        card.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') +
+        '.txt',
+    );
+    cutVariant(listFile, card, replacement, variantFile);
+    return variantFile;
+  });
+}
+
 /** --cut: replaces each card in turn by a land and compares the results with the original list. */
 export async function cuts(
   deck: Deck,
@@ -155,26 +180,16 @@ export async function cuts(
   config: Config,
   workers: number,
 ): Promise<void> {
-  const outDir = path.join(deck.dir, 'lists', 'cuts');
-  fs.mkdirSync(outDir, { recursive: true });
+  const variantFiles = writeCutVariants(deck, listFile, cards, replacement);
   const maxTurn = config.max_turn as number;
   const killTable = async (file: string) =>
     table(
       (await simulate(deck, file, gameCount, config, workers)).kills!,
       maxTurn,
     );
-  const listFiles = [listFile];
   const tables = [await killTable(listFile)];
-  for (const card of cards) {
-    const variantFile = path.join(
-      outDir,
-      'cut_' +
-        card.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') +
-        '.txt',
-    );
-    cutVariant(listFile, card, replacement, variantFile);
-    listFiles.push(variantFile);
-    tables.push(await killTable(variantFile));
+  for (const [index, card] of cards.entries()) {
+    tables.push(await killTable(variantFiles[index]));
     console.log(`  done: cut ${card}`);
   }
   console.log(
@@ -182,7 +197,7 @@ export async function cuts(
   );
   printCompare(
     buildKillTurnReport(
-      listFiles,
+      [listFile, ...variantFiles],
       tables,
       config,
       gameCount,
@@ -190,5 +205,5 @@ export async function cuts(
       deck.compareTurns,
     ),
   );
-  console.log(`\nVariant lists are saved in ${outDir}.`);
+  console.log(`\nVariant lists are saved in ${cutFolderOf(deck)}.`);
 }

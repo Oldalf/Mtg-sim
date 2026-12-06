@@ -172,9 +172,13 @@ export class GoldfishResult {
       return `${deck}: the deck's own measures, ${games} each, same seeds.`;
     const opponents = `${report.opponents} goldfish opponents at ${report.opponentLife} life`;
     if (!this.isComparison()) return `${deck}: ${games}, ${opponents}.`;
-    return (
+    const comparison =
       `${deck}: ${games} each, same seeds, ${opponents}. Differences to ${report.rows[0].label}; ` +
-      `about ±${report.noisePoints.toFixed(1)} points is noise (muted).`
+      `about ±${report.noisePoints.toFixed(1)} points is noise (muted).`;
+    if (!report.cutReplacement) return comparison;
+    return (
+      `${comparison} Each card replaced by 1 ${report.cutReplacement}: ` +
+      'a difference near 0 or positive means the land does as well.'
     );
   });
 

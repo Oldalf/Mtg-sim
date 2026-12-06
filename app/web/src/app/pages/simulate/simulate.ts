@@ -41,6 +41,7 @@ import { HelpIcon } from '../../shared/help-icon/help-icon';
 import { RunProgress } from '../../shared/run-progress/run-progress';
 import { goldfishSettingHelp } from '../../shared/setting-help/setting-help';
 import type { RunState } from '../../../../../api-types';
+import { CutPicker } from './cut-picker';
 import { GoldfishResult, goldfishRunFolders } from './goldfish-result';
 import { HandsResult } from './hands-result';
 import { RankResult } from './rank-result';
@@ -52,18 +53,21 @@ const DEFAULT_GAMES = 5_000;
 /** The deck setting that --turns changes: the form shows it as "Turns", not among the other settings. */
 const TURNS_SETTING = 'max_turn';
 
-/** What the form runs: kill turns (compare lists, --diag), --rank or --hands. */
-type SimulateMode = 'kills' | 'rank' | 'hands';
+/** What the form runs: kill turns (compare lists, --diag), --rank, --cut or --hands. */
+type SimulateMode = 'kills' | 'rank' | 'cut' | 'hands';
 
 const MODE_DESCRIPTIONS: Record<SimulateMode, string> = {
   kills: 'On which turn the deck wins; compare lists or changed settings.',
   rank: 'Which cards help most when seen early (--rank).',
+  cut: 'Each card you pick replaced by a basic land, against the list as it is (--cut).',
   hands:
     'How opening hands do (--hands): each game plays a seven and a mulligan to six.',
 };
 
 function modeOf(modeText: string | undefined): SimulateMode {
-  return modeText === 'rank' || modeText === 'hands' ? modeText : 'kills';
+  return modeText === 'rank' || modeText === 'cut' || modeText === 'hands'
+    ? modeText
+    : 'kills';
 }
 
 /** The form's model. Settings are split by type, so a number field and a checkbox each get a plain value. */
@@ -77,6 +81,9 @@ interface SimulateFormModel {
   numberSettings: { name: string; value: number }[];
   switchSettings: { name: string; isOn: boolean }[];
   diag: boolean;
+  /** --cut: the cards to cut and the basic land that replaces them. */
+  cutCards: string[];
+  replacement: string;
   powerSave: boolean;
 }
 
@@ -93,6 +100,12 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
       ? { kind: 'repeated', message: 'A list is chosen twice' }
       : undefined;
   });
+  validate(path.cutCards, ({ value, valueOf }) =>
+    valueOf(path.mode) === 'cut' &&
+    (value().length === 0 || valueOf(path.replacement) === '')
+      ? { kind: 'nothing-to-cut', message: 'Pick a card to cut' }
+      : undefined,
+  );
   required(path.games, { message: 'How many games?' });
   min(path.games, 1, { message: 'At least 1 game' });
   max(path.games, MOST_GAMES, {
@@ -113,12 +126,13 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
 /**
  * Simulate: run one deck with one or more lists (the first is the base the others are compared to), follow the run
  * and read its result. The deck and lists can come from the query string (`?deck=gale&lists=decklist.txt`, from the
- * deck page); with `compare=1` a second list is added to compare with. `mode` picks what to run (--rank and --hands
- * play only the first list).
+ * deck page); with `compare=1` a second list is added to compare with. `mode` picks what to run (--rank, --cut and
+ * --hands play only the first list).
  */
 @Component({
   selector: 'app-simulate',
   imports: [
+    CutPicker,
     FormField,
     FormRoot,
     GoldfishResult,
@@ -166,6 +180,8 @@ export class Simulate {
     numberSettings: [],
     switchSettings: [],
     diag: false,
+    cutCards: [],
+    replacement: '',
     powerSave: false,
   });
 
@@ -215,7 +231,11 @@ export class Simulate {
     if (request.mode === 'pod') return 'A pod run';
     if (request.mode === 'goldfish')
       return `${request.deck}: ${request.lists.map((list) => this.listLabel(list)).join(', ')}`;
-    const what = request.mode === 'rank' ? 'rank cards' : 'opening hands';
+    const what = {
+      rank: 'rank cards',
+      cut: 'cut test',
+      hands: 'opening hands',
+    }[request.mode];
     return `${request.deck}: ${this.listLabel(request.list)} (${what})`;
   }
 
@@ -254,6 +274,14 @@ export class Simulate {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+
+  protected setCutCards(cutCards: string[]): void {
+    this.formModel.update((model) => ({ ...model, cutCards }));
+  }
+
+  protected setReplacement(replacement: string): void {
+    this.formModel.update((model) => ({ ...model, replacement }));
   }
 
   protected addList(): void {
@@ -338,6 +366,14 @@ export class Simulate {
       settings,
       powerSave: model.powerSave,
     };
+    if (model.mode === 'cut')
+      return {
+        ...shared,
+        mode: 'cut',
+        list: model.lists[0],
+        cards: model.cutCards,
+        replacement: model.replacement,
+      };
     if (model.mode !== 'kills')
       return { ...shared, mode: model.mode, list: model.lists[0] };
     return {

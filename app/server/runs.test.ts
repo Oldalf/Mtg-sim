@@ -5,6 +5,7 @@
  */
 import * as fs from 'fs';
 import type { AddressInfo } from 'net';
+import * as path from 'path';
 import { DECKS } from '../../decks/index';
 import {
   readIndex,
@@ -234,6 +235,26 @@ async function checkWrongRequests(port: number): Promise<boolean> {
       },
     ],
   ];
+  const cutRequest = {
+    mode: 'cut',
+    deck: 'meren',
+    list: DECKS.meren.defaultList,
+    games: 10,
+    settings: {},
+    powerSave: false,
+    cards: ['Sol Ring'],
+    replacement: 'Swamp',
+  };
+  wrongRequests.push(
+    ['a cut of no cards', { ...cutRequest, cards: [] }],
+    ['a card cut twice', { ...cutRequest, cards: ['Sol Ring', 'Sol Ring'] }],
+    ['a cut card not in the list', { ...cutRequest, cards: ['Dispel'] }],
+    ['cutting a land', { ...cutRequest, cards: ['Swamp'] }],
+    [
+      'a replacement that is no basic',
+      { ...cutRequest, replacement: 'Sol Ring' },
+    ],
+  );
   const runBefore = await callApi<CurrentRunAnswer>(port, '/api/runs/current');
   let allRefused = true;
   for (const [what, request] of wrongRequests) {
@@ -300,6 +321,62 @@ async function checkRankAndHandsRuns(
   return results.every(Boolean);
 }
 
+/** --cut: the list and one variant per card, compared; a double-faced card is cut by its front face. */
+async function checkCutRun(
+  port: number,
+  runFolders: string[],
+): Promise<boolean> {
+  const games = 40;
+  const cards = ['Sol Ring', 'Grave Researcher'];
+  const cutFolder = path.join(DECKS.meren.dir, 'lists', 'cuts');
+  const hadCutFolder = fs.existsSync(cutFolder);
+  const variantFiles = ['cut_Sol_Ring.txt', 'cut_Grave_Researcher.txt'].map(
+    (name) => path.join(cutFolder, name),
+  );
+  // a variant a cut test of the user wrote is left in place
+  const newVariantFiles = variantFiles.filter((file) => !fs.existsSync(file));
+  try {
+    await callApi(port, '/api/runs', {
+      mode: 'cut',
+      deck: 'meren',
+      list: DECKS.meren.defaultList,
+      games,
+      settings: {},
+      powerSave: false,
+      cards,
+      replacement: 'Swamp',
+    });
+    const state = await pollRunUntil(port, isOver);
+    runFolders.push(...state.runFolders);
+    const report = state.report;
+    return [
+      check(
+        `cut: done with ${state.gamesPlayed} of ${state.gamesTotal} games`,
+        state.status === 'done' &&
+          state.gamesPlayed === 3 * games &&
+          state.gamesTotal === 3 * games,
+      ),
+      check(
+        'cut: compares the list with a variant per card',
+        report?.kind === 'kill-turns' &&
+          report.cutReplacement === 'Swamp' &&
+          report.rows.map((row) => row.label).join() ===
+            ['decklist.txt', 'cut Sol Ring', 'cut Grave Researcher'].join(),
+      ),
+      check(
+        'cut: writes the variants and keeps the report without games',
+        variantFiles.every((file) => fs.existsSync(file)) &&
+          readRunReport(runFolderOf(state.runFolders[0] ?? ''))?.kind ===
+            'kill-turns' &&
+          readIndex(runFolderOf(state.runFolders[0] ?? '')).length === 0,
+      ),
+    ].every(Boolean);
+  } finally {
+    for (const file of newVariantFiles) fs.rmSync(file, { force: true });
+    if (!hadCutFolder && fs.existsSync(cutFolder)) fs.rmdirSync(cutFolder);
+  }
+}
+
 export async function runRunsTests(): Promise<boolean> {
   const server = await startServer(0);
   const port = (server.address() as AddressInfo).port;
@@ -310,6 +387,7 @@ export async function runRunsTests(): Promise<boolean> {
       await checkPodRun(port, runFolders),
       await checkStoppedRun(port, runFolders),
       await checkRankAndHandsRuns(port, runFolders),
+      await checkCutRun(port, runFolders),
       await checkWrongRequests(port),
     ];
     return results.every(Boolean);

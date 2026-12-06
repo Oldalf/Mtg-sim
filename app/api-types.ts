@@ -143,8 +143,21 @@ export interface HandsRunRequest extends OneListRunRequest {
   mode: 'hands';
 }
 
+/** POST /api/runs: each card replaced in turn by a basic land and compared with the list as it is (`--cut`). */
+export interface CutRunRequest extends OneListRunRequest {
+  mode: 'cut';
+  /** Nonland cards of the list, each once. */
+  cards: string[];
+  /** The basic land that takes a cut card's place. */
+  replacement: string;
+}
+
 export type RunRequest =
-  GoldfishRunRequest | PodRunRequest | RankRunRequest | HandsRunRequest;
+  | GoldfishRunRequest
+  | PodRunRequest
+  | RankRunRequest
+  | HandsRunRequest
+  | CutRunRequest;
 
 /** POST /api/runs (409 with an ErrorAnswer when a run is going). */
 export interface StartRunAnswer {
@@ -229,7 +242,7 @@ export interface HandsByLandsRow {
 
 export interface HandFeatureRow {
   label: string;
-  sharePercent: number;
+  sharePercent: number | null;
   averageTurnWith: number | null;
   averageTurnWithout: number | null;
   /** Turns sooner with the feature than without it. */
@@ -258,6 +271,8 @@ export interface KillTurnReport {
   noisePoints: number;
   /** The first row is the base; the page shows the others as a difference to it. */
   rows: KillTurnRow[];
+  /** Only a cut test (`--cut`): the land each cut card was replaced with. Its rows after the first are "cut <card>". */
+  cutReplacement?: string;
 }
 
 export interface KillTurnRow {

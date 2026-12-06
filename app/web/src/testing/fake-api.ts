@@ -1,6 +1,7 @@
 import { of, type Observable } from 'rxjs';
 import type {
   CurrentRunAnswer,
+  DecklistAnswer,
   DeckSetting,
   DeckSummary,
   RunRequest,
@@ -60,6 +61,29 @@ export class FakeApi {
 
   decks(): Observable<DeckSummary[]> {
     return of(FAKE_DECKS);
+  }
+
+  /** Every list holds the same few cards. */
+  decklist(deck: string, list: string): Observable<DecklistAnswer> {
+    return of({
+      deck,
+      list,
+      commanders: [],
+      sections: [
+        {
+          name: 'cards',
+          cards: [
+            { name: 'Sol Ring', count: 1, typeLine: 'Artifact' },
+            { name: 'Mind Stone', count: 1, typeLine: 'Artifact' },
+            { name: 'Island', count: 4, typeLine: 'Basic Land — Island' },
+            { name: 'Swamp', count: 9, typeLine: 'Basic Land — Swamp' },
+          ],
+        },
+      ],
+      cardCount: 15,
+      missing: [],
+      generic: [],
+    });
   }
 
   currentRun(): Observable<CurrentRunAnswer> {

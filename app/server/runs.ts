@@ -26,7 +26,7 @@ import {
   powerSaveWorkers,
   setLowPriority,
 } from '../../engine/run/power-save';
-import { buildRankReport } from '../../engine/tools/ranking';
+import { buildRankReport, writeCutVariants } from '../../engine/tools/ranking';
 import {
   buildDiagReport,
   buildHandsReport,
@@ -37,6 +37,7 @@ import * as Runner from '../../engine/run/runner';
 import { RunControl } from '../../engine/run/worker-pool';
 import type {
   CurrentRunAnswer,
+  CutRunRequest,
   GameIndexRow,
   GoldfishRunRequest,
   HandsRunRequest,
@@ -120,6 +121,8 @@ function prepareRun(request: RunRequest): PreparedRun {
       return prepareRankRun(request);
     case 'hands':
       return prepareHandsRun(request);
+    case 'cut':
+      return prepareCutRun(request);
   }
 }
 
@@ -330,12 +333,15 @@ function goldfishReport(
   return report;
 }
 
-// ================================================================ rank and hands
+// ================================================================ rank, hands and cut
+
+/** A run of one list that logs no games and keeps only its report. */
+type OneListRequest = RankRunRequest | HandsRunRequest | CutRunRequest;
 
 /** The deck's settings with the turns and changed settings of the request. */
 function configOfOneListRun(
   deck: Runner.Deck,
-  request: RankRunRequest | HandsRunRequest,
+  request: OneListRequest,
 ): Config {
   const config: Config = { ...deck.config, ...request.settings };
   if (request.turns) config.max_turn = request.turns;
@@ -345,8 +351,9 @@ function configOfOneListRun(
 /** Plays games without logging them (they are not kept, only the report is). */
 async function playUnlogged(
   run: AppRun,
-  request: RankRunRequest | HandsRunRequest,
-  what: 'seen4' | 'hands',
+  request: OneListRequest,
+  listFile: string,
+  what: 'kills' | 'seen4' | 'hands',
   handSize = 7,
 ): Promise<Runner.JobResult> {
   const deck = DECKS[request.deck];
@@ -354,7 +361,7 @@ async function playUnlogged(
   Runner.setDuty(busyPercent);
   return Runner.simulate(
     deck,
-    Runner.resolveList(deck, request.list),
+    listFile,
     request.games,
     configOfOneListRun(deck, request),
     workers,
@@ -366,10 +373,7 @@ async function playUnlogged(
 }
 
 /** Makes a run folder with no games, so the report (saved by playRun) shows on the Games page. */
-function addReportFolder(
-  run: AppRun,
-  request: RankRunRequest | HandsRunRequest,
-): void {
+function addReportFolder(run: AppRun, request: OneListRequest): void {
   const deck = DECKS[request.deck];
   const runFolder = createReportRunFolder(
     deck,
@@ -383,15 +387,16 @@ function addReportFolder(
 
 function prepareRankRun(request: RankRunRequest): PreparedRun {
   const deck = DECKS[request.deck];
+  const listFile = Runner.resolveList(deck, request.list);
   return {
     gamesTotal: request.games,
     play: async (run) => {
-      const result = await playUnlogged(run, request, 'seen4');
+      const result = await playUnlogged(run, request, listFile, 'seen4');
       if (result.wasStopped) return undefined;
       addReportFolder(run, request);
       return buildRankReport(
         deck,
-        C.loadDecklist(Runner.resolveList(deck, request.list)),
+        C.loadDecklist(listFile),
         result.seen4!,
         configOfOneListRun(deck, request),
       );
@@ -402,12 +407,13 @@ function prepareRankRun(request: RankRunRequest): PreparedRun {
 /** Plays the opening sevens, then the mulligans to six. */
 function prepareHandsRun(request: HandsRunRequest): PreparedRun {
   const deck = DECKS[request.deck];
+  const listFile = Runner.resolveList(deck, request.list);
   return {
     gamesTotal: 2 * request.games,
     play: async (run) => {
-      const sevens = await playUnlogged(run, request, 'hands', 7);
+      const sevens = await playUnlogged(run, request, listFile, 'hands', 7);
       if (sevens.wasStopped) return undefined;
-      const sixes = await playUnlogged(run, request, 'hands', 6);
+      const sixes = await playUnlogged(run, request, listFile, 'hands', 6);
       if (sixes.wasStopped) return undefined;
       addReportFolder(run, request);
       return buildHandsReport(
@@ -416,6 +422,43 @@ function prepareHandsRun(request: HandsRunRequest): PreparedRun {
         sixes.hands!,
         configOfOneListRun(deck, request),
       );
+    },
+  };
+}
+
+/** Plays the list as it is, then each variant with one card replaced by the land (as --cut). */
+function prepareCutRun(request: CutRunRequest): PreparedRun {
+  const deck = DECKS[request.deck];
+  const listFile = Runner.resolveList(deck, request.list);
+  return {
+    gamesTotal: (1 + request.cards.length) * request.games,
+    play: async (run) => {
+      const variantFiles = writeCutVariants(
+        deck,
+        listFile,
+        request.cards,
+        request.replacement,
+      );
+      const config = configOfOneListRun(deck, request);
+      const tables = [];
+      for (const file of [listFile, ...variantFiles]) {
+        const result = await playUnlogged(run, request, file, 'kills');
+        if (result.wasStopped) return undefined;
+        tables.push(table(result.kills!, config.max_turn as number));
+      }
+      addReportFolder(run, request);
+      const report = buildKillTurnReport(
+        [
+          path.basename(listFile),
+          ...request.cards.map((card) => `cut ${card}`),
+        ],
+        tables,
+        config,
+        request.games,
+        deck.metrics,
+        deck.compareTurns,
+      );
+      return { ...report, cutReplacement: request.replacement };
     },
   };
 }

@@ -49,6 +49,12 @@ const GAMES_PER_PAGE = 50;
         <app-rank-result [report]="shownReport" />
       } @else if (shownReport.kind === 'hands') {
         <app-hands-result [report]="shownReport" />
+      } @else if (
+        shownReport.kind === 'kill-turns' && shownReport.cutReplacement
+      ) {
+        @if (runInfo(); as info) {
+          <app-goldfish-result [report]="shownReport" [deck]="info.decks[0]" />
+        }
       } @else {
         <mat-accordion>
           <mat-expansion-panel>
@@ -233,10 +239,14 @@ export class RunGames {
     stream: ({ params: runFolder }) => this.api.runReport(runFolder),
   });
 
-  /** A --rank or --hands run logs no games: only its report is shown. */
+  /** A --rank, --hands or --cut run logs no games: only its report is shown. */
   protected readonly keepsOnlyItsReport = computed(() => {
-    const kind = this.report.value()?.kind;
-    return kind === 'rank' || kind === 'hands';
+    const report = this.report.value();
+    return (
+      report?.kind === 'rank' ||
+      report?.kind === 'hands' ||
+      (report?.kind === 'kill-turns' && report.cutReplacement !== undefined)
+    );
   });
 
   protected readonly games = rxResource({
