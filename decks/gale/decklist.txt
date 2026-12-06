@@ -1,94 +1,94 @@
 Commander
-1x Gale, Waterdeep Prodigy
-1x Scion of Halaster
+1x Gale, Waterdeep Prodigy (sld) 2488
+1x Scion of Halaster (clb) 145
 
 Combo cards
-1x Duskmantle Guildmage
-1x Expansion Algorithm
-1x Maddening Cacophony
-1x Mindcrank
-1x Prologue to Phyresis
-1x Riverchurn Monument
-1x Syr Konrad, the Grim
-1x The Mindskinner
+1x Duskmantle Guildmage (gtc) 158
+1x Expansion Algorithm (soc) 19
+1x Maddening Cacophony (znr) 67
+1x Mindcrank (clb) 866
+1x Prologue to Phyresis (one) 65
+1x Riverchurn Monument (dft) 57
+1x Syr Konrad, the Grim (dsc) 158
+1x The Mindskinner (dsk) 357
 
 Counters
-1x An Offer You Can't Refuse
-1x Archmage's Charm
-1x Arcane Denial
-1x Counterspell
-1x Dispel
-1x Mana Sculpt
-1x Unwind
+1x An Offer You Can't Refuse (fdn) 160
+1x Archmage's Charm (sld) 2490
+1x Arcane Denial (sld) 2489
+1x Counterspell (dsc) 114
+1x Dispel (plst) BFZ-76
+1x Mana Sculpt (sos) 57
+1x Unwind (dom) 72
 
 Draw
-1x Brainstorm
-1x Consider
-1x Deep Analysis
-1x Diresight
-1x Energybending
-1x Focus the Mind
-1x Frantic Search
-1x Night's Whisper
-1x Opt
-1x Ponder
-1x Preordain
-1x Secrets of the Dead
-1x See the Truth
-1x Stock Up
-1x Windfall
+1x Brainstorm (sld) 2491
+1x Consider (tle) 157
+1x Deep Analysis (tdc) 150
+1x Diresight (blb) 91
+1x Energybending (tla) 2
+1x Focus the Mind (tdm) 45
+1x Frantic Search (c20) 111
+1x Night's Whisper (ecc) 81
+1x Opt (tdc) 158
+1x Ponder (tdc) 159
+1x Preordain (who) 218
+1x Secrets of the Dead (sld) 7099
+1x See the Truth (m21) 69
+1x Stock Up (soa) 24
+1x Windfall (otc) 123
 
 Test
-1x Energy Tap
-1x Pieces of the Puzzle
-1x It'll Quench Ya!
-1x Turnabout
+1x Energy Tap (4ed) 69
+1x Pieces of the Puzzle (soi) 78
+1x It'll Quench Ya! (tla) 58
+1x Turnabout (dmr) 70
 
 Land
-1x Command Tower
-1x Darkwater Catacombs
-1x Dimir Aqueduct
-1x Drowned Catacomb
-1x Evolving Wilds
-1x Exotic Orchard
-1x Fetid Pools
-1x Reliquary Tower
-18x Island
-1x Sunken Hollow
-9x Swamp
-1x Thespian's Stage
-1x Underground River
+1x Command Tower (eoc) 59
+1x Darkwater Catacombs (tdc) 355
+1x Dimir Aqueduct (dsc) 270
+1x Drowned Catacomb (msc) 239
+1x Evolving Wilds (eoc) 158
+1x Exotic Orchard (eoc) 159
+1x Fetid Pools (msc) 243
+1x Reliquary Tower (tdc) 386
+18x Island (eoe) 269
+1x Sunken Hollow (tdc) 398
+9x Swamp (eoe) 271
+1x Thespian's Stage (eos) 134
+1x Underground River (ltc) 342
 
 Ramp
-1x Arcane Signet
-1x Baral, Chief of Compliance
-1x Bender's Waterskin
-1x Bubbling Muck
-1x Curious Homunculus // Voracious Reader
-1x Dark Ritual
-1x Dimir Signet
-1x Fellwar Stone
-1x Geist of Saint Thalia
-1x High Tide
-1x Mocking Sprite
-1x Nightscape Familiar
-1x Sol Ring
-1x Talisman of Dominance
-1x Wizards of Thay
+1x Arcane Signet (ecc) 55
+1x Baral, Chief of Compliance (aer) 28
+1x Bender's Waterskin (tla) 255
+1x Bubbling Muck (uds) 54
+1x Curious Homunculus // Voracious Reader (emn) 54
+1x Dark Ritual (3ed) 99
+1x Dimir Signet (frc) 56
+1x Fellwar Stone (tdc) 318
+1x Geist of Saint Thalia (fra) 214
+1x High Tide (dmr) 54
+1x Mocking Sprite (fdn) 159
+1x Nightscape Familiar (dmr) 94
+1x Sol Ring (tdc) 106
+1x Talisman of Dominance (drc) 141
+1x Wizards of Thay (clb) 568
 
 Recursion
-1x Zombify
+1x Zombify (fdn) 187
 
 Removal
-1x Extended Absence
-1x Singularity Rupture
-1x Snap
+1x Extended Absence (fra) 54
+1x Singularity Rupture (peoe) 228p
+1x Snap (dds) 10
 
 Tutor
-1x Diabolic Tutor
-1x Gifts Ungiven
-1x Insatiable Avarice
-1x Personal Tutor
-1x Solve the Equation
-1x Waterlogged Teachings // Inundated Archive
-1x Wishclaw Talisman
+1x Diabolic Tutor (cma) 54
+1x Gifts Ungiven (mm3) 40
+1x Insatiable Avarice (otj) 91
+1x Personal Tutor (sld) 2492
+1x Solve the Equation (stx) 54
+1x Waterlogged Teachings // Inundated Archive (mh3) 261
+1x Wishclaw Talisman (fdn) 617
