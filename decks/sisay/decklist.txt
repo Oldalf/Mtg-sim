@@ -1,0 +1,127 @@
+Commander
+1x Sisay, Weatherlight Captain (sld) 2778
+
+Anthem
+1x Samut, Hazoret's Champion (fra) 311
+
+Blink
+1x Emiel the Blessed (sld) 2780
+
+Copy
+1x Imposter Mech (nec) 49
+1x Marvin, Murderous Mimic (dsk) 367
+
+Counters
+1x Agatha's Soul Cauldron (woe) 366
+1x Flusterstorm (soa) 18
+1x Force of Negation (tle) 13
+1x Force of Will (soa) 19
+1x Mental Misstep (sld) 1179
+1x Mindbreak Trap (otp) 12
+1x Pact of Negation (tsr) 77
+
+Draw
+1x Esper Sentinel (mh2) 12
+1x Mystic Remora (tle) 16
+1x Rhystic Study (wot) 71
+1x Wan Shi Tong, Librarian (tla) 320
+
+Land
+1x Ancient Tomb (eos) 1
+1x Bayou (me4) 242
+1x Boseiju, Who Endures (neo) 412
+1x City of Brass (tmc) 62
+1x Command Tower (sld) 2812
+1x Exotic Orchard (sld) 1231
+1x Flooded Strand (mh3) 353
+1x Forbidden Orchard (prm) 102373
+1x Gaea's Cradle (usg) 321
+1x Gemstone Caverns (eos) 106
+1x Mana Confluence (jou) 163
+1x Misty Rainforest (spg) 111
+1x Mount Doom (hoc) 50
+1x Otawara, Soaring City (neo) 414
+1x Polluted Delta (mh3) 465
+1x Savannah (me2) 235
+1x Scalding Tarn (spg) 112
+1x Scrubland (me4) 251
+1x Starting Town (pfin) 289s
+1x Taiga (me2) 238
+1x Tarnished Citadel (tle) 59
+1x Tropical Island (sum) 288
+1x Tundra (me2) 239
+1x Underground Sea (me2) 240
+1x Verdant Catacombs (spg) 113
+1x Volcanic Island (me4) 260
+1x Windswept Heath (mh3) 360
+1x Wooded Foothills (mh3) 361
+
+Protection
+1x Deflecting Swat (cmm) 214
+1x Legolas's Quick Reflexes (ltc) 493
+1x Redirect Lightning (tla) 343
+1x Silence (sld) 2779
+
+Ramp
+1x Arcane Signet (hoc) 95
+1x Badgermole Cub (tla) 167
+1x Birds of Paradise (blc) 81
+1x Bloom Tender (sld) 284
+1x Chrome Mox (2xm) 240
+1x Crop Rotation (soa) 116
+1x Deathrite Shaman (sld) 170
+1x Delighted Halfling (ltr) 158
+1x Derevi, Empyrial Tactician (sld) 2787
+1x Elvish Spirit Guide (sld) 423
+1x Enduring Vitality (dsk) 381
+1x Esika, God of the Tree // The Prismatic Bridge (sld) 1208
+1x Gran-Gran (pw25) 14
+1x Ignoble Hierarch (ecc) 52
+1x Kinnan, Bonder Prodigy (iko) 338
+1x Loki's Scepter (msc) 367
+1x Lotho, Corrupt Shirriff (ltr) 370
+1x Lotus Petal (plst) TMP-294
+1x Mana Vault (2x2) 394
+1x Mox Amber (dom) 224
+1x Mox Diamond (sth) 138
+1x Mox Opal (2xm) 275
+1x Noble Hierarch (2xm) 352
+1x Ragavan, Nimble Pilferer (mh2) 315
+1x Relic of Legends (sld) 7109
+1x Selvala, Heart of the Wilds (cmm) 681
+1x Shang-Chi, Master of Kung Fu (msh) 187
+1x Smothering Tithe (wot) 67
+1x Sol Ring (sld) 2783
+1x Tataru Taru (fic) 466
+1x The Cabbage Merchant (tle) 203
+
+Recursion
+1x Colossal Skyturtle (neo) 216
+
+Removal
+1x Abrupt Decay (sld) 2468
+1x An Offer You Can't Refuse (slp) 7
+1x Cyclonic Rift (rvr) 419
+1x Deadpool, Trading Card (sld) 1753
+1x Fierce Guardianship (tle) 307
+1x Swan Song (sld) 2829
+1x Touch the Spirit Realm (gdy) 4
+
+Stax
+1x Lavinia, Azorius Renegade (sld) 1685
+1x Teferi, Time Raveler (blc) 92
+
+Tutor
+1x Chord of Calling (rvr) 134
+1x Demonic Tutor (puma) U8
+1x Eladamri's Call (sld) 1770
+1x Enlightened Tutor (dmr) 412
+1x Green Sun's Zenith (2x2) 150
+1x Nature's Rhythm (tdm) 150
+1x Ranger-Captain of Eos (h1r) 5
+1x Vampiric Tutor (dmr) 430
+
+Untap
+1x Ioreth of the Healing House (ltr) 56
+1x Teferi, Who Slows the Sunset (mid) 280
+1x Tyvar, Jubilant Brawler (pone) 218p
