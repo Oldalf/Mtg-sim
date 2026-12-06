@@ -7,6 +7,7 @@ import * as C from '../../engine/cards/cards';
 import type { Deck } from '../../engine/run/runner';
 import { GOLDFISH_ONLY_SETTINGS } from '../../engine/run/setting-descriptions';
 import type {
+  AnalyzeRunRequest,
   CutRunRequest,
   GoldfishRunRequest,
   HandsRunRequest,
@@ -15,9 +16,11 @@ import type {
   RunRequest,
 } from '../api-types';
 import { RequestError, resolveListFile } from './decks-routes';
+import { resolveRealLogFile } from './logs-routes';
 
 const MAX_GAMES = 50_000;
 const MAX_TURNS = 50;
+const MAX_AI_RUNS = 2000;
 const MIN_POD_SEATS = 3;
 const MAX_POD_SEATS = 6;
 
@@ -182,6 +185,20 @@ function checkCutRequest(body: Record<string, unknown>): CutRunRequest {
   };
 }
 
+function checkAnalyzeRequest(body: Record<string, unknown>): AnalyzeRunRequest {
+  const deck = checkDeck(body.deck);
+  if (typeof body.logFile !== 'string') refuse('logFile must be a file name');
+  resolveRealLogFile(deck.name, body.logFile);
+  return {
+    mode: 'analyze',
+    deck: deck.name,
+    logFile: body.logFile,
+    list: checkList(deck, body.list),
+    aiRuns: checkWholeNumber(body.aiRuns, 'aiRuns', 1, MAX_AI_RUNS),
+    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+  };
+}
+
 function checkPodRequest(body: Record<string, unknown>): PodRunRequest {
   if (
     !Array.isArray(body.decks) ||
@@ -217,5 +234,8 @@ export function checkRunRequest(body: unknown): RunRequest {
   if (body.mode === 'rank' || body.mode === 'hands')
     return { mode: body.mode, ...checkOneListFields(body) };
   if (body.mode === 'cut') return checkCutRequest(body);
-  return refuse('mode must be "goldfish", "pod", "rank", "hands" or "cut"');
+  if (body.mode === 'analyze') return checkAnalyzeRequest(body);
+  return refuse(
+    'mode must be "goldfish", "pod", "rank", "hands", "cut" or "analyze"',
+  );
 }

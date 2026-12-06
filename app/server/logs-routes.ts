@@ -149,13 +149,18 @@ export function answerRealLogs(deckName: string): RealLogsAnswer {
     .sort();
 }
 
-/** One real log as a GameLog; a file name that leaves the logs folder is refused (400). */
-export function answerRealLog(deckName: string, fileName: string): GameAnswer {
+/** The full path of a real log of the deck; a file name that leaves the logs folder is refused (400), a missing one 404. */
+export function resolveRealLogFile(deckName: string, fileName: string): string {
   const folder = path.resolve(realLogsFolder(deckName));
   const file = path.resolve(folder, fileName);
   if (!file.startsWith(folder + path.sep) || !file.endsWith('.txt'))
     throw new RequestError(400, `not a log of ${deckName}: ${fileName}`);
   if (!fs.existsSync(file) || !fs.statSync(file).isFile())
     throw new RequestError(404, `no log ${fileName} in ${deckName}`);
-  return readArchidektLog(file);
+  return file;
+}
+
+/** One real log as a GameLog. */
+export function answerRealLog(deckName: string, fileName: string): GameAnswer {
+  return readArchidektLog(resolveRealLogFile(deckName, fileName));
 }

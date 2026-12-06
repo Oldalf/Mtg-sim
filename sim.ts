@@ -41,6 +41,7 @@ import { runTokenTests } from './engine/game-log/game-log-tokens.test';
 import { runKillMissTests } from './engine/game/kill-line.test';
 import * as Pod from './engine/pod/pod';
 import { PodJob } from './shared/pod-types';
+import { AnalyzeJob, runAnalyzeJob } from './engine/run/analyze-worker';
 import { Args, parseArgs, wantsEcoMode } from './cli/args';
 import { runDeckCommand } from './cli/deck-command';
 import { enableEcoMode, reportCpuUseAtExit } from './cli/eco';
@@ -150,13 +151,16 @@ async function runSpecialCommand(
 
 if (!isMainThread && workerData === 'sim-worker') {
   // a worker thread: play the seeds it is sent
-  parentPort!.on('message', (job: Runner.Job | PodJob) =>
-    parentPort!.postMessage(
-      'pod' in job
-        ? Pod.runPodJob(DECKS, job)
-        : Runner.runJob(DECKS[job.deck], job),
-    ),
-  );
+  parentPort!.on('message', (job: Runner.Job | PodJob | AnalyzeJob) => {
+    if ('analyze' in job)
+      runAnalyzeJob(DECKS, job, (message) => parentPort!.postMessage(message));
+    else
+      parentPort!.postMessage(
+        'pod' in job
+          ? Pod.runPodJob(DECKS, job)
+          : Runner.runJob(DECKS[job.deck], job),
+      );
+  });
 } else {
   main().catch((error) => {
     console.error(error instanceof Error ? error.message : error);

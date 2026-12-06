@@ -245,7 +245,20 @@ async function checkWrongRequests(port: number): Promise<boolean> {
     cards: ['Sol Ring'],
     replacement: 'Swamp',
   };
+  const analyzeRequest = {
+    mode: 'analyze',
+    deck: 'meren',
+    logFile: 'game1_t9_gray_merchant.txt',
+    list: DECKS.meren.defaultList,
+    aiRuns: 20,
+    powerSave: false,
+  };
   wrongRequests.push(
+    [
+      'an analysis of a file outside the logs',
+      { ...analyzeRequest, logFile: '../PLAN.md' },
+    ],
+    ['an analysis with no AI runs', { ...analyzeRequest, aiRuns: 0 }],
     ['a cut of no cards', { ...cutRequest, cards: [] }],
     ['a card cut twice', { ...cutRequest, cards: ['Sol Ring', 'Sol Ring'] }],
     ['a cut card not in the list', { ...cutRequest, cards: ['Dispel'] }],
@@ -377,6 +390,72 @@ async function checkCutRun(
   }
 }
 
+/** --analyze of a real log: runs in a worker, reports the turns and the AI replay, can be stopped. */
+async function checkAnalyzeRuns(
+  port: number,
+  runFolders: string[],
+): Promise<boolean> {
+  const logFile = 'game3_t4_silence_codie_ad_teferi.txt';
+  const request = {
+    mode: 'analyze',
+    deck: 'codie',
+    logFile,
+    list: DECKS.codie.defaultList,
+    aiRuns: 20,
+    powerSave: false,
+  };
+  await callApi(port, '/api/runs', request);
+  const state = await pollRunUntil(port, isOver);
+  runFolders.push(...state.runFolders);
+  const report = state.report?.kind === 'analyze' ? state.report : undefined;
+  const checks = report?.turns.flatMap((turn) => turn.checks) ?? [];
+  const eventCount = fs
+    .readFileSync(path.join(DECKS.codie.dir, 'logs', logFile), 'utf-8')
+    .split('\n')
+    .filter((line) => /^T\d+;/.test(line.trim())).length;
+  const results = [
+    check(
+      `analyze: done with ${state.gamesPlayed} of ${state.gamesTotal} steps`,
+      state.status === 'done' &&
+        state.gamesPlayed === state.gamesTotal &&
+        state.gamesTotal === (report?.turns.length ?? -1) + 20,
+    ),
+    check(
+      'analyze: reports every turn and an AI replay',
+      !!report &&
+        report.turns.length === report.lastTurn &&
+        report.aiReplay?.runs === 20 &&
+        report.aiReplay.killByTurnPercent.length === 7,
+    ),
+    check(
+      'analyze: each check stands at an event of the log',
+      checks.length > 0 &&
+        checks.every(
+          (kill) => kill.eventIndex >= 0 && kill.eventIndex < eventCount,
+        ),
+    ),
+    check(
+      'analyze: keeps the report in a run folder without games',
+      state.runFolders.length === 1 &&
+        readRunReport(runFolderOf(state.runFolders[0]))?.kind === 'analyze' &&
+        readIndex(runFolderOf(state.runFolders[0])).length === 0,
+    ),
+  ];
+  // Stop ends the worker: the run is over at once, long before 2000 replays
+  await callApi(port, '/api/runs', { ...request, aiRuns: 2000 });
+  await pollRunUntil(port, (run) => run.gamesPlayed > 0);
+  await callApi(port, '/api/runs/current/stop', {});
+  const stopped = await pollRunUntil(port, isOver);
+  runFolders.push(...stopped.runFolders);
+  results.push(
+    check(
+      'analyze: can be stopped',
+      stopped.status === 'stopped' && stopped.report === undefined,
+    ),
+  );
+  return results.every(Boolean);
+}
+
 export async function runRunsTests(): Promise<boolean> {
   const server = await startServer(0);
   const port = (server.address() as AddressInfo).port;
@@ -388,6 +467,7 @@ export async function runRunsTests(): Promise<boolean> {
       await checkStoppedRun(port, runFolders),
       await checkRankAndHandsRuns(port, runFolders),
       await checkCutRun(port, runFolders),
+      await checkAnalyzeRuns(port, runFolders),
       await checkWrongRequests(port),
     ];
     return results.every(Boolean);

@@ -57,7 +57,16 @@ interface DeckRealLogs {
       <h3>{{ deckLogs.deck }}</h3>
       <div class="files">
         @for (file of deckLogs.files; track file) {
-          <a [routerLink]="['/games/real', deckLogs.deck, file]">{{ file }}</a>
+          <span class="file">
+            <a [routerLink]="['/games/real', deckLogs.deck, file]">{{
+              file
+            }}</a>
+            <a
+              class="analyze"
+              [routerLink]="['/games/real', deckLogs.deck, file, 'analysis']"
+              >Analyze</a
+            >
+          </span>
         }
       </div>
     } @empty {
@@ -88,6 +97,13 @@ interface DeckRealLogs {
       display: flex;
       flex-wrap: wrap;
       gap: 4px 16px;
+    }
+    .file {
+      display: inline-flex;
+      gap: 8px;
+    }
+    .analyze {
+      color: var(--mat-sys-on-surface-variant);
     }
     .note {
       color: var(--mat-sys-on-surface-variant);

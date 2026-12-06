@@ -12,11 +12,19 @@
  *      during the turn, and at the end of each turn (for "kill next turn").
  *   3. Gives the AI your opening hand and the same card order (shuffles ignored) and reports when
  *      it kills, so you can compare lines.
+ * analyzeRealLog builds an AnalyzeReport (the app runs it in a worker); printAnalyzeReport prints it.
  * Notes: instants/sorceries on the battlefield are treated as being on the stack. Floating mana is
  * estimated from taps minus spell costs (see Board.resetPool); +1/+1 counters on Dark Ritual are
  * taken as the player's own floating-{B} record. The kill finder does not tutor in the middle of a
  * combo, so kills that need a tutor first are not found.
  */
+import * as path from 'path';
+import type {
+  AiReplay,
+  AnalyzedTurn,
+  AnalyzeReport,
+  KillCheckResult,
+} from '../../app/api-types';
 import * as C from '../cards/cards';
 import { Config, describeKillStep } from '../game/game-types';
 import { Game } from '../game/game';
@@ -27,10 +35,13 @@ import { Deck } from '../run/runner';
 
 const percentText = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
+/** Called after each checked turn, then after each AI replay, with how many steps are done so far. */
+export type AnalyzeProgress = (stepsDone: number) => void;
+
 /** What the kill finder found on the board. */
 interface KillCheck {
   /** 0 = no kill, 1 = a kill, 2 = a kill with counterspell backup. */
-  killLevel: number;
+  killLevel: 0 | 1 | 2;
   line: string[] | null; // the steps of the kill
   note: string; // text about lines that only win with some probability
 }
@@ -51,7 +62,7 @@ function checkForKill(
   if (!game.killReachable(snapshot))
     return { killLevel: 0, line: null, note: '' };
   const search = game.killSearch();
-  const killLevel = search.search(snapshot, budget);
+  const killLevel = search.search(snapshot, budget) as 0 | 1 | 2;
   let note = '';
   // uncertain lines (e.g. Gale's Konrad chains) are checked against real shuffles
   if (killLevel && search.lastLineProbability !== null)
@@ -83,26 +94,32 @@ function describeFloatingMana(board: Board): string {
   return `estimated floating mana: ${manaText || 'none'}${owedText}`;
 }
 
-function describeBoard(board: Board): string {
+/** The board as four printed lines: hand, permanents, lands, graveyard. */
+function describeBoard(board: Board): string[] {
   const nonlands = board.battlefield
     .filter((boardCard) => C.get(boardCard.name).land === null)
     .map((boardCard) => boardCard.name);
   const lands = board.battlefield
     .filter((boardCard) => C.get(boardCard.name).land !== null)
     .map((boardCard) => boardCard.name);
-  return (
-    `    hand:        ${board.hand.join(', ') || '-'}\n` +
-    `    permanents:  ${nonlands.join(', ') || '-'}\n` +
-    `    lands (${lands.length}):   ${lands.join(', ')}\n` +
-    `    graveyard:   ${board.graveyard.join(', ') || '-'}`
-  );
+  return [
+    `    hand:        ${board.hand.join(', ') || '-'}`,
+    `    permanents:  ${nonlands.join(', ') || '-'}`,
+    `    lands (${lands.length}):   ${lands.join(', ')}`,
+    `    graveyard:   ${board.graveyard.join(', ') || '-'}`,
+  ];
 }
 
-function printKillLine(line: string[]): void {
-  for (const step of line) console.log('        ' + step);
+/** The steps of a kill line, indented as the command line prints them. */
+const killLineText = (line: string[]) => line.map((step) => '        ' + step);
+
+/** A log event with its place in the log (the viewer's line is the index + 1). */
+interface PlacedEvent {
+  event: LogEvent;
+  eventIndex: number;
 }
 
-/** Replays the whole log turn by turn. Returns the final board and the first turn with a kill (null = none). */
+/** Replays the whole log turn by turn. Returns the turns, the final board and the first turn with a kill (null = none). */
 function analyzeLog(
   deck: Deck,
   events: LogEvent[],
@@ -110,17 +127,22 @@ function analyzeLog(
   cards: string[],
   config: Config,
   budget: number,
-): [Board, number | null] {
+  onProgress?: AnalyzeProgress,
+): { turns: AnalyzedTurn[]; board: Board; firstKillTurn: number | null } {
   const board = new Board(commanders, cards, deck);
-  const turns = [...new Set(events.map((event) => event[0]))].sort(
+  const turnNumbers = [...new Set(events.map((event) => event[0]))].sort(
     (first, second) => first - second,
   );
+  const placedEvents = events.map((event, eventIndex) => ({
+    event,
+    eventIndex,
+  }));
+  const turns: AnalyzedTurn[] = [];
   let firstKillTurn: number | null = null;
-  for (const turn of turns) {
+  for (const turn of turnNumbers) {
     if (turn > 1) board.newTurn();
-    console.log(`\n=== Turn ${turn}`);
-    const turnEvents = events.filter((event) => event[0] === turn);
-    const foundKill = analyzeTurn(
+    const turnEvents = placedEvents.filter(({ event }) => event[0] === turn);
+    const { analyzedTurn, foundKill } = analyzeTurn(
       board,
       deck,
       turn,
@@ -128,30 +150,38 @@ function analyzeLog(
       config,
       budget,
     );
+    turns.push(analyzedTurn);
     if (foundKill) firstKillTurn = firstKillTurn || turn;
+    onProgress?.(turns.length);
   }
-  return [board, firstKillTurn];
+  return { turns, board, firstKillTurn };
 }
 
-/** One turn of the log. Returns true if a kill was available at the start of the turn or in the middle of it. */
+/** One turn of the log. foundKill: a kill was available at the start of the turn or in the middle of it. */
 function analyzeTurn(
   board: Board,
   deck: Deck,
   turn: number,
-  turnEvents: LogEvent[],
+  turnEvents: PlacedEvent[],
   config: Config,
   budget: number,
-): boolean {
+): { analyzedTurn: AnalyzedTurn; foundKill: boolean } {
+  const lines: string[] = [];
+  const checks: KillCheckResult[] = [];
   let startChecked = false;
   let foundKill = false;
-  for (const [, card, action] of turnEvents) {
+  for (const {
+    event: [, card, action],
+    eventIndex,
+  } of turnEvents) {
     const move = /^moved (\w+) => (\w+)/.exec(action);
     const isDraw = move && move[1] === 'library';
     const isUntap = action === 'untapped';
     if (!startChecked && !(isDraw || isUntap)) {
       startChecked = true;
-      console.log('  Start of turn (after your draw):');
-      console.log(describeBoard(board));
+      lines.push('  Start of turn (after your draw):');
+      const boardLines = describeBoard(board);
+      lines.push(boardLines.join('\n'));
       // the log need not record every untap, so after turn 1 this is the turn before's copy of its next turn
       // (everything untapped, and the turn's count right: the opponents' tapped lands, their libraries)
       const check =
@@ -159,14 +189,18 @@ function analyzeTurn(
           ? checkForKill(board.toGame(turn - 1, config), true, budget)
           : checkForKill(board.toGame(turn, config), false, budget);
       if (check.killLevel) {
-        console.log(
+        lines.push(
           `  >>> KILL AVAILABLE at the start of turn ${turn}${backupText(check.killLevel)}${check.note}:`,
+          ...killLineText(check.line!),
         );
-        printKillLine(check.line!);
         foundKill = true;
-      } else console.log('    no kill with these cards' + check.note);
+      } else lines.push('    no kill with these cards' + check.note);
+      checks.push(
+        checkResult('start', eventIndex, check, boardLines, undefined),
+      );
     }
-    if (!applyEvent(board, deck, turn, card, action, move, config)) continue;
+    if (!applyEvent(board, deck, turn, card, action, move, config, lines))
+      continue;
     // mid-turn check after casts / resolutions (not after every tap)
     if (
       startChecked &&
@@ -177,33 +211,77 @@ function analyzeTurn(
       const check = checkForKill(board.toGame(turn, config), false, budget);
       if (check.killLevel) {
         foundKill = true;
-        console.log(
+        const boardLines = describeBoard(board);
+        const floatingMana = describeFloatingMana(board);
+        lines.push(
           `  >>> KILL AVAILABLE mid-turn ${turn}, right after: ${card} ${action}${backupText(check.killLevel)}${check.note}`,
+          boardLines.join('\n'),
+          '      ' + floatingMana + ' + your untapped permanents:',
+          ...killLineText(check.line!),
         );
-        console.log(describeBoard(board));
-        console.log(
-          '      ' +
-            describeFloatingMana(board) +
-            ' + your untapped permanents:',
+        checks.push({
+          ...checkResult(
+            'mid',
+            eventIndex,
+            check,
+            boardLines,
+            `${card} ${action}`,
+          ),
+          floatingMana,
+        });
+      } else if (check.note) {
+        lines.push(`  (after ${card} ${action}: no kill${check.note})`);
+        checks.push(
+          checkResult(
+            'mid',
+            eventIndex,
+            check,
+            describeBoard(board),
+            `${card} ${action}`,
+          ),
         );
-        printKillLine(check.line!);
-      } else if (check.note)
-        console.log(`  (after ${card} ${action}: no kill${check.note})`);
+      }
     }
   }
-  if (!startChecked) console.log('  (only draws this turn)');
-  console.log('  End of turn:');
-  console.log(describeBoard(board));
+  if (!startChecked) lines.push('  (only draws this turn)');
+  lines.push('  End of turn:');
+  const endBoardLines = describeBoard(board);
+  lines.push(endBoardLines.join('\n'));
   if (!foundKill) {
     const check = checkForKill(board.toGame(turn, config), true, budget);
     if (check.killLevel) {
-      console.log(
+      lines.push(
         `  >>> with these cards you have a kill next turn even before drawing${backupText(check.killLevel)}${check.note}:`,
+        ...killLineText(check.line!),
       );
-      printKillLine(check.line!);
-    } else console.log('    no kill next turn without new cards' + check.note);
+    } else lines.push('    no kill next turn without new cards' + check.note);
+    const lastEventIndex = turnEvents[turnEvents.length - 1].eventIndex;
+    checks.push(
+      checkResult('end', lastEventIndex, check, endBoardLines, undefined),
+    );
   }
-  return foundKill;
+  return {
+    analyzedTurn: { turn, onlyDraws: !startChecked, checks, lines },
+    foundKill,
+  };
+}
+
+function checkResult(
+  when: KillCheckResult['when'],
+  eventIndex: number,
+  check: KillCheck,
+  board: string[],
+  afterEvent: string | undefined,
+): KillCheckResult {
+  return {
+    when,
+    eventIndex,
+    ...(afterEvent === undefined ? {} : { afterEvent }),
+    killLevel: check.killLevel,
+    note: check.note,
+    killLine: check.line ?? [],
+    board,
+  };
 }
 
 /** Applies one log event to the board. Returns false for events that need no mid-turn check (opponent's cards, trackers). */
@@ -215,11 +293,12 @@ function applyEvent(
   action: string,
   move: RegExpExecArray | null,
   config: Config,
+  lines: string[],
 ): boolean {
   if (move) {
     const [, from, destination] = move;
     if (destination === 'opponentsCards') {
-      console.log(`  (opponent: ${card})`);
+      lines.push(`  (opponent: ${card})`);
       return false;
     }
     if (from === 'miscCards') {
@@ -228,7 +307,7 @@ function applyEvent(
         board.trackers[card] = board.trackers[card] ?? 0;
       else if (destination === 'battlefield') {
         board.addToken(card);
-        console.log(`  (token: ${card})`);
+        lines.push(`  (token: ${card})`);
       }
       return false;
     }
@@ -238,7 +317,7 @@ function applyEvent(
   } else if (action === 'tapped' || action === 'untapped') {
     board.setTapped(card, action === 'tapped');
     if (card === 'The Mindskinner' && action === 'tapped')
-      console.log('  attack with The Mindskinner');
+      lines.push('  attack with The Mindskinner');
   } else if (action.startsWith('counter')) {
     const counters = /=(-?\d+)/.exec(action);
     if (counters) {
@@ -282,17 +361,17 @@ function gameWithLoggedDraws(
 }
 
 /** The log may mention cards that are not in the decklist (an opponent's, or a list that was changed). */
-function printCardsMissingFromList(
+function findCardsMissingFromList(
   events: LogEvent[],
   decklist: C.Decklist,
-): void {
+): string[] {
   const inList = new Set([...decklist.library, ...decklist.commanders]);
   const miscCards = new Set(
     events
       .filter(([, , action]) => action.includes('miscCards'))
       .map(([, card]) => card),
   ); // tokens, trackers
-  const unknown = [
+  return [
     ...new Set(
       events
         .filter(
@@ -304,51 +383,69 @@ function printCardsMissingFromList(
   ]
     .filter((card) => !inList.has(card))
     .sort();
-  if (unknown.length)
-    console.log(
-      "Note: cards in the log that are not in the decklist (ignored if opponents'): " +
-        unknown.join(', '),
-    );
 }
 
-export function run(
+/** The number of turns the log has: what analyzeRealLog counts before it counts the AI's replays. */
+export function countLogTurns(logFile: string): number {
+  return new Set(parseLog(logFile).map((event) => event[0])).size;
+}
+
+/** Checks a real game for missed kills, then lets the AI play its draws. A list that is missing card data throws. */
+export function analyzeRealLog(
   deck: Deck,
   logFile: string,
   listFile: string,
   aiRuns = 200,
   budget = 20000,
-): void {
+  onProgress?: AnalyzeProgress,
+): AnalyzeReport {
   const decklist = C.loadDecklist(listFile);
   if (decklist.missing.length)
     throw new Error('missing card data: ' + decklist.missing.join(', '));
   const config: Config = { ...deck.config, max_turn: 10 };
   const events = parseLog(logFile);
-  printCardsMissingFromList(events, decklist);
-  const [board, firstKillTurn] = analyzeLog(
+  const cardsNotInList = findCardsMissingFromList(events, decklist);
+  const { turns, board, firstKillTurn } = analyzeLog(
     deck,
     events,
     decklist.commanders,
     decklist.library,
     config,
     budget,
+    onProgress,
   );
-  const lastTurn = Math.max(...events.map((event) => event[0]));
-  console.log(
-    firstKillTurn
-      ? `\nYour game: the log ends on turn ${lastTurn}. The kill finder first found a kill on turn ${firstKillTurn}.`
-      : `\nYour game: the log ends on turn ${lastTurn}. The kill finder found no kill in it.`,
+  const stepsOfTurns = turns.length;
+  const replay = replayWithAi(
+    deck,
+    decklist,
+    board.drawOrder,
+    config,
+    aiRuns,
+    (runsDone) => onProgress?.(stepsOfTurns + runsDone),
   );
-  replayWithAi(deck, decklist, board.drawOrder, config, aiRuns);
+  return {
+    kind: 'analyze',
+    deck: deck.name,
+    logFile: path.basename(logFile),
+    list: path.relative(deck.dir, listFile).split(path.sep).join('/'),
+    lastTurn: Math.max(...events.map((event) => event[0])),
+    firstKillTurn,
+    cardsNotInList,
+    turns,
+    aiReplay: replay.aiReplay,
+    drawnNotInList: replay.drawnNotInList,
+  };
 }
 
-/** Lets the AI play the same opening hand and draws as the real game, many times, and prints its kill turns. */
+/** Lets the AI play the same opening hand and draws as the real game, many times, and keeps its kill turns. */
 function replayWithAi(
   deck: Deck,
   decklist: C.Decklist,
   drawOrder: string[],
   config: Config,
   aiRuns: number,
-): void {
+  onRunDone: (runsDone: number) => void,
+): { aiReplay: AiReplay | null; drawnNotInList: string[] } {
   const notInList: string[] = [];
   const rest = decklist.library.slice();
   for (const name of drawOrder) {
@@ -356,18 +453,13 @@ function replayWithAi(
     if (index >= 0) rest.splice(index, 1);
     else notInList.push(name);
   }
-  if (notInList.length) {
-    console.log(
-      `\n=== No AI replay: you drew cards that are not in this decklist (${[...new Set(notInList)].sort().join(', ')}).\n` +
-        '    Pick the list the game was played with: -d <list>',
-    );
-    return;
-  }
-  console.log(
-    `\n=== AI with your opening hand and your draws (${drawOrder.length} cards in your order, rest random, no shuffles), ${aiRuns} runs`,
-  );
+  if (notInList.length)
+    return {
+      aiReplay: null,
+      drawnNotInList: [...new Set(notInList)].sort(),
+    };
   const killTurns: (number | null)[] = [];
-  for (let run = 0; run < aiRuns; run++)
+  for (let run = 0; run < aiRuns; run++) {
     killTurns.push(
       gameWithLoggedDraws(
         deck,
@@ -378,10 +470,17 @@ function replayWithAi(
         config,
       ).play()[0],
     );
+    onRunDone(run + 1);
+  }
+  const killByTurnPercent = [];
   for (let turn = 4; turn <= 10; turn++)
-    console.log(
-      `  kill by turn ${String(turn).padStart(2)}: ${((killTurns.filter((killTurn) => killTurn && killTurn <= turn).length / killTurns.length) * 100).toFixed(1).padStart(5)}%`,
-    );
+    killByTurnPercent.push({
+      turn,
+      percent:
+        (killTurns.filter((killTurn) => killTurn && killTurn <= turn).length /
+          killTurns.length) *
+        100,
+    });
   const shownGame = gameWithLoggedDraws(
     deck,
     decklist.commanders,
@@ -391,11 +490,61 @@ function replayWithAi(
     config,
     true,
   );
-  const [killTurn] = shownGame.play();
-  console.log(`\n  One AI replay (kill turn ${killTurn}):`);
+  const [shownKillTurn] = shownGame.play();
+  return {
+    aiReplay: {
+      runs: aiRuns,
+      drawnCards: drawOrder.length,
+      killByTurnPercent,
+      shownKillTurn,
+      shownGameLines: formatPlainLines(shownGame.log),
+    },
+    drawnNotInList: [],
+  };
+}
+
+/** Prints the report as the command line always has. */
+export function printAnalyzeReport(report: AnalyzeReport): void {
+  if (report.cardsNotInList.length)
+    console.log(
+      "Note: cards in the log that are not in the decklist (ignored if opponents'): " +
+        report.cardsNotInList.join(', '),
+    );
+  for (const turn of report.turns) {
+    console.log(`\n=== Turn ${turn.turn}`);
+    for (const line of turn.lines) console.log(line);
+  }
   console.log(
-    formatPlainLines(shownGame.log)
-      .map((line) => '    ' + line)
-      .join('\n'),
+    report.firstKillTurn
+      ? `\nYour game: the log ends on turn ${report.lastTurn}. The kill finder first found a kill on turn ${report.firstKillTurn}.`
+      : `\nYour game: the log ends on turn ${report.lastTurn}. The kill finder found no kill in it.`,
   );
+  const replay = report.aiReplay;
+  if (!replay) {
+    console.log(
+      `\n=== No AI replay: you drew cards that are not in this decklist (${report.drawnNotInList.join(', ')}).\n` +
+        '    Pick the list the game was played with: -d <list>',
+    );
+    return;
+  }
+  console.log(
+    `\n=== AI with your opening hand and your draws (${replay.drawnCards} cards in your order, rest random, no shuffles), ${replay.runs} runs`,
+  );
+  for (const { turn, percent } of replay.killByTurnPercent)
+    console.log(
+      `  kill by turn ${String(turn).padStart(2)}: ${percent.toFixed(1).padStart(5)}%`,
+    );
+  console.log(`\n  One AI replay (kill turn ${replay.shownKillTurn}):`);
+  console.log(replay.shownGameLines.map((line) => '    ' + line).join('\n'));
+}
+
+/** The command line's --analyze: build the report and print it. */
+export function run(
+  deck: Deck,
+  logFile: string,
+  listFile: string,
+  aiRuns = 200,
+  budget = 20000,
+): void {
+  printAnalyzeReport(analyzeRealLog(deck, logFile, listFile, aiRuns, budget));
 }

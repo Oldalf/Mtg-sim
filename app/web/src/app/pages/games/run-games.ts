@@ -16,6 +16,7 @@ import { PodResult } from '../pod/pod-result';
 import { GoldfishResult } from '../simulate/goldfish-result';
 import { HandsResult } from '../simulate/hands-result';
 import { RankResult } from '../simulate/rank-result';
+import { AnalysisResult } from '../analysis/analysis-result';
 
 const ALL = 'all';
 const GAMES_PER_PAGE = 50;
@@ -24,6 +25,7 @@ const GAMES_PER_PAGE = 50;
 @Component({
   selector: 'app-run-games',
   imports: [
+    AnalysisResult,
     GoldfishResult,
     HandsResult,
     RankResult,
@@ -45,7 +47,9 @@ const GAMES_PER_PAGE = 50;
   template: `
     <h1>{{ run() }}</h1>
     @if (report.value(); as shownReport) {
-      @if (shownReport.kind === 'rank') {
+      @if (shownReport.kind === 'analyze') {
+        <app-analysis-result [report]="shownReport" />
+      } @else if (shownReport.kind === 'rank') {
         <app-rank-result [report]="shownReport" />
       } @else if (shownReport.kind === 'hands') {
         <app-hands-result [report]="shownReport" />
@@ -243,6 +247,7 @@ export class RunGames {
   protected readonly keepsOnlyItsReport = computed(() => {
     const report = this.report.value();
     return (
+      report?.kind === 'analyze' ||
       report?.kind === 'rank' ||
       report?.kind === 'hands' ||
       (report?.kind === 'kill-turns' && report.cutReplacement !== undefined)

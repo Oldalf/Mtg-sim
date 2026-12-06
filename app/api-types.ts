@@ -157,7 +157,8 @@ export type RunRequest =
   | PodRunRequest
   | RankRunRequest
   | HandsRunRequest
-  | CutRunRequest;
+  | CutRunRequest
+  | AnalyzeRunRequest;
 
 /** POST /api/runs (409 with an ErrorAnswer when a run is going). */
 export interface StartRunAnswer {
@@ -188,7 +189,74 @@ export type CurrentRunAnswer = RunState | null;
 // ================================================================ reports
 
 export type RunReport =
-  KillTurnReport | DiagReport | PodReport | RankReport | HandsReport;
+  | KillTurnReport
+  | DiagReport
+  | PodReport
+  | RankReport
+  | HandsReport
+  | AnalyzeReport;
+
+/** An `--analyze` run: a real log checked for missed kills (the analyzer plays it in a worker). */
+export interface AnalyzeRunRequest {
+  mode: 'analyze';
+  deck: string;
+  /** A file of the deck's logs/ folder. */
+  logFile: string;
+  /** The list the game was played with, relative to the deck folder. */
+  list: string;
+  /** How many times the AI replays the log's draws. */
+  aiRuns: number;
+  powerSave: boolean;
+}
+
+/** An `--analyze` of a real log: the kill finder at every turn, then the AI playing the same draws. */
+export interface AnalyzeReport {
+  kind: 'analyze';
+  deck: string;
+  logFile: string;
+  list: string;
+  lastTurn: number;
+  firstKillTurn: number | null;
+  /** In the log but not in the list (the opponents' cards among them). */
+  cardsNotInList: string[];
+  turns: AnalyzedTurn[];
+  /** Null when the log drew cards that are not in the list (then drawnNotInList names them). */
+  aiReplay: AiReplay | null;
+  drawnNotInList: string[];
+}
+
+export interface AnalyzedTurn {
+  turn: number;
+  onlyDraws: boolean;
+  /** The start-of-turn and end-of-turn checks, and the mid-turn ones that found a kill or had a note. */
+  checks: KillCheckResult[];
+  /** What the command line prints for the turn after its "=== Turn" line (printAnalyzeReport prints these). */
+  lines: string[];
+}
+
+export interface KillCheckResult {
+  when: 'start' | 'mid' | 'end';
+  /** The log event the check stands at, an index into parseLog's events: the viewer's ?line= is this + 1. */
+  eventIndex: number;
+  /** Mid-turn: "<card> <action>" of the event the check came after. */
+  afterEvent?: string;
+  /** 0 = no kill, 1 = a kill, 2 = a kill with counterspell backup. */
+  killLevel: 0 | 1 | 2;
+  note: string;
+  killLine: string[];
+  /** Hand, permanents, lands and graveyard, as the command line prints them. */
+  board: string[];
+  /** Mid-turn kills: the estimate of floating mana. */
+  floatingMana?: string;
+}
+
+export interface AiReplay {
+  runs: number;
+  drawnCards: number;
+  killByTurnPercent: { turn: number; percent: number }[];
+  shownKillTurn: number | null;
+  shownGameLines: string[];
+}
 
 /** A `--rank` run: how much sooner the deck wins when it has seen a card by turn 4 (correlation, not proof). */
 export interface RankReport {

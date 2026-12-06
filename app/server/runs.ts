@@ -26,6 +26,8 @@ import {
   powerSaveWorkers,
   setLowPriority,
 } from '../../engine/run/power-save';
+import { analyzeInWorker } from '../../engine/run/analyze-worker';
+import { countLogTurns } from '../../engine/tools/analyze';
 import { buildRankReport, writeCutVariants } from '../../engine/tools/ranking';
 import {
   buildDiagReport,
@@ -36,6 +38,7 @@ import {
 import * as Runner from '../../engine/run/runner';
 import { RunControl } from '../../engine/run/worker-pool';
 import type {
+  AnalyzeRunRequest,
   CurrentRunAnswer,
   CutRunRequest,
   GameIndexRow,
@@ -49,6 +52,7 @@ import type {
   StartRunAnswer,
 } from '../api-types';
 import { RequestError } from './decks-routes';
+import { resolveRealLogFile } from './logs-routes';
 import { checkRunRequest } from './run-requests';
 
 /** The run in progress, or the last one. */
@@ -65,6 +69,9 @@ interface PreparedRun {
   gamesTotal: number;
   play: (run: AppRun) => Promise<RunReport | undefined>;
 }
+
+/** The kill-search effort of the analyzer (--budget's default). */
+const ANALYZE_BUDGET = 20000;
 
 let currentRun: AppRun | undefined;
 let runsStarted = 0;
@@ -123,6 +130,8 @@ function prepareRun(request: RunRequest): PreparedRun {
       return prepareHandsRun(request);
     case 'cut':
       return prepareCutRun(request);
+    case 'analyze':
+      return prepareAnalyzeRun(request);
   }
 }
 
@@ -373,16 +382,35 @@ async function playUnlogged(
 }
 
 /** Makes a run folder with no games, so the report (saved by playRun) shows on the Games page. */
-function addReportFolder(run: AppRun, request: OneListRequest): void {
-  const deck = DECKS[request.deck];
+function addReportFolder(
+  run: AppRun,
+  deck: Runner.Deck,
+  listFile: string,
+  gameCount: number,
+  config: Config,
+  measureName: 'rank' | 'hands' | 'cut' | 'analyze',
+): void {
   const runFolder = createReportRunFolder(
+    deck,
+    listFile,
+    gameCount,
+    config,
+    measureName,
+  );
+  run.state.runFolders.push(path.basename(runFolder));
+}
+
+/** The report folder of a rank, hands or cut run. */
+function addOneListReportFolder(run: AppRun, request: OneListRequest): void {
+  const deck = DECKS[request.deck];
+  addReportFolder(
+    run,
     deck,
     Runner.resolveList(deck, request.list),
     request.games,
     configOfOneListRun(deck, request),
     request.mode,
   );
-  run.state.runFolders.push(path.basename(runFolder));
 }
 
 function prepareRankRun(request: RankRunRequest): PreparedRun {
@@ -393,7 +421,7 @@ function prepareRankRun(request: RankRunRequest): PreparedRun {
     play: async (run) => {
       const result = await playUnlogged(run, request, listFile, 'seen4');
       if (result.wasStopped) return undefined;
-      addReportFolder(run, request);
+      addOneListReportFolder(run, request);
       return buildRankReport(
         deck,
         C.loadDecklist(listFile),
@@ -415,7 +443,7 @@ function prepareHandsRun(request: HandsRunRequest): PreparedRun {
       if (sevens.wasStopped) return undefined;
       const sixes = await playUnlogged(run, request, listFile, 'hands', 6);
       if (sixes.wasStopped) return undefined;
-      addReportFolder(run, request);
+      addOneListReportFolder(run, request);
       return buildHandsReport(
         deck,
         sevens.hands!,
@@ -446,7 +474,7 @@ function prepareCutRun(request: CutRunRequest): PreparedRun {
         if (result.wasStopped) return undefined;
         tables.push(table(result.kills!, config.max_turn as number));
       }
-      addReportFolder(run, request);
+      addOneListReportFolder(run, request);
       const report = buildKillTurnReport(
         [
           path.basename(listFile),
@@ -459,6 +487,47 @@ function prepareCutRun(request: CutRunRequest): PreparedRun {
         deck.compareTurns,
       );
       return { ...report, cutReplacement: request.replacement };
+    },
+  };
+}
+
+// ================================================================ analyze
+
+/** Checks a real log in a worker (it takes up to half a minute); progress counts checked turns, then AI replays. */
+function prepareAnalyzeRun(request: AnalyzeRunRequest): PreparedRun {
+  const deck = DECKS[request.deck];
+  const logFile = resolveRealLogFile(request.deck, request.logFile);
+  const listFile = Runner.resolveList(deck, request.list);
+  const gamesTotal = countLogTurns(logFile) + request.aiRuns;
+  return {
+    gamesTotal,
+    play: async (run) => {
+      const report = await analyzeInWorker(
+        {
+          analyze: {
+            deck: request.deck,
+            logFile,
+            listFile,
+            aiRuns: request.aiRuns,
+            budget: ANALYZE_BUDGET,
+          },
+        },
+        {
+          stopSignal: run.stopper.signal,
+          onProgress: (stepsDone) => (run.state.gamesPlayed = stepsDone),
+        },
+      );
+      if (!report) return undefined;
+      run.state.gamesPlayed = gamesTotal; // a log that drew cards outside the list has no AI replays
+      addReportFolder(
+        run,
+        deck,
+        listFile,
+        request.aiRuns,
+        { ...deck.config, max_turn: 10 },
+        'analyze',
+      );
+      return report;
     },
   };
 }

@@ -42,6 +42,12 @@ export const routes: Routes = [
     loadComponent: loadGameViewer,
   },
   {
+    path: 'games/real/:deck/:file/analysis',
+    title: 'Analysis of a real game',
+    loadComponent: () =>
+      import('./pages/analysis/analysis').then((module) => module.Analysis),
+  },
+  {
     path: 'games/:run',
     title: 'Games of a run',
     loadComponent: () =>
