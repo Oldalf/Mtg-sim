@@ -18,7 +18,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 
 | # | Task | What | Model | Status |
 |---|---|---|---|---|
-| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Design approved 2026-12-06; B1 and B2 done, next B3 |
+| 4 | [U4](#u4-the-app-the-commands-it-is-missing-editing-lists-a-cards-print) | The app: missing commands, editing lists, a card's print | Opus 5.5 design, Sonnet 5.5 build | Design approved 2026-12-06; B1 to B3 done, next B4 |
 
 ## How to read this plan
 
@@ -48,7 +48,7 @@ Rules for every task:
 
 Opus 5.5 design (below, written 2026-12-05), then Sonnet 5.5 builds it in five commits (B1 to B5). Roadmap step 4 lists what is still only on the command line: `--rank`, `--cut`, `--hands`, `--analyze`, editing lists, and picking the print of a card for its image.
 
-**Status: approved by Pontus on 2026-12-06** (his answers are at the end and are worked into the design). B1 and B2 done 2026-12-06; next B3.
+**Status: approved by Pontus on 2026-12-06** (his answers are at the end and are worked into the design). B1 to B3 done 2026-12-06; next B4.
 
 ### Where each one goes
 
@@ -268,13 +268,15 @@ Each: `npm run format`, server tests (`npm run app -- --test`), page tests (`ng 
 |---|---|---|
 | B1 | `--hands` and `--rank`: the engine split (output IDENTICAL), the two run modes, the Simulate toggle, both result tables | done |
 | B2 | `--cut`: `writeCutVariants`, the run mode, the card picker and replacement, the compare tables with "Each card replaced by 1 <land>" | done |
-| B3 | `--analyze`: the split with `eventIndex`, the worker, the run mode, the analysis page, viewer links | after B1 |
+| B3 | `--analyze`: the split with `eventIndex`, the worker, the run mode, the analysis page, viewer links | done |
 | B4 | Editing lists: the parser split, text / check / save routes, the edit page and its dialogs | after P |
 | B5 | Prints: `parseDecklistLine` with prints, the prints route and cache, the panel, setting a print in every list of the deck (with B4's confirm), the deck's prints in the viewer | after B4 |
 
 B1, for the next tasks: `buildRankReport` / `buildHandsReport` with their printers; the server's one-list runs are in `runs.ts` ("rank and hands", `createReportRunFolder` keeps a report without games: `mode` stays `goldfish`, the Games page picks the view by `report.kind`); the page's `mode` is in the form model and the URL; `ResultColumn` has the units `gain`, `points` and `count`. At 390 px the three-button mode toggle already takes about 325 of 358 px, so below 600 px it is a 2 by 2 grid.
 
 B2, for the next tasks: a cut run answers a `KillTurnReport` with `cutReplacement` set (that field is how the page tells it from a goldfish run); `writeCutVariants` (`tools/ranking.ts`) writes `lists/cuts/`; the picker is `cut-picker.ts`; `simulate.ts` is at 394 lines of the 400, so B3 must not add to it (its page is its own).
+
+B3, for the next tasks: `analyzeRealLog` / `printAnalyzeReport` (`engine/tools/analyze.ts`); `AnalyzedTurn.lines` is the command line's own text per turn (kept so the print stays IDENTICAL), `checks` is what the page shows (start, end and the mid-turn checks that found a kill or had a note); a start check's `eventIndex` is the first event that is not a draw or untap. The worker is `engine/run/analyze-worker.ts` (`sim.ts` routes `analyze` jobs). The page is `pages/analysis/`; Simulate does not show analyze runs. The analyzer output of all 14 real logs was IDENTICAL before and after.
 
 When all are done: update `README.md` (the app's pages) and roadmap step 4's "Left for later".
 
