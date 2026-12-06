@@ -4,6 +4,35 @@ import * as C from '../../engine/cards/cards';
 
 export const SISAY = 'Sisay, Weatherlight Captain';
 
+// tutors (their rules: engine/card-rules/tutors-onto-battlefield.ts and mana-spells-and-tutors.ts)
+export const DEMONIC_TUTOR = 'Demonic Tutor';
+export const VAMPIRIC_TUTOR = 'Vampiric Tutor';
+export const IMPERIAL_SEAL = 'Imperial Seal';
+export const ENLIGHTENED_TUTOR = 'Enlightened Tutor';
+export const ELADAMRIS_CALL = "Eladamri's Call";
+export const GREEN_SUNS_ZENITH = "Green Sun's Zenith";
+export const NATURES_RHYTHM = "Nature's Rhythm";
+export const CHORD_OF_CALLING = 'Chord of Calling';
+export const NEOFORM = 'Neoform';
+export const SUMMONERS_PACT = "Summoner's Pact";
+const TUTORS = [
+  DEMONIC_TUTOR,
+  VAMPIRIC_TUTOR,
+  IMPERIAL_SEAL,
+  ENLIGHTENED_TUTOR,
+  ELADAMRIS_CALL,
+  GREEN_SUNS_ZENITH,
+  NATURES_RHYTHM,
+  CHORD_OF_CALLING,
+  NEOFORM,
+  SUMMONERS_PACT,
+  'Ranger-Captain of Eos',
+  'Formidable Speaker',
+];
+
+export const CHROME_MOX = 'Chrome Mox';
+export const MOX_DIAMOND = 'Mox Diamond';
+
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana first: the
  *  deck wins by making more mana than its loops cost. */
 export const VALUE: Record<string, number> = {
@@ -36,6 +65,13 @@ export const VALUE: Record<string, number> = {
   'Lotho, Corrupt Shirriff': 60,
   'Tataru Taru': 55,
   'Ragavan, Nimble Pilferer': 62,
+  // the legends of the combo (their rules come with C2d): wanted out, below the mana
+  'Derevi, Empyrial Tactician': 75,
+  'Emiel the Blessed': 70,
+  'Ioreth of the Healing House': 75,
+  'Marvin, Murderous Mimic': 65,
+  'Tyvar, Jubilant Brawler': 65,
+  'Shang-Chi, Master of Kung Fu': 60,
 };
 
 /** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers), and
@@ -62,4 +98,4 @@ export const HOLD = new Set<string>([
   'Imposter Mech',
 ]);
 
-C.registerKnown([...Object.keys(VALUE), ...HOLD]);
+C.registerKnown([...Object.keys(VALUE), ...HOLD, ...TUTORS]);

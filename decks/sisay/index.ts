@@ -4,6 +4,7 @@ import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { SisayGame } from './game';
+import { runSisayTests } from './tests/sisay.test';
 
 export const deck = {
   name: 'sisay',
@@ -14,4 +15,5 @@ export const deck = {
   podCfg: (players: number) => ({ win_dead: players - 1 }),
   Game: SisayGame,
   compareTurns: [3, 4, 5, 6],
+  tests: runSisayTests,
 };

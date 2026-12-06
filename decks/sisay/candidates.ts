@@ -1,18 +1,62 @@
 /** Everything Sisay's AI may do now, with a score each (higher first). */
-import { HOLD } from './cards';
+import {
+  CHORD_OF_CALLING,
+  CHROME_MOX,
+  DEMONIC_TUTOR,
+  ELADAMRIS_CALL,
+  ENLIGHTENED_TUTOR,
+  GREEN_SUNS_ZENITH,
+  HOLD,
+  IMPERIAL_SEAL,
+  MOX_DIAMOND,
+  NATURES_RHYTHM,
+  NEOFORM,
+  SUMMONERS_PACT,
+  VAMPIRIC_TUTOR,
+} from './cards';
 import type { SisayGame } from './game';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
+import {
+  abilityNamed,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
+import { firstMin } from '../../engine/util/lists';
+
+type AddCandidate = (
+  score: number,
+  cost: Cost,
+  isInstantOrSorcery: boolean,
+  action: () => boolean,
+  rock?: CardDef,
+) => void;
+
+/** Tutors to hand or to the top, cast in the main phase. */
+const SORCERY_TUTOR_SCORES: Record<string, number> = {
+  [DEMONIC_TUTOR]: 68,
+  [IMPERIAL_SEAL]: 66,
+};
+/** Tutors cast in the end step window of the opponents' turns (instants), with the mana left from our turn. */
+const INSTANT_TUTOR_SCORES: Record<string, number> = {
+  [VAMPIRIC_TUTOR]: 70,
+  [ENLIGHTENED_TUTOR]: 66,
+  [ELADAMRIS_CALL]: 66,
+};
+/** Searches with X that put a creature onto the battlefield, and whether they find green ones only. */
+const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
+  [GREEN_SUNS_ZENITH]: { isGreenOnly: true, score: 72 },
+  [NATURES_RHYTHM]: { isGreenOnly: false, score: 72 },
+  [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
+};
+/** Sisay's own search, in the end step window: above every tutor. */
+const SISAY_SEARCH_SCORE = 90;
+/** Summoner's Pact is cast once we can pay its {2}{G}{G} at the next upkeep with mana to spare. */
+const MANA_SOURCES_FOR_PACT = 5;
 
 export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
-  const add = (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-    rock?: CardDef,
-  ) => candidates.push({ score, cost, isInstantOrSorcery, action, rock });
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action, rock) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action, rock });
 
   for (const commander of game.command.slice())
     add(
@@ -26,17 +70,140 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
       continue;
     seenNames.add(card.name);
-    const cost = game.effectiveCost(card);
-    if (card.isInstantOrSorcery)
-      add(30, cost, true, () => game.castInstantOrSorcery(card));
-    else
-      add(
-        game.battlefieldValue(card),
-        cost,
-        false,
-        () => game.castPerm(card),
-        card.rock ? card : undefined,
+    if (card.name in INSTANT_TUTOR_SCORES || card.name === CHORD_OF_CALLING)
+      continue; // cast in the end step window
+    if (addTutorCandidate(game, card, add)) continue;
+    if (card.isInstantOrSorcery) {
+      add(30, game.effectiveCost(card), true, () =>
+        game.castInstantOrSorcery(card),
       );
+      continue;
+    }
+    if (!mayCastPermanent(game, card)) continue;
+    add(
+      game.battlefieldValue(card),
+      game.effectiveCost(card),
+      false,
+      () => game.castPerm(card),
+      card.rock ? card : undefined,
+    );
   }
   return candidates;
+}
+
+/** The end step window of the opponents' turns: Sisay's search, then the instant tutors. */
+export function buildEndStepCandidates(game: SisayGame): Candidate[] {
+  const candidates: Candidate[] = [];
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action });
+  const sisay = game.sisay();
+  const search = sisay && abilityNamed(sisay, 'search');
+  if (sisay && search && canActivateAbility(game, sisay, search))
+    add(SISAY_SEARCH_SCORE, game.abilityManaCost(sisay, 'search')!, true, () =>
+      game.activateAbility(sisay, 'search'),
+    );
+  const seenNames = new Set<string>();
+  for (const card of game.hand.slice()) {
+    if (seenNames.has(card.name)) continue;
+    seenNames.add(card.name);
+    if (card.name in INSTANT_TUTOR_SCORES)
+      add(INSTANT_TUTOR_SCORES[card.name], game.effectiveCost(card), true, () =>
+        game.castInstantOrSorcery(card),
+      );
+    else if (card.name === CHORD_OF_CALLING) addXSearch(game, card, add);
+  }
+  return candidates;
+}
+
+/** A tutor of the main phase (true when the card is one, whether it is cast now or not). */
+function addTutorCandidate(
+  game: SisayGame,
+  card: CardDef,
+  add: AddCandidate,
+): boolean {
+  const cost = game.effectiveCost(card);
+  const cast = () => game.castInstantOrSorcery(card);
+  if (card.name in SORCERY_TUTOR_SCORES) {
+    add(SORCERY_TUTOR_SCORES[card.name], cost, true, cast);
+    return true;
+  }
+  if (card.name in X_SEARCHES) {
+    addXSearch(game, card, add);
+    return true;
+  }
+  if (card.name === NEOFORM) {
+    addNeoform(game, card, add);
+    return true;
+  }
+  if (card.name === SUMMONERS_PACT) {
+    if (game.manaSources() >= MANA_SOURCES_FOR_PACT) add(64, cost, true, cast);
+    return true;
+  }
+  return false;
+}
+
+/** Green Sun's Zenith, Nature's Rhythm, Chord of Calling: X is the mana value of the creature we want, among those
+ *  we can pay for. */
+function addXSearch(game: SisayGame, card: CardDef, add: AddCandidate): void {
+  const { isGreenOnly, score } = X_SEARCHES[card.name];
+  const cost = game.effectiveCost(card);
+  const largestX = largestPayableX(game, cost);
+  const findable = game.library.filter(
+    (candidate) =>
+      candidate.isCreature &&
+      candidate.manaValue <= largestX &&
+      (!isGreenOnly || coloursOf(candidate).includes('G')),
+  );
+  if (!findable.length) return;
+  const target = game.cardToPutOntoBattlefieldFromLibrary(findable, card);
+  const x = target.manaValue;
+  add(score, cost.withGeneric(cost.generic + x), true, () =>
+    game.castInstantOrSorceryWithX(card, x),
+  );
+}
+
+/** The largest X we can pay on top of this cost. */
+function largestPayableX(game: SisayGame, cost: Cost): number {
+  let x = 0;
+  while (x < 20 && game.canPay(cost.withGeneric(cost.generic + x + 1), true))
+    x++;
+  return x;
+}
+
+/** Neoform: only when the creature it sacrifices (the one we want least) has a creature one mana value up to find. */
+function addNeoform(game: SisayGame, card: CardDef, add: AddCandidate): void {
+  const sisay = game.sisay();
+  const others = game.creatures().filter((creature) => creature !== sisay);
+  if (!others.length) return;
+  const fodder = firstMin(others, (creature) =>
+    game.battlefieldValue(creature.card),
+  );
+  const manaValue = fodder.card.manaValue + 1;
+  if (
+    !game.library.some(
+      (candidate) => candidate.isCreature && candidate.manaValue === manaValue,
+    )
+  )
+    return;
+  add(70, game.effectiveCost(card), true, () =>
+    game.castInstantOrSorceryChoosing(card, fodder),
+  );
+}
+
+/** Chrome Mox needs a coloured nonland, nonartifact card to imprint, Mox Diamond a land card besides the one we
+ *  play this turn. */
+function mayCastPermanent(game: SisayGame, card: CardDef): boolean {
+  if (card.name === CHROME_MOX)
+    return game.hand.some(
+      (other) =>
+        other !== card &&
+        other.land === null &&
+        !other.types.has('artifact') &&
+        coloursOf(other).length > 0,
+    );
+  if (card.name === MOX_DIAMOND) {
+    const landsInHand = game.hand.filter((other) => other.land !== null);
+    return landsInHand.length >= (game.landPlayed ? 1 : 2);
+  }
+  return true;
 }

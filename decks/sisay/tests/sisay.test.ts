@@ -1,0 +1,143 @@
+/** Checks of Sisay's choices on hand-built boards. Run: npm run sim -- sisay --test */
+import * as C from '../../../engine/cards/cards';
+import { Permanent } from '../../../engine/game/game-types';
+import { Rng } from '../../../engine/util/rng';
+import { CFG } from '../config';
+import { SisayGame } from '../game';
+import { buildCandidates, buildEndStepCandidates } from '../candidates';
+import {
+  DEREVI,
+  EMIEL,
+  ESIKA,
+  IORETH,
+  KINNAN,
+  MARVIN,
+  SELVALA,
+} from '../fetch-order';
+import { SISAY } from '../cards';
+
+const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
+const repeatName = (cardName: string, count: number) =>
+  new Array(count).fill(cardName) as string[];
+
+/** A game on turn 5 with these permanents (not summoning sick), this hand and these cards on top of the library. */
+function board(
+  battlefieldNames: string[],
+  hand: string[] = [],
+  library: string[] = [],
+  config = {},
+): SisayGame {
+  const game = new SisayGame(
+    [],
+    [...library, ...repeatName('Island', 40)],
+    new Rng(1),
+    { ...CFG, ...config },
+  );
+  game.startTurn();
+  game.turn = 5;
+  game.mayHaveStaticEffects = true;
+  for (const cardName of battlefieldNames) {
+    const card = C.get(cardName);
+    const permanent = new Permanent(card, card.land, false);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = hand.map((cardName) => C.get(cardName));
+  return game;
+}
+
+const cards = (names: string[]) => names.map((name) => C.get(name));
+
+export function runSisayTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+
+  {
+    const game = board([SISAY]);
+    const picked = (names: string[]) =>
+      game.cardToPutOntoBattlefieldFromLibrary(cards(names), C.get(SISAY)).name;
+    check(
+      'fetch order 1: Selvala first, then Esika',
+      [picked([KINNAN, ESIKA, SELVALA]), picked([KINNAN, ESIKA])],
+      [SELVALA, ESIKA],
+    );
+  }
+  {
+    const game = board([SISAY, DEREVI]);
+    check(
+      'fetch order 1: Emiel only once Derevi is out; Marvin not before Ioreth',
+      game.cardToPutOntoBattlefieldFromLibrary(
+        cards([MARVIN, EMIEL]),
+        C.get(SISAY),
+      ).name,
+      EMIEL,
+    );
+  }
+  {
+    const game = board([SISAY, SELVALA, ESIKA], [], [], { fetch_order: 2 });
+    check(
+      'fetch order 2: Ioreth before Kinnan and Derevi',
+      game.cardToPutOntoBattlefieldFromLibrary(
+        cards([KINNAN, DEREVI, IORETH]),
+        C.get(SISAY),
+      ).name,
+      IORETH,
+    );
+  }
+  {
+    const withoutSisay = board([], [], [SELVALA, 'Sol Ring']);
+    const withSisay = board([SISAY, KINNAN], [], [SELVALA, 'Sol Ring']);
+    check(
+      'a tutor finds the next legend while Sisay is not out, the best other card once she can fetch it (power 4)',
+      [
+        withoutSisay.tutorTarget(() => true, false)?.name,
+        withSisay.tutorTarget(() => true, false)?.name,
+      ],
+      [SELVALA, 'Sol Ring'],
+    );
+  }
+  {
+    const game = board([...BASICS, SISAY, KINNAN], [], [SELVALA]);
+    const endStep = buildEndStepCandidates(game);
+    check(
+      "Sisay's search is offered in the end step window, and WUBRG is kept back on our turn",
+      [endStep.length, endStep[0]?.cost.manaValue, game.podReserve()],
+      [1, 5, 5],
+    );
+  }
+  {
+    const game = board(['Forest', 'Island'], ['Mox Diamond', 'Chrome Mox']);
+    check(
+      'no Mox Diamond without a spare land, no Chrome Mox without a card to imprint',
+      buildCandidates(game, false).map((candidate) => candidate.score),
+      [],
+    );
+  }
+  {
+    const game = board(BASICS, ['Vampiric Tutor', 'Demonic Tutor']);
+    check(
+      'Demonic Tutor in the main phase, Vampiric Tutor in the end step window',
+      [
+        buildCandidates(game, false).length,
+        buildEndStepCandidates(game).length,
+      ],
+      [1, 1],
+    );
+  }
+  {
+    const game = board(['Forest', 'Island']);
+    check(
+      'a colour none of our sources makes is short by one (Sisay needs all five)',
+      [game.colourShortfall('G'), game.colourShortfall('R')],
+      [0, 1],
+    );
+  }
+
+  return allPassed;
+}

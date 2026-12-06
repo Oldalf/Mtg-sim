@@ -67,6 +67,7 @@ import { MOONFOLK } from './moonfolk';
 import { CREATURE_SPELLS } from './creature-spells';
 import { BLACK_MANA } from './black-mana';
 import { MANA_SOURCES } from './mana-sources';
+import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -601,6 +602,7 @@ for (const rules of [
   ...CREATURE_SPELLS,
   ...BLACK_MANA,
   ...MANA_SOURCES,
+  ...TUTORS_ONTO_BATTLEFIELD,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

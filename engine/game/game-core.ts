@@ -27,6 +27,7 @@
  *   combat:       canAttack, fogBlocker, evasive, winsWith, onAttack, onCombatDamage (or combat() itself)
  *   setup:        initDeck, mulliganRule, diag (numbers to report per game)
  */
+import { payCostsDueAtUpkeep } from '../card-rules/tutors-onto-battlefield';
 import { leaveTheBattlefieldWithAttachments } from './attachments';
 import { MAX_SPEED, raiseSpeedAsOpponentLosesLife } from './speed';
 import * as C from '../cards/cards';
@@ -337,6 +338,8 @@ export abstract class GameCore<S = unknown> {
   landDropsUsed = 0;
   /** Pain damage of the lands tapped by the payment in progress (dealt when pay() commits). */
   painTaps = 0;
+  /** What pacts cost at our next upkeep (Summoner's Pact: '{2}{G}{G}'); one we can't pay loses the game. */
+  costsDueAtNextUpkeep: string[] = [];
   /** The cost of the payment in progress (a source of several mana of any colours makes what it still needs). */
   costBeingPaid: { cost: Cost; isInstantOrSorcery: boolean } | null = null;
   /** Mana paid so far in the game (spells and abilities), and the total at the end of each turn (for diag()). */
@@ -2231,6 +2234,7 @@ export abstract class GameCore<S = unknown> {
 
   /** The upkeep triggers the game itself has: rebound, the epic spells' copies, and the initiative (its holder ventures into Undercity). */
   upkeepTriggersOfTheGame(): void {
+    payCostsDueAtUpkeep(this);
     this.castReboundCards();
     removeTimeCounters(this);
     resolveEpicCopies(this);
@@ -2706,6 +2710,14 @@ export abstract class GameCore<S = unknown> {
     return candidates.length
       ? firstMax(candidates, (card) => this.cardValue(card))
       : null;
+  }
+  /** Which card a search that puts a card onto the battlefield takes (Sisay, Green Sun's Zenith, Chord of Calling):
+   *  by default the one we want most on the battlefield. `source` is the card searching. */
+  cardToPutOntoBattlefieldFromLibrary(
+    candidates: CardDef[],
+    _source: CardDef,
+  ): CardDef {
+    return firstMax(candidates, (card) => this.battlefieldValue(card));
   }
   /** Did ascend give us the city's blessing (Twilight Prophet)? It lasts the rest of the game. */
   hasCitysBlessing = false;
