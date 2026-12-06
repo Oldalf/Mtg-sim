@@ -1,6 +1,6 @@
-# Plan: step 12 is done, nothing is in progress
+# Plan: step 13, cEDH decks
 
-Cleaned up 2026-12-06. U1, U1b, U1c, U2, U3 and U4 are done (U4's design and build notes are in git: `PLAN.md` at commit `9b787a2`); their full write-ups, with every before / after number, are in git: `PLAN.md` at commit `cc29da9` (U1c, U2, U3), `6e06a7b` (U1b step 5), `f249fb6` (U1 and U1b steps 1 to 4), and each commit message. The results per deck are in the decks' `PLAN.md`. What they left in the code: every card rule is one object in `engine/card-rules/` (`ENGINE.md` "Card rules"); a half of a card not modelled yet is a `// CHECK WHEN ANOTHER DECK PLAYS IT:` comment, fixed when a deck that needs it comes along (`/add-deck` checks them card by card).
+Step 12 was cleaned up 2026-12-06. U1, U1b, U1c, U2, U3 and U4 are done (U4's design and build notes are in git: `PLAN.md` at commit `9b787a2`); their full write-ups, with every before / after number, are in git: `PLAN.md` at commit `cc29da9` (U1c, U2, U3), `6e06a7b` (U1b step 5), `f249fb6` (U1 and U1b steps 1 to 4), and each commit message. The results per deck are in the decks' `PLAN.md`. What they left in the code: every card rule is one object in `engine/card-rules/` (`ENGINE.md` "Card rules"); a half of a card not modelled yet is a `// CHECK WHEN ANOTHER DECK PLAYS IT:` comment, fixed when a deck that needs it comes along (`/add-deck` checks them card by card).
 
 The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: no goldfish tuning, no swap tests, no card rounds for them unless the owner asks (Pontus, 2026-11-15).
 
@@ -13,9 +13,42 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 - Cards not fully modelled (Kiri-Onna's enter bounce, Siren Stormtamer against Vindictive Lich) are `CHECK WHEN ANOTHER DECK PLAYS IT` comments or "Not modelled" lines in a deck's `PLAN.md`; `/add-deck` reads them when a deck plays the card.
 - Where the analyzer and the viewer read a real log's line differently (U2's table, in git at `cc29da9`): kept as they are; making them agree would be a task of its own.
 
+## Step 13: cEDH decks (Pontus, 2026-12-06)
+
+**Why.** Pontus's group keeps creeping up in power: a "bracket 4" deck at one seat is played at 50% and at another at 60%, and that irritates people. His idea is that everyone brings 1 or 2 cEDH decks, the group plays 1 or 2 cEDH games each game night, and the other brackets (2, 3, 4) rotate. Five cEDH decks are known: Pontus's two (Sisay, Weatherlight Captain, with a 14-card sideboard, so really two lists, and a Witherbloom deck), the three decks he suggested to three friends, and a fifth friend's deck. Later Pontus wants to build his own off-meta cEDH decks and check them with the simulator.
+
+**What is modelled, and what is not.**
+
+- **Modelled:** combo lines found by a search or solver (as in Gale, Codie and Aesi), fast mana, rituals, tutors and free interaction as engine card rules, and the measures below.
+- **Measures for a cEDH deck.** Against opponents who do nothing, a good cEDH deck often wins on turn 2 to 4, so that number alone says little. The measures are:
+  - the fastest win;
+  - the win with protection, meaning the turn the deck can go for it while holding 1 or 2 free or cheap answers;
+  - interaction held up: per turn, the share of games with a counterspell or removal in hand and the mana for it;
+  - the tutors spent before the win, and how often the deck wins without its main combo.
+- **The interactive goldfish.** One opponent setting: the opponents still do nothing, but they hold cEDH answers (Force of Will, Swords to Plowshares...) drawn at a fixed rate and cast them at a win attempt. It reuses the pod's answer table (`engine/game/answers.ts`) and `winAttempt`. Its main number is how often the deck wins through a table that holds N answers. Waiting for the right moment is a plain rule: go for it when the table holds the fewest answers.
+- **Stax:** at first only counted (how many stax pieces are on the battlefield by turn N). They get real effects on other decks only when the friends' decks play in the pod, and only for the pieces those decks play.
+- **Not modelled:** deals, politics, table talk. The reports say so.
+
+**Tasks** (the tiers are in "How to read this plan" below):
+
+| Task | Model | What | Status |
+|---|---|---|---|
+| C1 | P | Sisay's list with its sideboard (Archidekt export), how it wins (main line and backups), what Pontus wants to learn from it. | open |
+| C2 | Opus | Sisay as a goldfish deck (`/add-deck`, the full path). `decklist.txt` is the main list; the sideboard version is `lists/<name>.txt` in the same folder, so one deck with two lists. Copy the structure from Codie (solver) or Gale (kill search), whichever fits the win. The cards both lists need get engine rules; `CHECK` comments on the cards are read and fixed. | after C1 |
+| C3 | Sonnet | The cEDH measures above as `diagMetrics` that any deck can use (shared code in the engine, not in Sisay's folder). | after C2 |
+| C4 | Opus design, Sonnet build | The interactive goldfish: an opponent setting with answers drawn at a fixed rate, cast at a win attempt; the report gives the win rate through N answers. | after C2 |
+| C5 | P, then Opus | The Witherbloom deck: the same as C1 and C2. | after C4 |
+| C6 | P, then Sonnet per deck | The friends' four decks as pod-only decks (`/add-deck`, the light path), then a cEDH pod. Stax pieces they play get real effects then. | after C4 |
+| C7 | later | Building Pontus's own cEDH decks with the simulator (compare lists, the interactive goldfish, the measures). Planned once C2 to C6 show what is useful. | — |
+
+Notes:
+
+- Start with Sisay's main list; the sideboard list goes in the same task because it is the same deck. Its 14 cards need rules too, so the two lists can be compared with `--compare`.
+- Each new card rule must leave the other decks IDENTICAL, or report before / after (the rules below).
+
 ## Order
 
-No task is open. Next: new decks (`/add-deck`), as Pontus asks.
+C1 (Pontus), then C2, C3 and C4, then C5 and C6.
 
 ## How to read this plan
 
