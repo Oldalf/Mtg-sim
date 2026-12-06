@@ -46,6 +46,8 @@ export interface Deck {
     unit: '%' | 'turn' | 'n';
     measure: (rows: DiagRow[]) => number;
   }[];
+  /** --diag records the cEDH measures (engine/game/cedh-measures.ts; report them with cedhMetrics). */
+  cedhMeasures?: boolean;
   /** --hands: yes/no questions about an opening hand (per deck), reported next to the outcome. */
   handFeatures?: { label: string; matches: (hand: C.CardDef[]) => boolean }[];
   /** Names the player uses in Archidekt logs as trackers, not cards (their counter is read by syncFromLog). */
@@ -241,6 +243,7 @@ export function runJob(deck: Deck, job: Job): JobResult {
       // make identical choices, and the protected game records that first kill too
       const mode = job.what === 'kills' ? 'protected' : 'any';
       game = newGame(deck, decklist, seed, job.config, mode, isLogged);
+      game.recordsCedhMeasures = job.what === 'diag' && !!deck.cedhMeasures;
       const killTurns = game.play();
       const [anyKillTurn] = killTurns;
       if (job.what === 'diag')
@@ -248,6 +251,7 @@ export function runJob(deck: Deck, job: Job): JobResult {
           win: anyKillTurn,
           killMisses: game.killMisses,
           killChanceFails: game.killChanceFails,
+          ...game.cedhDiag(),
           ...game.diag(),
         });
       else if (job.what === 'seen4') {

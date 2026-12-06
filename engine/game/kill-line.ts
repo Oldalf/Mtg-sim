@@ -186,8 +186,7 @@ export function checkForKill(game: GameCore): number {
   }
   if (killLevel >= 1)
     game.lastKillLine = (search.lastLine ?? []).map(describeKillStep);
-  if (killLevel >= 1 && game.unprotectedKillTurn === null)
-    game.unprotectedKillTurn = game.turn;
+  if (killLevel >= 1) game.recordFirstWin();
   if (killLevel === 2) game.protectedKillTurn = game.turn;
   game.killNow = killLevel >= 1;
   if (

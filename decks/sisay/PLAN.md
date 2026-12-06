@@ -52,6 +52,10 @@ Classic list (`decklist.txt`), 500 games, eco mode (noise about ±2 points):
 - **Speed** (eco, 300 games): Sisay classic about 10 s, Gale 8 s, Edgar 9 s. The new list about 190 s (50 games in 31 s): it searches again on every new board, for a kill it can't find. Runs for cEDH decks: 300 to 500 games (Pontus, 2026-12-06).
 - Logged runs of 16,000 games failed ("Invalid string length") before the once-per-board fix; use `--no-log` for big runs.
 
+## The cEDH measures (`--diag`, C3, 2026-12-06)
+
+Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ protection we could cast 18.7 / 43.3%, holding 2+ 7.3 / 23.3%. Interaction held up at the end of turn 2 / 4 / 6: 29 / 58 / 72% of the games still going. Tutors cast before a win: 1.97 on average. Wins without the Mount Doom loop: none. The protection counted here is wider than the second number's counterspells (it adds Deflecting Swat, Veil of Summer, Silence, instant removal), so 43.3% here against 38.4% for the second number.
+
 ## Opening hands (2026-12-06)
 
 `--hands -n 8000` (raw sevens, no mulligan; average winning turn, no win counts as 11): 0 lands 9.0% of hands, 10.55; 1 land 26.7%, 10.10; 2 lands 33.5%, 9.64; 3 lands 21.7%, 9.24; 4 lands 7.6%, 9.01; 5 lands 1.3%, 8.92. A mulligan to 6: 9.80; a new free 7: 9.70. So 2 to 5 lands keep, 0 or 1 mulligan (`mulligan.ts`). A pickier first 7 (3 lands, or 2 with fast mana, or 1 with two fast mana) was no better: 57.4 against 58.1% by turn 10 (8,000 games, noise ±1.6), so the rule stays "keep 2 to 5 lands".

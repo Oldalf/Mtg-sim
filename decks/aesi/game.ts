@@ -133,7 +133,7 @@ export class AesiGame extends Game<AesiGame> {
     if (!this.areOpponentsBeaten()) solveLoops(this);
     if (this.areOpponentsBeaten()) {
       if (this.unprotectedKillTurn === null) {
-        this.unprotectedKillTurn = this.turn;
+        this.recordFirstWin();
         this.say(
           `WIN: ${this.describeOpponentLife()}, libraries [${this.opponentLibrarySizes.join(', ')}]`,
         );

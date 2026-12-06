@@ -91,7 +91,7 @@ export abstract class CreatureDeckGame extends GameWithoutKillSearch {
     if (this.died) return 2; // the game is over (lost)
     if (this.hasWon()) {
       if (this.unprotectedKillTurn === null) {
-        this.unprotectedKillTurn = this.turn;
+        this.recordFirstWin();
         const damageNote =
           this.winDamage() === Infinity
             ? ''

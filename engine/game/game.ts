@@ -16,6 +16,7 @@ import {
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
 import { GameCore } from './game-core';
+import { isTutor, protectionWeCouldCast } from './cedh-measures';
 import {
   AnswerUsed,
   answerHitsPermanentTypes,
@@ -64,6 +65,42 @@ export abstract class Game<S = unknown> extends GameCore<S> {
 
   override opponentName(slot: number): string {
     return this.opponentNames?.[slot] ?? super.opponentName(slot);
+  }
+
+  // ================================================================ the cEDH measures (cedh-measures.ts)
+  /** Set by the runner for a --diag run of a deck with `cedhMeasures`; off, nothing below is recorded. */
+  recordsCedhMeasures = false;
+  /** How many protection cards we could cast together at the first win (0, 1 or 2), or null before it. */
+  protectionAtWin: number | null = null;
+  /** Per turn: 1 if we held protection we could cast at the end of our turn (before the opponents' end step), else
+   *  0; no entry for a turn the game didn't reach the end of. An array, so the planner's copies don't share it. */
+  interactionHeldUp: number[] = [];
+  tutorsCast = 0;
+  tutorsCastBeforeWin: number | null = null;
+
+  override onFirstWin(): void {
+    if (!this.recordsCedhMeasures) return;
+    this.protectionAtWin = protectionWeCouldCast(this).length;
+    this.tutorsCastBeforeWin = this.tutorsCast;
+  }
+  override onOurTurnEnds(): void {
+    if (!this.recordsCedhMeasures) return;
+    this.interactionHeldUp[this.turn] = protectionWeCouldCast(this, 1).length;
+  }
+  override onSpellCast(card: CardDef): void {
+    if (this.recordsCedhMeasures && isTutor(card)) this.tutorsCast += 1;
+  }
+  /** The --diag rows of the cEDH measures (none unless recorded). */
+  cedhDiag(): Record<string, number | null> {
+    if (!this.recordsCedhMeasures) return {};
+    const rows: Record<string, number | null> = {
+      protectionAtWin: this.protectionAtWin,
+      tutorsBeforeWin: this.tutorsCastBeforeWin,
+    };
+    this.interactionHeldUp.forEach((held, turn) => {
+      if (held !== undefined) rows[`heldUpOnTurn${turn}`] = held;
+    });
+    return rows;
   }
   override describeOpponentLife(): string {
     if (this.opponentNames === null) return super.describeOpponentLife();

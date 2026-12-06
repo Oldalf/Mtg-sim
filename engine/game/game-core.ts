@@ -3116,6 +3116,7 @@ export abstract class GameCore<S = unknown> {
   /** weCastSpell for an instant or sorcery we paid this much mana for. */
   weCastSpellSpending(card: CardDef, manaSpent: number): void {
     this.manaSpentOnSpellBeingCast = manaSpent;
+    this.onSpellCast(card);
     try {
       this.weCastSpell(card);
     } finally {
@@ -3582,6 +3583,19 @@ export abstract class GameCore<S = unknown> {
   landBias(_card: CardDef): number {
     return 0;
   }
+
+  /** The game is won for the first time now (its first kill turn). Every place that finds a win comes here, so the
+   *  cEDH measures see the moment (Game.onFirstWin). A deck that sets the kill turn itself calls this instead. */
+  recordFirstWin(): void {
+    if (this.unprotectedKillTurn !== null) return;
+    this.unprotectedKillTurn = this.turn;
+    this.onFirstWin();
+  }
+  /** Hooks for the cEDH measures (Game, engine/game/cedh-measures.ts): the first win, the end of our turn before the
+   *  opponents' end step window, a spell we cast. */
+  onFirstWin(): void {}
+  onOurTurnEnds(): void {}
+  onSpellCast(_card: CardDef): void {}
 
   /** Per-game numbers a deck wants to report next to the win turn (see Deck.diagMetrics); read after play(). */
   diag(): Record<string, number | null> {

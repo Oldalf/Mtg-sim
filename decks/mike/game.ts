@@ -181,7 +181,7 @@ export class MikeGame extends GameWithoutKillSearch {
         this.winHow =
           this.crawlerDrain * 2 >= this.damageDealt ? 'Crawler' : 'combat';
       if (this.unprotectedKillTurn === null) {
-        this.unprotectedKillTurn = this.turn;
+        this.recordFirstWin();
         this.protectedKillTurn =
           this.hasCounterInHand() && this.availMana() >= 2 ? this.turn : null;
         this.say(

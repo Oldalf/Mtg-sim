@@ -3,7 +3,7 @@
 import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
 import { DiagRow } from '../../engine/run/runner';
-import { percentOf, winByTurnMetrics } from '../../engine/tools/diag-metrics';
+import { cedhMetrics, winByTurnMetrics } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { SisayGame } from './game';
 import { runSisayTests } from './tests/sisay.test';
@@ -32,18 +32,16 @@ export const deck = {
     except: [] as string[],
   },
   rankTurn: 8,
+  cedhMeasures: true,
   diagMetrics: [
     ...winByTurnMetrics([6, 7, 8, 9, 10], win),
-    {
-      label: 'Won by the Mount Doom loop (%)',
-      unit: '%' as const,
-      measure: (rows: DiagRow[]) => percentOf(rows, (row) => row.loop === 1),
-    },
-    {
-      label: 'Won holding a counterspell we could cast (%)',
-      unit: '%' as const,
-      measure: (rows: DiagRow[]) => percentOf(rows, (row) => row.backup === 1),
-    },
+    // the main combo: the Mount Doom loop (diag "loop")
+    ...cedhMetrics({
+      winTurnOf: win,
+      protectedByTurns: [8, 10],
+      heldUpOnTurns: [2, 4, 6],
+      mainComboField: 'loop',
+    }),
     {
       label: 'Slow tail: turn the 90th-percentile game wins',
       unit: 'turn' as const,

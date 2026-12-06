@@ -104,10 +104,7 @@ export class SisayGame extends CreatureDeckGame {
   }
 
   override diag(): Record<string, number | null> {
-    return {
-      loop: this.wonWithLoop ? 1 : 0,
-      backup: this.protectedKillTurn !== null ? 1 : 0,
-    };
+    return { loop: this.wonWithLoop ? 1 : 0 };
   }
 
   override mulliganRule(): MulliganRule | null {

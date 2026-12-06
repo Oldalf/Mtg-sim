@@ -30,6 +30,7 @@ import { runCodieCardTests } from '../engine/card-rules/codie-cards.test';
 import { runManaSourceTests } from '../engine/card-rules/mana-sources.test';
 import { runTutorsOntoBattlefieldTests } from '../engine/card-rules/tutors-onto-battlefield.test';
 import { runUntapperTests } from '../engine/card-rules/untappers.test';
+import { runCedhMeasureTests } from '../engine/game/cedh-measures.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
@@ -115,6 +116,7 @@ export async function runPodCommand(
     const areManaSourcesRight = runManaSourceTests(decks);
     const areTutorsRight = runTutorsOntoBattlefieldTests(decks);
     const areUntappersRight = runUntapperTests(decks);
+    const areCedhMeasuresRight = runCedhMeasureTests(decks);
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
@@ -147,6 +149,7 @@ export async function runPodCommand(
         areManaSourcesRight &&
         areTutorsRight &&
         areUntappersRight &&
+        areCedhMeasuresRight &&
         doSpiritsReturnRight &&
         areCodieCardsRight &&
         isPodRankRight &&

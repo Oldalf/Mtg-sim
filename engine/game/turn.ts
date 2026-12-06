@@ -76,7 +76,7 @@ export function playTurn(game: GameCore): boolean {
   game.attackWithForcedCreatures();
   game.logCardMovesSoFar();
   if (game.areOpponentsBeaten()) {
-    if (game.unprotectedKillTurn === null) game.unprotectedKillTurn = game.turn;
+    game.recordFirstWin();
     game.protectedKillTurn = game.turn;
     game.sayEvent('win', 'Opponents beaten in combat');
     return true;
@@ -90,6 +90,7 @@ export function playTurn(game: GameCore): boolean {
   game.logCardMovesSoFar();
   game.endTurn();
   game.endUntilEndOfTurnEffects();
+  game.onOurTurnEnds();
   if (!game.inArena()) playOpponentsEndStep(game);
   if (
     !game.inArena() &&
