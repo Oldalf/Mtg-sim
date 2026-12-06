@@ -32,8 +32,8 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 
 ## How the AI plays
 
-- **Mana first:** fast mana and mana creatures by `VALUE`, then Sisay; with Sisay out, a legend for her to find and WUBRG we can pay, it is kept untapped for the end step (not when a colour is missing, and not with Tyvar or Shang-Chi out).
-- **Sisay on our own turn:** her search is offered in the main phase too; the reserve leaves one WUBRG for the end step unless there is mana for both, or Tyvar or Shang-Chi lets what she fetches tap at once.
+- **Mana first:** fast mana and mana creatures by `VALUE`, then Sisay.
+- **Sisay aggressively** (Pontus, 2026-12-06): her search is offered on our own turn (score 90, above every spell but Sisay herself and the loops) and in the end step window, whenever we can pay WUBRG; nothing is held back for the end step (`hold_wubrg` 0). What she fetches makes the mana for the next search, and a land, an artifact, Kinnan, or a creature with Samut, Tyvar or Shang-Chi out helps the same turn. The setting's other rules, for comparison: 1 keeps WUBRG for the end step unless a fetched creature taps at once, 2 unless the fetch helps this turn. 500 games, by turn 6 / 7 / 8 / 10: rule 1 21.0 / 43.8 / 65.6 / 89.4%, rule 2 23.4 / 45.8 / 67.8 / 90.2%, rule 0 36.2 / 62.0 / 81.2 / 93.4%.
 - **Lands:** white first while Sisay waits in the command zone; Crop Rotation only for Gaea's Cradle (three creatures) or Mount Doom (a loop may be on the board), never for a fetch land (the engine leaves a fetch land put onto the battlefield uncracked).
 - **The planner's look-ahead** skips the loops (the real game tries them first): nine times faster, a few points slower (C2f).
 - **What to fetch:** Sisay, Green Sun's Zenith, Chord of Calling and the X searches take the first card of the fetch order they can find. A tutor to hand or top takes it when Sisay can't fetch it herself (not out, or it costs her power or more), else the card wanted most out.
@@ -62,10 +62,11 @@ Classic list, 500 games, eco (52 s; Gale about 13 s):
 | Win by turn | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|
 | Before C2f | 6.4 | 27.0 | 50.8 | | 78.6% (after the first fix only; 3.8 / 14.0 / 29.0 / 41.4 / 53.4% at C2e) |
-| After C2f | 18.0 | 42.2 | 64.2 | 80.2 | 88.8% |
-| Holding 1+ protection | | | 50.0 | | 70.8% |
+| After C2f, WUBRG held for the end step | 18.0 | 42.2 | 64.2 | 80.2 | 88.8% |
+| After C2f, Sisay aggressively (`hold_wubrg` 0) | 36.2 | 62.0 | 81.2 | 89.2 | 93.4% |
+| The same, holding 1+ protection | | | 61.4 | | 72.6% |
 
-Fastest win turn 4; interaction held up at the end of turn 4: 54% of the games going on; 2.05 tutors before a win. Pontus's own goldfish games: always by turn 6 without protection, by turn 7 holding it. Still a gap: C2g (the Deadpool kill) and C2h (the kill turn).
+Fastest win turn 4; interaction held up at the end of turn 4: 49% of the games going on; 1.93 tutors before a win; 65 s for 500 games. Pontus's own goldfish games: always by turn 6 without protection, by turn 7 holding it. Still a gap: C2g (the Deadpool kill) and C2h (the kill turn).
 
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 

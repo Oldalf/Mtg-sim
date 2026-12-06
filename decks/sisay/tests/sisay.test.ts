@@ -107,9 +107,9 @@ export function runSisayTests(): boolean {
     const game = board([...BASICS, SISAY, KINNAN], [], [SELVALA]);
     const endStep = buildEndStepCandidates(game);
     check(
-      "Sisay's search is offered in the end step window, and WUBRG is kept back on our turn",
-      [endStep.length, endStep[0]?.cost.manaValue, game.podReserve()],
-      [1, 5, 5],
+      "Sisay's search is offered in the end step window (WUBRG)",
+      [endStep.length, endStep[0]?.cost.manaValue],
+      [1, 5],
     );
   }
   {
@@ -142,7 +142,9 @@ export function runSisayTests(): boolean {
 
   // ---------------------------------------------------------------- C2f: the early turns
   {
-    // Sisay 3/3 (Selvala green), Selvala in the library: WUBRG kept only when it can be paid
+    // Sisay 4/4 (Kinnan green and blue), Selvala in the library. With hold_wubrg 1: WUBRG kept only when it can be
+    // paid, and not with Tyvar out; by default (0) never
+    const HOLD_UNLESS_HASTE = { hold_wubrg: 1 };
     const fourColours = board(
       [
         SISAY,
@@ -154,21 +156,34 @@ export function runSisayTests(): boolean {
       ],
       [],
       [SELVALA],
+      HOLD_UNLESS_HASTE,
     );
-    const fiveColours = board([SISAY, KINNAN, ...BASICS], [], [SELVALA]);
+    const fiveColours = board(
+      [SISAY, KINNAN, ...BASICS],
+      [],
+      [SELVALA],
+      HOLD_UNLESS_HASTE,
+    );
+    const fiveColoursByDefault = board(
+      [SISAY, KINNAN, ...BASICS],
+      [],
+      [SELVALA],
+    );
     const fiveColoursWithTyvar = board(
       [SISAY, KINNAN, 'Tyvar, Jubilant Brawler', ...BASICS],
       [],
       [SELVALA],
+      HOLD_UNLESS_HASTE,
     );
     check(
-      "Sisay's WUBRG is kept for the end step only when it can be paid, and not with Tyvar out",
+      "Sisay's WUBRG is kept for the end step only when it can be paid, and not with Tyvar out (hold_wubrg 1); never by default",
       [
         fourColours.podReserve(),
         fiveColours.podReserve(),
         fiveColoursWithTyvar.podReserve(),
+        fiveColoursByDefault.podReserve(),
       ],
-      [0, 5, 0],
+      [0, 5, 0, 0],
     );
   }
   {

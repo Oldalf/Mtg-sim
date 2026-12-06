@@ -33,8 +33,11 @@ import {
   FETCH_ORDERS,
   FetchStep,
   GAEAS_CRADLE,
+  KINNAN,
   MOUNT_DOOM,
 } from './fetch-order';
+
+const SAMUT = "Samut, Hazoret's Champion";
 import { buildCandidates, buildEndStepCandidates } from './candidates';
 import { mayHaveLoop, type Round } from './loops';
 import { CardDef } from '../../engine/cards/cards';
@@ -223,11 +226,52 @@ export class SisayGame extends CreatureDeckGame {
       !!sisay &&
       this.sisayCanSearch() &&
       this.canPay(this.abilityManaCost(sisay, 'search')!, true);
-    // with Tyvar or Shang-Chi out, what Sisay fetches now taps at once: no reason to wait for the end step
-    if (canSearchAtEndStep && this.mayActivateAsThoughHaste()) return 0;
+    const holdRule = this.config.hold_wubrg as number;
+    if (canSearchAtEndStep && holdRule === 0) return 0;
+    if (
+      canSearchAtEndStep &&
+      holdRule === 1 &&
+      this.doFetchedCreaturesTapAtOnce()
+    )
+      return 0;
+    if (canSearchAtEndStep && holdRule === 2 && this.doesNextFetchPayBackNow())
+      return 0;
     return Math.max(
       super.podReserve(),
       canSearchAtEndStep ? SISAY_SEARCH_MANA : 0,
+    );
+  }
+
+  /** Can a creature that enters now tap at once (Samut's haste, or Tyvar or Shang-Chi)? */
+  doFetchedCreaturesTapAtOnce(): boolean {
+    return this.isOnBattlefield(SAMUT) || this.mayActivateAsThoughHaste();
+  }
+
+  /** The legend Sisay would fetch now, or null. */
+  legendSisayWouldFetch(): CardDef | null {
+    const sisay = this.sisay();
+    if (!sisay) return null;
+    const findable = this.library.filter(
+      (card) =>
+        card.types.has('legendary') &&
+        !card.isInstantOrSorcery &&
+        card.manaValue < this.power(sisay),
+    );
+    return findable.length
+      ? this.cardToPutOntoBattlefieldFromLibrary(findable, sisay.card)
+      : null;
+  }
+
+  /** Does what Sisay would fetch now help this turn: a land or an artifact (they tap at once), Kinnan (his extra
+   *  mana is at once), or a creature that taps at once? */
+  doesNextFetchPayBackNow(): boolean {
+    const card = this.legendSisayWouldFetch();
+    if (!card) return false;
+    return (
+      card.types.has('land') ||
+      card.types.has('artifact') ||
+      card.name === KINNAN ||
+      (card.isCreature && this.doFetchedCreaturesTapAtOnce())
     );
   }
 
