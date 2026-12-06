@@ -92,6 +92,7 @@ Current decks:
 - `teval`: Teval, the Balanced Scale, Sultai self-mill and graveyard value (strong bracket 3, Friend 4's deck, pod-only). Cards leaving the graveyard make Zombies (Teval, Tormod, Teval's Judgment, doubled by Doubling Season and Parallel Lives); lands come back for landfall. Run `npm run pod -- teval ...` (rules: `decks/teval/PLAN.md`).
 - `thantis`: Thantis, the Warweaver, Jund forced combat (bracket 2-3, Friend 2's deck, pod-only). Every creature must attack each combat; Thantis, Taurean Mauler and Ruric Thar grow or punish, and Syr Konrad, Sangromancer and the reanimation (Avacyn, Meren) profit from the deaths. Run `npm run pod -- thantis ...` (rules: `decks/thantis/PLAN.md`).
 - `dnd`: Hama Pashar, Ruin Seeker, Azorius blink and dungeons (bracket 2-3, William's deck, pod-only). Blinks its enter and leave triggers to venture into the dungeon again and again (Lost Mine of Phandelver, the Undercity through the initiative), and wins by combat. Run `npm run pod -- dnd ...` (rules: `decks/dnd/PLAN.md`).
+- `sisay`: Sisay, Weatherlight Captain, five-colour legends combo (cEDH, Pontus's own; two lists, `decklist.txt` and `lists/swaney_new.txt`). Sisay fetches legends at the end of the opponents' turns until two untappers make endless mana, then Mount Doom is untapped again and again. Second number: the win while holding a counterspell we could cast. Run `npm run sim -- sisay` (rules and results: `decks/sisay/PLAN.md`).
 
 The phases (Meren, Sam & Frodo, Simic landfall, Mike, then Codie) and what each needs: `ROADMAP.md`.
 

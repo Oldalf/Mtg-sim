@@ -1,0 +1,67 @@
+# Sisay (Sisay, Weatherlight Captain): deck plan
+
+Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches legends until two untappers make endless mana, then Mount Doom is untapped again and again. Two lists: `decklist.txt` (the Swaney classic) and `lists/swaney_new.txt`. Run it with `npm run sim -- sisay` (see the root README); the cEDH plan is step 13 of the root `PLAN.md` (C1 to C9).
+
+## Files
+
+- `index.ts`: deck registration, the two numbers' names, `--diag` measures.
+- `config.ts`: the settings (`max_turn` 10, `opponents_end_step`, `fetch_order`).
+- `cards.ts`: card names, `VALUE` (how much the AI wants each card out), `HOLD` (never cast in a goldfish game), the counterspells.
+- `fetch-order.ts`: what Sisay fetches first, plain data; `--set fetch_order=1` the primer's order, `2` the Ioreth line first.
+- `game.ts`: `SisayGame`: the two numbers, what to fetch and tutor for, the colours, the loop overrides.
+- `candidates.ts`: everything the AI may do now, with a score.
+- `loops.ts`: the win: a short search on copies finds a mana round and a Mount Doom round.
+- `mulligan.ts`: which hands to keep (plain data).
+- `tests/sisay.test.ts`: Sisay's search, the tutors, four loop boards.
+- The card rules are the engine's: `engine/card-rules/mana-sources.ts` (C2b), `tutors-onto-battlefield.ts` (C2c), `untappers.ts` (C2d).
+
+## How the deck wins (Pontus, 2026-12-06)
+
+- Endless mana from two untappers that untap each other and a mana source (Ioreth and Marvin, Derevi and Emiel, with Tyvar or Shang-Chi for summoning sickness), then endless Mount Doom untaps: 1 damage to each opponent per round.
+- Combat damage counts too.
+
+## Simulation rules (agreed 2026-12-06)
+
+- **Opponents:** 3 goldfish at 40 life. **Win:** all three at 0, by turn 10 (`max_turn` 10).
+- **Second number:** the win while holding a counterspell we could cast at that moment: Pact of Negation, Fierce Guardianship (Sisay out), Mental Misstep (more than 2 life), Force of Will (another blue card to exile) for free; Flusterstorm, Force of Negation, Mindbreak Trap, Swan Song with the mana left.
+- **Sisay** is activated at the end of the opponents' turns, with the mana kept from our turn (`opponents_end_step`).
+- **Goldfish opponents never pay for Smothering Tithe.**
+- **Loops:** three rounds are played for real, then the rest is shortcut; the damage goes through `damageOpponent`.
+- **Counterspells, removal and protection** are held (no targets in a goldfish game). Imposter Mech is never cast.
+- **Not modelled:** Deadpool's text swap, Emiel's {G/W} counters, Shang-Chi's mana for creature abilities, Marvin copying mana abilities, Derevi tapping the opponents' permanents, Tyvar's -2, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Agatha's Soul Cauldron, Colossal Skyturtle, Deadpool, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, The Queen of Dale, Deafening Silence. Mana Vault is used once (its {4} untap in the upkeep is not modelled).
+
+## How the AI plays
+
+- **Mana first:** fast mana and mana creatures by `VALUE`, then Sisay; with Sisay out and a legend for her to find, WUBRG is kept untapped for the end step.
+- **What to fetch:** Sisay, Green Sun's Zenith, Chord of Calling and the X searches take the first card of the fetch order they can find. A tutor to hand or top takes it when Sisay can't fetch it herself (not out, or it costs her power or more), else the card wanted most out.
+- **The loops** (`loops.ts`): when the board may hold a loop (Mount Doom or Sisay out, and two untappers, or a blink and a creature with an enter trigger), a depth-4 search on copies looks for a round that leaves the pieces as they were with more mana. With endless mana, Sisay fetches what she can first; then a Mount Doom round that lowers the opponents. The pieces' own mana is kept out of payments while a round is played. The loops are tried once per board (turn and battlefield): without a Mount Doom round, playing the mana again changed nothing and filled the log (one game had 1,293 blinks).
+- **Ioreth and Marvin alone don't kill:** Ioreth's second untap is for two legendary *creatures*, so Mount Doom (a land) needs the "untap one" the mana round already uses. The classic list wins from there by fetching Derevi and Emiel (a test checks this).
+
+## First results (2026-12-06)
+
+Classic list (`decklist.txt`), 500 games, eco mode (noise about ±2 points):
+
+| Win by turn | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| Win | 3.8 | 14.0 | 29.0 | 41.4 | 53.4% |
+| Win holding a counterspell we could cast | | | | | 38.4% |
+
+- Every win by turn 10 is a Mount Doom loop (53.4%); combat alone never got there. 90th-percentile game: no win by turn 10.
+- 8,000 games (the mulligan comparison below): 57.4% by turn 10, 39.3% holding a counterspell, average winning turn 8.29.
+- **New list (`lists/swaney_new.txt`): no win in 50 games.** It has Ioreth and Marvin but no Derevi or Emiel, so it gets endless mana and no Mount Doom round (above). Its kill is through cards not modelled yet: to ask Pontus.
+- **Speed** (eco, 300 games): Sisay classic about 10 s, Gale 8 s, Edgar 9 s. The new list about 190 s (50 games in 31 s): it searches again on every new board, for a kill it can't find. Runs for cEDH decks: 300 to 500 games (Pontus, 2026-12-06).
+- Logged runs of 16,000 games failed ("Invalid string length") before the once-per-board fix; use `--no-log` for big runs.
+
+## Opening hands (2026-12-06)
+
+`--hands -n 8000` (raw sevens, no mulligan; average winning turn, no win counts as 11): 0 lands 9.0% of hands, 10.55; 1 land 26.7%, 10.10; 2 lands 33.5%, 9.64; 3 lands 21.7%, 9.24; 4 lands 7.6%, 9.01; 5 lands 1.3%, 8.92. A mulligan to 6: 9.80; a new free 7: 9.70. So 2 to 5 lands keep, 0 or 1 mulligan (`mulligan.ts`). A pickier first 7 (3 lands, or 2 with fast mana, or 1 with two fast mana) was no better: 57.4 against 58.1% by turn 10 (8,000 games, noise ±1.6), so the rule stays "keep 2 to 5 lands".
+
+Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.79), Ragavan, Bloom Tender (+0.66), Selvala, Green Sun's Zenith, Noble Hierarch (+0.60). Worst: Crop Rotation (−0.53), Enlightened Tutor, The Cabbage Merchant (−0.50), Mana Vault (−0.46: used once, see the rules above), the held counterspells and Redirect Lightning (dead in a goldfish game).
+
+## Open
+
+- The new list's kill (Pontus: which line? Deadpool's text swap, Chatterfang and Warren Soultrader, something else), and its speed.
+- Mana Vault's {4} untap in the upkeep.
+- Deadpool's text swap (an engine change: a permanent with another's rules; ask first).
+- C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate).
+- Traced games against Pontus's play, when he has logs.

@@ -186,6 +186,15 @@ export function runSisayTests(): boolean {
     );
   }
   {
+    // Ioreth's second untap is for legendary creatures: Mount Doom (a land) needs the "untap one" the loop already uses
+    const game = loopBoard([SISAY, IORETH, MARVIN, SELVALA, MOUNT_DOOM]);
+    check(
+      'loops: Ioreth and Marvin alone make endless mana but no Mount Doom round',
+      loopResult(game),
+      [true, [40, 40, 40]],
+    );
+  }
+  {
     const game = loopBoard(
       [SISAY, IORETH, MARVIN, SELVALA, MOUNT_DOOM, 'Tyvar, Jubilant Brawler'],
       [DEREVI, EMIEL],

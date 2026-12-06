@@ -74,6 +74,22 @@ export const VALUE: Record<string, number> = {
   'Shang-Chi, Master of Kung Fu': 60,
 };
 
+/** The counterspells: the second number is the win while holding one we can cast (game.ts). */
+export const FORCE_OF_WILL = 'Force of Will';
+export const PACT_OF_NEGATION = 'Pact of Negation';
+export const FIERCE_GUARDIANSHIP = 'Fierce Guardianship';
+export const MENTAL_MISSTEP = 'Mental Misstep';
+export const COUNTERSPELLS = [
+  FORCE_OF_WILL,
+  PACT_OF_NEGATION,
+  FIERCE_GUARDIANSHIP,
+  MENTAL_MISSTEP,
+  'Flusterstorm',
+  'Force of Negation',
+  'Mindbreak Trap',
+  'Swan Song',
+];
+
 /** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers), and
  *  Imposter Mech (it can only copy an opponent's creature). */
 export const HOLD = new Set<string>([
@@ -98,4 +114,11 @@ export const HOLD = new Set<string>([
   'Imposter Mech',
 ]);
 
-C.registerKnown([...Object.keys(VALUE), ...HOLD, ...TUTORS]);
+/** Other cards with engine rules (engine/card-rules/untappers.ts), for the "played generically" note. */
+const UNTAPPERS = [
+  "Samut, Hazoret's Champion",
+  'Teferi, Who Slows the Sunset',
+  'Mount Doom',
+];
+
+C.registerKnown([...Object.keys(VALUE), ...HOLD, ...TUTORS, ...UNTAPPERS]);

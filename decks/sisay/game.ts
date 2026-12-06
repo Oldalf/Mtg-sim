@@ -6,12 +6,29 @@
  *   fetch-order.ts  what Sisay fetches first (plain data; the setting fetch_order picks the list)
  *   game.ts         this file: SisayGame, its choices (which legend, which tutor target, which colours)
  *   candidates.ts   everything the AI may do now, with a score each
+ *   loops.ts        the win: endless mana, then endless untaps of Mount Doom
+ *   mulligan.ts     which hands to keep (plain data)
  *
  * The rules of the cards are the engine's: Sisay's ability and the tutors in engine/card-rules/tutors-onto-battlefield.ts,
- * the mana in engine/card-rules/mana-sources.ts. Sisay is activated at the end of the opponents' turns
- * (opponents_end_step), with the mana left from our turn: what she fetches is ready on our turn.
+ * the mana in engine/card-rules/mana-sources.ts, the untaps and Mount Doom in engine/card-rules/untappers.ts. Sisay is
+ * activated at the end of the opponents' turns (opponents_end_step), with the mana left from our turn: what she fetches
+ * is ready on our turn.
+ *
+ * The two numbers of a game: the turn it is won (the loops, or combat), and the turn it is won while holding a
+ * counterspell we could cast at that moment (free, or paid with the mana left).
  */
-import { SISAY, VALUE } from './cards';
+import {
+  COUNTERSPELLS,
+  FIERCE_GUARDIANSHIP,
+  FORCE_OF_WILL,
+  MENTAL_MISSTEP,
+  PACT_OF_NEGATION,
+  SISAY,
+  VALUE,
+} from './cards';
+import { MULLIGAN } from './mulligan';
+import { MulliganRule } from '../../engine/game/mulligan';
+import { coloursOf } from '../../engine/cards/cards';
 import { FETCH_ORDERS, FetchStep } from './fetch-order';
 import { buildCandidates, buildEndStepCandidates } from './candidates';
 import type { Round } from './loops';
@@ -40,6 +57,63 @@ export class SisayGame extends CreatureDeckGame {
     );
   }
 
+  // ================================================================ the two numbers
+  /** Did the Mount Doom loop win the game (not combat)? */
+  wonWithLoop = false;
+
+  override checkKill(): number {
+    const wasWon = this.unprotectedKillTurn !== null;
+    const result = super.checkKill();
+    if (
+      !wasWon &&
+      this.unprotectedKillTurn !== null &&
+      this.counterspellWeCouldCast() !== null
+    )
+      this.protectedKillTurn = this.turn;
+    return result;
+  }
+
+  override play(): [number | null, number | null] {
+    super.play();
+    return [
+      this.died ? null : this.unprotectedKillTurn,
+      this.died ? null : this.protectedKillTurn,
+    ];
+  }
+
+  /** A counterspell in hand we could cast now, or null: Force of Will (exiling another blue card), Pact of Negation,
+   *  Fierce Guardianship (Sisay out), Mental Misstep (2 life) for free; the others with the mana we have left. */
+  counterspellWeCouldCast(): CardDef | null {
+    const isFreeNow = (card: CardDef): boolean => {
+      if (card.name === PACT_OF_NEGATION) return true;
+      if (card.name === FIERCE_GUARDIANSHIP) return this.sisay() !== null;
+      if (card.name === MENTAL_MISSTEP) return this.myLife > 2;
+      if (card.name === FORCE_OF_WILL)
+        return this.hand.some(
+          (other) => other !== card && coloursOf(other).includes('U'),
+        );
+      return false;
+    };
+    return (
+      this.hand.find(
+        (card) =>
+          COUNTERSPELLS.includes(card.name) &&
+          (isFreeNow(card) || this.canPay(this.effectiveCost(card), true)),
+      ) ?? null
+    );
+  }
+
+  override diag(): Record<string, number | null> {
+    return {
+      loop: this.wonWithLoop ? 1 : 0,
+      backup: this.protectedKillTurn !== null ? 1 : 0,
+    };
+  }
+
+  override mulliganRule(): MulliganRule | null {
+    return this.config.smart_mulligan ? MULLIGAN : null;
+  }
+
   // ================================================================ the loops (loops.ts)
   /** While a loop round is played: the pieces whose mana no cost may use (an untapper tapped for mana breaks it). */
   loopPieceNames: string[] = [];
@@ -48,6 +122,8 @@ export class SisayGame extends CreatureDeckGame {
   /** The rounds found by position (loops.ts), so each position is searched once. The planner's copies share it on
    *  purpose (clone copies arrays, not a Map): they look at the same positions. */
   roundsFound = new Map<string, Round | null>();
+  /** The turn and battlefield the loops were last played on (loops.ts plays them once per board). */
+  boardLoopsWerePlayedOn: string | null = null;
 
   override manaSourceKind(
     permanent: Permanent,

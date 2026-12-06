@@ -377,8 +377,15 @@ function searchWithSisay(game: SisayGame, manaRound: LoopMove[]): void {
 
 /** Looks for the loops and plays them (the win is then the engine's check). False when there was no endless mana. */
 export function goForTheLoops(game: SisayGame): boolean {
+  // once per board: without a damage round, playing the mana again changes nothing (and floods the log)
+  const board = `${game.turn}|${game.battlefield
+    .map((permanent) => permanent.card.name)
+    .sort()
+    .join(',')}`;
+  if (game.boardLoopsWerePlayedOn === board) return false;
   const manaRound = findRound(game, 'mana');
   if (!manaRound) return false;
+  game.boardLoopsWerePlayedOn = board;
   withPiecesKept(game, () => {
     if (!playMoves(game, manaRound.setup)) return;
     if (!playManaRound(game, manaRound.repeat)) return;
@@ -414,6 +421,7 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
   game.sayHighlight(
     `endless Mount Doom: ${describeMoves(damageRound.repeat)}, repeated`,
   );
+  game.wonWithLoop = true;
   game.withCardDealingDamage(MOUNT_DOOM, () => {
     for (let i = 0; i < game.life.length; i++)
       if (game.isOpponentAlive(i)) game.damageOpponent(i, game.life[i]);
