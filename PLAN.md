@@ -39,6 +39,8 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 | C4 | Opus design, Sonnet build | The interactive goldfish: an opponent setting with answers drawn at a fixed rate, cast at a win attempt; the report gives the win rate through N answers. | after C2 |
 | C5 | P, then Opus | The Witherbloom deck: the same as C1 and C2. | after C4 |
 | C6 | P, then Sonnet per deck | The friends' four decks as pod-only decks (`/add-deck`, the light path), then a cEDH pod. Stax pieces they play get real effects then. | after C4 |
+| C8 | Sonnet | The app's rank report (Simulate, `--rank`): hovering a card's name shows its image, as on the deck page. Pontus does not know every card of the friends' lists. | open, any time |
+| C9 | Opus | Check `--rank` against Pontus's play (2026-12-06): in Edgar the two altars rank 2nd and 3rd worst, and in Gale Bubbling Muck ranks 2nd worst, but in real games they are among the strongest cards. Find out why before anyone trusts the ranking for cuts. Possible causes to rule out: the AI plays the card badly or late (read `--trace` games where it is drawn early), the card's engine rule is missing a half (`CHECK` comments), or the measure itself (seen by turn 4, correlation only) cannot see a card that wins only with others. Fix the cause, or say in the report and README what the ranking cannot show. | open |
 | C7 | later | Building Pontus's own cEDH decks with the simulator (compare lists, the interactive goldfish, the measures). Planned once C2 to C6 show what is useful. | — |
 
 Notes:
@@ -48,7 +50,7 @@ Notes:
 
 ## Order
 
-C1 (Pontus), then C2, C3 and C4, then C5 and C6.
+C1 (Pontus), then C2, C3 and C4, then C5 and C6. C8 and C9 are separate from cEDH and can be done any time; C9 before any cut is chosen from a ranking.
 
 ## How to read this plan
 
