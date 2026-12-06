@@ -377,6 +377,9 @@ function searchWithSisay(game: SisayGame, manaRound: LoopMove[]): void {
 
 /** Looks for the loops and plays them (the win is then the engine's check). False when there was no endless mana. */
 export function goForTheLoops(game: SisayGame): boolean {
+  // the planner's look-ahead games skip the loops: the real game always tries them first (the top score), and a
+  // search in every look-ahead made games nine times slower
+  if (game.inRollout) return false;
   // once per board: without a damage round, playing the mana again changes nothing (and floods the log)
   const board = `${game.turn}|${game.battlefield
     .map((permanent) => permanent.card.name)

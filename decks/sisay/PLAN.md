@@ -32,7 +32,10 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 
 ## How the AI plays
 
-- **Mana first:** fast mana and mana creatures by `VALUE`, then Sisay; with Sisay out and a legend for her to find, WUBRG is kept untapped for the end step.
+- **Mana first:** fast mana and mana creatures by `VALUE`, then Sisay; with Sisay out, a legend for her to find and WUBRG we can pay, it is kept untapped for the end step (not when a colour is missing, and not with Tyvar or Shang-Chi out).
+- **Sisay on our own turn:** her search is offered in the main phase too; the reserve leaves one WUBRG for the end step unless there is mana for both, or Tyvar or Shang-Chi lets what she fetches tap at once.
+- **Lands:** white first while Sisay waits in the command zone; Crop Rotation only for Gaea's Cradle (three creatures) or Mount Doom (a loop may be on the board), never for a fetch land (the engine leaves a fetch land put onto the battlefield uncracked).
+- **The planner's look-ahead** skips the loops (the real game tries them first): nine times faster, a few points slower (C2f).
 - **What to fetch:** Sisay, Green Sun's Zenith, Chord of Calling and the X searches take the first card of the fetch order they can find. A tutor to hand or top takes it when Sisay can't fetch it herself (not out, or it costs her power or more), else the card wanted most out.
 - **The loops** (`loops.ts`): when the board may hold a loop (Mount Doom or Sisay out, and two untappers, or a blink and a creature with an enter trigger), a depth-4 search on copies looks for a round that leaves the pieces as they were with more mana. With endless mana, Sisay fetches what she can first; then a Mount Doom round that lowers the opponents. The pieces' own mana is kept out of payments while a round is played. The loops are tried once per board (turn and battlefield): without a Mount Doom round, playing the mana again changed nothing and filled the log (one game had 1,293 blinks).
 - **Ioreth and Marvin alone don't kill:** Ioreth's second untap is for two legendary *creatures*, so Mount Doom (a land) needs the "untap one" the mana round already uses. The classic list wins from there by fetching Derevi and Emiel (a test checks this).
@@ -52,6 +55,18 @@ Classic list (`decklist.txt`), 500 games, eco mode (noise about ±2 points):
 - **Speed** (eco, 300 games): Sisay classic about 10 s, Gale 8 s, Edgar 9 s. The new list about 190 s (50 games in 31 s): it searches again on every new board, for a kill it can't find. Runs for cEDH decks: 300 to 500 games (Pontus, 2026-12-06).
 - Logged runs of 16,000 games failed ("Invalid string length") before the once-per-board fix; use `--no-log` for big runs.
 
+## After C2f (the early turns, 2026-12-06)
+
+Classic list, 500 games, eco (52 s; Gale about 13 s):
+
+| Win by turn | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| Before C2f | 6.4 | 27.0 | 50.8 | | 78.6% (after the first fix only; 3.8 / 14.0 / 29.0 / 41.4 / 53.4% at C2e) |
+| After C2f | 18.0 | 42.2 | 64.2 | 80.2 | 88.8% |
+| Holding 1+ protection | | | 50.0 | | 70.8% |
+
+Fastest win turn 4; interaction held up at the end of turn 4: 54% of the games going on; 2.05 tutors before a win. Pontus's own goldfish games: always by turn 6 without protection, by turn 7 holding it. Still a gap: C2g (the Deadpool kill) and C2h (the kill turn).
+
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 
 Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ protection we could cast 18.7 / 43.3%, holding 2+ 7.3 / 23.3%. Interaction held up at the end of turn 2 / 4 / 6: 29 / 58 / 72% of the games still going. Tutors cast before a win: 1.97 on average. Wins without the Mount Doom loop: none. The protection counted here is wider than the second number's counterspells (it adds Deflecting Swat, Veil of Summer, Silence, instant removal), so 43.3% here against 38.4% for the second number.
@@ -66,6 +81,8 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 
 - The new list's kill (Pontus: which line? Deadpool's text swap, Chatterfang and Warren Soultrader, something else), and its speed.
 - Mana Vault's {4} untap in the upkeep.
+- A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
+- Gemstone Caverns' luck counter (it makes colourless only).
 - Deadpool's text swap (an engine change: a permanent with another's rules; ask first).
 - C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate).
 - Traced games against Pontus's play, when he has logs.

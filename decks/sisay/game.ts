@@ -29,9 +29,14 @@ import {
 import { MULLIGAN } from './mulligan';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { coloursOf } from '../../engine/cards/cards';
-import { FETCH_ORDERS, FetchStep } from './fetch-order';
+import {
+  FETCH_ORDERS,
+  FetchStep,
+  GAEAS_CRADLE,
+  MOUNT_DOOM,
+} from './fetch-order';
 import { buildCandidates, buildEndStepCandidates } from './candidates';
-import type { Round } from './loops';
+import { mayHaveLoop, type Round } from './loops';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
@@ -210,23 +215,65 @@ export class SisayGame extends CreatureDeckGame {
       : super.tutorTarget(allowed, toTop, spent, rampOk);
   }
 
-  /** With Sisay out and a legend for her to find, keep her WUBRG untapped for the end step window. */
+  /** With Sisay out, a legend for her to find and WUBRG we can pay, keep it untapped for the end step window. Not
+   *  when we can't pay it (a colour missing): then the mana goes into the cards that make more. */
   override podReserve(): number {
+    const sisay = this.sisay();
+    const canSearchAtEndStep =
+      !!sisay &&
+      this.sisayCanSearch() &&
+      this.canPay(this.abilityManaCost(sisay, 'search')!, true);
+    // with Tyvar or Shang-Chi out, what Sisay fetches now taps at once: no reason to wait for the end step
+    if (canSearchAtEndStep && this.mayActivateAsThoughHaste()) return 0;
     return Math.max(
       super.podReserve(),
-      this.sisayCanSearch() ? SISAY_SEARCH_MANA : 0,
+      canSearchAtEndStep ? SISAY_SEARCH_MANA : 0,
     );
   }
 
-  // ================================================================ colours
-  /** Sisay's ability needs every colour: a colour no source of ours makes yet is short by at least one. */
+  // ================================================================ colours and lands
+  /** Sisay's ability needs every colour: a colour no source of ours makes yet is short by at least one. While Sisay
+   *  waits in the command zone, white comes first (she is the first spell). */
   override colourShortfall(colour: string): number {
     const makesColour = (permanent: Permanent) => {
       const kind = this.manaSourceKind(permanent, true) ?? '';
       return kind === 'A' || /^A\d+$/.test(kind) || kind.includes(colour);
     };
     const sources = this.battlefield.filter(makesColour).length;
-    return Math.max(super.colourShortfall(colour), 1 - sources);
+    const shortfall = Math.max(super.colourShortfall(colour), 1 - sources);
+    const isSisayWaiting = this.command.some((card) => card.name === SISAY);
+    return colour === 'W' && isSisayWaiting && sources === 0
+      ? shortfall + 1
+      : shortfall;
+  }
+
+  /** The land Crop Rotation should find now, or null when it isn't worth a card: Gaea's Cradle with three creatures
+   *  out, or Mount Doom when a loop may be on the board. */
+  landWorthCropRotation(): CardDef | null {
+    const inLibrary = (name: string) =>
+      this.library.find((card) => card.name === name) ?? null;
+    if (this.creatures().length >= 3 && inLibrary(GAEAS_CRADLE))
+      return inLibrary(GAEAS_CRADLE);
+    if (!this.isOnBattlefield(MOUNT_DOOM) && mayHaveLoop(this))
+      return inLibrary(MOUNT_DOOM);
+    return null;
+  }
+
+  /** A search for any land (Crop Rotation): the land it is cast for, else not a fetch land (it would stay uncracked:
+   *  the engine cracks a fetch land only as it is played). */
+  override chooseAnyLandToFetch(
+    candidates: CardDef[],
+    toHand: boolean,
+  ): CardDef {
+    const wanted = this.landWorthCropRotation();
+    if (wanted && candidates.includes(wanted)) return wanted;
+    const notFetches = candidates.filter(
+      (card) => card.land?.special !== 'fetch',
+    );
+    return super.chooseAnyLandToFetch(
+      notFetches.length ? notFetches : candidates,
+      toHand,
+    );
   }
 
   // ================================================================ candidates

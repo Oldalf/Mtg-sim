@@ -140,6 +140,80 @@ export function runSisayTests(): boolean {
     );
   }
 
+  // ---------------------------------------------------------------- C2f: the early turns
+  {
+    // Sisay 3/3 (Selvala green), Selvala in the library: WUBRG kept only when it can be paid
+    const fourColours = board(
+      [
+        SISAY,
+        'Plains',
+        'Island',
+        'Swamp',
+        'Mountain',
+        'Kinnan, Bonder Prodigy',
+      ],
+      [],
+      [SELVALA],
+    );
+    const fiveColours = board([SISAY, KINNAN, ...BASICS], [], [SELVALA]);
+    const fiveColoursWithTyvar = board(
+      [SISAY, KINNAN, 'Tyvar, Jubilant Brawler', ...BASICS],
+      [],
+      [SELVALA],
+    );
+    check(
+      "Sisay's WUBRG is kept for the end step only when it can be paid, and not with Tyvar out",
+      [
+        fourColours.podReserve(),
+        fiveColours.podReserve(),
+        fiveColoursWithTyvar.podReserve(),
+      ],
+      [0, 5, 0],
+    );
+  }
+  {
+    // a lone Sisay is 2/2: Mount Doom (mana value 0) is a legend she can find
+    const game = board([SISAY, ...BASICS], [], ['Mount Doom']);
+    check(
+      "Sisay's search is a candidate on our own turn too",
+      buildCandidates(game, false).some((candidate) => candidate.score === 90),
+      true,
+    );
+  }
+  {
+    // two creatures: no Cradle; no loop pieces: no Mount Doom; with three creatures, Cradle
+    const library = ["Gaea's Cradle", 'Mount Doom', 'Verdant Catacombs'];
+    const twoCreatures = board(['Forest', KINNAN, SELVALA], [], library);
+    const threeCreatures = board(
+      ['Forest', KINNAN, SELVALA, 'Birds of Paradise'],
+      [],
+      library,
+    );
+    check(
+      "Crop Rotation: only for Gaea's Cradle (three creatures) or Mount Doom (a loop), and never a fetch land",
+      [
+        twoCreatures.landWorthCropRotation()?.name ?? null,
+        threeCreatures.landWorthCropRotation()?.name ?? null,
+        twoCreatures.chooseAnyLandToFetch(
+          cards(['Verdant Catacombs', 'Bayou']),
+          false,
+        ).name,
+      ],
+      [null, "Gaea's Cradle", 'Bayou'],
+    );
+  }
+  {
+    // nothing out and Sisay in the command zone: a fetch takes a white land
+    const game = new SisayGame([SISAY], repeatName('Island', 40), new Rng(1), {
+      ...CFG,
+    });
+    check(
+      'with Sisay waiting, a fetch takes a white land over another dual',
+      game.chooseLandToFetch(cards(['Bayou', 'Scrubland']), false).name,
+      'Scrubland',
+    );
+  }
+
   // ---------------------------------------------------------------- the loops (loops.ts)
   const MOUNT_DOOM = 'Mount Doom';
   const SICK = true;

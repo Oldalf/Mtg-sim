@@ -49,6 +49,7 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
   [NATURES_RHYTHM]: { isGreenOnly: false, score: 72 },
   [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
 };
+const CROP_ROTATION = 'Crop Rotation';
 /** The loops come before everything else. */
 const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
@@ -69,6 +70,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       () => game.castPerm(commander, true),
     );
   addLoopCandidate(game, add);
+  addSisaySearch(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
@@ -77,6 +79,13 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     if (card.name in INSTANT_TUTOR_SCORES || card.name === CHORD_OF_CALLING)
       continue; // cast in the end step window
     if (addTutorCandidate(game, card, add)) continue;
+    if (card.name === CROP_ROTATION) {
+      if (game.landWorthCropRotation())
+        add(74, game.effectiveCost(card), true, () =>
+          game.castInstantOrSorcery(card),
+        );
+      continue;
+    }
     if (card.isInstantOrSorcery) {
       add(30, game.effectiveCost(card), true, () =>
         game.castInstantOrSorcery(card),
@@ -102,17 +111,23 @@ function addLoopCandidate(game: SisayGame, add: AddCandidate): void {
     add(LOOP_SCORE, new Cost(), false, () => goForTheLoops(game));
 }
 
-/** The end step window of the opponents' turns: Sisay's search, then the instant tutors. */
-export function buildEndStepCandidates(game: SisayGame): Candidate[] {
-  const candidates: Candidate[] = [];
-  const add: AddCandidate = (score, cost, isInstantOrSorcery, action) =>
-    candidates.push({ score, cost, isInstantOrSorcery, action });
+/** Sisay's search. On our own turn too: the reserve (SisayGame.podReserve) keeps WUBRG for the end step unless
+ *  there is mana for both, or Tyvar or Shang-Chi lets what she fetches tap at once. */
+function addSisaySearch(game: SisayGame, add: AddCandidate): void {
   const sisay = game.sisay();
   const search = sisay && abilityNamed(sisay, 'search');
   if (sisay && search && canActivateAbility(game, sisay, search))
     add(SISAY_SEARCH_SCORE, game.abilityManaCost(sisay, 'search')!, true, () =>
       game.activateAbility(sisay, 'search'),
     );
+}
+
+/** The end step window of the opponents' turns: Sisay's search, then the instant tutors. */
+export function buildEndStepCandidates(game: SisayGame): Candidate[] {
+  const candidates: Candidate[] = [];
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action });
+  addSisaySearch(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name)) continue;
