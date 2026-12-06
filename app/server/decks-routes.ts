@@ -32,7 +32,7 @@ export class RequestError extends Error {
   }
 }
 
-function findDeck(deckName: string): Deck {
+export function findDeck(deckName: string): Deck {
   const deck = Object.hasOwn(DECKS, deckName) ? DECKS[deckName] : undefined;
   if (!deck) throw new RequestError(404, `no deck ${deckName}`);
   return deck;
@@ -128,7 +128,19 @@ export function answerDecklist(
   listName: string,
 ): DecklistAnswer {
   const deck = findDeck(deckName);
-  const decklist = C.loadDecklist(resolveListFile(deck, listName));
+  return describeDecklist(
+    deck,
+    listName,
+    C.loadDecklist(resolveListFile(deck, listName)),
+  );
+}
+
+/** A decklist (read from a file or from text being edited) as sections of cards with their data. */
+export function describeDecklist(
+  deck: Deck,
+  listName: string,
+  decklist: C.Decklist,
+): DecklistAnswer {
   const namesOfSection = new Map<string, string[]>();
   for (const name of decklist.library) {
     const sectionName = decklist.sections[name] ?? 'cards';

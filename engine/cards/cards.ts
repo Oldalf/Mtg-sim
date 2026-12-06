@@ -561,11 +561,16 @@ export interface Decklist {
 }
 
 export function loadDecklist(file: string): Decklist {
+  return parseDecklistText(fs.readFileSync(file, 'utf-8'));
+}
+
+/** A decklist from its text (the app checks a list while it is being edited). */
+export function parseDecklistText(text: string): Decklist {
   const commanders: string[] = [];
   const library: string[] = [];
   const sections: Record<string, string> = {};
   let section: string | null = null;
-  for (const raw of fs.readFileSync(file, 'utf-8').split(/\r?\n/)) {
+  for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const match = /^(\d+)\s*x?\s+(.+)$/.exec(line);

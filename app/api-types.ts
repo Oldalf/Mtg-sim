@@ -476,3 +476,40 @@ export interface ImageUpdateState {
   /** Cards whose image could not be fetched in the last update. */
   failedCards: string[];
 }
+
+// ================================================================ editing lists
+
+/** GET /api/decks/<deck>/list-text/<list>: the file as it is, for the editor. */
+export interface ListTextAnswer {
+  deck: string;
+  list: string;
+  text: string;
+  /** decklist.txt (the built deck) and lists/proposed.txt (the approved swaps) are saved only after a confirm. */
+  needsConfirm: boolean;
+}
+
+/** POST /api/decks/<deck>/list-check: the text read as a list and compared with the list the edit started from. Saves nothing. */
+export interface ListCheckRequest {
+  text: string;
+  baseList: string;
+}
+
+export interface ListCheckAnswer {
+  decklist: DecklistAnswer;
+  /** In the base list but not in the text, one entry per card ("2x Island" for two copies). */
+  cardsOut: string[];
+  cardsIn: string[];
+  /** The cards both share are in another order: the hands dealt differ beyond the swapped cards. */
+  isOrderChanged: boolean;
+}
+
+/** POST /api/decks/<deck>/list-save: answers the saved list's DecklistAnswer (409 when a flag it needs is missing). */
+export interface SaveListRequest {
+  /** "lists/<name>.txt" (letters, digits, - and _) for a new list, or an existing list. */
+  list: string;
+  text: string;
+  /** Needed for any list that exists already. */
+  replaceExisting: boolean;
+  /** Also needed for decklist.txt and lists/proposed.txt. */
+  confirmedProtected: boolean;
+}

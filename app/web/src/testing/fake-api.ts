@@ -4,7 +4,10 @@ import type {
   DecklistAnswer,
   DeckSetting,
   DeckSummary,
+  ListCheckAnswer,
+  ListTextAnswer,
   RunRequest,
+  SaveListRequest,
   StartRunAnswer,
 } from '../../../api-types';
 
@@ -84,6 +87,41 @@ export class FakeApi {
       missing: [],
       generic: [],
     });
+  }
+
+  readonly savedLists: SaveListRequest[] = [];
+  readonly checkedTexts: string[] = [];
+
+  listText(deck: string, list: string): Observable<ListTextAnswer> {
+    return of({
+      deck,
+      list,
+      text: 'Commander\n1x Alpha Commander\n\nCards\n1x Sol Ring\n',
+      needsConfirm: list === 'decklist.txt',
+    });
+  }
+
+  checkList(deck: string, text: string): Observable<ListCheckAnswer> {
+    this.checkedTexts.push(text);
+    return of({
+      decklist: {
+        deck,
+        list: 'decklist.txt',
+        commanders: [],
+        sections: [],
+        cardCount: 99,
+        missing: [],
+        generic: [],
+      },
+      cardsOut: ['Sol Ring'],
+      cardsIn: ['Island'],
+      isOrderChanged: false,
+    });
+  }
+
+  saveList(deck: string, request: SaveListRequest): Observable<DecklistAnswer> {
+    this.savedLists.push(request);
+    return this.decklist(deck, request.list);
   }
 
   currentRun(): Observable<CurrentRunAnswer> {

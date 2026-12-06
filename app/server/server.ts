@@ -15,6 +15,7 @@ import {
   startImageUpdate,
 } from './cards-routes';
 import { answerDecklist, answerDecks, RequestError } from './decks-routes';
+import { answerListCheck, answerListText, saveList } from './list-edit-routes';
 import {
   answerGame,
   answerGames,
@@ -65,6 +66,39 @@ const ROUTES: Route[] = [
         answerDecklist(
           decodeURIComponent(pathParts.deck),
           decodeURIComponent(pathParts.list),
+        ),
+      ),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/decks\/(?<deck>[^/]+)\/list-text\/(?<list>.+)$/,
+    answer: (pathParts) =>
+      ok(
+        answerListText(
+          decodeURIComponent(pathParts.deck),
+          decodeURIComponent(pathParts.list),
+        ),
+      ),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/decks\/(?<deck>[^/]+)\/list-check$/,
+    answer: async (pathParts, _url, request) =>
+      ok(
+        answerListCheck(
+          decodeURIComponent(pathParts.deck),
+          await readJsonBody(request),
+        ),
+      ),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/decks\/(?<deck>[^/]+)\/list-save$/,
+    answer: async (pathParts, _url, request) =>
+      ok(
+        await saveList(
+          decodeURIComponent(pathParts.deck),
+          await readJsonBody(request),
         ),
       ),
   },

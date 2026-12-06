@@ -13,6 +13,12 @@ export const routes: Routes = [
       import('./pages/decks/decks').then((module) => module.Decks),
   },
   {
+    path: 'decks/:deck/edit',
+    title: 'Edit a list',
+    loadComponent: () =>
+      import('./pages/deck-edit/deck-edit').then((module) => module.DeckEdit),
+  },
+  {
     path: 'decks/:deck',
     title: 'Deck',
     loadComponent: () =>

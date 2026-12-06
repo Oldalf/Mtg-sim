@@ -42,6 +42,20 @@
       >
         Compare with...
       </a>
+      <a
+        mat-stroked-button
+        [routerLink]="['/decks', deck(), 'edit']"
+        [queryParams]="{ list: decklist.list }"
+      >
+        Edit
+      </a>
+      <a
+        mat-stroked-button
+        [routerLink]="['/decks', deck(), 'edit']"
+        [queryParams]="{ list: decklist.list, new: 1 }"
+      >
+        New list from this
+      </a>
     </div>
 
     <p class="count" [class.is-warning]="hasWrongCardCount()">

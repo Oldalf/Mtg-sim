@@ -11,10 +11,13 @@ import type {
   GamesAnswer,
   HealthAnswer,
   ImageUpdateState,
+  ListCheckAnswer,
+  ListTextAnswer,
   LogsAnswer,
   RealLogsAnswer,
   RunReportAnswer,
   RunRequest,
+  SaveListRequest,
   StartRunAnswer,
 } from '../../../../api-types';
 import type { TokenFace } from '../../../../../shared/game-log-types';
@@ -49,6 +52,33 @@ export class ApiService {
   decklist(deck: string, list: string): Observable<DecklistAnswer> {
     return this.http.get<DecklistAnswer>(
       `/api/decks/${encodeURIComponent(deck)}/lists/${encodeURIComponent(list)}`,
+    );
+  }
+
+  /** A list file as text, for the editor. */
+  listText(deck: string, list: string): Observable<ListTextAnswer> {
+    return this.http.get<ListTextAnswer>(
+      `/api/decks/${encodeURIComponent(deck)}/list-text/${encodeURIComponent(list)}`,
+    );
+  }
+
+  /** Reads text being edited as a list and compares it with the list the edit started from; saves nothing. */
+  checkList(
+    deck: string,
+    text: string,
+    baseList: string,
+  ): Observable<ListCheckAnswer> {
+    return this.http.post<ListCheckAnswer>(
+      `/api/decks/${encodeURIComponent(deck)}/list-check`,
+      { text, baseList },
+    );
+  }
+
+  /** Saves a list (409 when it exists and `replaceExisting` is false, or a confirm is missing). */
+  saveList(deck: string, request: SaveListRequest): Observable<DecklistAnswer> {
+    return this.http.post<DecklistAnswer>(
+      `/api/decks/${encodeURIComponent(deck)}/list-save`,
+      request,
     );
   }
 
