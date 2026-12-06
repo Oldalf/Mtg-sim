@@ -40,6 +40,7 @@ import type { GoldfishOpponent } from './table-layout';
           [name]="card"
           [typeLine]="cardFacts()[card]?.typeLine"
           [manaCost]="cardFacts()[card]?.manaCost"
+          [print]="prints()[card]"
         />
       }
     </div>
@@ -142,6 +143,8 @@ export class GameCaption {
   readonly isHighlight = input(false);
   readonly cards = input<string[]>([]);
   readonly cardFacts = input<CardFactsAnswer>({});
+  /** The decks' prints of cards (Scryfall ids), all players' together. */
+  readonly prints = input<Record<string, string>>({});
   /** A goldfish game's made-up opponents; empty in a pod. */
   readonly goldfishOpponents = input<GoldfishOpponent[]>([]);
 }

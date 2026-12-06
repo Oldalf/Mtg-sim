@@ -8,12 +8,20 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 
-/** What the dialog is told: the list about to be overwritten. */
+/** What the dialog says: a title and what is at stake. */
 export interface ConfirmSaveData {
-  list: string;
+  title: string;
+  text: string;
 }
 
-/** Asks before a protected list (the built deck, the approved swaps) is overwritten. Closes with true to save. */
+/** What a protected list is, in words (the dialog names it so nobody overwrites it by habit). */
+export function describeProtectedList(list: string): string {
+  return list.toLowerCase() === 'decklist.txt'
+    ? 'decklist.txt is the built deck: the cards you own. Changing it changes the shuffle of every run of the deck.'
+    : 'lists/proposed.txt holds the approved swaps, waiting until the cards are in hand.';
+}
+
+/** Asks before a protected list (the built deck, the approved swaps) is written. Closes with true to go on. */
 @Component({
   selector: 'app-confirm-save',
   imports: [
@@ -24,10 +32,8 @@ export interface ConfirmSaveData {
     MatDialogTitle,
   ],
   template: `
-    <h2 mat-dialog-title>Overwrite {{ data.list }}?</h2>
-    <mat-dialog-content>
-      {{ explanation }}
-    </mat-dialog-content>
+    <h2 mat-dialog-title>{{ data.title }}</h2>
+    <mat-dialog-content>{{ data.text }}</mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" [mat-dialog-close]="false">
         Cancel
@@ -38,15 +44,11 @@ export interface ConfirmSaveData {
         [mat-dialog-close]="true"
         cdkFocusInitial
       >
-        Overwrite
+        Write it
       </button>
     </mat-dialog-actions>
   `,
 })
 export class ConfirmSave {
   protected readonly data = inject<ConfirmSaveData>(MAT_DIALOG_DATA);
-  protected readonly explanation =
-    this.data.list === 'decklist.txt'
-      ? 'decklist.txt is the built deck: the cards you own. Changing it changes the shuffle of every run of the deck.'
-      : 'lists/proposed.txt holds the approved swaps, waiting until the cards are in hand.';
 }

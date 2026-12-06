@@ -49,6 +49,8 @@ export class PlayerSeat {
   /** A one-player game has no active seat, but its board still opens on a phone. */
   readonly isOnlySeat = input(false);
   readonly cardFacts = input<CardFactsAnswer>({});
+  /** The print of each card in this player's deck (Scryfall ids), for the cards the deck names one for. */
+  readonly prints = input<Record<string, string>>({});
   /** The cards the chosen line moved or changed on this seat: they glow. */
   readonly changedCards = input<string[]>([]);
   /** Life gained or lost on the chosen line. */

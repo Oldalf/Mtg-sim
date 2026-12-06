@@ -60,7 +60,10 @@ export interface DecklistCard {
   typeLine?: string;
   manaCost?: string;
   manaValue?: number;
+  /** The Scryfall id of the print shown: the deck's print when its lists name one, else the card data's. */
   scryfallId?: string;
+  /** The print the deck's lists name for the card. */
+  print?: CardPrintRef;
 }
 
 /** A section of a decklist, as it is headed in the file (e.g. "ramp", "removal"). */
@@ -513,3 +516,33 @@ export interface SaveListRequest {
   /** Also needed for decklist.txt and lists/proposed.txt. */
   confirmedProtected: boolean;
 }
+
+// ================================================================ a card's print
+
+/** A print as a decklist line names it, in Archidekt's form: "1x Sisay, Weatherlight Captain (sld) 2778". */
+export interface CardPrintRef {
+  /** Lower case. */
+  set: string;
+  collectorNumber: string;
+}
+
+export interface CardPrint extends CardPrintRef {
+  scryfallId: string;
+  setName: string;
+  releasedAt: string;
+}
+
+/** GET /api/cards/prints?name=: every print of the card, newest first (503 with an ErrorAnswer when Scryfall can't be reached). */
+export type CardPrintsAnswer = CardPrint[];
+
+/** POST /api/decks/<deck>/prints: sets a card's print in every list of the deck; answers the deck's prints. */
+export interface SetPrintRequest {
+  card: string;
+  /** Null: back to the default print. */
+  print: CardPrintRef | null;
+  /** Needed when decklist.txt or lists/proposed.txt name the card. */
+  confirmedProtected: boolean;
+}
+
+/** GET /api/decks/<deck>/prints: card name -> the Scryfall id of the deck's print (only cards with a chosen print). */
+export type DeckPrintsAnswer = Record<string, string>;

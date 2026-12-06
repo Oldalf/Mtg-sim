@@ -20,6 +20,7 @@ import {
 } from '../../../../../../shared/game-log-board';
 import { namesItsPlayer } from '../../../../../../shared/game-log-lines';
 import type { GameLog } from '../../../../../../shared/game-log-types';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { ApiService } from '../../core/api';
 import { ErrorBox } from '../../shared/error-box/error-box';
 import { GameCaption } from './game-caption';
@@ -153,6 +154,45 @@ export class Game {
     stream: ({ params }) => this.api.cardFacts(cardNamesOfGame(params)),
     defaultValue: {},
   });
+  /**
+   * Each deck's prints (card name -> Scryfall id), taken from the deck's lists, not from the log: game logs do not
+   * record prints. A real log is the deck in its URL.
+   */
+  private readonly deckPrints = rxResource({
+    params: () => this.gameLog(),
+    stream: ({ params }) => {
+      const deckNames = this.isRealLog()
+        ? [this.deck()!]
+        : [...new Set(params.players.map((player) => player.deckName))];
+      return forkJoin(
+        deckNames.map((deckName) =>
+          this.api.deckPrints(deckName).pipe(catchError(() => of({}))),
+        ),
+      ).pipe(
+        map((all) =>
+          Object.fromEntries(deckNames.map((name, i) => [name, all[i]])),
+        ),
+      );
+    },
+    defaultValue: {} as Record<string, Record<string, string>>,
+  });
+  private readonly printsByDeck = computed(() =>
+    this.deckPrints.hasValue() ? this.deckPrints.value() : {},
+  );
+
+  /** The prints of the deck a player plays. */
+  protected printsOfPlayer(player: number): Record<string, string> {
+    const deckName = this.isRealLog()
+      ? this.deck()
+      : this.gameLog()?.players[player].deckName;
+    return (deckName && this.printsByDeck()[deckName]) || {};
+  }
+
+  /** All the decks' prints together, for the caption (a line can show a card of any player). */
+  protected readonly allPrints = computed(() =>
+    Object.assign({}, ...Object.values(this.printsByDeck())),
+  );
+
   protected readonly facts = computed(() =>
     this.cardFacts.hasValue() ? this.cardFacts.value() : {},
   );

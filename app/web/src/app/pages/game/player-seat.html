@@ -51,6 +51,7 @@
             [name]="stack.permanent.name"
             [typeLine]="cardFacts()[stack.permanent.name]?.typeLine"
             [manaCost]="cardFacts()[stack.permanent.name]?.manaCost"
+            [print]="prints()[stack.permanent.name]"
             [isTapped]="stack.permanent.tapped"
           />
         }
@@ -83,6 +84,7 @@
         <app-card-image
           [name]="land.name"
           [typeLine]="cardFacts()[land.name]?.typeLine"
+          [print]="prints()[land.name]"
         />
       </div>
     }
@@ -109,6 +111,7 @@
               [name]="card"
               [typeLine]="cardFacts()[card]?.typeLine"
               [manaCost]="cardFacts()[card]?.manaCost"
+              [print]="prints()[card]"
             />
           }
         </div>

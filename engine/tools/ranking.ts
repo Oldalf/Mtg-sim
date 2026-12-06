@@ -125,19 +125,16 @@ export function cutVariant(
   const outLines: string[] = [];
   let removed = false;
   let added = false;
-  // a double-faced card may be written "Front // Back"; its name is the front face (as loadDecklist reads it)
-  const isCardToCut = (writtenName: string) =>
-    writtenName === card || writtenName.split(' // ')[0].trim() === card;
   for (const line of lines) {
-    const entry = /^\s*(\d+)x?\s+(.+?)\s*$/.exec(line);
-    if (entry && !removed && isCardToCut(entry[2])) {
-      const copies = parseInt(entry[1], 10);
+    const cardLine = C.parseDecklistLine(line);
+    if (cardLine && !removed && cardLine.name === card) {
       removed = true;
-      if (copies > 1) outLines.push(`${copies - 1}x ${card}`);
+      if (cardLine.count > 1)
+        outLines.push(`${cardLine.count - 1}x ${cardLine.writtenText}`);
       continue;
     }
-    if (entry && !added && entry[2] === replacement) {
-      outLines.push(`${parseInt(entry[1], 10) + 1}x ${replacement}`);
+    if (cardLine && !added && cardLine.name === replacement) {
+      outLines.push(`${cardLine.count + 1}x ${cardLine.writtenText}`);
       added = true;
       continue;
     }

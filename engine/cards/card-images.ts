@@ -49,7 +49,7 @@ export function scryfallIdOf(cardName: string): string | undefined {
 let lastRequestAt = 0;
 
 /** Waits so that two requests are at least the pause apart, even when several callers ask at once. */
-async function waitForTurn(): Promise<void> {
+export async function waitForTurn(): Promise<void> {
   const startsAt = Math.max(
     Date.now(),
     lastRequestAt + PAUSE_BETWEEN_REQUESTS_MS,

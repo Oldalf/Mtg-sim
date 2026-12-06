@@ -1,11 +1,13 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
   CardFactsAnswer,
   CardFactsRequest,
+  CardPrintsAnswer,
   CurrentRunAnswer,
   DecklistAnswer,
+  DeckPrintsAnswer,
   DecksAnswer,
   GameAnswer,
   GamesAnswer,
@@ -18,9 +20,11 @@ import type {
   RunReportAnswer,
   RunRequest,
   SaveListRequest,
+  SetPrintRequest,
   StartRunAnswer,
 } from '../../../../api-types';
 import type { TokenFace } from '../../../../../shared/game-log-types';
+import { HANDLES_OWN_ERRORS } from './show-http-errors';
 
 /** Which games of a run to list (GET /api/logs/<run>/games). Left out = no filter. */
 export interface GamesFilter {
@@ -79,6 +83,35 @@ export class ApiService {
     return this.http.post<DecklistAnswer>(
       `/api/decks/${encodeURIComponent(deck)}/list-save`,
       request,
+    );
+  }
+
+  /** Every print of a card, newest first (503 when Scryfall can't be reached). */
+  cardPrints(name: string): Observable<CardPrintsAnswer> {
+    return this.http.get<CardPrintsAnswer>('/api/cards/prints', {
+      params: { name },
+    });
+  }
+
+  /** The prints the deck's lists name: card name -> Scryfall id. */
+  deckPrints(deck: string): Observable<DeckPrintsAnswer> {
+    return this.http.get<DeckPrintsAnswer>(
+      `/api/decks/${encodeURIComponent(deck)}/prints`,
+    );
+  }
+
+  /**
+   * Sets a card's print in every list of the deck. A 409 (decklist.txt or lists/proposed.txt need a confirm) is left
+   * to the caller, which asks and sends again; the snack bar stays quiet for this call.
+   */
+  setDeckPrint(
+    deck: string,
+    request: SetPrintRequest,
+  ): Observable<DeckPrintsAnswer> {
+    return this.http.post<DeckPrintsAnswer>(
+      `/api/decks/${encodeURIComponent(deck)}/prints`,
+      request,
+      { context: new HttpContext().set(HANDLES_OWN_ERRORS, true) },
     );
   }
 

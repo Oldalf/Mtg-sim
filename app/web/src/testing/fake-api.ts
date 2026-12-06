@@ -1,6 +1,9 @@
 import { of, type Observable } from 'rxjs';
 import type {
+  CardPrint,
   CurrentRunAnswer,
+  DeckPrintsAnswer,
+  SetPrintRequest,
   DecklistAnswer,
   DeckSetting,
   DeckSummary,
@@ -55,6 +58,24 @@ export const FAKE_DECKS: DeckSummary[] = [
   },
 ];
 
+/** Two prints of every card, newest first. */
+export const FAKE_PRINTS: CardPrint[] = [
+  {
+    scryfallId: '11111111-1111-4111-8111-111111111111',
+    set: 'c21',
+    collectorNumber: '263',
+    setName: 'Commander 2021',
+    releasedAt: '2021-04-23',
+  },
+  {
+    scryfallId: '22222222-2222-4222-8222-222222222222',
+    set: 'lea',
+    collectorNumber: '269',
+    setName: 'Limited Edition Alpha',
+    releasedAt: '1993-08-05',
+  },
+];
+
 /**
  * Stands in for ApiService in the page tests: the decks above, no run going, and every run request kept in
  * `startedRuns` (as JSON would carry it) instead of being sent.
@@ -89,7 +110,28 @@ export class FakeApi {
     });
   }
 
+  readonly savedPrints: SetPrintRequest[] = [];
+
+  cardImageUrl(cardName: string, print?: string): string {
+    return `/api/cards/${cardName}/image${print ? '?print=' + print : ''}`;
+  }
   readonly savedLists: SaveListRequest[] = [];
+
+  cardPrints(): Observable<CardPrint[]> {
+    return of(FAKE_PRINTS);
+  }
+
+  deckPrints(): Observable<DeckPrintsAnswer> {
+    return of({});
+  }
+
+  setDeckPrint(
+    _deck: string,
+    request: SetPrintRequest,
+  ): Observable<DeckPrintsAnswer> {
+    this.savedPrints.push(request);
+    return of({});
+  }
   readonly checkedTexts: string[] = [];
 
   listText(deck: string, list: string): Observable<ListTextAnswer> {

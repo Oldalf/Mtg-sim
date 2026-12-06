@@ -30,7 +30,7 @@ import {
 import type { ListCheckAnswer } from '../../../../../api-types';
 import { ApiService } from '../../core/api';
 import { ErrorBox } from '../../shared/error-box/error-box';
-import { ConfirmSave } from './confirm-save';
+import { ConfirmSave, describeProtectedList } from './confirm-save';
 import { countText, hasProblem, newListPath } from './list-check-view';
 
 const CHECK_DELAY_MILLISECONDS = 400;
@@ -256,8 +256,12 @@ export class DeckEdit {
   }
 
   private isSaveConfirmed(list: string): Promise<boolean> {
+    const data = {
+      title: `Overwrite ${list}?`,
+      text: describeProtectedList(list),
+    };
     return firstValueFrom(
-      this.dialog.open(ConfirmSave, { data: { list } }).afterClosed(),
+      this.dialog.open(ConfirmSave, { data }).afterClosed(),
     ).then((answer) => answer === true);
   }
 }

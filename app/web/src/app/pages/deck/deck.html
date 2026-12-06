@@ -86,7 +86,7 @@
             class="card-row"
             (mouseenter)="showCard(card)"
             (focus)="showCard(card)"
-            (click)="showCard(card)"
+            (click)="openPrints(card)"
           >
             <span class="card-name">{{ card.name }}</span>
             <span class="card-cost">{{ card.manaCost }}</span>
@@ -101,7 +101,7 @@
               class="card-row"
               (mouseenter)="showCard(card)"
               (focus)="showCard(card)"
-              (click)="showCard(card)"
+              (click)="openPrints(card)"
             >
               <span class="card-name">
                 @if (card.count > 1) {
@@ -115,7 +115,14 @@
           }
         }
       </div>
-      @if (shownCard(); as card) {
+      @if (printsCard(); as cardWithPrints) {
+        <app-prints-panel
+          class="prints-panel"
+          [card]="cardWithPrints"
+          (picked)="setPrint(cardWithPrints, $event)"
+          (closed)="printsCard.set(undefined)"
+        />
+      } @else if (shownCard(); as card) {
         <div class="shown-card">
           <app-card-image
             [name]="card.name"

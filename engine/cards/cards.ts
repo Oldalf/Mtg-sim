@@ -19,6 +19,7 @@ import {
 } from './card-facts';
 import { readLandFromText } from './land-text';
 import type { TokenFace } from '../../shared/game-log-types';
+import type { CardPrintRef } from '../../app/api-types';
 
 /** Repo root: dist/sim.js lives one folder below it. */
 export const ROOT = path.resolve(__dirname, '..');
@@ -558,6 +559,57 @@ export interface Decklist {
   generic: string[]; // no special rules: played by type
   /** card name -> the decklist section it's listed under (lower case, e.g. "removal") */
   sections: Record<string, string>;
+  /** card name -> the print its first line names (Archidekt's form: "1x Sol Ring (c21) 263"); only cards with one */
+  prints: Record<string, CardPrintRef>;
+}
+
+/** One line of a decklist that holds cards: "1x Sol Ring", "2 Island", "1x Sol Ring (c21) 263". */
+export interface DecklistLine {
+  count: number;
+  /** The card's name: the front face of a double-faced card, with no print. */
+  name: string;
+  /** What follows the count as written (the name with its "// Back" face and print), for rewriting the line. */
+  writtenText: string;
+  print?: CardPrintRef;
+}
+
+/** Archidekt's print suffix: the set code in brackets, then the collector number. */
+const PRINT_SUFFIX = /\s+\(([A-Za-z0-9]+)\)\s+(\S+)$/;
+
+/** The one reader of a card line. Null for anything else (a blank line, a comment, a section heading). */
+export function parseDecklistLine(rawLine: string): DecklistLine | null {
+  const line = rawLine.trim();
+  if (!line || line.startsWith('#')) return null;
+  const match = /^(\d+)\s*x?\s+(.+)$/.exec(line);
+  if (!match) return null;
+  const writtenText = match[2];
+  const suffix = PRINT_SUFFIX.exec(writtenText);
+  const nameText = suffix ? writtenText.slice(0, suffix.index) : writtenText;
+  return {
+    count: parseInt(match[1], 10),
+    name: nameText.split(' // ')[0].trim(),
+    writtenText,
+    ...(suffix
+      ? {
+          print: {
+            set: suffix[1].toLowerCase(),
+            collectorNumber: suffix[2],
+          },
+        }
+      : {}),
+  };
+}
+
+/** A card line with its print set to `print`, or with no print for null. Nothing else in the line changes. */
+export function rewritePrintInLine(
+  line: string,
+  print: CardPrintRef | null,
+): string {
+  const endSpace = /\s*$/.exec(line)![0];
+  const body = line.slice(0, line.length - endSpace.length);
+  const withoutPrint = body.replace(PRINT_SUFFIX, '');
+  const suffix = print ? ` (${print.set}) ${print.collectorNumber}` : '';
+  return withoutPrint + suffix + endSpace;
 }
 
 export function loadDecklist(file: string): Decklist {
@@ -569,17 +621,18 @@ export function parseDecklistText(text: string): Decklist {
   const commanders: string[] = [];
   const library: string[] = [];
   const sections: Record<string, string> = {};
+  const prints: Record<string, CardPrintRef> = {};
   let section: string | null = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
-    const match = /^(\d+)\s*x?\s+(.+)$/.exec(line);
-    if (!match) {
+    const cardLine = parseDecklistLine(line);
+    if (!cardLine) {
       section = line.toLowerCase();
       continue;
     }
-    const count = parseInt(match[1], 10);
-    const name = match[2].split(' // ')[0].trim();
+    const { count, name } = cardLine;
+    if (cardLine.print && !(name in prints)) prints[name] = cardLine.print;
     const target =
       section && section.startsWith('commander') ? commanders : library;
     if (section) sections[name] = section;
@@ -591,7 +644,7 @@ export function parseDecklistText(text: string): Decklist {
   const generic = [
     ...new Set(all.filter((name) => name in data && !KNOWN.has(name))),
   ].sort();
-  return { commanders, library, missing, generic, sections };
+  return { commanders, library, missing, generic, sections, prints };
 }
 
 /** A card's colours: the coloured mana symbols in its cost, or a creature token's colours (makeToken). Hybrid {U/B}

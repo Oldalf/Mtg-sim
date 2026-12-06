@@ -15,6 +15,11 @@ import {
   startImageUpdate,
 } from './cards-routes';
 import { answerDecklist, answerDecks, RequestError } from './decks-routes';
+import {
+  answerCardPrints,
+  answerDeckPrints,
+  setDeckPrint,
+} from './prints-routes';
 import { answerListCheck, answerListText, saveList } from './list-edit-routes';
 import {
   answerGame,
@@ -61,9 +66,9 @@ const ROUTES: Route[] = [
     // the list name may hold slashes (lists/proposed.txt)
     method: 'GET',
     path: /^\/api\/decks\/(?<deck>[^/]+)\/lists\/(?<list>.+)$/,
-    answer: (pathParts) =>
+    answer: async (pathParts) =>
       ok(
-        answerDecklist(
+        await answerDecklist(
           decodeURIComponent(pathParts.deck),
           decodeURIComponent(pathParts.list),
         ),
@@ -97,6 +102,29 @@ const ROUTES: Route[] = [
     answer: async (pathParts, _url, request) =>
       ok(
         await saveList(
+          decodeURIComponent(pathParts.deck),
+          await readJsonBody(request),
+        ),
+      ),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/cards\/prints$/,
+    answer: async (_pathParts, url) =>
+      ok(await answerCardPrints(url.searchParams.get('name'))),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/decks\/(?<deck>[^/]+)\/prints$/,
+    answer: async (pathParts) =>
+      ok(await answerDeckPrints(decodeURIComponent(pathParts.deck))),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/decks\/(?<deck>[^/]+)\/prints$/,
+    answer: async (pathParts, _url, request) =>
+      ok(
+        await setDeckPrint(
           decodeURIComponent(pathParts.deck),
           await readJsonBody(request),
         ),

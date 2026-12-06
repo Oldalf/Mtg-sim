@@ -1,4 +1,5 @@
 import {
+  HttpContextToken,
   HttpErrorResponse,
   type HttpHandlerFn,
   type HttpRequest,
@@ -7,6 +8,9 @@ import { inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
 import type { ErrorAnswer } from '../../../../api-types';
+
+/** A call that sets this handles its failure itself: the snack bar stays quiet (a 409 that becomes a question). */
+export const HANDLES_OWN_ERRORS = new HttpContextToken<boolean>(() => false);
 
 /** How long a message stays when nobody closes it. */
 const MESSAGE_MILLISECONDS = 8000;
@@ -41,7 +45,8 @@ export function showHttpErrors(
   const errorMessages = inject(ErrorMessages);
   return next(request).pipe(
     catchError((error: unknown) => {
-      errorMessages.show(describeHttpError(error));
+      if (!request.context.get(HANDLES_OWN_ERRORS))
+        errorMessages.show(describeHttpError(error));
       return throwError(() => error);
     }),
   );

@@ -14,6 +14,7 @@ import { clearSessionLogs } from '../../engine/game-log/game-log-files';
 import { runCardsRoutesTests } from './cards-routes.test';
 import { runDecksRoutesTests } from './decks-routes.test';
 import { runListEditRoutesTests } from './list-edit-routes.test';
+import { runPrintsRoutesTests } from './prints-routes.test';
 import { runLogsRoutesTests } from './logs-routes.test';
 import { runRunsTests } from './runs.test';
 import { startServer } from './server';
@@ -50,6 +51,7 @@ export async function runAppCommand(argv: string[]): Promise<void> {
     const runControlPassed = await runRunControlTests(DECKS);
     const decksPassed = await runDecksRoutesTests();
     const listEditPassed = await runListEditRoutesTests();
+    const printsPassed = await runPrintsRoutesTests();
     const cardsPassed = await runCardsRoutesTests();
     const logsPassed = await runLogsRoutesTests();
     const runsPassed = await runRunsTests();
@@ -57,6 +59,7 @@ export async function runAppCommand(argv: string[]): Promise<void> {
       runControlPassed &&
       decksPassed &&
       listEditPassed &&
+      printsPassed &&
       cardsPassed &&
       logsPassed &&
       runsPassed;

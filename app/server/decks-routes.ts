@@ -10,7 +10,9 @@ import {
   GOLDFISH_ONLY_SETTINGS,
   SHARED_SETTING_DESCRIPTIONS,
 } from '../../engine/run/setting-descriptions';
+import { learnNamedPrints, printIdOf } from '../../engine/cards/card-prints';
 import type {
+  CardPrintRef,
   DecklistAnswer,
   DecklistCard,
   DecklistSection,
@@ -54,26 +56,62 @@ export function listFilesOfDeck(deck: Deck): string[] {
   return listFiles.sort();
 }
 
-/** A card with what the card data says about it. */
-function describeCard(name: string, count: number): DecklistCard {
+/** The lists that are saved only after a confirm: the built deck and the approved swaps. */
+export const PROTECTED_LISTS = ['decklist.txt', 'lists/proposed.txt'];
+
+/** The deck's list files in the order its prints are read: decklist.txt, lists/proposed.txt, then the rest by name. */
+function listFilesInPrintOrder(deck: Deck): string[] {
+  const rank = (file: string) => {
+    const place = PROTECTED_LISTS.indexOf(file.toLowerCase());
+    return place === -1 ? PROTECTED_LISTS.length : place;
+  };
+  return [...listFilesOfDeck(deck)].sort(
+    (first, second) => rank(first) - rank(second),
+  );
+}
+
+/** The print each card is named with in the deck's lists (one print per card for the whole deck: the first wins). */
+export function printsNamedByDeck(deck: Deck): Record<string, CardPrintRef> {
+  const prints: Record<string, CardPrintRef> = {};
+  for (const file of listFilesInPrintOrder(deck)) {
+    const named = C.loadDecklist(path.join(deck.dir, file)).prints;
+    for (const [card, print] of Object.entries(named))
+      if (!(card in prints)) prints[card] = print;
+  }
+  return prints;
+}
+
+/** A card with what the card data says about it; `print` is the deck's print of it, if its lists name one. */
+function describeCard(
+  name: string,
+  count: number,
+  print: CardPrintRef | undefined,
+): DecklistCard {
   const data = C.cardDatabase()[name];
   if (!data) return { name, count };
+  const printId = print && printIdOf(name, print);
   return {
     name,
     count,
     typeLine: data.type_line,
     manaCost: data.mana_cost,
     manaValue: C.Cost.parse(data.mana_cost).manaValue,
-    scryfallId: data.scryfall_id,
+    scryfallId: printId ?? data.scryfall_id,
+    ...(print ? { print } : {}),
   };
 }
 
 /** The cards of a list of names, each name once with its count, in order of first appearance. */
-function countCards(names: string[]): DecklistCard[] {
+function countCards(
+  names: string[],
+  prints: Record<string, CardPrintRef>,
+): DecklistCard[] {
   const countOfName = new Map<string, number>();
   for (const name of names)
     countOfName.set(name, (countOfName.get(name) ?? 0) + 1);
-  return [...countOfName].map(([name, count]) => describeCard(name, count));
+  return [...countOfName].map(([name, count]) =>
+    describeCard(name, count, prints[name]),
+  );
 }
 
 /** A deck's settings with their defaults and what they mean (the deck's own description first, then the shared one). */
@@ -123,16 +161,15 @@ export function resolveListFile(deck: Deck, listName: string): string {
   return file;
 }
 
-export function answerDecklist(
+export async function answerDecklist(
   deckName: string,
   listName: string,
-): DecklistAnswer {
+): Promise<DecklistAnswer> {
   const deck = findDeck(deckName);
-  return describeDecklist(
-    deck,
-    listName,
-    C.loadDecklist(resolveListFile(deck, listName)),
-  );
+  const decklist = C.loadDecklist(resolveListFile(deck, listName));
+  // prints the cache has not seen are asked of Scryfall (offline they are left out)
+  await learnNamedPrints({ ...printsNamedByDeck(deck), ...decklist.prints });
+  return describeDecklist(deck, listName, decklist);
 }
 
 /** A decklist (read from a file or from text being edited) as sections of cards with their data. */
@@ -141,6 +178,8 @@ export function describeDecklist(
   listName: string,
   decklist: C.Decklist,
 ): DecklistAnswer {
+  // a deck has one print per card, shared by its lists: the deck's, with this text's own on top
+  const prints = { ...printsNamedByDeck(deck), ...decklist.prints };
   const namesOfSection = new Map<string, string[]>();
   for (const name of decklist.library) {
     const sectionName = decklist.sections[name] ?? 'cards';
@@ -150,12 +189,12 @@ export function describeDecklist(
     ]);
   }
   const sections: DecklistSection[] = [...namesOfSection].map(
-    ([name, names]) => ({ name, cards: countCards(names) }),
+    ([name, names]) => ({ name, cards: countCards(names, prints) }),
   );
   return {
     deck: deck.name,
     list: listName,
-    commanders: countCards(decklist.commanders),
+    commanders: countCards(decklist.commanders, prints),
     sections,
     cardCount: decklist.commanders.length + decklist.library.length,
     missing: decklist.missing,

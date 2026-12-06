@@ -14,12 +14,11 @@ import type {
 import {
   describeDecklist,
   findDeck,
+  PROTECTED_LISTS,
   RequestError,
   resolveListFile,
 } from './decks-routes';
 
-/** The lists that are saved only after a confirm: the built deck and the approved swaps. */
-const PROTECTED_LISTS = ['decklist.txt', 'lists/proposed.txt'];
 /** A new list: lists/<name>.txt. */
 const NEW_LIST_PATTERN = /^lists\/[A-Za-z0-9_-]+\.txt$/;
 
