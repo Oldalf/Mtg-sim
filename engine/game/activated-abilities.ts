@@ -115,6 +115,7 @@ export function activateAbility(
     return false;
   }
   if (ability.isExhaust) permanent.hasUsedExhaustAbility = true;
+  game.runBecameTappedTriggers();
   if (ability.tapsIt)
     rulesOfPermanent(permanent)?.onBecomesTapped?.(game, permanent);
   if (ability.loyalty !== undefined) {

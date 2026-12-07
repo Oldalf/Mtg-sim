@@ -524,9 +524,9 @@ export interface CardRules {
   /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
    *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
   onTappedForMana?(game: GameCore, permanent: Permanent): void;
-  /** "Whenever this becomes tapped" (Gran-Gran): run when a {T} ability of it is activated and when it attacks in
-   *  a goldfish game. Not when it is tapped for mana: a spell is paid for while its card is still in hand, so a loot
-   *  could discard it. */
+  /** "Whenever this becomes tapped" (Gran-Gran): run when a {T} ability of it is activated, when it attacks in a
+   *  goldfish game, and when a committed payment tapped it for mana: then once the card paid for has left our hand
+   *  (GameCore.runBecameTappedTriggers), so a loot can't discard it. */
   onBecomesTapped?(game: GameCore, permanent: Permanent): void;
   /** On the battlefield: another nonland permanent of ours was tapped for mana and made `produced` (by mana type);
    *  the extra mana it adds (Kinnan, Badgermole Cub). GameCore.tap runs it. */

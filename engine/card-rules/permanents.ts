@@ -48,8 +48,7 @@ const DESTROY_CREATURE: Answer = {
 export const PERMANENTS: CardRules[] = [
   {
     // whenever it becomes tapped, draw a card, then discard a card
-    // CHECK WHEN ANOTHER DECK PLAYS IT: tapped for mana (Cryptolith Rite) it does not loot (CardRules.onBecomesTapped);
-    // with an empty library it draws nothing (we would lose the game instead).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: with an empty library it draws nothing (we would lose the game instead).
     names: ['Gran-Gran'],
     onBecomesTapped(game) {
       if (!game.library.length) return;

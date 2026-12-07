@@ -187,6 +187,7 @@ import {
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
   rulesOf,
+  rulesOfPermanent,
 } from '../card-rules/card-rules';
 import { resolveLandSearch } from './land-search';
 import {
@@ -1465,6 +1466,7 @@ export abstract class GameCore<S = unknown> {
   /** A creature card is a creature, except a Theros god while our devotion is below what it needs ("As long as your
    *  devotion to blue is less than five, Thassa isn't a creature"). */
   isCreatureNow(permanent: Permanent): boolean {
+    if (permanent.isEarthbent) return true;
     if (!permanent.card.isCreature) return false;
     const needed = C.devotionToBeCreature(permanent.card);
     if (needed === null) return true;
@@ -1693,6 +1695,41 @@ export abstract class GameCore<S = unknown> {
     return creatures.length
       ? firstMax(creatures, (creature) => this.power(creature))
       : null;
+  }
+  /** Permanents a committed payment tapped for mana, whose "becomes tapped" trigger waits until the spell paid for
+   *  has left our hand (Gran-Gran's loot must not discard it): runBecameTappedTriggers. */
+  tappedForManaWaiting: Permanent[] = [];
+  /** Runs the waiting "becomes tapped" triggers (casting.ts after the card leaves the hand; activateAbility). */
+  runBecameTappedTriggers(): void {
+    while (this.tappedForManaWaiting.length) {
+      const permanent = this.tappedForManaWaiting.shift()!;
+      if (this.battlefield.includes(permanent))
+        rulesOfPermanent(permanent)?.onBecomesTapped?.(this, permanent);
+    }
+  }
+  /** The land of ours that earthbend makes a creature (Badgermole Cub), or null for none. Default: the untapped
+   *  land that makes the most mana, not already a creature. */
+  landToEarthbend(): Permanent | null {
+    const lands = this.battlefield.filter(
+      (permanent) => permanent.land !== null && !permanent.isCreature,
+    );
+    return lands.length
+      ? firstMax(lands, (land) => {
+          const kind = this.manaSourceKind(land, true);
+          const amount = kind === null ? 0 : Number(/\d+/.exec(kind)?.[0] ?? 1);
+          return +!land.tapped * 10 + amount;
+        })
+      : null;
+  }
+  /** Earthbend N: a land of ours becomes a 0/0 creature with haste that is still a land, with N +1/+1 counters.
+   *  (Its return to the battlefield when it dies is not modelled.) */
+  earthbend(count: number): void {
+    const land = this.landToEarthbend();
+    if (!land) return;
+    land.isEarthbent = true;
+    land.sick = false;
+    this.addCounters(land, count);
+    this.say(`earthbend ${count}: ${land.card.name} becomes a creature`);
   }
   /** The creature card in our graveyard that Agatha's Soul Cauldron exiles (its abilities go to our creatures with
    *  +1/+1 counters), or null to leave it. Default: the first one with an activated ability. */

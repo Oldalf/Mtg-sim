@@ -62,6 +62,8 @@ export class Permanent {
    *  activated abilities and upkeep trigger are that card's (rulesOfPermanent); a blink or zone change ends it. Unset
    *  until an exchange, so a printed permanent stays the same. */
   textBoxOf?: CardDef;
+  /** Earthbent (Badgermole Cub): a land that is also a 0/0 creature with haste; unset otherwise. */
+  isEarthbent?: boolean;
   /** The permanent types it let us play from our graveyard in a turn (graveyard-casting.ts:
    *  Muldrotha); unset until it does. */
   graveyardPlays?: { turn: number; types: string[] };
@@ -91,7 +93,7 @@ export class Permanent {
   }
 
   get isCreature(): boolean {
-    return this.card.isCreature;
+    return this.card.isCreature || this.isEarthbent === true;
   }
 
   copy(): Permanent {
@@ -117,6 +119,7 @@ export class Permanent {
     permanent.isPrepared = this.isPrepared;
     permanent.copyOf = this.copyOf;
     if (this.textBoxOf) permanent.textBoxOf = this.textBoxOf;
+    if (this.isEarthbent) permanent.isEarthbent = true;
     if (this.isAttacking) permanent.isAttacking = true;
     if (this.cardsExiledWithIt)
       permanent.cardsExiledWithIt = this.cardsExiledWithIt.slice();

@@ -49,6 +49,8 @@ import { Candidate, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { abilityNamed } from '../../engine/game/activated-abilities';
 import { firstMax, firstMin } from '../../engine/util/lists';
+import { DEADPOOL } from '../../engine/card-rules/copies';
+import { IORETH } from '../../engine/card-rules/untappers';
 
 /** Sisay's ability costs WUBRG. */
 const SISAY_SEARCH_MANA = 5;
@@ -152,12 +154,35 @@ export class SisayGame extends CreatureDeckGame {
   /** While the draw-out fetches its pieces: the legend Sisay fetches, or null for the fetch order. */
   legendToFetch: string | null = null;
 
+  /** While loops.ts adds untappers: the creature Deadpool exchanges text boxes with (Badgermole Cub, Ioreth), or
+   *  null. */
+  textBoxForDeadpool: string | null = null;
+
   override creatureToExchangeTextBoxWith(
     deadpool: Permanent,
   ): Permanent | null {
+    if (this.textBoxForDeadpool) {
+      const other = this.findPermanent(this.textBoxForDeadpool);
+      return other && other !== deadpool ? other : null;
+    }
     if (!this.isDeadpoolExchangingWithSisay) return null;
     const sisay = this.sisay();
     return sisay && sisay !== deadpool ? sisay : null;
+  }
+
+  /** Earthbend makes Mount Doom a creature when it can (a legendary creature: Ioreth's second untap reaches it). */
+  override landToEarthbend(): Permanent | null {
+    const mountDoom = this.findPermanent(MOUNT_DOOM);
+    if (mountDoom && !mountDoom.isCreature) return mountDoom;
+    return super.landToEarthbend();
+  }
+
+  /** The Cauldron exiles Ioreth first (her untaps for every creature with a +1/+1 counter). */
+  override creatureCardToExileWithCauldron(): CardDef | null {
+    return (
+      this.graveyard.find((card) => card.name === IORETH) ??
+      super.creatureCardToExileWithCauldron()
+    );
   }
 
   /** A goldfish game counts the cards the opponents draw (Deadpool's sacrifice) in their library sizes: one with
@@ -247,9 +272,12 @@ export class SisayGame extends CreatureDeckGame {
   ): CardDef {
     const wanted = candidates.find((card) => card.name === this.legendToFetch);
     if (wanted) return wanted;
+    // Deadpool only when a line asks for him (his text box exchange: loops.ts)
+    const withoutDeadpool = candidates.filter((card) => card.name !== DEADPOOL);
+    const choices = withoutDeadpool.length ? withoutDeadpool : candidates;
     return (
-      this.nextWantedCard(candidates) ??
-      super.cardToPutOntoBattlefieldFromLibrary(candidates, source)
+      this.nextWantedCard(choices) ??
+      super.cardToPutOntoBattlefieldFromLibrary(choices, source)
     );
   }
 

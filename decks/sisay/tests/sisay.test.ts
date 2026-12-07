@@ -596,5 +596,128 @@ export function runSisayTests(): boolean {
     );
   }
 
+  // ---------------------------------------------------------------- more untappers (C2j)
+  const BADGERMOLE_CUB = 'Badgermole Cub';
+  const KATILDA = 'Katilda, Dawnhart Prime';
+  const SHANG_CHI_NAME = 'Shang-Chi, Master of Kung Fu';
+  {
+    // Cryptolith Rite: Gran-Gran pays for Sol Ring and loots, after Sol Ring has left the hand
+    const game = board(
+      ['Cryptolith Rite', GRAN_GRAN],
+      ['Sol Ring', 'Swan Song'],
+    );
+    const isCast = game.castPerm(game.hand[0]);
+    check(
+      'Gran-Gran loots when tapped for mana, and never discards the card she pays for',
+      [
+        isCast,
+        game.isOnBattlefield('Sol Ring'),
+        game.hand.length,
+        game.graveyard.length,
+      ],
+      [true, true, 1, 1],
+    );
+  }
+  {
+    const game = board([...BASICS, MOUNT_DOOM], [BADGERMOLE_CUB]);
+    game.castPerm(game.hand[0]);
+    const mountDoom = game.findPermanent(MOUNT_DOOM)!;
+    check(
+      "Badgermole Cub's earthbend: Mount Doom becomes a creature with a +1/+1 counter",
+      [
+        mountDoom.isCreature,
+        mountDoom.counters,
+        game.creatures().includes(mountDoom),
+      ],
+      [true, 1, true],
+    );
+  }
+  {
+    const game = board(
+      [...BASICS, MOUNT_DOOM, 'Forest', 'Forest', BADGERMOLE_CUB],
+      [DEADPOOL],
+    );
+    const mountDoom = game.findPermanent(MOUNT_DOOM)!;
+    mountDoom.isEarthbent = undefined;
+    mountDoom.counters = 0;
+    game.textBoxForDeadpool = BADGERMOLE_CUB;
+    game.castPerm(game.hand[0]);
+    check(
+      "Deadpool enters with Badgermole Cub's text box: its earthbend makes Mount Doom a creature",
+      mountDoom.isCreature,
+      true,
+    );
+  }
+  {
+    const game = board([...BASICS, 'Forest', KATILDA, GRAN_GRAN]);
+    const isActivated = game.activateAbility(
+      game.findPermanent(KATILDA)!,
+      'counters',
+    );
+    check(
+      "Katilda's {4}{G}{W}: a +1/+1 counter on each of our creatures",
+      [isActivated, game.creatures().map((creature) => creature.counters)],
+      [true, [1, 1]],
+    );
+  }
+  {
+    // no Squirrel yet: Soultrader sacrifices Gran-Gran to start them (Pontus's game 2)
+    const game = loopBoard(
+      [SISAY, WARREN_SOULTRADER, CHATTERFANG, LILIANA, GRAN_GRAN],
+      [SELVALA],
+    );
+    check(
+      'loops: with no Squirrel Soultrader starts with a creature no line needs',
+      [
+        goForTheLoops(game),
+        game.isOnBattlefield(GRAN_GRAN),
+        game.isOnBattlefield(SELVALA),
+      ],
+      [true, false, true],
+    );
+  }
+  /** Endless Treasures (a Squirrel, Soultrader, Chatterfang, Liliana), Shang-Chi for haste, and these. */
+  const treasureBoard = (names: string[], library: string[]) => {
+    const game = loopBoard(
+      [
+        SISAY,
+        SHANG_CHI_NAME,
+        WARREN_SOULTRADER,
+        CHATTERFANG,
+        LILIANA,
+        ...names,
+      ],
+      library,
+    );
+    addSquirrel(game);
+    return game;
+  };
+  {
+    // Pontus's game 2: Deadpool takes Ioreth's text box, she sacrifices herself, the Cauldron exiles her, Katilda's
+    // counters make every creature an Ioreth
+    const game = treasureBoard(
+      [IORETH, MARVIN, MOUNT_DOOM, SOUL_CAULDRON],
+      [DEADPOOL, KATILDA],
+    );
+    check(
+      'loops: Deadpool, the Cauldron and Katilda make Ioreths enough to untap Mount Doom: the opponents are dead',
+      loopResult(game),
+      [true, [0, 0, 0]],
+    );
+  }
+  {
+    // the Discord's line: Deadpool enters as Badgermole Cub, Mount Doom becomes a legendary creature, Ioreth and
+    // Marvin take turns untapping it and each other
+    const game = treasureBoard(
+      [IORETH, MARVIN, MOUNT_DOOM, BADGERMOLE_CUB],
+      [DEADPOOL],
+    );
+    check(
+      'loops: Mount Doom earthbent by Deadpool as Badgermole Cub: Ioreth and Marvin untap it for ever',
+      loopResult(game),
+      [true, [0, 0, 0]],
+    );
+  }
+
   return allPassed;
 }

@@ -3,6 +3,7 @@
  * Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
  * another creature (Permanent.textBoxOf, GameCore.exchangeTextBoxes).
  */
+import { rulesOfPermanent } from './card-rules';
 import type { CardRules } from './card-rules';
 import { copySpell } from '../game/spell-copies';
 
@@ -12,13 +13,18 @@ export const COPIES: CardRules[] = [
   {
     // as he enters, he may exchange text boxes with another creature of ours (the deck's choice); the upkeep loss and
     // the sacrifice belong to whichever creature has his text box (rulesOfPermanent)
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only activated abilities and the upkeep trigger follow the text box; other
-    // triggers and static abilities (Sisay's power bonus) stay with the card.
+    // the exchange is "as he enters", so he enters with the other text box: its enters trigger is his (Badgermole
+    // Cub's earthbend)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only activated abilities, the enters trigger and the upkeep trigger follow
+    // the text box; other triggers and static abilities (Sisay's power bonus, Badgermole's extra {G}) stay with the
+    // card.
     names: [DEADPOOL],
     onEnter(game, deadpool) {
       const other = game.creatureToExchangeTextBoxWith(deadpool);
-      if (other && other !== deadpool && game.battlefield.includes(other))
-        game.exchangeTextBoxes(deadpool, other);
+      if (!other || other === deadpool || !game.battlefield.includes(other))
+        return;
+      game.exchangeTextBoxes(deadpool, other);
+      rulesOfPermanent(deadpool)?.onEnter?.(game, deadpool);
     },
     onUpkeep(game) {
       game.loseLife(3);

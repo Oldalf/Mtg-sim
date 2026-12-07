@@ -496,14 +496,21 @@ export function payCost(
   if (!commit || !game.mayHaveStaticEffects)
     return payExpendableManaLast(game, cost, isInstantOrSorcery, commit);
   // the sources whose mana ability does something more (Gilded Goose, Pristine Talisman): it happens once paid
-  const untappedWithSideEffect = game.battlefield.filter(
-    (permanent) =>
-      !permanent.tapped && rulesOf(permanent.card)?.onTappedForMana,
-  );
+  const untappedWithSideEffect = game.battlefield.filter((permanent) => {
+    const rules = rulesOf(permanent.card);
+    return (
+      !permanent.tapped && (rules?.onTappedForMana || rules?.onBecomesTapped)
+    );
+  });
   if (!payExpendableManaLast(game, cost, isInstantOrSorcery, true))
     return false;
-  for (const source of untappedWithSideEffect)
-    if (source.tapped) rulesOf(source.card)!.onTappedForMana!(game, source);
+  for (const source of untappedWithSideEffect) {
+    if (!source.tapped) continue;
+    const rules = rulesOf(source.card)!;
+    rules.onTappedForMana?.(game, source);
+    // (Gran-Gran's loot waits until the card paid for has left our hand)
+    if (rules.onBecomesTapped) game.tappedForManaWaiting.push(source);
+  }
   return true;
 }
 

@@ -109,6 +109,18 @@ New engine rules: Chatterfang, Warren Soultrader, Liliana the Faultless, Deathri
 
 The new list makes endless mana (Formidable Speaker, Ioreth, Marvin, Selvala) and Sisay fetches every legend, but Ioreth and Marvin are only two copies of "untap two legends": each round leaves one of them tapped once an untap goes to Mount Doom, Deathrite or the Speaker (not legends). A third copy kills on a hand-built board (Ioreth exiled with the Cauldron, +1/+1 counters on two legends, Marvin: Mount Doom; the same with Deathrite and 20 instants). The AI doesn't build the third copy yet: which card makes it is Pontus's question (below).
 
+## After C2j (the new list's untap lines, 2026-12-07)
+
+Pontus's game 2 and the Discord's lines: Gran-Gran loots whenever she becomes tapped (for mana too); Soultrader starts the Squirrels with a spare creature; with endless mana and no damage round, Deadpool enters as Badgermole Cub (earthbend on Mount Doom: a legendary creature, so Ioreth and Marvin take turns untapping it), else he takes Ioreth's text box and she sacrifices herself (or Neoform sacrifices her), the Cauldron exiles her and Katilda's counters give her untaps to every creature. With three or more such legends the round is built: one untaps Mount Doom (or Deathrite), the next untaps it and the third, the third untaps the second.
+
+| Win by turn (500 games) | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| Classic (8 s) | 46.0 | 71.4 | 86.2 | 91.6 | 95.2% |
+| New list after C2i | 0.0 | 0.0 | 0.0 | 0.0 | 2.0% |
+| New list after C2j (76 s) | 18.8 | 38.2 | 50.4 | 64.8 | 77.0% |
+
+The new list: fastest win turn 4, a quarter of its wins by combat (C2k models that line properly), holding 1+ protection by turn 10 55.2%. It is still well behind the classic list.
+
 ## Pontus's game 1 (`logs/game_1_ioreth_marvin_no_prot.txt`, 2026-12-07)
 
 On the draw, no mulligan: Esika, Tundra, Enlightened Tutor, Volcanic Island, Mana Confluence, Scrubland, Relic of Legends. A turn-4 win: T1 Mox Amber and Enlightened Tutor for Sol Ring; T2 Sisay; T3 Relic of Legends and Sisay's search; T4 Shang-Chi and Ioreth, then Ioreth, Marvin and Shang-Chi make the mana for Derevi, Selvala, Emiel and Mount Doom.
@@ -135,8 +147,10 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 
 ## Open
 
-- The new list's kill: the third copy of Ioreth's untaps (Pontus: which card, and how in a real game? The Cauldron with Ioreth in the graveyard and Neoform's or Katilda's counters, Deadpool's swap, something else). Then the AI builds it, and the new list's speed. Does the Deathrite line use the same three copies?
-- Gran-Gran tapped for mana (Cryptolith Rite) doesn't loot (an engine limit: a spell is paid while its card is in hand).
+- C2k: combat for the new list (Katilda's endless counters, Samut, a wide board; no trample or evasion). How the opponents block: Pontus's call.
+- The Deathrite line with only Ioreth and Marvin: as counted, one untap is short each round (Deathrite isn't legendary); Pontus isn't sure either. It works with three copies.
+- An earthbent land's return to the battlefield when it dies; Badgermole's extra {G} doesn't follow Deadpool's text box.
+- A third list (Swaney's next upgrade: another "untap two creatures" card) once these two work.
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
 - Gemstone Caverns' luck counter (it makes colourless only).

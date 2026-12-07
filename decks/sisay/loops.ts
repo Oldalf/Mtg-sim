@@ -21,7 +21,7 @@
  * untapping him and each other make endless mana for Sisay's search, Emiel's blink and Selvala. What he taps for
  * before an untap goes into the pool and may pay anything (an overstatement: Sisay fetches Selvala first).
  */
-import { rulesOf } from '../../engine/card-rules/card-rules';
+import { rulesOf, rulesOfPermanent } from '../../engine/card-rules/card-rules';
 import { DEADPOOL } from '../../engine/card-rules/copies';
 import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
 import { Cost } from '../../engine/cards/cards';
@@ -41,7 +41,8 @@ import {
   SISAY,
   WARREN_SOULTRADER,
 } from './cards';
-import { EMIEL } from './fetch-order';
+import { EMIEL, IORETH, KINNAN, SELVALA, SHANG_CHI } from './fetch-order';
+import { firstMin } from '../../engine/util/lists';
 import type { SisayGame } from './game';
 
 /** One step of a round: a permanent's ability with its picks, by card name (the pieces are legends). */
@@ -71,6 +72,11 @@ const isDamageAbility = (abilityName: string) =>
   abilityName === 'damage' || abilityName === 'drain';
 
 const MOST_MOVES_IN_A_ROUND = 4;
+/** The most untappers the search tries (more make it too wide to find a round). */
+const MOST_UNTAPPERS_SEARCHED = 4;
+/** A damage round may need a setup first and more moves (Mount Doom as a creature: Ioreth and Marvin take turns
+ *  untapping it and each other): searched with this many moves when the short search finds none. */
+const MOST_MOVES_IN_A_LONG_DAMAGE_ROUND = 6;
 const MOST_POSITIONS_TRIED = 3000;
 /** How many mana rounds may be played to pay for one damage round or one search. */
 const MOST_MANA_ROUNDS_FOR_ONE_PAYMENT = 30;
@@ -98,9 +104,35 @@ export function loopAbilitiesOf(
 /** Our permanents with a loop ability (Ioreth, Marvin, Emiel, Formidable Speaker, Warren Soultrader, Deathrite,
  *  Mount Doom). */
 function loopPieces(game: SisayGame): Permanent[] {
-  return game.battlefield.filter(
-    (permanent) => loopAbilitiesOf(game, permanent).length > 0,
+  const pieces = game.battlefield.filter(
+    (permanent) =>
+      !permanent.token && loopAbilitiesOf(game, permanent).length > 0,
   );
+  const isUntapper = (permanent: Permanent) =>
+    loopAbilitiesOf(game, permanent).some((name) => name.startsWith('untap'));
+  const untappers = pieces.filter(isUntapper);
+  if (untappers.length <= MOST_UNTAPPERS_SEARCHED) return pieces;
+  // many untappers (Katilda's counters with Ioreth in the Cauldron): the search tries a few, those with untaps of
+  // their own first (Deadpool with Ioreth's text box), then legends (Ioreth's second untap reaches them); never by
+  // tapped state (the pieces must stay the same through a round)
+  const rank = (permanent: Permanent) =>
+    (rulesOfPermanent(permanent)?.activatedAbilities?.some((ability) =>
+      ability.name.startsWith('untap'),
+    )
+      ? 2
+      : 0) + (permanent.card.types.has('legendary') ? 1 : 0);
+  const kept = new Set(
+    untappers
+      .map((permanent, index) => ({ permanent, index }))
+      .sort(
+        (first, second) =>
+          rank(second.permanent) - rank(first.permanent) ||
+          first.index - second.index,
+      )
+      .slice(0, MOST_UNTAPPERS_SEARCHED)
+      .map((entry) => entry.permanent),
+  );
+  return pieces.filter((piece) => !isUntapper(piece) || kept.has(piece));
 }
 
 /** Could a round repeat at all: two untappers (they untap each other), a blink and a creature with an enter
@@ -137,16 +169,39 @@ function hasSquirrelTreasures(game: SisayGame): boolean {
   );
 }
 
-/** The creature Soultrader sacrifices in a round: a token that is no piece (a Squirrel), never a piece. */
-function creatureTokenToSacrifice(
+/** Creatures Soultrader never sacrifices: they make the mana or the combo go (Pontus, 2026-12-07). */
+const KEPT_FROM_SACRIFICE = new Set([
+  SISAY,
+  CHATTERFANG,
+  LILIANA,
+  WARREN_SOULTRADER,
+  SHANG_CHI,
+  KINNAN,
+  SELVALA,
+  'Katilda, Dawnhart Prime',
+  DEADPOOL,
+]);
+
+/** The creature Soultrader sacrifices: a token that is no piece (a Squirrel); without one, to start the Squirrels,
+ *  the creature we want least that no line needs (Gran-Gran in Pontus's game 2). Never a piece. */
+function creatureToSacrificeForTreasure(
   game: SisayGame,
   pieces: Permanent[],
 ): Permanent | null {
-  return (
-    game
-      .creatures()
-      .find((creature) => creature.token && !pieces.includes(creature)) ?? null
+  const others = game
+    .creatures()
+    .filter((creature) => !pieces.includes(creature));
+  const token = others.find((creature) => creature.token);
+  if (token) return token;
+  // a creature that is no token only to start the Squirrels
+  if (!game.isOnBattlefield(CHATTERFANG)) return null;
+  const spare = others.filter(
+    (creature) =>
+      !KEPT_FROM_SACRIFICE.has(creature.card.name) && !creature.isEarthbent,
   );
+  return spare.length
+    ? firstMin(spare, (creature) => game.battlefieldValue(creature.card))
+    : null;
 }
 
 // ================================================================ a position
@@ -274,7 +329,7 @@ function movesNow(game: SisayGame): LoopMove[] {
         });
       if (isDamageAbility(ability)) add([]);
       else if (ability === 'treasure') {
-        const squirrel = creatureTokenToSacrifice(game, pieces);
+        const squirrel = creatureToSacrificeForTreasure(game, pieces);
         if (squirrel) add([squirrel]);
       } else if (ability === 'blink') {
         // (always a planned untap: the default choice may untap something else in another round)
@@ -379,8 +434,66 @@ function findRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
       ? `mana|${loopPositionKey(game)}`
       : `damage|${game.turn}:${game.battlefield.map((permanent) => permanent.card.name).join('|')}:${piecesState(game)}`;
   if (game.roundsFound.has(key)) return game.roundsFound.get(key)!;
-  const round = searchRound(game, goal);
+  const round =
+    searchRound(game, goal, MOST_MOVES_IN_A_ROUND) ??
+    (goal === 'damage'
+      ? (rotationRound(game) ??
+        searchRound(game, goal, MOST_MOVES_IN_A_LONG_DAMAGE_ROUND))
+      : null);
   game.roundsFound.set(key, round);
+  return round;
+}
+
+/** Three legends with both of Ioreth's untaps (the Cauldron's, Marvin's, Deadpool's): a round built, not searched
+ *  (too wide with many untappers). One of them, C, starts tapped (the setup: it untaps a land). Each round: the
+ *  damage, A untaps its source, B untaps A and C, C untaps B. Checked on a copy: two rounds come back to the same
+ *  pieces with the opponents lower. */
+function rotationRound(game: SisayGame): Round | null {
+  const pieces = loopPieces(game);
+  const damageSource = pieces.find((piece) =>
+    loopAbilitiesOf(game, piece).some(isDamageAbility),
+  );
+  const land = game.battlefield.find(
+    (permanent) => permanent.land !== null && !pieces.includes(permanent),
+  );
+  if (!damageSource || !land) return null;
+  const rotating = pieces.filter((piece) => {
+    const abilities = loopAbilitiesOf(game, piece);
+    return (
+      piece !== damageSource &&
+      piece.isCreature &&
+      piece.card.types.has('legendary') &&
+      abilities.includes('untap one') &&
+      abilities.includes('untap two legends')
+    );
+  });
+  if (rotating.length < 3) return null;
+  const [first, second, third] = rotating.map((piece) => piece.card.name);
+  const damage = loopAbilitiesOf(game, damageSource).find(isDamageAbility)!;
+  const move = (source: string, ability: string, targets: string[]) => ({
+    source,
+    ability,
+    targets,
+    untapOnEnter: null,
+  });
+  const round: Round = {
+    setup: [move(third, 'untap one', [land.card.name])],
+    repeat: [
+      move(damageSource.card.name, damage, []),
+      move(first, 'untap one', [damageSource.card.name]),
+      move(second, 'untap two legends', [first, third]),
+      move(third, 'untap two legends', [second]),
+    ],
+  };
+  const copy = quietCopy(game);
+  if (!playMoves(copy, round.setup)) return null;
+  const start = positionOf(copy);
+  for (let rounds = 0; rounds < 2; rounds++) {
+    const before = positionOf(copy);
+    if (!playMoves(copy, round.repeat)) return null;
+    const after = positionOf(copy);
+    if (after.pieces !== start.pieces || after.life >= before.life) return null;
+  }
   return round;
 }
 
@@ -391,12 +504,16 @@ function hasDamageAbility(game: SisayGame): boolean {
   );
 }
 
-function searchRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
+function searchRound(
+  game: SisayGame,
+  goal: 'mana' | 'damage',
+  mostMoves: number,
+): Round | null {
   let positionsTried = 0;
   const path: LoopMove[] = [];
   const positions: Position[] = [positionOf(game)];
   const search = (position: SisayGame): Round | null => {
-    if (path.length >= MOST_MOVES_IN_A_ROUND) return null;
+    if (path.length >= mostMoves) return null;
     for (const move of movesNow(position)) {
       if (++positionsTried > MOST_POSITIONS_TRIED) return null;
       const next = quietCopy(position);
@@ -417,8 +534,12 @@ function searchRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
     reached: Position,
     goal: 'mana' | 'damage',
   ): Round | null => {
-    const firstStart = goal === 'mana' ? positions.length - 1 : 0;
-    for (let start = 0; start <= firstStart; start++) {
+    // a round may start after a setup (the moves before it); a short damage round comes back to the start
+    const lastStart =
+      goal === 'mana' || mostMoves > MOST_MOVES_IN_A_ROUND
+        ? positions.length - 1
+        : 0;
+    for (let start = 0; start <= lastStart; start++) {
       const before = positions[start];
       if (before.pieces !== reached.pieces) continue;
       const isRound =
@@ -438,7 +559,7 @@ function searchRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
 /** Runs `play` with the loop pieces kept out of payments. */
 function withPiecesKept<T>(game: SisayGame, play: () => T): T {
   const before = game.loopPieceNames;
-  game.loopPieceNames = loopPieces(game).map((piece) => piece.card.name);
+  game.loopPieceNames = [...loopPieces(game).map((piece) => piece.card.name)];
   try {
     return play();
   } finally {
@@ -482,6 +603,14 @@ function searchWithSisay(game: SisayGame, manaRound: LoopMove[]): void {
   for (let searches = 0; searches < MOST_SISAY_SEARCHES; searches++) {
     const sisay = game.sisay();
     if (!sisay || !game.sisayCanSearch()) return;
+    // Deadpool waits for a line that uses his text box exchange (addUntappers, the draw-out)
+    const legendsLeft = game.library.filter(
+      (card) =>
+        card.types.has('legendary') &&
+        card.name !== DEADPOOL &&
+        card.manaValue < game.power(sisay),
+    );
+    if (!legendsLeft.length) return;
     const canPay = () => canActivateNow(game, game.sisay(), 'search');
     if (!makeManaUntil(game, manaRound, canPay)) return;
     if (!game.activateAbility(sisay, 'search')) return;
@@ -510,8 +639,21 @@ export function goForTheLoops(game: SisayGame): boolean {
     if (!playManaRound(game, manaRound.repeat)) return;
     game.say('endless mana:', describeMoves(manaRound.repeat));
     searchWithSisay(game, manaRound.repeat);
-    if (!playDamageRounds(game, manaRound.repeat))
-      playDrawOut(game, manaRound.repeat);
+    if (playDamageRounds(game, manaRound.repeat)) return;
+    const supply: ManaSupply = { round: manaRound.repeat };
+    if (addUntappers(game, supply)) {
+      // (the new untappers are pieces too, kept out of payments; a mana round that lost a piece is looked for again)
+      const isWon = withPiecesKept(game, () => {
+        if (!worksFromHere(game, supply.round)) {
+          const found = findRound(game, 'mana');
+          if (!found || !playMoves(game, found.setup)) return false;
+          supply.round = found.repeat;
+        }
+        return playDamageRounds(game, supply.round);
+      });
+      if (isWon) return;
+    }
+    playDrawOut(game, manaRound.repeat);
   });
   return true;
 }
@@ -552,7 +694,7 @@ function makeTreasuresUntil(
   const soultrader = game.findPermanent(WARREN_SOULTRADER);
   if (!soultrader) return false;
   while (!canPayNow()) {
-    const squirrel = creatureTokenToSacrifice(game, [soultrader]);
+    const squirrel = creatureToSacrificeForTreasure(game, loopPieces(game));
     if (!squirrel || game.myLife <= LIFE_KEPT_FOR_TREASURES) return false;
     if (!game.activateAbility(soultrader, 'treasure', [squirrel])) return false;
   }
@@ -567,7 +709,20 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
     playMoves(withMana, manaRound);
   const damageRound = findRound(withMana, 'damage');
   if (!damageRound) return false;
-  // the pieces as the damage round starts (where the mana rounds leave them)
+  if (damageRound.setup.length) {
+    const piecesBeforeSetup = piecesState(withMana);
+    const canPlaySetup = () =>
+      piecesState(game) === piecesBeforeSetup &&
+      worksFromHere(game, [
+        ...damageRound.setup,
+        ...damageRound.repeat,
+        ...manaRound,
+      ]);
+    if (!makeManaUntil(game, manaRound, canPlaySetup)) return false;
+    if (!playMoves(game, damageRound.setup)) return false;
+    playMoves(withMana, damageRound.setup);
+  }
+  // the pieces as the damage round starts (where the mana rounds and the setup leave them)
   const damageRoundStart = piecesState(withMana);
   // Mount Doom's rounds repeat for ever; Deathrite's drain needs an instant or sorcery card each time, so its
   // rounds are all played for real
@@ -607,6 +762,182 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
       if (game.isOpponentAlive(i)) game.damageOpponent(i, game.life[i]);
   });
   return game.hasWon();
+}
+
+// ================================================================ more untappers (C2j)
+const BADGERMOLE_CUB = 'Badgermole Cub';
+const KATILDA = 'Katilda, Dawnhart Prime';
+const NEOFORM = 'Neoform';
+const SOUL_CAULDRON = "Agatha's Soul Cauldron";
+/** Deadpool's sacrifice ability, on whichever creature has his text box. */
+const DEADPOOL_TEXT_SACRIFICE = 'each other player draws';
+
+/** With endless mana and no damage round: more copies of Ioreth's untaps, or Mount Doom as a creature (Pontus's
+ *  game 2 and the Discord's lines, 2026-12-07). Deadpool enters as Badgermole Cub, whose earthbend makes Mount Doom
+ *  a legendary creature (Ioreth's second untap reaches it); else Ioreth goes to the graveyard (Deadpool takes her
+ *  text box and she sacrifices herself with his, or Neoform sacrifices her), Agatha's Soul Cauldron exiles her, and
+ *  Katilda's counters give her untaps to each creature. True when the board changed. */
+function addUntappers(game: SisayGame, supply: ManaSupply): boolean {
+  // Katilda and the Cauldron tap for their own abilities: no payment taps them first
+  const before = game.loopPieceNames;
+  game.loopPieceNames = [...before, KATILDA, SOUL_CAULDRON];
+  try {
+    const isDoomACreature = earthbendMountDoom(game, supply);
+    const isIorethExiled = exileIorethWithCauldron(game, supply);
+    const haveCounters =
+      hasIorethInCauldron(game) && putKatildasCounters(game, supply);
+    return isDoomACreature || isIorethExiled || haveCounters;
+  } finally {
+    game.loopPieceNames = before;
+  }
+}
+
+/** The mana round addUntappers pays with: it may break (Ioreth's text box goes to Deadpool), then another is
+ *  looked for. */
+interface ManaSupply {
+  round: LoopMove[];
+}
+
+/** Mana rounds until `canPayNow`; when the round no longer works, the search finds a new one first. */
+function makeManaFrom(
+  game: SisayGame,
+  supply: ManaSupply,
+  canPayNow: () => boolean,
+): boolean {
+  if (makeManaUntil(game, supply.round, canPayNow)) return true;
+  if (worksFromHere(game, supply.round)) return false;
+  const found = withPiecesKept(game, () => findRound(game, 'mana'));
+  if (!found || !playMoves(game, found.setup)) return false;
+  supply.round = found.repeat;
+  return makeManaUntil(game, supply.round, canPayNow);
+}
+
+/** Deadpool enters as Badgermole Cub (it is out): earthbend on Mount Doom. */
+function earthbendMountDoom(game: SisayGame, supply: ManaSupply): boolean {
+  const mountDoom = game.findPermanent(MOUNT_DOOM);
+  if (!mountDoom || mountDoom.isCreature) return false;
+  if (!game.isOnBattlefield(BADGERMOLE_CUB)) return false;
+  if (!bringDeadpoolAs(game, BADGERMOLE_CUB, supply)) return false;
+  return mountDoom.isCreature;
+}
+
+/** Deadpool enters (fetched by Sisay, or cast from hand) with this creature's text box. */
+function bringDeadpoolAs(
+  game: SisayGame,
+  name: string,
+  supply: ManaSupply,
+): boolean {
+  game.textBoxForDeadpool = name;
+  try {
+    const deadpoolInHand = game.hand.find((card) => card.name === DEADPOOL);
+    if (deadpoolInHand) {
+      const cost = game.effectiveCost(deadpoolInHand);
+      return (
+        makeManaFrom(game, supply, () => game.canPay(cost)) &&
+        game.castPerm(deadpoolInHand)
+      );
+    }
+    return fetchWithSisay(game, DEADPOOL, supply);
+  } finally {
+    game.textBoxForDeadpool = null;
+  }
+}
+
+/** Sisay fetches this legend, with mana rounds to pay for her search. */
+function fetchWithSisay(
+  game: SisayGame,
+  name: string,
+  supply: ManaSupply,
+): boolean {
+  if (!canSisayFetch(game, name)) return false;
+  const canPay = () => canActivateNow(game, game.sisay(), 'search');
+  if (!makeManaFrom(game, supply, canPay)) return false;
+  game.legendToFetch = name;
+  try {
+    return (
+      game.activateAbility(game.sisay()!, 'search') &&
+      game.isOnBattlefield(name)
+    );
+  } finally {
+    game.legendToFetch = null;
+  }
+}
+
+/** Has the Cauldron exiled Ioreth? */
+function hasIorethInCauldron(game: SisayGame): boolean {
+  return game.battlefield.some((permanent) =>
+    permanent.cardsExiledWithIt?.some((card) => card.name === IORETH),
+  );
+}
+
+/** Ioreth into the graveyard (Deadpool's text box, else Neoform), then the Cauldron exiles her. */
+function exileIorethWithCauldron(game: SisayGame, supply: ManaSupply): boolean {
+  if (hasIorethInCauldron(game) || !game.isOnBattlefield(IORETH)) return false;
+  if (!game.isOnBattlefield(SOUL_CAULDRON))
+    fetchWithSisay(game, SOUL_CAULDRON, supply);
+  const cauldron = game.findPermanent(SOUL_CAULDRON);
+  if (!cauldron || cauldron.tapped) return false;
+  if (!putIorethInGraveyard(game, supply)) return false;
+  const counterTarget = creatureForIorethsCounter(game);
+  return (
+    game.activateAbility(
+      cauldron,
+      'exile',
+      counterTarget ? [counterTarget] : [],
+    ) && hasIorethInCauldron(game)
+  );
+}
+
+/** Deadpool takes Ioreth's text box and she sacrifices herself with his ({3}); else Neoform sacrifices her. */
+function putIorethInGraveyard(game: SisayGame, supply: ManaSupply): boolean {
+  const isInGraveyard = () =>
+    game.graveyard.some((card) => card.name === IORETH);
+  const canBringDeadpool =
+    game.hand.some((card) => card.name === DEADPOOL) ||
+    canSisayFetch(game, DEADPOOL);
+  if (canBringDeadpool && bringDeadpoolAs(game, IORETH, supply)) {
+    const ioreth = game.findPermanent(IORETH);
+    const canSacrifice = () =>
+      canActivateNow(game, game.findPermanent(IORETH), DEADPOOL_TEXT_SACRIFICE);
+    if (ioreth && makeManaFrom(game, supply, canSacrifice))
+      game.activateAbility(ioreth, DEADPOOL_TEXT_SACRIFICE);
+    return isInGraveyard();
+  }
+  const neoform = game.hand.find((card) => card.name === NEOFORM);
+  const ioreth = game.findPermanent(IORETH);
+  if (!neoform || !ioreth) return false;
+  const cost = game.effectiveCost(neoform);
+  if (!makeManaFrom(game, supply, () => game.canPay(cost, true))) return false;
+  game.castInstantOrSorceryChoosing(neoform, ioreth);
+  return isInGraveyard();
+}
+
+/** The Cauldron's counter: a legend with no loop ability (so it becomes a new untapper), Sisay last. */
+function creatureForIorethsCounter(game: SisayGame): Permanent | null {
+  const legends = game
+    .creatures()
+    .filter(
+      (creature) =>
+        creature.card.types.has('legendary') &&
+        creature.counters <= 0 &&
+        loopAbilitiesOf(game, creature).length === 0,
+    );
+  return (
+    legends.find((creature) => creature.card.name !== SISAY) ??
+    legends[0] ??
+    null
+  );
+}
+
+/** Katilda (fetched if needed) puts a +1/+1 counter on each creature: each gets the Cauldron's Ioreth. */
+function putKatildasCounters(game: SisayGame, supply: ManaSupply): boolean {
+  if (!game.isOnBattlefield(KATILDA)) fetchWithSisay(game, KATILDA, supply);
+  const katilda = game.findPermanent(KATILDA);
+  if (!katilda) return false;
+  const canActivate = () =>
+    canActivateNow(game, game.findPermanent(KATILDA), 'counters');
+  if (!makeManaFrom(game, supply, canActivate)) return false;
+  return game.activateAbility(katilda, 'counters');
 }
 
 // ================================================================ the Deadpool draw-out

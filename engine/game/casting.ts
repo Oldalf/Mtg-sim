@@ -40,6 +40,7 @@ export function castAndResolveInstantOrSorcery(
   const modeWithX =
     mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
   game.takeCard(card, fromGraveyard ? 'graveyard' : 'hand');
+  game.runBecameTappedTriggers();
   if (additionalCost?.isPaidAfterMana) additionalCost.pay(game, card);
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
   game.sayEvent(
@@ -155,6 +156,7 @@ export function castPermanentSpell(
     game.commandCasts.push(card.name);
     game.onCommanderCast(card);
   } else game.takeCard(card, fromZone);
+  game.runBecameTappedTriggers();
   game.spellsCast += 1;
   if (card.isCreature) game.creatureSpellsCastThisTurn += 1;
   if (fromZone === 'graveyard')
@@ -179,6 +181,7 @@ export function castWithFlashback(game: GameCore, card: CardDef): boolean {
   if (!game.pay(game.effectiveCost(card, new Cost(1, 1), true), true))
     return false;
   game.takeCard(card, 'graveyard');
+  game.runBecameTappedTriggers();
   game.myLife -= 3;
   game.sayEvent('cast', 'flashback', card);
   game.spellsCast += 1;
@@ -197,6 +200,7 @@ export function castAndActivateWishclaw(
   if (!game.pay(game.effectiveCost(card).plus(new Cost(1)), false))
     return false;
   game.takeCard(card, 'hand'); // it goes to an opponent
+  game.runBecameTappedTriggers();
   game.say('Wishclaw Talisman (cast + activate)');
   game.weCastSpell(card);
   game.doTutor(() => true, false);
@@ -206,6 +210,7 @@ export function castAndActivateWishclaw(
 export function transmuteCard(game: GameCore, card: CardDef): boolean {
   if (!game.pay(new Cost(1, 2), false)) return false;
   game.moveCard(card, 'hand', 'graveyard');
+  game.runBecameTappedTriggers();
   game.say('transmute', card.name);
   game.doTutor(
     (otherCard) =>
@@ -219,6 +224,7 @@ export function transmuteCard(game: GameCore, card: CardDef): boolean {
 export function cycleCard(game: GameCore, card: CardDef): boolean {
   if (!game.pay(C.cyclingCost(card) ?? new Cost(2))) return false;
   game.moveCard(card, 'hand', 'graveyard');
+  game.runBecameTappedTriggers();
   game.say('cycle', card);
   game.draw(1);
   return true;

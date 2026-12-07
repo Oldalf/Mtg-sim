@@ -199,10 +199,12 @@ export const MANA_SOURCES: CardRules[] = [
     extraManaWhenTapped: () => 1,
   },
   {
-    // whenever we tap a creature for mana, one more {G}
+    // as it enters, earthbend 1 (GameCore.earthbend: the choice landToEarthbend); whenever we tap a creature for
+    // mana, one more {G}
     names: ['Badgermole Cub'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its earthbend 1 as it enters (a land becomes a 0/0 creature with a +1/+1
-    // counter) is not modelled.
+    onEnter(game) {
+      game.earthbend(1);
+    },
     onOurPermanentTappedForMana(game, _cub, tapped) {
       if (tapped.isCreature) game.pool.G += 1;
     },
@@ -223,8 +225,23 @@ export const MANA_SOURCES: CardRules[] = [
   },
   {
     // Humans have "{T}: Add one mana of any of this creature's colors"
+    // {4}{G}{W}, {T}: a +1/+1 counter on each creature we control
     names: ['Katilda, Dawnhart Prime'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its {4}{G}{W} counters ability is not used.
+    activatedAbilities: [
+      {
+        name: 'counters',
+        manaCost: '{4}{G}{W}',
+        tapsIt: true,
+        resolve(game, katilda) {
+          for (const creature of game.creatures())
+            game.addCounters(creature, 1);
+          game.say(
+            katilda.card,
+            'puts a +1/+1 counter on each of our creatures',
+          );
+        },
+      },
+    ],
     grantsManaAbility(_game, _katilda, creature) {
       if (!hasCreatureType(creature.card, 'Human')) return null;
       const kind = oneManaOfColours(new Set(coloursOf(creature.card)));
