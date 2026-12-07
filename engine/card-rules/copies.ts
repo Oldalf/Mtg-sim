@@ -1,11 +1,40 @@
 /**
  * Copy effects: Aurora Shifter becomes a copy of another creature (Permanent.copyOf, GameCore.becomeCopy), Slick
- * Imitator copies a spell we cast (spell-copies.ts copySpell).
+ * Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
+ * another creature (Permanent.textBoxOf, GameCore.exchangeTextBoxes).
  */
 import type { CardRules } from './card-rules';
 import { copySpell } from '../game/spell-copies';
 
+export const DEADPOOL = 'Deadpool, Trading Card';
+
 export const COPIES: CardRules[] = [
+  {
+    // as he enters, he may exchange text boxes with another creature of ours (the deck's choice); the upkeep loss and
+    // the sacrifice belong to whichever creature has his text box (rulesOfPermanent)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only activated abilities and the upkeep trigger follow the text box; other
+    // triggers and static abilities (Sisay's power bonus) stay with the card.
+    names: [DEADPOOL],
+    onEnter(game, deadpool) {
+      const other = game.creatureToExchangeTextBoxWith(deadpool);
+      if (other && other !== deadpool && game.battlefield.includes(other))
+        game.exchangeTextBoxes(deadpool, other);
+    },
+    onUpkeep(game) {
+      game.loseLife(3);
+    },
+    activatedAbilities: [
+      {
+        // {3}, sacrifice this creature: each other player draws a card
+        name: 'each other player draws',
+        manaCost: '{3}',
+        resolve(game, source) {
+          game.sacrifice(source);
+          game.eachOpponentDraws(1);
+        },
+      },
+    ],
+  },
   {
     names: ['Aurora Shifter'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: as a copy, the engine reads the copied card only where it asks

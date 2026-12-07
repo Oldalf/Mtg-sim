@@ -627,6 +627,12 @@ function runTrigger(
 }
 
 /** The engine's rules for this card, or undefined if it has none here. */
+/** The rules a permanent has now: those of the card whose text box it has (Permanent.textBoxOf), else its own. Read
+ *  for activated abilities and the upkeep trigger; the other hooks read the card's own rules. */
+export function rulesOfPermanent(permanent: Permanent): CardRules | undefined {
+  return rulesOf(permanent.textBoxOf ?? permanent.card);
+}
+
 export function rulesOf(card: CardDef): CardRules | undefined {
   // looked up once per card: the static-effect hooks ask at every power and mana check
   let rules = card[CARD_RULES] as CardRules | null | undefined;
@@ -849,7 +855,7 @@ export function landDropsFromPermanents(game: GameCore): number {
 /** One permanent's upkeep trigger (a deck with upkeep cards of its own runs them in the same loop, so the order stays
  *  the battlefield's). */
 export function upkeepTriggerOf(game: GameCore, permanent: Permanent): void {
-  const rules = rulesOf(permanent.card);
+  const rules = rulesOfPermanent(permanent);
   if (rules?.onUpkeep)
     runTrigger(game, permanent, () => rules.onUpkeep!(game, permanent));
 }

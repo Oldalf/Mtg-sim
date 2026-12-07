@@ -1,5 +1,5 @@
 /** Sisay, Weatherlight Captain (cEDH, five colours): fetches legends with Sisay until it has endless mana, then
- *  Mount Doom over and over. See PLAN.md. */
+ *  Mount Doom over and over, or the Deadpool draw-out under a Silence effect. See PLAN.md. */
 import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
 import { DiagRow } from '../../engine/run/runner';
@@ -35,13 +35,23 @@ export const deck = {
   cedhMeasures: true,
   diagMetrics: [
     ...winByTurnMetrics([6, 7, 8, 9, 10], win),
-    // the main combo: the Mount Doom loop (diag "loop")
+    // the main combo: a loop, Mount Doom or the Deadpool draw-out (diag "loop")
     ...cedhMetrics({
       winTurnOf: win,
       protectedByTurns: [8, 10],
       heldUpOnTurns: [2, 4, 6],
       mainComboField: 'loop',
     }),
+    {
+      label: 'Won with the Deadpool draw-out (% of wins)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) => {
+        const wins = rows.filter((row) => row.win !== null);
+        return wins.length
+          ? (100 * wins.filter((row) => row.drawOut === 1).length) / wins.length
+          : 0;
+      },
+    },
     {
       label: 'Slow tail: turn the 90th-percentile game wins',
       unit: 'turn' as const,

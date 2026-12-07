@@ -1,0 +1,117 @@
+T0; Esika, God of the Tree // The Prismatic Bridge; moved library => hand
+T0; Tundra; moved library => hand
+T0; Enlightened Tutor; moved library => hand
+T0; Volcanic Island; moved library => hand
+T0; Mana Confluence; moved library => hand
+T0; Scrubland; moved library => hand
+T0; Relic of Legends; moved library => hand
+T1; Mox Amber; moved library => hand
+T1; Mox Amber; moved hand => battlefield
+T1; Tundra; moved hand => battlefield
+T1; Tundra; tapped
+T1; Enlightened Tutor; moved hand => battlefield
+T1; Sol Ring; moved library => battlefield
+T1; Sol Ring; moved battlefield => library
+T1; Enlightened Tutor; moved battlefield => graveyard
+T2; Tundra; untapped
+T2; Sol Ring; moved library => hand
+T2; Volcanic Island; moved hand => battlefield
+T2; Volcanic Island; tapped
+T2; Sol Ring; moved hand => battlefield
+T2; Sol Ring; tapped
+T2; Tundra; tapped
+T2; Sisay, Weatherlight Captain; moved commandZone => battlefield
+T3; Sol Ring; untapped
+T3; Volcanic Island; untapped
+T3; Tundra; untapped
+T3; Deadpool, Trading Card; moved library => hand
+T3; Scrubland; moved hand => battlefield
+T3; Sol Ring; tapped
+T3; Scrubland; tapped
+T3; Relic of Legends; moved hand => battlefield
+T3; Mox Amber; tapped
+T3; Relic of Legends; tapped
+T3; Tundra; tapped
+T3; Volcanic Island; tapped
+T3; Sisay, Weatherlight Captain; tapped
+T3; Agatha's Soul Cauldron; moved library => battlefield
+T4; Mox Amber; untapped
+T4; Relic of Legends; untapped
+T4; Scrubland; untapped
+T4; Sol Ring; untapped
+T4; Sisay, Weatherlight Captain; untapped
+T4; Volcanic Island; untapped
+T4; Tundra; untapped
+T4; Ioreth of the Healing House; moved library => hand
+T4; Mana Confluence; moved hand => battlefield
+T4; Mana Confluence; moved battlefield => hand
+T4; Sol Ring; tapped
+T4; Mox Amber; tapped
+T4; Relic of Legends; tapped
+T4; Sisay, Weatherlight Captain; tapped
+T4; Mana Confluence; moved hand => battlefield
+T4; Shang-Chi, Master of Kung Fu; moved library => battlefield
+T4; Sisay, Weatherlight Captain; customPowerOffset:1
+T4; Scrubland; tapped
+T4; Tundra; tapped
+T4; Volcanic Island; tapped
+T4; Ioreth of the Healing House; moved hand => battlefield
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Ioreth of the Healing House; tapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Sisay, Weatherlight Captain; untapped
+T4; Sisay, Weatherlight Captain; tapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Sisay, Weatherlight Captain; customPowerOffset:2
+T4; Derevi, Empyrial Tactician; moved library => battlefield
+T4; Ioreth of the Healing House; untapped
+T4; Ioreth of the Healing House; tapped
+T4; Sisay, Weatherlight Captain; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Sisay, Weatherlight Captain; tapped
+T4; Derevi, Empyrial Tactician; tapped
+T4; Mana Confluence; tapped
+T4; Mana Confluence; untapped
+T4; Mana Confluence; tapped
+T4; Marvin, Murderous Mimic; moved library => battlefield
+T4; Marvin, Murderous Mimic; counter:Ioreth of the healing house tap abilities=1
+T4; Marvin, Murderous Mimic; tapped
+T4; Ioreth of the Healing House; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Ioreth of the Healing House; tapped
+T4; Marvin, Murderous Mimic; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Marvin, Murderous Mimic; tapped
+T4; Ioreth of the Healing House; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Selvala, Heart of the Wilds; moved library => battlefield
+T4; Ioreth of the Healing House; tapped
+T4; Marvin, Murderous Mimic; untapped
+T4; Sisay, Weatherlight Captain; untapped
+T4; Sisay, Weatherlight Captain; tapped
+T4; Sisay, Weatherlight Captain; customPowerOffset:4
+T4; Selvala, Heart of the Wilds; tapped
+T4; Marvin, Murderous Mimic; tapped
+T4; Ioreth of the Healing House; untapped
+T4; Selvala, Heart of the Wilds; untapped
+T4; Selvala, Heart of the Wilds; tapped
+T4; Ioreth of the Healing House; tapped
+T4; Marvin, Murderous Mimic; untapped
+T4; Marvin, Murderous Mimic; tapped
+T4; Ioreth of the Healing House; untapped
+T4; Selvala, Heart of the Wilds; untapped
+T4; Selvala, Heart of the Wilds; tapped
+T4; Ioreth of the Healing House; tapped
+T4; Marvin, Murderous Mimic; untapped
+T4; Selvala, Heart of the Wilds; untapped
+T4; Emiel the Blessed; moved library => battlefield
+T4; Mount Doom; moved library => battlefield
+T4; Mount Doom; tapped
+T4; Mount Doom; moved battlefield => exile
+T4; Mount Doom; moved exile => battlefield
+T4; Mount Doom; tapped
+T4; Mount Doom; untapped

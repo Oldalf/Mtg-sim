@@ -90,6 +90,18 @@ export const COUNTERSPELLS = [
   'Swan Song',
 ];
 
+/** What counts as a Silence effect for the Deadpool draw-out (Pontus, 2026-12-06): the opponents can't answer the
+ *  draws with free spells. Permanents that work while they are out (Ranger-Captain of Eos is sacrificed), and spells
+ *  cast from hand. */
+export const RANGER_CAPTAIN = 'Ranger-Captain of Eos';
+export const SILENCE_PERMANENTS = [
+  'Teferi, Time Raveler',
+  'Lavinia, Azorius Renegade',
+  'Deafening Silence',
+  RANGER_CAPTAIN,
+];
+export const SILENCE_SPELLS = ['Silence', 'Veil of Summer'];
+
 /** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers), and
  *  Imposter Mech (it can only copy an opponent's creature). */
 export const HOLD = new Set<string>([
@@ -114,8 +126,9 @@ export const HOLD = new Set<string>([
   'Imposter Mech',
 ]);
 
-/** Other cards with engine rules (engine/card-rules/untappers.ts), for the "played generically" note. */
+/** Other cards with engine rules (engine/card-rules/untappers.ts, copies.ts), for the "played generically" note. */
 const UNTAPPERS = [
+  'Deadpool, Trading Card',
   "Samut, Hazoret's Champion",
   'Teferi, Who Slows the Sunset',
   'Mount Doom',

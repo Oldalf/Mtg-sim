@@ -6,7 +6,7 @@
  *   fetch-order.ts  what Sisay fetches first (plain data; the setting fetch_order picks the list)
  *   game.ts         this file: SisayGame, its choices (which legend, which tutor target, which colours)
  *   candidates.ts   everything the AI may do now, with a score each
- *   loops.ts        the win: endless mana, then endless untaps of Mount Doom
+ *   loops.ts        the win: endless mana, then endless untaps of Mount Doom, or the Deadpool draw-out
  *   mulligan.ts     which hands to keep (plain data)
  *
  * The rules of the cards are the engine's: Sisay's ability and the tutors in engine/card-rules/tutors-onto-battlefield.ts,
@@ -66,8 +66,19 @@ export class SisayGame extends CreatureDeckGame {
   }
 
   // ================================================================ the two numbers
-  /** Did the Mount Doom loop win the game (not combat)? */
+  /** Did a loop win the game (Mount Doom or the Deadpool draw-out, not combat)? */
   wonWithLoop = false;
+  /** Did the Deadpool draw-out win it (loops.ts)? */
+  wonWithDrawOut = false;
+
+  /** An opponent with no library left (the Deadpool draw-out) is out as well as a dead one. */
+  override hasWon(): boolean {
+    if (super.hasWon()) return true;
+    const opponentsOut = this.life.filter(
+      (lifeLeft, i) => lifeLeft <= 0 || this.opponentLibrarySizes[i] <= 0,
+    ).length;
+    return opponentsOut >= (this.config.win_dead as number);
+  }
 
   override checkKill(): number {
     const wasWon = this.unprotectedKillTurn !== null;
@@ -112,7 +123,10 @@ export class SisayGame extends CreatureDeckGame {
   }
 
   override diag(): Record<string, number | null> {
-    return { loop: this.wonWithLoop ? 1 : 0 };
+    return {
+      loop: this.wonWithLoop ? 1 : 0,
+      drawOut: this.wonWithDrawOut ? 1 : 0,
+    };
   }
 
   override mulliganRule(): MulliganRule | null {
@@ -129,6 +143,40 @@ export class SisayGame extends CreatureDeckGame {
   roundsFound = new Map<string, Round | null>();
   /** The turn and battlefield the loops were last played on (loops.ts plays them once per board). */
   boardLoopsWerePlayedOn: string | null = null;
+  /** While the Deadpool draw-out is played: Deadpool exchanges text boxes with Sisay as he enters. */
+  isDeadpoolExchangingWithSisay = false;
+  /** While the draw-out fetches its pieces: the legend Sisay fetches, or null for the fetch order. */
+  legendToFetch: string | null = null;
+
+  override creatureToExchangeTextBoxWith(
+    deadpool: Permanent,
+  ): Permanent | null {
+    if (!this.isDeadpoolExchangingWithSisay) return null;
+    const sisay = this.sisay();
+    return sisay && sisay !== deadpool ? sisay : null;
+  }
+
+  /** A goldfish game counts the cards the opponents draw (Deadpool's sacrifice) in their library sizes: one with
+   *  none left is out. In a pod the table deals the cards. */
+  override eachOpponentDraws(count: number): void {
+    if (this.inArena()) return super.eachOpponentDraws(count);
+    for (let i = 0; i < this.opponentLibrarySizes.length; i++)
+      if (this.isOpponentAlive(i))
+        this.opponentLibrarySizes[i] = Math.max(
+          0,
+          this.opponentLibrarySizes[i] - count,
+        );
+  }
+
+  /** Sisay goes to the command zone instead of the graveyard (rule 903.9a: our choice, always taken). */
+  override toGraveyard(card: CardDef, fromLibrary = false): void {
+    if (card.name === SISAY) {
+      this.putCard(card, 'command');
+      this.say(card, 'goes to the command zone');
+      return;
+    }
+    super.toGraveyard(card, fromLibrary);
+  }
 
   override manaSourceKind(
     permanent: Permanent,
@@ -193,6 +241,8 @@ export class SisayGame extends CreatureDeckGame {
     candidates: CardDef[],
     source: CardDef,
   ): CardDef {
+    const wanted = candidates.find((card) => card.name === this.legendToFetch);
+    if (wanted) return wanted;
     return (
       this.nextWantedCard(candidates) ??
       super.cardToPutOntoBattlefieldFromLibrary(candidates, source)

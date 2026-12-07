@@ -58,6 +58,10 @@ export class Permanent {
   attached: CardDef[] = [];
   /** The card it became a copy of (Aurora Shifter: GameCore.becomeCopy), or null. GameCore.effectiveCard reads it. */
   copyOf: CardDef | null = null;
+  /** The card whose text box it has (Deadpool, Trading Card's exchange: copies.ts), or null for its own. Its
+   *  activated abilities and upkeep trigger are that card's (rulesOfPermanent); a blink or zone change ends it. Unset
+   *  until an exchange, so a printed permanent stays the same. */
+  textBoxOf?: CardDef;
   /** The permanent types it let us play from our graveyard in a turn (graveyard-casting.ts:
    *  Muldrotha); unset until it does. */
   graveyardPlays?: { turn: number; types: string[] };
@@ -112,6 +116,7 @@ export class Permanent {
     permanent.marks = this.marks;
     permanent.isPrepared = this.isPrepared;
     permanent.copyOf = this.copyOf;
+    if (this.textBoxOf) permanent.textBoxOf = this.textBoxOf;
     if (this.isAttacking) permanent.isAttacking = true;
     if (this.cardsExiledWithIt)
       permanent.cardsExiledWithIt = this.cardsExiledWithIt.slice();

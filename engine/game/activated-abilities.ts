@@ -5,7 +5,7 @@
  * planeswalker's loyalty ability in our main phases (useOurLoyaltyAbilities).
  */
 import { Cost } from '../cards/cards';
-import { rulesOf } from '../card-rules/card-rules';
+import { rulesOf, rulesOfPermanent } from '../card-rules/card-rules';
 import type { ActivatedAbility, ZoneAbility } from '../card-rules/card-rules';
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from './game-core';
@@ -16,7 +16,7 @@ export function abilityNamed(
   permanent: Permanent,
   abilityName: string,
 ): ActivatedAbility | undefined {
-  return rulesOf(permanent.card)?.activatedAbilities?.find(
+  return rulesOfPermanent(permanent)?.activatedAbilities?.find(
     (ability) => ability.name === abilityName,
   );
 }
@@ -31,7 +31,7 @@ export function abilityOfPermanent(
   const ownAbility = abilityNamed(permanent, abilityName);
   if (
     ownAbility ||
-    !rulesOf(permanent.card)?.hasActivatedAbilitiesOfOurOtherCreatures
+    !rulesOfPermanent(permanent)?.hasActivatedAbilitiesOfOurOtherCreatures
   )
     return ownAbility;
   for (const creature of game.creatures()) {

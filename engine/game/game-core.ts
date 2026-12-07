@@ -1107,6 +1107,18 @@ export abstract class GameCore<S = unknown> {
     permanent.copyOf = card;
     this.say(`${permanent.card.name} becomes a copy of`, card);
   }
+  /** Two permanents exchange text boxes (Deadpool, Trading Card): each gets the text the other has now. */
+  exchangeTextBoxes(first: Permanent, second: Permanent): void {
+    const firstText = first.textBoxOf ?? first.card;
+    first.textBoxOf = second.textBoxOf ?? second.card;
+    second.textBoxOf = firstText;
+    this.say(first.card, 'and', second.card, 'exchange text boxes');
+  }
+  /** The other creature of ours Deadpool, Trading Card exchanges text boxes with as he enters, or null not to.
+   *  Default: none (an exchange loses both cards' own abilities). */
+  creatureToExchangeTextBoxWith(_deadpool: Permanent): Permanent | null {
+    return null;
+  }
   /** The other creature of ours this one becomes a copy of (Aurora Shifter's {E}{E}), or null not to. Default: the
    *  nonlegendary one we value most on the battlefield, if it is worth more than the source. */
   creatureToBecomeACopyOf(source: Permanent): Permanent | null {

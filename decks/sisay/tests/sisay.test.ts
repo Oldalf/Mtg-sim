@@ -16,6 +16,8 @@ import {
 } from '../fetch-order';
 import { SISAY } from '../cards';
 import { goForTheLoops } from '../loops';
+import { DEADPOOL } from '../../../engine/card-rules/copies';
+import { abilityNamed } from '../../../engine/game/activated-abilities';
 
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const repeatName = (cardName: string, count: number) =>
@@ -293,6 +295,79 @@ export function runSisayTests(): boolean {
       'loops: with Tyvar the summoning-sick pieces go off too',
       loopResult(game),
       [true, [0, 0, 0]],
+    );
+  }
+
+  // ---------------------------------------------------------------- C2g: the Deadpool draw-out
+  const LAVINIA = 'Lavinia, Azorius Renegade';
+  const DEADPOOL_SACRIFICE = 'each other player draws';
+  {
+    const game = board([...BASICS, ...BASICS, SISAY, EMIEL], [DEADPOOL]);
+    const deadpool = game.enter(C.get(DEADPOOL), 'hand');
+    const sisay = game.sisay()!;
+    const textBoxes = () => [
+      sisay.textBoxOf?.name ?? null,
+      game.findPermanent(DEADPOOL)!.textBoxOf?.name ?? null,
+    ];
+    const before = textBoxes();
+    game.isDeadpoolExchangingWithSisay = true;
+    game.activateAbility(game.findPermanent(EMIEL)!, 'blink', [deadpool]);
+    game.isDeadpoolExchangingWithSisay = false;
+    check(
+      'Deadpool: no exchange as he enters by default; blinked by Emiel he exchanges text boxes with Sisay, who has his sacrifice and not her search',
+      [
+        before,
+        textBoxes(),
+        !!abilityNamed(sisay, DEADPOOL_SACRIFICE),
+        !!abilityNamed(sisay, 'search'),
+      ],
+      [[null, null], [DEADPOOL, SISAY], true, false],
+    );
+    game.activateAbility(sisay, DEADPOOL_SACRIFICE);
+    check(
+      "Deadpool's sacrifice on Sisay: she goes to the command zone and each opponent draws one (a goldfish library count)",
+      [game.command.map((card) => card.name), game.opponentLibrarySizes],
+      [[SISAY], [91, 91, 91]],
+    );
+  }
+  const drawOutResult = (game: SisayGame) => [
+    goForTheLoops(game),
+    game.opponentLibrarySizes,
+    game.wonWithDrawOut,
+  ];
+  // endless mana from Ioreth, Marvin and Selvala, no Mount Doom
+  const DRAW_OUT_BOARD = [SISAY, IORETH, MARVIN, SELVALA, EMIEL];
+  {
+    const game = loopBoard([...DRAW_OUT_BOARD, DEADPOOL]);
+    check('draw-out: not without a Silence effect', drawOutResult(game), [
+      true,
+      [92, 92, 92],
+      false,
+    ]);
+  }
+  {
+    const game = loopBoard([...DRAW_OUT_BOARD, DEADPOOL, LAVINIA]);
+    check(
+      'draw-out: with Lavinia out the opponents draw their libraries out',
+      [...drawOutResult(game), game.hasWon()],
+      [true, [0, 0, 0], true, true],
+    );
+  }
+  {
+    const game = loopBoard([...DRAW_OUT_BOARD, DEADPOOL]);
+    game.hand = cards(['Silence']);
+    check(
+      'draw-out: Silence from hand is cast first',
+      [...drawOutResult(game), game.graveyard.map((card) => card.name)],
+      [true, [0, 0, 0], true, ['Silence']],
+    );
+  }
+  {
+    const game = loopBoard(DRAW_OUT_BOARD, [DEADPOOL, LAVINIA]);
+    check(
+      'draw-out: Sisay fetches Lavinia, then Deadpool',
+      [...drawOutResult(game), game.isOnBattlefield(LAVINIA)],
+      [true, [0, 0, 0], true, true],
     );
   }
 
