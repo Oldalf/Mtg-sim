@@ -117,6 +117,12 @@ On the draw, no mulligan: Esika, Tundra, Enlightened Tutor, Volcanic Island, Man
 - **What it showed:** the Ioreth, Marvin and Shang-Chi loop (now modelled), Agatha's Soul Cauldron paying WUBRG with Sol Ring (now modelled), and two AI misplays: Relic over Sisay on turn 2 (the payment), Deadpool cast as a creature (both fixed).
 - **`--analyze`** (the AI with his hand and draws, 200 runs, eco): before C2h 0% by turn 4, 64% by turn 5; after C2h 100% by turn 5. Turn 4 isn't reachable there: in the log's order Ioreth and Shang-Chi come late, and his turn 4 used the two slips.
 
+## Pontus's game 2, the new list (`logs/game2_swaney_new.txt`, 2026-12-07)
+
+A turn-4 win, no mulligan. T1 Ancient Tomb, Mox Diamond (Otawara), Gran-Gran. T2 City of Brass, Shang-Chi, Badgermole Cub (earthbend on Ancient Tomb). T3 Cryptolith Rite; Gran-Gran taps for mana and loots; Sisay; she fetches Kinnan. T4 Gran-Gran loots again; Sisay fetches the Cauldron, Gaea's Cradle, Chatterfang and Warren Soultrader; Soultrader sacrifices Gran-Gran (the first Treasure and Squirrel); Sisay fetches Liliana: endless Treasures. Then every legend; Deadpool swaps text boxes with Ioreth and sacrifices her with his text ({3}: each other player draws), so Ioreth is a creature card in the graveyard; the Cauldron exiles her (a counter on Marvin), Katilda's {4}{G}{W},{T} puts a counter on each creature (Shang-Chi lets the new ones tap): every creature with a counter has Ioreth's untaps, and they untap Mount Doom for ever. No rules slips found.
+
+What the simulator lacks for it: Gran-Gran's loot when tapped for mana; Soultrader's first sacrifice of a creature that is no token (the loop needs a Squirrel to start); Deadpool's swap with Ioreth and the sacrifice that puts her in the graveyard; the Cauldron's exile and Katilda's counters as the AI's plays (both have engine rules except Katilda's counters).
+
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 
 Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ protection we could cast 18.7 / 43.3%, holding 2+ 7.3 / 23.3%. Interaction held up at the end of turn 2 / 4 / 6: 29 / 58 / 72% of the games still going. Tutors cast before a win: 1.97 on average. Wins without the Mount Doom loop: none. The protection counted here is wider than the second number's counterspells (it adds Deflecting Swat, Veil of Summer, Silence, instant removal), so 43.3% here against 38.4% for the second number.

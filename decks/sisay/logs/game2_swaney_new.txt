@@ -1,0 +1,135 @@
+T0; Ancient Tomb; moved library => hand
+T0; Gran-Gran; moved library => hand
+T0; Mox Diamond; moved library => hand
+T0; Avacyn's Pilgrim; moved library => hand
+T0; Otawara, Soaring City; moved library => hand
+T0; Shang-Chi, Master of Kung Fu; moved library => hand
+T0; Redirect Lightning; moved library => hand
+T0; Ancient Tomb; moved hand => battlefield
+T1; City of Brass; moved library => hand
+T1; Mox Diamond; moved hand => battlefield
+T1; Otawara, Soaring City; moved hand => graveyard
+T1; Mox Diamond; tapped
+T1; Gran-Gran; moved hand => battlefield
+T2; Mox Diamond; untapped
+T2; Badgermole Cub; moved library => hand
+T2; City of Brass; moved hand => battlefield
+T2; City of Brass; tapped
+T2; Ancient Tomb; tapped
+T2; Shang-Chi, Master of Kung Fu; moved hand => battlefield
+T2; Mox Diamond; tapped
+T2; Mox Diamond; untapped
+T2; Mox Diamond; tapped
+T2; Badgermole Cub; moved hand => battlefield
+T2; Ancient Tomb; counter:+1 / +1=1
+T3; Mox Diamond; untapped
+T3; Ancient Tomb; untapped
+T3; City of Brass; untapped
+T3; Cryptolith Rite; moved library => hand
+T3; Ancient Tomb; tapped
+T3; Cryptolith Rite; moved hand => battlefield
+T3; Gran-Gran; tapped
+T3; Fierce Guardianship; moved library => hand
+T3; Avacyn's Pilgrim; moved hand => graveyard
+T3; Sisay, Weatherlight Captain; moved commandZone => battlefield
+T3; Sisay, Weatherlight Captain; customPowerOffset:2
+T3; Mox Diamond; tapped
+T3; Shang-Chi, Master of Kung Fu; tapped
+T3; Badgermole Cub; tapped
+T3; Kinnan, Bonder Prodigy; moved library => battlefield
+T3; Cryptolith Rite; tapped
+T3; Cryptolith Rite; untapped
+T3; Sisay, Weatherlight Captain; tapped
+T3; Sisay, Weatherlight Captain; untapped
+T4; Mox Diamond; untapped
+T4; Badgermole Cub; untapped
+T4; Gran-Gran; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Ancient Tomb; untapped
+T4; Mana Confluence; moved library => hand
+T4; Mana Confluence; moved hand => battlefield
+T4; Gran-Gran; tapped
+T4; Sol Ring; moved library => hand
+T4; Redirect Lightning; moved hand => graveyard
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Mox Diamond; tapped
+T4; Sisay, Weatherlight Captain; tapped
+T4; Mana Confluence; tapped
+T4; Agatha's Soul Cauldron; moved library => battlefield
+T4; Kinnan, Bonder Prodigy; tapped
+T4; Sol Ring; moved hand => battlefield
+T4; Sol Ring; tapped
+T4; Gaea's Cradle; moved library => battlefield
+T4; Gaea's Cradle; tapped
+T4; Chatterfang, Squirrel General; moved library => battlefield
+T4; Badgermole Cub; tapped
+T4; Chatterfang, Squirrel General; tapped
+T4; Warren Soultrader; moved library => battlefield
+T4; Gran-Gran; moved battlefield => graveyard
+T4; Treasure; moved miscCards => battlefield
+T4; Squirrel; moved miscCards => battlefield
+T4; Squirrel; tapped
+T4; Treasure; tapped
+T4; Liliana the Faultless; moved library => battlefield
+T4; Squirrel; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; tapped
+T4; Squirrel; tapped
+T4; Squirrel; untapped
+T4; Treasure; untapped
+T4; Squirrel; tapped
+T4; Treasure; tapped
+T4; Squirrel; untapped
+T4; Treasure; untapped
+T4; Squirrel; counter:Infinite mana with squirrel + treasure combo=1
+T4; Teferi, Time Raveler; moved library => battlefield
+T4; Ioreth of the Healing House; moved library => battlefield
+T4; Marvin, Murderous Mimic; moved library => battlefield
+T4; Deathrite Shaman; moved library => battlefield
+T4; Mount Doom; moved library => battlefield
+T4; Katilda, Dawnhart Prime; moved library => battlefield
+T4; Deadpool, Trading Card; moved library => battlefield
+T4; Deadpool, Trading Card; counter:copy of ioreth textbox=1
+T4; Ioreth of the Healing House; moved battlefield => graveyard
+T4; Agatha's Soul Cauldron; tapped
+T4; Agatha's Soul Cauldron; counter:exile ioreth giving every creature with +1/+1 ioreth abilities=1
+T4; Katilda, Dawnhart Prime; tapped
+T4; Marvin, Murderous Mimic; counter:+1 / +1=1
+T4; Squirrel; counter:Infinite mana with squirrel + treasure combo=1,+1 / +1=1
+T4; Chatterfang, Squirrel General; counter:+1 / +1=1
+T4; Deathrite Shaman; counter:+1 / +1=1
+T4; Deathrite Shaman; tapped
+T4; Liliana the Faultless; tapped
+T4; Deathrite Shaman; untapped
+T4; Kinnan, Bonder Prodigy; untapped
+T4; Chatterfang, Squirrel General; untapped
+T4; Badgermole Cub; untapped
+T4; Squirrel; tapped
+T4; Liliana the Faultless; untapped
+T4; Squirrel; untapped
+T4; Agatha's Soul Cauldron; untapped
+T4; Shang-Chi, Master of Kung Fu; untapped
+T4; Sisay, Weatherlight Captain; untapped
+T4; Mox Diamond; untapped
+T4; Warren Soultrader; tapped
+T4; Sol Ring; untapped
+T4; Warren Soultrader; untapped
+T4; Gaea's Cradle; untapped
+T4; Katilda, Dawnhart Prime; untapped
+T4; Mana Confluence; untapped
+T4; Shang-Chi, Master of Kung Fu; tapped
+T4; Mount Doom; tapped
+T4; Liliana the Faultless; tapped
+T4; Mount Doom; untapped
+T4; Deadpool, Trading Card; tapped
+T4; Mount Doom; tapped
+T4; Liliana the Faultless; untapped
+T4; Mount Doom; untapped
+T4; Deadpool, Trading Card; untapped
+T4; Squirrel; tapped
+T4; Liliana the Faultless; tapped
+T4; Mount Doom; tapped
+T4; Deadpool, Trading Card; tapped
+T4; Squirrel; untapped
+T4; Mount Doom; untapped
+T4; Liliana the Faultless; untapped
