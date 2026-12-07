@@ -98,6 +98,17 @@ Classic list, 500 games, eco (25 s):
 
 The slow tail (90th percentile) is turn 9 (no win by turn 10 before); 1.84 tutors before a win; the draw-out 1.1% of the wins (most boards that lacked a Mount Doom round now find one). The biggest gain was the loops being taken at all when other plays were possible.
 
+## After C2i (the new list's pieces, 2026-12-07)
+
+New engine rules: Chatterfang, Warren Soultrader, Liliana the Faultless, Deathrite's drain, Gran-Gran's loot (when she taps for an ability or attacks, not for mana), Agatha's Soul Cauldron in full. New loops: the Squirrel Treasures (Soultrader, Chatterfang and Liliana: endless mana of any colour, life-neutral; without Liliana, Treasures for 1 life each pay Sisay's search for her), Deathrite's drain as a damage round (each round for real: it needs an instant or sorcery card), and the abilities the Cauldron gives count as loop pieces.
+
+| Win by turn | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| Classic, 500 games (25 s) | 45.8 | 71.2 | 86.2 | 91.4 | 95.0% |
+| New list, 300 games (128 s) | 0.0 | 0.0 | 0.0 | 0.0 | 2.0% |
+
+The new list makes endless mana (Formidable Speaker, Ioreth, Marvin, Selvala) and Sisay fetches every legend, but Ioreth and Marvin are only two copies of "untap two legends": each round leaves one of them tapped once an untap goes to Mount Doom, Deathrite or the Speaker (not legends). A third copy kills on a hand-built board (Ioreth exiled with the Cauldron, +1/+1 counters on two legends, Marvin: Mount Doom; the same with Deathrite and 20 instants). The AI doesn't build the third copy yet: which card makes it is Pontus's question (below).
+
 ## Pontus's game 1 (`logs/game_1_ioreth_marvin_no_prot.txt`, 2026-12-07)
 
 On the draw, no mulligan: Esika, Tundra, Enlightened Tutor, Volcanic Island, Mana Confluence, Scrubland, Relic of Legends. A turn-4 win: T1 Mox Amber and Enlightened Tutor for Sol Ring; T2 Sisay; T3 Relic of Legends and Sisay's search; T4 Shang-Chi and Ioreth, then Ioreth, Marvin and Shang-Chi make the mana for Derevi, Selvala, Emiel and Mount Doom.
@@ -118,7 +129,8 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 
 ## Open
 
-- The new list's kill (Pontus: which line? Deadpool's text swap, Chatterfang and Warren Soultrader, something else), and its speed.
+- The new list's kill: the third copy of Ioreth's untaps (Pontus: which card, and how in a real game? The Cauldron with Ioreth in the graveyard and Neoform's or Katilda's counters, Deadpool's swap, something else). Then the AI builds it, and the new list's speed. Does the Deathrite line use the same three copies?
+- Gran-Gran tapped for mana (Cryptolith Rite) doesn't loot (an engine limit: a spell is paid while its card is in hand).
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
 - Gemstone Caverns' luck counter (it makes colourless only).

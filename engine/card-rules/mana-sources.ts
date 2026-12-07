@@ -152,7 +152,24 @@ export const MANA_SOURCES: CardRules[] = [
   {
     // exile a land card from a graveyard (ours: a goldfish opponent's graveyard is not kept)
     names: ['Deathrite Shaman'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents' graveyards, and its other two abilities, are not used.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents' graveyards, and its {G} ability (gain 2), are not used.
+    activatedAbilities: [
+      {
+        // {B}, {T}: exile an instant or sorcery card from a graveyard; each opponent loses 2 life
+        name: 'drain',
+        manaCost: '{B}',
+        tapsIt: true,
+        canActivate: (game) =>
+          game.graveyard.some((card) => card.isInstantOrSorcery),
+        resolve(game, deathrite) {
+          const fuel = game.graveyard.find((card) => card.isInstantOrSorcery)!;
+          game.takeCard(fuel, 'graveyard');
+          game.putCard(fuel, 'exile');
+          game.say(deathrite.card, `exiles ${fuel.name}`);
+          game.drainEach(2, deathrite.card.name);
+        },
+      },
+    ],
     manaSourceKind: (game) =>
       game.graveyard.some((card) => card.land !== null) ? 'A' : null,
     onTappedForMana(game) {

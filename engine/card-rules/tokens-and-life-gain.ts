@@ -14,6 +14,7 @@ import {
   HALFLING,
   LIFELINK_SOLDIER,
   SERVO,
+  SQUIRREL,
   TREASURE,
 } from '../cards/tokens';
 import type { Answer } from '../game/answers';
@@ -219,6 +220,24 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     },
     onAnotherOfOursEnters(game, _permanent, entered) {
       if (entered.card.isCreature) game.gainLife(1);
+    },
+  },
+  {
+    // "If one or more tokens would be created under your control, those tokens plus that many 1/1 green Squirrel
+    // creature tokens are created instead."
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {B}, sacrifice X Squirrels: +X/-X is not used.
+    names: ['Chatterfang, Squirrel General'],
+    replacesTokenWeCreate(_game, _permanent, token) {
+      return [token, SQUIRREL];
+    },
+  },
+  {
+    // whenever another creature or planeswalker of ours enters, gain 1 life
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {1},{T}, discard: hexproof is not used.
+    names: ['Liliana the Faultless'],
+    onAnotherOfOursEnters(game, _permanent, entered) {
+      if (entered.card.isCreature || entered.card.types.has('planeswalker'))
+        game.gainLife(1);
     },
   },
   {

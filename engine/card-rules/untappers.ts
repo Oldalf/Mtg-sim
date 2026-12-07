@@ -79,10 +79,34 @@ export const UNTAPPERS: CardRules[] = [
     hasActivatedAbilitiesOfOurOtherCreatures: true,
   },
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only "spend mana as though any colour" for our creatures' abilities is
-    // modelled; its exile and the abilities it gives creatures with +1/+1 counters are not.
+    // creatures' abilities may be paid with mana of any colour; our creatures with a +1/+1 counter have the
+    // activated abilities of the creature cards exiled with it (engine/game/activated-abilities.ts)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it exiles only creature cards from our graveyard (GameCore's choice:
+    // creatureCardToExileWithCauldron); the opponents' graveyards are not kept.
     names: ["Agatha's Soul Cauldron"],
     letsCreatureAbilitiesSpendAnyColour: true,
+    givesAbilitiesOfExiledCreatureCards: true,
+    activatedAbilities: [
+      {
+        // {T}: exile target card from a graveyard; if it was a creature card, a +1/+1 counter on target creature
+        // we control. `chosen`: the creature for the counter.
+        name: 'exile',
+        tapsIt: true,
+        canActivate: (game) => game.creatureCardToExileWithCauldron() !== null,
+        resolve(game, cauldron, chosen) {
+          const card = game.creatureCardToExileWithCauldron()!;
+          game.takeCard(card, 'graveyard');
+          game.putCard(card, 'exile');
+          cauldron.cardsExiledWithIt = [
+            ...(cauldron.cardsExiledWithIt ?? []),
+            card,
+          ];
+          const creature = chosen[0] ?? game.creatureForCounter();
+          game.say(cauldron.card, `exiles ${card.name}`);
+          if (creature) game.addCounters(creature, 1);
+        },
+      },
+    ],
   },
   {
     // {T}: two mana of any one colour, spent only on activated abilities of creatures ('AA', counted only while one

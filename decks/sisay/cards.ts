@@ -94,6 +94,13 @@ export const COUNTERSPELLS = [
  *  draws with free spells. Permanents that work while they are out (Ranger-Captain of Eos is sacrificed), and spells
  *  cast from hand. */
 export const RANGER_CAPTAIN = 'Ranger-Captain of Eos';
+/** The new list's pieces (C2i): Squirrel Treasures and Deathrite's drain. */
+export const DEATHRITE = 'Deathrite Shaman';
+export const CHATTERFANG = 'Chatterfang, Squirrel General';
+export const WARREN_SOULTRADER = 'Warren Soultrader';
+export const LILIANA = 'Liliana the Faultless';
+export const GRAN_GRAN = 'Gran-Gran';
+export const SOUL_CAULDRON = "Agatha's Soul Cauldron";
 export const SILENCE_PERMANENTS = [
   'Teferi, Time Raveler',
   'Lavinia, Azorius Renegade',
@@ -128,9 +135,14 @@ export const HOLD = new Set<string>([
   'Deadpool, Trading Card',
 ]);
 
-/** Other cards with engine rules (engine/card-rules/untappers.ts, copies.ts), for the "played generically" note. */
+/** Other cards with engine rules (engine/card-rules/: untappers.ts, copies.ts, permanents.ts, abilities.ts), for the "played generically" note. */
 const UNTAPPERS = [
   'Deadpool, Trading Card',
+  CHATTERFANG,
+  WARREN_SOULTRADER,
+  LILIANA,
+  GRAN_GRAN,
+  SOUL_CAULDRON,
   "Samut, Hazoret's Champion",
   'Teferi, Who Slows the Sunset',
   'Mount Doom',

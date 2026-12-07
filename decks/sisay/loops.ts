@@ -27,14 +27,19 @@ import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
 import { Cost } from '../../engine/cards/cards';
 import {
   abilityOfPermanent,
+  activatedAbilitiesOf,
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
 import { Permanent } from '../../engine/game/game-types';
 import {
+  CHATTERFANG,
+  DEATHRITE,
+  LILIANA,
   RANGER_CAPTAIN,
   SILENCE_PERMANENTS,
   SILENCE_SPELLS,
   SISAY,
+  WARREN_SOULTRADER,
 } from './cards';
 import { EMIEL } from './fetch-order';
 import type { SisayGame } from './game';
@@ -54,51 +59,61 @@ export interface Round {
   repeat: LoopMove[];
 }
 
-/** The abilities a round is made of (by the engine's names). */
+/** The abilities a round is made of (by the engine's names): untaps, Emiel's blink, Warren Soultrader's Treasure
+ *  (a Squirrel sacrificed: Chatterfang makes another), and the damage of Mount Doom and Deathrite Shaman's drain. */
 const isLoopAbility = (abilityName: string) =>
   abilityName.startsWith('untap') ||
   abilityName === 'blink' ||
-  abilityName === 'damage';
+  abilityName === 'treasure' ||
+  isDamageAbility(abilityName);
+
+const isDamageAbility = (abilityName: string) =>
+  abilityName === 'damage' || abilityName === 'drain';
 
 const MOST_MOVES_IN_A_ROUND = 4;
 const MOST_POSITIONS_TRIED = 3000;
 /** How many mana rounds may be played to pay for one damage round or one search. */
 const MOST_MANA_ROUNDS_FOR_ONE_PAYMENT = 30;
 const DAMAGE_ROUNDS_PLAYED_FOR_REAL = 3;
+/** Deathrite's drain: 2 a round from each opponent, so 20 rounds beat 40 life. */
+const MOST_DRAIN_ROUNDS = 25;
 /** The damage round is looked for with mana to spare: this many mana rounds first (on a copy). */
 const MANA_ROUNDS_BEFORE_DAMAGE_SEARCH = 10;
 const MOST_SISAY_SEARCHES = 10;
 
 // ================================================================ the pieces
-/** The loop abilities a permanent has now: its own, and for Marvin those of our other creatures. */
+/** The loop abilities a permanent has now: its own (after a text box exchange: Deadpool's), those Agatha's Soul
+ *  Cauldron gives it, and for Marvin those of our other creatures. */
 export function loopAbilitiesOf(
   game: SisayGame,
   permanent: Permanent,
 ): string[] {
   const names = new Set<string>();
-  const addFrom = (owner: Permanent) => {
-    for (const ability of rulesOf(owner.card)?.activatedAbilities ?? [])
-      if (ability.loyalty === undefined && isLoopAbility(ability.name))
-        names.add(ability.name);
-  };
-  addFrom(permanent);
-  if (rulesOf(permanent.card)?.hasActivatedAbilitiesOfOurOtherCreatures)
-    for (const creature of game.creatures())
-      if (creature.card.name !== permanent.card.name) addFrom(creature);
+  for (const ability of activatedAbilitiesOf(game, permanent))
+    if (ability.loyalty === undefined && isLoopAbility(ability.name))
+      names.add(ability.name);
   return [...names];
 }
 
-/** Our permanents with a loop ability (Ioreth, Marvin, Emiel, Formidable Speaker, Mount Doom). */
+/** Our permanents with a loop ability (Ioreth, Marvin, Emiel, Formidable Speaker, Warren Soultrader, Deathrite,
+ *  Mount Doom). */
 function loopPieces(game: SisayGame): Permanent[] {
   return game.battlefield.filter(
     (permanent) => loopAbilitiesOf(game, permanent).length > 0,
   );
 }
 
-/** Could a round repeat at all: two untappers (they untap each other), or a blink and a creature with an enter
- *  trigger (Emiel and Derevi); and Mount Doom or Sisay to use the mana? A cheap check before the search. */
+/** Could a round repeat at all: two untappers (they untap each other), a blink and a creature with an enter
+ *  trigger (Emiel and Derevi), or the Squirrel Treasures (Soultrader, Chatterfang and Liliana); and Mount Doom,
+ *  Deathrite or Sisay to use the mana? A cheap check before the search. */
 export function mayHaveLoop(game: SisayGame): boolean {
-  if (!game.isOnBattlefield(MOUNT_DOOM) && !game.sisay()) return false;
+  if (
+    !game.isOnBattlefield(MOUNT_DOOM) &&
+    !game.isOnBattlefield(DEATHRITE) &&
+    !game.sisay()
+  )
+    return false;
+  if (hasSquirrelTreasures(game)) return true;
   let untappers = 0;
   let hasBlink = false;
   for (const permanent of game.battlefield) {
@@ -110,6 +125,28 @@ export function mayHaveLoop(game: SisayGame): boolean {
   const hasCreatureWithEnterTrigger = () =>
     game.creatures().some((creature) => !!rulesOf(creature.card)?.onEnter);
   return untappers >= 2 || (hasBlink && hasCreatureWithEnterTrigger());
+}
+
+/** Soultrader, Chatterfang and Liliana: each Squirrel sacrificed makes a Treasure and a Squirrel, and the life paid
+ *  comes back (Pontus, 2026-12-07). */
+function hasSquirrelTreasures(game: SisayGame): boolean {
+  return (
+    game.isOnBattlefield(WARREN_SOULTRADER) &&
+    game.isOnBattlefield(CHATTERFANG) &&
+    game.isOnBattlefield(LILIANA)
+  );
+}
+
+/** The creature Soultrader sacrifices in a round: a token that is no piece (a Squirrel), never a piece. */
+function creatureTokenToSacrifice(
+  game: SisayGame,
+  pieces: Permanent[],
+): Permanent | null {
+  return (
+    game
+      .creatures()
+      .find((creature) => creature.token && !pieces.includes(creature)) ?? null
+  );
 }
 
 // ================================================================ a position
@@ -177,13 +214,16 @@ const totalLife = (game: SisayGame) =>
 interface Position {
   pieces: string;
   mana: number;
+  /** The opponents' life. */
   life: number;
+  ourLife: number;
 }
 
 const positionOf = (game: SisayGame): Position => ({
   pieces: piecesState(game),
   mana: manaAvailable(game),
   life: totalLife(game),
+  ourLife: game.myLife,
 });
 
 // ================================================================ moves
@@ -232,8 +272,11 @@ function movesNow(game: SisayGame): LoopMove[] {
           targets: targets.map((target) => target.card.name),
           untapOnEnter,
         });
-      if (ability === 'damage') add([]);
-      else if (ability === 'blink') {
+      if (isDamageAbility(ability)) add([]);
+      else if (ability === 'treasure') {
+        const squirrel = creatureTokenToSacrifice(game, pieces);
+        if (squirrel) add([squirrel]);
+      } else if (ability === 'blink') {
         // (always a planned untap: the default choice may untap something else in another round)
         const enterUntaps = untapTargets(source);
         for (const creature of game.creatures())
@@ -269,8 +312,8 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
   }
   const ability = abilityOfPermanent(game, source, move.ability);
   if (!ability) return false;
-  // an untapped mana source we untap gives its mana first
-  if (move.ability !== 'damage')
+  // an untapped mana source we untap (or sacrifice) gives its mana first
+  if (!isDamageAbility(move.ability))
     for (const permanent of move.ability === 'blink'
       ? untapped.slice(1)
       : untapped)
@@ -341,10 +384,10 @@ function findRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
   return round;
 }
 
-/** Does a permanent of ours deal damage in a round (Mount Doom)? */
+/** Does a permanent of ours deal damage in a round (Mount Doom, Deathrite)? */
 function hasDamageAbility(game: SisayGame): boolean {
   return game.battlefield.some((permanent) =>
-    loopAbilitiesOf(game, permanent).includes('damage'),
+    loopAbilitiesOf(game, permanent).some(isDamageAbility),
   );
 }
 
@@ -380,7 +423,9 @@ function searchRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
       if (before.pieces !== reached.pieces) continue;
       const isRound =
         goal === 'mana'
-          ? reached.mana > before.mana && reached.life <= before.life
+          ? reached.mana > before.mana &&
+            reached.life <= before.life &&
+            reached.ourLife >= before.ourLife
           : reached.life < before.life;
       if (isRound)
         return { setup: path.slice(0, start), repeat: path.slice(start) };
@@ -448,12 +493,15 @@ export function goForTheLoops(game: SisayGame): boolean {
   // the planner's look-ahead games skip the loops: the real game always tries them first (the top score), and a
   // search in every look-ahead made games nine times slower
   if (game.inRollout) return false;
-  // once per board: without a damage round, playing the mana again changes nothing (and floods the log)
+  // once per board: without a damage round, playing the mana again changes nothing (and floods the log); the
+  // tokens are left out (the Squirrel Treasures make more each round)
   const board = `${game.turn}|${game.battlefield
+    .filter((permanent) => !permanent.token)
     .map((permanent) => permanent.card.name)
     .sort()
     .join(',')}`;
   if (game.boardLoopsWerePlayedOn === board) return false;
+  fetchLilianaWithTreasures(game);
   const manaRound = findRound(game, 'mana');
   if (!manaRound) return false;
   game.boardLoopsWerePlayedOn = board;
@@ -468,6 +516,49 @@ export function goForTheLoops(game: SisayGame): boolean {
   return true;
 }
 
+/** Our life kept when Soultrader pays life for Treasures without Liliana. */
+const LIFE_KEPT_FOR_TREASURES = 10;
+
+/** Soultrader and Chatterfang without Liliana: each Squirrel sacrificed is a Treasure for 1 life. Enough of them pay
+ *  Sisay's search for Liliana, and then the Treasures cost no life (Pontus, 2026-12-07). */
+function fetchLilianaWithTreasures(game: SisayGame): void {
+  const sisay = game.sisay();
+  if (
+    !sisay ||
+    game.isOnBattlefield(LILIANA) ||
+    !game.isOnBattlefield(WARREN_SOULTRADER) ||
+    !game.isOnBattlefield(CHATTERFANG) ||
+    !canSisayFetch(game, LILIANA)
+  )
+    return;
+  const canSearch = () => canActivateNow(game, game.sisay(), 'search');
+  // on a copy first: are there life and Squirrels enough?
+  const copy = quietCopy(game);
+  if (!makeTreasuresUntil(copy, canSearch)) return;
+  makeTreasuresUntil(game, canSearch);
+  game.legendToFetch = LILIANA;
+  try {
+    game.activateAbility(sisay, 'search');
+  } finally {
+    game.legendToFetch = null;
+  }
+}
+
+/** Soultrader sacrifices Squirrels for Treasures (1 life each) until `canPayNow`. False if it never can. */
+function makeTreasuresUntil(
+  game: SisayGame,
+  canPayNow: () => boolean,
+): boolean {
+  const soultrader = game.findPermanent(WARREN_SOULTRADER);
+  if (!soultrader) return false;
+  while (!canPayNow()) {
+    const squirrel = creatureTokenToSacrifice(game, [soultrader]);
+    if (!squirrel || game.myLife <= LIFE_KEPT_FOR_TREASURES) return false;
+    if (!game.activateAbility(soultrader, 'treasure', [squirrel])) return false;
+  }
+  return true;
+}
+
 /** The damage rounds: three for real, then the rest shortcut. */
 function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
   // the damage round is looked for with mana to spare (some mana rounds first, on a copy)
@@ -478,8 +569,16 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
   if (!damageRound) return false;
   // the pieces as the damage round starts (where the mana rounds leave them)
   const damageRoundStart = piecesState(withMana);
-  for (let round = 0; round < DAMAGE_ROUNDS_PLAYED_FOR_REAL; round++) {
-    if (game.hasWon()) return true;
+  // Mount Doom's rounds repeat for ever; Deathrite's drain needs an instant or sorcery card each time, so its
+  // rounds are all played for real
+  const isEndless = damageRound.repeat.some(
+    (move) => move.ability === 'damage',
+  );
+  const roundsForReal = isEndless
+    ? DAMAGE_ROUNDS_PLAYED_FOR_REAL
+    : MOST_DRAIN_ROUNDS;
+  for (let round = 0; round < roundsForReal; round++) {
+    if (game.hasWon()) break;
     const before = positionOf(game);
     // with mana to start the next mana round after it (Selvala's {G}: a round that spends it all stops the loop)
     const canPlayRound = () =>
@@ -489,7 +588,15 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
     if (!playMoves(game, damageRound.repeat)) return false;
     const after = positionOf(game);
     if (after.pieces !== damageRoundStart || after.life >= before.life)
-      return false;
+      return game.hasWon();
+  }
+  if (game.hasWon() || !isEndless) {
+    if (game.hasWon() && !isEndless)
+      game.sayHighlight(
+        `Deathrite drains: ${describeMoves(damageRound.repeat)}`,
+      );
+    game.wonWithLoop = game.hasWon();
+    return game.wonWithLoop;
   }
   game.sayHighlight(
     `endless Mount Doom: ${describeMoves(damageRound.repeat)}, repeated`,

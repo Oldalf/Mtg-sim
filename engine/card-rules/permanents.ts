@@ -47,6 +47,17 @@ const DESTROY_CREATURE: Answer = {
 
 export const PERMANENTS: CardRules[] = [
   {
+    // whenever it becomes tapped, draw a card, then discard a card
+    // CHECK WHEN ANOTHER DECK PLAYS IT: tapped for mana (Cryptolith Rite) it does not loot (CardRules.onBecomesTapped);
+    // with an empty library it draws nothing (we would lose the game instead).
+    names: ['Gran-Gran'],
+    onBecomesTapped(game) {
+      if (!game.library.length) return;
+      game.draw(1);
+      game.discard(1, 'Gran-Gran');
+    },
+  },
+  {
     // another creature enters with more power than each other creature (every player's): its controller draws a
     // card. Its power is read after riot's counter and the other replacements (it enters with them).
     // CHECK WHEN ANOTHER DECK PLAYS IT: its mana ({G}, {T}: X mana in any colours, X the greatest power among our

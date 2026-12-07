@@ -326,6 +326,9 @@ export interface CardRules {
   letsOurCreaturesActivateAsThoughHaste?: boolean;
   /** It has all activated abilities of our creatures with another name (Marvin): activated-abilities.ts. */
   hasActivatedAbilitiesOfOurOtherCreatures?: boolean;
+  /** Our creatures with a +1/+1 counter have the activated abilities of the creature cards exiled with it
+   *  (Permanent.cardsExiledWithIt; Agatha's Soul Cauldron): activated-abilities.ts. */
+  givesAbilitiesOfExiledCreatureCards?: boolean;
   /** While it is on the battlefield: the keywords one creature of ours has from it (Ardyn: Demons have menace,
    *  lifelink and haste). GameCore.hasOwnKeyword asks it. */
   keywordsItGivesTo?(
@@ -521,6 +524,10 @@ export interface CardRules {
   /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
    *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
   onTappedForMana?(game: GameCore, permanent: Permanent): void;
+  /** "Whenever this becomes tapped" (Gran-Gran): run when a {T} ability of it is activated and when it attacks in
+   *  a goldfish game. Not when it is tapped for mana: a spell is paid for while its card is still in hand, so a loot
+   *  could discard it. */
+  onBecomesTapped?(game: GameCore, permanent: Permanent): void;
   /** On the battlefield: another nonland permanent of ours was tapped for mana and made `produced` (by mana type);
    *  the extra mana it adds (Kinnan, Badgermole Cub). GameCore.tap runs it. */
   onOurPermanentTappedForMana?(
@@ -1074,6 +1081,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.reducesAbilityCostOf !== undefined ||
       rules.onLandTappedForMana !== undefined ||
       rules.onTappedForMana !== undefined ||
+      rules.onBecomesTapped !== undefined ||
       rules.onOurPermanentTappedForMana !== undefined ||
       rules.grantsManaAbility !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||

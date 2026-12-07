@@ -1694,6 +1694,16 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(creatures, (creature) => this.power(creature))
       : null;
   }
+  /** The creature card in our graveyard that Agatha's Soul Cauldron exiles (its abilities go to our creatures with
+   *  +1/+1 counters), or null to leave it. Default: the first one with an activated ability. */
+  creatureCardToExileWithCauldron(): CardDef | null {
+    return (
+      this.graveyard.find(
+        (card) =>
+          card.isCreature && !!rulesOf(card)?.activatedAbilities?.length,
+      ) ?? null
+    );
+  }
   /** The other creature of ours a card makes us sacrifice for its effect (Disciple of Bolas), or null for none.
    *  Default: the one we least want on the battlefield. */
   creatureToSacrificeFor(source: Permanent): Permanent | null {

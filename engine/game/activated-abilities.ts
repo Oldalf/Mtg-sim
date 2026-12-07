@@ -21,25 +21,53 @@ export function abilityNamed(
   );
 }
 
-/** The permanent's ability of this name, also one it has from another card (Marvin: the activated abilities of our
- *  other creatures with another name, loyalty abilities aside), or undefined. */
+/** The activated abilities our permanents give this creature: with a +1/+1 counter, those of the creature cards
+ *  exiled with Agatha's Soul Cauldron (loyalty abilities aside). */
+function grantedAbilities(
+  game: GameCore,
+  permanent: Permanent,
+): ActivatedAbility[] {
+  if (!permanent.isCreature || permanent.counters <= 0) return [];
+  const abilities: ActivatedAbility[] = [];
+  for (const source of game.battlefield) {
+    if (!rulesOf(source.card)?.givesAbilitiesOfExiledCreatureCards) continue;
+    for (const card of source.cardsExiledWithIt ?? [])
+      if (card.isCreature)
+        for (const ability of rulesOf(card)?.activatedAbilities ?? [])
+          if (ability.loyalty === undefined) abilities.push(ability);
+  }
+  return abilities;
+}
+
+/** Every activated ability the permanent has now: its own, those our permanents give it (the Cauldron's), and for
+ *  Marvin those of our other creatures with another name (loyalty abilities aside). */
+export function activatedAbilitiesOf(
+  game: GameCore,
+  permanent: Permanent,
+): ActivatedAbility[] {
+  const ownAndGranted = (owner: Permanent) => [
+    ...(rulesOfPermanent(owner)?.activatedAbilities ?? []),
+    ...grantedAbilities(game, owner),
+  ];
+  const abilities = ownAndGranted(permanent);
+  if (rulesOfPermanent(permanent)?.hasActivatedAbilitiesOfOurOtherCreatures)
+    for (const creature of game.creatures()) {
+      if (creature.card.name === permanent.card.name) continue;
+      for (const ability of ownAndGranted(creature))
+        if (ability.loyalty === undefined) abilities.push(ability);
+    }
+  return abilities;
+}
+
+/** The permanent's ability of this name (see activatedAbilitiesOf), or undefined. */
 export function abilityOfPermanent(
   game: GameCore,
   permanent: Permanent,
   abilityName: string,
 ): ActivatedAbility | undefined {
-  const ownAbility = abilityNamed(permanent, abilityName);
-  if (
-    ownAbility ||
-    !rulesOfPermanent(permanent)?.hasActivatedAbilitiesOfOurOtherCreatures
-  )
-    return ownAbility;
-  for (const creature of game.creatures()) {
-    if (creature.card.name === permanent.card.name) continue;
-    const ability = abilityNamed(creature, abilityName);
-    if (ability && ability.loyalty === undefined) return ability;
-  }
-  return undefined;
+  return activatedAbilitiesOf(game, permanent).find(
+    (ability) => ability.name === abilityName,
+  );
 }
 
 /** Can this ability of the permanent be activated now: it is on the battlefield, its costs can be paid and the card
@@ -87,6 +115,8 @@ export function activateAbility(
     return false;
   }
   if (ability.isExhaust) permanent.hasUsedExhaustAbility = true;
+  if (ability.tapsIt)
+    rulesOfPermanent(permanent)?.onBecomesTapped?.(game, permanent);
   if (ability.loyalty !== undefined) {
     permanent.loyaltyAbilityTurn = game.turn;
     permanent.loyalty = (permanent.loyalty ?? 0) + ability.loyalty;

@@ -10,6 +10,7 @@
  * winsWith, onAttack and onCombatDamage.
  */
 import type { GameCore } from './game-core';
+import { rulesOf } from '../card-rules/card-rules';
 import { Permanent, declareAttacking } from './game-types';
 import { addFirebendingMana } from './firebending';
 
@@ -75,7 +76,10 @@ export function playGoldfishCombat(game: GameCore): void {
   }
   if (!best.length) return;
   game.attacked = true;
-  for (const otherPermanent of best) otherPermanent.tapped = true;
+  for (const otherPermanent of best) {
+    otherPermanent.tapped = true;
+    rulesOf(otherPermanent.card)?.onBecomesTapped?.(game, otherPermanent);
+  }
   addFirebendingMana(game, best);
   declareAttacking(best);
   const joined = game.onAttack(best);

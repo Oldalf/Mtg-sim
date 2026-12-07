@@ -264,6 +264,27 @@ export const ABILITIES: CardRules[] = [
     ],
   },
   {
+    // "Pay 1 life, Sacrifice another creature: Create a Treasure token."
+    names: ['Warren Soultrader'],
+    activatedAbilities: [
+      (() => {
+        const ability = sacrificeAnotherCreature(
+          'treasure',
+          undefined,
+          (game) => {
+            game.loseLife(1);
+            game.createTokens(TREASURE);
+          },
+        );
+        return {
+          ...ability,
+          canActivate: (game, source, chosen) =>
+            game.myLife >= 1 && ability.canActivate!(game, source, chosen),
+        };
+      })(),
+    ],
+  },
+  {
     names: ["Ashnod's Altar"],
     activatedAbilities: [
       sacrificeCreature('mana', undefined, (game) => {

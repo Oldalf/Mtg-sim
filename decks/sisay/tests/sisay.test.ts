@@ -14,10 +14,22 @@ import {
   MARVIN,
   SELVALA,
 } from '../fetch-order';
-import { SISAY } from '../cards';
+import {
+  CHATTERFANG,
+  DEATHRITE,
+  GRAN_GRAN,
+  LILIANA,
+  SISAY,
+  SOUL_CAULDRON,
+  WARREN_SOULTRADER,
+} from '../cards';
+import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
 import { DEADPOOL } from '../../../engine/card-rules/copies';
-import { abilityNamed } from '../../../engine/game/activated-abilities';
+import {
+  abilityNamed,
+  abilityOfPermanent,
+} from '../../../engine/game/activated-abilities';
 
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const repeatName = (cardName: string, count: number) =>
@@ -419,6 +431,168 @@ export function runSisayTests(): boolean {
         [true, [0, 0, 0]],
         [false, [40, 40, 40]],
       ],
+    );
+  }
+
+  // ---------------------------------------------------------------- the new list's pieces (C2i)
+  const countNamed = (game: SisayGame, name: string) =>
+    game.battlefield.filter((permanent) => permanent.card.name === name).length;
+  /** A Squirrel token, not summoning sick. */
+  const addSquirrel = (game: SisayGame) => {
+    for (const token of game.createTokens(SQUIRREL)) token.sick = false;
+  };
+  {
+    const game = board([CHATTERFANG, LILIANA]);
+    const lifeBefore = game.myLife;
+    game.createTokens(TREASURE);
+    check(
+      'Chatterfang: a Treasure comes with a Squirrel; Liliana: the Squirrel gains 1 life',
+      [
+        countNamed(game, 'Treasure'),
+        countNamed(game, 'Squirrel'),
+        game.myLife - lifeBefore,
+      ],
+      [1, 1, 1],
+    );
+  }
+  {
+    const game = board([WARREN_SOULTRADER, CHATTERFANG, LILIANA]);
+    addSquirrel(game); // (two: Chatterfang adds one)
+    const lifeBefore = game.myLife;
+    const squirrelsBefore = countNamed(game, 'Squirrel');
+    const squirrel = game.findPermanent('Squirrel')!;
+    const isActivated = game.activateAbility(
+      game.findPermanent(WARREN_SOULTRADER)!,
+      'treasure',
+      [squirrel],
+    );
+    check(
+      'Warren Soultrader: a Squirrel for a Treasure; with Chatterfang and Liliana the Squirrel and the life come back',
+      [
+        isActivated,
+        countNamed(game, 'Treasure'),
+        countNamed(game, 'Squirrel') - squirrelsBefore,
+        game.myLife - lifeBefore,
+      ],
+      [true, 1, 0, 0],
+    );
+  }
+  {
+    const game = board([...BASICS, DEATHRITE]);
+    const withoutFuel = game.activateAbility(
+      game.findPermanent(DEATHRITE)!,
+      'drain',
+    );
+    game.graveyard = cards(['Swan Song']);
+    const withFuel = game.activateAbility(
+      game.findPermanent(DEATHRITE)!,
+      'drain',
+    );
+    check(
+      "Deathrite Shaman's drain: an instant from our graveyard exiled, each opponent loses 2",
+      [withoutFuel, withFuel, game.life, game.exile.map((card) => card.name)],
+      [false, true, [38, 38, 38], ['Swan Song']],
+    );
+  }
+  {
+    // the Cauldron exiles Ioreth: Gran-Gran (with the counter) has his untaps and loots when she taps for one
+    const game = board([...BASICS, SOUL_CAULDRON, GRAN_GRAN], ['Swan Song']);
+    game.graveyard = cards([IORETH]);
+    const granGran = game.findPermanent(GRAN_GRAN)!;
+    game.activateAbility(game.findPermanent(SOUL_CAULDRON)!, 'exile', [
+      granGran,
+    ]);
+    const hasIorethsUntap = !!abilityOfPermanent(game, granGran, 'untap one');
+    const forest = game.findPermanent('Forest')!;
+    forest.tapped = true;
+    game.activateAbility(granGran, 'untap one', [forest]);
+    check(
+      "Agatha's Soul Cauldron: Ioreth exiled, a counter on Gran-Gran, who has his untap; Gran-Gran loots when tapped",
+      [
+        granGran.counters,
+        hasIorethsUntap,
+        forest.tapped,
+        game.hand.length,
+        game.graveyard.length,
+      ],
+      [1, true, false, 1, 1],
+    );
+  }
+  {
+    // Soultrader, Chatterfang and Liliana: a Squirrel a round makes a Treasure, life-neutral; Sisay fetches the rest
+    const game = loopBoard(
+      [SISAY, WARREN_SOULTRADER, CHATTERFANG, LILIANA],
+      [SELVALA, MOUNT_DOOM],
+    );
+    addSquirrel(game);
+    const lifeBefore = game.myLife;
+    check(
+      'loops: Squirrel Treasures are endless mana for Sisay (no life lost)',
+      [
+        goForTheLoops(game),
+        game.isOnBattlefield(SELVALA),
+        game.myLife >= lifeBefore,
+      ],
+      [true, true, true],
+    );
+  }
+  {
+    // without Liliana each Treasure costs 1 life: enough of them pay Sisay's search for her (Pontus, 2026-12-07)
+    const game = loopBoard(
+      [SISAY, WARREN_SOULTRADER, CHATTERFANG],
+      [LILIANA, SELVALA],
+    );
+    addSquirrel(game);
+    check(
+      'loops: Squirrel Treasures for life pay Sisay to fetch Liliana, then the loop is endless',
+      [
+        goForTheLoops(game),
+        game.isOnBattlefield(LILIANA),
+        game.isOnBattlefield(SELVALA),
+      ],
+      [true, true, true],
+    );
+  }
+  /** Ioreth exiled with the Cauldron and a +1/+1 counter on each of these legends: each has his untaps. */
+  const withIorethsInCauldron = (game: SisayGame, legends: string[]) => {
+    const cauldron = game.findPermanent(SOUL_CAULDRON)!;
+    cauldron.cardsExiledWithIt = cards([IORETH]);
+    for (const name of legends) game.findPermanent(name)!.counters = 1;
+    return game;
+  };
+  {
+    // three copies of Ioreth's untaps (two from the Cauldron, Marvin's): one untaps Mount Doom (Pontus, 2026-12-07)
+    const legends = [GRAN_GRAN, 'Katilda, Dawnhart Prime'];
+    const game = withIorethsInCauldron(
+      loopBoard(
+        [SISAY, SOUL_CAULDRON, MARVIN, SELVALA, MOUNT_DOOM, ...legends],
+        [],
+        false,
+      ),
+      legends,
+    );
+    check(
+      "loops: three copies of Ioreth's untaps (the Cauldron) untap Mount Doom: the opponents are dead",
+      loopResult(game),
+      [true, [0, 0, 0]],
+    );
+  }
+  {
+    // the same untaps on Deathrite: each round exiles an instant or sorcery card for 2 from each opponent
+    const legends = [GRAN_GRAN, 'Katilda, Dawnhart Prime'];
+    const game = withIorethsInCauldron(
+      loopBoard(
+        [SISAY, SOUL_CAULDRON, MARVIN, SELVALA, DEATHRITE, ...legends],
+        [],
+        false,
+      ),
+      legends,
+    );
+    game.graveyard = cards(repeatName('Swan Song', 20));
+    check(
+      "loops: three copies of Ioreth's untaps and Deathrite drain the opponents out with 20 instants",
+      loopResult(game),
+      [true, [0, 0, 0]],
     );
   }
 

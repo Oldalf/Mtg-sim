@@ -49,6 +49,8 @@ export const HALFLING = makeToken('Halfling', 1, 1, 'white');
 export const LIFELINK_SOLDIER = makeToken('Soldier', 1, 1, 'white', [
   'lifelink',
 ]);
+/** A 1/1 green Squirrel (Chatterfang). */
+export const SQUIRREL = makeToken('Squirrel', 1, 1, 'green');
 /** A 1/1 white Cat (Cat Collector). */
 export const CAT = makeToken('Cat', 1, 1, 'white');
 /** A 1/1 colourless Servo artifact creature (fabricate: Marionette Apprentice). */
