@@ -1,0 +1,66 @@
+T0; Boseiju, Who Endures; tapped
+T0; Mox Amber; tapped
+T0; Gemstone Caverns; tapped
+T0; Enduring Vitality; moved hand => battlefield
+T0; Scrubland; tapped
+T0; Sisay, Weatherlight Captain; tapped
+T0; Marvin, Murderous Mimic; tapped
+T0; Lotho, Corrupt Shirriff; tapped
+T0; The Queen of Dale; tapped
+T0; Agatha's Soul Cauldron; moved library => battlefield
+T0; Ancient Tomb; tapped
+T0; Sol Ring; tapped
+T0; Tyvar, Jubilant Brawler; counter:Loyalty=4
+T0; Marvin, Murderous Mimic; untapped
+T0; Marvin, Murderous Mimic; tapped
+T0; Gaea's Cradle; moved library => battlefield
+T0; Gaea's Cradle; tapped
+T0; Shang-Chi, Master of Kung Fu; moved library => battlefield
+T1; Gaea's Cradle; untapped
+T1; Scrubland; untapped
+T1; Sol Ring; untapped
+T1; Ancient Tomb; untapped
+T1; Gemstone Caverns; untapped
+T1; Boseiju, Who Endures; untapped
+T1; Mox Amber; untapped
+T1; Marvin, Murderous Mimic; untapped
+T1; Sisay, Weatherlight Captain; untapped
+T1; The Queen of Dale; untapped
+T1; Lotho, Corrupt Shirriff; untapped
+T1; The Cabbage Merchant; moved library => hand
+T1; The Cabbage Merchant; moved hand => library
+T1; Command Tower; moved library => battlefield
+T1; Sisay, Weatherlight Captain; customPowerOffset:3
+T1; Gaea's Cradle; tapped
+T1; Ioreth of the Healing House; moved library => battlefield
+T1; Boseiju, Who Endures; tapped
+T1; Command Tower; tapped
+T1; Gemstone Caverns; tapped
+T1; Selvala, Heart of the Wilds; moved hand => battlefield
+T1; Selvala, Heart of the Wilds; tapped
+T1; Marvin, Murderous Mimic; tapped
+T1; Lotho, Corrupt Shirriff; tapped
+T1; Lotho, Corrupt Shirriff; untapped
+T1; Selvala, Heart of the Wilds; untapped
+T1; Selvala, Heart of the Wilds; tapped
+T1; Ioreth of the Healing House; tapped
+T1; Marvin, Murderous Mimic; untapped
+T1; Selvala, Heart of the Wilds; untapped
+T1; Selvala, Heart of the Wilds; tapped
+T1; Marvin, Murderous Mimic; tapped
+T1; Ioreth of the Healing House; untapped
+T1; Selvala, Heart of the Wilds; untapped
+T1; Infinite mana all colors; moved miscCards => battlefield
+T1; Gran-Gran; moved library => battlefield
+T1; Chatterfang, Squirrel General; moved library => battlefield
+T1; Mount Doom; moved library => battlefield
+T1; Deadpool, Trading Card; moved library => battlefield
+T1; Ioreth of the Healing House; moved battlefield => graveyard
+T1; Agatha's Soul Cauldron; tapped
+T1; The Queen of Dale; counter:+1 / +1=1
+T1; Katilda, Dawnhart Prime; moved library => battlefield
+T1; Katilda, Dawnhart Prime; tapped
+T1; Shang-Chi, Master of Kung Fu; counter:+1 / +1=1
+T1; Sisay, Weatherlight Captain; counter:+1 / +1=1
+T1; Enduring Vitality; counter:+1 / +1=1
+T1; Lotho, Corrupt Shirriff; counter:+1 / +1=1

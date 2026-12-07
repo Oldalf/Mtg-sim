@@ -147,6 +147,16 @@ A turn-4 win, no mulligan. T1 Ancient Tomb, Mox Diamond (Otawara), Gran-Gran. T2
 
 What the simulator lacks for it: Gran-Gran's loot when tapped for mana; Soultrader's first sacrifice of a creature that is no token (the loop needs a Squirrel to start); Deadpool's swap with Ioreth and the sacrifice that puts her in the graveyard; the Cauldron's exile and Katilda's counters as the AI's plays (both have engine rules except Katilda's counters).
 
+## Seed 14 and the C2l plan (2026-12-07)
+
+Pontus asked for a turn-8 game of the new list to replay in Archidekt: seed 14 (`node dist/sim.js sisay lists/swaney_new.txt --trace 1 --seed 14`). Opening 7 on the play: Ancient Tomb, Lotho, Marvin, Gemstone Caverns, Scrubland, Force of Negation, Sol Ring. Draws: Tyvar, Enduring Vitality, Lotus Petal, Selvala, Boseiju, The Queen of Dale, Mox Amber, Command Tower. No green until Boseiju on turn 5, no blue or red until Selvala, so Sisay can't search before turn 7.
+
+- **The AI's turn 7 is illegal:** Selvala was cast with Boseiju and Mox Amber, then tapped for mana with no {G} left (the engine nets her {G} out of X). Kinnan was fetched before Enduring Vitality (he taps for mana only through it). Katilda was tapped for mana, not for her counters, and the creatures tapped for mana couldn't attack. The AI won on turn 8.
+- **Pontus's replay from turn 7** (`logs/game3_seed14_from_t7.txt`, his T0 = turn 7, T1 = turn 8) also won on turn 8: Enduring Vitality first; Sisay fetches the Cauldron, Gaea's Cradle and Shang-Chi; Tyvar +1 untaps Marvin. Turn 8: Command Tower, Ioreth, Selvala; Ioreth, Marvin and Selvala make endless mana; then Gran-Gran, Chatterfang, Mount Doom, Deadpool (Ioreth to the graveyard, the Cauldron exiles her), Katilda's counters. His other turn-7 idea: Tyvar's −2, which would have milled Mox Amber and The Queen of Dale and put her out a turn early.
+- **What a real game adds:** the hand is a mulligan on the play (Gemstone Caverns makes colourless); Lotho makes about 2 Treasures per turn cycle from the opponents' second spells; The Queen of Dale recruits 2 or 3 times per cycle. A goldfish game gives neither.
+
+The C2l tasks (Selvala's {G}, Tyvar's −2, a cEDH mulligan rule by mana sources and colours, the opponents' spells for Lotho and the Queen as settings, the 9-mana Sisay line) are in the root `PLAN.md`.
+
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 
 Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ protection we could cast 18.7 / 43.3%, holding 2+ 7.3 / 23.3%. Interaction held up at the end of turn 2 / 4 / 6: 29 / 58 / 72% of the games still going. Tutors cast before a win: 1.97 on average. Wins without the Mount Doom loop: none. The protection counted here is wider than the second number's counterspells (it adds Deflecting Swat, Veil of Summer, Silence, instant removal), so 43.3% here against 38.4% for the second number.
@@ -164,7 +174,8 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 - A third list (Swaney's next upgrade: another "untap two creatures" card) once these two work.
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
-- Gemstone Caverns' luck counter (it makes colourless only).
+- Gemstone Caverns' luck counter (it makes colourless only; the simulator is always the starting player, so that is right for now).
+- C2l (next): Selvala's {G}, Tyvar's −2, the cEDH mulligan, Lotho and The Queen of Dale with the opponents' spells, the 9-mana Sisay line (root `PLAN.md`).
 - A dead commander goes to the graveyard in the engine; Sisay's deck sends her to the command zone itself (an engine gap: it may move other decks, ask first).
 - The draw-out in a pod (the table would deal every card).
 - Holding protection for the win turn; turn 3 of game 1 (the AI casts Esika where Sisay could search).
