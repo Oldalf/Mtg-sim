@@ -53,6 +53,17 @@ export const deck = {
       },
     },
     {
+      label: "Won after Katilda's endless counters (% of wins)",
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) => {
+        const wins = rows.filter((row) => row.win !== null);
+        return wins.length
+          ? (100 * wins.filter((row) => row.counters === 1).length) /
+              wins.length
+          : 0;
+      },
+    },
+    {
       label: 'Slow tail: turn the 90th-percentile game wins',
       unit: 'turn' as const,
       measure: (rows: DiagRow[]) =>

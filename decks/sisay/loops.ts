@@ -55,6 +55,9 @@ export interface LoopMove {
 }
 
 /** A round found on a copy: the moves to play once, then the moves that repeat. */
+/** What a round is for: more mana, the opponents lower, or more +1/+1 counters (Katilda). */
+type Goal = 'mana' | 'damage' | 'counters';
+
 export interface Round {
   setup: LoopMove[];
   repeat: LoopMove[];
@@ -67,6 +70,9 @@ const isLoopAbility = (abilityName: string) =>
   abilityName === 'blink' ||
   abilityName === 'treasure' ||
   isDamageAbility(abilityName);
+
+/** Katilda's {4}{G}{W},{T}: a +1/+1 counter on each of our creatures (a loop ability only while game.isLookingForCounters). */
+const COUNTERS = 'counters';
 
 const isDamageAbility = (abilityName: string) =>
   abilityName === 'damage' || abilityName === 'drain';
@@ -96,7 +102,11 @@ export function loopAbilitiesOf(
 ): string[] {
   const names = new Set<string>();
   for (const ability of activatedAbilitiesOf(game, permanent))
-    if (ability.loyalty === undefined && isLoopAbility(ability.name))
+    if (
+      ability.loyalty === undefined &&
+      (isLoopAbility(ability.name) ||
+        (game.isLookingForCounters && ability.name === COUNTERS))
+    )
       names.add(ability.name);
   return [...names];
 }
@@ -272,6 +282,8 @@ interface Position {
   /** The opponents' life. */
   life: number;
   ourLife: number;
+  /** The +1/+1 counters on our creatures (Katilda's round). */
+  counters: number;
 }
 
 const positionOf = (game: SisayGame): Position => ({
@@ -279,6 +291,9 @@ const positionOf = (game: SisayGame): Position => ({
   mana: manaAvailable(game),
   life: totalLife(game),
   ourLife: game.myLife,
+  counters: game
+    .creatures()
+    .reduce((total, creature) => total + Math.max(0, creature.counters), 0),
 });
 
 // ================================================================ moves
@@ -327,7 +342,7 @@ function movesNow(game: SisayGame): LoopMove[] {
           targets: targets.map((target) => target.card.name),
           untapOnEnter,
         });
-      if (isDamageAbility(ability)) add([]);
+      if (isDamageAbility(ability) || ability === COUNTERS) add([]);
       else if (ability === 'treasure') {
         const squirrel = creatureToSacrificeForTreasure(game, pieces);
         if (squirrel) add([squirrel]);
@@ -368,7 +383,7 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
   const ability = abilityOfPermanent(game, source, move.ability);
   if (!ability) return false;
   // an untapped mana source we untap (or sacrifice) gives its mana first
-  if (!isDamageAbility(move.ability))
+  if (!isDamageAbility(move.ability) && move.ability !== COUNTERS)
     for (const permanent of move.ability === 'blink'
       ? untapped.slice(1)
       : untapped)
@@ -426,18 +441,18 @@ function quietCopy(game: SisayGame): SisayGame {
 /** A round from this position, by a search on copies: for 'mana', one that comes back to the same pieces with more
  *  mana (after a setup); for 'damage', one that comes back to the start with the opponents lower. A position is
  *  searched once (SisayGame.roundsFound). */
-function findRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
-  if (goal === 'damage' && !hasDamageAbility(game)) return null;
+function findRound(game: SisayGame, goal: Goal): Round | null {
+  if (goal !== 'mana' && !hasProgressAbility(game, goal)) return null;
   // (the damage round is looked for with mana to spare: which sources are tapped does not matter, only the pieces)
   const key =
     goal === 'mana'
       ? `mana|${loopPositionKey(game)}`
-      : `damage|${game.turn}:${game.battlefield.map((permanent) => permanent.card.name).join('|')}:${piecesState(game)}`;
+      : `${goal}|${game.turn}:${game.battlefield.map((permanent) => permanent.card.name).join('|')}:${piecesState(game)}`;
   if (game.roundsFound.has(key)) return game.roundsFound.get(key)!;
   const round =
     searchRound(game, goal, MOST_MOVES_IN_A_ROUND) ??
-    (goal === 'damage'
-      ? (rotationRound(game) ??
+    (goal !== 'mana'
+      ? (rotationRound(game, goal) ??
         searchRound(game, goal, MOST_MOVES_IN_A_LONG_DAMAGE_ROUND))
       : null);
   game.roundsFound.set(key, round);
@@ -448,10 +463,10 @@ function findRound(game: SisayGame, goal: 'mana' | 'damage'): Round | null {
  *  (too wide with many untappers). One of them, C, starts tapped (the setup: it untaps a land). Each round: the
  *  damage, A untaps its source, B untaps A and C, C untaps B. Checked on a copy: two rounds come back to the same
  *  pieces with the opponents lower. */
-function rotationRound(game: SisayGame): Round | null {
+function rotationRound(game: SisayGame, goal: Goal): Round | null {
   const pieces = loopPieces(game);
   const damageSource = pieces.find((piece) =>
-    loopAbilitiesOf(game, piece).some(isDamageAbility),
+    loopAbilitiesOf(game, piece).some((name) => isProgressAbility(name, goal)),
   );
   const land = game.battlefield.find(
     (permanent) => permanent.land !== null && !pieces.includes(permanent),
@@ -469,7 +484,9 @@ function rotationRound(game: SisayGame): Round | null {
   });
   if (rotating.length < 3) return null;
   const [first, second, third] = rotating.map((piece) => piece.card.name);
-  const damage = loopAbilitiesOf(game, damageSource).find(isDamageAbility)!;
+  const damage = loopAbilitiesOf(game, damageSource).find((name) =>
+    isProgressAbility(name, goal),
+  )!;
   const move = (source: string, ability: string, targets: string[]) => ({
     source,
     ability,
@@ -492,21 +509,34 @@ function rotationRound(game: SisayGame): Round | null {
     const before = positionOf(copy);
     if (!playMoves(copy, round.repeat)) return null;
     const after = positionOf(copy);
-    if (after.pieces !== start.pieces || after.life >= before.life) return null;
+    if (after.pieces !== start.pieces || !isProgress(before, after, goal))
+      return null;
   }
   return round;
 }
 
-/** Does a permanent of ours deal damage in a round (Mount Doom, Deathrite)? */
-function hasDamageAbility(game: SisayGame): boolean {
+/** Is this the ability a round of this goal repeats (Mount Doom's damage, Deathrite's drain, Katilda's counters)? */
+const isProgressAbility = (abilityName: string, goal: Goal) =>
+  goal === 'counters' ? abilityName === COUNTERS : isDamageAbility(abilityName);
+
+/** Did a damage or counters round get somewhere: the opponents lower, more counters? */
+const isProgress = (before: Position, after: Position, goal: Goal) =>
+  goal === 'counters'
+    ? after.counters > before.counters
+    : after.life < before.life;
+
+/** Does a permanent of ours have the ability a round of this goal repeats? */
+function hasProgressAbility(game: SisayGame, goal: Goal): boolean {
   return game.battlefield.some((permanent) =>
-    loopAbilitiesOf(game, permanent).some(isDamageAbility),
+    loopAbilitiesOf(game, permanent).some((name) =>
+      isProgressAbility(name, goal),
+    ),
   );
 }
 
 function searchRound(
   game: SisayGame,
-  goal: 'mana' | 'damage',
+  goal: Goal,
   mostMoves: number,
 ): Round | null {
   let positionsTried = 0;
@@ -530,10 +560,7 @@ function searchRound(
     }
     return null;
   };
-  const roundEndingHere = (
-    reached: Position,
-    goal: 'mana' | 'damage',
-  ): Round | null => {
+  const roundEndingHere = (reached: Position, goal: Goal): Round | null => {
     // a round may start after a setup (the moves before it); a short damage round comes back to the start
     const lastStart =
       goal === 'mana' || mostMoves > MOST_MOVES_IN_A_ROUND
@@ -547,7 +574,7 @@ function searchRound(
           ? reached.mana > before.mana &&
             reached.life <= before.life &&
             reached.ourLife >= before.ourLife
-          : reached.life < before.life;
+          : isProgress(before, reached, goal);
       if (isRound)
         return { setup: path.slice(0, start), repeat: path.slice(start) };
     }
@@ -641,7 +668,8 @@ export function goForTheLoops(game: SisayGame): boolean {
     searchWithSisay(game, manaRound.repeat);
     if (playDamageRounds(game, manaRound.repeat)) return;
     const supply: ManaSupply = { round: manaRound.repeat };
-    if (addUntappers(game, supply)) {
+    const hasNewUntappers = addUntappers(game, supply);
+    if (hasNewUntappers) {
       // (the new untappers are pieces too, kept out of payments; a mana round that lost a piece is looked for again)
       const isWon = withPiecesKept(game, () => {
         if (!worksFromHere(game, supply.round)) {
@@ -653,6 +681,8 @@ export function goForTheLoops(game: SisayGame): boolean {
       });
       if (isWon) return;
     }
+    // no damage round: Katilda's endless counters, then the attack (C2k)
+    if (withPiecesKept(game, () => playCounterRounds(game, supply))) return;
     playDrawOut(game, manaRound.repeat);
   });
   return true;
@@ -929,15 +959,61 @@ function creatureForIorethsCounter(game: SisayGame): Permanent | null {
   );
 }
 
+/** How many counters "endless" counters are when the rounds are shortcut. */
+const ENDLESS_COUNTERS = 1000;
+const COUNTER_ROUNDS_PLAYED_FOR_REAL = 3;
+
+/** Katilda's counters for ever (Pontus, 2026-12-07): her ability untapped by Ioreth's copies (she is a legendary
+ *  creature, so Ioreth and Marvin taking turns is enough). Three rounds for real, then each creature gets
+ *  ENDLESS_COUNTERS; the attack (combat, Samut's haste) does the rest. True when the counters were made. */
+function playCounterRounds(game: SisayGame, supply: ManaSupply): boolean {
+  if (!game.isOnBattlefield(KATILDA)) return false;
+  if (!worksFromHere(game, supply.round)) {
+    const found = findRound(game, 'mana');
+    if (!found || !playMoves(game, found.setup)) return false;
+    supply.round = found.repeat;
+  }
+  const manaRound = supply.round;
+  game.isLookingForCounters = true;
+  const before = game.loopPieceNames;
+  game.loopPieceNames = [...before, KATILDA];
+  try {
+    const withMana = quietCopy(game);
+    for (let rounds = 0; rounds < MANA_ROUNDS_BEFORE_DAMAGE_SEARCH; rounds++)
+      playMoves(withMana, manaRound);
+    const counterRound = findRound(withMana, 'counters');
+    if (!counterRound) return false;
+    if (!playMoves(game, counterRound.setup)) return false;
+    for (let round = 0; round < COUNTER_ROUNDS_PLAYED_FOR_REAL; round++) {
+      const canPlayRound = () =>
+        worksFromHere(game, [...counterRound.repeat, ...manaRound]);
+      if (!makeManaUntil(game, manaRound, canPlayRound)) return false;
+      const countersBefore = positionOf(game).counters;
+      if (!playMoves(game, counterRound.repeat)) return false;
+      if (positionOf(game).counters <= countersBefore) return false;
+    }
+    for (const creature of game.creatures())
+      game.addCounters(creature, ENDLESS_COUNTERS);
+    game.sayHighlight(
+      `endless +1/+1 counters: ${describeMoves(counterRound.repeat)}, repeated`,
+    );
+    game.madeEndlessCounters = true;
+    return true;
+  } finally {
+    game.isLookingForCounters = false;
+    game.loopPieceNames = before;
+  }
+}
+
 /** Katilda (fetched if needed) puts a +1/+1 counter on each creature: each gets the Cauldron's Ioreth. */
 function putKatildasCounters(game: SisayGame, supply: ManaSupply): boolean {
   if (!game.isOnBattlefield(KATILDA)) fetchWithSisay(game, KATILDA, supply);
   const katilda = game.findPermanent(KATILDA);
   if (!katilda) return false;
   const canActivate = () =>
-    canActivateNow(game, game.findPermanent(KATILDA), 'counters');
+    canActivateNow(game, game.findPermanent(KATILDA), COUNTERS);
   if (!makeManaFrom(game, supply, canActivate)) return false;
-  return game.activateAbility(katilda, 'counters');
+  return game.activateAbility(katilda, COUNTERS);
 }
 
 // ================================================================ the Deadpool draw-out

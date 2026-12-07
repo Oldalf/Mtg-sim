@@ -25,6 +25,7 @@ import {
 } from '../cards';
 import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
+import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
 import { DEADPOOL } from '../../../engine/card-rules/copies';
 import {
   abilityNamed,
@@ -716,6 +717,37 @@ export function runSisayTests(): boolean {
       'loops: Mount Doom earthbent by Deadpool as Badgermole Cub: Ioreth and Marvin untap it for ever',
       loopResult(game),
       [true, [0, 0, 0]],
+    );
+  }
+
+  // ---------------------------------------------------------------- combat (C2k)
+  /** Squirrels with this many +1/+1 counters, ready to attack, and the opponents after the goldfish combat. */
+  const lifeAfterAttack = (squirrels: number, counters: number) => {
+    const game = board([], [], [], { combat_safety: -1000 }); // (no crackback worry)
+    for (let i = 0; i < squirrels; i++)
+      for (const token of game.createTokens(SQUIRREL)) {
+        token.sick = false;
+        token.counters = counters;
+      }
+    playGoldfishCombat(game);
+    return game.life;
+  };
+  check(
+    'combat: each opponent blocks one attacker sent at it, an attacker hits its own opponent only (5 or 6 Squirrels of 50)',
+    [lifeAfterAttack(5, 49), lifeAfterAttack(6, 49)],
+    [
+      [0, 0, 40],
+      [0, 0, 0],
+    ],
+  );
+  {
+    // Ioreth and Marvin take turns untapping Katilda (a legend): endless counters
+    const game = treasureBoard([IORETH, MARVIN, KATILDA], []);
+    goForTheLoops(game);
+    check(
+      "loops: no damage round: Katilda's counters for ever, Ioreth and Marvin untapping her",
+      [game.madeEndlessCounters, game.findPermanent(SISAY)!.counters >= 1000],
+      [true, true],
     );
   }
 

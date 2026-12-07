@@ -132,6 +132,7 @@ export class SisayGame extends CreatureDeckGame {
     return {
       loop: this.wonWithLoop ? 1 : 0,
       drawOut: this.wonWithDrawOut ? 1 : 0,
+      counters: this.madeEndlessCounters ? 1 : 0,
     };
   }
 
@@ -149,6 +150,10 @@ export class SisayGame extends CreatureDeckGame {
   roundsFound = new Map<string, Round | null>();
   /** The turn and battlefield the loops were last played on (loops.ts plays them once per board). */
   boardLoopsWerePlayedOn: string | null = null;
+  /** While Katilda's counter rounds are looked for: her 'counters' is a loop ability (loops.ts). */
+  isLookingForCounters = false;
+  /** Did the loops make endless +1/+1 counters this game (Katilda: the combat win, C2k)? */
+  madeEndlessCounters = false;
   /** While the Deadpool draw-out is played: Deadpool exchanges text boxes with Sisay as he enters. */
   isDeadpoolExchangingWithSisay = false;
   /** While the draw-out fetches its pieces: the legend Sisay fetches, or null for the fetch order. */

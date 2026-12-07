@@ -121,6 +121,18 @@ Pontus's game 2 and the Discord's lines: Gran-Gran loots whenever she becomes ta
 
 The new list: fastest win turn 4, a quarter of its wins by combat (C2k models that line properly), holding 1+ protection by turn 10 55.2%. It is still well behind the classic list.
 
+## After C2k (combat, 2026-12-07)
+
+Pontus's rule: each opponent blocks one attacker sent at it (the setting `blockers_per_opponent`, 1); an attacker's damage goes to its own opponent only, and the biggest attackers go at the opponents closest to dead first. With endless mana and no damage round, Katilda's counters for ever (Ioreth's copies untap her; Ioreth and Marvin taking turns is enough, she is a legendary creature), then the attack: six attackers with haste (Samut) or no summoning sickness kill all three.
+
+| Win by turn (500 games) | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| Classic (8 s) | 44.6 | 70.6 | 86.2 | 92.4 | 95.6% |
+| New list after C2j | 18.8 | 38.2 | 50.4 | 64.8 | 77.0% |
+| New list after C2k (100 s) | 24.4 | 46.4 | 64.0 | 77.2 | 87.8% |
+
+The new list: 11.2% of its wins after endless counters, a third of its wins in combat, holding 1+ protection by turn 10 60.8%.
+
 ## Pontus's game 1 (`logs/game_1_ioreth_marvin_no_prot.txt`, 2026-12-07)
 
 On the draw, no mulligan: Esika, Tundra, Enlightened Tutor, Volcanic Island, Mana Confluence, Scrubland, Relic of Legends. A turn-4 win: T1 Mox Amber and Enlightened Tutor for Sol Ring; T2 Sisay; T3 Relic of Legends and Sisay's search; T4 Shang-Chi and Ioreth, then Ioreth, Marvin and Shang-Chi make the mana for Derevi, Selvala, Emiel and Mount Doom.
@@ -147,7 +159,6 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 
 ## Open
 
-- C2k: combat for the new list (Katilda's endless counters, Samut, a wide board; no trample or evasion). How the opponents block: Pontus's call.
 - The Deathrite line with only Ioreth and Marvin: as counted, one untap is short each round (Deathrite isn't legendary); Pontus isn't sure either. It works with three copies.
 - An earthbent land's return to the battlefield when it dies; Badgermole's extra {G} doesn't follow Deadpool's text box.
 - A third list (Swaney's next upgrade: another "untap two creatures" card) once these two work.

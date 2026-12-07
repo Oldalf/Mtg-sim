@@ -6,6 +6,7 @@ export const CFG: Config = {
   max_turn: 10, // cEDH: games are short
   win_dead: 3,
   combat_safety: 10,
+  blockers_per_opponent: 1, // each opponent blocks one attacker sent at it (Pontus, 2026-12-07)
   opponents_end_step: true, // Sisay is activated at the end of the opponents' turns
   fetch_order: 1, // fetch-order.ts
   hold_wubrg: 0, // never: 15 points better by turn 6 than 1 (C2f, 500 games)
@@ -13,6 +14,8 @@ export const CFG: Config = {
 
 /** What Sisay's settings mean (the app's tooltips); the shared ones are in engine/run/setting-descriptions.ts. */
 export const SETTING_DESCRIPTIONS: Record<string, string> = {
+  blockers_per_opponent:
+    'How many of the ground attackers sent at it each goldfish opponent blocks (the biggest); an attacker deals its damage to its own opponent only.',
   win_dead:
     'Win when this many opponents are at 0 life (3 = all of them). A pod always needs every other player dead.',
   fetch_order:
