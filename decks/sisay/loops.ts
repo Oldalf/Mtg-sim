@@ -17,13 +17,18 @@
  * the opponents draw their libraries out. Goldfish games only for now (a pod's table would deal every card).
  *
  * A piece's mana is never spent on a cost while a round is played (SisayGame.loopPieceNames): an untapper tapped for
- * mana would break the round.
+ * mana would break the round. Shang-Chi's mana (only for creatures' abilities) counts in a round: Ioreth and Marvin
+ * untapping him and each other make endless mana for Sisay's search, Emiel's blink and Selvala. What he taps for
+ * before an untap goes into the pool and may pay anything (an overstatement: Sisay fetches Selvala first).
  */
 import { rulesOf } from '../../engine/card-rules/card-rules';
 import { DEADPOOL } from '../../engine/card-rules/copies';
 import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
 import { Cost } from '../../engine/cards/cards';
-import { abilityOfPermanent } from '../../engine/game/activated-abilities';
+import {
+  abilityOfPermanent,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
 import { Permanent } from '../../engine/game/game-types';
 import {
   RANGER_CAPTAIN,
@@ -63,7 +68,6 @@ const DAMAGE_ROUNDS_PLAYED_FOR_REAL = 3;
 /** The damage round is looked for with mana to spare: this many mana rounds first (on a copy). */
 const MANA_ROUNDS_BEFORE_DAMAGE_SEARCH = 10;
 const MOST_SISAY_SEARCHES = 10;
-const SISAY_SEARCH_COST = Cost.parse('{W}{U}{B}{R}{G}');
 
 // ================================================================ the pieces
 /** The loop abilities a permanent has now: its own, and for Marvin those of our other creatures. */
@@ -109,12 +113,28 @@ export function mayHaveLoop(game: SisayGame): boolean {
 }
 
 // ================================================================ a position
-/** How much mana a source makes in one tap ('A3' three, '+WG' two, 'C2' two, others one). */
+/** How much mana a source makes in one tap ('A3' three, '+WG' two, 'C2' and Shang-Chi's 'AA' two, others one). */
 function manaAmount(kind: string): number {
+  if (kind === 'AA') return 2;
   const counted = /^[AC](\d+)$/.exec(kind);
   if (counted) return Number(counted[1]);
   if (kind.startsWith('+')) return kind.length - 1;
   return 1;
+}
+
+/** What a source makes for a creature's ability (Shang-Chi's mana counts), or null. */
+function manaKindForAbilities(
+  game: SisayGame,
+  permanent: Permanent,
+  ignoreSick = false,
+): string | null {
+  const wasPaying = game.isPayingForCreatureAbility;
+  game.isPayingForCreatureAbility = true;
+  try {
+    return game.manaSourceKind(permanent, ignoreSick);
+  } finally {
+    game.isPayingForCreatureAbility = wasPaying;
+  }
 }
 
 /** The mana we could have now: the pool, and what our untapped sources (not the pieces) make. */
@@ -122,7 +142,7 @@ function manaAvailable(game: SisayGame): number {
   let mana = Object.values(game.pool).reduce((total, amount) => total + amount);
   for (const permanent of game.battlefield) {
     if (permanent.tapped) continue;
-    const kind = game.manaSourceKind(permanent);
+    const kind = manaKindForAbilities(game, permanent);
     if (kind !== null) mana += manaAmount(kind);
   }
   return mana;
@@ -167,15 +187,28 @@ const positionOf = (game: SisayGame): Position => ({
 });
 
 // ================================================================ moves
-/** Our three biggest mana sources, biggest first. */
+/** Does a source of this kind make mana of any colour ('A', 'A3', Shang-Chi's 'AA')? */
+const makesAnyColour = (kind: string) => /^A(\d+|A)?$/.test(kind);
+
+/** Our three biggest mana sources: those that make two or more of any colour first (Selvala before a bigger Gaea's
+ *  Cradle: Mount Doom needs {B}{R}, and the search keeps the first round it finds), then the biggest. */
 function biggestManaSources(game: SisayGame): Permanent[] {
-  const sources: { permanent: Permanent; amount: number }[] = [];
+  const sources: { permanent: Permanent; amount: number; isAny: boolean }[] =
+    [];
   for (const permanent of game.battlefield) {
-    const kind = game.manaSourceKind(permanent, true);
-    if (kind !== null) sources.push({ permanent, amount: manaAmount(kind) });
+    const kind = manaKindForAbilities(game, permanent, true);
+    if (kind !== null)
+      sources.push({
+        permanent,
+        amount: manaAmount(kind),
+        isAny: makesAnyColour(kind) && manaAmount(kind) >= 2,
+      });
   }
   return sources
-    .sort((first, second) => second.amount - first.amount)
+    .sort(
+      (first, second) =>
+        +second.isAny - +first.isAny || second.amount - first.amount,
+    )
     .slice(0, 3)
     .map((source) => source.permanent);
 }
@@ -241,8 +274,8 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
     for (const permanent of move.ability === 'blink'
       ? untapped.slice(1)
       : untapped)
-      if (!permanent.tapped && game.manaSourceKind(permanent) !== null)
-        game.tap(permanent, 'N');
+      if (!permanent.tapped && manaKindForAbilities(game, permanent) !== null)
+        tapForAbilities(game, permanent);
   game.plannedUntap = move.untapOnEnter;
   try {
     const isActivated = game.activateAbility(
@@ -256,6 +289,28 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
   } finally {
     game.plannedUntap = null;
   }
+}
+
+/** Taps a source for its mana, Shang-Chi's too. */
+function tapForAbilities(game: SisayGame, permanent: Permanent): void {
+  const wasPaying = game.isPayingForCreatureAbility;
+  game.isPayingForCreatureAbility = true;
+  try {
+    game.tap(permanent, 'N');
+  } finally {
+    game.isPayingForCreatureAbility = wasPaying;
+  }
+}
+
+/** Can this ability of ours be activated now, its mana paid (Shang-Chi's counts for a creature)? */
+function canActivateNow(
+  game: SisayGame,
+  permanent: Permanent | null,
+  abilityName: string,
+  chosen: Permanent[] = [],
+): boolean {
+  const ability = permanent && abilityOfPermanent(game, permanent, abilityName);
+  return !!ability && canActivateAbility(game, permanent, ability, chosen);
 }
 
 function playMoves(game: SisayGame, moves: LoopMove[]): boolean {
@@ -382,7 +437,7 @@ function searchWithSisay(game: SisayGame, manaRound: LoopMove[]): void {
   for (let searches = 0; searches < MOST_SISAY_SEARCHES; searches++) {
     const sisay = game.sisay();
     if (!sisay || !game.sisayCanSearch()) return;
-    const canPay = () => game.canPay(SISAY_SEARCH_COST, true);
+    const canPay = () => canActivateNow(game, game.sisay(), 'search');
     if (!makeManaUntil(game, manaRound, canPay)) return;
     if (!game.activateAbility(sisay, 'search')) return;
   }
@@ -426,9 +481,10 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
   for (let round = 0; round < DAMAGE_ROUNDS_PLAYED_FOR_REAL; round++) {
     if (game.hasWon()) return true;
     const before = positionOf(game);
+    // with mana to start the next mana round after it (Selvala's {G}: a round that spends it all stops the loop)
     const canPlayRound = () =>
       piecesState(game) === damageRoundStart &&
-      worksFromHere(game, damageRound.repeat);
+      worksFromHere(game, [...damageRound.repeat, ...manaRound]);
     if (!makeManaUntil(game, manaRound, canPlayRound)) return false;
     if (!playMoves(game, damageRound.repeat)) return false;
     const after = positionOf(game);
@@ -474,7 +530,7 @@ export function playDrawOut(game: SisayGame, manaRound: LoopMove[]): boolean {
 }
 
 /** Sisay fetches what the draw-out lacks: Emiel, a legend that silences (when no Silence effect is at hand), then
- *  Deadpool last (his exchange would cost Sisay her search). */
+ *  Deadpool last (his exchange would cost Sisay her search); a Deadpool in hand is cast instead. */
 function fetchDrawOutPieces(game: SisayGame, manaRound: LoopMove[]): void {
   const wanted: string[] = [];
   if (!game.isOnBattlefield(EMIEL)) wanted.push(EMIEL);
@@ -482,10 +538,11 @@ function fetchDrawOutPieces(game: SisayGame, manaRound: LoopMove[]): void {
     const legend = SILENCE_LEGENDS.find((name) => canSisayFetch(game, name));
     if (legend) wanted.push(legend);
   }
-  if (!game.isOnBattlefield(DEADPOOL)) wanted.push(DEADPOOL);
+  const deadpoolInHand = game.hand.find((card) => card.name === DEADPOOL);
+  if (!game.isOnBattlefield(DEADPOOL) && !deadpoolInHand) wanted.push(DEADPOOL);
   for (const name of wanted) {
     if (!canSisayFetch(game, name)) return;
-    const canPay = () => game.canPay(SISAY_SEARCH_COST, true);
+    const canPay = () => canActivateNow(game, game.sisay(), 'search');
     if (!makeManaUntil(game, manaRound, canPay)) return;
     game.legendToFetch = name;
     try {
@@ -493,6 +550,11 @@ function fetchDrawOutPieces(game: SisayGame, manaRound: LoopMove[]): void {
     } finally {
       game.legendToFetch = null;
     }
+  }
+  if (deadpoolInHand && game.hand.includes(deadpoolInHand)) {
+    const cost = game.effectiveCost(deadpoolInHand);
+    if (makeManaUntil(game, manaRound, () => game.canPay(cost)))
+      game.castPerm(deadpoolInHand);
   }
 }
 
@@ -546,10 +608,18 @@ function playDrawRound(game: SisayGame, manaRound: LoopMove[]): boolean {
   const librariesBefore = game.opponentLibrarySizes.slice();
   const pay = (cost: Cost) =>
     makeManaUntil(game, manaRound, () => game.canPay(cost, true));
+  const payAbility = (
+    permanent: Permanent,
+    abilityName: string,
+    chosen: Permanent[] = [],
+  ) =>
+    makeManaUntil(game, manaRound, () =>
+      canActivateNow(game, permanent, abilityName, chosen),
+    );
   if (game.sisay()?.textBoxOf?.name !== DEADPOOL) {
     const emiel = game.findPermanent(EMIEL);
     const deadpool = game.findPermanent(DEADPOOL);
-    if (!emiel || !deadpool || !pay(game.abilityManaCost(emiel, 'blink')!))
+    if (!emiel || !deadpool || !payAbility(emiel, 'blink', [deadpool]))
       return false;
     game.isDeadpoolExchangingWithSisay = true;
     try {
@@ -560,7 +630,7 @@ function playDrawRound(game: SisayGame, manaRound: LoopMove[]): boolean {
   }
   const sisay = game.sisay();
   if (sisay?.textBoxOf?.name !== DEADPOOL) return false;
-  if (!pay(game.abilityManaCost(sisay, DEADPOOL_SACRIFICE)!)) return false;
+  if (!payAbility(sisay, DEADPOOL_SACRIFICE)) return false;
   if (!game.activateAbility(sisay, DEADPOOL_SACRIFICE)) return false;
   const sisayCard = game.command.find((card) => card.name === SISAY);
   if (!sisayCard) return false;

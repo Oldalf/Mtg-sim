@@ -79,7 +79,9 @@ export function activateAbility(
   if (ability.tapsIt) permanent.tapped = true;
   if (
     ability.manaCost &&
-    !game.pay(manaCostNow(game, permanent, ability.manaCost))
+    !whilePayingFor(game, permanent, () =>
+      game.pay(manaCostNow(game, permanent, ability.manaCost!)),
+    )
   ) {
     if (ability.tapsIt) permanent.tapped = false;
     return false;
@@ -155,6 +157,22 @@ export function useOurLoyaltyAbilities(game: GameCore): void {
   }
 }
 
+/** Runs a payment for an ability of this permanent: if it is a creature, mana only creature abilities may spend
+ *  counts (Shang-Chi: GameCore.isPayingForCreatureAbility). */
+export function whilePayingFor<T>(
+  game: GameCore,
+  permanent: Permanent,
+  pay: () => T,
+): T {
+  const wasPaying = game.isPayingForCreatureAbility;
+  game.isPayingForCreatureAbility = permanent.isCreature;
+  try {
+    return pay();
+  } finally {
+    game.isPayingForCreatureAbility = wasPaying;
+  }
+}
+
 /** Can we pay the ability's mana (checked without paying), not counting the permanent's own mana when {T} is part
  *  of the cost? */
 function canPayWithoutTappingIt(
@@ -164,10 +182,8 @@ function canPayWithoutTappingIt(
 ): boolean {
   const wasTapped = permanent.tapped;
   if (ability.tapsIt) permanent.tapped = true;
-  const canPay = game.pay(
-    manaCostNow(game, permanent, ability.manaCost!),
-    false,
-    false,
+  const canPay = whilePayingFor(game, permanent, () =>
+    game.pay(manaCostNow(game, permanent, ability.manaCost!), false, false),
   );
   permanent.tapped = wasTapped;
   return canPay;
@@ -191,7 +207,15 @@ function manaCostNow(
   permanent: Permanent,
   manaCost: string,
 ): Cost {
-  const cost = Cost.parse(manaCost);
+  let cost = Cost.parse(manaCost);
+  // Agatha's Soul Cauldron: a creature's ability may be paid with mana of any colour, so its colours count as generic
+  if (
+    permanent.isCreature &&
+    game.battlefield.some(
+      (source) => rulesOf(source.card)?.letsCreatureAbilitiesSpendAnyColour,
+    )
+  )
+    cost = new Cost(cost.manaValue);
   if (!game.mayHaveStaticEffects) return cost;
   let reduction = 0;
   let isAtLeastOneMana = false;

@@ -59,7 +59,7 @@ function canMake(
   if (kind === 'UB') return colour === 'U' || colour === 'B';
   if (isFilterKind(kind)) return FILTER_COLOURS[kind].includes(colour);
   if (kind === 'GU') return colour === 'G' || colour === 'U';
-  if (/^A\d+$/.test(kind)) return true;
+  if (/^A\d+$/.test(kind) || kind === 'AA') return true;
   if (kind.startsWith('+')) return kind.includes(colour);
   return kind.includes('/') && kind.includes(colour);
 }
@@ -68,7 +68,8 @@ function canMake(
 function manaOf(game: GameCore<unknown>, permanent: Permanent): number {
   const kind = game.manaSourceKind(permanent) ?? '';
   let mana = 1;
-  if (kind === 'C2' || kind === 'UB' || kind === 'GU') mana = 2;
+  if (kind === 'C2' || kind === 'UB' || kind === 'GU' || kind === 'AA')
+    mana = 2;
   else if (/^[CA]\d+$/.test(kind)) mana = parseInt(kind.slice(1), 10);
   else if (kind.startsWith('+')) mana = kind.length - 1;
   if (permanent.land !== null) {

@@ -371,5 +371,56 @@ export function runSisayTests(): boolean {
     );
   }
 
+  // ---------------------------------------------------------------- C2h: the kill turn
+  const SHANG_CHI = 'Shang-Chi, Master of Kung Fu';
+  {
+    // Pontus's game 1, turn 2: Sol Ring paid with Tundra left no white for Sisay
+    const game = board(['Tundra', 'Volcanic Island'], ['Sol Ring']);
+    game.command = cards([SISAY]);
+    game.castPerm(game.hand[0]);
+    check(
+      'while Sisay waits, generic mana is not paid with the only white source',
+      game.battlefield
+        .filter((permanent) => permanent.tapped)
+        .map((permanent) => permanent.card.name),
+      ['Volcanic Island'],
+    );
+  }
+  {
+    const game = board([...BASICS], [DEADPOOL]);
+    check(
+      'Deadpool is not cast as a creature (only in the draw-out)',
+      buildCandidates(game, false).length,
+      0,
+    );
+  }
+  {
+    const game = board([SISAY, "Agatha's Soul Cauldron"]);
+    const cost = game.abilityManaCost(game.sisay()!, 'search')!;
+    check(
+      "Agatha's Soul Cauldron: Sisay's WUBRG may be paid with any mana",
+      [cost.generic, cost.manaValue],
+      [5, 5],
+    );
+  }
+  {
+    // no lands: Ioreth and Marvin untap each other and Shang-Chi, whose mana pays Sisay's searches
+    const library = [SELVALA, DEREVI, EMIEL, MOUNT_DOOM];
+    const withShangChi = board([SISAY, IORETH, MARVIN, SHANG_CHI], [], library);
+    const without = board(
+      [SISAY, IORETH, MARVIN, 'Tyvar, Jubilant Brawler'],
+      [],
+      library,
+    );
+    check(
+      "Shang-Chi's mana for creatures' abilities: with Ioreth and Marvin, endless searches and the kill; without him none",
+      [loopResult(withShangChi), loopResult(without)],
+      [
+        [true, [0, 0, 0]],
+        [false, [40, 40, 40]],
+      ],
+    );
+  }
+
   return allPassed;
 }

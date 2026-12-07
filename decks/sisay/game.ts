@@ -38,7 +38,11 @@ import {
 } from './fetch-order';
 
 const SAMUT = "Samut, Hazoret's Champion";
-import { buildCandidates, buildEndStepCandidates } from './candidates';
+import {
+  LOOP_SCORE,
+  buildCandidates,
+  buildEndStepCandidates,
+} from './candidates';
 import { mayHaveLoop, type Round } from './loops';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -341,6 +345,14 @@ export class SisayGame extends CreatureDeckGame {
       : shortfall;
   }
 
+  /** While Sisay waits in the command zone, a source that can make white is tapped last for generic mana: Sol Ring
+   *  paid with Tundra left no white for her (Pontus's game 1, turn 2). */
+  override rankAdjust(short: string, kind: string, rank: number): number {
+    const isSisayWaiting = this.command.some((card) => card.name === SISAY);
+    const makesWhite = kind === 'W' || kind === 'A' || kind.includes('W');
+    return short === 'N' && isSisayWaiting && makesWhite ? rank + 1 : rank;
+  }
+
   /** The land Crop Rotation should find now, or null when it isn't worth a card: Gaea's Cradle with three creatures
    *  out, or Mount Doom when a loop may be on the board. */
   landWorthCropRotation(): CardDef | null {
@@ -373,6 +385,14 @@ export class SisayGame extends CreatureDeckGame {
   // ================================================================ candidates
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
+  }
+
+  /** The loops are tried before the planner compares plays: its look-ahead games skip them (they return false
+   *  there), so it would drop them whenever another play could be made. When they find nothing, the next play goes. */
+  override plan(options: number[], main2: boolean): number {
+    const candidates = this.orderedCandidates(main2);
+    const loops = options.find((i) => candidates[i].score === LOOP_SCORE);
+    return loops ?? super.plan(options, main2);
   }
 
   override opponentsEndStepCandidates(): Candidate[] {

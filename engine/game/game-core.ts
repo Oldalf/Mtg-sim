@@ -672,6 +672,10 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** Which source to tap first for a generic cost (N) can be adjusted by a deck: lower = tapped first. */
+  /** True while the mana of a creature's activated ability is paid (activated-abilities.ts): mana that only such
+   *  abilities may spend counts then (Shang-Chi). */
+  isPayingForCreatureAbility = false;
+
   rankAdjust(_short: string, _kind: string, rank: number): number {
     return rank;
   }

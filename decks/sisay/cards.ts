@@ -102,8 +102,8 @@ export const SILENCE_PERMANENTS = [
 ];
 export const SILENCE_SPELLS = ['Silence', 'Veil of Summer'];
 
-/** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers), and
- *  Imposter Mech (it can only copy an opponent's creature). */
+/** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers),
+ *  Imposter Mech (it can only copy an opponent's creature), and Deadpool (cast only for the draw-out). */
 export const HOLD = new Set<string>([
   'Flusterstorm',
   'Force of Negation',
@@ -124,6 +124,8 @@ export const HOLD = new Set<string>([
   'Touch the Spirit Realm',
   'Dismember',
   'Imposter Mech',
+  // only for the draw-out (loops.ts): as a body he costs 4 and 3 life a turn
+  'Deadpool, Trading Card',
 ]);
 
 /** Other cards with engine rules (engine/card-rules/untappers.ts, copies.ts), for the "played generically" note. */

@@ -511,6 +511,13 @@ export interface CardRules {
   /** On the battlefield: the mana it taps for, as GameCore.manaSourceKind names it ('W', 'C2'...), or null for none
    *  now (Legion's Landing: {W} once it has become Adanto). */
   manaSourceKind?(game: GameCore, permanent: Permanent): string | null;
+  /** Mana it taps for that is spent only on activated abilities of creatures (Shang-Chi: 'AA', two of one colour):
+   *  a source only while such an ability is paid (GameCore.isPayingForCreatureAbility). */
+  manaForCreatureAbilities?: string;
+  /** While it is on the battlefield, our creatures' activated abilities may be paid with mana of any colour as though
+   *  it were the colour they need (Agatha's Soul Cauldron): their coloured mana counts as generic
+   *  (activated-abilities.ts manaCostNow). */
+  letsCreatureAbilitiesSpendAnyColour?: boolean;
   /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
    *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
   onTappedForMana?(game: GameCore, permanent: Permanent): void;

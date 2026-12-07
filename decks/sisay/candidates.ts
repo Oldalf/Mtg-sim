@@ -51,7 +51,7 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
 };
 const CROP_ROTATION = 'Crop Rotation';
 /** The loops come before everything else. */
-const LOOP_SCORE = 99;
+export const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
 const SISAY_SEARCH_SCORE = 90;
 /** Summoner's Pact is cast once we can pay its {2}{G}{G} at the next upkeep with mana to spare. */
@@ -116,10 +116,13 @@ function addLoopCandidate(game: SisayGame, add: AddCandidate): void {
 function addSisaySearch(game: SisayGame, add: AddCandidate): void {
   const sisay = game.sisay();
   const search = sisay && abilityNamed(sisay, 'search');
-  if (sisay && search && canActivateAbility(game, sisay, search))
-    add(SISAY_SEARCH_SCORE, game.abilityManaCost(sisay, 'search')!, true, () =>
-      game.activateAbility(sisay, 'search'),
-    );
+  if (!sisay || !search || !canActivateAbility(game, sisay, search)) return;
+  // payable only with mana for creatures' abilities (Shang-Chi): the planner's check of the cost can't see that mana
+  const cost = game.abilityManaCost(sisay, 'search')!;
+  const costForPlanner = game.canPay(cost, true) ? cost : new Cost();
+  add(SISAY_SEARCH_SCORE, costForPlanner, true, () =>
+    game.activateAbility(sisay, 'search'),
+  );
 }
 
 /** The end step window of the opponents' turns: Sisay's search, then the instant tutors. */

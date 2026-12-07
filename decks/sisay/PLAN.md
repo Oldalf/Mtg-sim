@@ -30,7 +30,7 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - **Loops:** three rounds are played for real, then the rest is shortcut; the damage goes through `damageOpponent`. The draw-out: the opponents' libraries (92 cards at the start, one fewer each turn) are counted; one with none left is out. Goldfish games only for now.
 - **Sisay** goes to the command zone when she would go to the graveyard (a deck rule for now: the engine sends a dead commander to the graveyard).
 - **Counterspells, removal and protection** are held (no targets in a goldfish game). Imposter Mech is never cast.
-- **Not modelled:** Emiel's {G/W} counters, Shang-Chi's mana for creature abilities, Marvin copying mana abilities, Derevi tapping the opponents' permanents, Tyvar's -2, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Agatha's Soul Cauldron, Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, The Queen of Dale, Deafening Silence. Mana Vault is used once (its {4} untap in the upkeep is not modelled).
+- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Tyvar's -2, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, The Queen of Dale, Deafening Silence. Mana Vault is used once (its {4} untap in the upkeep is not modelled).
 
 ## How the AI plays
 
@@ -40,6 +40,9 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - **The planner's look-ahead** skips the loops (the real game tries them first): nine times faster, a few points slower (C2f).
 - **What to fetch:** Sisay, Green Sun's Zenith, Chord of Calling and the X searches take the first card of the fetch order they can find. A tutor to hand or top takes it when Sisay can't fetch it herself (not out, or it costs her power or more), else the card wanted most out.
 - **The loops** (`loops.ts`): when the board may hold a loop (Mount Doom or Sisay out, and two untappers, or a blink and a creature with an enter trigger), a depth-4 search on copies looks for a round that leaves the pieces as they were with more mana. With endless mana, Sisay fetches what she can first; then a Mount Doom round that lowers the opponents. The pieces' own mana is kept out of payments while a round is played. The loops are tried once per board (turn and battlefield): without a Mount Doom round, playing the mana again changed nothing and filled the log (one game had 1,293 blinks).
+- **The loops come first** (C2h): Sisay's `plan` takes the loop play before the planner compares plays (its look-ahead games skip the loops, so it dropped them whenever another play could be made). A damage round waits until a mana round still works after it (Selvala's {G}); the loop search tries sources of any colour first (Gaea's Cradle makes green only, Mount Doom needs {B}{R}).
+- **Shang-Chi** (C2h): his mana (two of one colour) pays our creatures' abilities: with Ioreth and Marvin untapping him and each other, endless mana for Sisay's search, Emiel's blink and Selvala. **Agatha's Soul Cauldron**: Sisay's WUBRG may be paid with any mana.
+- **Turn 2** (C2h): while Sisay waits in the command zone, white sources are tapped last for generic mana. **Deadpool** is held (cast only in the draw-out).
 - **The Deadpool draw-out** (`loops.ts`, C2g): when the loops find endless mana and no Mount Doom round, Sisay fetches what is missing (Emiel, then Lavinia or Teferi, Time Raveler when no Silence effect is at hand, Deadpool last: his exchange costs Sisay her search); a Silence effect is put in place (one out already works, Ranger-Captain is sacrificed, Silence or Veil of Summer is cast); then the rounds. Deadpool never exchanges outside this line.
 - **Ioreth and Marvin alone don't kill:** Ioreth's second untap is for two legendary *creatures*, so Mount Doom (a land) needs the "untap one" the mana round already uses. The classic list wins from there by fetching Derevi and Emiel (a test checks this).
 
@@ -83,6 +86,26 @@ Classic list, 500 games, full power (16 s; Gale 9 s):
 
 15.6% of the wins are the draw-out (`--diag`), mostly on turns the game was won anyway: within the noise (±2). Game 7 of `--trace 7`: Mount Doom out, but the endless mana was green only (Gaea's Cradle) and Mount Doom needs {B}{R}: the draw-out under Teferi, Time Raveler won instead. Tutors before a win 2.42 (1.93 after C2f).
 
+## After C2h (the kill turn, 2026-12-07)
+
+Classic list, 500 games, eco (25 s):
+
+| Win by turn | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| After C2g | 37.0 | 63.6 | 82.6 | 89.6 | 93.4% |
+| After C2h | 45.2 | 70.6 | 85.6 | 91.0 | 94.9% |
+| The same, holding 1+ protection | | | 65.0 | | 73.6% |
+
+The slow tail (90th percentile) is turn 9 (no win by turn 10 before); 1.84 tutors before a win; the draw-out 1.1% of the wins (most boards that lacked a Mount Doom round now find one). The biggest gain was the loops being taken at all when other plays were possible.
+
+## Pontus's game 1 (`logs/game_1_ioreth_marvin_no_prot.txt`, 2026-12-07)
+
+On the draw, no mulligan: Esika, Tundra, Enlightened Tutor, Volcanic Island, Mana Confluence, Scrubland, Relic of Legends. A turn-4 win: T1 Mox Amber and Enlightened Tutor for Sol Ring; T2 Sisay; T3 Relic of Legends and Sisay's search; T4 Shang-Chi and Ioreth, then Ioreth, Marvin and Shang-Chi make the mana for Derevi, Selvala, Emiel and Mount Doom.
+
+- **Rules slips** (Pontus had read Sisay's search as "mana value up to her power"): on T3 she was 2/2 (Mox Amber and the Cauldron are colourless) and could only find mana value 0 or 1, so Agatha's Soul Cauldron (2) was not a legal fetch, nor Shang-Chi (2) on T4. Mana Confluence is tapped twice without an untap; Sisay's power bonus is one too high at the end; Mount Doom is exiled and returned (Emiel blinks creatures only: Derevi untapping it is the legal way, and he had both). A legal line likely still wins on turn 4 (Ragavan on T3 makes Sisay 3/3).
+- **What it showed:** the Ioreth, Marvin and Shang-Chi loop (now modelled), Agatha's Soul Cauldron paying WUBRG with Sol Ring (now modelled), and two AI misplays: Relic over Sisay on turn 2 (the payment), Deadpool cast as a creature (both fixed).
+- **`--analyze`** (the AI with his hand and draws, 200 runs, eco): before C2h 0% by turn 4, 64% by turn 5; after C2h 100% by turn 5. Turn 4 isn't reachable there: in the log's order Ioreth and Shang-Chi come late, and his turn 4 used the two slips.
+
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 
 Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ protection we could cast 18.7 / 43.3%, holding 2+ 7.3 / 23.3%. Interaction held up at the end of turn 2 / 4 / 6: 29 / 58 / 72% of the games still going. Tutors cast before a win: 1.97 on average. Wins without the Mount Doom loop: none. The protection counted here is wider than the second number's counterspells (it adds Deflecting Swat, Veil of Summer, Silence, instant removal), so 43.3% here against 38.4% for the second number.
@@ -101,6 +124,8 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 - Gemstone Caverns' luck counter (it makes colourless only).
 - A dead commander goes to the graveyard in the engine; Sisay's deck sends her to the command zone itself (an engine gap: it may move other decks, ask first).
 - The draw-out in a pod (the table would deal every card).
+- Holding protection for the win turn; turn 3 of game 1 (the AI casts Esika where Sisay could search).
+- The draw-out's rounds may still spend Selvala's {G} (as the damage rounds did before C2h).
 - Gemstone Caverns' pregame action (Pontus, 2026-12-07): when not on the play, it may start on the battlefield with a luck counter by exiling a card from the opening hand. With the card ranking later: which card is the weakest to exile, interaction counted (sometimes worth keeping, sometimes worth the Caverns).
 - C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate).
 - Traced games against Pontus's play, when he has logs.

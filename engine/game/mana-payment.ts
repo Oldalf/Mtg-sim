@@ -85,6 +85,13 @@ function extraRank(short: string, sourceKind: string): number | null {
   }
   if (sourceKind === 'GU')
     return short === 'G' || short === 'U' ? 1 : short === 'N' ? 5 : null; // Simic Growth Chamber: both
+  if (sourceKind === 'AA')
+    // two of one colour (Shang-Chi): tapped late, so it is not spent on one mana
+    return short === 'N'
+      ? 6.3
+      : COLOURS.includes(short) || short === 'H'
+        ? 2.3
+        : null;
   return null;
 }
 
@@ -133,6 +140,15 @@ export function manaSourceKindOf(
   // the planners would cast as early ramp)
   if (permanent.card.name === 'Throne of Eldraine') return 'C4';
   if (permanent.card.rock) return permanent.card.rock;
+  const manaForCreatureAbilities = rulesOf(
+    permanent.card,
+  )?.manaForCreatureAbilities;
+  if (
+    manaForCreatureAbilities &&
+    game.isPayingForCreatureAbility &&
+    !(permanent.isCreature && permanent.sick && !ignoreSick)
+  )
+    return manaForCreatureAbilities;
   const kindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
   if (kindFromItsRule) {
     // a creature can't tap for mana the turn it came under our control
@@ -288,8 +304,9 @@ function pickSource(
     const sourceKind = game.manaSourceKind(permanent);
     if (sourceKind === null) continue;
     if (!(sourceKind in rank)) {
-      let fallbackRank = extraRank(short, sourceKind);
-      if (fallbackRank === null) continue;
+      const extra = extraRank(short, sourceKind);
+      if (extra === null) continue;
+      let fallbackRank = game.rankAdjust(short, sourceKind, extra);
       if (game.isPlayingKillLine)
         fallbackRank += killLineRankChange(game, permanent, short);
       if (fallbackRank < bestRank) {
@@ -391,7 +408,15 @@ export function tapForMana(
     pool.U += 1;
   } else if (sourceKind === 'C') pool.C += 1;
   else if (sourceKind === 'C2') pool.C += 2;
-  else if (sourceKind !== null && /^C\d+$/.test(sourceKind))
+  else if (sourceKind === 'AA') {
+    // two of one colour: the one we are short of, else the one the deck picks
+    const colour = COLOURS.includes(short)
+      ? short
+      : short === 'H'
+        ? 'U'
+        : game.manaColoursToAdd(1)[0];
+    pool[colour as keyof ManaPool] += 2;
+  } else if (sourceKind !== null && /^C\d+$/.test(sourceKind))
     pool.C += parseInt(sourceKind.slice(1), 10);
   else if (sourceKind !== null && /^A\d+$/.test(sourceKind))
     addManaOfAnyColours(game, parseInt(sourceKind.slice(1), 10), short);

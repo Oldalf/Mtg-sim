@@ -79,9 +79,18 @@ export const UNTAPPERS: CardRules[] = [
     hasActivatedAbilitiesOfOurOtherCreatures: true,
   },
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its mana (two of one colour, only for creatures' abilities) is not modelled.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only "spend mana as though any colour" for our creatures' abilities is
+    // modelled; its exile and the abilities it gives creatures with +1/+1 counters are not.
+    names: ["Agatha's Soul Cauldron"],
+    letsCreatureAbilitiesSpendAnyColour: true,
+  },
+  {
+    // {T}: two mana of any one colour, spent only on activated abilities of creatures ('AA', counted only while one
+    // is paid: GameCore.isPayingForCreatureAbility)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: mana of his left in the pool after a payment may pay anything.
     names: ['Shang-Chi, Master of Kung Fu'],
     letsOurCreaturesActivateAsThoughHaste: true,
+    manaForCreatureAbilities: 'AA',
   },
   {
     names: ["Samut, Hazoret's Champion"],
