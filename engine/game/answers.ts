@@ -11,8 +11,11 @@
  *   (Tishana's Tidebinder: it loses all abilities while she stays, played as exiled). Only the interactive goldfish
  *   casts these (goldfish-answers.ts, from a deck's WinAttempt.abilities); a pod leaves them in hand.
  * `cost` replaces the printed mana cost (Wash Away: the cleave cost, the mode that counters any spell).
+ * A counter with `hits` also has a removal mode (Pyroblast: counter a blue spell or destroy a blue permanent); only the
+ * interactive goldfish uses that mode.
  */
-export type Hit = 'creature' | 'artifact' | 'enchantment' | 'planeswalker';
+export type Hit =
+  'creature' | 'artifact' | 'enchantment' | 'planeswalker' | 'land';
 export interface Answer {
   kind: 'counter' | 'removal' | 'wipe' | 'ability';
   instant: boolean;
@@ -26,8 +29,13 @@ export interface Answer {
   manaValue?: number;
   /** Removal for permanents of this mana value or less only (Fatal Push: 2, its revolt not modelled). */
   maxManaValue?: number;
-  /** Targets it can't take: "artifact" (nonartifact), "black" (nonblack), "counters" (a creature with counters on it). */
-  not?: ('artifact' | 'black' | 'counters')[];
+  /** Damage: removal for creatures of this toughness or less only (Lightning Bolt: 3). */
+  maxToughness?: number;
+  /** Spells and permanents of this colour only (Pyroblast, Red Elemental Blast: blue). */
+  colour?: 'blue';
+  /** Targets it can't take: "artifact" (nonartifact), "black" (nonblack), "counters" (a creature with counters on it),
+   *  "basic" (a basic land). */
+  not?: ('artifact' | 'black' | 'counters' | 'basic')[];
   /** What the target's owner gets: a 3/3 token, a basic land (tapped), life equal to its power, a 2/2 (manifest),
    *  two token copies of it with half its power and toughness (Saw in Half). */
   gives?: 'token3' | 'land' | 'life' | 'manifest' | 'half-copies';
@@ -109,11 +117,27 @@ export const ANSWERS: Record<string, Answer> = {
   'Mental Misstep': { ...counter(), manaValue: 1 },
   'Force of Negation': counter('noncreature'),
   'Mindbreak Trap': counter(),
+  Miscast: counter('instant-sorcery'),
+  // (the spell is plotted: cast free on a later turn; played as countered)
+  'Aven Interrupter': counter(),
+  Pyroblast: { ...counter(), colour: 'blue', hits: NONLAND },
+  'Red Elemental Blast': { ...counter(), colour: 'blue', hits: NONLAND },
   // ---- ability counters (the interactive goldfish only)
   Stifle: abilityCounter(),
   "Tishana's Tidebinder": abilityCounter('exile'),
   // ---- instant-speed removal
   'Snuff Out': kill(['creature'], 'destroy', true, 1, { not: ['black'] }),
+  // (4 damage divided: one creature is enough at a win)
+  Pyrokinesis: kill(['creature'], 'destroy', true, 1, { maxToughness: 4 }),
+  // (it enters as a 1/1 too; played as a spell)
+  'Orcish Bowmasters': kill(['creature'], 'destroy', true, 1, {
+    maxToughness: 1,
+  }),
+  'Into the Flood Maw': kill(['creature'], 'bounce'),
+  'Chain of Vapor': kill(NONLAND, 'bounce'),
+  "Archdruid's Charm": kill(['artifact', 'enchantment'], 'exile'),
+  'Force of Vigor': kill(['artifact', 'enchantment'], 'destroy', true, 2),
+  "Nature's Claim": kill(['artifact', 'enchantment']),
   'Fatal Push': kill(['creature'], 'destroy', true, 1, { maxManaValue: 2 }),
   'Heartless Act': kill(['creature'], 'destroy', true, 1, {
     not: ['counters'],

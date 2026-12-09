@@ -93,21 +93,21 @@ export function answerHitsSpell(answer: Answer, card: CardDef): boolean {
   if (answer.kind !== 'counter') return false;
   if (answer.manaValue !== undefined && card.manaValue !== answer.manaValue)
     return false;
+  if (answer.colour === 'blue' && !card.isBlue) return false;
   if (answer.spells === 'noncreature') return !card.isCreature;
   if (answer.spells === 'instant') return card.isInstant;
   if (answer.spells === 'instant-sorcery') return card.isInstantOrSorcery;
   return true;
 }
 
-/** May this removal hit a permanent of these types? (Never a land.) */
+/** May this removal hit a permanent of these types? (A land only if it says so: Boseiju, Who Endures.) */
 export function answerHitsPermanentTypes(
   answer: Answer,
   types: Set<string>,
 ): boolean {
-  return (
-    !types.has('land') &&
-    (answer.hits ?? []).some((hitType) => types.has(hitType))
-  );
+  const hits = answer.hits ?? [];
+  if (types.has('land')) return hits.includes('land');
+  return hits.some((hitType) => types.has(hitType));
 }
 
 /** See Game.podRespond. */

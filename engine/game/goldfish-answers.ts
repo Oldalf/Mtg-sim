@@ -1,5 +1,6 @@
 /**
- * The interactive goldfish (cEDH, step 13 C4): the goldfish opponents hold answers, cEDH staples, and cast them at our
+ * The interactive goldfish (cEDH, step 13 C4): the goldfish opponents hold answers, the playgroup's interaction, and
+ * cast them at our
  * win attempt. The table is dealt `goldfish_answers_start` answers (the opening hands) and draws
  * `goldfish_answers_per_cycle` more at each cycle of their turns (a fraction adds up: 0.5 is one every other cycle).
  * Both 0 (the default): nothing happens and nothing is drawn, so a game is the same as before.
@@ -21,35 +22,73 @@ import type { Game } from './game';
 import type { Permanent, WinAttempt } from './game-types';
 import { answerHitsPermanentTypes, answerHitsSpell } from './pod-answers';
 
-/** The cEDH staples the goldfish opponents draw, with how often each is drawn (its share of the pool). Plain data:
- *  change it to change the table. Every card here must be in ANSWERS (engine/game/answers.ts). */
+/** The interaction the goldfish opponents draw, with how often each is drawn (its share of the pool). Plain data:
+ *  change it to change the table. The pool is the interaction of Pontus's playgroup's cEDH decks (2026-12-09), one
+ *  share each. A card that is neither in ANSWERS (engine/game/answers.ts) nor in GOLDFISH_ONLY_ANSWERS is drawn but
+ *  never stops a win: it is sorcery speed, or it does something else (a wipe, graveyard hate, a discard). */
 export const GOLDFISH_ANSWER_POOL: Record<string, number> = {
   // counterspells
-  'Force of Will': 3,
-  'Fierce Guardianship': 3,
-  'Mana Drain': 2,
-  "An Offer You Can't Refuse": 2,
-  Counterspell: 1,
-  'Spell Pierce': 1,
+  'Force of Will': 1,
+  'Force of Negation': 1,
+  'Fierce Guardianship': 1,
   'Pact of Negation': 1,
+  'Mindbreak Trap': 1,
   'Swan Song': 1,
   Flusterstorm: 1,
+  Miscast: 1,
   'Mental Misstep': 1,
-  'Force of Negation': 1,
-  // ability counters: they stop a loop's activations (Stifle) or take the piece (Tishana's Tidebinder)
-  Stifle: 1,
-  "Tishana's Tidebinder": 2,
+  "An Offer You Can't Refuse": 1,
+  'Aven Interrupter': 1,
+  'Sink into Stupor': 1,
+  Pyroblast: 1,
+  'Red Elemental Blast': 1,
   // instant removal
-  'Swords to Plowshares': 3,
-  'Path to Exile': 2,
-  'Deadly Rollick': 1,
-  'Infernal Grasp': 1,
-  'Rapid Hybridization': 1,
-  'Beast Within': 1,
-  'Chaos Warp': 1,
-  "Assassin's Trophy": 1,
-  'Snuff Out': 1,
-  'Fatal Push': 1,
+  'Swords to Plowshares': 1,
+  'Lightning Bolt': 1,
+  Pyrokinesis: 1,
+  'Orcish Bowmasters': 1,
+  Snap: 1,
+  'Into the Flood Maw': 1,
+  'Chain of Vapor': 1,
+  'Otawara, Soaring City': 1,
+  'Boseiju, Who Endures': 1,
+  "Archdruid's Charm": 1,
+  'Force of Vigor': 1,
+  "Nature's Claim": 1,
+  // never stop a win
+  'Toxic Deluge': 1,
+  Fury: 1,
+  Endurance: 1,
+  'Kefka, Court Mage': 1,
+  Terastodon: 1,
+  Manglehorn: 1,
+  'Apex Altisaur': 1,
+  'Witch Enchanter': 1,
+};
+
+/** Answers only the goldfish table casts: the channel lands (a pod never casts a land as an answer) and Lightning
+ *  Bolt (a deck that plays it, Azula, burns players with it: not an answer there). */
+export const GOLDFISH_ONLY_ANSWERS: Record<string, Answer> = {
+  'Lightning Bolt': {
+    kind: 'removal',
+    instant: true,
+    hits: ['creature'],
+    how: 'destroy',
+    maxToughness: 3,
+  },
+  'Otawara, Soaring City': {
+    kind: 'removal',
+    instant: true,
+    hits: ['creature', 'artifact', 'enchantment', 'planeswalker'],
+    how: 'bounce',
+  },
+  'Boseiju, Who Endures': {
+    kind: 'removal',
+    instant: true,
+    hits: ['artifact', 'enchantment', 'land'],
+    how: 'destroy',
+    not: ['basic'],
+  },
 };
 
 /** Park-Miller: the next state of the answers' own random numbers. */
@@ -117,13 +156,15 @@ function answerUse(
   card: string,
   attempt: WinAttempt,
 ): GoldfishAnswerUsed | null {
-  const answer = ANSWERS[card];
+  const answer = ANSWERS[card] ?? GOLDFISH_ONLY_ANSWERS[card];
   if (!answer || !canAnswerAWin(answer)) return null;
   if (answer.kind === 'counter') {
     const target = attempt.spells.find((name) =>
       answerHitsSpell(answer, C.get(name)),
     );
-    return target ? { card, answer, target, how: 'countered' } : null;
+    if (target) return { card, answer, target, how: 'countered' };
+    // Pyroblast's other mode: destroy a permanent
+    return answer.hits ? permanentAnswerUse(game, card, answer, attempt) : null;
   }
   if (answer.kind === 'ability') {
     const target = (attempt.abilities ?? []).find((name) =>
@@ -133,8 +174,19 @@ function answerUse(
       ? { card, answer, target, how: answer.how ?? 'stifled' }
       : null;
   }
+  return permanentAnswerUse(game, card, answer, attempt);
+}
+
+/** What this removal would take of the win's permanents (those it uses, then those whose abilities it uses), or
+ *  null. */
+function permanentAnswerUse(
+  game: Game<unknown>,
+  card: string,
+  answer: Answer,
+  attempt: WinAttempt,
+): GoldfishAnswerUsed | null {
   let permanent: Permanent | undefined;
-  for (const name of attempt.perms) {
+  for (const name of [...attempt.perms, ...(attempt.abilities ?? [])]) {
     permanent = game.battlefield.find(
       (ours) =>
         ours.card.name === name &&
@@ -185,6 +237,7 @@ export function answerWinWithGoldfishAnswers(game: Game<unknown>): boolean {
   const standing = used.slice(counteredBack.length);
   if (!standing.length) return false;
   const stopper = standing[0];
+  game.goldfishWinsStopped += 1;
   loseAnsweredPiece(game, stopper);
   game.podWinStopped();
   game.sayHighlight(

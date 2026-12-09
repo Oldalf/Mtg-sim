@@ -21,7 +21,7 @@ export const SHARED_SETTING_DESCRIPTIONS: Record<string, string> = {
   busy_opponents:
     'How many goldfish opponents cast two spells, one of them noncreature, in each of their turns from our turn 3 on: each such turn triggers our "whenever a player casts their second spell" and "an opponent\'s first noncreature spell" cards (Lotho, Corrupt Shirriff; The Queen of Dale). 0 = the opponents cast nothing. In a pod the real spells are used.',
   goldfish_answers_start:
-    "The interactive goldfish: how many answers (cEDH staples: counterspells, instant removal; engine/game/goldfish-answers.ts) the goldfish opponents hold together at the start. At a win attempt they answer it; an answer our counterspells don't stop takes the piece it hits and the turn goes on. 0 = no answers. Not in a pod.",
+    "The interactive goldfish: how many answers (the playgroup's cEDH interaction: counterspells, removal; engine/game/goldfish-answers.ts) the goldfish opponents hold together at the start. At a win attempt they answer it; an answer our counterspells don't stop takes the piece it hits and the turn goes on. 0 = no answers. Not in a pod.",
   goldfish_answers_per_cycle:
     'The interactive goldfish: how many answers the goldfish opponents draw together per cycle of their turns (0.5 = one every other cycle). 0 = none.',
   smart_mulligan:

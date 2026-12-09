@@ -98,6 +98,7 @@ export function runCedhMeasureTests(allDecks: Record<string, Deck>): boolean {
         ['Win by turn 6 holding 2+ protection (%)', 25],
         ['Interaction held up, end of turn 4 (% of games going on)', 50],
         ['Tutors cast before the win (average, wins)', 2],
+        ['Win attempts stopped by the goldfish answers (average per game)', 0],
         ['Won without the main combo (% of wins)', 50],
       ],
     );

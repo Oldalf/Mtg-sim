@@ -68,6 +68,11 @@ export function cedhMetrics(options: {
         ? averageOf(wins(rows), (row) => row.tutorsBeforeWin ?? 0)
         : 0,
   });
+  metrics.push({
+    label: 'Win attempts stopped by the goldfish answers (average per game)',
+    unit: 'n',
+    measure: (rows) => averageOf(rows, (row) => row.winsStopped ?? 0),
+  });
   if (mainComboField)
     metrics.push({
       label: 'Won without the main combo (% of wins)',

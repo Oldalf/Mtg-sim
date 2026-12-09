@@ -657,6 +657,11 @@ export function isBlackCard(card: CardDef): boolean {
     : coloursOf(card).includes('B');
 }
 
+/** Is it a basic land (its type line says "Basic")? */
+export function isBasicLand(card: CardDef): boolean {
+  return /\bbasic\b/i.test(cardDatabase()[card.name]?.type_line ?? '');
+}
+
 export function coloursOf(card: CardDef): ('W' | 'U' | 'B' | 'R' | 'G')[] {
   const tokenColours = card.tokenFace?.colours ?? [];
   const isColour = (pips: number, word: string) =>

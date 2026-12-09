@@ -6,7 +6,7 @@
  * A deck subclasses Game. It may override the pod hooks too: evasion(), blockValue(), fogPrevent(), podClose(),
  * podShield(), winAttempt(), podWinStopped(), combatHit().
  */
-import { Cost, CardDef, isBlackCard } from '../cards/cards';
+import { Cost, CardDef, isBasicLand, isBlackCard } from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS, canAnswerAWin } from './answers';
 import {
   annihilatorOf,
@@ -101,6 +101,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     const rows: Record<string, number | null> = {
       protectionAtWin: this.protectionAtWin,
       tutorsBeforeWin: this.tutorsCastBeforeWin,
+      winsStopped: this.goldfishWinsStopped,
     };
     this.interactionHeldUp.forEach((held, turn) => {
       if (held !== undefined) rows[`heldUpOnTurn${turn}`] = held;
@@ -495,6 +496,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   goldfishAnswerState = 0;
   goldfishAnswerCredit = 0;
   areGoldfishAnswersDealt = false;
+  /** How many of our win attempts the goldfish answers stopped (a --diag measure of the cEDH decks). */
+  goldfishWinsStopped = 0;
 
   /** We say we have won (takeTurn() returned true): what could the others answer? null = nothing (the damage is done). */
   winAttempt(): WinAttempt | null {
@@ -594,7 +597,14 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       permanent.card.manaValue > answer.maxManaValue
     )
       return false;
+    if (
+      answer.maxToughness !== undefined &&
+      this.toughness(permanent) > answer.maxToughness
+    )
+      return false;
+    if (answer.colour === 'blue' && !permanent.card.isBlue) return false;
     for (const x of answer.not ?? []) {
+      if (x === 'basic' && isBasicLand(permanent.card)) return false;
       if (x === 'artifact' && permanent.card.types.has('artifact'))
         return false;
       if (x === 'black' && isBlackCard(permanent.card)) return false;

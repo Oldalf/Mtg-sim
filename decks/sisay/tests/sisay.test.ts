@@ -28,6 +28,8 @@ import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
 import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
 import { MULLIGAN } from '../mulligan';
+import { GOLDFISH_ONLY_ANSWERS } from '../../../engine/game/goldfish-answers';
+import { answerHitsPermanentTypes } from '../../../engine/game/pod-answers';
 import { keepsHand } from '../../../engine/game/mulligan';
 import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
 import { DEADPOOL } from '../../../engine/card-rules/copies';
@@ -921,6 +923,48 @@ export function runSisayTests(): boolean {
         [false, []],
         [false, [IORETH]],
         [[40, 40, 40], true],
+      ],
+    );
+    const graveyardAfter = (answer: string) => {
+      const game = board(
+        [...BASICS, SISAY, IORETH, MARVIN, PIKE, SELVALA, MOUNT_DOOM],
+        [],
+        [],
+        { goldfish_answers_start: 1 },
+      );
+      game.areGoldfishAnswersDealt = true;
+      game.goldfishAnswers = [answer];
+      const isWon = game.developWin(false);
+      return [isWon, game.graveyard.map((card) => card.name)];
+    };
+    const boseijuHitsLands = () => {
+      const game = board(['Forest', MOUNT_DOOM], [], []);
+      const boseiju = GOLDFISH_ONLY_ANSWERS['Boseiju, Who Endures'];
+      return ['Forest', MOUNT_DOOM].map((name) => {
+        const land = game.battlefield.find(
+          (permanent) => permanent.card.name === name,
+        )!;
+        return (
+          answerHitsPermanentTypes(boseiju, land.card.types) &&
+          game.podCanTarget(land, boseiju)
+        );
+      });
+    };
+    check(
+      'goldfish answers (C4c): Pyroblast destroys a blue piece (Ioreth) when no blue spell is cast; Lightning Bolt kills a piece of toughness 3 or less (Marvin); Boseiju destroys an artifact piece (Marvin), may hit Mount Doom but not a basic Forest; Toxic Deluge (a sorcery) never stops a win',
+      [
+        graveyardAfter('Pyroblast'),
+        graveyardAfter('Lightning Bolt'),
+        graveyardAfter('Boseiju, Who Endures'),
+        boseijuHitsLands(),
+        stoppedBy('Toxic Deluge'),
+      ],
+      [
+        [false, [IORETH]],
+        [false, [MARVIN]],
+        [false, [MARVIN]],
+        [false, true],
+        [true, []],
       ],
     );
     const drawn = (config: Record<string, number>) => {
