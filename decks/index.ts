@@ -16,6 +16,7 @@ import { deck as dnd } from './dnd/index';
 import { deck as azula } from './azula/index';
 import { deck as sisay } from './sisay/index';
 import { deck as etali } from './etali/index';
+import { deck as brigid } from './brigid/index';
 import { deck as goldfish } from './goldfish/index';
 
 export const DECKS: Record<string, Deck> = {
@@ -34,5 +35,6 @@ export const DECKS: Record<string, Deck> = {
   azula,
   sisay,
   etali,
+  brigid,
   goldfish,
 };

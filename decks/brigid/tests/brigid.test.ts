@@ -1,0 +1,344 @@
+/** Rules checks on hand-built boards. Run: npm run sim -- brigid --test */
+import { firstMainPhaseTriggers } from '../../../engine/card-rules/card-rules';
+import * as C from '../../../engine/cards/cards';
+import { Permanent } from '../../../engine/game/game-types';
+import { Rng } from '../../../engine/util/rng';
+import { CFG } from '../config';
+import { BrigidGame } from '../game';
+import {
+  BRIGID,
+  EMIEL,
+  FINALE_OF_DEVASTATION,
+  HYRAX_TOWER_SCOUT,
+  STAFF_OF_DOMINATION,
+  UMBRAL_MANTLE,
+  VILLAGE_BELL_RINGER,
+  WALKING_BALLISTA,
+} from '../cards';
+import { endlessManaLoop, nextComboStep } from '../combo';
+
+/** A game on turn 6 with these lands (untapped). */
+function emptyBoard(lands: string[] = [], library: string[] = []): BrigidGame {
+  const game = new BrigidGame([], library, new Rng(1), { ...CFG });
+  game.startTurn();
+  game.turn = 6;
+  for (const landName of lands) put(game, landName);
+  return game;
+}
+
+/** Puts a card onto the battlefield, ready to tap (not summoning sick). */
+function put(game: BrigidGame, cardName: string): Permanent {
+  const card = C.get(cardName);
+  const permanent = new Permanent(card, card.land);
+  permanent.sick = false;
+  game.putOntoBattlefield(permanent);
+  return permanent;
+}
+
+/** Flipped Brigid and these other creatures. */
+function comboBoard(otherNames: string[], extraNames: string[] = []) {
+  const game = emptyBoard();
+  const brigid = put(game, BRIGID);
+  brigid.transformed = true;
+  for (const name of [...otherNames, ...extraNames]) put(game, name);
+  return { game, brigid };
+}
+
+/** `count` plain creatures that are not pieces of a loop. */
+const bodies = (count: number) =>
+  new Array<string>(count).fill('Llanowar Elves');
+const repeat = (name: string, count: number) =>
+  new Array<string>(count).fill(name);
+
+export function runBrigidTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+  const loopName = (game: BrigidGame) => endlessManaLoop(game)?.name ?? null;
+
+  {
+    const game = emptyBoard(['Forest']);
+    const brigid = put(game, BRIGID);
+    firstMainPhaseTriggers(game);
+    check(
+      'Brigid flips at the first main phase for {G}',
+      [brigid.transformed, game.battlefield[0].tapped],
+      [true, true],
+    );
+  }
+  {
+    const game = emptyBoard(['Plains']);
+    const brigid = put(game, BRIGID);
+    firstMainPhaseTriggers(game);
+    check('Brigid does not flip without {G}', brigid.transformed, false);
+  }
+  {
+    const game = emptyBoard(['Plains', 'Plains', 'Plains']);
+    const brigid = C.get(BRIGID);
+    game.command = [brigid];
+    game.castPerm(brigid, true);
+    check(
+      'Brigid enters: a 1/1 Kithkin token',
+      game.battlefield.filter((permanent) => permanent.token).length,
+      1,
+    );
+  }
+  {
+    const { game, brigid } = comboBoard(bodies(3));
+    check(
+      'flipped Brigid taps for one mana for each other creature',
+      game.manaSourceKind(brigid),
+      'A3',
+    );
+    brigid.sick = true;
+    check(
+      'Brigid summoning sick taps for no mana',
+      game.manaSourceKind(brigid),
+      null,
+    );
+    brigid.sick = false;
+    brigid.transformed = false;
+    check(
+      'Brigid on her front face taps for no mana',
+      game.manaSourceKind(brigid),
+      null,
+    );
+  }
+  {
+    const staffBoard = (others: number) => {
+      const { game } = comboBoard(bodies(others), [STAFF_OF_DOMINATION]);
+      return loopName(game);
+    };
+    check(
+      'Staff of Domination: endless mana with 5 other creatures',
+      staffBoard(5),
+      STAFF_OF_DOMINATION,
+    );
+    check('Staff of Domination: none with 4', staffBoard(4), null);
+  }
+  {
+    const mantleBoard = (others: number, isEquipped: boolean) => {
+      const { game } = comboBoard(bodies(others), [UMBRAL_MANTLE]);
+      if (isEquipped)
+        game.activateAbility(game.findPermanent(UMBRAL_MANTLE)!, 'equip');
+      return loopName(game);
+    };
+    check(
+      'Umbral Mantle equipped: endless mana with 4 other creatures',
+      mantleBoard(4, true),
+      UMBRAL_MANTLE,
+    );
+    check('Umbral Mantle equipped: none with 3', mantleBoard(3, true), null);
+    check('Umbral Mantle not equipped: none', mantleBoard(4, false), null);
+  }
+  {
+    const emielBoard = (others: number, blinker: string | null) => {
+      const { game } = comboBoard(bodies(others), [
+        EMIEL,
+        ...(blinker ? [blinker] : []),
+      ]);
+      return endlessManaLoop(game) !== null;
+    };
+    // Emiel and the blinked creature count as creatures: 2 + 2 others = 4
+    check(
+      'Emiel and Village Bell-Ringer: endless mana with 4 other creatures',
+      emielBoard(2, VILLAGE_BELL_RINGER),
+      true,
+    );
+    check(
+      'Emiel and Hyrax Tower Scout: endless mana with 4 other creatures',
+      emielBoard(2, HYRAX_TOWER_SCOUT),
+      true,
+    );
+    check(
+      'Emiel and Bell-Ringer: none with 3 other creatures',
+      emielBoard(1, VILLAGE_BELL_RINGER),
+      false,
+    );
+    check('Emiel alone: none', emielBoard(5, null), false);
+  }
+  {
+    const { game, brigid } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    brigid.sick = true;
+    check('Brigid summoning sick: no loop', endlessManaLoop(game), null);
+  }
+  {
+    // the untaps themselves, paid for real
+    const { game, brigid } = comboBoard([]);
+    const staff = put(game, STAFF_OF_DOMINATION);
+    game.pool.G = 20;
+    brigid.tapped = true;
+    staff.tapped = true;
+    game.activateAbility(staff, 'untap itself');
+    game.activateAbility(staff, 'untap creature', [brigid]);
+    check(
+      'Staff untaps itself for {1}, then Brigid for {3} (and taps)',
+      [brigid.tapped, staff.tapped, game.pool.G],
+      [false, true, 16],
+    );
+  }
+  {
+    const { game, brigid } = comboBoard([]);
+    const mantle = put(game, UMBRAL_MANTLE);
+    game.activateAbility(mantle, 'equip');
+    game.pool.G = 20;
+    brigid.tapped = true;
+    game.activateAbility(mantle, 'untap equipped creature');
+    check(
+      'Umbral Mantle: {3} untaps the equipped Brigid (+2/+2)',
+      [brigid.tapped, game.pool.G, game.power(brigid)],
+      [false, 17, 5],
+    );
+  }
+  {
+    const { game, brigid } = comboBoard([]);
+    const emiel = put(game, EMIEL);
+    const scout = put(game, HYRAX_TOWER_SCOUT);
+    game.pool.G = 20;
+    brigid.tapped = true;
+    game.activateAbility(emiel, 'blink', [scout]);
+    check(
+      "Emiel's {3} blinks Hyrax Tower Scout, whose enter trigger untaps Brigid",
+      [brigid.tapped, game.pool.G],
+      [false, 17],
+    );
+  }
+  {
+    const { game, brigid } = comboBoard([]);
+    const emiel = put(game, EMIEL);
+    const bellRinger = put(game, VILLAGE_BELL_RINGER);
+    game.pool.G = 20;
+    brigid.tapped = true;
+    emiel.tapped = true;
+    game.activateAbility(emiel, 'blink', [bellRinger]);
+    check(
+      'Village Bell-Ringer entering untaps all our creatures',
+      [brigid.tapped, emiel.tapped],
+      [false, false],
+    );
+  }
+  {
+    const game = emptyBoard(repeat('Forest', 4));
+    const ballista = C.get(WALKING_BALLISTA);
+    game.hand = [ballista];
+    game.castPermWithX(ballista, 4);
+    const permanent = game.findPermanent(WALKING_BALLISTA)!;
+    check(
+      'Walking Ballista cast for {X}{X} with X = 2: two counters',
+      permanent.counters,
+      2,
+    );
+    game.activateAbility(permanent, 'ping');
+    check(
+      'Ballista pings: a counter off, 1 damage to an opponent',
+      [permanent.counters, game.life.filter((life) => life < 40).length],
+      [1, 1],
+    );
+    game.activateAbility(permanent, 'ping');
+    check(
+      'Ballista with its last counter removed dies',
+      game.findPermanent(WALKING_BALLISTA) ?? null,
+      null,
+    );
+  }
+  {
+    const game = emptyBoard(repeat('Forest', 12), [WALKING_BALLISTA]);
+    const finale = C.get(FINALE_OF_DEVASTATION);
+    game.hand = [finale];
+    const elves = put(game, 'Llanowar Elves');
+    game.castInstantOrSorceryWithX(finale, 10);
+    const ballista = game.findPermanent(WALKING_BALLISTA);
+    check(
+      'Finale of Devastation at X = 10: Ballista with no counters, +10/+10 and haste for our creatures',
+      [
+        ballista?.counters,
+        ballista && game.power(ballista),
+        game.hasOwnKeyword(elves, 'haste'),
+        game.power(elves),
+      ],
+      [0, 10, true, 11],
+    );
+  }
+  {
+    const game = emptyBoard(repeat('Forest', 12), [WALKING_BALLISTA]);
+    const finale = C.get(FINALE_OF_DEVASTATION);
+    game.hand = [finale];
+    const elves = put(game, 'Llanowar Elves');
+    game.castInstantOrSorceryWithX(finale, 2);
+    check(
+      'Finale of Devastation at X = 2: no bonus for our creatures',
+      game.power(elves),
+      1,
+    );
+  }
+  {
+    const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    put(game, WALKING_BALLISTA);
+    const step = nextComboStep(game);
+    const didWin = step ? step() : false;
+    check(
+      'endless mana and Walking Ballista out: every opponent is pinged to 0 and the game is won',
+      [didWin, game.life, game.hasWon()],
+      [true, [0, 0, 0], true],
+    );
+  }
+  {
+    const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    const ballista = C.get(WALKING_BALLISTA);
+    game.library = [ballista];
+    nextComboStep(game)!();
+    check(
+      'Staff of Domination with endless mana draws the library: Ballista to hand',
+      game.hand.includes(ballista),
+      true,
+    );
+  }
+  {
+    const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    check(
+      'no Ballista anywhere: no step of the combo (tutors in hand may find it)',
+      nextComboStep(game),
+      null,
+    );
+  }
+  {
+    const game = emptyBoard();
+    const wanted = (names: string[]) =>
+      game.piecesWanted().slice(0, names.length);
+    check(
+      'tutors: no untapper at all, Umbral Mantle is wanted first',
+      wanted([UMBRAL_MANTLE]),
+      [UMBRAL_MANTLE],
+    );
+    put(game, EMIEL);
+    check(
+      'tutors: Emiel is out, a creature he can blink is wanted',
+      game.piecesWanted(),
+      [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT],
+    );
+    put(game, HYRAX_TOWER_SCOUT);
+    check(
+      'tutors: an untapper is out, Walking Ballista is wanted',
+      game.piecesWanted(),
+      [WALKING_BALLISTA],
+    );
+  }
+  {
+    const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    const attempt = game.winAttempt();
+    check(
+      'winAttempt names Brigid, the Staff and the Ballista',
+      [attempt?.perms, attempt?.abilities],
+      [
+        [BRIGID, STAFF_OF_DOMINATION, WALKING_BALLISTA],
+        [BRIGID, STAFF_OF_DOMINATION],
+      ],
+    );
+  }
+  return allPassed;
+}
