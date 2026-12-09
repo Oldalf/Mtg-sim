@@ -171,7 +171,8 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 
 - The Deathrite line with only Ioreth and Marvin: as counted, one untap is short each round (Deathrite isn't legendary); Pontus isn't sure either. It works with three copies.
 - An earthbent land's return to the battlefield when it dies; Badgermole's extra {G} doesn't follow Deadpool's text box.
-- A third list (Swaney's next upgrade: another "untap two creatures" card) once these two work.
+- A third list (Swaney's next upgrade: a second legendary "untap two" creature, so Marvin, Ioreth and it untap each other without Deadpool or the Cauldron copying Ioreth). Pontus sends Swaney's current list; it goes in as its own file in `lists/` (the other two stay as they are), after C2l's Selvala fix.
+- Sisay archetypes (Pontus, 2026-12-09), for later lists: **Trad** (wins by Sisay's tutor chains; both lists here are Trad: the classic with Emiel, and the "no Emiel" / "no unicorn" new list; a third Trad variant wins with a planeswalker). **Clam chowder / 5-colour soup** (the best cEDH cards of every colour, Sisay tutors once or twice a game). **Hybrid** (one Sisay chain, usually Selvala, Derevi, Emiel and Deadpool, plus the best cEDH cards). The AI is built for Trad lines; a soup or hybrid list would need more generic cEDH cards given rules and its own play.
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
 - Gemstone Caverns' luck counter (it makes colourless only; the simulator is always the starting player, so that is right for now).
