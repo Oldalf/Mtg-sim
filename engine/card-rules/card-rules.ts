@@ -47,6 +47,8 @@ import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
+import { DISCARD_DRAWS } from './discard-draws';
+import { LIBRARY_COMBO } from './library-combo';
 import { SPEED } from './speed';
 import { DRAW_TRIGGERS } from './draw-triggers';
 import { COPIES } from './copies';
@@ -630,6 +632,8 @@ for (const rules of [
   ...MANA_SOURCES,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...UNTAPPERS,
+  ...DISCARD_DRAWS,
+  ...LIBRARY_COMBO,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

@@ -1,0 +1,131 @@
+Commander
+1 Kefka, Court Mage // Kefka, Ruler of Ruin (fin) 398
+
+Blink
+1 Displacer Kitten (clb) 63
+
+Clones
+1 Phantasmal Image (spg) 67
+
+Copy
+1 Harmonic Prodigy (mh2) 352
+1 Imposter Mech (nec) 49
+1 Mockingbird (blb) 305
+
+Counters
+1 Flusterstorm (plst) CMD-46
+1 Force of Negation (2x2) 346
+1 Force of Will (dmr) 284
+1 Mindbreak Trap (otp) 68
+1 Miscast (sld) 2317
+1 Pact of Negation (mp2) 16
+
+Draw
+1 Borne Upon a Wind (sld) 2228
+1 Faerie Mastermind (mom) 352
+1 Gitaxian Probe (sld) 2067
+1 Mystic Remora (sld) 406
+1 Necropotence (wot) 74
+1 Rhystic Study (wot) 71
+1 Thassa's Oracle (sld) 1280
+1 The One Ring (ltr) 246
+
+Finisher
+1 Final Fortune (7ed) 182
+
+Land
+1 Ancient Tomb (exp) 36
+1 Arid Mesa (exp) 24
+1 Badlands (3ed) 282
+1 Blood Crypt (trk) 278
+1 Bloodstained Mire (exp) 18
+1 Cavern of Souls (puma) U32
+1 City of Brass (tmc) 62
+1 City of Traitors (exo) 143
+1 Command Tower (pmei) 2026-13
+1 Exotic Orchard (sld) 1231
+1 Gemstone Caverns (eos) 106
+1 Luxury Suite (zne) 18
+1 Mana Confluence (jou) 163
+1 Marsh Flats (exp) 21
+1 Misty Rainforest (exp) 25
+1 Otawara, Soaring City (neo) 414
+1 Polluted Delta (exp) 17
+1 Raucous Theater (mkm) 329
+1 Scalding Tarn (mh2) 439
+1 Starting Town (pfin) 289s
+1 Steam Vents (exp) 12
+1 Training Center (cmm) 665
+1 Undercity Sewers (pza) 20
+1 Underground Sea (3ed) 290
+1 Verdant Catacombs (exp) 23
+1 Volcanic Island (3ed) 291
+1 Watery Grave (exp) 7
+1 Wooded Foothills (exp) 19
+
+Mill
+1 Brain Freeze (sld) 410
+
+Protection
+1 Hexing Squelcher (ecl) 317
+1 Redirect Lightning (tla) 343
+1 Samut, Tyrant of Naktamun (fra) 302
+
+Pump
+1 Valley Floodcaller (blb) 79
+
+Ramp
+1 Arcane Signet (sld) 1492
+1 Cabal Ritual (sld) 2199
+1 Chrome Mox (2xm) 240
+1 Dark Ritual (msc) 793
+1 Fellwar Stone (frc) 57
+1 Grim Monolith (ulg) 126
+1 Lion's Eye Diamond (mir) 307
+1 Lotus Petal (mps) 15
+1 Mana Vault (mps) 17
+1 Mox Diamond (v10) 10
+1 Mox Opal (mps) 19
+1 Professional Face-Breaker (trc) 453
+1 Ragavan, Nimble Pilferer (mul) 86
+1 Rite of Flame (sld) 2209
+1 Simian Spirit Guide (sld) 1548★
+1 Sol Ring (mps) 24
+1 Storm-Kiln Artist (cmm) 644
+1 Talisman of Creativity (soc) 429
+1 Talisman of Dominance (sld) 1053
+1 Vivi Ornitier (fin) 570
+
+Recursion
+1 Reanimate (puma) U12
+1 Underworld Breach (spg) 9
+
+Removal
+1 An Offer You Can't Refuse (sld) 2618
+1 Chain of Vapor (sld) 2295
+1 Fierce Guardianship (sld) 1823
+1 Orcish Bowmasters (ltr) 433
+1 Pyroblast (ema) 142
+1 Red Elemental Blast (a25) 147
+1 Sink into Stupor // Soporific Springs (mh3) 241
+1 Snap (sld) 2247
+1 Swan Song (sld) 2829
+1 Toxic Deluge (sld) 1860
+
+Stax
+1 Defense Grid (mps) 34
+1 Opposition Agent (mar) 19
+
+Tutor
+1 Beseech the Mirror (sld) 2527
+1 Demonic Consultation (sld) 1127
+1 Demonic Tutor (puma) U8
+1 Diabolic Intent (bro) 89
+1 Gamble (spg) 24
+1 Gifts Ungiven (2x2) 347
+1 Imperial Seal (2x2) 354
+1 Lim-Dûl's Vault (slc) 1996
+1 Mystical Tutor (sld) 334
+1 Tainted Pact (ody) 164
+1 Vampiric Tutor (dmr) 430
+1 Wishclaw Talisman (eld) 357

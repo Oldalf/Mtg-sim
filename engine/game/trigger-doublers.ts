@@ -4,6 +4,7 @@
  * Starfield Vocalist: any permanent entering does.
  * Roaming Throne: each triggered ability of another creature of the chosen type triggers again
  * (the deck says which type: GameCore.chosenCreatureType).
+ * Harmonic Prodigy: each triggered ability of a Shaman or another Wizard triggers again.
  * The engine counts; the card-rules dispatchers run a trigger that many times.
  */
 import { hasCreatureType } from '../cards/cards';
@@ -20,6 +21,14 @@ export function triggerCount(game: GameCore, permanent: Permanent): number {
     if (chosenType !== null && hasCreatureType(permanent.card, chosenType))
       count++;
   }
+  // Harmonic Prodigy: one more for each Prodigy besides the permanent itself
+  if (
+    hasCreatureType(permanent.card, 'Wizard') ||
+    hasCreatureType(permanent.card, 'Shaman')
+  )
+    count += game.battlefield.filter(
+      (other) => other !== permanent && other.card.name === 'Harmonic Prodigy',
+    ).length;
   return count;
 }
 

@@ -47,3 +47,14 @@ export function sortDesc<T>(items: T[], key: (x: T) => number): T[] {
   for (const x of items) keys.set(x, key(x));
   return items.sort((first, second) => keys.get(second)! - keys.get(first)!);
 }
+
+/** The items of `before` that are not in `after`: the ones taken out (a card may appear twice: each is counted once). */
+export function itemsRemoved<T>(before: T[], after: T[]): T[] {
+  const remaining = after.slice();
+  return before.filter((item) => {
+    const index = remaining.indexOf(item);
+    if (index < 0) return true;
+    remaining.splice(index, 1);
+    return false;
+  });
+}

@@ -1,0 +1,319 @@
+/** Rules checks on hand-built boards. Run: node dist/sim.js kefka --test */
+import { rulesOf } from '../../../engine/card-rules/card-rules';
+import * as C from '../../../engine/cards/cards';
+import { CardDef } from '../../../engine/cards/cards';
+import { Permanent } from '../../../engine/game/game-types';
+import { Rng } from '../../../engine/util/rng';
+import {
+  DEMONIC_CONSULTATION,
+  KEFKA,
+  TAINTED_PACT,
+  THASSAS_ORACLE,
+} from '../cards';
+import { CFG } from '../config';
+import { KefkaGame } from '../game';
+
+const repeatName = (cardName: string, count: number) =>
+  new Array(count).fill(cardName) as string[];
+
+function board(
+  battlefieldNames: string[] = [],
+  hand: string[] = [],
+  lands = ['Swamp', 'Island', 'Island', 'Island'],
+  library = repeatName('Forest', 40),
+): KefkaGame {
+  const game = new KefkaGame([], library, new Rng(1), { ...CFG });
+  game.startTurn();
+  game.turn = 6;
+  game.mayHaveStaticEffects = true;
+  for (const landName of lands) {
+    const card = C.get(landName);
+    const permanent = new Permanent(card, card.land);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  for (const cardName of battlefieldNames) {
+    const permanent = new Permanent(C.get(cardName));
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = hand.map((cardName) => C.get(cardName));
+  return game;
+}
+
+/** Makes the game the real game of a pod whose opponents discard these cards (one each, slot by slot). */
+function podWithDiscards(game: KefkaGame, discardedNames: string[]): void {
+  game.inArena = () => true;
+  game.podAnnounceDiscards = () => {};
+  game.opponentDiscards = (slot: number): CardDef[] =>
+    slot < discardedNames.length ? [C.get(discardedNames[slot])] : [];
+}
+
+const graveyardNames = (game: KefkaGame) =>
+  game.graveyard.map((card) => card.name);
+
+export function runKefkaTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+
+  // ---- Kefka
+  {
+    const game = board([], ['Island']);
+    podWithDiscards(game, ['Mountain', 'Llanowar Elves', 'Sol Ring']);
+    game.enter(C.get(KEFKA));
+    check(
+      'Kefka enters: we discard a land, the opponents a land, a creature and an artifact: 3 types, 3 cards drawn',
+      [game.hand.length, graveyardNames(game)],
+      [3, ['Island']],
+    );
+  }
+  {
+    const game = board([], ['Island']);
+    podWithDiscards(game, ['Mountain', 'Forest', 'Plains']);
+    game.enter(C.get(KEFKA));
+    check(
+      'Kefka enters: four lands discarded are one card type, one card drawn',
+      game.hand.length,
+      1,
+    );
+  }
+  {
+    const game = board([], ['Island']);
+    podWithDiscards(game, ['Llanowar Elves', 'Sol Ring', 'Lightning Bolt']);
+    game.enter(C.get(KEFKA));
+    check(
+      'Kefka enters: land, creature, artifact, instant: 4 cards drawn',
+      game.hand.length,
+      4,
+    );
+  }
+  {
+    const game = board([], ['Island', 'Island']);
+    game.enter(C.get(KEFKA));
+    const drawn = game.hand.length - 1;
+    check(
+      'Kefka against goldfish opponents: they each discard a card of a modelled type, at least one type is drawn for (seeded)',
+      [drawn >= 1 && drawn <= 5, graveyardNames(game)],
+      [true, ['Island']],
+    );
+  }
+  {
+    const game = board([], ['Island', 'Island', 'Island', 'Island']);
+    podWithDiscards(game, []);
+    const kefka = game.enter(C.get(KEFKA));
+    const handAfterEntering = game.hand.length;
+    rulesOf(kefka.card)!.onAttacks!(game, kefka);
+    check(
+      'Kefka attacks: each player discards again (one land, one type, one card drawn)',
+      [handAfterEntering, game.hand.length, graveyardNames(game).length],
+      [4, 4, 2],
+    );
+  }
+  {
+    const game = board(['Harmonic Prodigy'], ['Island', 'Island', 'Island']);
+    podWithDiscards(game, ['Llanowar Elves']);
+    game.enter(C.get(KEFKA));
+    check(
+      "Harmonic Prodigy: Kefka's enter trigger triggers twice (two discards of ours)",
+      graveyardNames(game).length,
+      2,
+    );
+  }
+  {
+    const game = board([], ['Island'], repeatName('Island', 8));
+    const kefka = game.enter(C.get(KEFKA));
+    game.activateAbility(kefka, 'transform');
+    check(
+      'Kefka transforms for {8}: Kefka, Ruler of Ruin is a 5/7',
+      [kefka.transformed, game.power(kefka), game.toughness(kefka)],
+      [true, 5, 7],
+    );
+    game.hand = [];
+    game.damageOpponent(0, 3);
+    check(
+      'Kefka, Ruler of Ruin: an opponent loses 3 life in our turn, we draw 3',
+      game.hand.length,
+      3,
+    );
+  }
+
+  // ---- Thassa's Oracle, Demonic Consultation, Tainted Pact
+  for (const exiler of [DEMONIC_CONSULTATION, TAINTED_PACT]) {
+    const game = board([], [exiler], undefined, repeatName('Forest', 30));
+    game.castInstantOrSorcery(C.get(exiler));
+    check(
+      `${exiler}: the whole library is exiled`,
+      [game.library.length, game.exile.length],
+      [0, 30],
+    );
+  }
+  {
+    const game = board([], [THASSAS_ORACLE], undefined, []);
+    game.castPerm(C.get(THASSAS_ORACLE));
+    check(
+      "Thassa's Oracle with an empty library wins",
+      game.wonTheGameBy,
+      'Oracle',
+    );
+  }
+  {
+    const game = board([], [THASSAS_ORACLE]);
+    game.castPerm(C.get(THASSAS_ORACLE));
+    check(
+      "Thassa's Oracle with a big library (40) does not win, and the library keeps its size",
+      [game.wonTheGameBy, game.library.length],
+      [null, 40],
+    );
+  }
+  {
+    const game = board(['Mystic Remora'], [THASSAS_ORACLE], undefined, [
+      'Forest',
+      'Forest',
+      'Forest',
+    ]);
+    game.castPerm(C.get(THASSAS_ORACLE));
+    check(
+      "Thassa's Oracle: devotion 3 (Oracle UU, Mystic Remora U) covers a library of 3: wins",
+      game.wonTheGameBy,
+      'Oracle',
+    );
+  }
+  {
+    const game = board(['Mystic Remora'], [THASSAS_ORACLE], undefined, [
+      'Forest',
+      'Forest',
+      'Forest',
+      'Forest',
+    ]);
+    game.castPerm(C.get(THASSAS_ORACLE));
+    check(
+      "Thassa's Oracle: devotion 3 does not cover a library of 4",
+      game.wonTheGameBy,
+      null,
+    );
+  }
+  {
+    const game = board([], ['Mystical Tutor'], undefined, [
+      'Forest',
+      DEMONIC_CONSULTATION,
+    ]);
+    game.castInstantOrSorcery(C.get('Mystical Tutor'));
+    check(
+      'Mystical Tutor: an instant or sorcery goes on top of the library',
+      game.library[0].name,
+      DEMONIC_CONSULTATION,
+    );
+  }
+
+  // ---- the AI
+  {
+    const game = board([], [DEMONIC_CONSULTATION, THASSAS_ORACLE]);
+    const won = game.develop();
+    check(
+      "The AI casts Demonic Consultation, then Thassa's Oracle: the library is exiled and it wins",
+      [won, game.wonTheGameBy, graveyardNames(game), game.library.length],
+      [true, 'Oracle', [DEMONIC_CONSULTATION], 0],
+    );
+  }
+  {
+    const game = board([], [TAINTED_PACT, THASSAS_ORACLE]);
+    game.develop();
+    check(
+      "The AI wins with Tainted Pact and Thassa's Oracle too",
+      [game.wonTheGameBy, graveyardNames(game)],
+      ['Oracle', [TAINTED_PACT]],
+    );
+  }
+  {
+    const game = board([], [DEMONIC_CONSULTATION]);
+    game.develop();
+    check(
+      "The AI never exiles its library without Thassa's Oracle in hand",
+      game.library.length,
+      40,
+    );
+  }
+  {
+    const game = board(
+      [],
+      [DEMONIC_CONSULTATION, THASSAS_ORACLE],
+      ['Swamp', 'Island'],
+    );
+    game.develop();
+    check(
+      'The AI waits until it can pay for both spells ({B} and {U}{U})',
+      [game.library.length, game.wonTheGameBy],
+      [40, null],
+    );
+  }
+  {
+    const game = board([], ['Gamble', THASSAS_ORACLE], ['Mountain']);
+    game.develop();
+    check(
+      "The AI does not Gamble with Thassa's Oracle in a small hand (a random discard)",
+      game.hand.map((card) => card.name).sort(),
+      ['Gamble', THASSAS_ORACLE].sort(),
+    );
+  }
+  {
+    const library = [THASSAS_ORACLE, DEMONIC_CONSULTATION, 'Force of Will'];
+    const noPieces = board([], [], undefined, library);
+    const onlyOracle = board([], [THASSAS_ORACLE], undefined, library);
+    const bothPieces = board(
+      [],
+      [THASSAS_ORACLE, DEMONIC_CONSULTATION],
+      undefined,
+      library,
+    );
+    const target = (game: KefkaGame) =>
+      game.tutorTarget(() => true, false)?.name;
+    check(
+      'A tutor takes the missing piece first (Oracle), then the exiler, then protection',
+      [target(noPieces), target(onlyOracle), target(bothPieces)],
+      [THASSAS_ORACLE, DEMONIC_CONSULTATION, 'Force of Will'],
+    );
+  }
+  {
+    const game = board([], ['Island', 'Island', THASSAS_ORACLE]);
+    game.discard(2);
+    check(
+      "Kefka's discards never take a combo piece",
+      game.hand.map((card) => card.name),
+      [THASSAS_ORACLE],
+    );
+  }
+
+  // ---- the pod: the win and its answers
+  {
+    const game = board(
+      [],
+      [DEMONIC_CONSULTATION, THASSAS_ORACLE, 'Force of Will'],
+    );
+    game.develop();
+    const attempt = game.winAttempt();
+    check(
+      "winAttempt names Thassa's Oracle as the spell to counter, no permanent",
+      [attempt?.spells, attempt?.perms],
+      [[THASSAS_ORACLE], []],
+    );
+    game.podLose(THASSAS_ORACLE, 'countered');
+    game.podWinStopped();
+    check(
+      'A countered Oracle goes to the graveyard, the win is off and the library stays empty',
+      [
+        game.isOnBattlefield(THASSAS_ORACLE),
+        graveyardNames(game).includes(THASSAS_ORACLE),
+        game.wonTheGameBy,
+        game.library.length,
+      ],
+      [false, true, null, 0],
+    );
+  }
+  return allPassed;
+}

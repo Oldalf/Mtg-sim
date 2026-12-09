@@ -431,13 +431,13 @@ export interface Arena {
     slot: number,
     sourceName: string,
   ): string | null;
-  /** Opponent `slot` discards `count` cards of its choice (Vindictive Lich). Returns how many. */
+  /** Opponent `slot` discards `count` cards of its choice (Vindictive Lich). Returns the cards it discarded. */
   discardOneOpponentsCards(
     game: Game<unknown>,
     slot: number,
     count: number,
     sourceName: string,
-  ): number;
+  ): CardDef[];
   /** This creature of ours fights the best opposing creature it kills (Bushwhack). Returns that creature's name, or
    *  null when there is none worth it (or a shield countered it). */
   fightBestCreature(

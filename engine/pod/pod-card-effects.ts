@@ -7,6 +7,7 @@ import { Answer } from '../game/answers';
 import { CardDef, coloursOf, makeToken } from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent, Target } from '../game/game-types';
+import { itemsRemoved } from '../util/lists';
 import { PodTable } from './pod-table';
 
 /** What Volatile Stormdrake's ability may target, as a removal spell would: one creature. */
@@ -419,15 +420,16 @@ export function makeOneOpponentDiscard(
   slot: number,
   count: number,
   sourceName: string,
-): number {
+): CardDef[] {
   const opponent = table.opponentsOf[table.playerOf(game)][slot];
   const opponentGame = table.games[opponent];
-  const discarded = Math.min(count, opponentGame.hand.length);
-  table.sayAs(opponent, `${sourceName}: discards ${discarded}`, 'note', [
+  const handBefore = opponentGame.hand.slice();
+  const discardedCount = Math.min(count, handBefore.length);
+  table.sayAs(opponent, `${sourceName}: discards ${discardedCount}`, 'note', [
     sourceName,
   ]);
-  opponentGame.discard(discarded);
-  return discarded;
+  opponentGame.discard(discardedCount);
+  return itemsRemoved(handBefore, opponentGame.hand);
 }
 
 /** What a fight may target: one creature an opponent controls (Bushwhack). */
