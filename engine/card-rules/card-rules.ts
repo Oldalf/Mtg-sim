@@ -514,6 +514,9 @@ export interface CardRules {
   /** On the battlefield: the mana it taps for, as GameCore.manaSourceKind names it ('W', 'C2'...), or null for none
    *  now (Legion's Landing: {W} once it has become Adanto). */
   manaSourceKind?(game: GameCore, permanent: Permanent): string | null;
+  /** Its mana ability costs {G} as well as {T} (Selvala): its manaSourceKind names what it nets (one less than it
+   *  makes), it is a source only while a {G} is in the pool, and tapping it spends that {G} (mana-payment.ts). */
+  manaAbilityCostsGreen?: boolean;
   /** Mana it taps for that is spent only on activated abilities of creatures (Shang-Chi: 'AA', two of one colour):
    *  a source only while such an ability is paid (GameCore.isPayingForCreatureAbility). */
   manaForCreatureAbilities?: string;

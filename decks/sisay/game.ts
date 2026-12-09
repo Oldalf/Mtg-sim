@@ -44,7 +44,8 @@ import {
   buildEndStepCandidates,
 } from './candidates';
 import { mayHaveLoop, type Round } from './loops';
-import { CardDef } from '../../engine/cards/cards';
+import { CardDef, Cost } from '../../engine/cards/cards';
+import { rulesOf } from '../../engine/card-rules/card-rules';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { abilityNamed } from '../../engine/game/activated-abilities';
@@ -143,6 +144,8 @@ export class SisayGame extends CreatureDeckGame {
   // ================================================================ the loops (loops.ts)
   /** While a loop round is played: the pieces whose mana no cost may use (an untapper tapped for mana breaks it). */
   loopPieceNames: string[] = [];
+  /** A loop move taps a source for its own mana (loops.ts): in a loop Selvala taps only then. */
+  isTappingForLoopMove = false;
   /** While a blink of the loop is played: what the creature that enters untaps (Derevi), or null. */
   plannedUntap: string | null = null;
   /** The rounds found by position (loops.ts), so each position is searched once. The planner's copies share it on
@@ -222,7 +225,36 @@ export class SisayGame extends CreatureDeckGame {
       this.loopPieceNames.includes(permanent.card.name)
     )
       return null;
+    // in a loop Selvala's mana is the mana rounds' (her {G} kept for her next activation), not a payment's
+    if (
+      this.loopPieceNames.length &&
+      !this.isTappingForLoopMove &&
+      rulesOf(permanent.card)?.manaAbilityCostsGreen
+    )
+      return null;
     return super.manaSourceKind(permanent, ignoreSick, ignoreEnergybending);
+  }
+
+  /** In a loop one {G} of the pool stays for Selvala's next activation (her mana ability costs {G}): payments are
+   *  made around it. */
+  override short(
+    cost: Cost,
+    isInstantOrSorcery: boolean,
+    mutate = false,
+  ): string | null {
+    const keepsGreen =
+      this.loopPieceNames.length > 0 &&
+      this.pool.G > 0 &&
+      this.battlefield.some(
+        (permanent) => rulesOf(permanent.card)?.manaAbilityCostsGreen,
+      );
+    if (!keepsGreen) return super.short(cost, isInstantOrSorcery, mutate);
+    this.pool.G -= 1;
+    try {
+      return super.short(cost, isInstantOrSorcery, mutate);
+    } finally {
+      this.pool.G += 1;
+    }
   }
 
   /** In a loop the mana is for anything (Sisay's WUBRG, Mount Doom's {B}{R}): the colours the pool has least of. */

@@ -42,16 +42,24 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   {
     const game = fiveColourGame();
     putOnBattlefield(game, 'Selvala, Heart of the Wilds');
+    const withoutGreen = game.manaSourceKind(game.battlefield[0]);
+    game.pool.G = 1; // her ability costs {G}
     const alone = game.manaSourceKind(game.battlefield[0]);
     putOnBattlefield(game, 'Emiel the Blessed');
+    const withEmiel = game.manaSourceKind(game.battlefield[0]);
+    game.pool.G = 0;
+    const paysWithoutGreen = pays(game, '{W}{U}{B}');
+    putOnBattlefield(game, 'Forest');
     check(
-      'Selvala: X mana of any colours, less her {G} (power 2: one; with a 4/4: three), and it pays {W}{U}{B}',
+      'Selvala: X mana of any colours, less her {G} (power 2: one; with a 4/4: three; none without a {G}), and with a Forest it pays {W}{U}{B}',
       [
+        withoutGreen,
         alone,
-        game.manaSourceKind(game.battlefield[0]),
+        withEmiel,
+        paysWithoutGreen,
         pays(game, '{W}{U}{B}'),
       ],
-      ['A', 'A3', true],
+      [null, 'A', 'A3', false, true],
     );
   }
 

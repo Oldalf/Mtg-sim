@@ -11,6 +11,7 @@ import * as C from '../cards/cards';
 import type { GameCore } from './game-core';
 import { rulesOf } from '../card-rules/card-rules';
 import { Permanent } from './game-types';
+import { manaSourceKindIfFedGreen } from './mana-payment';
 
 /** How many tries the search makes before it gives up. */
 const SEARCH_TRIES = 2000;
@@ -35,11 +36,13 @@ function untappedSources(
 ): Permanent[] {
   const sources = game.battlefield.filter((permanent) => {
     if (permanent.tapped) return false;
-    const kind = game.manaSourceKind(permanent);
+    const kind = manaSourceKindIfFedGreen(game, permanent);
     return kind !== null && (kind !== 'S' || isInstantOrSorcery);
   });
+  // (Selvala too: her {G} comes from the others)
   const isFilter = (permanent: Permanent) =>
-    isFilterKind(game.manaSourceKind(permanent));
+    isFilterKind(game.manaSourceKind(permanent)) ||
+    !!rulesOf(permanent.card)?.manaAbilityCostsGreen;
   return [
     ...sources.filter((permanent) => !isFilter(permanent)),
     ...sources.filter(isFilter),
@@ -47,12 +50,12 @@ function untappedSources(
 }
 
 /** Can this source make a mana of this colour? */
-function canMake(
+export function canMake(
   game: GameCore<unknown>,
   permanent: Permanent,
   colour: Colour,
 ): boolean {
-  const kind = game.manaSourceKind(permanent) ?? '';
+  const kind = manaSourceKindIfFedGreen(game, permanent) ?? '';
   if (permanent.land?.pain) return C.landMakes(permanent.card, colour);
   if (kind === colour) return true;
   if (kind === 'A') return game.colors.includes(colour);
@@ -66,7 +69,7 @@ function canMake(
 
 /** How much mana a source adds when tapped (a filter source: one more than it is fed). */
 function manaOf(game: GameCore<unknown>, permanent: Permanent): number {
-  const kind = game.manaSourceKind(permanent) ?? '';
+  const kind = manaSourceKindIfFedGreen(game, permanent) ?? '';
   let mana = 1;
   if (kind === 'C2' || kind === 'UB' || kind === 'GU' || kind === 'AA')
     mana = 2;
@@ -178,6 +181,7 @@ export function payBySearch(
       const kind = game.manaSourceKind(source) ?? '';
       const pool = game.pool;
       if (isFilterKind(kind) && pool.C + pool.U + pool.B + pool.G < 1) continue; // nothing to feed it
+      if (rulesOf(source.card)?.manaAbilityCostsGreen && pool.G < 1) continue; // Selvala: no {G} for her
       const hasChoice =
         kind === 'A' || kind.includes('/') || !!source.land?.pain;
       for (const short of hasChoice ? neededColours : ['N']) {

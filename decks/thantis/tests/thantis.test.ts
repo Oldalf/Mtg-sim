@@ -205,13 +205,17 @@ export function runThantisTests(): boolean {
       'Selvala, Heart of the Wilds',
       'Zopandrel, Hunger Dominus',
     ]);
+    const selvala = game.findPermanent('Selvala, Heart of the Wilds')!;
+    const kindWithoutGreen = game.manaSourceKind(selvala);
+    game.pool.G = 1; // her ability costs {G}
     check(
-      "Selvala makes X - 1 of any colours (X: Zopandrel's power 4, less the {G} it costs), Zopandrel no mana (it has no mana ability)",
+      "Selvala makes X - 1 of any colours (X: Zopandrel's power 4, less the {G} it costs; none without a {G}), Zopandrel no mana (it has no mana ability)",
       [
-        game.manaSourceKind(game.findPermanent('Selvala, Heart of the Wilds')!),
+        kindWithoutGreen,
+        game.manaSourceKind(selvala),
         game.manaSourceKind(game.findPermanent('Zopandrel, Hunger Dominus')!),
       ],
-      ['A3', null],
+      [null, 'A3', null],
     );
   }
   {

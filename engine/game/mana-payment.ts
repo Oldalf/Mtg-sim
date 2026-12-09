@@ -149,10 +149,13 @@ export function manaSourceKindOf(
     !(permanent.isCreature && permanent.sick && !ignoreSick)
   )
     return manaForCreatureAbilities;
-  const kindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
+  const itsRules = rulesOf(permanent.card);
+  const kindFromItsRule = itsRules?.manaSourceKind;
   if (kindFromItsRule) {
     // a creature can't tap for mana the turn it came under our control
     if (permanent.isCreature && permanent.sick && !ignoreSick) return null;
+    // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
+    if (itsRules.manaAbilityCostsGreen && game.pool.G < 1) return null;
     return kindFromItsRule(game, permanent);
   }
   if (
@@ -167,6 +170,22 @@ export function manaSourceKindOf(
   if (permanent.isCreature && game.mayHaveStaticEffects)
     return grantedManaKind(game, permanent, ignoreSick);
   return null;
+}
+
+/** What a source would make with a {G} in the pool to pay its mana ability (Selvala), else what it makes now. */
+export function manaSourceKindIfFedGreen(
+  game: GameCore,
+  permanent: Permanent,
+  ignoreSick = false,
+): string | null {
+  if (!rulesOf(permanent.card)?.manaAbilityCostsGreen || game.pool.G > 0)
+    return game.manaSourceKind(permanent, ignoreSick);
+  game.pool.G += 1;
+  try {
+    return game.manaSourceKind(permanent, ignoreSick);
+  } finally {
+    game.pool.G -= 1;
+  }
 }
 
 /** The mana ability another permanent of ours gives this creature (Cryptolith Rite, Esika, Relic of Legends), or
@@ -245,15 +264,20 @@ export function whatPoolIsShortOf(
     else return 'H';
   }
   let genericLeft = cost.generic;
+  // with Selvala out, {G} goes last: it pays her next activation
+  const keepsGreen =
+    genericLeft > 0 &&
+    poolLeft.G > 0 &&
+    game.battlefield.some(
+      (permanent) => rulesOf(permanent.card)?.manaAbilityCostsGreen,
+    );
   const order: (keyof ManaPool)[] = [
     ...(isInstantOrSorcery ? ['S' as const] : []),
     'C',
     ...(poolLeft.B >= poolLeft.U
       ? (['B', 'U'] as const)
       : (['U', 'B'] as const)),
-    'G',
-    'W',
-    'R',
+    ...(keepsGreen ? (['W', 'R', 'G'] as const) : (['G', 'W', 'R'] as const)),
   ];
   for (const manaType of order) {
     const spent = Math.min(poolLeft[manaType], genericLeft);
@@ -384,6 +408,14 @@ export function tapForMana(
   const sourceKind = game.manaSourceKind(permanent);
   permanent.tapped = true;
   const pool = game.pool;
+  if (sourceKind !== null && rulesOf(permanent.card)?.manaAbilityCostsGreen) {
+    // Selvala: spend the {G} (her kind made sure one is in the pool), then add all she makes
+    pool.G -= 1;
+    const manaNetted =
+      sourceKind === 'A' ? 1 : parseInt(sourceKind.slice(1), 10);
+    addManaOfAnyColours(game, manaNetted + 1, short, true);
+    return;
+  }
   if (sourceKind === 'U') pool.U += 1;
   else if (sourceKind === 'B') pool.B += 1;
   else if (sourceKind === 'G') pool.G += 1;
@@ -452,11 +484,13 @@ export function tapForMana(
 }
 
 /** "Add N mana in any combination of colors" (Selvala): the colour we are short of first, then what the cost being
- *  paid still needs, then the colours we are shortest of (GameCore.manaColoursToAdd). */
+ *  paid still needs, then a {G} for her next activation if the pool has none, then the colours we are shortest of
+ *  (GameCore.manaColoursToAdd). */
 function addManaOfAnyColours(
   game: GameCore,
   count: number,
   short: string,
+  keepsGreenForNextTap = false,
 ): void {
   const pool = game.pool;
   let manaLeft = count;
@@ -471,6 +505,10 @@ function addManaOfAnyColours(
     const colour =
       stillShort === 'H' ? 'U' : stillShort === 'N' ? 'C' : stillShort;
     pool[colour as keyof ManaPool] += 1;
+    manaLeft -= 1;
+  }
+  if (keepsGreenForNextTap && manaLeft > 0 && pool.G < 1) {
+    pool.G += 1;
     manaLeft -= 1;
   }
   for (const colour of game.manaColoursToAdd(manaLeft))
@@ -663,13 +701,19 @@ function payGreedily(
       if (!candidate.source.tapped) plannedTap = candidate;
     }
     const shortOrGeneric = short ?? 'N'; // (paid already: only planned sources are left to tap)
-    const source =
+    let source =
       plannedTap?.source ??
       pickSource(game, shortOrGeneric, isInstantOrSorcery) ??
       filterSignetFeeder(game, shortOrGeneric, isInstantOrSorcery);
+    const greenFeeder =
+      source === null
+        ? feedingGreenSource(game, shortOrGeneric, isInstantOrSorcery)
+        : null;
+    if (greenFeeder !== null) source = greenFeeder;
     if (source === null) return shortOrGeneric;
-    // a planned flexible source makes the colour the search counted
-    const colourToMake = plannedTap?.colour || shortOrGeneric;
+    // a planned flexible source makes the colour the search counted; a feeder makes {G}
+    const colourToMake =
+      plannedTap?.colour || (greenFeeder !== null ? 'G' : shortOrGeneric);
     if (commit) {
       const poolBefore = { ...game.pool };
       game.tap(source, colourToMake);
@@ -712,6 +756,24 @@ function tapsPlannedFor(game: GameCore, cost: Cost): PlannedTap[] {
     ...plannedTaps.filter((plannedTap) => !isFilter(plannedTap)),
     ...plannedTaps.filter(isFilter),
   ];
+}
+
+/** Nothing can make what we are short of, but an untapped Selvala could once a {G} is in the pool to pay her ability:
+ *  the source to tap for that {G}, or null. */
+function feedingGreenSource(
+  game: GameCore,
+  short: string,
+  isInstantOrSorcery: boolean,
+): Permanent | null {
+  if (game.pool.G > 0) return null; // (she would be a source already)
+  const hasHungrySource = game.battlefield.some(
+    (permanent) =>
+      !permanent.tapped &&
+      rulesOf(permanent.card)?.manaAbilityCostsGreen &&
+      manaSourceKindIfFedGreen(game, permanent) !== null,
+  );
+  if (!hasHungrySource || short === 'G') return null;
+  return pickSource(game, 'G', isInstantOrSorcery);
 }
 
 /** Nothing can make what we are short of, but an untapped filter Signet could (it turns {1} into {U}{B}) if a mana

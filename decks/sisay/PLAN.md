@@ -30,7 +30,7 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - **Loops:** three rounds are played for real, then the rest is shortcut; the damage goes through `damageOpponent`. The draw-out: the opponents' libraries (92 cards at the start, one fewer each turn) are counted; one with none left is out. Goldfish games only for now.
 - **Sisay** goes to the command zone when she would go to the graveyard (a deck rule for now: the engine sends a dead commander to the graveyard).
 - **Counterspells, removal and protection** are held (no targets in a goldfish game). Imposter Mech is never cast.
-- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Tyvar's -2, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, The Queen of Dale, Deafening Silence. Mana Vault is used once (its {4} untap in the upkeep is not modelled).
+- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, The Queen of Dale, Deafening Silence; in the newer list Fleet Captain Christopher Pike and Worldly Tutor. Mana Vault is used once (its {4} untap in the upkeep is not modelled).
 
 ## How the AI plays
 
@@ -176,7 +176,7 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
 - Gemstone Caverns' luck counter (it makes colourless only; the simulator is always the starting player, so that is right for now).
-- C2l (next): Selvala's {G}, Tyvar's −2, the cEDH mulligan, Lotho and The Queen of Dale with the opponents' spells, the 9-mana Sisay line (root `PLAN.md`).
+- C2l: Selvala's {G} and Tyvar's −2 done (2026-12-09; seed 14 now wins on turn 7); next the cEDH mulligan, Lotho and The Queen of Dale with the opponents' spells, the 9-mana Sisay line (root `PLAN.md`).
 - A dead commander goes to the graveyard in the engine; Sisay's deck sends her to the command zone itself (an engine gap: it may move other decks, ask first).
 - The draw-out in a pod (the table would deal every card).
 - Holding protection for the win turn; turn 3 of game 1 (the AI casts Esika where Sisay could search).

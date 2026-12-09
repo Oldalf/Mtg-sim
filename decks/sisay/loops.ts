@@ -31,6 +31,8 @@ import {
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
 import { Permanent } from '../../engine/game/game-types';
+import { canMake } from '../../engine/game/payment-search';
+import { manaSourceKindIfFedGreen } from '../../engine/game/mana-payment';
 import {
   CHATTERFANG,
   DEATHRITE,
@@ -224,18 +226,30 @@ function manaAmount(kind: string): number {
   return 1;
 }
 
-/** What a source makes for a creature's ability (Shang-Chi's mana counts), or null. */
+/** What a source makes for a creature's ability (Shang-Chi's mana counts), or null. Selvala counts as if her {G} were
+ *  paid: payGreenToTapForMana finds it when she taps. */
 function manaKindForAbilities(
   game: SisayGame,
   permanent: Permanent,
   ignoreSick = false,
 ): string | null {
+  return asLoopMove(game, () =>
+    manaSourceKindIfFedGreen(game, permanent, ignoreSick),
+  );
+}
+
+/** Runs `play` as a loop move's own use of mana: Shang-Chi's mana counts (for creatures' abilities), and Selvala
+ *  taps (in a loop she taps only for the moves, never for a payment: SisayGame.manaSourceKind). */
+function asLoopMove<T>(game: SisayGame, play: () => T): T {
   const wasPaying = game.isPayingForCreatureAbility;
+  const wasLoopMove = game.isTappingForLoopMove;
   game.isPayingForCreatureAbility = true;
+  game.isTappingForLoopMove = true;
   try {
-    return game.manaSourceKind(permanent, ignoreSick);
+    return play();
   } finally {
     game.isPayingForCreatureAbility = wasPaying;
+    game.isTappingForLoopMove = wasLoopMove;
   }
 }
 
@@ -387,8 +401,11 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
     for (const permanent of move.ability === 'blink'
       ? untapped.slice(1)
       : untapped)
-      if (!permanent.tapped && manaKindForAbilities(game, permanent) !== null)
+      if (!permanent.tapped && manaKindForAbilities(game, permanent) !== null) {
+        // (Selvala with no {G} to pay: untapping her would make nothing)
+        if (!payGreenToTapForMana(game, permanent)) return false;
         tapForAbilities(game, permanent);
+      }
   game.plannedUntap = move.untapOnEnter;
   try {
     const isActivated = game.activateAbility(
@@ -404,15 +421,49 @@ export function playMove(game: SisayGame, move: LoopMove): boolean {
   }
 }
 
+/** Can this source tap for mana now? Selvala's {G}: with none in the pool, another untapped source of ours taps for it
+ *  first (a land before a creature). */
+function payGreenToTapForMana(game: SisayGame, permanent: Permanent): boolean {
+  return asLoopMove(game, () => {
+    if (game.manaSourceKind(permanent) !== null) return true;
+    // (Selvala only, and not while she can't tap: summoning sick, say)
+    if (!rulesOf(permanent.card)?.manaAbilityCostsGreen) return false;
+    if (manaSourceKindIfFedGreen(game, permanent) === null) return false;
+    const greenSources = game.battlefield.filter(
+      (other) =>
+        other !== permanent &&
+        !other.tapped &&
+        !rulesOf(other.card)?.manaAbilityCostsGreen &&
+        game.manaSourceKind(other) !== null &&
+        canMake(game, other, 'G'),
+    );
+    if (greenSources.length) {
+      const feeder =
+        greenSources.find((source) => source.land !== null) ?? greenSources[0];
+      game.tap(feeder, 'G');
+      return game.pool.G > 0;
+    }
+    return takeLoopManaAsGreen(game);
+  });
+}
+
+/** In a loop Selvala makes the colours we ask for, so a player keeps a {G} for her next activation: with none in the
+ *  pool, one mana of the colour we have most of is taken as that {G} (the AI's colour choices didn't keep one). */
+function takeLoopManaAsGreen(game: SisayGame): boolean {
+  if (!game.loopPieceNames.length) return false;
+  const pool = game.pool;
+  const colour = (['W', 'U', 'B', 'R', 'C'] as const).reduce((most, other) =>
+    pool[other] > pool[most] ? other : most,
+  );
+  if (pool[colour] < 1) return false;
+  pool[colour] -= 1;
+  pool.G += 1;
+  return true;
+}
+
 /** Taps a source for its mana, Shang-Chi's too. */
 function tapForAbilities(game: SisayGame, permanent: Permanent): void {
-  const wasPaying = game.isPayingForCreatureAbility;
-  game.isPayingForCreatureAbility = true;
-  try {
-    game.tap(permanent, 'N');
-  } finally {
-    game.isPayingForCreatureAbility = wasPaying;
-  }
+  asLoopMove(game, () => game.tap(permanent, 'N'));
 }
 
 /** Can this ability of ours be activated now, its mana paid (Shang-Chi's counts for a creature)? */

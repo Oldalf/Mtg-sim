@@ -11,6 +11,7 @@
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { blink, bestCreatureToBlink } from '../game/blink';
+import type { CardDef } from '../cards/cards';
 import type { CardRules } from './card-rules';
 
 export const IORETH = 'Ioreth of the Healing House';
@@ -121,7 +122,8 @@ export const UNTAPPERS: CardRules[] = [
     givesOurCreaturesKeywords: () => ['haste'],
   },
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: -2 (mill three, a creature with mana value 2 or less back) is never chosen.
+    // -2 when our graveyard already has a creature card it could bring back (mana value 2 or less: a mana dork, The
+    // Queen of Dale), else +1 (Pontus, 2026-12-07: -2 isn't always best). A deck may choose otherwise.
     names: ['Tyvar, Jubilant Brawler'],
     letsOurCreaturesActivateAsThoughHaste: true,
     startingLoyalty: 3,
@@ -139,8 +141,22 @@ export const UNTAPPERS: CardRules[] = [
           );
         },
       },
+      {
+        // mill three, then a creature card with mana value 2 or less from our graveyard onto the battlefield
+        name: '-2',
+        loyalty: -2,
+        resolve(game) {
+          game.millOurselves(3);
+          const creature = game.bestCreatureInGraveyard(isSmallForTyvar);
+          if (creature) game.reanimate(creature);
+        },
+      },
     ],
-    chooseLoyaltyAbility: () => '+1',
+    chooseLoyaltyAbility: (game, tyvar) =>
+      (tyvar.loyalty ?? 0) >= 2 &&
+      game.graveyard.some((card) => card.isCreature && isSmallForTyvar(card))
+        ? '-2'
+        : '+1',
   },
   {
     // +1: untap up to one artifact, one creature and one land of ours, gain 2 life
@@ -221,3 +237,8 @@ export const UNTAPPERS: CardRules[] = [
     ],
   },
 ];
+
+/** Tyvar's -2 brings back a creature card with mana value 2 or less. */
+function isSmallForTyvar(card: CardDef): boolean {
+  return card.manaValue <= 2;
+}

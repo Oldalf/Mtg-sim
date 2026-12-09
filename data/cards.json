@@ -13818,5 +13818,34 @@
   "layout": "normal",
   "oracle_id": "fd74f8eb-0253-42dd-8277-186d4934da38",
   "scryfall_id": "3d286cf6-3e16-4941-9326-1818b1e06d69"
+ },
+ "Fleet Captain Christopher Pike": {
+  "name": "Fleet Captain Christopher Pike",
+  "full_name": "Fleet Captain Christopher Pike",
+  "mana_cost": "{2}{U}",
+  "type_line": "Legendary Creature — Human Officer",
+  "oracle": "Yes — {1}, {T}: Untap two other target creatures.\nNo — {2}, {T}: Tap two other target creatures.",
+  "power": "0",
+  "toughness": "6",
+  "keywords": [
+   "Yes",
+   "No"
+  ],
+  "layout": "normal",
+  "oracle_id": "e0a9a7a2-c996-4e3e-817d-9283be690c39",
+  "scryfall_id": "5991e424-e91f-4b6d-b6bb-17dbc1cec67e"
+ },
+ "Worldly Tutor": {
+  "name": "Worldly Tutor",
+  "full_name": "Worldly Tutor",
+  "mana_cost": "{G}",
+  "type_line": "Instant",
+  "oracle": "Search your library for a creature card, reveal it, then shuffle and put the card on top.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e8863518-0bfa-49c3-8c6e-6c9116a81051",
+  "scryfall_id": "f39aa2e9-e294-4ce6-bf5e-e1f579101a7a"
  }
 }

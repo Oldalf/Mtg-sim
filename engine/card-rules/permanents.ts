@@ -59,15 +59,15 @@ export const PERMANENTS: CardRules[] = [
   {
     // another creature enters with more power than each other creature (every player's): its controller draws a
     // card. Its power is read after riot's counter and the other replacements (it enters with them).
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its mana ({G}, {T}: X mana in any colours, X the greatest power among our
-    // creatures) is played as X - 1 colourless: the {G} it costs is taken off the X.
+    // Its mana: {G}, {T}: X mana in any combination of colours, X the greatest power among our creatures. The kind
+    // names what it nets (X - 1); the {G} is paid for real (manaAbilityCostsGreen).
     names: ['Selvala, Heart of the Wilds'],
+    manaAbilityCostsGreen: true,
     manaSourceKind(game) {
       const greatestPower = Math.max(
         0,
         ...game.creatures().map((creature) => game.power(creature)),
       );
-      // {G}, {T}: X mana in any combination of colours (the {G} is netted out)
       if (greatestPower < 2) return null;
       return greatestPower === 2 ? 'A' : `A${greatestPower - 1}`;
     },

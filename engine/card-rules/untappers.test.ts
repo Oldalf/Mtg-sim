@@ -2,6 +2,7 @@
  * Checks of the untaps, haste and Mount Doom added for Sisay (cEDH, step 13 C2d): engine/card-rules/untappers.ts.
  * Run: npm run pod -- --test
  */
+import * as C from '../cards/cards';
 import { Deck } from '../run/runner';
 import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
 
@@ -17,6 +18,12 @@ export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
     const game = newGame(allDecks);
     game.colors = ['W', 'U', 'B', 'R', 'G'];
     return game;
+  };
+  const fiveColourGameChoice = () => {
+    const game = fiveColourGame();
+    const tyvar = putOnBattlefield(game, 'Tyvar, Jubilant Brawler');
+    tyvar.loyalty = 3;
+    return game.chooseLoyaltyAbility(tyvar);
   };
   const tapped = (game: TestGame, name: string) => {
     const permanent = putOnBattlefield(game, name);
@@ -171,6 +178,52 @@ export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
     const selvala = tapped(game, SELVALA);
     game.activateAbility(tyvar, '+1');
     check('Tyvar +1: untaps a creature', selvala.tapped, false);
+  }
+
+  {
+    // Avacyn's Pilgrim (mana value 1) in our graveyard: Tyvar uses -2, mills three and brings it back
+    const game = fiveColourGame();
+    const tyvar = putOnBattlefield(game, 'Tyvar, Jubilant Brawler');
+    tyvar.loyalty = 3;
+    game.graveyard.push(C.get("Avacyn's Pilgrim"));
+    const choice = game.chooseLoyaltyAbility(tyvar);
+    game.library.unshift(C.get('Island'), C.get('Island'));
+    game.activateAbility(tyvar, '-2');
+    check(
+      "Tyvar -2 with a small creature card in our graveyard: mill three, Avacyn's Pilgrim back",
+      [choice, game.isOnBattlefield("Avacyn's Pilgrim"), tyvar.loyalty],
+      ['-2', true, 1],
+    );
+    check(
+      'Tyvar: +1 when the graveyard has no small creature card',
+      fiveColourGameChoice(),
+      '+1',
+    );
+  }
+
+  {
+    // Selvala's mana ability costs {G}: with no {G} she makes nothing; a Forest's {G} lets her tap (X = 6)
+    const game = fiveColourGame();
+    putOnBattlefield(game, SELVALA);
+    putOnBattlefield(game, 'Colossal Skyturtle');
+    putOnBattlefield(game, 'Plains');
+    const withoutGreen = game.pay(C.Cost.parse('{U}{U}'), false, false);
+    putOnBattlefield(game, 'Forest');
+    const withGreen = game.pay(
+      C.Cost.parse('{U}{U}{U}{U}{U}{U}'),
+      false,
+      false,
+    );
+    const tooMuch = game.pay(
+      C.Cost.parse('{U}{U}{U}{U}{U}{U}{U}'),
+      false,
+      false,
+    );
+    check(
+      "Selvala's {G}: no mana without a {G}; the Forest's {G} pays it and she makes six (Colossal Skyturtle's power), not seven",
+      [withoutGreen, withGreen, tooMuch],
+      [false, true, false],
+    );
   }
 
   const wrong = checks
