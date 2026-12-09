@@ -1,6 +1,6 @@
 /**
  * Untaps, haste and Mount Doom, added for Sisay (cEDH, step 13 C2d): Ioreth of the Healing House, Formidable
- * Speaker's untap, Marvin (the activated abilities of our other creatures), Tyvar and Shang-Chi ("as though they had
+ * Speaker's untap, Fleet Captain Christopher Pike's untap, Marvin (the activated abilities of our other creatures), Tyvar and Shang-Chi ("as though they had
  * haste": GameCore.mayActivateAsThoughHaste), Samut (haste), Derevi's untap, Emiel's blink, Teferi, Who Slows the
  * Sunset's +1, and Mount Doom's damage.
  *
@@ -17,6 +17,7 @@ import type { CardRules } from './card-rules';
 export const IORETH = 'Ioreth of the Healing House';
 export const FORMIDABLE_SPEAKER = 'Formidable Speaker';
 export const MARVIN = 'Marvin, Murderous Mimic';
+export const PIKE = 'Fleet Captain Christopher Pike';
 export const MOUNT_DOOM = 'Mount Doom';
 
 const isLegendaryCreature = (permanent: Permanent) =>
@@ -68,6 +69,28 @@ export const UNTAPPERS: CardRules[] = [
             2,
             (permanent) =>
               permanent !== source && isLegendaryCreature(permanent),
+          );
+        },
+      },
+    ],
+  },
+  {
+    // Yes: {1},{T}: untap two other target creatures (any creatures, not only legends)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: his No ({2},{T}: tap two other target creatures, the opponents') is not
+    // modelled.
+    names: [PIKE],
+    activatedAbilities: [
+      {
+        name: 'untap two creatures',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game, source, chosen) {
+          untapPermanents(
+            game,
+            source,
+            chosen,
+            2,
+            (permanent) => permanent !== source && permanent.isCreature,
           );
         },
       },

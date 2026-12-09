@@ -5,6 +5,7 @@ import {
   DEMONIC_TUTOR,
   ELADAMRIS_CALL,
   ENLIGHTENED_TUTOR,
+  WORLDLY_TUTOR,
   GREEN_SUNS_ZENITH,
   HOLD,
   IMPERIAL_SEAL,
@@ -41,6 +42,7 @@ const SORCERY_TUTOR_SCORES: Record<string, number> = {
 const INSTANT_TUTOR_SCORES: Record<string, number> = {
   [VAMPIRIC_TUTOR]: 70,
   [ENLIGHTENED_TUTOR]: 66,
+  [WORLDLY_TUTOR]: 66,
   [ELADAMRIS_CALL]: 66,
 };
 /** Searches with X that put a creature onto the battlefield, and whether they find green ones only. */

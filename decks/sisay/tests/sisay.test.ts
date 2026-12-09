@@ -813,5 +813,36 @@ export function runSisayTests(): boolean {
     );
   }
 
+  {
+    // C2m: Pike is a third untapper (no Derevi, Emiel, Deadpool or Cauldron: the new list)
+    const PIKE = 'Fleet Captain Christopher Pike';
+    const withPike = loopBoard([
+      SISAY,
+      IORETH,
+      MARVIN,
+      PIKE,
+      SELVALA,
+      MOUNT_DOOM,
+    ]);
+    const without = loopBoard([SISAY, IORETH, MARVIN, SELVALA, MOUNT_DOOM]);
+    check(
+      'Pike: Ioreth, Marvin and Pike untap each other, Selvala and Mount Doom: the opponents are dead (without him, no Mount Doom round)',
+      [loopResult(withPike), loopResult(without)[1]],
+      [
+        [true, [0, 0, 0]],
+        [40, 40, 40],
+      ],
+    );
+  }
+  {
+    const game = board(BASICS, ['Worldly Tutor'], [KINNAN, IORETH, SELVALA]);
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Worldly Tutor: the next creature of the fetch order on top of the library',
+      game.library[0].name,
+      SELVALA,
+    );
+  }
+
   return allPassed;
 }

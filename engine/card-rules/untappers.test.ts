@@ -45,6 +45,32 @@ export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
 
   {
     const game = fiveColourGame();
+    const pike = putOnBattlefield(game, 'Fleet Captain Christopher Pike');
+    const birds = tapped(game, 'Birds of Paradise');
+    const kinnan = tapped(game, KINNAN);
+    const solRing = tapped(game, 'Sol Ring');
+    const plains = putOnBattlefield(game, 'Plains');
+    const isActivated = game.activateAbility(pike, 'untap two creatures', [
+      solRing,
+      birds,
+      kinnan,
+    ]);
+    check(
+      'Fleet Captain Christopher Pike: {1}, {T}: untap two other creatures (any creatures, not Sol Ring)',
+      [
+        isActivated,
+        birds.tapped,
+        kinnan.tapped,
+        solRing.tapped,
+        plains.tapped,
+        pike.tapped,
+      ],
+      [true, false, false, true, true, true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
     const ioreth = putOnBattlefield(game, IORETH);
     const kinnan = tapped(game, KINNAN);
     const birds = tapped(game, 'Birds of Paradise');

@@ -9,6 +9,7 @@ export const DEMONIC_TUTOR = 'Demonic Tutor';
 export const VAMPIRIC_TUTOR = 'Vampiric Tutor';
 export const IMPERIAL_SEAL = 'Imperial Seal';
 export const ENLIGHTENED_TUTOR = 'Enlightened Tutor';
+export const WORLDLY_TUTOR = 'Worldly Tutor';
 export const ELADAMRIS_CALL = "Eladamri's Call";
 export const GREEN_SUNS_ZENITH = "Green Sun's Zenith";
 export const NATURES_RHYTHM = "Nature's Rhythm";
@@ -20,6 +21,7 @@ const TUTORS = [
   VAMPIRIC_TUTOR,
   IMPERIAL_SEAL,
   ENLIGHTENED_TUTOR,
+  WORLDLY_TUTOR,
   ELADAMRIS_CALL,
   GREEN_SUNS_ZENITH,
   NATURES_RHYTHM,
@@ -72,6 +74,7 @@ export const VALUE: Record<string, number> = {
   'Emiel the Blessed': 70,
   'Ioreth of the Healing House': 75,
   'Marvin, Murderous Mimic': 65,
+  'Fleet Captain Christopher Pike': 70,
   'Tyvar, Jubilant Brawler': 65,
   'Shang-Chi, Master of Kung Fu': 60,
 };

@@ -367,15 +367,20 @@ function movesNow(game: SisayGame): LoopMove[] {
           if (creature !== source && rulesOf(creature.card)?.onEnter)
             for (const untapped of enterUntaps)
               if (untapped !== creature) add([creature], untapped.card.name);
-      } else if (ability === 'untap two legends') {
-        const legends = untapTargets(source).filter(
+      } else if (
+        ability === 'untap two legends' ||
+        ability === 'untap two creatures'
+      ) {
+        const creatures = untapTargets(source).filter(
           (permanent) =>
-            permanent.isCreature && permanent.card.types.has('legendary'),
+            permanent.isCreature &&
+            (ability === 'untap two creatures' ||
+              permanent.card.types.has('legendary')),
         );
-        for (let first = 0; first < legends.length; first++) {
-          add([legends[first]]);
-          for (let second = first + 1; second < legends.length; second++)
-            add([legends[first], legends[second]]);
+        for (let first = 0; first < creatures.length; first++) {
+          add([creatures[first]]);
+          for (let second = first + 1; second < creatures.length; second++)
+            add([creatures[first], creatures[second]]);
         }
       } else for (const target of untapTargets(source)) add([target]);
     }
@@ -504,6 +509,7 @@ function findRound(game: SisayGame, goal: Goal): Round | null {
     searchRound(game, goal, MOST_MOVES_IN_A_ROUND) ??
     (goal !== 'mana'
       ? (rotationRound(game, goal) ??
+        creatureUntapRotationRound(game, goal) ??
         searchRound(game, goal, MOST_MOVES_IN_A_LONG_DAMAGE_ROUND))
       : null);
   game.roundsFound.set(key, round);
@@ -553,17 +559,81 @@ function rotationRound(game: SisayGame, goal: Goal): Round | null {
       move(third, 'untap two legends', [second]),
     ],
   };
+  return isRoundChecked(game, round, goal) ? round : null;
+}
+
+/** Ioreth, Marvin and Fleet Captain Christopher Pike (C2m): a round built, not searched (Marvin copies every untap, too
+ *  wide). C (Pike, whose untap reaches any creature) starts tapped (the setup: it untaps an untapper left tapped, or
+ *  our biggest mana source).
+ *  Each round: the damage, A untaps its source, B untaps C and A, C untaps B and the mana source. */
+function creatureUntapRotationRound(game: SisayGame, goal: Goal): Round | null {
+  const pieces = loopPieces(game);
+  const damageSource = pieces.find((piece) =>
+    loopAbilitiesOf(game, piece).some((name) => isProgressAbility(name, goal)),
+  );
+  const manaSource = biggestManaSources(game).find(
+    (permanent) => permanent.isCreature && !pieces.includes(permanent),
+  );
+  if (!damageSource || !manaSource) return null;
+  const damage = loopAbilitiesOf(game, damageSource).find((name) =>
+    isProgressAbility(name, goal),
+  )!;
+  const untappers = pieces.filter(
+    (piece) => piece !== damageSource && piece.isCreature,
+  );
+  const has = (piece: Permanent, ability: string) =>
+    loopAbilitiesOf(game, piece).includes(ability);
+  const move = (source: Permanent, ability: string, targets: Permanent[]) => ({
+    source: source.card.name,
+    ability,
+    targets: targets.map((target) => target.card.name),
+    untapOnEnter: null,
+  });
+  for (const third of untappers.filter((piece) =>
+    has(piece, 'untap two creatures'),
+  ))
+    for (const first of untappers.filter(
+      (piece) => piece !== third && has(piece, 'untap one'),
+    ))
+      for (const second of untappers.filter(
+        (piece) => piece !== third && piece !== first,
+      )) {
+        const secondUntap = has(second, 'untap two creatures')
+          ? 'untap two creatures'
+          : 'untap two legends';
+        if (!has(second, secondUntap)) continue;
+        // the setup also untaps an untapper the mana rounds left tapped
+        const setupTargets = [
+          ...untappers.filter((piece) => piece !== third && piece.tapped),
+          manaSource,
+        ].slice(0, 2);
+        const round: Round = {
+          setup: [move(third, 'untap two creatures', setupTargets)],
+          repeat: [
+            move(damageSource, damage, []),
+            move(first, 'untap one', [damageSource]),
+            move(second, secondUntap, [third, first]),
+            move(third, 'untap two creatures', [second, manaSource]),
+          ],
+        };
+        if (isRoundChecked(game, round, goal)) return round;
+      }
+  return null;
+}
+
+/** Checked on a copy: after the setup, two rounds come back to the same pieces with the goal advanced. */
+function isRoundChecked(game: SisayGame, round: Round, goal: Goal): boolean {
   const copy = quietCopy(game);
-  if (!playMoves(copy, round.setup)) return null;
+  if (!playMoves(copy, round.setup)) return false;
   const start = positionOf(copy);
   for (let rounds = 0; rounds < 2; rounds++) {
     const before = positionOf(copy);
-    if (!playMoves(copy, round.repeat)) return null;
+    if (!playMoves(copy, round.repeat)) return false;
     const after = positionOf(copy);
     if (after.pieces !== start.pieces || !isProgress(before, after, goal))
-      return null;
+      return false;
   }
-  return round;
+  return true;
 }
 
 /** Is this the ability a round of this goal repeats (Mount Doom's damage, Deathrite's drain, Katilda's counters)? */

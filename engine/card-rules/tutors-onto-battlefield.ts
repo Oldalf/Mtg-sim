@@ -176,6 +176,13 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
     },
   },
   {
+    // a creature card, revealed, on top of the library
+    names: ['Worldly Tutor'],
+    resolve(game) {
+      game.doTutor((card) => card.isCreature, true);
+    },
+  },
+  {
     names: ['Imperial Seal'],
     resolve(game) {
       game.doTutor(() => true, true);
