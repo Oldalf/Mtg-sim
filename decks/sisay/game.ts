@@ -318,10 +318,73 @@ export class SisayGame extends CreatureDeckGame {
     // Deadpool only when a line asks for him (his text box exchange: loops.ts)
     const withoutDeadpool = candidates.filter((card) => card.name !== DEADPOOL);
     const choices = withoutDeadpool.length ? withoutDeadpool : candidates;
-    return (
+    const pick =
       this.nextWantedCard(choices) ??
-      super.cardToPutOntoBattlefieldFromLibrary(choices, source)
-    );
+      super.cardToPutOntoBattlefieldFromLibrary(choices, source);
+    if (
+      source.name !== SISAY ||
+      this.isLookingAheadAtSearches ||
+      this.canSearchAgainWith(pick)
+    )
+      return pick;
+    return this.legendForMostSearches(choices) ?? pick;
+  }
+
+  /** Set on a copy of the game that plays out a chain of Sisay's searches (legendForMostSearches). */
+  isLookingAheadAtSearches = false;
+
+  /** The 9-mana line (Pontus, 2026-12-07): with WUBRG + WUBR, Sisay fetches Shang-Chi first, his two mana finish the
+   *  next WUBRG (Selvala), and the spare {G} taps Selvala for the third. So when the fetch order's pick leaves no
+   *  second search, each legend of the order is tried on a copy of the game, searching again while it can, and the
+   *  one that gives the most searches is taken (the first in the order on a tie). Null when none gives one. */
+  legendForMostSearches(choices: CardDef[]): CardDef | null {
+    let best: CardDef | null = null;
+    let mostSearches = 0;
+    for (const step of this.fetchOrder()) {
+      const card = choices.find((choice) => choice.name === step.card);
+      if (!card) continue;
+      const searches = this.searchesAfter(card);
+      if (searches > mostSearches) {
+        best = card;
+        mostSearches = searches;
+      }
+    }
+    return best;
+  }
+
+  /** On a copy of the game with this card on the battlefield (no enter triggers): how many more times Sisay searches,
+   *  taking the fetch order's pick each time (at most five). */
+  searchesAfter(card: CardDef): number {
+    const copy = this.copyWith(card);
+    copy.isLookingAheadAtSearches = true;
+    let searches = 0;
+    while (searches < 5 && copy.canSisaySearchNow()) {
+      copy.isPayingForCreatureAbility = false;
+      if (!copy.activateAbility(copy.sisay()!, 'search')) break;
+      searches += 1;
+    }
+    return searches;
+  }
+
+  /** With this card on the battlefield (no enter triggers), could Sisay search again? */
+  canSearchAgainWith(card: CardDef): boolean {
+    return this.copyWith(card).canSisaySearchNow();
+  }
+
+  /** A copy of the game with this card put onto the battlefield, no enter triggers. */
+  copyWith(card: CardDef): this {
+    const copy = this.clone();
+    copy.putOntoBattlefield(new Permanent(card, card.land, false));
+    return copy;
+  }
+
+  /** A legend to find and WUBRG we can pay, mana for creatures' abilities included (Shang-Chi). Leaves the payment flag
+   *  set: for copies of the game only. */
+  canSisaySearchNow(): boolean {
+    const sisay = this.sisay();
+    if (!sisay || !this.sisayCanSearch()) return false;
+    this.isPayingForCreatureAbility = true;
+    return this.canPay(this.abilityManaCost(sisay, 'search')!, true);
   }
 
   /** A tutor to hand or top: the next card of the fetch order when Sisay can't fetch it now (she is not out, or it

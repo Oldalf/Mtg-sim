@@ -13,6 +13,7 @@ import {
   KINNAN,
   MARVIN,
   SELVALA,
+  SHANG_CHI,
 } from '../fetch-order';
 import {
   CHATTERFANG,
@@ -25,6 +26,7 @@ import {
 } from '../cards';
 import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
+import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
 import { MULLIGAN } from '../mulligan';
 import { keepsHand } from '../../../engine/game/mulligan';
 import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
@@ -784,6 +786,30 @@ export function runSisayTests(): boolean {
         ),
       ],
       [true, false, true, false, true],
+    );
+  }
+
+  {
+    // the 9-mana line (Pontus, 2026-12-07): Sisay 4/4 (Lotho is white and black), WUBRG + WUBR
+    const game = board(
+      [
+        ...BASICS,
+        'Plains',
+        'Island',
+        'Swamp',
+        'Mountain',
+        SISAY,
+        'Lotho, Corrupt Shirriff',
+      ],
+      [],
+      [KINNAN, SHANG_CHI, SELVALA, DEREVI, IORETH, 'Mount Doom', ESIKA],
+    );
+    const before = game.battlefield.length;
+    playOpponentsEndStep(game);
+    check(
+      '9 mana: Sisay fetches Shang-Chi (not Selvala, who would have no {G} to tap), his GG finishes the next WUBRG for Selvala, the spare {G} taps her for the third',
+      game.battlefield.slice(before).map((permanent) => permanent.card.name),
+      [SHANG_CHI, SELVALA, ESIKA],
     );
   }
 
