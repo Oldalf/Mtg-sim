@@ -222,9 +222,10 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     slot: number,
     count: number,
     sourceName: string,
-  ): void {
-    if (this.inArena())
-      this.arena!.discardOneOpponentsCards(this, slot, count, sourceName);
+  ): CardDef[] {
+    return this.inArena()
+      ? this.arena!.discardOneOpponentsCards(this, slot, count, sourceName)
+      : [];
   }
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);

@@ -3244,8 +3244,14 @@ export abstract class GameCore<S = unknown> {
   }
   /** Opponent `slot` sacrifices a creature (a pod only: Game). */
   opponentSacrificesCreature(_slot: number, _sourceName: string): void {}
-  /** Opponent `slot` discards `count` cards (a pod only: Game). */
-  opponentDiscards(_slot: number, _count: number, _sourceName: string): void {}
+  /** Opponent `slot` discards `count` cards (a pod only: Game). Returns the cards discarded. */
+  opponentDiscards(
+    _slot: number,
+    _count: number,
+    _sourceName: string,
+  ): CardDef[] {
+    return [];
+  }
   /** The mode a modal card takes (Junji's death trigger: modal-death-triggers.ts). Default: the first. */
   chooseMode(_source: CardDef, modes: string[]): string {
     return modes[0];
