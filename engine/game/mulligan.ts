@@ -8,13 +8,15 @@
  * can be loosened by giving fewer lists. A hand is kept if ANY clause of its list matches.
  *
  * A clause:   { lands: [min, max], need: ["G", "ramp"] }
- *   lands  how many lands the hand has (modal double-faced lands count)
+ *   lands    how many lands the hand has (modal double-faced lands count)
+ *   sources  instead of lands (cEDH): how many mana sources, the lands plus the rule's `fastMana` cards
  *   need   every item must hold (default none). An item is
  *            "G"          at least one land that makes that colour (W, U, B, R or G; fetch lands count for all)
  *            "G>=2"       at least two of them
  *            "ramp"       at least one card of the tag called ramp (tags below)
  *            "ramp>=2"    at least two cards of that tag
  *            "cheap"      a spell costing 1-2 (built in)
+ *            "colours"    the hand's lands make every colour of its spells costing 1-3 (built in)
  *
  * Example (a deck that needs green): keep 3-5 lands with a green source, or 2 lands with green and cheap ramp.
  *   { tags: { ramp: ["Sol Ring", "Rampant Growth"] },
@@ -24,13 +26,16 @@
 import * as C from '../cards/cards';
 
 export interface Clause {
-  lands: [number, number];
+  lands?: [number, number];
+  sources?: [number, number];
   need?: string[];
 }
 
 export interface MulliganRule {
   /** Named groups of cards, for the "need" items. */
   tags?: Record<string, string[]>;
+  /** Cards that count as a mana source for a clause's `sources`, like a land (moxes, Sol Ring, mana dorks). */
+  fastMana?: string[];
   /** One list of clauses per attempt (see above). */
   keep: Clause[][];
   /** A hand of this many cards or fewer is always kept (default 5). */
@@ -54,6 +59,7 @@ function meets(rule: MulliganRule, hand: C.CardDef[], need: string): boolean {
   const name = match[1];
   if (/^[WUBRG]$/.test(name))
     return hand.filter((card) => C.landMakes(card, name)).length >= min;
+  if (name === 'colours') return landsMakeColoursOfCheapSpells(hand);
   if (name === 'cheap')
     return (
       hand.filter(
@@ -65,6 +71,29 @@ function meets(rule: MulliganRule, hand: C.CardDef[], need: string): boolean {
   return hand.filter((card) => names.includes(card.name)).length >= min;
 }
 
+/** Do the hand's lands make every colour of its spells costing 1 to 3? (Mana dorks count as spells: a green
+ *  dork needs a green land.) */
+function landsMakeColoursOfCheapSpells(hand: C.CardDef[]): boolean {
+  const cheapSpells = hand.filter(
+    (card) => !isLand(card) && card.manaValue >= 1 && card.manaValue <= 3,
+  );
+  return cheapSpells.every((spell) =>
+    C.coloursOf(spell).every((colour) =>
+      hand.some((card) => C.landMakes(card, colour)),
+    ),
+  );
+}
+
+/** How many mana sources the hand has: its lands and the rule's fast mana. */
+export function countManaSources(
+  rule: MulliganRule,
+  hand: C.CardDef[],
+): number {
+  const fastMana = rule.fastMana ?? [];
+  return hand.filter((card) => isLand(card) || fastMana.includes(card.name))
+    .length;
+}
+
 /** Keep this opening hand (attempt 0, 1, 2, ...)? */
 export function keepsHand(
   rule: MulliganRule,
@@ -73,10 +102,13 @@ export function keepsHand(
 ): boolean {
   const clauses = rule.keep[Math.min(attempt, rule.keep.length - 1)];
   const lands = hand.filter(isLand).length;
+  const sources = countManaSources(rule, hand);
+  const isWithin = (count: number, range?: [number, number]) =>
+    range === undefined || (count >= range[0] && count <= range[1]);
   return clauses.some(
     (clause) =>
-      lands >= clause.lands[0] &&
-      lands <= clause.lands[1] &&
+      isWithin(lands, clause.lands) &&
+      isWithin(sources, clause.sources) &&
       (clause.need ?? []).every((need) => meets(rule, hand, need)),
   );
 }

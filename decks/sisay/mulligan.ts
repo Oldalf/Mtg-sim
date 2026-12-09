@@ -23,11 +23,18 @@ export const FAST_MANA = [
   'Elvish Spirit Guide',
 ];
 
-/** Keep 2 to 5 lands. From --hands (8,000 hands, 2026-12-06): 0 or 1 land is worse than a mulligan (avg turn 10.55
- *  and 10.10, a 6 is 9.80), 2 to 5 lands better. A pickier rule (the first 7: 3 lands, or 2 with fast mana, or 1 with
- *  two fast mana) was no better: win by turn 10 57.4 against 58.1% (8,000 games, noise about 1.6). */
+/** cEDH hands are judged by mana sources, not lands (Pontus, 2026-12-07): lands plus fast mana, and the lands must
+ *  make the colours of the hand's spells costing 1-3 ("colours"; a green dork needs a green land). From 8,000 opening
+ *  sevens of the classic list (2026-12-09, eco): 3 sources with the colours average a win on turn 6.81, without
+ *  them 7.68, worse than a mulligan to six (7.44); 4 sources 6.59 and 7.14; 2 sources 7.58 even with the colours. A
+ *  white or a green land adds nothing once the colours fit. The first two sevens: 3+ sources with the colours, or 4+;
+ *  the six: 2+ sources. (Before: keep 2 to 5 lands.) */
 export const MULLIGAN: MulliganRule = {
-  tags: { fast: FAST_MANA },
-  keep: [[{ lands: [2, 5] }]],
+  fastMana: FAST_MANA,
+  keep: [
+    [{ sources: [3, 7], need: ['colours'] }, { sources: [4, 7] }],
+    [{ sources: [3, 7], need: ['colours'] }, { sources: [4, 7] }],
+    [{ sources: [2, 7] }],
+  ],
   alwaysKeep: 5,
 };

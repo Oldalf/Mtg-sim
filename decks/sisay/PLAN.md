@@ -165,6 +165,20 @@ Classic list, 300 games: fastest win turn 5. Win by turn 8 / 10 holding 1+ prote
 
 `--hands -n 8000` (raw sevens, no mulligan; average winning turn, no win counts as 11): 0 lands 9.0% of hands, 10.55; 1 land 26.7%, 10.10; 2 lands 33.5%, 9.64; 3 lands 21.7%, 9.24; 4 lands 7.6%, 9.01; 5 lands 1.3%, 8.92. A mulligan to 6: 9.80; a new free 7: 9.70. So 2 to 5 lands keep, 0 or 1 mulligan (`mulligan.ts`). A pickier first 7 (3 lands, or 2 with fast mana, or 1 with two fast mana) was no better: 57.4 against 58.1% by turn 10 (8,000 games, noise ±1.6), so the rule stays "keep 2 to 5 lands".
 
+## The cEDH mulligan (C2l, 2026-12-09)
+
+Pontus: judge a cEDH hand by its mana sources (lands, moxes, Sol Ring, dorks), about 3, and by colours that fit its spells. The rule format now has `sources` (lands plus the rule's `fastMana`) and the need "colours" (the hand's lands make every colour of its spells costing 1-3; a green dork needs a green land). 8,000 raw sevens of the classic list (eco; average winning turn, no win by turn 10 counts as 11; a mulligan to 6: 7.44):
+
+| Sources | Share | Colours fit | Colours don't fit |
+|---|---|---|---|
+| 1 | 9.8% | 8.51 | 9.02 |
+| 2 | 24.2% | 7.58 | 8.32 |
+| 3 | 31.0% | 6.81 | 7.68 |
+| 4 | 22.1% | 6.59 | 7.14 |
+| 5 | 9.2% | 6.39 | 6.79 |
+
+A white or green land adds nothing once the colours fit. The rule: the first two sevens keep 3+ sources with the colours, or 4+ sources; the six keeps 2+ sources. Against the old "2 to 5 lands" (`--set smart_mulligan=0`, same seeds): classic, 4,000 games, 47.9 / 74.4 / 86.6 / 92.5 / 95.5% by turn 6 / 7 / 8 / 9 / 10 (old 46.4 / 74.2 / 86.6 / 92.5 / 95.7), protection held at a win by turn 8 60.2% (old 61.6: it keeps mana over interaction); new list, 500 games, 23.8 / 47.8 / 66.8 / 80.6 / 87.6% (old 23.4 / 47.2 / 64.2 / 79.8 / 87.2). About the same speed, a little faster early; adopted as the cEDH way to judge a hand.
+
 Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.79), Ragavan, Bloom Tender (+0.66), Selvala, Green Sun's Zenith, Noble Hierarch (+0.60). Worst: Crop Rotation (−0.53), Enlightened Tutor, The Cabbage Merchant (−0.50), Mana Vault (−0.46: used once, see the rules above), the held counterspells and Redirect Lightning (dead in a goldfish game).
 
 ## Open
@@ -176,7 +190,7 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 - Mana Vault's {4} untap in the upkeep.
 - A fetch land put onto the battlefield by an effect (Crop Rotation) stays uncracked: an engine gap (it may move other decks: ask first).
 - Gemstone Caverns' luck counter (it makes colourless only; the simulator is always the starting player, so that is right for now).
-- C2l: Selvala's {G} and Tyvar's −2 done (2026-12-09; seed 14 now wins on turn 7); next the cEDH mulligan, Lotho and The Queen of Dale with the opponents' spells, the 9-mana Sisay line (root `PLAN.md`).
+- C2l: Selvala's {G} and Tyvar's −2 done (2026-12-09; seed 14 now wins on turn 7), the cEDH mulligan done (2026-12-09); next Lotho and The Queen of Dale with the opponents' spells, the 9-mana Sisay line (root `PLAN.md`).
 - A dead commander goes to the graveyard in the engine; Sisay's deck sends her to the command zone itself (an engine gap: it may move other decks, ask first).
 - The draw-out in a pod (the table would deal every card).
 - Holding protection for the win turn; turn 3 of game 1 (the AI casts Esika where Sisay could search).

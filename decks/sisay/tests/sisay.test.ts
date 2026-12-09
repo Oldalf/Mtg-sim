@@ -25,6 +25,8 @@ import {
 } from '../cards';
 import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
+import { MULLIGAN } from '../mulligan';
+import { keepsHand } from '../../../engine/game/mulligan';
 import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
 import { DEADPOOL } from '../../../engine/card-rules/copies';
 import {
@@ -748,6 +750,40 @@ export function runSisayTests(): boolean {
       "loops: no damage round: Katilda's counters for ever, Ioreth and Marvin untapping her",
       [game.madeEndlessCounters, game.findPermanent(SISAY)!.counters >= 1000],
       [true, true],
+    );
+  }
+
+  {
+    // the cEDH mulligan (mulligan.ts): mana sources and colours, not lands
+    const keep = (names: string[], attempt = 0) =>
+      keepsHand(MULLIGAN, attempt, cards(names));
+    const filler = ['Smothering Tithe', 'Smothering Tithe', 'Smothering Tithe'];
+    check(
+      'mulligan: 3 sources keep only when the lands make the colours of the cheap spells; 4 sources, or 2 on the six, keep',
+      [
+        keep(['Island', 'Forest', 'Birds of Paradise', 'Swan Song', ...filler]),
+        keep(['Plains', 'Forest', 'Birds of Paradise', 'Swan Song', ...filler]),
+        keep([
+          'Plains',
+          'Sol Ring',
+          'Lotus Petal',
+          'Mox Amber',
+          'Swan Song',
+          ...filler.slice(1),
+        ]),
+        keep([
+          'Plains',
+          'Sol Ring',
+          'Swan Song',
+          ...filler,
+          'Smothering Tithe',
+        ]),
+        keep(
+          ['Plains', 'Sol Ring', 'Swan Song', ...filler, 'Smothering Tithe'],
+          2,
+        ),
+      ],
+      [true, false, true, false, true],
     );
   }
 
