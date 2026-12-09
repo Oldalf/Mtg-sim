@@ -1,0 +1,127 @@
+Commander
+1 Brigid, Clachan's Heart // Brigid, Doun's Mind (ecl) 285
+
+Blink
+1 Emiel the Blessed (plst) J22-180
+
+Creature
+1 Dryad Arbor (dsc) 273
+
+Draw
+1 Archivist of Oghma (plst) CLB-4
+1 Beastrider Vanguard (dft) 154
+1 Disciple of Freyalise // Garden of Freyalise (mh3) 250
+1 Duskwatch Recruiter // Krallenhorde Howler (inr) 193
+1 Esper Sentinel (plst) MH2-12
+1 Recruitment Officer (gdy) 7
+1 The Queen of Dale (hob) 217
+1 Water Tribe Rallier (tla) 42
+
+Land
+1 Ancient Tomb (eos) 1
+1 Boseiju, Who Endures (neo) 412
+1 Bountiful Promenade (plst) BBD-81
+1 Brushland (bro) 298
+1 City of Brass (2x2) 403
+1 City of Traitors (exo) 143
+1 Command Tower (pip) 360
+1 Eiganjo, Seat of the Empire (neo) 413
+1 Flooded Strand (mh3) 464
+1 Gaea's Cradle (usg) 321
+1 Gemstone Caverns (eos) 61
+1 Horizon Canopy (who) 503
+1 Hushwood Verge (dsk) 332
+1 Mana Confluence (eos) 115
+1 Misty Rainforest (spg) 111
+1 Reflecting Pool (eos) 36
+1 Savannah (sum) 285
+1 Shifting Woodland (mh3) 357
+1 Snow-Covered Forest (sld) 1477
+1 Snow-Covered Plains (sld) 1473
+1 Talon Gates of Madara (m3c) 82
+1 Temple Garden (ecl) 351
+1 Windswept Heath (mh3) 360
+1 Wooded Foothills (mh3) 361
+1 Yavimaya, Cradle of Growth (sld) 2813
+
+Landfall
+1 Springheart Nantuko (mh3) 341
+
+Protection
+1 Allosaurus Shepherd (2x2) 365
+1 Giver of Runes (plst) MH1-13
+1 Grand Abolisher (sld) 2241
+1 Jennifer Walters // The Sensational She-Hulk (msh) 328
+1 Legolas's Quick Reflexes (ltc) 493
+1 Orim's Chant (sld) 2669
+1 Silence (sld) 1816
+1 Skrelv, Defector Mite (sld) 1926
+1 Veil of Summer (soa) 60
+
+Ramp
+1 Arbor Elf (sld) 1317
+1 Avacyn's Pilgrim (plst) MIC-132
+1 Badgermole Cub (tla) 326
+1 Birds of Paradise (sld) 1675
+1 Boreal Druid (csp) 105
+1 Chrome Mox (slc) 2003
+1 Crop Rotation (sld) 2809
+1 Delighted Halfling (ltr) 402
+1 Elvish Mystic (sld) 805
+1 Elvish Spirit Guide (sld) 423
+1 Fyndhorn Elves (plst) CMR-228
+1 Llanowar Elves (slc) 12
+1 Lotus Petal (tpr) 225
+1 Mana Vault (prm) 102343
+1 Mox Amber (brr) 98
+1 Sol Ring (sld) 2093
+1 Starfield Shepherd (eoe) 37
+1 Weathered Wayfarer (sld) 2921
+
+Recursion
+1 Eternal Witness (cmm) 286
+
+Removal
+1 Archdruid's Charm (mkm) 408
+1 Aven Interrupter (otj) 309
+1 Endurance (spg) 48
+1 Swords to Plowshares (sld) 2663
+1 Walking Ballista (2xm) 306
+1 Witch Enchanter // Witch-Blessed Meadow (sld) 2655
+
+Stax
+1 Drannith Magistrate (tle) 2
+1 Tax Collector (acr) 9
+1 Vexing Bauble (mh3) 212
+
+Tokens
+1 Voice of Victory (tdm) 331
+
+Tutor
+1 Brightglass Gearhulk (pdft) 191p
+1 Chord of Calling (sld) 1595
+1 Eladamri's Call (sld) 1770
+1 Eldritch Evolution (slp) 5
+1 Enlightened Tutor (dmr) 412
+1 Finale of Devastation (sld) 2680
+1 Formidable Speaker (ecl) 366
+1 Green Sun's Zenith (2x2) 150
+1 Invasion of Ikoria // Zilortha, Apex of Ikoria (mom) 190
+1 Nature's Rhythm (tdm) 349
+1 Ranger of Eos (plst) ALA-21
+1 Ranger-Captain of Eos (plst) MH1-21
+1 Recruiter of the Guard (mh3) 266
+1 Stoneforge Mystic (spg) 29
+1 Summoner's Pact (tsr) 234
+1 Worldly Tutor (dmr) 442
+
+Untap
+1 Flash Thompson, Spider-Fan (msc) 772
+1 Hyrax Tower Scout (thb) 173
+1 Quirion Ranger (mh2) 285
+1 Scryb Ranger (tsr) 227
+1 Seedcradle Witch (shm) 241
+1 Staff of Domination (cmr) 701
+1 Umbral Mantle (plst) SHM-267
+1 Village Bell-Ringer (ltc) 181
+1 Wirewood Symbiote (ema) 192

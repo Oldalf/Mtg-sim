@@ -1,0 +1,46 @@
+# Brigid, Clachan's Heart (a friend's deck): deck plan
+
+Selesnya creature combo, bracket 5 (cEDH). A friend's deck, **pod-only**: no swap proposals, no mulligan study, no goldfish baseline (no `regress`). Run it with `npm run pod -- brigid ...`. This is the first pass (commander and main combo); a fixing-up pass comes later.
+
+## Files
+
+- `cards.ts`: names, `VALUE`, `HOLD`, two mana dorks the engine does not know. `combo.ts`: endless mana and the Ballista win. `game.ts`: `BrigidGame` (extends `CreatureDeckGame`): tutor targets, the pod hooks. `candidates.ts`. `tests/brigid.test.ts`.
+- Engine: `engine/card-rules/brigid-combo.ts` (Brigid, Walking Ballista, Staff of Domination, Umbral Mantle, Village Bell-Ringer, Hyrax Tower Scout, Finale of Devastation); Emiel's blink was already in `untappers.ts`.
+
+## How the deck wins (Pontus's friend's primer, 2026-12-09)
+
+Play mana creatures, cast Brigid (3 mana), pay {G} at the start of the next first main phase to flip her. Flipped she taps for {G} or {W} equal to the number of other creatures. Untap her with a combo piece; if she makes more mana than the untap costs, repeat for ever.
+
+- Staff of Domination (5 other creatures): {1} untaps the Staff, {3} untaps Brigid. With endless mana the Staff's {5} draws the whole deck.
+- Umbral Mantle (4 other creatures): equip {0} to Brigid, {3} untaps her.
+- Emiel the Blessed + Village Bell-Ringer or Hyrax Tower Scout (4 other creatures): {3} blinks the untapper, which untaps Brigid as it enters.
+- Win: Walking Ballista (endless counters, ping everyone). Backup: Finale of Devastation with X of 10 or more fetches Ballista and gives +X/+X and haste. Still stuck: Duskwatch Recruiter ({2}{G}, over and over) digs for creatures.
+- Tutors get the first thing missing: an untapper (Mantle, Staff, Emiel, Bell-Ringer, Hyrax), then Ballista. Protection (Grand Abolisher, Voice of Victory, Silence, Orim's Chant, Ranger-Captain of Eos, Veil of Summer, Giver of Runes) before the combo turn; the golden rule: with blue mana open and no protection, wait a turn.
+
+## Simulation rules
+
+- Win: every opponent at 0 life (a pod: every other player dead). Second measure: first opponent dead. `max_turn` 10. Combat: the engine's.
+- **The loop is a shortcut, like Sisay's** (`combo.ts`): flipped Brigid on the battlefield since the start of the turn and her mana (other creatures) beating one untap's cost (Staff 4, Mantle 3 and equipped to her, Emiel with a blinkable creature 3) is endless mana. The Staff's draw is not played step by step: the Ballista is moved to hand. The pool is filled up (60 of each colour) whenever the loop stands, so the AI casts what it holds. With Ballista out (or cast for X = 1), every opponent loses the life it has left, a declared win in a pod (`winAttempt`: Brigid, the untapper, Ballista; Silence or Orim's Chant in hand protects it).
+- **Finale** is cast only by the combo (held otherwise), at X = 10, so Ballista (no counters) lives on +X/+X.
+- **Brigid:** the flip ({G}, at the first main phase, before anything is cast), the Kithkin token on entering, her mana counted as any colour, the command zone instead of the graveyard. She never flips back.
+- Land creatures count as creatures (Dryad Arbor, Badgermole Cub's earthbend): they make Brigid's mana.
+
+## Not modelled
+
+- **Stax and protection are not modelled yet** (C6 gives stax real effects later): Drannith Magistrate, Tax Collector and Vexing Bauble have no effects; Grand Abolisher, Voice of Victory, Giver of Runes, Skrelv, Legolas's Quick Reflexes, Veil of Summer and Ranger-Captain of Eos's sacrifice protect nothing (only Silence / Orim's Chant name a protection at the win, and the pod does not spend the card). The "wait a turn when blue mana is open" rule is not played.
+- Played generically (the run prints the list; bodies, spells with no rules): Allosaurus Shepherd, Archdruid's Charm, Archivist of Oghma, Aven Interrupter, Beastrider Vanguard, Brightglass Gearhulk, Disciple of Freyalise, Duskwatch Recruiter (only the combo digs with it), Endurance, Esper Sentinel, Flash Thompson, Giver of Runes, Grand Abolisher, Invasion of Ikoria, Jennifer Walters, Quirion Ranger, Ranger of Eos, Recruiter of the Guard (their tutors do not fire), Recruitment Officer, Scryb Ranger, Seedcradle Witch, Skrelv, Springheart Nantuko, Stoneforge Mystic, Voice of Victory, Water Tribe Rallier, Weathered Wayfarer, Wirewood Symbiote, Witch Enchanter, and the lands Boseiju, Bountiful Promenade, Brushland, City of Traitors, Eiganjo, Horizon Canopy, Hushwood Verge, Reflecting Pool, Savannah, Shifting Woodland, Talon Gates, Temple Garden. Quirion Ranger, Scryb Ranger, Wirewood Symbiote, Seedcradle Witch and Flash Thompson untap creatures but are not used as Brigid untappers (only one-shot or costly).
+- Arbor Elf and Boreal Druid are given their mana in the deck (`DORK_MANA`); the engine does not know them.
+- Staff of Domination's life and tap abilities, Umbral Mantle's +2/+2 beyond the untap, Emiel's {G/W} counter trigger, Finale's graveyard half, Crop Rotation beyond Gaea's Cradle, Chord of Calling for Ballista (it would enter with no counters and die: never picked).
+- Tutors to the top of the library (Worldly Tutor, Enlightened Tutor) find the piece for the next draw, not this turn.
+- Brigid's mana of one colour per tap is counted as any colour (the deck has no other colours to pay).
+- The owner's misplays (the AI plays the list as built).
+
+## First numbers (2026-12-09)
+
+Goldfish, 3,000 games, `npm run sim -- brigid`: endless mana by turn 5 / 7 / 10: 28.7 / 44.9 / 60.3%; won with the Ballista 40.5% of games (the rest of the wins, and the first opponent dead, are combat). Pod with three goldfish (`pod_race=true`, 1,000 games): win by round 5 / 7 / 10 / 14: 17.2 / 28.4 / 39.3 / 54.1%, 69.2% by round 17. Pod `brigid sisay gale meren` (300 games): win share brigid 16.3%, sisay 50.7%, gale 17.0%, meren 15.3%; Brigid's wins come on average on round 5.1 when they come (it goes out first in 67% of its games); 0.22 win attempts per game, 36% of them stopped.
+
+About 20% of the games have endless mana and no Ballista found: the deck needs a tutor, Finale, Duskwatch or the Staff.
+
+## Open
+
+The fixing-up pass: stax and protection effects, the tutors of Ranger of Eos / Recruiter of the Guard / Stoneforge Mystic, the other untappers, waiting for protection against open blue mana.
