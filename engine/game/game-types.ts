@@ -154,7 +154,9 @@ export const BASE_CONFIG: Config = {
   opp_library: 92, // 99 - opening 7
   on_play_chance: 0.25, // 4-player pod: 1 in 4 to skip the first draw
   search_budget: 0, // 0 = no kill search
-  busy_opponents: 0, // goldfish opponents who cast two spells, one noncreature, each turn from our turn 3
+  busy_opponents: 0,
+  goldfish_answers_start: 0, // the interactive goldfish (goldfish-answers.ts): answers in the opponents' opening hands
+  goldfish_answers_per_cycle: 0, // and drawn per cycle of their turns // goldfish opponents who cast two spells, one noncreature, each turn from our turn 3
   smart_mulligan: true, // the deck's mulligan rule (mulligan.ts); off = keep 2 to 5 lands
   planner: true, // AI tries its best few plays on copies of the game and keeps the best
   planner_width: 4, // how many plays it compares at each decision

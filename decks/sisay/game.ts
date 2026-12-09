@@ -46,7 +46,7 @@ import {
 import { mayHaveLoop, type Round } from './loops';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { rulesOf } from '../../engine/card-rules/card-rules';
-import { Candidate, Permanent } from '../../engine/game/game-types';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { abilityNamed } from '../../engine/game/activated-abilities';
 import { firstMax, firstMin } from '../../engine/util/lists';
@@ -159,6 +159,22 @@ export class SisayGame extends CreatureDeckGame {
   roundsFound = new Map<string, Round | null>();
   /** The turn and battlefield the loops were last played on (loops.ts plays them once per board). */
   boardLoopsWerePlayedOn: string | null = null;
+  /** The creatures of the last loop the game went for: what the opponents may answer at the win (winAttempt). */
+  loopWinPieceNames: string[] = [];
+
+  /** The interactive goldfish (C4, engine/game/goldfish-answers.ts): the win needs the loop's creatures (instant
+   *  removal answers them; Mount Doom is a land, out of reach). Our backup: the counterspells in hand we could cast
+   *  against an answer. */
+  override winAttempt(): WinAttempt | null {
+    if (!this.loopWinPieceNames.length) return null;
+    const backup = this.hand.filter((card) => {
+      const answer = this.answer(card);
+      return (
+        answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
+      );
+    }).length;
+    return { spells: [], perms: this.loopWinPieceNames, backup };
+  }
   /** While Katilda's counter rounds are looked for: her 'counters' is a loop ability (loops.ts). */
   isLookingForCounters = false;
   /** Did the loops make endless +1/+1 counters this game (Katilda: the combat win, C2k)? */

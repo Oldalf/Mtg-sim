@@ -3440,6 +3440,8 @@ export abstract class GameCore<S = unknown> {
     triggerOnOpponentCast(this, caster, spell);
     opponentCastTriggers(this, spell);
   }
+  /** A cycle of the goldfish opponents' turns: the interactive goldfish draws their answers (Game). */
+  drawGoldfishOpponentsAnswers(): void {}
   /** We declared a win: do the others answer it (true = it was stopped)? */
   podAnswersWin(): boolean {
     return false;

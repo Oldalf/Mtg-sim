@@ -844,5 +844,65 @@ export function runSisayTests(): boolean {
     );
   }
 
+  {
+    // C4a: the interactive goldfish (engine/game/goldfish-answers.ts)
+    const PIKE = 'Fleet Captain Christopher Pike';
+    const answerBoard = (answers: string[], hand: string[]) => {
+      const game = board(
+        [...BASICS, SISAY, IORETH, MARVIN, PIKE, SELVALA, MOUNT_DOOM],
+        hand,
+        [],
+        { goldfish_answers_start: answers.length },
+      );
+      game.areGoldfishAnswersDealt = true;
+      game.goldfishAnswers = answers.slice();
+      const isWon = game.developWin(false);
+      return [
+        isWon,
+        game.life,
+        game.exile.map((card) => card.name),
+        game.goldfishAnswers.length,
+      ];
+    };
+    check(
+      'goldfish answers: one Swords to Plowshares exiles Ioreth and stops the kill (the turn goes on); our Force of Will counters it; two answers beat one Force of Will; none: the kill stands',
+      [
+        answerBoard(['Swords to Plowshares'], []),
+        answerBoard(['Swords to Plowshares'], ['Force of Will', 'Swan Song']),
+        answerBoard(
+          ['Swords to Plowshares', 'Path to Exile'],
+          ['Force of Will', 'Swan Song'],
+        ),
+        answerBoard([], []),
+      ],
+      [
+        [false, [40, 40, 40], [IORETH], 0],
+        [true, [0, 0, 0], [], 0],
+        [false, [40, 40, 40], [IORETH], 0],
+        [true, [0, 0, 0], [], 0],
+      ],
+    );
+    const drawn = (config: Record<string, number>) => {
+      const game = board([], [], [], config);
+      const counts: number[] = [];
+      for (let cycle = 0; cycle < 4; cycle++) {
+        game.drawGoldfishOpponentsAnswers();
+        counts.push(game.goldfishAnswers.length);
+      }
+      return counts;
+    };
+    check(
+      'goldfish answers: 2 at the start and 0.5 a cycle give 2, 3, 3, 4 after each cycle; both settings 0 draw none',
+      [
+        drawn({ goldfish_answers_start: 2, goldfish_answers_per_cycle: 0.5 }),
+        drawn({}),
+      ],
+      [
+        [2, 3, 3, 4],
+        [0, 0, 0, 0],
+      ],
+    );
+  }
+
   return allPassed;
 }

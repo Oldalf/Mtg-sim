@@ -1,0 +1,169 @@
+/**
+ * The interactive goldfish (cEDH, step 13 C4): the goldfish opponents hold answers, cEDH staples, and cast them at our
+ * win attempt. The table is dealt `goldfish_answers_start` answers (the opening hands) and draws
+ * `goldfish_answers_per_cycle` more at each cycle of their turns (a fraction adds up: 0.5 is one every other cycle).
+ * Both 0 (the default): nothing happens and nothing is drawn, so a game is the same as before.
+ *
+ * At a win attempt (GameCore.podAnswersWin, called by developWin after a win), the deck's winAttempt() names what the
+ * win needs: the spells cast for it and the permanents it uses. The opponents answer with enough held answers to beat
+ * our backup (our counterspells): a counterspell on one of the spells, instant removal on one of the permanents. We
+ * counter what we can (Game.podBurnCounters); if one answer still stands, the piece it hit is lost
+ * (Game.podLose), the opponents' life goes back to before the combo (Game.podWinStopped), and the turn goes on. Every
+ * answer cast is spent. The goldfish opponents always have the mana for their answers.
+ *
+ * The answers are drawn with their own random numbers (a state started from a copy of the game's Rng), so the deck's
+ * shuffles and draws are the same whatever the settings.
+ */
+import * as C from '../cards/cards';
+import { ANSWERS, Answer, canAnswerAWin } from './answers';
+import type { Game } from './game';
+import type { Permanent } from './game-types';
+import { answerHitsPermanentTypes, answerHitsSpell } from './pod-answers';
+
+/** The cEDH staples the goldfish opponents draw, with how often each is drawn (its share of the pool). Plain data:
+ *  change it to change the table. Every card here must be in ANSWERS (engine/game/answers.ts). */
+export const GOLDFISH_ANSWER_POOL: Record<string, number> = {
+  // counterspells
+  'Force of Will': 3,
+  'Fierce Guardianship': 3,
+  'Mana Drain': 2,
+  "An Offer You Can't Refuse": 2,
+  Counterspell: 1,
+  'Spell Pierce': 1,
+  // instant removal
+  'Swords to Plowshares': 3,
+  'Path to Exile': 2,
+  'Deadly Rollick': 1,
+  'Infernal Grasp': 1,
+  'Rapid Hybridization': 1,
+  'Beast Within': 1,
+  'Chaos Warp': 1,
+  "Assassin's Trophy": 1,
+};
+
+/** Park-Miller: the next state of the answers' own random numbers. */
+const nextState = (state: number) => (state * 48271) % 2147483647;
+
+/** Are the goldfish opponents holding answers in this game (either setting above 0)? */
+export function hasGoldfishAnswers(game: Game<unknown>): boolean {
+  return (
+    ((game.config.goldfish_answers_start as number) ?? 0) > 0 ||
+    ((game.config.goldfish_answers_per_cycle as number) ?? 0) > 0
+  );
+}
+
+/** Draws one answer of the pool for the table. */
+function drawGoldfishAnswer(game: Game<unknown>): void {
+  if (game.goldfishAnswerState === 0)
+    game.goldfishAnswerState = 1 + game.rng.clone().below(2147483646);
+  game.goldfishAnswerState = nextState(game.goldfishAnswerState);
+  const names = Object.keys(GOLDFISH_ANSWER_POOL);
+  const totalWeight = names.reduce(
+    (total, name) => total + GOLDFISH_ANSWER_POOL[name],
+    0,
+  );
+  let roll = game.goldfishAnswerState % totalWeight;
+  for (const name of names) {
+    roll -= GOLDFISH_ANSWER_POOL[name];
+    if (roll < 0) {
+      game.goldfishAnswers.push(name);
+      return;
+    }
+  }
+}
+
+/** The opening hands' answers, once. */
+function dealOpeningAnswers(game: Game<unknown>): void {
+  if (game.areGoldfishAnswersDealt) return;
+  game.areGoldfishAnswersDealt = true;
+  const start = (game.config.goldfish_answers_start as number) ?? 0;
+  for (let i = 0; i < start; i++) drawGoldfishAnswer(game);
+}
+
+/** A cycle of the goldfish opponents' turns: they draw their answers. */
+export function drawGoldfishAnswersForCycle(game: Game<unknown>): void {
+  if (!hasGoldfishAnswers(game)) return;
+  dealOpeningAnswers(game);
+  game.goldfishAnswerCredit +=
+    (game.config.goldfish_answers_per_cycle as number) ?? 0;
+  while (game.goldfishAnswerCredit >= 1) {
+    game.goldfishAnswerCredit -= 1;
+    drawGoldfishAnswer(game);
+  }
+}
+
+/** One answer the table cast at our win attempt. */
+interface GoldfishAnswerUsed {
+  card: string;
+  answer: Answer;
+  target: string;
+  how: string;
+}
+
+/** What this held answer would hit in the win attempt, or null. */
+function answerUse(
+  game: Game<unknown>,
+  card: string,
+  spells: string[],
+  perms: string[],
+): GoldfishAnswerUsed | null {
+  const answer = ANSWERS[card];
+  if (!answer || !canAnswerAWin(answer)) return null;
+  if (answer.kind === 'counter') {
+    const target = spells.find((name) => answerHitsSpell(answer, C.get(name)));
+    return target ? { card, answer, target, how: 'countered' } : null;
+  }
+  let permanent: Permanent | undefined;
+  for (const name of perms) {
+    permanent = game.battlefield.find(
+      (ours) =>
+        ours.card.name === name &&
+        answerHitsPermanentTypes(answer, ours.card.types) &&
+        game.podCanTarget(ours, answer),
+    );
+    if (permanent) break;
+  }
+  return permanent
+    ? {
+        card,
+        answer,
+        target: permanent.card.name,
+        how: answer.how ?? 'destroy',
+      }
+    : null;
+}
+
+/** Our win attempt against the goldfish opponents' answers. True when it was stopped (the turn goes on). */
+export function answerWinWithGoldfishAnswers(game: Game<unknown>): boolean {
+  dealOpeningAnswers(game);
+  const attempt = game.winAttempt();
+  if (!attempt || (!attempt.spells.length && !attempt.perms.length))
+    return false;
+  const answersNeeded = attempt.backup + 1;
+  const used: GoldfishAnswerUsed[] = [];
+  for (const card of game.goldfishAnswers.slice()) {
+    if (used.length >= answersNeeded) break;
+    const use = answerUse(game, card, attempt.spells, attempt.perms);
+    if (!use) continue;
+    used.push(use);
+    game.goldfishAnswers.splice(game.goldfishAnswers.indexOf(card), 1);
+  }
+  if (!used.length) return false;
+  game.sayHighlight(
+    `the opponents answer the win: ${used.map((use) => `${use.card} on ${use.target}`).join(', ')}`,
+  );
+  const counteredBack = game.podBurnCounters(
+    used.slice(0, attempt.backup).map((use) => use.card),
+  );
+  for (let i = 0; i < counteredBack.length; i++)
+    game.say(`we counter ${used[i].card} with ${counteredBack[i]}`);
+  const standing = used.slice(counteredBack.length);
+  if (!standing.length) return false;
+  const stopper = standing[0];
+  game.podLose(stopper.target, stopper.how, stopper.answer);
+  game.podWinStopped();
+  game.sayHighlight(
+    `the win is stopped: ${stopper.card} on ${stopper.target}; we play on`,
+  );
+  return true;
+}

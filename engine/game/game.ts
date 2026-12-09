@@ -16,6 +16,11 @@ import {
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
 import { GameCore } from './game-core';
+import {
+  answerWinWithGoldfishAnswers,
+  drawGoldfishAnswersForCycle,
+  hasGoldfishAnswers,
+} from './goldfish-answers';
 import { isTutor, protectionWeCouldCast } from './cedh-measures';
 import {
   AnswerUsed,
@@ -298,7 +303,17 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (this.inArena()) this.arena!.announceLibrarySearch(this);
   }
   override podAnswersWin(): boolean {
-    return this.inArena() && this.arena!.answerWin(this);
+    if (this.inArena()) return this.arena!.answerWin(this);
+    // the interactive goldfish (goldfish-answers.ts): not in a pod, not in the planner's look-ahead games
+    return (
+      this.arena === null &&
+      !this.inRollout &&
+      hasGoldfishAnswers(this) &&
+      answerWinWithGoldfishAnswers(this)
+    );
+  }
+  override drawGoldfishOpponentsAnswers(): void {
+    drawGoldfishAnswersForCycle(this);
   }
 
   // ================================================================ pod combat (real opponents; see engine/pod/pod.ts)
@@ -474,6 +489,12 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   // ================================================================ pod interaction (answers; see engine/game/answers.ts and engine/pod/pod.ts)
   /** Opponents' life / library / poison just before our combo was applied (a deck sets it): put back if the win is stopped. */
   podPre: [number[], number[], number[]] | null = null;
+  /** The interactive goldfish (goldfish-answers.ts): the answers the goldfish opponents hold, the state of their own
+   *  random numbers, the part of an answer drawn so far, and whether the opening hands' answers were dealt. */
+  goldfishAnswers: string[] = [];
+  goldfishAnswerState = 0;
+  goldfishAnswerCredit = 0;
+  areGoldfishAnswersDealt = false;
 
   /** We say we have won (takeTurn() returned true): what could the others answer? null = nothing (the damage is done). */
   winAttempt(): WinAttempt | null {

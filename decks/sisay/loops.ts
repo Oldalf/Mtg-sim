@@ -782,6 +782,15 @@ export function goForTheLoops(game: SisayGame): boolean {
   const manaRound = findRound(game, 'mana');
   if (!manaRound) return false;
   game.boardLoopsWerePlayedOn = board;
+  // the interactive goldfish: what the opponents may answer, and their life to put back if they stop the win
+  game.loopWinPieceNames = loopPieces(game)
+    .filter((piece) => piece.isCreature)
+    .map((piece) => piece.card.name);
+  game.podPre = [
+    game.life.slice(),
+    game.opponentLibrarySizes.slice(),
+    game.poison.slice(),
+  ];
   withPiecesKept(game, () => {
     if (!playMoves(game, manaRound.setup)) return;
     if (!playManaRound(game, manaRound.repeat)) return;

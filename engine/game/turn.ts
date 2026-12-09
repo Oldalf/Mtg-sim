@@ -57,6 +57,7 @@ export function playGoldfishOpponentsTurns(game: GameCore): void {
     game.opponentEndStep();
   }
   game.isInOpponentsTurn = false;
+  game.drawGoldfishOpponentsAnswers();
 }
 
 /** One full turn of ours (see GameCore.takeTurn). Returns true when the game ended in it (a win, or we lost). */
