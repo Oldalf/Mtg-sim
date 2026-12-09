@@ -13918,5 +13918,2357 @@
   "layout": "normal",
   "oracle_id": "b3b00911-ece7-4484-bc36-f211ce72b6cc",
   "scryfall_id": "616d1b20-61c1-4d39-a9b5-ad9fd61699e4"
+ },
+ "Witch Enchanter": {
+  "name": "Witch Enchanter",
+  "full_name": "Witch Enchanter // Witch-Blessed Meadow",
+  "mana_cost": "{3}{W}",
+  "type_line": "Creature — Human Warlock",
+  "oracle": "When this creature enters, destroy target artifact or enchantment an opponent controls.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "modal_dfc",
+  "oracle_id": "0355249a-8e4e-41db-9cea-1b901faffbe6",
+  "scryfall_id": "62061e7c-cf19-4f03-b8fa-2bdba62d6b0b",
+  "back": {
+   "name": "Witch-Blessed Meadow",
+   "mana_cost": "",
+   "type_line": "Land",
+   "oracle": "As this land enters, you may pay 3 life. If you don't, it enters tapped.\n{T}: Add {W}."
+  }
+ },
+ "Archivist of Oghma": {
+  "name": "Archivist of Oghma",
+  "full_name": "Archivist of Oghma",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Halfling Cleric",
+  "oracle": "Flash\nWhenever an opponent searches their library, you gain 1 life and draw a card.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "08b13e1f-27ca-40a8-b5ed-88ac933d24bf",
+  "scryfall_id": "f6589e02-8c84-4069-88d1-ebcc8520cae1"
+ },
+ "Brightglass Gearhulk": {
+  "name": "Brightglass Gearhulk",
+  "full_name": "Brightglass Gearhulk",
+  "mana_cost": "{G}{G}{W}{W}",
+  "type_line": "Artifact Creature — Construct",
+  "oracle": "First strike, trample\nWhen this creature enters, you may search your library for up to two artifact, creature, and/or enchantment cards with mana value 1 or less, reveal them, put them into your hand, then shuffle.",
+  "power": "4",
+  "toughness": "4",
+  "keywords": [
+   "First strike",
+   "Trample"
+  ],
+  "layout": "normal",
+  "oracle_id": "0c7019a7-3cca-481a-9af0-abedb89c15ad",
+  "scryfall_id": "3dea5b45-925c-4732-8e9d-fa8232792736"
+ },
+ "Weathered Wayfarer": {
+  "name": "Weathered Wayfarer",
+  "full_name": "Weathered Wayfarer",
+  "mana_cost": "{W}",
+  "type_line": "Creature — Human Nomad Cleric",
+  "oracle": "{W}, {T}: Search your library for a land card, reveal it, put it into your hand, then shuffle. Activate only if an opponent controls more lands than you.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1093fdb6-bd4f-46a8-92e3-5aa46b52bb4f",
+  "scryfall_id": "09656d96-c366-49ec-b687-cad903de1385"
+ },
+ "Beastrider Vanguard": {
+  "name": "Beastrider Vanguard",
+  "full_name": "Beastrider Vanguard",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Human Knight",
+  "oracle": "{4}{G}: Look at the top three cards of your library. You may reveal a permanent card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "19a0d191-64c0-4e8a-8cb0-bf680cc681bb",
+  "scryfall_id": "f4b99a61-49f1-46a2-9eb7-b6c88c236215"
+ },
+ "Skrelv, Defector Mite": {
+  "name": "Skrelv, Defector Mite",
+  "full_name": "Skrelv, Defector Mite",
+  "mana_cost": "{W}",
+  "type_line": "Legendary Artifact Creature — Phyrexian Mite",
+  "oracle": "Toxic 1 (Players dealt combat damage by this creature also get a poison counter.)\nSkrelv can't block.\n{W/P}, {T}: Choose a color. Another target creature you control gains toxic 1 and hexproof from that color until end of turn. It can't be blocked by creatures of that color this turn. ({W/P} can be paid with either {W} or 2 life.)",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Toxic"
+  ],
+  "layout": "normal",
+  "oracle_id": "20053847-6623-493c-8cdb-a69cda3b1577",
+  "scryfall_id": "60b565da-a49b-479c-b0c4-8ff3dd20cc0b"
+ },
+ "Invasion of Ikoria": {
+  "name": "Invasion of Ikoria",
+  "full_name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
+  "mana_cost": "{X}{G}{G}",
+  "type_line": "Battle — Siege",
+  "oracle": "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen this Siege enters, search your library and/or graveyard for a non-Human creature card with mana value X or less and put it onto the battlefield. If you search your library this way, shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Reach",
+   "Transform"
+  ],
+  "layout": "transform",
+  "oracle_id": "21d90735-5e04-4a8c-a546-ff26d4d5998d",
+  "scryfall_id": "5d59c8f2-f6af-40a6-8dfe-8cc45bf231ce",
+  "back": {
+   "name": "Zilortha, Apex of Ikoria",
+   "mana_cost": "",
+   "type_line": "Legendary Creature — Dinosaur",
+   "oracle": "Reach\nFor each non-Human creature you control, you may have that creature assign its combat damage as though it weren't blocked."
+  }
+ },
+ "Horizon Canopy": {
+  "name": "Horizon Canopy",
+  "full_name": "Horizon Canopy",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life: Add {G} or {W}.\n{1}, {T}, Sacrifice this land: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "262a5d83-506c-4781-9bc9-1a2b5d83955c",
+  "scryfall_id": "93f7c880-9bae-4d29-b7b6-b6be6b2ffa89"
+ },
+ "Disciple of Freyalise": {
+  "name": "Disciple of Freyalise",
+  "full_name": "Disciple of Freyalise // Garden of Freyalise",
+  "mana_cost": "{3}{G}{G}{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "When this creature enters, you may sacrifice another creature. If you do, you gain X life and draw X cards, where X is that creature's power.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "modal_dfc",
+  "oracle_id": "2699005b-a471-429f-a9d8-fbf2077ee2fd",
+  "scryfall_id": "a8e9ea5a-5e10-4b77-baef-0352ff035483",
+  "back": {
+   "name": "Garden of Freyalise",
+   "mana_cost": "",
+   "type_line": "Land",
+   "oracle": "As this land enters, you may pay 3 life. If you don't, it enters tapped.\n{T}: Add {G}."
+  }
+ },
+ "Seedcradle Witch": {
+  "name": "Seedcradle Witch",
+  "full_name": "Seedcradle Witch",
+  "mana_cost": "{G/W}",
+  "type_line": "Creature — Elf Shaman",
+  "oracle": "{2}{G}{W}: Target creature gets +3/+3 until end of turn. Untap that creature.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "278ea996-3094-4a76-b6e1-db1d002e5502",
+  "scryfall_id": "a0ae8525-ce10-40bd-8980-a05fb81a0fac"
+ },
+ "Boreal Druid": {
+  "name": "Boreal Druid",
+  "full_name": "Boreal Druid",
+  "mana_cost": "{G}",
+  "type_line": "Snow Creature — Elf Druid",
+  "oracle": "{T}: Add {C}.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "2fcc69ff-8ab5-4e14-afe3-db892049a872",
+  "scryfall_id": "473d3633-6dc7-4026-a50e-3ea76b9e8c20"
+ },
+ "Stoneforge Mystic": {
+  "name": "Stoneforge Mystic",
+  "full_name": "Stoneforge Mystic",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Kor Artificer",
+  "oracle": "When this creature enters, you may search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{W}, {T}: You may put an Equipment card from your hand onto the battlefield.",
+  "power": "1",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "358789f9-7d87-411d-919e-d597da665cbd",
+  "scryfall_id": "4d3473d0-b46f-41f5-ac1e-ba217f7747d4"
+ },
+ "Archdruid's Charm": {
+  "name": "Archdruid's Charm",
+  "full_name": "Archdruid's Charm",
+  "mana_cost": "{G}{G}{G}",
+  "type_line": "Instant",
+  "oracle": "Choose one —\n• Search your library for a creature or land card and reveal it. Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand. Then shuffle.\n• Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.\n• Exile target artifact or enchantment.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "3c1ef404-e2c6-486d-a5a2-d5779c71d498",
+  "scryfall_id": "5caae5ae-845f-42c2-b1ae-956df2739433"
+ },
+ "Quirion Ranger": {
+  "name": "Quirion Ranger",
+  "full_name": "Quirion Ranger",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Elf Ranger",
+  "oracle": "Return a Forest you control to its owner's hand: Untap target creature. Activate only once each turn.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "3ecaefc8-ead2-47a3-a7ea-b030faab65a7",
+  "scryfall_id": "320fdf89-e158-41c5-b0bf-fee9dec36a75"
+ },
+ "Umbral Mantle": {
+  "name": "Umbral Mantle",
+  "full_name": "Umbral Mantle",
+  "mana_cost": "{3}",
+  "type_line": "Artifact — Equipment",
+  "oracle": "Equipped creature has \"{3}, {Q}: This creature gets +2/+2 until end of turn.\" ({Q} is the untap symbol.)\nEquip {0}",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Equip"
+  ],
+  "layout": "normal",
+  "oracle_id": "44f3241f-af82-4f2e-b15d-7f279bf6e816",
+  "scryfall_id": "10e35711-aec9-4024-a2a6-9efff8c71df2"
+ },
+ "Vexing Bauble": {
+  "name": "Vexing Bauble",
+  "full_name": "Vexing Bauble",
+  "mana_cost": "{1}",
+  "type_line": "Artifact",
+  "oracle": "Whenever a player casts a spell, if no mana was spent to cast it, counter that spell.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4514777d-0589-4631-978b-ff244167c176",
+  "scryfall_id": "29f11089-658f-42e6-aeb0-09b512ad2479"
+ },
+ "Arbor Elf": {
+  "name": "Arbor Elf",
+  "full_name": "Arbor Elf",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Untap target Forest.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4567a528-75f0-4ea6-b927-3a500caf76ac",
+  "scryfall_id": "4b81165e-f091-4211-8b47-5ea6868b0d4c"
+ },
+ "Walking Ballista": {
+  "name": "Walking Ballista",
+  "full_name": "Walking Ballista",
+  "mana_cost": "{X}{X}",
+  "type_line": "Artifact Creature — Construct",
+  "oracle": "This creature enters with X +1/+1 counters on it.\n{4}: Put a +1/+1 counter on this creature.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+  "power": "0",
+  "toughness": "0",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+  "scryfall_id": "5272436e-74f0-44c4-a291-ea8ebc3f1525"
+ },
+ "Giver of Runes": {
+  "name": "Giver of Runes",
+  "full_name": "Giver of Runes",
+  "mana_cost": "{W}",
+  "type_line": "Creature — Kor Cleric",
+  "oracle": "{T}: Another target creature you control gains protection from colorless or from the color of your choice until end of turn.",
+  "power": "1",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4ec85850-f274-4c0c-9a03-0488267caa14",
+  "scryfall_id": "4e117771-5a8b-4812-b487-32ba34b7f724"
+ },
+ "Snow-Covered Forest": {
+  "name": "Snow-Covered Forest",
+  "full_name": "Snow-Covered Forest",
+  "mana_cost": "",
+  "type_line": "Basic Snow Land — Forest",
+  "oracle": "({T}: Add {G}.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
+  "scryfall_id": "ca17acea-f079-4e53-8176-a2f5c5c408a1"
+ },
+ "Brigid, Clachan's Heart": {
+  "name": "Brigid, Clachan's Heart",
+  "full_name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
+  "mana_cost": "{2}{W}",
+  "type_line": "Legendary Creature — Kithkin Warrior",
+  "oracle": "Whenever this creature enters or transforms into Brigid, Clachan's Heart, create a 1/1 green and white Kithkin creature token.\nAt the beginning of your first main phase, you may pay {G}. If you do, transform Brigid.",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [
+   "Transform"
+  ],
+  "layout": "transform",
+  "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df",
+  "scryfall_id": "cb7d5bbb-4f68-4e38-8bb0-a95af21b24c8",
+  "back": {
+   "name": "Brigid, Doun's Mind",
+   "mana_cost": "",
+   "type_line": "Legendary Creature — Kithkin Soldier",
+   "oracle": "{T}: Add X {G} or X {W}, where X is the number of other creatures you control.\nAt the beginning of your first main phase, you may pay {W}. If you do, transform Brigid."
+  }
+ },
+ "Water Tribe Rallier": {
+  "name": "Water Tribe Rallier",
+  "full_name": "Water Tribe Rallier",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Human Soldier Ally",
+  "oracle": "Waterbend {5}: Look at the top four cards of your library. You may reveal a creature card with power 3 or less from among them and put it into your hand. Put the rest on the bottom of your library in a random order. (While paying a waterbend cost, you can tap your artifacts and creatures to help. Each one pays for {1}.)",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Waterbend"
+  ],
+  "layout": "normal",
+  "oracle_id": "64acb083-a0a3-46ec-9c93-b2ac36878703",
+  "scryfall_id": "4e744b6c-1c2f-451a-818a-5ee7785b5213"
+ },
+ "Tax Collector": {
+  "name": "Tax Collector",
+  "full_name": "Tax Collector",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Human Advisor",
+  "oracle": "When this creature enters, choose one —\n• Tax — Until your next turn, spells your opponents cast cost {1} more to cast.\n• Arrest — Detain target creature an opponent controls. (Until your next turn, that creature can't attack or block and its activated abilities can't be activated.)",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Detain",
+   "Tax",
+   "Arrest"
+  ],
+  "layout": "normal",
+  "oracle_id": "66837faa-fbde-456d-b00f-eb17fbdd04aa",
+  "scryfall_id": "a300b5af-9223-4e97-9d33-a9226bd900f3"
+ },
+ "Wirewood Symbiote": {
+  "name": "Wirewood Symbiote",
+  "full_name": "Wirewood Symbiote",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Insect",
+  "oracle": "Return an Elf you control to its owner's hand: Untap target creature. Activate only once each turn.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "67a52a74-9474-4f4e-8785-6ff54078a8ca",
+  "scryfall_id": "d237f5cc-2b9b-4929-9697-72078bac4c77"
+ },
+ "Finale of Devastation": {
+  "name": "Finale of Devastation",
+  "full_name": "Finale of Devastation",
+  "mana_cost": "{X}{G}{G}",
+  "type_line": "Sorcery",
+  "oracle": "Search your library and/or graveyard for a creature card with mana value X or less and put it onto the battlefield. If you search your library this way, shuffle. If X is 10 or more, creatures you control get +X/+X and gain haste until end of turn.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "69872a9a-fe54-4e58-940c-89395af71acd",
+  "scryfall_id": "b10d99bf-b2ce-4443-b924-ff0eb8be1033"
+ },
+ "Bountiful Promenade": {
+  "name": "Bountiful Promenade",
+  "full_name": "Bountiful Promenade",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped unless you have two or more opponents.\n{T}: Add {G} or {W}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "761cb262-f83b-4a99-9345-b773182a7671",
+  "scryfall_id": "f0b11ba3-68ba-4067-af40-2a55e31b395e"
+ },
+ "Shifting Woodland": {
+  "name": "Shifting Woodland",
+  "full_name": "Shifting Woodland",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped unless you control a Forest.\n{T}: Add {G}.\nDelirium — {2}{G}{G}: This land becomes a copy of target permanent card in your graveyard until end of turn. Activate only if there are four or more card types among cards in your graveyard.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Delirium"
+  ],
+  "layout": "normal",
+  "oracle_id": "7c2a4fe5-43e8-4e20-bef2-0278d18afc4b",
+  "scryfall_id": "059164e1-894d-4586-9800-e60d6fbd6eb6"
+ },
+ "Eiganjo, Seat of the Empire": {
+  "name": "Eiganjo, Seat of the Empire",
+  "full_name": "Eiganjo, Seat of the Empire",
+  "mana_cost": "",
+  "type_line": "Legendary Land",
+  "oracle": "{T}: Add {W}.\nChannel — {2}{W}, Discard this card: It deals 4 damage to target attacking or blocking creature. This ability costs {1} less to activate for each legendary creature you control.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Channel"
+  ],
+  "layout": "normal",
+  "oracle_id": "7edb3d15-4f70-4ebe-8c5e-caf6a225076d",
+  "scryfall_id": "c375a022-5b57-496d-a802-e4ea8376e9e4"
+ },
+ "Duskwatch Recruiter": {
+  "name": "Duskwatch Recruiter",
+  "full_name": "Duskwatch Recruiter // Krallenhorde Howler",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Human Warrior Werewolf",
+  "oracle": "{2}{G}: Look at the top three cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of each upkeep, if no spells were cast last turn, transform this creature.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Transform"
+  ],
+  "layout": "transform",
+  "oracle_id": "87c43776-dd98-4e12-9b95-82d2b8f4f1ab",
+  "scryfall_id": "4ef68479-ab2e-4a60-886c-ad007b64f185",
+  "back": {
+   "name": "Krallenhorde Howler",
+   "mana_cost": "",
+   "type_line": "Creature — Werewolf",
+   "oracle": "Creature spells you cast cost {1} less to cast.\nAt the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature."
+  }
+ },
+ "Springheart Nantuko": {
+  "name": "Springheart Nantuko",
+  "full_name": "Springheart Nantuko",
+  "mana_cost": "{1}{G}",
+  "type_line": "Enchantment Creature — Insect Monk",
+  "oracle": "Bestow {1}{G}\nEnchanted creature gets +1/+1.\nLandfall — Whenever a land you control enters, you may pay {1}{G} if this permanent is attached to a creature you control. If you do, create a token that's a copy of that creature. If you didn't create a token this way, create a 1/1 green Insect creature token.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Bestow",
+   "Landfall"
+  ],
+  "layout": "normal",
+  "oracle_id": "8a3ad2ef-8bcb-40c0-85de-f03328c2b644",
+  "scryfall_id": "54a3ea87-005e-4985-b2a5-21711d0b71c0"
+ },
+ "Talon Gates of Madara": {
+  "name": "Talon Gates of Madara",
+  "full_name": "Talon Gates of Madara",
+  "mana_cost": "",
+  "type_line": "Land — Gate",
+  "oracle": "When this land enters, up to one target creature phases out.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{4}: Put this card from your hand onto the battlefield.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "8c45bf9d-a017-43bf-9e32-67810a8a217b",
+  "scryfall_id": "3e2c6447-e599-4b89-8a34-e46aa306a3f7"
+ },
+ "Recruitment Officer": {
+  "name": "Recruitment Officer",
+  "full_name": "Recruitment Officer",
+  "mana_cost": "{W}",
+  "type_line": "Creature — Human Soldier",
+  "oracle": "{3}{W}: Look at the top four cards of your library. You may reveal a creature card with mana value 3 or less from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+  "power": "2",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "97dfc025-afc2-42d8-a20a-f29d60754a2e",
+  "scryfall_id": "584b96de-67ec-41e3-b8c3-3a90c5c657aa"
+ },
+ "Allosaurus Shepherd": {
+  "name": "Allosaurus Shepherd",
+  "full_name": "Allosaurus Shepherd",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Elf Shaman",
+  "oracle": "This spell can't be countered.\nGreen spells you control can't be countered.\n{4}{G}{G}: Until end of turn, each Elf creature you control has base power and toughness 5/5 and becomes a Dinosaur in addition to its other creature types.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "98295bdc-db58-4e1f-ad4c-63092aea207e",
+  "scryfall_id": "7afa0ee5-a0b8-472e-9991-09402ddb5de3"
+ },
+ "Drannith Magistrate": {
+  "name": "Drannith Magistrate",
+  "full_name": "Drannith Magistrate",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Human Wizard",
+  "oracle": "Your opponents can't cast spells from anywhere other than their hands.",
+  "power": "1",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "aadd10d0-6dd0-4bdc-8d93-ff08e29a5863",
+  "scryfall_id": "98b0a4a8-9319-451b-9b79-b0bca7a41e91"
+ },
+ "Snow-Covered Plains": {
+  "name": "Snow-Covered Plains",
+  "full_name": "Snow-Covered Plains",
+  "mana_cost": "",
+  "type_line": "Basic Snow Land — Plains",
+  "oracle": "({T}: Add {W}.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
+  "scryfall_id": "afd2730f-878e-47ee-ad2a-73f8fa4e0794"
+ },
+ "Voice of Victory": {
+  "name": "Voice of Victory",
+  "full_name": "Voice of Victory",
+  "mana_cost": "{1}{W}",
+  "type_line": "Creature — Human Bard",
+  "oracle": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nYour opponents can't cast spells during your turn.",
+  "power": "1",
+  "toughness": "3",
+  "keywords": [
+   "Mobilize"
+  ],
+  "layout": "normal",
+  "oracle_id": "b12cbda1-ac09-49eb-96b3-a4df27bc37ea",
+  "scryfall_id": "ec3de5f4-bb55-4ab9-995f-f3e0dc22c1bb"
+ },
+ "Ranger of Eos": {
+  "name": "Ranger of Eos",
+  "full_name": "Ranger of Eos",
+  "mana_cost": "{3}{W}",
+  "type_line": "Creature — Human Soldier Ranger",
+  "oracle": "When this creature enters, you may search your library for up to two creature cards with mana value 1 or less, reveal them, put them into your hand, then shuffle.",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "b9c8b929-f3ee-457f-9cbc-9de18eb69dc5",
+  "scryfall_id": "7c3ba78b-c66a-4a93-abc6-18b63779eda3"
+ },
+ "Hyrax Tower Scout": {
+  "name": "Hyrax Tower Scout",
+  "full_name": "Hyrax Tower Scout",
+  "mana_cost": "{2}{G}",
+  "type_line": "Creature — Human Scout",
+  "oracle": "When this creature enters, untap target creature.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "c1261a72-ccbd-4be9-bc3b-c1bcb807eb85",
+  "scryfall_id": "bb7f2638-d757-4df6-90b0-b616534dd3a0"
+ },
+ "Grand Abolisher": {
+  "name": "Grand Abolisher",
+  "full_name": "Grand Abolisher",
+  "mana_cost": "{W}{W}",
+  "type_line": "Creature — Human Cleric",
+  "oracle": "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "c749f23c-40c0-4159-b84c-a70cbb062c14",
+  "scryfall_id": "ee793ed2-7d59-4640-8868-ad486600df2c"
+ },
+ "Endurance": {
+  "name": "Endurance",
+  "full_name": "Endurance",
+  "mana_cost": "{1}{G}{G}",
+  "type_line": "Creature — Elemental Incarnation",
+  "oracle": "Flash\nReach\nWhen this creature enters, up to one target player puts all the cards from their graveyard on the bottom of their library in a random order.\nEvoke—Exile a green card from your hand.",
+  "power": "3",
+  "toughness": "4",
+  "keywords": [
+   "Reach",
+   "Evoke",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c",
+  "scryfall_id": "b770471c-1bf7-4179-8418-dcd790ca5405"
+ },
+ "Jennifer Walters": {
+  "name": "Jennifer Walters",
+  "full_name": "Jennifer Walters // The Sensational She-Hulk",
+  "mana_cost": "{1}{W}",
+  "type_line": "Legendary Creature — Human Advisor Hero",
+  "oracle": "Your opponents can't cast spells during your turn.\n{3}{G}{W}{W}: Transform Jennifer Walters. Activate only as a sorcery.",
+  "power": "2",
+  "toughness": "3",
+  "keywords": [
+   "Reach",
+   "Transform",
+   "Trample"
+  ],
+  "layout": "modal_dfc",
+  "oracle_id": "c867a778-97ef-4872-b890-b088b96a1281",
+  "scryfall_id": "61237530-ad49-469c-a952-67c92315708e",
+  "back": {
+   "name": "The Sensational She-Hulk",
+   "mana_cost": "{3}{G}{W}{W}",
+   "type_line": "Legendary Creature — Gamma Hero",
+   "oracle": "Reach, trample\nYour opponents can't cast spells during your turn.\nWhenever a creature you control is dealt damage, you may have The Sensational She-Hulk deal that much damage to any target. Do this only once each turn."
+  }
+ },
+ "Hushwood Verge": {
+  "name": "Hushwood Verge",
+  "full_name": "Hushwood Verge",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {G}.\n{T}: Add {W}. Activate only if you control a Forest or a Plains.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "cce328b9-6100-417e-9ddf-808bbe3e3bc5",
+  "scryfall_id": "ec288d76-c1f5-471b-8a53-504f88469c1b"
+ },
+ "Scryb Ranger": {
+  "name": "Scryb Ranger",
+  "full_name": "Scryb Ranger",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Faerie Ranger",
+  "oracle": "Flash\nFlying, protection from blue\nReturn a Forest you control to its owner's hand: Untap target creature. Activate only once each turn.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Flying",
+   "Protection",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "d1961110-575b-4a1b-9cee-db0e1f0fdbc1",
+  "scryfall_id": "885c122a-d350-420f-ba7b-4523a28e48a6"
+ },
+ "Aven Interrupter": {
+  "name": "Aven Interrupter",
+  "full_name": "Aven Interrupter",
+  "mana_cost": "{1}{W}{W}",
+  "type_line": "Creature — Bird Rogue",
+  "oracle": "Flash\nFlying\nWhen this creature enters, exile target spell. It becomes plotted. (Its owner may cast it as a sorcery on a later turn without paying its mana cost.)\nSpells your opponents cast from graveyards or from exile cost {2} more to cast.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Flying",
+   "Plot",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
+  "scryfall_id": "d3ca43a4-d194-440f-8099-f1fa103a108d"
+ },
+ "Recruiter of the Guard": {
+  "name": "Recruiter of the Guard",
+  "full_name": "Recruiter of the Guard",
+  "mana_cost": "{2}{W}",
+  "type_line": "Creature — Human Soldier",
+  "oracle": "When this creature enters, you may search your library for a creature card with toughness 2 or less, reveal it, put it into your hand, then shuffle.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d521a329-a53a-4962-810a-2abed80df260",
+  "scryfall_id": "8e4c6ba1-1abc-478f-9b7c-97e9e3c92fb0"
+ },
+ "Staff of Domination": {
+  "name": "Staff of Domination",
+  "full_name": "Staff of Domination",
+  "mana_cost": "{3}",
+  "type_line": "Artifact",
+  "oracle": "{1}: Untap this artifact.\n{2}, {T}: You gain 1 life.\n{3}, {T}: Untap target creature.\n{4}, {T}: Tap target creature.\n{5}, {T}: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d7888719-647d-4022-a211-822fa09f0791",
+  "scryfall_id": "fde838c8-2f32-4e7d-a236-0bc42dd7abd9"
+ },
+ "Village Bell-Ringer": {
+  "name": "Village Bell-Ringer",
+  "full_name": "Village Bell-Ringer",
+  "mana_cost": "{2}{W}",
+  "type_line": "Creature — Human Scout",
+  "oracle": "Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, untap all creatures you control.",
+  "power": "1",
+  "toughness": "4",
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "d7b50175-b473-452a-bb30-19a71c42e649",
+  "scryfall_id": "b72b39fd-507d-432b-b5b0-5657e5ed0a47"
+ },
+ "City of Traitors": {
+  "name": "City of Traitors",
+  "full_name": "City of Traitors",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "When you play another land, sacrifice this land.\n{T}: Add {C}{C}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "f161111d-9747-47b3-bb10-3c8bded32e21",
+  "scryfall_id": "71624139-a255-48be-93ca-594a4beba487"
+ },
+ "Temple Garden": {
+  "name": "Temple Garden",
+  "full_name": "Temple Garden",
+  "mana_cost": "",
+  "type_line": "Land — Forest Plains",
+  "oracle": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "f413a83d-a40d-434c-b20a-4c707c0527fa",
+  "scryfall_id": "b9b0589d-f327-46a7-8bac-06b7654c547a"
+ },
+ "Flash Thompson, Spider-Fan": {
+  "name": "Flash Thompson, Spider-Fan",
+  "full_name": "Flash Thompson, Spider-Fan",
+  "mana_cost": "{1}{W}",
+  "type_line": "Legendary Creature — Human Citizen",
+  "oracle": "Flash\nWhen Flash Thompson enters, choose one or both —\n• Heckle — Tap target creature.\n• Hero Worship — Untap target creature.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Hero Worship",
+   "Heckle",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "f536a518-160e-4267-89da-3d34accc6d2c",
+  "scryfall_id": "42c86f90-bb24-4b68-8754-f1469cd3ea9e"
+ },
+ "Eldrazi Confluence": {
+  "name": "Eldrazi Confluence",
+  "full_name": "Eldrazi Confluence",
+  "mana_cost": "{2}{C}{C}",
+  "type_line": "Instant",
+  "oracle": "Choose three. You may choose the same mode more than once.\n• Target creature gets +3/-3 until end of turn.\n• Exile target nonland permanent, then return it to the battlefield tapped under its owner's control.\n• Create a 1/1 colorless Eldrazi Scion creature token with \"Sacrifice this token: Add {C}.\"",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "01160cb5-6d83-4317-9522-74083b3a83bb",
+  "scryfall_id": "78ee2013-29dc-4879-9d59-1b492996d297"
+ },
+ "Electroduplicate": {
+  "name": "Electroduplicate",
+  "full_name": "Electroduplicate",
+  "mana_cost": "{2}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Create a token that's a copy of target creature you control, except it has haste and \"At the beginning of the end step, sacrifice this token.\"\nFlashback {2}{R}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Flashback"
+  ],
+  "layout": "normal",
+  "oracle_id": "112f2b3f-32e7-40b1-b80e-0b99184a840c",
+  "scryfall_id": "abb06b1c-5d4e-49b9-9c4a-e60ab656a257"
+ },
+ "Stomping Ground": {
+  "name": "Stomping Ground",
+  "full_name": "Stomping Ground",
+  "mana_cost": "",
+  "type_line": "Land — Mountain Forest",
+  "oracle": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "16052b52-ade1-406f-a06b-ce7ea607fb63",
+  "scryfall_id": "1ee8255a-44f6-4faa-9843-15432bf751ea"
+ },
+ "Grim Monolith": {
+  "name": "Grim Monolith",
+  "full_name": "Grim Monolith",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{4}: Untap this artifact.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "229d6627-1292-4ae1-8849-b0f956fa6540",
+  "scryfall_id": "9ddc9fe1-17c8-4e1d-aeb8-c4214e881280"
+ },
+ "Wild Cantor": {
+  "name": "Wild Cantor",
+  "full_name": "Wild Cantor",
+  "mana_cost": "{R/G}",
+  "type_line": "Creature — Human Druid",
+  "oracle": "({R/G} can be paid with either {R} or {G}.)\nSacrifice this creature: Add one mana of any color.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "24472823-d33c-4d96-add1-233116f6f4f7",
+  "scryfall_id": "e6b56946-a368-4cd7-9d35-be14afca935b"
+ },
+ "Underworld Breach": {
+  "name": "Underworld Breach",
+  "full_name": "Underworld Breach",
+  "mana_cost": "{1}{R}",
+  "type_line": "Enchantment",
+  "oracle": "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "27e0948b-9916-473b-8d8c-a51bdfbc7457",
+  "scryfall_id": "0e51d796-7279-4c06-87f0-37adbdaa41df"
+ },
+ "Desperate Ritual": {
+  "name": "Desperate Ritual",
+  "full_name": "Desperate Ritual",
+  "mana_cost": "{1}{R}",
+  "type_line": "Instant — Arcane",
+  "oracle": "Add {R}{R}{R}.\nSplice onto Arcane {1}{R} (As you cast an Arcane spell, you may reveal this card from your hand and pay its splice cost. If you do, add this card's effects to that spell.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Splice"
+  ],
+  "layout": "normal",
+  "oracle_id": "3620ab8f-b693-4225-bb96-5ca3cb3fa465",
+  "scryfall_id": "3825b85d-07df-43b9-a8d8-930863262d83"
+ },
+ "Orcish Lumberjack": {
+  "name": "Orcish Lumberjack",
+  "full_name": "Orcish Lumberjack",
+  "mana_cost": "{R}",
+  "type_line": "Creature — Orc",
+  "oracle": "{T}, Sacrifice a Forest: Add three mana in any combination of {R} and/or {G}.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "383e3fe4-8558-4561-8632-6eadb5d5963c",
+  "scryfall_id": "14fb947c-563e-4811-98de-e25bd141a6e5"
+ },
+ "The One Ring": {
+  "name": "The One Ring",
+  "full_name": "The One Ring",
+  "mana_cost": "{4}",
+  "type_line": "Legendary Artifact",
+  "oracle": "Indestructible\nWhen The One Ring enters, if you cast it, you gain protection from everything until your next turn.\nAt the beginning of your upkeep, you lose 1 life for each burden counter on The One Ring.\n{T}: Put a burden counter on The One Ring, then draw a card for each burden counter on The One Ring.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Indestructible"
+  ],
+  "layout": "normal",
+  "oracle_id": "3aa83ed2-f48b-4ce6-a614-2c54ddf50538",
+  "scryfall_id": "d5806e68-1054-458e-866d-1f2470f682b2"
+ },
+ "Spire Garden": {
+  "name": "Spire Garden",
+  "full_name": "Spire Garden",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped unless you have two or more opponents.\n{T}: Add {R} or {G}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "45fe016e-1a09-410c-bbe3-4663ba06c5b7",
+  "scryfall_id": "48444c3e-2068-4961-a9cd-9398052e5bd6"
+ },
+ "Squee, the Immortal": {
+  "name": "Squee, the Immortal",
+  "full_name": "Squee, the Immortal",
+  "mana_cost": "{1}{R}{R}",
+  "type_line": "Legendary Creature — Goblin",
+  "oracle": "You may cast this card from your graveyard or from exile.",
+  "power": "2",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "481fb71a-11b9-462e-a4da-ca35ffd1bd22",
+  "scryfall_id": "a8232acd-4645-489c-8cf1-4efdc75d9322"
+ },
+ "Cursed Mirror": {
+  "name": "Cursed Mirror",
+  "full_name": "Cursed Mirror",
+  "mana_cost": "{2}{R}",
+  "type_line": "Artifact",
+  "oracle": "{T}: Add {R}.\nAs this artifact enters, you may have it become a copy of any creature on the battlefield until end of turn, except it has haste.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4d67e2a7-4aa7-44cc-853b-500d7aac046d",
+  "scryfall_id": "1e82aa17-1eac-49e8-8a63-50357e564997"
+ },
+ "Imperial Recruiter": {
+  "name": "Imperial Recruiter",
+  "full_name": "Imperial Recruiter",
+  "mana_cost": "{2}{R}",
+  "type_line": "Creature — Human Advisor",
+  "oracle": "When this creature enters, search your library for a creature card with power 2 or less, reveal it, put it into your hand, then shuffle.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f",
+  "scryfall_id": "05bd329b-5707-42fc-af1c-084cc604e805"
+ },
+ "Heat Shimmer": {
+  "name": "Heat Shimmer",
+  "full_name": "Heat Shimmer",
+  "mana_cost": "{2}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Create a token that's a copy of target creature, except it has haste and \"At the beginning of the end step, exile this token.\"",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5c80d39e-f3af-4d24-bca0-19f0bd0f5082",
+  "scryfall_id": "86956f26-3761-4841-a9b5-f8205bf01f19"
+ },
+ "Food Chain": {
+  "name": "Food Chain",
+  "full_name": "Food Chain",
+  "mana_cost": "{2}{G}",
+  "type_line": "Enchantment",
+  "oracle": "Exile a creature you control: Add X mana of any one color, where X is 1 plus the exiled creature's mana value. Spend this mana only to cast creature spells.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5c8e5092-962e-49ef-ab82-8434e475e4e7",
+  "scryfall_id": "eb912458-e016-4ea2-a2ea-40ac1a57f8fb"
+ },
+ "Force of Vigor": {
+  "name": "Force of Vigor",
+  "full_name": "Force of Vigor",
+  "mana_cost": "{2}{G}{G}",
+  "type_line": "Instant",
+  "oracle": "If it's not your turn, you may exile a green card from your hand rather than pay this spell's mana cost.\nDestroy up to two target artifacts and/or enchantments.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5f627e45-deee-4a4f-8128-57b0d8ebc553",
+  "scryfall_id": "017c415b-d635-43c6-92b8-8c95d1c4ff8d"
+ },
+ "Crystal Vein": {
+  "name": "Crystal Vein",
+  "full_name": "Crystal Vein",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}.\n{T}, Sacrifice this land: Add {C}{C}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "616d6013-24f4-4999-9bf3-5b0764e52fa6",
+  "scryfall_id": "1c28ab69-1a46-45af-a331-1f52f99a9da3"
+ },
+ "Nature's Claim": {
+  "name": "Nature's Claim",
+  "full_name": "Nature's Claim",
+  "mana_cost": "{G}",
+  "type_line": "Instant",
+  "oracle": "Destroy target artifact or enchantment. Its controller gains 4 life.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6d4e558e-9109-4918-a082-fdcbaffd516b",
+  "scryfall_id": "d24b6640-ef2f-4c92-beb3-afdf78f9c2d5"
+ },
+ "Geosurge": {
+  "name": "Geosurge",
+  "full_name": "Geosurge",
+  "mana_cost": "{R}{R}{R}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Add {R}{R}{R}{R}{R}{R}{R}. Spend this mana only to cast artifact or creature spells.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6ec2794f-db1a-4448-a75e-ed7aff565378",
+  "scryfall_id": "118b7aa3-bb05-4691-978e-51486435bf05"
+ },
+ "Metamorphosis": {
+  "name": "Metamorphosis",
+  "full_name": "Metamorphosis",
+  "mana_cost": "{G}",
+  "type_line": "Sorcery",
+  "oracle": "As an additional cost to cast this spell, sacrifice a creature.\nAdd X mana of any one color, where X is 1 plus the sacrificed creature's mana value. Spend this mana only to cast creature spells.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "7140d726-0136-43af-84b5-85005a66a186",
+  "scryfall_id": "fc73bd94-6e14-4798-b9ff-163ba7bdd663"
+ },
+ "Etali, Primal Conqueror": {
+  "name": "Etali, Primal Conqueror",
+  "full_name": "Etali, Primal Conqueror // Etali, Primal Sickness",
+  "mana_cost": "{5}{R}{R}",
+  "type_line": "Legendary Creature — Elder Dinosaur",
+  "oracle": "Trample\nWhen Etali enters, each player exiles cards from the top of their library until they exile a nonland card. You may cast any number of spells from among the nonland cards exiled this way without paying their mana costs.\n{9}{G/P}: Transform Etali. Activate only as a sorcery.",
+  "power": "7",
+  "toughness": "7",
+  "keywords": [
+   "Indestructible",
+   "Transform",
+   "Trample"
+  ],
+  "layout": "transform",
+  "oracle_id": "7514e401-7aa1-405d-9f7a-312b4e630cc2",
+  "scryfall_id": "95c14c4d-6c16-4826-8d93-d89ad04aee09",
+  "back": {
+   "name": "Etali, Primal Sickness",
+   "mana_cost": "",
+   "type_line": "Legendary Creature — Phyrexian Elder Dinosaur",
+   "oracle": "Trample, indestructible\nWhenever Etali deals combat damage to a player, they get that many poison counters. (A player with ten or more poison counters loses the game.)"
+  }
+ },
+ "Jaxis, the Troublemaker": {
+  "name": "Jaxis, the Troublemaker",
+  "full_name": "Jaxis, the Troublemaker",
+  "mana_cost": "{3}{R}",
+  "type_line": "Legendary Creature — Human Warrior",
+  "oracle": "{R}, {T}, Discard a card: Create a token that's a copy of another target creature you control. It gains haste and \"When this token dies, draw a card.\" Sacrifice it at the beginning of the next end step. Activate only as a sorcery.\nBlitz {1}{R} (If you cast this spell for its blitz cost, it gains haste and \"When this creature dies, draw a card.\" Sacrifice it at the beginning of the next end step.)",
+  "power": "2",
+  "toughness": "3",
+  "keywords": [
+   "Blitz"
+  ],
+  "layout": "normal",
+  "oracle_id": "764121bf-535d-40d0-ab9d-65486da31734",
+  "scryfall_id": "78127c0c-672f-4e4b-9c23-6a5f237228fd"
+ },
+ "Chandra, Flameshaper": {
+  "name": "Chandra, Flameshaper",
+  "full_name": "Chandra, Flameshaper",
+  "mana_cost": "{5}{R}{R}",
+  "type_line": "Legendary Planeswalker — Chandra",
+  "oracle": "+2: Add {R}{R}{R}. Exile the top three cards of your library. Choose one. You may play that card this turn.\n+1: Create a token that's a copy of target creature you control, except it has haste and \"At the beginning of the end step, sacrifice this token.\"\n−4: Chandra deals 8 damage divided as you choose among any number of target creatures and/or planeswalkers.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "818f908c-9af6-4edc-bb0e-193bc830e2e4",
+  "scryfall_id": "a22d21ec-0fb3-4574-a803-6442ec13167e"
+ },
+ "Treasonous Ogre": {
+  "name": "Treasonous Ogre",
+  "full_name": "Treasonous Ogre",
+  "mana_cost": "{3}{R}",
+  "type_line": "Creature — Ogre Shaman",
+  "oracle": "Dethrone (Whenever this creature attacks the player with the most life or tied for most life, put a +1/+1 counter on it.)\nPay 3 life: Add {R}.",
+  "power": "2",
+  "toughness": "3",
+  "keywords": [
+   "Dethrone"
+  ],
+  "layout": "normal",
+  "oracle_id": "826d4279-1576-4898-a1c2-26fd547fb0d0",
+  "scryfall_id": "ae48c31d-6fd9-457f-adb8-37f367724ba1"
+ },
+ "Twinflame": {
+  "name": "Twinflame",
+  "full_name": "Twinflame",
+  "mana_cost": "{1}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Strive — This spell costs {2}{R} more to cast for each target beyond the first.\nChoose any number of target creatures you control. For each of them, create a token that's a copy of that creature, except it has haste. Exile those tokens at the beginning of the next end step.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Strive"
+  ],
+  "layout": "normal",
+  "oracle_id": "83cf1169-5853-4332-b897-7b17d72d76ab",
+  "scryfall_id": "85c863ef-b266-410d-87b3-ced791f99966"
+ },
+ "_____ Goblin": {
+  "name": "_____ Goblin",
+  "full_name": "_____ Goblin",
+  "mana_cost": "{2}{R}",
+  "type_line": "Creature — Goblin Guest",
+  "oracle": "When this creature enters, you may put a name sticker on it. Add {R} for each unique vowel on that sticker. (The vowels are A, E, I, O, U, and Y.)",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "88222fd2-8316-426c-8218-64f6be5ca0f8",
+  "scryfall_id": "5819e3f3-da49-4003-88ce-f3b7bb495787"
+ },
+ "Rite of Flame": {
+  "name": "Rite of Flame",
+  "full_name": "Rite of Flame",
+  "mana_cost": "{R}",
+  "type_line": "Sorcery",
+  "oracle": "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "8a2e53f9-8100-488f-8504-b59e9bd1cc29",
+  "scryfall_id": "c062caf7-f0eb-44db-9f74-e6711a13fada"
+ },
+ "World War Hulk": {
+  "name": "World War Hulk",
+  "full_name": "World War Hulk",
+  "mana_cost": "{3}{G}{G}",
+  "type_line": "Enchantment — Saga",
+  "oracle": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — The next red or green creature spell you cast this turn can be cast without paying its mana cost.\nII — Put three +1/+1 counters on target creature you control.\nIII — Choose target creature you control. Until end of turn, double its power and toughness and it gains trample.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Double"
+  ],
+  "layout": "saga",
+  "oracle_id": "8c4da760-8913-46ca-b00c-bba6d877d482",
+  "scryfall_id": "9032f05b-5c21-4996-90c1-268dc6dffbaa"
+ },
+ "Dualcaster Mage": {
+  "name": "Dualcaster Mage",
+  "full_name": "Dualcaster Mage",
+  "mana_cost": "{1}{R}{R}",
+  "type_line": "Creature — Human Wizard",
+  "oracle": "Flash\nWhen this creature enters, copy target instant or sorcery spell. You may choose new targets for the copy.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "8eb7c0a5-6190-40de-b473-2d1daa3bbe28",
+  "scryfall_id": "defcc4a3-40e0-4f5d-b23c-6cd6a614abc1"
+ },
+ "Molten Duplication": {
+  "name": "Molten Duplication",
+  "full_name": "Molten Duplication",
+  "mana_cost": "{1}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Create a token that's a copy of target artifact or creature you control, except it's an artifact in addition to its other types. It gains haste until end of turn. Sacrifice it at the beginning of the next end step.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "92b91910-9b65-4421-8eef-a33793161089",
+  "scryfall_id": "fdbe1ac1-461f-4746-a8d8-6c8dea2c97c6"
+ },
+ "Hexing Squelcher": {
+  "name": "Hexing Squelcher",
+  "full_name": "Hexing Squelcher",
+  "mana_cost": "{1}{R}",
+  "type_line": "Creature — Goblin Sorcerer",
+  "oracle": "This spell can't be countered.\nWard—Pay 2 life.\nSpells you control can't be countered.\nOther creatures you control have \"Ward—Pay 2 life.\"",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Ward"
+  ],
+  "layout": "normal",
+  "oracle_id": "96c2d71e-0fc9-42aa-bc6b-6d0ae3f66f8b",
+  "scryfall_id": "674960ce-ff33-4d5e-a24a-a4582b2e9809"
+ },
+ "Noxious Revival": {
+  "name": "Noxious Revival",
+  "full_name": "Noxious Revival",
+  "mana_cost": "{G/P}",
+  "type_line": "Instant",
+  "oracle": "({G/P} can be paid with either {G} or 2 life.)\nPut target card from a graveyard on top of its owner's library.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "97cabeda-9fe3-490d-99b4-4c8d87c17157",
+  "scryfall_id": "1bdd1243-1d14-496a-9b7a-0c5b34461361"
+ },
+ "Open the Omenpaths": {
+  "name": "Open the Omenpaths",
+  "full_name": "Open the Omenpaths",
+  "mana_cost": "{2}{R}",
+  "type_line": "Instant",
+  "oracle": "Choose one —\n• Add two mana of any one color and two mana of any other color. Spend this mana only to cast creature or enchantment spells.\n• Creatures you control get +1/+0 until end of turn.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "9ac01998-6e26-4ba5-b66c-614ec831caef",
+  "scryfall_id": "4e4023c8-8e7f-42b9-99e5-87e80fc3d6c8"
+ },
+ "Copperline Gorge": {
+  "name": "Copperline Gorge",
+  "full_name": "Copperline Gorge",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {R} or {G}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "a05f641c-15c9-43dc-ae0d-1ea372fd33d5",
+  "scryfall_id": "78b0f36b-7d8c-4e77-adc2-a4dad93a81d5"
+ },
+ "Gamble": {
+  "name": "Gamble",
+  "full_name": "Gamble",
+  "mana_cost": "{R}",
+  "type_line": "Sorcery",
+  "oracle": "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "a54f0869-94c8-42af-9080-166efb9486a4",
+  "scryfall_id": "8e37fae5-ddd0-4e16-8581-71579f89d9c5"
+ },
+ "Wheel of Fortune": {
+  "name": "Wheel of Fortune",
+  "full_name": "Wheel of Fortune",
+  "mana_cost": "{2}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Each player discards their hand, then draws seven cards.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "a8abd966-de7b-46a3-8ac7-8747ab35653a",
+  "scryfall_id": "2597050f-6b1b-474e-aa16-33fd154628ca"
+ },
+ "Commercial District": {
+  "name": "Commercial District",
+  "full_name": "Commercial District",
+  "mana_cost": "",
+  "type_line": "Land — Mountain Forest",
+  "oracle": "({T}: Add {R} or {G}.)\nThis land enters tapped.\nWhen this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal",
+  "oracle_id": "b33656ae-3473-4223-845f-f9147f87678b",
+  "scryfall_id": "bf220c06-3cce-4bdd-aa58-83940c223e9c"
+ },
+ "Cream of the Crop": {
+  "name": "Cream of the Crop",
+  "full_name": "Cream of the Crop",
+  "mana_cost": "{1}{G}",
+  "type_line": "Enchantment",
+  "oracle": "Whenever a creature you control enters, you may look at the top X cards of your library, where X is that creature's power. If you do, put one of those cards on top of your library and the rest on the bottom of your library in any order.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "b61a87e3-dc98-4db9-abed-b47b677d81ab",
+  "scryfall_id": "943be0ee-cab1-4678-9ee0-960919ed519e"
+ },
+ "Red Elemental Blast": {
+  "name": "Red Elemental Blast",
+  "full_name": "Red Elemental Blast",
+  "mana_cost": "{R}",
+  "type_line": "Instant",
+  "oracle": "Choose one —\n• Counter target blue spell.\n• Destroy target blue permanent.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "bb329a5c-b9f9-4973-a53f-090024146325",
+  "scryfall_id": "70a45e9b-699e-425a-9f3d-267274830d3e"
+ },
+ "Hunting Velociraptor": {
+  "name": "Hunting Velociraptor",
+  "full_name": "Hunting Velociraptor",
+  "mana_cost": "{2}{R}",
+  "type_line": "Creature — Dinosaur",
+  "oracle": "First strike\nDinosaur spells you cast have prowl {2}{R}. (You may cast a spell for its prowl cost if you dealt combat damage to a player this turn with a creature with any of its creature types.)",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [
+   "First strike"
+  ],
+  "layout": "normal",
+  "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
+  "scryfall_id": "e2c5c161-49c5-404d-bd8e-86e634222232"
+ },
+ "Karplusan Forest": {
+  "name": "Karplusan Forest",
+  "full_name": "Karplusan Forest",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "bd912666-f37f-4767-af6f-9e6d0fcccacf",
+  "scryfall_id": "67198b97-bac2-480f-aea8-12841e8884de"
+ },
+ "Rionya, Fire Dancer": {
+  "name": "Rionya, Fire Dancer",
+  "full_name": "Rionya, Fire Dancer",
+  "mana_cost": "{3}{R}{R}",
+  "type_line": "Legendary Creature — Human Wizard",
+  "oracle": "At the beginning of combat on your turn, create X tokens that are copies of another target creature you control, where X is one plus the number of instant and sorcery spells you've cast this turn. They gain haste. Exile them at the beginning of the next end step.",
+  "power": "3",
+  "toughness": "4",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "be4f47e9-1bd2-4aa9-bc85-3f203ad21639",
+  "scryfall_id": "086e68b5-0f89-46d0-9a04-7f8658a9ab53"
+ },
+ "Strike It Rich": {
+  "name": "Strike It Rich",
+  "full_name": "Strike It Rich",
+  "mana_cost": "{R}",
+  "type_line": "Sorcery",
+  "oracle": "Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Treasure",
+   "Flashback"
+  ],
+  "layout": "normal",
+  "oracle_id": "c34c17c7-3827-49a2-be25-67f44fdfe150",
+  "scryfall_id": "1c7c2814-a617-4123-acdf-1b01b2768210"
+ },
+ "Hellkite Courser": {
+  "name": "Hellkite Courser",
+  "full_name": "Hellkite Courser",
+  "mana_cost": "{4}{R}{R}",
+  "type_line": "Creature — Dragon",
+  "oracle": "Flying\nWhen this creature enters, you may put a commander you own from the command zone onto the battlefield. It gains haste. Return it to the command zone at the beginning of the next end step.",
+  "power": "6",
+  "toughness": "5",
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal",
+  "oracle_id": "c5abd58f-3e00-447b-a978-64cb88ad501b",
+  "scryfall_id": "d33eca2e-fef0-42fd-9970-46d5bdb4bd4b"
+ },
+ "Arid Mesa": {
+  "name": "Arid Mesa",
+  "full_name": "Arid Mesa",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Mountain or Plains card, put it onto the battlefield, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "c5acf2a5-40f4-433d-a74d-1cb56c521464",
+  "scryfall_id": "25ac5405-df7b-4097-914a-022cb18e20d4"
+ },
+ "Kindle the Inner Flame": {
+  "name": "Kindle the Inner Flame",
+  "full_name": "Kindle the Inner Flame",
+  "mana_cost": "{3}{R}",
+  "type_line": "Kindred Sorcery — Elemental",
+  "oracle": "Create a token that's a copy of target creature you control, except it has haste and \"At the beginning of the end step, sacrifice this token.\"\nFlashback—{1}{R}, Behold three Elementals. (You may cast this card from your graveyard for its flashback cost. Then exile it. To behold an Elemental, choose an Elemental you control or reveal an Elemental card from your hand.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Behold",
+   "Flashback"
+  ],
+  "layout": "normal",
+  "oracle_id": "c7ca6371-73bb-4717-a148-0804b8f4c1e6",
+  "scryfall_id": "9a2adcea-f6b1-4611-b8b8-f19fdee2c571"
+ },
+ "Snow-Covered Mountain": {
+  "name": "Snow-Covered Mountain",
+  "full_name": "Snow-Covered Mountain",
+  "mana_cost": "",
+  "type_line": "Basic Snow Land — Mountain",
+  "oracle": "({T}: Add {R}.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
+  "scryfall_id": "5474e67c-628f-41b0-aa31-3d85a267265a"
+ },
+ "Pyrokinesis": {
+  "name": "Pyrokinesis",
+  "full_name": "Pyrokinesis",
+  "mana_cost": "{4}{R}{R}",
+  "type_line": "Instant",
+  "oracle": "You may exile a red card from your hand rather than pay this spell's mana cost.\nPyrokinesis deals 4 damage divided as you choose among any number of target creatures.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d001febc-d511-4e65-a631-91dc9415056b",
+  "scryfall_id": "25f98f02-9ada-4561-93fd-9cfcb0f48b5d"
+ },
+ "Grove of the Burnwillows": {
+  "name": "Grove of the Burnwillows",
+  "full_name": "Grove of the Burnwillows",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}.\n{T}: Add {R} or {G}. Each opponent gains 1 life.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d33c3fbb-8306-4c2d-b0dd-88f12639da94",
+  "scryfall_id": "de4b75ad-7539-4184-a940-6014a0327b3a"
+ },
+ "Tinder Wall": {
+  "name": "Tinder Wall",
+  "full_name": "Tinder Wall",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Plant Wall",
+  "oracle": "Defender (This creature can't attack.)\nSacrifice this creature: Add {R}{R}.\n{R}, Sacrifice this creature: It deals 2 damage to target creature it's blocking.",
+  "power": "0",
+  "toughness": "3",
+  "keywords": [
+   "Defender"
+  ],
+  "layout": "normal",
+  "oracle_id": "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e",
+  "scryfall_id": "1e62598f-0a91-4cfd-9a28-c3bda61c9ead"
+ },
+ "Pyroblast": {
+  "name": "Pyroblast",
+  "full_name": "Pyroblast",
+  "mana_cost": "{R}",
+  "type_line": "Instant",
+  "oracle": "Choose one —\n• Counter target spell if it's blue.\n• Destroy target permanent if it's blue.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "ecc435e2-deb1-420a-a79f-01dd08747314",
+  "scryfall_id": "b029eb9a-dd7a-40c2-96c4-0063d9cc002c"
+ },
+ "Lion's Eye Diamond": {
+  "name": "Lion's Eye Diamond",
+  "full_name": "Lion's Eye Diamond",
+  "mana_cost": "{0}",
+  "type_line": "Artifact",
+  "oracle": "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "ee6099b0-fb1f-42f1-b862-7708c6e36d05",
+  "scryfall_id": "758f95f8-bcb0-43ae-b474-56ebd855951e"
+ },
+ "Talisman of Impulse": {
+  "name": "Talisman of Impulse",
+  "full_name": "Talisman of Impulse",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "{T}: Add {C}.\n{T}: Add {R} or {G}. This artifact deals 1 damage to you.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "f2ccc9e8-8e92-4f8c-8728-8c748630e0dd",
+  "scryfall_id": "5135919f-7b10-4a2e-a98a-83ed1347ad36"
+ },
+ "Birgi, God of Storytelling": {
+  "name": "Birgi, God of Storytelling",
+  "full_name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
+  "mana_cost": "{2}{R}",
+  "type_line": "Legendary Creature — God",
+  "oracle": "Whenever you cast a spell, add {R}. Until end of turn, you don't lose this mana as steps and phases end.\nCreatures you control can boast twice during each of your turns rather than once.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "modal_dfc",
+  "oracle_id": "fb81e4d3-1d8c-4779-be62-87cf49277e51",
+  "scryfall_id": "44657ab1-0a6a-4a5f-9688-86f239083821",
+  "back": {
+   "name": "Harnfel, Horn of Bounty",
+   "mana_cost": "{4}{R}",
+   "type_line": "Legendary Artifact",
+   "oracle": "Discard a card: Exile the top two cards of your library. You may play those cards this turn."
+  }
+ },
+ "Fury": {
+  "name": "Fury",
+  "full_name": "Fury",
+  "mana_cost": "{3}{R}{R}",
+  "type_line": "Creature — Elemental Incarnation",
+  "oracle": "Double strike\nWhen this creature enters, it deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers.\nEvoke—Exile a red card from your hand.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [
+   "Evoke",
+   "Double strike"
+  ],
+  "layout": "normal",
+  "oracle_id": "fbf9f8c5-849f-45d5-8129-5fc683c21a04",
+  "scryfall_id": "932d0fb9-382d-464a-9427-b91fa2398cdb"
+ },
+ "Professional Face-Breaker": {
+  "name": "Professional Face-Breaker",
+  "full_name": "Professional Face-Breaker",
+  "mana_cost": "{2}{R}",
+  "type_line": "Creature — Human Warrior",
+  "oracle": "Menace\nWhenever one or more creatures you control deal combat damage to a player, create a Treasure token.\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.",
+  "power": "2",
+  "toughness": "3",
+  "keywords": [
+   "Treasure",
+   "Menace"
+  ],
+  "layout": "normal",
+  "oracle_id": "04152e7a-969c-4858-841b-0a569a9fc1bf",
+  "scryfall_id": "17d48e42-dbc7-4253-8279-0f7b85e0a688"
+ },
+ "Raucous Theater": {
+  "name": "Raucous Theater",
+  "full_name": "Raucous Theater",
+  "mana_cost": "",
+  "type_line": "Land — Swamp Mountain",
+  "oracle": "({T}: Add {B} or {R}.)\nThis land enters tapped.\nWhen this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal",
+  "oracle_id": "04e5e84f-8fd4-43ab-8f9d-5b24646f7ae5",
+  "scryfall_id": "b598c93e-dae1-4d71-a9e4-917abf76d2d0"
+ },
+ "Undercity Sewers": {
+  "name": "Undercity Sewers",
+  "full_name": "Undercity Sewers",
+  "mana_cost": "",
+  "type_line": "Land — Island Swamp",
+  "oracle": "({T}: Add {U} or {B}.)\nThis land enters tapped.\nWhen this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal",
+  "oracle_id": "08d80efc-9542-4ba2-824c-c8615d8d07f2",
+  "scryfall_id": "2b5801fb-2026-4f25-98bc-ebb2f99684b9"
+ },
+ "Displacer Kitten": {
+  "name": "Displacer Kitten",
+  "full_name": "Displacer Kitten",
+  "mana_cost": "{3}{U}",
+  "type_line": "Creature — Cat Beast",
+  "oracle": "Avoidance — Whenever you cast a noncreature spell, exile up to one target nonland permanent you control, then return that card to the battlefield under its owner's control.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Avoidance"
+  ],
+  "layout": "normal",
+  "oracle_id": "09ef446c-a13d-49d9-a94c-cd5f5a2d440b",
+  "scryfall_id": "c7a401b8-29fb-46ef-a663-427f66724d5c"
+ },
+ "Badlands": {
+  "name": "Badlands",
+  "full_name": "Badlands",
+  "mana_cost": "",
+  "type_line": "Land — Swamp Mountain",
+  "oracle": "({T}: Add {B} or {R}.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "13ff3222-91cb-4796-a34e-899ed817694c",
+  "scryfall_id": "73403d04-fe97-4830-8b80-16dd1a1a6cc1"
+ },
+ "Talisman of Creativity": {
+  "name": "Talisman of Creativity",
+  "full_name": "Talisman of Creativity",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "{T}: Add {C}.\n{T}: Add {U} or {R}. This artifact deals 1 damage to you.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "14d2979d-5728-42d7-a027-0eb1f754655d",
+  "scryfall_id": "201a1c88-4faa-4fb2-86e8-706c2745b942"
+ },
+ "Tainted Pact": {
+  "name": "Tainted Pact",
+  "full_name": "Tainted Pact",
+  "mana_cost": "{1}{B}",
+  "type_line": "Instant",
+  "oracle": "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name, whichever comes first.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740",
+  "scryfall_id": "c513f51b-a0db-4c08-8acc-1e91060b93b7"
+ },
+ "Gitaxian Probe": {
+  "name": "Gitaxian Probe",
+  "full_name": "Gitaxian Probe",
+  "mana_cost": "{U/P}",
+  "type_line": "Sorcery",
+  "oracle": "({U/P} can be paid with either {U} or 2 life.)\nLook at target player's hand.\nDraw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1d67f5ff-1fce-45e5-b6a1-416c569351e2",
+  "scryfall_id": "995486ce-58bb-4753-a812-0ca73ef1a235"
+ },
+ "Thassa's Oracle": {
+  "name": "Thassa's Oracle",
+  "full_name": "Thassa's Oracle",
+  "mana_cost": "{U}{U}",
+  "type_line": "Creature — Merfolk Wizard",
+  "oracle": "When this creature enters, look at the top X cards of your library, where X is your devotion to blue. Put up to one of them on top of your library and the rest on the bottom of your library in a random order. If X is greater than or equal to the number of cards in your library, you win the game. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)",
+  "power": "1",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1de1b591-a73f-4974-b507-8c63e07a0868",
+  "scryfall_id": "726e8b29-13e9-4138-b6a9-d2a0d8188d1c"
+ },
+ "Opposition Agent": {
+  "name": "Opposition Agent",
+  "full_name": "Opposition Agent",
+  "mana_cost": "{2}{B}",
+  "type_line": "Creature — Human Rogue",
+  "oracle": "Flash\nYou control your opponents while they're searching their libraries.\nWhile an opponent is searching their library, they exile each card they find. You may play those cards for as long as they remain exiled, and you may spend mana as though it were mana of any color to cast them.",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "1f438b8f-fe23-4f3b-ab2e-f6c33676c462",
+  "scryfall_id": "086f97e9-8b62-44f3-b467-149c2ac5ca78"
+ },
+ "Chain of Vapor": {
+  "name": "Chain of Vapor",
+  "full_name": "Chain of Vapor",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Return target nonland permanent to its owner's hand. Then that permanent's controller may sacrifice a land of their choice. If the player does, they may copy this spell and may choose a new target for that copy.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "2167ac25-d042-4b48-b770-8b94acc1a965",
+  "scryfall_id": "38f741bf-13ee-4384-98ab-27833ebb9f6d"
+ },
+ "Defense Grid": {
+  "name": "Defense Grid",
+  "full_name": "Defense Grid",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "Each spell costs {3} more to cast except during its controller's turn.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "22ba474e-f6e6-450d-a4cf-0739f0b51079",
+  "scryfall_id": "f939dac5-ad71-4163-adde-4f435412477c"
+ },
+ "Harmonic Prodigy": {
+  "name": "Harmonic Prodigy",
+  "full_name": "Harmonic Prodigy",
+  "mana_cost": "{1}{R}",
+  "type_line": "Creature — Human Wizard",
+  "oracle": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nIf a triggered ability of a Shaman or another Wizard you control triggers, that ability triggers an additional time.",
+  "power": "1",
+  "toughness": "3",
+  "keywords": [
+   "Prowess"
+  ],
+  "layout": "normal",
+  "oracle_id": "2e2ace5b-4018-43af-8e72-ebafec1a7739",
+  "scryfall_id": "63a565e3-d7a8-469d-898f-49fef634c107"
+ },
+ "Brain Freeze": {
+  "name": "Brain Freeze",
+  "full_name": "Brain Freeze",
+  "mana_cost": "{1}{U}",
+  "type_line": "Instant",
+  "oracle": "Target player mills three cards.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Storm",
+   "Mill"
+  ],
+  "layout": "normal",
+  "oracle_id": "464c0150-3dbc-403b-9ada-fef25ab1f29d",
+  "scryfall_id": "3a2d7cf9-dddb-4de3-b4f2-c52e3ec8fb4b"
+ },
+ "Kefka, Court Mage": {
+  "name": "Kefka, Court Mage",
+  "full_name": "Kefka, Court Mage // Kefka, Ruler of Ruin",
+  "mana_cost": "{2}{U}{B}{R}",
+  "type_line": "Legendary Creature — Human Wizard",
+  "oracle": "Whenever Kefka enters or attacks, each player discards a card. Then you draw a card for each card type among cards discarded this way.\n{8}: Each opponent sacrifices a permanent of their choice. Transform Kefka. Activate only as a sorcery.",
+  "power": "4",
+  "toughness": "5",
+  "keywords": [
+   "Flying",
+   "Transform"
+  ],
+  "layout": "transform",
+  "oracle_id": "6d3ca5cb-781d-4608-b7f1-38c020536376",
+  "scryfall_id": "8fcf3fbb-1ddd-437e-81c1-f5a3133f5ee8",
+  "back": {
+   "name": "Kefka, Ruler of Ruin",
+   "mana_cost": "",
+   "type_line": "Legendary Creature — Avatar Wizard",
+   "oracle": "Flying\nWhenever an opponent loses life during your turn, you draw that many cards."
+  }
+ },
+ "Final Fortune": {
+  "name": "Final Fortune",
+  "full_name": "Final Fortune",
+  "mana_cost": "{R}{R}",
+  "type_line": "Instant",
+  "oracle": "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "8d0adc5c-3fdd-4e22-b783-5651f8e57b65",
+  "scryfall_id": "fb80afc3-4887-42a0-afb2-7fa997981fb2"
+ },
+ "Necropotence": {
+  "name": "Necropotence",
+  "full_name": "Necropotence",
+  "mana_cost": "{B}{B}{B}",
+  "type_line": "Enchantment",
+  "oracle": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "94a844d2-0574-45a7-b347-e0e329767c42",
+  "scryfall_id": "c89c6895-b0f8-444a-9c89-c6b4fd027b3e"
+ },
+ "Demonic Consultation": {
+  "name": "Demonic Consultation",
+  "full_name": "Demonic Consultation",
+  "mana_cost": "{B}",
+  "type_line": "Instant",
+  "oracle": "Choose a card name. Exile the top six cards of your library, then reveal cards from the top of your library until you reveal a card with the chosen name. Put that card into your hand and exile all other cards revealed this way.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "9a1412db-45ad-46ea-8f12-a85d203113d8",
+  "scryfall_id": "1d779f19-3068-4976-b96b-8f93d156900b"
+ },
+ "Samut, Tyrant of Naktamun": {
+  "name": "Samut, Tyrant of Naktamun",
+  "full_name": "Samut, Tyrant of Naktamun",
+  "mana_cost": "{1}{U}",
+  "type_line": "Legendary Creature — Human Wizard",
+  "oracle": "Instant and sorcery spells you control have split second. (As long as a spell with split second is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)",
+  "power": "2",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "a275f7ac-7dae-4422-875a-f34f24b6f28a",
+  "scryfall_id": "6d7d8fa7-ce69-4a8c-9af0-55571393a244"
+ },
+ "Mockingbird": {
+  "name": "Mockingbird",
+  "full_name": "Mockingbird",
+  "mana_cost": "{X}{U}",
+  "type_line": "Creature — Bird Bard",
+  "oracle": "Flying\nYou may have this creature enter as a copy of any creature on the battlefield with mana value less than or equal to the amount of mana spent to cast this creature, except it's a Bird in addition to its other types and it has flying.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal",
+  "oracle_id": "b9df2cdf-397c-458d-89cf-911568737ffa",
+  "scryfall_id": "ade32396-8841-4ba4-8852-d11146607f21"
+ },
+ "Phantasmal Image": {
+  "name": "Phantasmal Image",
+  "full_name": "Phantasmal Image",
+  "mana_cost": "{1}{U}",
+  "type_line": "Creature — Illusion",
+  "oracle": "You may have this creature enter as a copy of any creature on the battlefield, except it's an Illusion in addition to its other types and it has \"When this creature becomes the target of a spell or ability, sacrifice it.\"",
+  "power": "0",
+  "toughness": "0",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "bde94af8-faea-41ff-8eed-ba642eac9968",
+  "scryfall_id": "c1c080cf-a5e8-4d9d-af49-f78588971e87"
+ },
+ "Marsh Flats": {
+  "name": "Marsh Flats",
+  "full_name": "Marsh Flats",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "dab520d0-20b4-4273-ba6b-eb07f85ea433",
+  "scryfall_id": "9db3ba6d-eb7f-4f5b-9a3b-c6239c3baa42"
+ },
+ "Miscast": {
+  "name": "Miscast",
+  "full_name": "Miscast",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Counter target instant or sorcery spell unless its controller pays {3}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e08c71aa-d35c-4c20-b4db-ae9d36ee3169",
+  "scryfall_id": "033afbd5-9937-4957-98ba-48e469a490bb"
+ },
+ "Orcish Bowmasters": {
+  "name": "Orcish Bowmasters",
+  "full_name": "Orcish Bowmasters",
+  "mana_cost": "{1}{B}",
+  "type_line": "Creature — Orc Archer",
+  "oracle": "Flash\nWhen this creature enters and whenever an opponent draws a card except the first one they draw in each of their draw steps, this creature deals 1 damage to any target. Then amass Orcs 1.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Amass",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
+  "scryfall_id": "7c024bae-5631-4e20-ac69-df392ac9e109"
+ },
+ "Mystical Tutor": {
+  "name": "Mystical Tutor",
+  "full_name": "Mystical Tutor",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "fb81f95c-70f8-4eb7-8d15-15d0ae23ec03",
+  "scryfall_id": "36fa9a0b-b0c9-43ea-ba11-99d7982f974e"
+ },
+ "Knacksaw Clique": {
+  "name": "Knacksaw Clique",
+  "full_name": "Knacksaw Clique",
+  "mana_cost": "{3}{U}",
+  "type_line": "Creature — Faerie Rogue",
+  "oracle": "Flying\n{1}{U}, {Q}: Target opponent exiles the top card of their library. Until end of turn, you may play that card. ({Q} is the untap symbol.)",
+  "power": "1",
+  "toughness": "4",
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal",
+  "oracle_id": "06af8e20-6f60-400d-9120-c99311232dde",
+  "scryfall_id": "22353590-f248-460e-a1a5-0b7431a4c82d"
+ },
+ "Gene Pollinator": {
+  "name": "Gene Pollinator",
+  "full_name": "Gene Pollinator",
+  "mana_cost": "{G}",
+  "type_line": "Artifact Creature — Robot Insect",
+  "oracle": "{T}, Tap an untapped permanent you control: Add one mana of any color.",
+  "power": "1",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "0a356d04-2e86-435b-9766-27b93b468a61",
+  "scryfall_id": "ce7a8eec-a029-4ee1-b2d6-405d903d4640"
+ },
+ "Collector Ouphe": {
+  "name": "Collector Ouphe",
+  "full_name": "Collector Ouphe",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Ouphe",
+  "oracle": "Activated abilities of artifacts can't be activated.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "0c4bc9ea-a5fd-4f44-96a1-5448eee228c4",
+  "scryfall_id": "085107a2-c1ec-473c-81d8-23e5a7197776"
+ },
+ "Armored Scrapgorger": {
+  "name": "Armored Scrapgorger",
+  "full_name": "Armored Scrapgorger",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Phyrexian Beast",
+  "oracle": "This creature gets +3/+0 as long as it has three or more oil counters on it.\n{T}: Add one mana of any color.\nWhenever this creature becomes tapped, exile target card from a graveyard and put an oil counter on this creature.",
+  "power": "0",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "0d3a4db2-df79-4946-8f87-b174cf9c293c",
+  "scryfall_id": "61e220d0-38c9-4584-940b-8a9e983ecfe7"
+ },
+ "Flesh Duplicate": {
+  "name": "Flesh Duplicate",
+  "full_name": "Flesh Duplicate",
+  "mana_cost": "{U}{U}",
+  "type_line": "Creature — Shapeshifter Rebel",
+  "oracle": "You may have this creature enter as a copy of any creature on the battlefield, except it has vanishing 3 if that creature doesn't have vanishing. (A permanent with vanishing 3 enters with three time counters on it. At the beginning of your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)",
+  "power": "0",
+  "toughness": "0",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1869eb1e-7786-4fea-8a92-2bd839de47df",
+  "scryfall_id": "512e9bd2-77b9-4c1c-8d30-e6249dbd930e"
+ },
+ "Circle of Dreams Druid": {
+  "name": "Circle of Dreams Druid",
+  "full_name": "Circle of Dreams Druid",
+  "mana_cost": "{G}{G}{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Add {G} for each creature you control.",
+  "power": "2",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "1c857fa4-e823-494d-9ea4-7eb9e719c9b6",
+  "scryfall_id": "be6fdec0-a2c4-4da2-ae14-961185eaee66"
+ },
+ "Breeding Pool": {
+  "name": "Breeding Pool",
+  "full_name": "Breeding Pool",
+  "mana_cost": "",
+  "type_line": "Land — Forest Island",
+  "oracle": "({T}: Add {G} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "20283c4a-f1f0-42f0-bc08-6da87474426b",
+  "scryfall_id": "63e4dc07-c742-41bd-8301-861637908fd1"
+ },
+ "Root Maze": {
+  "name": "Root Maze",
+  "full_name": "Root Maze",
+  "mana_cost": "{G}",
+  "type_line": "Enchantment",
+  "oracle": "Artifacts and lands enter tapped.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "2f4abc5e-5aad-455e-b1ec-137d7ac4a10c",
+  "scryfall_id": "727c757a-2ae5-45fd-9832-646a355a5710"
+ },
+ "Incubation Druid": {
+  "name": "Incubation Druid",
+  "full_name": "Incubation Druid",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.\n{3}{G}{G}: Adapt 3. (If this creature has no +1/+1 counters on it, put three +1/+1 counters on it.)",
+  "power": "0",
+  "toughness": "2",
+  "keywords": [
+   "Adapt"
+  ],
+  "layout": "normal",
+  "oracle_id": "34428f42-03ac-4795-8286-6cbea796df2b",
+  "scryfall_id": "b3d8c95e-09b9-46d6-80e9-95adb2c2ea9d"
+ },
+ "Priest of Titania": {
+  "name": "Priest of Titania",
+  "full_name": "Priest of Titania",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Add {G} for each Elf on the battlefield.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "3a198a16-17b9-481e-b516-5bc945c7e247",
+  "scryfall_id": "eb11921b-1b28-483f-a707-4de21a6daa31"
+ },
+ "Riptide Shapeshifter": {
+  "name": "Riptide Shapeshifter",
+  "full_name": "Riptide Shapeshifter",
+  "mana_cost": "{3}{U}{U}",
+  "type_line": "Creature — Shapeshifter",
+  "oracle": "{2}{U}{U}, Sacrifice this creature: Choose a creature type. Reveal cards from the top of your library until you reveal a creature card of that type. Put that card onto the battlefield and shuffle the rest into your library.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "49f292ab-0533-436b-a309-8bc795b66e5c",
+  "scryfall_id": "85be34ac-7bc2-4da2-8d9c-2412b9946073"
+ },
+ "Sphinx of the Second Sun": {
+  "name": "Sphinx of the Second Sun",
+  "full_name": "Sphinx of the Second Sun",
+  "mana_cost": "{6}{U}{U}",
+  "type_line": "Creature — Sphinx",
+  "oracle": "Flying\nAt the beginning of each of your postcombat main phases, there is an additional beginning phase after this phase. (The beginning phase includes the untap, upkeep, and draw steps.)",
+  "power": "6",
+  "toughness": "6",
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal",
+  "oracle_id": "516101be-be39-4d84-8fee-d8a79930dd0a",
+  "scryfall_id": "be2d74cd-76fb-4bca-99b5-07749aef4d06"
+ },
+ "Gigantoplasm": {
+  "name": "Gigantoplasm",
+  "full_name": "Gigantoplasm",
+  "mana_cost": "{3}{U}",
+  "type_line": "Creature — Shapeshifter",
+  "oracle": "You may have this creature enter as a copy of any creature on the battlefield, except it has \"{X}: This creature has base power and toughness X/X.\"",
+  "power": "0",
+  "toughness": "0",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "52fdfe4b-10a7-421d-80ea-f6c39013062b",
+  "scryfall_id": "27163b43-61e2-495c-b544-55c349eba99c"
+ },
+ "Woodland Bellower": {
+  "name": "Woodland Bellower",
+  "full_name": "Woodland Bellower",
+  "mana_cost": "{4}{G}{G}",
+  "type_line": "Creature — Beast",
+  "oracle": "When this creature enters, you may search your library for a nonlegendary green creature card with mana value 3 or less, put it onto the battlefield, then shuffle.",
+  "power": "6",
+  "toughness": "5",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5859fd59-8732-414a-8932-007980af495d",
+  "scryfall_id": "a706d4bb-0b44-4e43-b340-7de799c086b8"
+ },
+ "Great Oak Guardian": {
+  "name": "Great Oak Guardian",
+  "full_name": "Great Oak Guardian",
+  "mana_cost": "{5}{G}",
+  "type_line": "Creature — Treefolk",
+  "oracle": "Flash (You may cast this spell any time you could cast an instant.)\nReach\nWhen this creature enters, creatures target player controls get +2/+2 until end of turn. Untap them.",
+  "power": "4",
+  "toughness": "5",
+  "keywords": [
+   "Reach",
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "5dba7746-c087-4ec1-92ca-ab9882dea24d",
+  "scryfall_id": "65d36326-897e-4207-909a-8d1323d6c8e7"
+ },
+ "Saruli Caretaker": {
+  "name": "Saruli Caretaker",
+  "full_name": "Saruli Caretaker",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Dryad",
+  "oracle": "Defender\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+  "power": "0",
+  "toughness": "3",
+  "keywords": [
+   "Defender"
+  ],
+  "layout": "normal",
+  "oracle_id": "5e2736e6-b812-43a4-bd79-6f6095344fe1",
+  "scryfall_id": "ef3358cb-714c-49bf-b7e9-a69d02d7799e"
+ },
+ "Void Winnower": {
+  "name": "Void Winnower",
+  "full_name": "Void Winnower",
+  "mana_cost": "{9}",
+  "type_line": "Creature — Eldrazi",
+  "oracle": "Your opponents can't cast spells with even mana values. (Zero is even.)\nYour opponents can't block with creatures with even mana values.",
+  "power": "11",
+  "toughness": "9",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "70ac902e-1eb5-4f83-a5a6-00ac89cfe50f",
+  "scryfall_id": "8cbedb0a-34ca-4d42-bb43-cbea0f3c6d02"
+ },
+ "Waterlogged Grove": {
+  "name": "Waterlogged Grove",
+  "full_name": "Waterlogged Grove",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life: Add {G} or {U}.\n{1}, {T}, Sacrifice this land: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "70fa2eba-565e-4fed-adc9-7f5d9fcbf1fa",
+  "scryfall_id": "0ab6bfbd-d2e1-4c4c-9f91-6f69c5b8e3bb"
+ },
+ "Soulless Jailer": {
+  "name": "Soulless Jailer",
+  "full_name": "Soulless Jailer",
+  "mana_cost": "{2}",
+  "type_line": "Artifact Creature — Phyrexian Golem",
+  "oracle": "Permanent cards in graveyards can't enter the battlefield.\nPlayers can't cast noncreature spells from graveyards or exile.",
+  "power": "0",
+  "toughness": "4",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9",
+  "scryfall_id": "bf9991fd-ea6a-4ed7-b5f1-46a95f8d0634"
+ },
+ "Fanatic of Rhonas": {
+  "name": "Fanatic of Rhonas",
+  "full_name": "Fanatic of Rhonas",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Snake Druid",
+  "oracle": "{T}: Add {G}.\nFerocious — {T}: Add {G}{G}{G}{G}. Activate only if you control a creature with power 4 or greater.\nEternalize {2}{G}{G} ({2}{G}{G}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a 4/4 black Zombie Snake Druid with no mana cost. Eternalize only as a sorcery.)",
+  "power": "1",
+  "toughness": "4",
+  "keywords": [
+   "Ferocious",
+   "Eternalize"
+  ],
+  "layout": "normal",
+  "oracle_id": "7973820b-fdaf-46ec-9e3e-d4c0e77b5067",
+  "scryfall_id": "1f9fb33a-3b39-4aff-93b8-aedafe0ea694"
+ },
+ "Into the Flood Maw": {
+  "name": "Into the Flood Maw",
+  "full_name": "Into the Flood Maw",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Gift a tapped Fish (You may promise an opponent a gift as you cast this spell. If you do, they create a tapped 1/1 blue Fish creature token before its other effects.)\nReturn target creature an opponent controls to its owner's hand. If the gift was promised, instead return target nonland permanent an opponent controls to its owner's hand.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Gift"
+  ],
+  "layout": "normal",
+  "oracle_id": "8cb36a67-9206-4665-a03f-64f52ba559c4",
+  "scryfall_id": "50b9575a-53d9-4df7-b86c-cda021107d3f"
+ },
+ "Ulvenwald Oddity": {
+  "name": "Ulvenwald Oddity",
+  "full_name": "Ulvenwald Oddity // Ulvenwald Behemoth",
+  "mana_cost": "{2}{G}{G}",
+  "type_line": "Creature — Beast",
+  "oracle": "Trample, haste\n{5}{G}{G}: Transform this creature.",
+  "power": "4",
+  "toughness": "4",
+  "keywords": [
+   "Transform",
+   "Haste",
+   "Trample"
+  ],
+  "layout": "transform",
+  "oracle_id": "90379825-1894-4b79-bf72-445175e97ffb",
+  "scryfall_id": "5fdf5fc4-69c8-4a59-9095-c2feefb64371",
+  "back": {
+   "name": "Ulvenwald Behemoth",
+   "mana_cost": "",
+   "type_line": "Creature — Beast Horror",
+   "oracle": "Trample, haste\nOther creatures you control get +1/+1 and have trample and haste."
+  }
+ },
+ "Sanctum Weaver": {
+  "name": "Sanctum Weaver",
+  "full_name": "Sanctum Weaver",
+  "mana_cost": "{1}{G}",
+  "type_line": "Enchantment Creature — Dryad",
+  "oracle": "{T}: Add X mana of any one color, where X is the number of enchantments you control.",
+  "power": "0",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "acfe7ec0-0606-4d5e-b1fa-25f0c7aeec47",
+  "scryfall_id": "3c9ac089-6962-48fd-bf67-f041ece27fa9"
+ },
+ "Pili-Pala": {
+  "name": "Pili-Pala",
+  "full_name": "Pili-Pala",
+  "mana_cost": "{2}",
+  "type_line": "Artifact Creature — Scarecrow",
+  "oracle": "Flying\n{2}, {Q}: Add one mana of any color. ({Q} is the untap symbol.)",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [
+   "Flying"
+  ],
+  "layout": "normal",
+  "oracle_id": "ad97333e-733c-402f-8ca3-e836c96b843c",
+  "scryfall_id": "4892c152-1f4a-4616-8e7f-0ca4911e621a"
+ },
+ "Manglehorn": {
+  "name": "Manglehorn",
+  "full_name": "Manglehorn",
+  "mana_cost": "{2}{G}",
+  "type_line": "Creature — Beast",
+  "oracle": "When this creature enters, you may destroy target artifact.\nArtifacts your opponents control enter tapped.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "b67db32b-30a9-49d2-b4c2-90a9f80c36eb",
+  "scryfall_id": "0aa3a844-97e6-4f5d-a36f-56fea4e06932"
+ },
+ "Ipnu Rivulet": {
+  "name": "Ipnu Rivulet",
+  "full_name": "Ipnu Rivulet",
+  "mana_cost": "",
+  "type_line": "Land — Desert",
+  "oracle": "{T}: Add {C}.\n{T}, Pay 1 life: Add {U}.\n{1}{U}, {T}, Sacrifice a Desert: Target player mills four cards. (They put the top four cards of their library into their graveyard.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Mill"
+  ],
+  "layout": "normal",
+  "oracle_id": "c17d799f-adc9-4c41-87cf-b243b5ea3be1",
+  "scryfall_id": "cfd1cfb0-c147-434b-8c81-9510d7a4be02"
+ },
+ "Devoted Druid": {
+  "name": "Devoted Druid",
+  "full_name": "Devoted Druid",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Add {G}.\nPut a -1/-1 counter on this creature: Untap this creature.",
+  "power": "0",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "cb814e16-acf7-41d5-a357-1323dcc369f3",
+  "scryfall_id": "22589a81-3ea8-4e78-98c9-c015e7539cf9"
+ },
+ "Clever Impersonator": {
+  "name": "Clever Impersonator",
+  "full_name": "Clever Impersonator",
+  "mana_cost": "{2}{U}{U}",
+  "type_line": "Creature — Shapeshifter",
+  "oracle": "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
+  "power": "0",
+  "toughness": "0",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142",
+  "scryfall_id": "c0516453-3e6a-4b7f-8df6-72a6e207169a"
+ },
+ "Spellskite": {
+  "name": "Spellskite",
+  "full_name": "Spellskite",
+  "mana_cost": "{2}",
+  "type_line": "Artifact Creature — Phyrexian Horror",
+  "oracle": "{U/P}: Change a target of target spell or ability to this creature. ({U/P} can be paid with either {U} or 2 life.)",
+  "power": "0",
+  "toughness": "4",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e0aa6ce0-ca31-433b-ac6c-32b8675cdb71",
+  "scryfall_id": "72204934-f5aa-4559-8f7e-7b0b223580d0"
+ },
+ "Jaspera Sentinel": {
+  "name": "Jaspera Sentinel",
+  "full_name": "Jaspera Sentinel",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Elf Rogue",
+  "oracle": "Reach\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+  "power": "1",
+  "toughness": "2",
+  "keywords": [
+   "Reach"
+  ],
+  "layout": "normal",
+  "oracle_id": "e2f98813-4f39-4135-b05b-407e9eb797f6",
+  "scryfall_id": "1a68615d-9808-479d-aa80-50651246954e"
+ },
+ "Hashep Oasis": {
+  "name": "Hashep Oasis",
+  "full_name": "Hashep Oasis",
+  "mana_cost": "",
+  "type_line": "Land — Desert",
+  "oracle": "{T}: Add {C}.\n{T}, Pay 1 life: Add {G}.\n{1}{G}{G}, {T}, Sacrifice a Desert: Target creature gets +3/+3 until end of turn. Activate only as a sorcery.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+  "scryfall_id": "d18d5af2-ca2c-4a3a-9b67-e953b24b0718"
+ },
+ "Deadeye Navigator": {
+  "name": "Deadeye Navigator",
+  "full_name": "Deadeye Navigator",
+  "mana_cost": "{4}{U}{U}",
+  "type_line": "Creature — Spirit",
+  "oracle": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as Deadeye Navigator is paired with another creature, each of those creatures has \"{1}{U}: Exile this creature, then return it to the battlefield under your control.\"",
+  "power": "5",
+  "toughness": "5",
+  "keywords": [
+   "Soulbond"
+  ],
+  "layout": "normal",
+  "oracle_id": "ebef6d84-b724-4a84-bcde-8eb6dc06717d",
+  "scryfall_id": "4f0791b5-fdb4-4378-8fd3-7e7367ffc05c"
+ },
+ "Rok-Tahk, Budding Scientist": {
+  "name": "Rok-Tahk, Budding Scientist",
+  "full_name": "Rok-Tahk, Budding Scientist",
+  "mana_cost": "{4}{G}{G}",
+  "type_line": "Legendary Creature — Brikar Scientist",
+  "oracle": "Creatures you control have \"{T}: Add {G}{G}.\"\nWhen Rok-Tahk enters, create Murf, a legendary 0/1 green Ooze Slug creature token with indestructible.",
+  "power": "5",
+  "toughness": "5",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "ef919269-043f-45ab-a5da-403cdaa4da23",
+  "scryfall_id": "787bd19b-586e-4451-850b-60e0857bada0"
+ },
+ "Apex Altisaur": {
+  "name": "Apex Altisaur",
+  "full_name": "Apex Altisaur",
+  "mana_cost": "{7}{G}{G}",
+  "type_line": "Creature — Dinosaur",
+  "oracle": "When this creature enters, it fights up to one target creature you don't control.\nEnrage — Whenever this creature is dealt damage, it fights up to one target creature you don't control.",
+  "power": "10",
+  "toughness": "10",
+  "keywords": [
+   "Enrage",
+   "Fight"
+  ],
+  "layout": "normal",
+  "oracle_id": "fc467fe5-85ab-4c95-8d21-49096778b107",
+  "scryfall_id": "1e6beba4-128c-418e-83ed-8a82afc0c39e"
+ },
+ "Damping Sphere": {
+  "name": "Damping Sphere",
+  "full_name": "Damping Sphere",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "If a land is tapped for two or more mana, it produces {C} instead of any other type and amount.\nEach spell a player casts costs {1} more to cast for each other spell that player has cast this turn.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "fd50d76c-7654-47b9-a5b6-d075874e4357",
+  "scryfall_id": "550860b4-887d-423a-8add-816c2a8da615"
  }
 }
