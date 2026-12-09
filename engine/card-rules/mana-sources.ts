@@ -182,7 +182,33 @@ export const MANA_SOURCES: CardRules[] = [
   {
     // whenever we tap a nonland permanent for mana, one more mana of a type it made
     names: ['Kinnan, Bonder Prodigy'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its {5}{G}{U} ability (a non-Human creature from the top five) is not used.
+    // {5}{G}{U}: look at the top five; a non-Human creature card among them (the deck's choice:
+    // cardToPutOntoBattlefieldFromLibrary) onto the battlefield, the rest on the bottom in a random order. A deck must
+    // add it to its candidates (the planner does not use it).
+    activatedAbilities: [
+      {
+        name: 'look at the top five',
+        manaCost: '{5}{G}{U}',
+        resolve(game, kinnan) {
+          const topFive = game.takeTopCardsOfLibrary(5);
+          const creatures = topFive.filter(
+            (card) => card.isCreature && !hasCreatureType(card, 'Human'),
+          );
+          const chosen = creatures.length
+            ? game.cardToPutOntoBattlefieldFromLibrary(creatures, kinnan.card)
+            : null;
+          const rest = topFive.filter((card) => card !== chosen);
+          game.rng.shuffle(rest);
+          game.putCards(rest, 'library');
+          if (!chosen) {
+            game.say(kinnan.card, 'finds no non-Human creature');
+            return;
+          }
+          game.say(kinnan.card, `-> ${chosen.name} onto the battlefield`);
+          game.enter(chosen, 'library');
+        },
+      },
+    ],
     onOurPermanentTappedForMana(game, _kinnan, _tapped, produced) {
       const madeTypes = (Object.keys(produced) as (keyof ManaPool)[]).filter(
         (manaType) => produced[manaType] > 0,

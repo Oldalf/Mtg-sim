@@ -631,6 +631,8 @@ export function parseDecklistText(text: string): Decklist {
       section = line.toLowerCase();
       continue;
     }
+    // a sideboard (Archidekt's export lists it last) is not in the deck
+    if (section && /^(sideboard|maybeboard)/.test(section)) continue;
     const { count, name } = cardLine;
     if (cardLine.print && !(name in prints)) prints[name] = cardLine.print;
     const target =

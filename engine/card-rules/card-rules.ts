@@ -70,6 +70,7 @@ import { MOONFOLK } from './moonfolk';
 import { CREATURE_SPELLS } from './creature-spells';
 import { BLACK_MANA } from './black-mana';
 import { MANA_SOURCES } from './mana-sources';
+import { MANA_CREATURE_RULES } from './mana-creatures';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { UNTAPPERS } from './untappers';
 import { BRIGID_COMBO } from './brigid-combo';
@@ -633,6 +634,7 @@ for (const rules of [
   ...CREATURE_SPELLS,
   ...BLACK_MANA,
   ...MANA_SOURCES,
+  ...MANA_CREATURE_RULES,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...UNTAPPERS,
   ...BRIGID_COMBO,

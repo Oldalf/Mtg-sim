@@ -1,0 +1,141 @@
+Commander
+1 Kinnan, Bonder Prodigy (plst) IKO-192
+
+Blink
+1 Deadeye Navigator (inr) 59
+
+Clones
+1 Clever Impersonator (plst) KTK-34
+1 Flesh Duplicate (who) 44
+1 Gigantoplasm (rvr) 450
+1 Phantasmal Image (afc) 89
+
+Copy
+1 Wandering Archaic // Explore the Vastlands (stx) 6
+
+Counters
+1 Flusterstorm (plst) CMD-46
+1 Force of Negation (2x2) 50
+1 Force of Will (dmr) 284
+1 Mental Misstep (nph) 38
+1 Mindbreak Trap (zen) 57
+1 Pact of Negation (tsr) 77
+
+Creature
+1 Shai-Hulud (sld) 2920
+
+Draw
+1 Disciple of Freyalise // Garden of Freyalise (mh3) 250
+1 Sphinx of the Second Sun (mkc) 118
+
+Land
+1 Boseiju, Who Endures (neo) 266
+1 Breeding Pool (trk) 279
+1 City of Brass (tmc) 62
+1 Command Tower (trc) 521
+1 Flooded Strand (mh3) 220
+1 Forbidden Orchard (2x2) 323
+1 Forest (mdd) 301
+1 Gaea's Cradle (usg) 321
+1 Gemstone Caverns (tsr) 280
+1 Hashep Oasis (m3c) 347
+1 Ipnu Rivulet (j25) 767
+1 Island (mdd) 294
+1 Mana Confluence (jou) 163
+1 Misty Rainforest (mh2) 438
+1 Otawara, Soaring City (neo) 271
+1 Polluted Delta (mh3) 224
+1 Rejuvenating Springs (msc) 260
+1 Scalding Tarn (mh2) 439
+1 Tropical Island (3ed) 288
+1 Verdant Catacombs (mh2) 440
+1 Waterlogged Grove (who) 331
+1 Windswept Heath (mh3) 235
+1 Wooded Foothills (mh3) 236
+1 Yavimaya Coast (soc) 425
+
+Protection
+1 Legolas's Quick Reflexes (ltc) 493
+1 Spellskite (clb) 873
+
+Pump
+1 Ulvenwald Oddity // Ulvenwald Behemoth (vow) 225
+
+Ramp
+1 Arcane Signet (trc) 485
+1 Armored Scrapgorger (one) 158
+1 Badgermole Cub (tla) 167
+1 Biomancer's Familiar (rna) 158
+1 Birds of Paradise (msc) 170
+1 Bloom Tender (ecl) 166
+1 Chrome Mox (2xm) 240
+1 Circle of Dreams Druid (afr) 176
+1 Crop Rotation (dmr) 154
+1 Cryptolith Rite (inr) 189
+1 Delighted Halfling (ltr) 158
+1 Devoted Druid (ecc) 104
+1 Elvish Mystic (hoc) 205
+1 Elvish Spirit Guide (dmr) 157
+1 Enduring Vitality (dsk) 176
+1 Fanatic of Rhonas (mh3) 152
+1 Fyndhorn Elves (fdc) 204
+1 Gene Pollinator (eoe) 186
+1 Incubation Druid (fic) 309
+1 Jaspera Sentinel (scd) 194
+1 Llanowar Elves (fdn) 227
+1 Lotus Petal (plst) TMP-294
+1 Mox Amber (dom) 224
+1 Mox Diamond (sth) 138
+1 Nyxbloom Ancient (thb) 190
+1 Priest of Titania (mh3) 286
+1 Rok-Tahk, Budding Scientist (trk) 211
+1 Sanctum Weaver (woc) 131
+1 Saruli Caretaker (rna) 139
+1 Seedborn Muse (tdc) 268
+1 Shang-Chi, Master of Kung Fu (msh) 187
+1 Sol Ring (trc) 499
+
+Removal
+1 Apex Altisaur (lcc) 232
+1 Fierce Guardianship (cmm) 94
+1 Force of Vigor (h1r) 21
+1 Into the Flood Maw (blb) 52
+1 Manglehorn (plst) AKH-175
+1 Sink into Stupor // Soporific Springs (mh3) 241
+1 Swan Song (eoc) 46
+1 Terastodon (m3c) 249
+
+Stax
+1 Collector Ouphe (plst) MH1-158
+1 Damping Sphere (dmr) 219
+1 Root Maze (10e) 292
+1 Soulless Jailer (one) 241
+1 Vexing Bauble (mh3) 212
+1 Void Winnower (bfz) 17
+
+Tutor
+1 Finale of Devastation (cmm) 289
+1 Formidable Speaker (ecl) 176
+1 Green Sun's Zenith (2x2) 150
+1 Nature's Rhythm (tdm) 150
+1 Riptide Shapeshifter (ons) 109
+1 Summoner's Pact (tsr) 234
+1 Woodland Bellower (ori) 207
+1 Worldly Tutor (dmr) 185
+
+Untap
+1 Great Oak Guardian (ltc) 247
+1 Knacksaw Clique (shm) 42
+1 Pili-Pala (plst) SHM-258
+
+Sideboard
+1 Bane of Progress (ecc) 99
+1 Endurance (ecc) 51
+1 Koma, Cosmos Serpent (mkc) 213
+1 Marvin, Murderous Mimic (dsk) 253
+1 Prime Speaker Vannifar (rna) 195
+1 Tarnished Citadel (ody) 329
+1 Thorn of Amethyst (lrw) 262
+1 Training Grounds (mat) 9
+1 Trinisphere (2xm) 303
+1 Yavimaya, Cradle of Growth (m3c) 409
