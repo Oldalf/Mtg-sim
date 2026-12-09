@@ -1,0 +1,119 @@
+Commander
+1 Etali, Primal Conqueror // Etali, Primal Sickness (mom) 137
+
+Blink
+1 Eldrazi Confluence (m3c) 32
+
+Copy
+1 Dualcaster Mage (spg) 153
+1 Electroduplicate (fdn) 328
+1 Heat Shimmer (spg) 137
+1 Jaxis, the Troublemaker (snc) 112
+1 Kindle the Inner Flame (ecl) 147
+1 Molten Duplication (slc) 85
+1 Rionya, Fire Dancer (c21) 382
+1 Roaming Throne (sld) 2415
+1 Twinflame (sld) 1810
+1 Wandering Archaic // Explore the Vastlands (stx) 286
+
+Draw
+1 Cream of the Crop (ecc) 102
+1 Disciple of Freyalise // Garden of Freyalise (mh3) 250
+1 Manamorphose (spg) 142
+1 The One Ring (ltr) 451
+1 Wheel of Fortune (30a) 179
+
+Land
+1 Ancient Tomb (eos) 1
+1 Arid Mesa (spg) 109
+1 Bloodstained Mire (mh3) 352
+1 Boseiju, Who Endures (neo) 412
+1 City of Brass (2x2) 403
+1 City of Traitors (exo) 143
+1 Command Tower (pmei) 2026-13
+1 Commercial District (mkm) 324
+1 Copperline Gorge (one) 371
+1 Crystal Vein (pd3) 24
+1 Gaea's Cradle (jgp) 3
+1 Gemstone Caverns (eos) 106
+1 Grove of the Burnwillows (eos) 17
+1 Karplusan Forest (dmu) 379
+1 Mana Confluence (eos) 70
+1 Misty Rainforest (spg) 111
+1 Scalding Tarn (spg) 112
+1 Snow-Covered Forest (sld) 1477
+1 Snow-Covered Mountain (sld) 1476
+1 Spire Garden (clb) 606
+1 Starting Town (pfin) 289s
+1 Stomping Ground (unf) 280
+1 Taiga (2ed) 283
+1 Verdant Catacombs (spg) 113
+1 Windswept Heath (mh3) 360
+1 Wooded Foothills (mh3) 361
+
+Protection
+1 Deflecting Swat (tle) 311
+1 Hexing Squelcher (ecl) 317
+1 Redirect Lightning (tla) 343
+1 Veil of Summer (soa) 60
+
+Ramp
+1 _____ Goblin (unf) 107
+1 Arcane Signet (sld) 2464
+1 Birds of Paradise (sld) 1675
+1 Birgi, God of Storytelling // Harnfel, Horn of Bounty (khm) 311
+1 Chandra, Flameshaper (fdn) 360
+1 Chrome Mox (2xm) 240
+1 Crop Rotation (sld) 2809
+1 Cursed Mirror (sld) 2308
+1 Delighted Halfling (ltr) 158
+1 Desperate Ritual (sld) 1984
+1 Elvish Spirit Guide (sld) 423
+1 Fellwar Stone (sld) 7062
+1 Food Chain (sld) 1369
+1 Geosurge (nph) 85
+1 Grim Monolith (ulg) 126
+1 Hellkite Courser (cmr) 666
+1 Hunting Velociraptor (rex) 4
+1 Jeska's Will (sld) 1744
+1 Lion's Eye Diamond (mir) 307
+1 Lotus Petal (plst) TMP-294
+1 Mana Vault (prm) 102343
+1 Metamorphosis (pz2) 65839
+1 Mox Diamond (v10) 10
+1 Mox Opal (prm) 82856
+1 Open the Omenpaths (khm) 143
+1 Orcish Lumberjack (cst) 210
+1 Pyretic Ritual (sld) 1064
+1 Ragavan, Nimble Pilferer (prm) 91273
+1 Rite of Flame (sld) 2209
+1 Seething Song (sld) 7051
+1 Simian Spirit Guide (sld) 1548
+1 Sol Ring (trc) 499
+1 Strike It Rich (mh2) 143
+1 Talisman of Impulse (tdc) 332
+1 Tinder Wall (cst) 270
+1 Treasonous Ogre (sld) 2007
+1 Wild Cantor (rvr) 239
+1 World War Hulk (msh) 197
+
+Recursion
+1 Eternal Witness (m3c) 227
+1 Noxious Revival (spg) 73
+1 Squee, the Immortal (ncc) 275
+1 Underworld Breach (spg) 9
+
+Removal
+1 Force of Vigor (sld) 2304
+1 Fury (spg) 47
+1 Lightning Bolt (msc) 806
+1 Nature's Claim (plst) IMA-177
+1 Pyroblast (ema) 142
+1 Pyrokinesis (plst) DDL-32
+1 Red Elemental Blast (a25) 147
+
+Tutor
+1 Eldritch Evolution (slp) 5
+1 Gamble (spg) 24
+1 Imperial Recruiter (sld) 2244
+1 Worldly Tutor (dmr) 442

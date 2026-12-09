@@ -1,0 +1,41 @@
+/** Etali, Primal Conqueror (cEDH, a friend's pod-only deck): see PLAN.md. */
+import * as path from 'path';
+import { ROOT } from '../../engine/cards/cards';
+import { DiagRow } from '../../engine/run/runner';
+import { percentOf } from '../../engine/tools/diag-metrics';
+import { CFG, SETTING_DESCRIPTIONS } from './config';
+import { EtaliGame } from './game';
+import { runEtaliTests } from './tests/etali.test';
+
+export const deck = {
+  name: 'etali',
+  dir: path.join(ROOT, 'decks', 'etali'),
+  defaultList: 'decklist.txt',
+  tests: runEtaliTests,
+  config: CFG,
+  settingDescriptions: SETTING_DESCRIPTIONS,
+  // a pod: every other player must be dead
+  podCfg: (players: number) => ({ win_dead: players - 1 }),
+  Game: EtaliGame,
+  metrics: [
+    ['Win (all 3 dead)', 'win'],
+    ['First opponent dead', '1st dead'],
+  ] as [[string, string], [string, string]],
+  compareTurns: [4, 6, 8, 10],
+  diagMetrics: [
+    ...[2, 3, 4, 6].map((turn) => ({
+      label: `Etali cast by turn ${turn} (%)`,
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(
+          rows,
+          (row) => row.etaliTurn !== null && (row.etaliTurn as number) <= turn,
+        ),
+    })),
+    {
+      label: 'Won with the Food Chain loop (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) => percentOf(rows, (row) => row.loop === 1),
+    },
+  ],
+};

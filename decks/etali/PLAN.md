@@ -1,0 +1,49 @@
+# Etali, Primal Conqueror (a friend's cEDH deck): deck plan
+
+Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A friend's deck, **pod-only**: no goldfish tuning, no mulligan study, no swap proposals, no regress baseline. Run it with `npm run pod -- etali ...` (`npm run sim -- etali` plays it against goldfish opponents too). This is the first pass ("commander + main combo", agreed with Pontus, 2026-12-09); a fixing-up pass comes later.
+
+## Files
+
+- `decklist.txt`: the Archidekt export as given. `index.ts`, `config.ts` (`max_turn` 10 like Sisay).
+- `cards.ts`: names, `VALUE`, `HOLD`, the rituals table (`RITUAL_MANA`), the cards whose `{R/G}` pip needs a fix.
+- `game.ts`: `EtaliGame` (extends `CreatureDeckGame`): Imperial Recruiter, Hellkite Courser, Gamble, the rituals, the tutors' target, the Food Chain loop, `winAttempt`, `podClose`, `--diag`.
+- `candidates.ts`: what the AI may do now (the loop, Etali, rituals that make Etali castable, Squee from the graveyard, the hand by `VALUE`).
+- `tests/etali.test.ts`: one check per rule below.
+- Engine: `engine/card-rules/etali-and-food-chain.ts` (Etali, Food Chain, Squee: card facts that hold in any deck), registered in `engine/card-rules/card-rules.ts`.
+
+## How the deck wins (Pontus's friend's primer, 2026-12-09)
+
+Fast mana and rituals cast Etali on turn 1 or 2. When Etali enters, every player exiles cards from the top of their library until they exile a nonland card, and we cast any number of those spells free. What we steal (tutors, mana, clones) keeps the turn going.
+
+- **Win line 1: Food Chain + Squee, the Immortal.** Food Chain exiles a creature we control for its mana value plus one in mana, for creature spells only. Squee can be cast from exile or the graveyard: exile him (4 mana), cast him again (3): endless creature mana. Spend it on Etali, again and again with the commander tax: each cast exiles a card from every library. "Food Chain wins games": tutors go for it first.
+- **Win line 2: Dualcaster Mage + a red clone spell** (Twinflame, Molten Duplication, Heat Shimmer): endless hasty copies. Not modelled yet.
+- Cards that stop it (the primer): Drannith Magistrate, Vexing Bauble, Mindbreak Trap, Rhystic Study, Silence. In a pod the others answer the loop with their counterspells and removal (see `winAttempt`); the stax pieces themselves are not modelled.
+
+## Simulation rules
+
+- Win: every opponent out (a pod needs every other player dead: `win_dead = players - 1`). Second measure: the first opponent dead.
+- **Etali** (`engine/card-rules/etali-and-food-chain.ts`): its "when enters" trigger exiles from our library until a nonland card and casts it free: an instant or sorcery resolves and goes to the graveyard, a permanent enters as itself (its cast triggers run). A counterspell or removal spell from the shared answer table (`engine/game/answers.ts`) is not cast: nothing to answer. The flipped face (Etali, Primal Sickness, `{9}{G/P}`) is not modelled.
+- **The opponents' exiled cards are a table, not their real cards.** A goldfish game does not know the opponents' libraries, and a pod does not hand over the real cards, so each opponent's exile is `OPPONENT_CARDS`, a plain table in the engine file, drawn with the game's `rng` (deterministic by seed). Each opponent exiles 1 card plus one more for each land (30% of a cEDH library is land), so its library shrinks (a pod exiles the real cards; a goldfish game lowers the size). The nonland card, cast free, gives us: nothing (weight 6: counterspells, removal, stax, combo pieces without partners), a 3/3 creature token (2), a 5/5 token (1), two mana in the pool (3: a ritual or a rock), or two cards (2). No stolen card is ever cast for its real text.
+- **The Food Chain loop** (`hasFoodChainSqueeLoop`, played by `goForTheLoop`): Food Chain is on the battlefield, Etali is on the battlefield or in the command zone, and Squee is on the battlefield, or in the graveyard or hand and castable: with {1}{R}{R} of real mana, or with Food Chain's mana from other creatures (cheapest first, each worth its mana value plus one; they are exiled). Then Squee gives 4 for 3 each round and Etali (7 plus 2 for each earlier cast) enters again and again. The loop is **not played step by step**: it is detected and declared. Each Etali enters exiles a card from every library, so every library is exiled to nothing; the opponents are modelled as **out at once** (the engine's rule for a milled-out player: they lose at their next draw, and nothing in the deck can stop that); they are set to 0 life like Azula's combo kill, and `podPre` puts them back if a pod answers it. The mana is for creature spells only, so the loop needs Etali (a creature): Food Chain and Squee without Etali win nothing.
+- **A pod can answer it:** `winAttempt()` names Etali (counter it), Food Chain and Squee (remove them), Food Chain's ability (an ability counter) and our counterspells as backup (Pyroblast, Red Elemental Blast).
+- **Tutors** (Worldly Tutor, Gamble, Imperial Recruiter, Eldritch Evolution, Eternal Witness): `tutorTarget` fetches the combo piece the deck lacks, Food Chain first, then Squee, then what the AI values most. Imperial Recruiter finds a creature with power 2 or less (Squee); Gamble fetches any card, then discards a card of the hand at random (it can discard what it fetched, as in the real game).
+- **Hellkite Courser:** Etali enters from the command zone with haste (no cast, no commander tax) and returns at the end step; its enter trigger runs again. Eldritch Evolution sacrifices Etali only when Hellkite Courser is in the library (it returns at once); otherwise another creature.
+- **Rituals and fast mana:** the engine's (Sol Ring, the Moxen, Mana Vault, Pyretic Ritual, Seething Song, Jeska's Will...). The deck adds Desperate Ritual (RRR), Rite of Flame (RR, +R for each Rite in a graveyard), Geosurge (RRRRRRR, as plain red: it is for artifact and creature spells only) and Manamorphose (a free cantrip). The AI casts rituals only when they make Etali castable this turn (`candidates.ts` tries each subset on a copy of the mana state).
+- The engine reads a `{R/G}` or `{G/P}` pip as a blue-or-black hybrid, so Wild Cantor, Manamorphose and Noxious Revival were uncastable: the deck pays that pip with red, else green (`effectiveCost` in `game.ts`). A fix of the engine for every deck is open (it would move other decks).
+- Removal, protection and counters are in `HOLD` (not cast in a goldfish game; the pod uses the engine's answer table). The spirit guides, Lion's Eye Diamond, Underworld Breach, Metamorphosis, Open the Omenpaths and Strike It Rich are held too (not modelled).
+
+## How the AI plays
+
+Cast Etali as soon as it can be paid (score 95), with rituals first when they make it possible. Then Food Chain, Squee, the rocks and mana creatures by `VALUE`, tutors at once. The loop is the top candidate whenever it is there. `positionValue` rewards Food Chain, Squee and Etali on the battlefield; `podClose` is 1 with the loop ready, else the combo pieces on the battlefield. The deck keeps the default mulligan (keep 2-5 lands): the primer says to mulligan hands that cannot cast Etali on turn 1-2, which is not modelled.
+
+## Not modelled (played generically, or not at all)
+
+- Win line 2 (Dualcaster Mage and the red clone spells: Twinflame, Molten Duplication, Heat Shimmer, Electroduplicate, Kindle the Inner Flame, Jaxis, Rionya, Wandering Archaic): they are played as plain creatures and spells for the fixing-up pass.
+- Cards played generically (by type and cost, their text ignored): Birgi, Chandra Flameshaper, Cream of the Crop, Disciple of Freyalise, Eldrazi Confluence, Fury (a plain 5-drop here), Hexing Squelcher, Hunting Velociraptor, Cursed Mirror, Orcish Lumberjack, Tinder Wall, Treasonous Ogre, _____ Goblin, World War Hulk, Wheel of Fortune, The One Ring, Talisman of Impulse and Grim Monolith (mana by their text), Roaming Throne, Ragavan, the lands with special abilities (City of Traitors, Crystal Vein, Gemstone Caverns, Gaea's Cradle, Boseiju's channel, Ancient Tomb's life).
+- Food Chain's mana outside the loop (casting a creature by exiling another), Squee cast from exile by the AI outside the loop, Etali's flipped face and its poison, the Intuition / Gifts Ungiven / Tainted Pact / Ranger-Captain of Eos / Dryad Arbor flips of the primer (they are cards of the opponents' libraries: only the table above), the stax pieces that stop it (Drannith Magistrate, Vexing Bauble, Mindbreak Trap, Silence, Rhystic Study), opponent hate, and mulligan decisions.
+
+## First pod numbers (2026-12-09)
+
+- Goldfish, 3,000 games (`npm run sim -- etali`): Etali cast by turn 2 / 3 / 4 / 6: 4.4 / 13.0 / 22.4 / 49.4% (1,000 games, `--diag`); win by turn 6 / 8 / 10: 7.7 / 11.4 / 15.2%, average turn 6.55 (of the games that won by turn 10); first opponent dead by turn 10: 50.5%. All the early wins are the Food Chain loop (16.3% of 1,000 games); the later ones are Etali's tokens and combat.
+- Pod against three goldfish, `pod_race=true`, 500 games: Etali wins 40.6% (the rest: no winner by round 17), by the end of round 6 / 8 / 10 / 12: 6.4 / 10.2 / 13.6 / 17.6%; the goldfish decks are out first 42 / 28 / 28%.
+- Pod `etali sisay gale meren`, 300 games: Etali 9.3% (average turn 5.6), Sisay 57.3%, Gale 18.7%, Meren 14.0%. Etali is the first one out in 69% of its games: it has no defence and the others race and attack it. Its wins are all the loop, early (rounds 4-8).

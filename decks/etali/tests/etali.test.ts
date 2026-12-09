@@ -1,0 +1,364 @@
+/** Rules checks on hand-built boards. Run: npm run sim -- etali --test */
+import {
+  OPPONENT_CARDS,
+  applyOpponentCardEffect,
+  creaturesToExileForSquee,
+  hasFoodChainSqueeLoop,
+  pickOpponentCard,
+} from '../../../engine/card-rules/etali-and-food-chain';
+import * as C from '../../../engine/cards/cards';
+import { Permanent } from '../../../engine/game/game-types';
+import { Rng } from '../../../engine/util/rng';
+import { CFG } from '../config';
+import { EtaliGame } from '../game';
+import { buildCandidates } from '../candidates';
+import {
+  ETALI,
+  FOOD_CHAIN,
+  HELLKITE_COURSER,
+  IMPERIAL_RECRUITER,
+  SQUEE,
+} from '../cards';
+
+const repeatName = (cardName: string, count: number) =>
+  new Array(count).fill(cardName) as string[];
+
+function board(
+  battlefieldNames: string[] = [],
+  hand: string[] = [],
+  graveyardNames: string[] = [],
+  lands = repeatName('Mountain', 8),
+  library = repeatName('Forest', 60),
+  commanders = [ETALI],
+): EtaliGame {
+  const game = new EtaliGame(commanders, library, new Rng(1), { ...CFG });
+  game.startTurn();
+  game.turn = 6;
+  for (const landName of lands) {
+    const card = C.get(landName);
+    const permanent = new Permanent(card, card.land);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  for (const cardName of battlefieldNames) {
+    const permanent = new Permanent(C.get(cardName));
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = hand.map((cardName) => C.get(cardName));
+  game.graveyard = graveyardNames.map((cardName) => C.get(cardName));
+  return game;
+}
+
+/** Etali enters from the command zone, as if it were cast. */
+function etaliEnters(game: EtaliGame): void {
+  game.takeCard(C.get(ETALI), 'command');
+  game.enter(C.get(ETALI), 'command');
+}
+
+const namesOnBattlefield = (game: EtaliGame) =>
+  game.battlefield.map((permanent) => permanent.card.name);
+
+export function runEtaliTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+
+  // ---------------------------------------------------------------- Etali's enter trigger
+  {
+    const game = board([], [], [], undefined, [
+      'Sol Ring',
+      'Forest',
+      'Forest',
+      'Mountain',
+    ]);
+    game.library = [
+      'Mountain',
+      'Forest',
+      'Sol Ring',
+      ...repeatName('Forest', 20),
+    ].map((name) => C.get(name));
+    const libraryBefore = game.opponentLibrarySizes.slice();
+    etaliEnters(game);
+    check(
+      'Etali: we exile cards until a nonland one and cast it free (Sol Ring enters), the lands stay in exile',
+      [game.isOnBattlefield('Sol Ring'), game.exile.map((card) => card.name)],
+      [true, ['Mountain', 'Forest']],
+    );
+    check(
+      'Etali: each opponent exiles at least one card from its library',
+      game.opponentLibrarySizes.every(
+        (size, slot) => size < libraryBefore[slot],
+      ),
+      true,
+    );
+  }
+  {
+    const game = board([], [], [], undefined, []);
+    game.library = ['Desperate Ritual', 'Forest'].map((name) => C.get(name));
+    etaliEnters(game);
+    check(
+      'Etali: a free instant is cast and resolves (Desperate Ritual: RRR), then goes to the graveyard',
+      [game.pool.R >= 3, game.graveyard.map((card) => card.name)],
+      [true, ['Desperate Ritual']],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, []);
+    game.library = ['Pyroblast', 'Forest'].map((name) => C.get(name));
+    etaliEnters(game);
+    check(
+      'Etali: a counterspell has nothing to answer and stays in exile',
+      game.exile.map((card) => card.name),
+      ['Pyroblast'],
+    );
+  }
+  {
+    const game = board();
+    const creaturesBefore = game.creatures().length;
+    applyOpponentCardEffect(game, { kind: 'creature', power: 3 });
+    applyOpponentCardEffect(game, { kind: 'mana', amount: 2 });
+    check(
+      "An opponent's exiled card: a creature is a token, mana goes to the pool",
+      [game.creatures().length - creaturesBefore, game.pool.C],
+      [1, 2],
+    );
+    const handBefore = game.hand.length;
+    applyOpponentCardEffect(game, { kind: 'draw', cards: 2 });
+    check(
+      "An opponent's exiled card that draws: two cards",
+      game.hand.length - handBefore,
+      2,
+    );
+    const first = pickOpponentCard(board());
+    const second = pickOpponentCard(board());
+    check(
+      "The opponents' cards are drawn with the game's random numbers: the same seed, the same card",
+      first,
+      second,
+    );
+    check(
+      "The opponents' card table: most cards do nothing for us",
+      OPPONENT_CARDS.filter((entry) => entry.effect.kind === 'nothing')[0]
+        .weight >
+        OPPONENT_CARDS.filter((entry) => entry.effect.kind !== 'nothing')
+          .map((entry) => entry.weight)
+          .reduce((total, weight) => Math.max(total, weight), 0),
+      true,
+    );
+  }
+
+  // ---------------------------------------------------------------- Food Chain and Squee
+  {
+    const game = board([FOOD_CHAIN, SQUEE]);
+    check(
+      'Food Chain, Squee and Etali (in the command zone): the loop is there',
+      hasFoodChainSqueeLoop(game),
+      true,
+    );
+    check(
+      'The loop: Etali is cast again and again, every opponent is out',
+      [game.goForTheLoop(), game.areOpponentsBeaten(), game.isLoopDeclared],
+      [true, true, true],
+    );
+    check(
+      'The loop names what can be answered: Etali, Food Chain and Squee',
+      game.winAttempt(),
+      {
+        spells: [ETALI],
+        perms: [FOOD_CHAIN, SQUEE],
+        abilities: [FOOD_CHAIN],
+        backup: 0,
+      },
+    );
+    game.podWinStopped();
+    check(
+      'An answered loop: the opponents are back, no win declared',
+      [game.areOpponentsBeaten(), game.winAttempt()],
+      [false, null],
+    );
+  }
+  {
+    const game = board([SQUEE]);
+    check(
+      'Squee without Food Chain: no loop',
+      [hasFoodChainSqueeLoop(game), game.goForTheLoop()],
+      [false, false],
+    );
+  }
+  {
+    const game = board([FOOD_CHAIN]);
+    check(
+      'Food Chain without Squee anywhere: no loop (the mana is for creature spells and Squee is the engine)',
+      hasFoodChainSqueeLoop(game),
+      false,
+    );
+  }
+  {
+    const game = board([FOOD_CHAIN, SQUEE], [], [], undefined, [], []);
+    check(
+      'Food Chain and Squee without Etali (not in the command zone): no win, the mana only casts creatures',
+      hasFoodChainSqueeLoop(game),
+      false,
+    );
+  }
+  {
+    const game = board([FOOD_CHAIN], [SQUEE], [], repeatName('Mountain', 3));
+    check(
+      'Squee in hand and {1}{R}{R} to pay: the loop starts with him',
+      hasFoodChainSqueeLoop(game),
+      true,
+    );
+    game.goForTheLoop();
+    check(
+      'The loop: Squee is cast from the hand, the opponents are out',
+      [game.isOnBattlefield(SQUEE), game.areOpponentsBeaten()],
+      [true, true],
+    );
+  }
+  {
+    const game = board(
+      [FOOD_CHAIN, 'Birds of Paradise', 'Wild Cantor'],
+      [],
+      [SQUEE],
+      [],
+    );
+    check(
+      "Squee in the graveyard, no mana: Food Chain's creature mana (two creatures of mana value 1) casts him",
+      [hasFoodChainSqueeLoop(game), creaturesToExileForSquee(game)?.length],
+      [true, 2],
+    );
+    game.goForTheLoop();
+    check(
+      'The loop: the creatures are exiled to Food Chain, Squee is cast from the graveyard',
+      [
+        game.isOnBattlefield(SQUEE),
+        game.exile.map((card) => card.name).sort(),
+        game.areOpponentsBeaten(),
+      ],
+      [true, ['Birds of Paradise', 'Wild Cantor'], true],
+    );
+  }
+  {
+    const game = board([FOOD_CHAIN, 'Birds of Paradise'], [], [SQUEE], []);
+    check(
+      'Squee in the graveyard, no mana, creature mana of 2 only: Squee costs 3, no loop',
+      hasFoodChainSqueeLoop(game),
+      false,
+    );
+  }
+  {
+    const game = board([FOOD_CHAIN], [], [SQUEE], repeatName('Mountain', 3));
+    const casts = buildCandidates(game, false).filter(
+      (candidate) => candidate.cost.manaValue === 3 && candidate.score < 200,
+    ).length;
+    check(
+      'Squee in the graveyard may be cast from there ({1}{R}{R}): the loop is the top candidate',
+      [
+        hasFoodChainSqueeLoop(game),
+        buildCandidates(game, false)[0].score,
+        casts >= 1,
+      ],
+      [true, 200, true],
+    );
+  }
+
+  // ---------------------------------------------------------------- the deck's own cards
+  {
+    const game = board([FOOD_CHAIN], [], [], undefined, [
+      IMPERIAL_RECRUITER,
+      SQUEE,
+      'Birds of Paradise',
+    ]);
+    game.library = [
+      'Birds of Paradise',
+      SQUEE,
+      FOOD_CHAIN,
+      'Worldly Tutor',
+    ].map((name) => C.get(name));
+    game.enter(C.get(IMPERIAL_RECRUITER), 'hand');
+    check(
+      'Imperial Recruiter finds Squee (a creature with power 2 or less: the combo piece first)',
+      game.hand.map((card) => card.name),
+      [SQUEE],
+    );
+  }
+  {
+    const game = board([], ['Worldly Tutor'], [], ['Forest', 'Mountain']);
+    game.library = [C.get('Birds of Paradise'), C.get(SQUEE)];
+    game.castInstantOrSorcery(C.get('Worldly Tutor'));
+    check(
+      'Worldly Tutor puts a creature on top: Squee, the combo piece',
+      game.library[0].name,
+      SQUEE,
+    );
+  }
+  {
+    const game = board([], ['Gamble', 'Birds of Paradise', 'Wild Cantor']);
+    game.library = [C.get(FOOD_CHAIN), C.get('Sol Ring')];
+    game.castInstantOrSorcery(C.get('Gamble'));
+    check(
+      'Gamble fetches Food Chain, then discards a card of the hand at random (two cards left, Gamble and the discard in the graveyard)',
+      [game.hand.length, game.graveyard.length],
+      [2, 2],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, repeatName('Forest', 5), [ETALI]);
+    game.takeCard(C.get(ETALI), 'command');
+    game.putCard(C.get(ETALI), 'command');
+    const commandCastsBefore = game.commandCasts.length;
+    game.enter(C.get(HELLKITE_COURSER), 'hand');
+    const etali = game.findPermanent(ETALI);
+    check(
+      'Hellkite Courser: Etali enters from the command zone with haste, no cast (no commander tax)',
+      [!!etali, etali?.sick, game.commandCasts.length - commandCastsBefore],
+      [true, false, 0],
+    );
+    game.endStep();
+    check(
+      'Hellkite Courser: Etali returns to the command zone at the end step',
+      [game.isOnBattlefield(ETALI), game.command.map((card) => card.name)],
+      [false, [ETALI]],
+    );
+  }
+  {
+    const game = board([], ['Desperate Ritual'], [], repeatName('Mountain', 6));
+    const castsEtali = buildCandidates(game, false).some(
+      (candidate) => candidate.score === 96,
+    );
+    check(
+      'Desperate Ritual with six Mountains: paid for to cast Etali (7 mana) at once',
+      castsEtali,
+      true,
+    );
+    const short = board(
+      [],
+      ['Desperate Ritual'],
+      [],
+      repeatName('Mountain', 5),
+    );
+    check(
+      'Desperate Ritual with five Mountains: only six mana, no ritual play',
+      buildCandidates(short, false).some((candidate) => candidate.score === 96),
+      false,
+    );
+  }
+  {
+    const game = board([], ['Wild Cantor'], [], ['Mountain']);
+    check(
+      'Wild Cantor ({R/G}): castable with one red mana (the engine reads the pip as blue or black)',
+      [
+        game.canPay(game.effectiveCost(C.get('Wild Cantor'))),
+        game.effectiveCost(C.get('Wild Cantor')).red,
+      ],
+      [true, 1],
+    );
+  }
+  return allPassed;
+}

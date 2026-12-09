@@ -1,0 +1,286 @@
+/**
+ * Etali, Primal Conqueror's deck (cEDH, a friend's pod-only deck): see PLAN.md. The win, combat, values and the
+ * planner's score come from the engine's CreatureDeckGame; Etali, Food Chain and Squee are the engine's
+ * (engine/card-rules/etali-and-food-chain.ts).
+ *
+ * Files: cards.ts (names, values, rituals), game.ts (this file: the deck's own cards, the loop, the tutors, the pod
+ * hooks), candidates.ts (what the AI may do now).
+ *
+ * How it wins: Etali comes down early on fast mana and rituals, and each of its free casts finds more. The win is
+ * Food Chain and Squee with Etali castable: endless creature mana, so Etali enters again and again until every
+ * library is exiled (declared by goForTheLoop; the others may answer it in a pod).
+ */
+import {
+  DESPERATE_RITUAL,
+  ETALI,
+  FOOD_CHAIN,
+  GAMBLE,
+  GEOSURGE,
+  HELLKITE_COURSER,
+  IMPERIAL_RECRUITER,
+  MANAMORPHOSE,
+  RED_OR_GREEN_HYBRID,
+  RITE_OF_FLAME,
+  SQUEE,
+  VALUE,
+} from './cards';
+import { buildCandidates } from './candidates';
+import { CardDef, Cost } from '../../engine/cards/cards';
+import {
+  creaturesToExileForSquee,
+  hasFoodChainSqueeLoop,
+} from '../../engine/card-rules/etali-and-food-chain';
+import { CreatureDeckGame } from '../../engine/game/creature-deck';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
+
+/** The largest power a creature may have for Imperial Recruiter to find it. */
+const RECRUITER_MAX_POWER = 2;
+/** The combo pieces a tutor fetches first (Food Chain wins games), the one the deck lacks. */
+const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
+
+export class EtaliGame extends CreatureDeckGame {
+  override colors = ['R', 'G'];
+  readonly values = VALUE;
+
+  candidates(main2: boolean): Candidate[] {
+    return buildCandidates(this, main2);
+  }
+
+  // ================================================================ the deck's own cards
+  /** The engine reads a hybrid pip as blue or black: Wild Cantor's {R/G} is paid with red, else green. */
+  override effectiveCost(
+    card: CardDef,
+    base: Cost | null = null,
+    fromGraveyard = false,
+  ): Cost {
+    const cost = super.effectiveCost(card, base, fromGraveyard);
+    if (!cost.hybrid || !RED_OR_GREEN_HYBRID.has(card.name)) return cost;
+    const asRed = new Cost(
+      cost.generic,
+      cost.blue,
+      cost.black,
+      0,
+      cost.white,
+      cost.red + cost.hybrid,
+      cost.green,
+    );
+    if (this.canPay(asRed, card.isInstantOrSorcery)) return asRed;
+    return new Cost(
+      cost.generic,
+      cost.blue,
+      cost.black,
+      0,
+      cost.white,
+      cost.red,
+      cost.green + cost.hybrid,
+    );
+  }
+
+  /** Hellkite Courser put Etali onto the battlefield: it returns to the command zone at the end step. */
+  isEtaliBorrowedFromCommandZone = false;
+
+  override onEnter(
+    permanent: Permanent,
+    from: Parameters<CreatureDeckGame['onEnter']>[1],
+  ): void {
+    super.onEnter(permanent, from);
+    if (permanent.card.name === IMPERIAL_RECRUITER)
+      this.doTutor(
+        (card) => card.isCreature && card.power <= RECRUITER_MAX_POWER,
+        false,
+      );
+    if (permanent.card.name === HELLKITE_COURSER) this.borrowEtali();
+  }
+
+  /** Hellkite Courser: Etali enters from the command zone (no cast, so no commander tax), with haste; its enter
+   *  trigger runs again. */
+  private borrowEtali(): void {
+    const etali = this.command.find((card) => card.name === ETALI);
+    if (!etali) return;
+    this.takeCard(etali, 'command');
+    this.say('Hellkite Courser puts', etali, 'onto the battlefield');
+    const borrowed = this.enter(etali, 'command');
+    borrowed.sick = false;
+    this.isEtaliBorrowedFromCommandZone = true;
+  }
+
+  override endStep(): void {
+    super.endStep();
+    if (!this.isEtaliBorrowedFromCommandZone) return;
+    this.isEtaliBorrowedFromCommandZone = false;
+    const etali = this.findPermanent(ETALI);
+    if (!etali) return;
+    this.takeFromBattlefield(etali);
+    this.putCard(etali.card, 'command');
+  }
+
+  override resolveOther(
+    card: CardDef,
+    _fromGraveyard: boolean,
+    _mode: string | null,
+  ): void {
+    switch (card.name) {
+      case DESPERATE_RITUAL:
+        this.pool.R += 3;
+        return;
+      case RITE_OF_FLAME: {
+        // {R}{R}, then {R} for each Rite of Flame in each graveyard (this one is not there yet)
+        const ritesInGraveyard = this.graveyard.filter(
+          (graveyardCard) => graveyardCard.name === RITE_OF_FLAME,
+        ).length;
+        this.pool.R += 2 + ritesInGraveyard;
+        return;
+      }
+      case GEOSURGE:
+        // seven red mana for artifact and creature spells only: the deck casts it to cast Etali, so plain {R}
+        this.pool.R += 7;
+        return;
+      case MANAMORPHOSE:
+        this.pool.R += 2;
+        this.draw(1);
+        return;
+      case GAMBLE:
+        this.doTutor(() => true, false);
+        this.discardAtRandom();
+        return;
+    }
+  }
+
+  /** Gamble: a card from the hand, at random. */
+  private discardAtRandom(): void {
+    if (!this.hand.length) return;
+    const card = this.hand[Math.floor(this.rng.random() * this.hand.length)];
+    this.takeCard(card, 'hand');
+    this.toGraveyard(card);
+    this.say('Gamble discards', card, 'at random');
+  }
+
+  // ================================================================ tutors
+  /** A tutor fetches the combo piece the deck still lacks (Food Chain first), else what we want most. */
+  override tutorTarget(
+    allowed: (card: CardDef) => boolean,
+    toTop: boolean,
+    spent: string | null = null,
+    rampOk = false,
+  ): CardDef | null {
+    for (const name of COMBO_PIECES) {
+      if (this.hasPiece(name)) continue;
+      const piece = this.library.find(
+        (card) => card.name === name && allowed(card),
+      );
+      if (piece) return piece;
+    }
+    return super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** Is this combo piece on the battlefield or in hand (we need no tutor for it)? */
+  private hasPiece(name: string): boolean {
+    return (
+      this.isOnBattlefield(name) || this.hand.some((card) => card.name === name)
+    );
+  }
+
+  // ================================================================ the Food Chain loop
+  /** The loop is declared: the others may answer it (winAttempt). */
+  isLoopDeclared = false;
+
+  /** Food Chain, Squee and Etali: Etali enters endlessly, each time exiling a card from every library, until none
+   *  has a card left. The opponents are out (a library exiled to nothing loses at the next draw, as with a mill). */
+  goForTheLoop(): boolean {
+    if (!hasFoodChainSqueeLoop(this)) return false;
+    if (!this.isOnBattlefield(SQUEE) && !this.castSqueeForTheLoop())
+      return false;
+    this.podPre = [
+      this.life.slice(),
+      this.opponentLibrarySizes.slice(),
+      this.poison.slice(),
+    ];
+    this.isLoopDeclared = true;
+    this.sayHighlight(
+      'Food Chain and Squee: endless creature mana; Etali is cast again and again, exiling every library',
+    );
+    for (let slot = 0; slot < this.life.length; slot++)
+      if (this.isOpponentAlive(slot))
+        this.opponentLosesLife(slot, this.life[slot]);
+    return true;
+  }
+
+  /** Squee is in the graveyard or the hand: cast it with mana, else with Food Chain's mana from other creatures
+   *  (exiled for it). */
+  private castSqueeForTheLoop(): boolean {
+    const inHand = this.hand.find((card) => card.name === SQUEE);
+    const squee = inHand ?? this.graveyard.find((card) => card.name === SQUEE);
+    if (!squee) return false;
+    if (this.canPay(this.effectiveCost(squee), false))
+      return inHand ? this.castPerm(squee) : this.castPermFromGraveyard(squee);
+    const fodder = creaturesToExileForSquee(this);
+    if (!fodder) return false;
+    for (const creature of fodder) {
+      this.say('Food Chain: exile', creature.card, 'for creature mana');
+      this.takeFromBattlefield(creature);
+      this.putCard(creature.card, 'exile');
+    }
+    this.takeCard(squee, inHand ? 'hand' : 'graveyard');
+    this.sayEvent('cast', 'cast', squee, '(with Food Chain mana)');
+    this.enter(squee, inHand ? 'hand' : 'graveyard');
+    return true;
+  }
+
+  /** A pod: the others answer the loop by countering Etali or removing Food Chain or Squee. */
+  override winAttempt(): WinAttempt | null {
+    if (!this.isLoopDeclared) return null;
+    const backup = this.hand.filter((card) => {
+      const answer = this.answer(card);
+      return (
+        answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
+      );
+    }).length;
+    return {
+      spells: [ETALI],
+      perms: [FOOD_CHAIN, SQUEE],
+      abilities: [FOOD_CHAIN],
+      backup,
+    };
+  }
+
+  override podWinStopped(): void {
+    super.podWinStopped();
+    this.isLoopDeclared = false;
+  }
+
+  // ================================================================ --diag
+  /** The turn Etali was first cast from the command zone, or null. */
+  etaliCastTurn: number | null = null;
+
+  override onCommanderCast(card: CardDef): void {
+    super.onCommanderCast(card);
+    if (card.name === ETALI && this.etaliCastTurn === null)
+      this.etaliCastTurn = this.turn;
+  }
+
+  override diag(): Record<string, number | null> {
+    return {
+      etaliTurn: this.etaliCastTurn,
+      loop: this.isLoopDeclared ? 1 : 0,
+    };
+  }
+
+  // ================================================================ the planner and the pod
+  override positionValue(): number {
+    let value = super.positionValue();
+    if (this.isOnBattlefield(FOOD_CHAIN)) value += 80;
+    if (this.isOnBattlefield(SQUEE)) value += 40;
+    if (this.isOnBattlefield(ETALI)) value += 60;
+    return value;
+  }
+
+  /** How close the others think we are: the combo pieces on the battlefield, or a loop ready to go. */
+  override podClose(): number {
+    if (hasFoodChainSqueeLoop(this)) return 1;
+    let closeness = 0;
+    if (this.isOnBattlefield(FOOD_CHAIN)) closeness += 0.4;
+    if (this.isOnBattlefield(SQUEE)) closeness += 0.3;
+    if (this.isOnBattlefield(ETALI)) closeness += 0.2;
+    return Math.min(1, Math.max(super.podClose(), closeness));
+  }
+}
