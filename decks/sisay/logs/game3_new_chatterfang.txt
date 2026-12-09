@@ -1,0 +1,114 @@
+T0; Gemstone Caverns; moved library => hand
+T0; Teferi, Time Raveler; moved library => hand
+T0; Formidable Speaker; moved library => hand
+T0; Underground Sea; moved library => hand
+T0; Sol Ring; moved library => hand
+T0; City of Brass; moved library => hand
+T0; The Cabbage Merchant; moved library => hand
+T0; Underground Sea; moved hand => battlefield
+T0; Underground Sea; tapped
+T0; Sol Ring; moved hand => battlefield
+T1; Underground Sea; untapped
+T1; Mana Confluence; moved library => hand
+T1; Gran-Gran; moved library => hand
+T1; City of Brass; moved hand => battlefield
+T1; City of Brass; tapped
+T1; City of Brass; untapped
+T1; City of Brass; tapped
+T1; Sol Ring; tapped
+T1; Formidable Speaker; moved hand => battlefield
+T1; Gemstone Caverns; moved hand => graveyard
+T1; Warren Soultrader; moved library => hand
+T1; Underground Sea; tapped
+T1; Gran-Gran; moved hand => battlefield
+T2; Underground Sea; untapped
+T2; City of Brass; untapped
+T2; Sol Ring; untapped
+T2; Touch the Spirit Realm; moved library => hand
+T2; Mana Confluence; moved hand => battlefield
+T2; Mana Confluence; tapped
+T2; Sol Ring; tapped
+T2; Sisay, Weatherlight Captain; moved commandZone => battlefield
+T2; Warren Soultrader; moved hand => battlefield
+T2; Sisay, Weatherlight Captain; moved battlefield => commandZone
+T2; Formidable Speaker; moved battlefield => graveyard
+T2; Treasure; moved miscCards => battlefield
+T2; Treasure; tapped
+T2; Underground Sea; tapped
+T2; City of Brass; tapped
+T2; Sisay, Weatherlight Captain; moved commandZone => battlefield
+T2; Sisay, Weatherlight Captain; customPowerOffset:1
+T3; Sol Ring; untapped
+T3; City of Brass; untapped
+T3; Underground Sea; untapped
+T3; Mana Confluence; untapped
+T3; Mox Amber; moved library => hand
+T3; Mox Amber; moved hand => battlefield
+T3; Touch the Spirit Realm; moved hand => battlefield
+T3; Touch the Spirit Realm; moved battlefield => hand
+T3; Mana Confluence; tapped
+T3; Sol Ring; tapped
+T3; The Cabbage Merchant; moved hand => battlefield
+T3; Underground Sea; tapped
+T3; Mox Amber; tapped
+T3; City of Brass; tapped
+T3; Teferi, Time Raveler; moved hand => battlefield
+T3; Sisay, Weatherlight Captain; customPowerOffset:3
+T4; Sol Ring; untapped
+T4; Mox Amber; untapped
+T4; Underground Sea; untapped
+T4; Mana Confluence; untapped
+T4; City of Brass; untapped
+T4; Tataru Taru; moved library => hand
+T4; Food; moved miscCards => battlefield
+T4; Food; moved miscCards => battlefield
+T4; Underground Sea; tapped
+T4; Food; tapped
+T4; Food; tapped
+T4; Mox Amber; tapped
+T4; Mana Confluence; tapped
+T4; City of Brass; tapped
+T4; Chatterfang, Squirrel General; moved library => battlefield
+T4; The Cabbage Merchant; moved battlefield => graveyard
+T4; Squirrel; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Sisay, Weatherlight Captain; customPowerOffset:2
+T4; Treasure; moved miscCards => battlefield
+T4; Squirrel; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; tapped
+T4; Treasure; tapped
+T4; Treasure; tapped
+T4; Treasure; tapped
+T4; Treasure; tapped
+T4; Liliana the Faultless; moved library => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; untapped
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Treasure; moved miscCards => battlefield
+T4; Fleet Captain Christopher Pike; moved library => battlefield
+T4; Ioreth of the Healing House; moved library => battlefield
+T4; Marvin, Murderous Mimic; moved library => battlefield
+T4; Samut, Hazoret's Champion; moved library => battlefield
+T4; Shang-Chi, Master of Kung Fu; moved library => battlefield
+T4; Mount Doom; moved library => battlefield
+T4; Mount Doom; tapped
+T4; Mount Doom; untapped
+T4; Ioreth of the Healing House; tapped
+T4; Gran-Gran; tapped
+T4; Gran-Gran; untapped
+T4; Marvin, Murderous Mimic; tapped
+T4; Ioreth of the Healing House; untapped
+T4; Ioreth of the Healing House; tapped
+T4; Gran-Gran; tapped
+T4; Mount Doom; tapped
+T4; Marvin, Murderous Mimic; untapped
+T4; Ioreth of the Healing House; untapped
