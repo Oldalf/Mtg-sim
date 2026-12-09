@@ -116,6 +116,8 @@ export const STOLEN_LAND = new CardDef('Stolen land', {
 export const SNAKE = makeToken('Snake', 1, 1, 'green');
 /** Undercellar Sweep's, tapped and attacking. */
 export const SOLDIER = makeToken('Soldier', 1, 1, 'white');
+/** Recruit's token (The Queen of Dale): a Human, so Katilda makes it a mana dork. */
+export const HUMAN_SOLDIER = makeToken('Human Soldier', 1, 1, 'white');
 /** Genku, Future Shaper's three, one of each a turn. */
 export const FOX = makeToken('Fox', 2, 2, 'white', ['vigilance']);
 export const MOONFOLK = makeToken('Moonfolk', 1, 2, 'blue', ['flying']);

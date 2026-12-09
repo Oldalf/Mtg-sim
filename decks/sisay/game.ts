@@ -60,6 +60,12 @@ export class SisayGame extends CreatureDeckGame {
   override colors = ['W', 'U', 'B', 'R', 'G'];
   readonly values = VALUE;
 
+  /** A discard (The Queen of Dale's recruit, Gran-Gran's loot) keeps the counterspells: worthless to a goldfish, but
+   *  the second number is the win while holding one. */
+  override discardValue(card: CardDef): number {
+    return COUNTERSPELLS.includes(card.name) ? 70 : this.cardValue(card);
+  }
+
   sisay(): Permanent | null {
     return this.findPermanent(SISAY) ?? null;
   }

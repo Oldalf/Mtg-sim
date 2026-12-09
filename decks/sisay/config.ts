@@ -9,6 +9,7 @@ export const CFG: Config = {
   blockers_per_opponent: 1, // each opponent blocks one attacker sent at it (Pontus, 2026-12-07)
   opponents_end_step: true, // Sisay is activated at the end of the opponents' turns
   fetch_order: 1, // fetch-order.ts
+  busy_opponents: 2, // cEDH opponents cast: Lotho about 2 Treasures, The Queen of Dale 2-3 recruits a cycle (Pontus, 2026-12-07)
   hold_wubrg: 0, // never: 15 points better by turn 6 than 1 (C2f, 500 games)
 };
 

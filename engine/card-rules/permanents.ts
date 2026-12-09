@@ -4,7 +4,7 @@
  */
 import * as C from '../cards/cards';
 import type { CardDef } from '../cards/cards';
-import { GOAT, LIFELINK_VAMPIRE, ZOMBIE } from '../cards/tokens';
+import { GOAT, HUMAN_SOLDIER, LIFELINK_VAMPIRE, ZOMBIE } from '../cards/tokens';
 import { SHRIEKMAW } from '../game/answers';
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
@@ -477,6 +477,25 @@ export const PERMANENTS: CardRules[] = [
       if (!entering.card.isCreature || entering.token) return;
       if (game.riotTakesHaste(entering)) entering.sick = false;
       else game.addCounters(entering, 1);
+    },
+  },
+  {
+    // whenever an opponent casts their first noncreature spell each turn: recruit (draw a card, then discard a card; a
+    // nonland card discarded makes a 1/1 white Human Soldier)
+    names: ['The Queen of Dale'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a goldfish opponent's spell only with the busy_opponents setting; in a pod the
+    // other players' spells are not seen yet.
+    onGoldfishOpponentCastsTwoSpells(game, queen) {
+      game.say(
+        "an opponent's first noncreature spell: recruit, from",
+        queen.card,
+      );
+      game.draw(1);
+      const handBefore = game.hand.slice();
+      game.discard(1, 'The Queen of Dale');
+      const discarded = handBefore.find((card) => !game.hand.includes(card));
+      if (discarded && discarded.land === null)
+        game.createTokens(HUMAN_SOLDIER);
     },
   },
   {

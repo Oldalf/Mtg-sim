@@ -269,12 +269,12 @@ export const MANA_SOURCES: CardRules[] = [
   {
     // whenever a player casts their second spell each turn: we lose 1 life and get a Treasure
     names: ['Lotho, Corrupt Shirriff'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: only our own second spell is seen, not another player's in a pod.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: a goldfish opponent's second spell only with the busy_opponents setting; in a
+    // pod another player's second spell is not seen yet.
     onWeCastSpell(game) {
-      if (!isOurSecondSpellThisTurn(game)) return;
-      game.loseLife(1);
-      game.createTokens(TREASURE);
+      if (isOurSecondSpellThisTurn(game)) makeLothoTreasure(game);
     },
+    onGoldfishOpponentCastsTwoSpells: makeLothoTreasure,
   },
   {
     names: ['Ragavan, Nimble Pilferer'],
@@ -292,3 +292,9 @@ export const MANA_SOURCES: CardRules[] = [
     },
   },
 ];
+
+/** Lotho's trigger: we lose 1 life and get a Treasure. */
+function makeLothoTreasure(game: GameCore): void {
+  game.loseLife(1);
+  game.createTokens(TREASURE);
+}

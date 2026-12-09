@@ -18,6 +18,8 @@ export const SHARED_SETTING_DESCRIPTIONS: Record<string, string> = {
     "On: at the end of the opponents' turns (the turn just before ours) the deck casts instants with the mana left from its turn, and sorceries when something gives them flash (Wizards of Thay, Leyline of Anticipation, Emergence Zone, Borne Upon a Wind, Quicken). Leyline of Anticipation then starts on the battlefield from the opening hand. Only decks with this setting.",
   search_budget:
     'How hard the AI looks for a winning line each time it checks: the most positions the kill search tries. 0 = no kill search (the deck checks its win its own way).',
+  busy_opponents:
+    'How many goldfish opponents cast two spells, one of them noncreature, in each of their turns from our turn 3 on: each such turn triggers our "whenever a player casts their second spell" and "an opponent\'s first noncreature spell" cards (Lotho, Corrupt Shirriff; The Queen of Dale). 0 = the opponents cast nothing. In a pod the real spells are used.',
   smart_mulligan:
     "On: the deck's own mulligan rule (decks/<deck>/mulligan.ts). Off: the old rule, keep 2 to 5 lands.",
   planner:

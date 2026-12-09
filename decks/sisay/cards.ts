@@ -62,7 +62,9 @@ export const VALUE: Record<string, number> = {
   'Katilda, Dawnhart Prime': 80,
   'Badgermole Cub': 80,
   'Smothering Tithe': 82,
-  'Lotho, Corrupt Shirriff': 60,
+  // with two busy opponents (config.ts): about 2 Treasures and 2 recruits a turn cycle
+  'Lotho, Corrupt Shirriff': 80,
+  'The Queen of Dale': 78,
   'Tataru Taru': 55,
   'Ragavan, Nimble Pilferer': 62,
   // the legends of the combo (their rules come with C2d): wanted out, below the mana

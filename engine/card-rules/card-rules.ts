@@ -165,6 +165,9 @@ export interface CardRules {
   makesOurCreatureSpellsUncounterable?: boolean;
   /** At the beginning of our combat, while it is on the battlefield. */
   onBeginningOfCombat?(game: GameCore, permanent: Permanent): void;
+  /** A goldfish opponent cast two spells this turn, one of them noncreature (the busy_opponents setting): "a player
+   *  casts their second spell", "an opponent casts their first noncreature spell" (Lotho, The Queen of Dale). */
+  onGoldfishOpponentCastsTwoSpells?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of each opponent's upkeep, while it is on the battlefield. */
   onOpponentUpkeep?(game: GameCore, permanent: Permanent): void;
   /** Its own leave trigger ("when this leaves the battlefield": it is already off the battlefield). */
@@ -1646,6 +1649,17 @@ export function creaturesDealtCombatDamageTriggers(
 /** An attacker's annihilator N (0 without one). */
 export function annihilatorOf(game: GameCore, attacker: Permanent): number {
   return rulesOf(attacker.card)?.annihilator?.(game, attacker) ?? 0;
+}
+
+/** The triggers of our permanents for a goldfish opponent's two spells of a turn (the busy_opponents setting). */
+export function goldfishOpponentSpellTriggers(game: GameCore): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onGoldfishOpponentCastsTwoSpells)
+      runTrigger(game, permanent, () =>
+        rules.onGoldfishOpponentCastsTwoSpells!(game, permanent),
+      );
+  }
 }
 
 /** The triggers of our permanents for a spell an opponent cast. GameCore.onOpponentCast runs them. */

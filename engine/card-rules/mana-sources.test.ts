@@ -5,7 +5,8 @@
  */
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
-import { TREASURE } from '../cards/tokens';
+import { HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
+import { playGoldfishOpponentsTurns } from '../game/turn';
 import { Deck } from '../run/runner';
 import { enterTriggerOfCommonCard, rulesOf } from './card-rules';
 import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
@@ -276,6 +277,37 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
       game.battlefield.filter((permanent) => permanent.card === TREASURE)
         .length,
       1,
+    );
+  }
+
+  {
+    // two of the three goldfish opponents cast a noncreature spell and a second spell each turn (busy_opponents)
+    const game = fiveColourGame();
+    game.library = ['Swan Song', 'Swan Song', 'Island'].map((name) =>
+      C.get(name),
+    );
+    game.config.busy_opponents = 2;
+    putOnBattlefield(game, 'Lotho, Corrupt Shirriff');
+    putOnBattlefield(game, 'The Queen of Dale');
+    game.hand = [];
+    const count = (card: C.CardDef) =>
+      game.battlefield.filter((permanent) => permanent.card === card).length;
+    game.turn = 2;
+    playGoldfishOpponentsTurns(game);
+    const beforeTurnThree = [count(TREASURE), count(HUMAN_SOLDIER)];
+    game.turn = 3;
+    const lifeBefore = game.myLife;
+    playGoldfishOpponentsTurns(game);
+    check(
+      'busy_opponents 2, from our turn 3: Lotho makes 2 Treasures (2 life), The Queen of Dale recruits twice (Human Soldiers for the nonlands discarded)',
+      [
+        beforeTurnThree,
+        count(TREASURE),
+        lifeBefore - game.myLife,
+        count(HUMAN_SOLDIER),
+        names(game.graveyard),
+      ],
+      [[0, 0], 2, 2, 2, ['Swan Song', 'Swan Song']],
     );
   }
 

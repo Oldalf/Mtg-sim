@@ -15,6 +15,7 @@ import {
   rulesOf,
   secondMainPhaseTriggers,
   firstMainPhaseTriggers,
+  goldfishOpponentSpellTriggers,
 } from '../card-rules/card-rules';
 
 /** Draws the opening hand: one free mulligan (a new 7), then London (draw 7, put cards back), kept by the deck's
@@ -46,9 +47,12 @@ export function drawOpeningHand(game: GameCore): void {
 export function playGoldfishOpponentsTurns(game: GameCore): void {
   game.isInOpponentsTurn = true;
   const opponentsAlive = game.countOpponentsAlive();
+  const busyOpponents =
+    game.turn >= 3 ? ((game.config.busy_opponents as number) ?? 0) : 0;
   for (let i = 0; i < opponentsAlive && !game.died; i++) {
     game.startOfOtherPlayersTurn();
     game.opponentUpkeep();
+    if (i < busyOpponents) goldfishOpponentSpellTriggers(game);
     game.otherPlayersEndStep();
     game.opponentEndStep();
   }
