@@ -6,7 +6,8 @@
  *
  * At a win attempt (GameCore.podAnswersWin, called by developWin after a win), the deck's winAttempt() names what the
  * win needs: the spells cast for it and the permanents it uses. The opponents answer with enough held answers to beat
- * our backup (our counterspells): a counterspell on one of the spells, instant removal on one of the permanents. We
+ * our backup (our counterspells): a counterspell on one of the spells, instant removal on one of the permanents, an
+ * ability counter (Stifle, Tishana's Tidebinder) on one of the permanents whose abilities the win uses. We
  * counter what we can (Game.podBurnCounters); if one answer still stands, the piece it hit is lost
  * (Game.podLose), the opponents' life goes back to before the combo (Game.podWinStopped), and the turn goes on. Every
  * answer cast is spent. The goldfish opponents always have the mana for their answers.
@@ -17,7 +18,7 @@
 import * as C from '../cards/cards';
 import { ANSWERS, Answer, canAnswerAWin } from './answers';
 import type { Game } from './game';
-import type { Permanent } from './game-types';
+import type { Permanent, WinAttempt } from './game-types';
 import { answerHitsPermanentTypes, answerHitsSpell } from './pod-answers';
 
 /** The cEDH staples the goldfish opponents draw, with how often each is drawn (its share of the pool). Plain data:
@@ -30,6 +31,14 @@ export const GOLDFISH_ANSWER_POOL: Record<string, number> = {
   "An Offer You Can't Refuse": 2,
   Counterspell: 1,
   'Spell Pierce': 1,
+  'Pact of Negation': 1,
+  'Swan Song': 1,
+  Flusterstorm: 1,
+  'Mental Misstep': 1,
+  'Force of Negation': 1,
+  // ability counters: they stop a loop's activations (Stifle) or take the piece (Tishana's Tidebinder)
+  Stifle: 1,
+  "Tishana's Tidebinder": 2,
   // instant removal
   'Swords to Plowshares': 3,
   'Path to Exile': 2,
@@ -39,6 +48,8 @@ export const GOLDFISH_ANSWER_POOL: Record<string, number> = {
   'Beast Within': 1,
   'Chaos Warp': 1,
   "Assassin's Trophy": 1,
+  'Snuff Out': 1,
+  'Fatal Push': 1,
 };
 
 /** Park-Miller: the next state of the answers' own random numbers. */
@@ -104,17 +115,26 @@ interface GoldfishAnswerUsed {
 function answerUse(
   game: Game<unknown>,
   card: string,
-  spells: string[],
-  perms: string[],
+  attempt: WinAttempt,
 ): GoldfishAnswerUsed | null {
   const answer = ANSWERS[card];
   if (!answer || !canAnswerAWin(answer)) return null;
   if (answer.kind === 'counter') {
-    const target = spells.find((name) => answerHitsSpell(answer, C.get(name)));
+    const target = attempt.spells.find((name) =>
+      answerHitsSpell(answer, C.get(name)),
+    );
     return target ? { card, answer, target, how: 'countered' } : null;
   }
+  if (answer.kind === 'ability') {
+    const target = (attempt.abilities ?? []).find((name) =>
+      game.battlefield.some((ours) => ours.card.name === name),
+    );
+    return target
+      ? { card, answer, target, how: answer.how ?? 'stifled' }
+      : null;
+  }
   let permanent: Permanent | undefined;
-  for (const name of perms) {
+  for (const name of attempt.perms) {
     permanent = game.battlefield.find(
       (ours) =>
         ours.card.name === name &&
@@ -137,13 +157,18 @@ function answerUse(
 export function answerWinWithGoldfishAnswers(game: Game<unknown>): boolean {
   dealOpeningAnswers(game);
   const attempt = game.winAttempt();
-  if (!attempt || (!attempt.spells.length && !attempt.perms.length))
+  if (
+    !attempt ||
+    (!attempt.spells.length &&
+      !attempt.perms.length &&
+      !attempt.abilities?.length)
+  )
     return false;
   const answersNeeded = attempt.backup + 1;
   const used: GoldfishAnswerUsed[] = [];
   for (const card of game.goldfishAnswers.slice()) {
     if (used.length >= answersNeeded) break;
-    const use = answerUse(game, card, attempt.spells, attempt.perms);
+    const use = answerUse(game, card, attempt);
     if (!use) continue;
     used.push(use);
     game.goldfishAnswers.splice(game.goldfishAnswers.indexOf(card), 1);
@@ -160,10 +185,26 @@ export function answerWinWithGoldfishAnswers(game: Game<unknown>): boolean {
   const standing = used.slice(counteredBack.length);
   if (!standing.length) return false;
   const stopper = standing[0];
-  game.podLose(stopper.target, stopper.how, stopper.answer);
+  loseAnsweredPiece(game, stopper);
   game.podWinStopped();
   game.sayHighlight(
     `the win is stopped: ${stopper.card} on ${stopper.target}; we play on`,
   );
   return true;
+}
+
+/** What the answer that stopped the win takes: a Stifle only stops it (the pieces stay); a countered spell that is
+ *  already on the battlefield (cast this turn for the win) goes to the graveyard, as if it never resolved (its enter
+ *  triggers stay done); otherwise the piece is lost as in a pod (podLose). */
+function loseAnsweredPiece(
+  game: Game<unknown>,
+  stopper: GoldfishAnswerUsed,
+): void {
+  if (stopper.how === 'stifled') return;
+  const permanent = game.battlefield.find(
+    (ours) => ours.card.name === stopper.target && !ours.token,
+  );
+  if (stopper.how === 'countered' && permanent)
+    game.podRemove(permanent, 'destroy');
+  else game.podLose(stopper.target, stopper.how, stopper.answer);
 }

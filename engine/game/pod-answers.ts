@@ -90,6 +90,9 @@ export function castAnswerFromHand(
 
 /** May this answer counter this spell? */
 export function answerHitsSpell(answer: Answer, card: CardDef): boolean {
+  if (answer.kind !== 'counter') return false;
+  if (answer.manaValue !== undefined && card.manaValue !== answer.manaValue)
+    return false;
   if (answer.spells === 'noncreature') return !card.isCreature;
   if (answer.spells === 'instant') return card.isInstant;
   if (answer.spells === 'instant-sorcery') return card.isInstantOrSorcery;

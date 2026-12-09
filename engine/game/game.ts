@@ -589,6 +589,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
         !/hexproof from/i.test(permanent.card.oracle))
     )
       return false;
+    if (
+      answer.maxManaValue !== undefined &&
+      permanent.card.manaValue > answer.maxManaValue
+    )
+      return false;
     for (const x of answer.not ?? []) {
       if (x === 'artifact' && permanent.card.types.has('artifact'))
         return false;

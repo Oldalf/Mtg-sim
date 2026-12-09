@@ -13847,5 +13847,76 @@
   "layout": "normal",
   "oracle_id": "e8863518-0bfa-49c3-8c6e-6c9116a81051",
   "scryfall_id": "f39aa2e9-e294-4ce6-bf5e-e1f579101a7a"
+ },
+ "Fatal Push": {
+  "name": "Fatal Push",
+  "full_name": "Fatal Push",
+  "mana_cost": "{B}",
+  "type_line": "Instant",
+  "oracle": "Destroy target creature if it has mana value 2 or less.\nRevolt — Destroy that creature if it has mana value 4 or less instead if a permanent left the battlefield under your control this turn.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Revolt"
+  ],
+  "layout": "normal",
+  "oracle_id": "16437a83-be52-44cd-a768-a767c9347eb2",
+  "scryfall_id": "6e9d8fe4-fd9b-4923-92bf-7dd6b8fa02e7"
+ },
+ "Consign to Memory": {
+  "name": "Consign to Memory",
+  "full_name": "Consign to Memory",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Replicate {1} (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.)\nCounter target triggered ability or colorless spell.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Replicate"
+  ],
+  "layout": "normal",
+  "oracle_id": "16c39265-72d9-4c86-a961-8dd38ff9adcd",
+  "scryfall_id": "bc95af55-d1dd-4fe6-adb0-3ad6db20d986"
+ },
+ "Tishana's Tidebinder": {
+  "name": "Tishana's Tidebinder",
+  "full_name": "Tishana's Tidebinder",
+  "mana_cost": "{2}{U}",
+  "type_line": "Creature — Merfolk Wizard",
+  "oracle": "Flash\nWhen this creature enters, counter up to one target activated or triggered ability. If an ability of an artifact, creature, or planeswalker is countered this way, that permanent loses all abilities for as long as this creature remains on the battlefield. (Mana abilities can't be targeted.)",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [
+   "Flash"
+  ],
+  "layout": "normal",
+  "oracle_id": "2993dc7d-723d-4a9b-94bd-4bb02a9f7243",
+  "scryfall_id": "907b3d1d-8c85-4707-80b5-c4d832df9846"
+ },
+ "Snuff Out": {
+  "name": "Snuff Out",
+  "full_name": "Snuff Out",
+  "mana_cost": "{3}{B}",
+  "type_line": "Instant",
+  "oracle": "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "324824cb-f938-401c-b9b5-d8908b431ef0",
+  "scryfall_id": "75bbe89f-09af-494e-b58e-271f64bde4b5"
+ },
+ "Stifle": {
+  "name": "Stifle",
+  "full_name": "Stifle",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Counter target activated or triggered ability. (Mana abilities can't be targeted.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "b3b00911-ece7-4484-bc36-f211ce72b6cc",
+  "scryfall_id": "616d1b20-61c1-4d39-a9b5-ad9fd61699e4"
  }
 }

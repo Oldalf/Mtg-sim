@@ -275,6 +275,9 @@ export interface WinAttempt {
   spells: string[];
   perms: string[];
   backup: number;
+  /** The permanents whose activated abilities the win uses (a loop): what an ability counter answers (the interactive
+   *  goldfish, goldfish-answers.ts; a pod doesn't read it). */
+  abilities?: string[];
   /** A protection spell (answers.ts PROTECTIONS) we can still cast before the others answer. */
   protect?: string;
 }

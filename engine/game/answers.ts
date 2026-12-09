@@ -7,11 +7,14 @@
  * - wipe: all creatures ("all"), those with power 3 or more ("power3"), those bigger than our smallest ("bigger"),
  *   all creatures back to their owners' hands ("bounce"), the attacking creatures back to hand ("attackers", cast
  *   when we are attacked), or all but those of the creature type the caster names ("other-types").
+ * - ability: counters an activated ability (Stifle). With `how`, the permanent whose ability it was is lost too
+ *   (Tishana's Tidebinder: it loses all abilities while she stays, played as exiled). Only the interactive goldfish
+ *   casts these (goldfish-answers.ts, from a deck's WinAttempt.abilities); a pod leaves them in hand.
  * `cost` replaces the printed mana cost (Wash Away: the cleave cost, the mode that counters any spell).
  */
 export type Hit = 'creature' | 'artifact' | 'enchantment' | 'planeswalker';
 export interface Answer {
-  kind: 'counter' | 'removal' | 'wipe';
+  kind: 'counter' | 'removal' | 'wipe' | 'ability';
   instant: boolean;
   spells?: 'any' | 'noncreature' | 'instant' | 'instant-sorcery';
   hits?: Hit[];
@@ -19,6 +22,10 @@ export interface Answer {
   count?: number;
   wipe?: 'all' | 'power3' | 'bigger' | 'bounce' | 'attackers' | 'other-types';
   cost?: string;
+  /** A counterspell for spells of this mana value only (Mental Misstep: 1). */
+  manaValue?: number;
+  /** Removal for permanents of this mana value or less only (Fatal Push: 2, its revolt not modelled). */
+  maxManaValue?: number;
   /** Targets it can't take: "artifact" (nonartifact), "black" (nonblack), "counters" (a creature with counters on it). */
   not?: ('artifact' | 'black' | 'counters')[];
   /** What the target's owner gets: a 3/3 token, a basic land (tapped), life equal to its power, a 2/2 (manifest),
@@ -58,6 +65,11 @@ const wipe = (wipeKind: Answer['wipe'], instant = false): Answer => ({
   instant,
   wipe: wipeKind,
 });
+const abilityCounter = (how?: Answer['how']): Answer => ({
+  kind: 'ability',
+  instant: true,
+  how,
+});
 const NONLAND: Hit[] = ['creature', 'artifact', 'enchantment', 'planeswalker'];
 
 export const ANSWERS: Record<string, Answer> = {
@@ -89,7 +101,20 @@ export const ANSWERS: Record<string, Answer> = {
   'Spell Pierce': counter('noncreature'),
   Dispel: counter('instant'),
   'Muddle the Mixture': counter('instant-sorcery'),
+  // (the cEDH staples of the interactive goldfish, C4b; Pact's upkeep payment is not modelled, Swan Song's Bird is not
+  // made, Swan Song may also counter an artifact here, Force of Negation and Mindbreak Trap cost their mana)
+  'Pact of Negation': counter(),
+  'Swan Song': counter('noncreature'),
+  Flusterstorm: counter('instant-sorcery'),
+  'Mental Misstep': { ...counter(), manaValue: 1 },
+  'Force of Negation': counter('noncreature'),
+  'Mindbreak Trap': counter(),
+  // ---- ability counters (the interactive goldfish only)
+  Stifle: abilityCounter(),
+  "Tishana's Tidebinder": abilityCounter('exile'),
   // ---- instant-speed removal
+  'Snuff Out': kill(['creature'], 'destroy', true, 1, { not: ['black'] }),
+  'Fatal Push': kill(['creature'], 'destroy', true, 1, { maxManaValue: 2 }),
   'Heartless Act': kill(['creature'], 'destroy', true, 1, {
     not: ['counters'],
   }),

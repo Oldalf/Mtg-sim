@@ -198,6 +198,6 @@ Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.7
 - Holding protection for the win turn; turn 3 of game 1 (the AI casts Esika where Sisay could search).
 - The draw-out's rounds may still spend Selvala's {G} (as the damage rounds did before C2h).
 - Gemstone Caverns' pregame action (Pontus, 2026-12-07): when not on the play, it may start on the battlefield with a luck counter by exiling a card from the opening hand. With the card ranking later: which card is the weakest to exile, interaction counted (sometimes worth keeping, sometimes worth the Caverns).
-- C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate): C4a done (2026-12-09, `winAttempt()`: the loop's creatures; settings `goldfish_answers_start` and `goldfish_answers_per_cycle`), C4b and C4c next.
+- C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate): C4a and C4b done (2026-12-09, `winAttempt()`: the loop's creatures, those cast this turn as spells, every piece's activations; settings `goldfish_answers_start` and `goldfish_answers_per_cycle`); at 3 answers + 1 a cycle the new list wins 55.2% by turn 8, the classic 30.0%. C4c next.
 - **Still too slow** (Pontus, 2026-12-09, after C2m): both lists win far later than his own goldfish games (they never went past turn 6 without protection, or turn 7 holding it); classic 58.4% by turn 6, the new list 28.4%. To look into after C4.
 - Traced games against Pontus's play, when he has logs.

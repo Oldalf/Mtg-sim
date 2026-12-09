@@ -882,6 +882,47 @@ export function runSisayTests(): boolean {
         [true, [0, 0, 0], [], 0],
       ],
     );
+    const castIorethBoard = (answers: string[]) => {
+      const game = board(
+        [
+          ...BASICS,
+          ...BASICS,
+          SISAY,
+          MARVIN,
+          PIKE,
+          SELVALA,
+          MOUNT_DOOM,
+          'Tyvar, Jubilant Brawler',
+        ],
+        [IORETH],
+        [],
+        { goldfish_answers_start: answers.length },
+      );
+      game.areGoldfishAnswersDealt = true;
+      game.goldfishAnswers = answers.slice();
+      game.developWin(false);
+      return [
+        game.life,
+        game.graveyard.map((card) => card.name).includes(IORETH),
+      ];
+    };
+    const stoppedBy = (answer: string) => {
+      const result = answerBoard([answer], []);
+      return [result[0], result[2]];
+    };
+    check(
+      "goldfish answers (C4b): Stifle stops the kill and takes nothing; Tishana's Tidebinder takes a piece; Counterspell meets Ioreth cast this turn (to the graveyard; Tyvar lets her tap at once)",
+      [
+        stoppedBy('Stifle'),
+        stoppedBy("Tishana's Tidebinder"),
+        castIorethBoard(['Counterspell']),
+      ],
+      [
+        [false, []],
+        [false, [IORETH]],
+        [[40, 40, 40], true],
+      ],
+    );
     const drawn = (config: Record<string, number>) => {
       const game = board([], [], [], config);
       const counts: number[] = [];
