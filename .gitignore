@@ -2,3 +2,5 @@ node_modules/
 dist/
 data/scryfall/
 session-logs/
+scripts/compare/decks/
+scripts/compare/report.md
