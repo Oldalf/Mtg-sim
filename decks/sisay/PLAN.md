@@ -7,6 +7,7 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - `index.ts`: deck registration, the two numbers' names, `--diag` measures.
 - `config.ts`: the settings (`max_turn` 10, `opponents_end_step`, `fetch_order`).
 - `cards.ts`: card names, `VALUE` (how much the AI wants each card out), `HOLD` (never cast in a goldfish game), the counterspells.
+- `soultrader-line.ts`: when the tutors and the planner go for Soultrader.
 - `fetch-order.ts`: what Sisay fetches first, plain data; `--set fetch_order=1` the primer's order, `2` the Ioreth line first.
 - `game.ts`: `SisayGame`: the two numbers, what to fetch and tutor for, the colours, the loop overrides.
 - `candidates.ts`: everything the AI may do now, with a score.
@@ -24,14 +25,14 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 ## Simulation rules (agreed 2026-12-06)
 
 - **Opponents:** 3 goldfish at 40 life. **Win:** all three at 0, by turn 10 (`max_turn` 10).
-- **Second number:** the win while holding a counterspell we could cast at that moment: Pact of Negation, Fierce Guardianship (Sisay out), Mental Misstep (more than 2 life), Force of Will (another blue card to exile) for free; Flusterstorm, Force of Negation, Mindbreak Trap, Swan Song with the mana left.
+- **Second number:** the win protected: Teferi, Time Raveler on the battlefield as the combo starts, or a counterspell we could cast at that moment: Pact of Negation, Fierce Guardianship (Sisay out), Mental Misstep (more than 2 life), Force of Will (another blue card to exile) for free; Flusterstorm, Force of Negation, Mindbreak Trap, Swan Song with the mana left.
 - **Sisay** is activated at the end of the opponents' turns, with the mana kept from our turn (`opponents_end_step`).
 - **Goldfish opponents never pay for Smothering Tithe.**
 - **Two busy opponents** (`busy_opponents` 2, Pontus 2026-12-07, C2l): from our turn 3, two of the three opponents cast two spells each turn, one noncreature: Lotho makes a Treasure for each, The Queen of Dale recruits for each, The Cabbage Merchant makes a Food (two Foods tap for one mana). The third casts nothing. A discard keeps the pieces of the win (value 90) and the counterspells (value 70).
 - **Loops:** three rounds are played for real, then the rest is shortcut; the damage goes through `damageOpponent`. The draw-out: the opponents' libraries (92 cards at the start, one fewer each turn) are counted; one with none left is out. Goldfish games only for now.
 - **Sisay** goes to the command zone when she would go to the graveyard (a deck rule for now: the engine sends a dead commander to the graveyard).
 - **Counterspells, removal and protection** are held (no targets in a goldfish game). Imposter Mech is never cast.
-- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, Deafening Silence; Fleet Captain Christopher Pike's "No" (tap two of the opponents' creatures). Mana Vault is used once (its {4} untap in the upkeep is not modelled).
+- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler's +1 and -3 (his lock on the opponents' spells is modelled, goldfish games only), Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, Deafening Silence; Fleet Captain Christopher Pike's "No" (tap two of the opponents' creatures). Mana Vault is used once (its {4} untap in the upkeep is not modelled).
 
 ## How the AI plays
 
@@ -181,6 +182,27 @@ What the AI lacked, all fixed:
 | Classic after | 28.0 | 60.8 | 83.6 | 91.4 | 98.6% |
 
 The classic's change is within the noise (±2); the new list's 500 games took 74 s (121 s before), the classic's 14 s. Next to look at: with his opening hand the AI casts Sisay and Gran-Gran on turn 2 and holds Formidable Speaker until turn 4, where Pontus cast the Speaker on turn 2 for Soultrader; and Gran-Gran's loot threw away Teferi.
+
+## After game 3: setting up the win (2026-12-10)
+
+Pontus on his game 3: Formidable Speaker comes before Sisay to fetch Soultrader and to be a creature for him to sacrifice (ramp, in a way) and a spare tapper; Teferi is protection, since the opponents can't respond on our turn, and holds the table back. The other tournament lists of the newer kind run Chatterfang, Soultrader and Liliana in place of Emiel and Derevi, with The Queen of Dale and Cryptolith Rite: more ways to endless mana, a harder finish (several untappers, or Katilda's counters with Samut's haste).
+
+1. **The Soultrader line** (`soultrader-line.ts`): with three mana sources the tutors fetch Soultrader; the Speaker is cast early when she fetches him; the planner's score counts him out with a creature to spare (its look-ahead games don't play combos).
+2. **Sisay's reach:** a legend of a new colour is cast early when it lets her find a legend she can't find now, and the planner's score counts her power up to 5.
+3. **Teferi:** valued 76 (was 30), counts for the second number, and the interactive goldfish can't cast spells at us (channel lands still work). Only a Teferi out as the combo starts counts: one fetched in the middle is too late.
+
+1,000 games, same seeds:
+
+| Win by turn | 4 | 5 | 6 | 7 | 8 | Protected by 8 |
+|---|---|---|---|---|---|---|
+| New list, after C6a | 0.6 | 12.4 | 39.7 | 67.7 | 83.1 | 53.3% |
+| + the Soultrader line | 1.4 | 14.5 | 40.3 | 68.6 | 83.1 | 54.9% |
+| + Sisay's reach | 1.9 | 15.5 | 41.3 | 67.7 | 83.7 | 54.1% |
+| + Teferi | 1.4 | 16.1 | 41.8 | 68.6 | 83.6 | 63.4% |
+| Classic, after C6a | 2.8 | 27.1 | 62.1 | 83.8 | 91.1 | 59.8% |
+| Classic, now | 3.2 | 27.0 | 60.0 | 83.7 | 91.6 | 60.9% |
+
+The new list wins by turn 5 in 3.7 points more games; from turn 7 on nothing changed, and the classic list is unchanged within the noise (±3). The new list takes 165 to 180 s for 1,000 games, the classic 26 to 32 s.
 
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 

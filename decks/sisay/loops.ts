@@ -799,6 +799,7 @@ export function goForTheLoops(game: SisayGame): boolean {
   const manaRound = findRound(game, 'mana');
   if (!manaRound) return false;
   game.boardLoopsWerePlayedOn = board;
+  game.noteIfTheOpponentsAreLockedOut();
   // the interactive goldfish: what the opponents may answer, and their life to put back if they stop the win
   const pieces = loopPieces(game);
   game.loopWinPieceNames = pieces

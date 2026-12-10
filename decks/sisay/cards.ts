@@ -3,6 +3,7 @@
 import * as C from '../../engine/cards/cards';
 
 export const SISAY = 'Sisay, Weatherlight Captain';
+export const TEFERI = 'Teferi, Time Raveler';
 
 // tutors (their rules: engine/card-rules/tutors-onto-battlefield.ts and mana-spells-and-tutors.ts)
 export const DEMONIC_TUTOR = 'Demonic Tutor';
@@ -67,6 +68,12 @@ export const VALUE: Record<string, number> = {
   // with two busy opponents (config.ts): about 2 Treasures and 2 recruits a turn cycle
   'Lotho, Corrupt Shirriff': 80,
   'The Queen of Dale': 78,
+  // protection for our turn: the opponents can't respond (Pontus, 2026-12-10); two colours for Sisay's power
+  [TEFERI]: 76,
+  // the Soultrader line (soultrader-line.ts)
+  'Warren Soultrader': 78,
+  'Chatterfang, Squirrel General': 70,
+  'Liliana the Faultless': 55,
   // a Food for each busy opponent a turn cycle, two Foods a mana
   'The Cabbage Merchant': 70,
   'Tataru Taru': 55,

@@ -23,7 +23,7 @@ export const deck = {
   Game: SisayGame,
   metrics: [
     ['Win', 'win'],
-    ['Win holding a counterspell', 'win+counter'],
+    ['Win protected (Teferi or a counterspell)', 'win+counter'],
   ] as [[string, string], [string, string]],
   compareTurns: [6, 7, 8, 10],
   // counterspells, removal and protection do nothing against goldfish opponents

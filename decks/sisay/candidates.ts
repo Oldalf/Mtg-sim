@@ -14,7 +14,10 @@ import {
   NEOFORM,
   SUMMONERS_PACT,
   VAMPIRIC_TUTOR,
+  WARREN_SOULTRADER,
 } from './cards';
+import { isSoultraderWanted } from './soultrader-line';
+import { FORMIDABLE_SPEAKER } from '../../engine/card-rules/untappers';
 import type { SisayGame } from './game';
 import { goForTheLoops, mayHaveLoop } from './loops';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
@@ -52,6 +55,10 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
   [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
 };
 const CROP_ROTATION = 'Crop Rotation';
+/** Just below Sisay herself and the loops. */
+const SPEAKER_FOR_SOULTRADER_SCORE = 93;
+/** A legend that lets Sisay find more: above most creatures, below her search. */
+const SISAY_REACH_SCORE = 85;
 /** The loops come before everything else. */
 export const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
@@ -96,7 +103,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     }
     if (!mayCastPermanent(game, card)) continue;
     add(
-      game.battlefieldValue(card),
+      permanentScore(game, card),
       game.effectiveCost(card),
       false,
       () => game.castPerm(card),
@@ -104,6 +111,23 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     );
   }
   return candidates;
+}
+
+/** How much we want to cast this permanent now: its value on the battlefield; Formidable Speaker comes early when it
+ *  fetches Soultrader (it discards a card for him, and is a creature for him to sacrifice later), and so does a legend
+ *  that lets Sisay find more. */
+function permanentScore(game: SisayGame, card: CardDef): number {
+  if (
+    card.name === FORMIDABLE_SPEAKER &&
+    game.hand.length > 1 &&
+    isSoultraderWanted(game) &&
+    !game.hand.some((other) => other.name === WARREN_SOULTRADER)
+  )
+    return SPEAKER_FOR_SOULTRADER_SCORE;
+  const value = game.battlefieldValue(card);
+  return game.doesRaiseSisaysReach(card)
+    ? Math.max(value, SISAY_REACH_SCORE)
+    : value;
 }
 
 /** The loops (loops.ts), first of all: a free action that looks for them and plays them (false when there are

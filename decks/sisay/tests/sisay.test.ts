@@ -873,6 +873,47 @@ export function runSisayTests(): boolean {
     );
   }
   {
+    // Pontus's game 3, turn 2: the Speaker searches for Soultrader once the mana is there; before that, the mana
+    const library = [SELVALA, WARREN_SOULTRADER, CHATTERFANG, LILIANA];
+    const found = (battlefield: string[]) =>
+      board(battlefield, [], library).tutorTarget(
+        (card) => card.isCreature,
+        false,
+      )?.name;
+    check(
+      'the Soultrader line: a tutor takes him with three mana sources, the next legend with fewer',
+      [found(['Forest', 'Island', 'Sol Ring']), found(['Forest'])],
+      [WARREN_SOULTRADER, SELVALA],
+    );
+  }
+  {
+    // Sisay 3/3 (Gran-Gran): a green legend makes her 4/4, enough for the 3-drops
+    const game = board([SISAY, GRAN_GRAN], [], [CHATTERFANG]);
+    check(
+      "Sisay's reach: The Cabbage Merchant (a new colour) lets her find Chatterfang; a second blue legend does not",
+      [
+        game.doesRaiseSisaysReach(C.get('The Cabbage Merchant')),
+        game.doesRaiseSisaysReach(C.get(IORETH)),
+      ],
+      [true, false],
+    );
+  }
+  {
+    const game = board([SISAY]);
+    game.noteIfTheOpponentsAreLockedOut(); // a combo starts without Teferi
+    game.putOntoBattlefield(
+      new Permanent(C.get('Teferi, Time Raveler'), null, false),
+    );
+    game.noteIfTheOpponentsAreLockedOut(); // and goes on after Sisay fetched him
+    const duringTheCombo = game.areOpponentsLockedOutOfSpells();
+    game.turn += 1;
+    check(
+      'Teferi fetched in the middle of a combo protects nothing that turn, and does the next',
+      [duringTheCombo, game.areOpponentsLockedOutOfSpells()],
+      [false, true],
+    );
+  }
+  {
     const game = board([], ['Forest', LILIANA, 'Smothering Tithe', IORETH]);
     game.discard(2);
     check(
@@ -928,6 +969,34 @@ export function runSisayTests(): boolean {
         [false, [40, 40, 40], [IORETH], 0],
         [true, [0, 0, 0], [], 0],
       ],
+    );
+    const stoppedThroughTeferi = (answer: string) => {
+      const game = board(
+        [
+          ...BASICS,
+          SISAY,
+          IORETH,
+          MARVIN,
+          PIKE,
+          SELVALA,
+          MOUNT_DOOM,
+          'Teferi, Time Raveler',
+        ],
+        [],
+        [],
+        { goldfish_answers_start: 1 },
+      );
+      game.areGoldfishAnswersDealt = true;
+      game.goldfishAnswers = [answer];
+      return !game.developWin(false);
+    };
+    check(
+      'goldfish answers: with Teferi, Time Raveler out no spell stops the kill; Boseiju (a channel ability) still does',
+      [
+        stoppedThroughTeferi('Swords to Plowshares'),
+        stoppedThroughTeferi('Boseiju, Who Endures'),
+      ],
+      [false, true],
     );
     const castIorethBoard = (answers: string[]) => {
       const game = board(

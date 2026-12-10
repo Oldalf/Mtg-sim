@@ -23,7 +23,7 @@ How the simulator's goldfish opponents treat cards that depend on what the oppon
 | Tataru Taru | You draw 1 as it enters. The opponent always declines their draw, so no Treasures. | Simulator: 1 card, no Treasures. |
 | Wan Shi Tong, Librarian | Not modelled: a body. The opponents never search. | Simulator: a body. Real games: counters and cards from fetch lands and tutors. |
 | The Cabbage Merchant | From your turn 3, two opponents each cast a noncreature spell per round: 2 Foods per round. Two untapped Foods tap for one mana of any colour. | Simulator: 2 Foods (1 mana) per round from your turn 3. |
-| Teferi, Time Raveler | His limit on the opponents does nothing (they cast nothing). | Simulator: only his own abilities count. |
+| Teferi, Time Raveler | While he is out as your combo starts, no opposing spell can stop the win (abilities such as Boseiju still can), and the win counts as protected. His +1 and -3 are not modelled. | Simulator: protection for your combo turn, nothing else. |
 | Lavinia, Azorius Renegade | Her limits on the opponents do nothing. | Simulator: a body. |
 | Deathrite Shaman | Mana only from land cards in your own graveyard (the opponents' are empty). Its drain works. | Simulator: no mana until you have a land in your graveyard. |
 | Exotic Orchard | Taps for any colour. | Any colour. |

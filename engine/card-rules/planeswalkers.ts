@@ -27,6 +27,11 @@ const DESTROY_CREATURE_OR_PLANESWALKER: Answer = {
 
 export const PLANESWALKERS: CardRules[] = [
   {
+    names: ['Teferi, Time Raveler'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its +1 and -3 are not modelled, and in a pod the other players still respond.
+    opponentsCastOnlyAsSorceries: true,
+  },
+  {
     names: ['Grist, the Hunger Tide'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: it isn't a creature card in other zones, and the other players don't attack
     // or damage planeswalkers.

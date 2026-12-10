@@ -81,10 +81,12 @@ export const GOLDFISH_ONLY_ANSWERS: Record<string, Answer> = {
     instant: true,
     hits: ['creature', 'artifact', 'enchantment', 'planeswalker'],
     how: 'bounce',
+    isNotASpell: true,
   },
   'Boseiju, Who Endures': {
     kind: 'removal',
     instant: true,
+    isNotASpell: true,
     hits: ['artifact', 'enchantment', 'land'],
     how: 'destroy',
     not: ['basic'],
@@ -158,6 +160,7 @@ function answerUse(
 ): GoldfishAnswerUsed | null {
   const answer = ANSWERS[card] ?? GOLDFISH_ONLY_ANSWERS[card];
   if (!answer || !canAnswerAWin(answer)) return null;
+  if (!answer.isNotASpell && game.areOpponentsLockedOutOfSpells()) return null;
   if (answer.kind === 'counter') {
     const target = attempt.spells.find((name) =>
       answerHitsSpell(answer, C.get(name)),

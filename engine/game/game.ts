@@ -504,6 +504,12 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   winAttempt(): WinAttempt | null {
     return null;
   }
+  /** Does a permanent of ours stop the opponents casting spells while we act (Teferi, Time Raveler)? */
+  areOpponentsLockedOutOfSpells(): boolean {
+    return this.battlefield.some(
+      (permanent) => rulesOf(permanent.card)?.opponentsCastOnlyAsSorceries,
+    );
+  }
   /** What this card answers in a pod (null = it isn't interaction). */
   answer(card: CardDef): Answer | null {
     return ANSWERS[card.name] ?? null;

@@ -25,6 +25,8 @@ export interface Answer {
   count?: number;
   wipe?: 'all' | 'power3' | 'bigger' | 'bounce' | 'attackers' | 'other-types';
   cost?: string;
+  /** An ability and not a spell (a channel land): it works when its player can't cast spells. */
+  isNotASpell?: boolean;
   /** A counterspell for spells of this mana value only (Mental Misstep: 1). */
   manaValue?: number;
   /** Removal for permanents of this mana value or less only (Fatal Push: 2, its revolt not modelled). */

@@ -14,8 +14,8 @@
  * activated at the end of the opponents' turns (opponents_end_step), with the mana left from our turn: what she fetches
  * is ready on our turn.
  *
- * The two numbers of a game: the turn it is won (the loops, or combat), and the turn it is won while holding a
- * counterspell we could cast at that moment (free, or paid with the mana left).
+ * The two numbers of a game: the turn it is won (the loops, or combat), and the turn it is won protected: Teferi,
+ * Time Raveler out, or a counterspell we could cast at that moment (free, or paid with the mana left).
  */
 import {
   CHATTERFANG,
@@ -27,7 +27,9 @@ import {
   PACT_OF_NEGATION,
   SISAY,
   VALUE,
+  WARREN_SOULTRADER,
 } from './cards';
+import { isSoultraderWanted, soultraderSetupValue } from './soultrader-line';
 import { MULLIGAN } from './mulligan';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { coloursOf } from '../../engine/cards/cards';
@@ -61,6 +63,10 @@ import { IORETH } from '../../engine/card-rules/untappers';
 
 /** Sisay's ability costs WUBRG. */
 const SISAY_SEARCH_MANA = 5;
+/** With 5 power she finds every legend that matters (mana value 4 or less): more power adds nothing. */
+const MOST_USEFUL_SISAY_POWER = 5;
+/** What the planner's score adds for each point of Sisay's power above her own 2. */
+const SISAY_POWER_VALUE = 40;
 
 export class SisayGame extends CreatureDeckGame {
   override colors = ['W', 'U', 'B', 'R', 'G'];
@@ -85,6 +91,33 @@ export class SisayGame extends CreatureDeckGame {
     );
   }
 
+  /** Would casting this card raise Sisay's power far enough to find a legend she can't find now (a legend of a new
+   *  colour: The Cabbage Merchant and Teferi in Pontus's game 3)? */
+  doesRaiseSisaysReach(card: CardDef): boolean {
+    const sisay = this.sisay();
+    if (!sisay || !card.types.has('legendary') || card.isInstantOrSorcery)
+      return false;
+    const coloursOut = new Set(
+      this.battlefield
+        .filter(
+          (permanent) =>
+            permanent !== sisay && permanent.card.types.has('legendary'),
+        )
+        .flatMap((permanent) => coloursOf(permanent.card)),
+    );
+    const powerNow = this.power(sisay);
+    const powerAfter =
+      powerNow +
+      coloursOf(card).filter((colour) => !coloursOut.has(colour)).length;
+    return this.library.some(
+      (wanted) =>
+        wanted.types.has('legendary') &&
+        wanted.name in VALUE &&
+        wanted.manaValue >= powerNow &&
+        wanted.manaValue < powerAfter,
+    );
+  }
+
   // ================================================================ the two numbers
   /** Did a loop win the game (Mount Doom or the Deadpool draw-out, not combat)? */
   wonWithLoop = false;
@@ -103,11 +136,7 @@ export class SisayGame extends CreatureDeckGame {
   override checkKill(): number {
     const wasWon = this.unprotectedKillTurn !== null;
     const result = super.checkKill();
-    if (
-      !wasWon &&
-      this.unprotectedKillTurn !== null &&
-      this.counterspellWeCouldCast() !== null
-    )
+    if (!wasWon && this.unprotectedKillTurn !== null && this.isWinProtected())
       this.protectedKillTurn = this.turn;
     return result;
   }
@@ -118,6 +147,34 @@ export class SisayGame extends CreatureDeckGame {
       this.died ? null : this.unprotectedKillTurn,
       this.died ? null : this.protectedKillTurn,
     ];
+  }
+
+  /** The turn of the last combo, and whether the opponents were locked out as it started (the first time that turn:
+   *  the loops are gone for again whenever the board changes). */
+  comboTurn = 0;
+  wereOpponentsLockedOutAsTheComboStarted = false;
+
+  noteIfTheOpponentsAreLockedOut(): void {
+    if (this.comboTurn === this.turn) return;
+    this.comboTurn = this.turn;
+    this.wereOpponentsLockedOutAsTheComboStarted =
+      super.areOpponentsLockedOutOfSpells();
+  }
+
+  /** In a combo only a Teferi that was out as it started counts: one Sisay fetches in the middle of it comes too late,
+   *  the opponents respond before. */
+  override areOpponentsLockedOutOfSpells(): boolean {
+    return this.comboTurn === this.turn
+      ? this.wereOpponentsLockedOutAsTheComboStarted
+      : super.areOpponentsLockedOutOfSpells();
+  }
+
+  /** Teferi, Time Raveler stops the opponents responding; else a counterspell answers their response. */
+  isWinProtected(): boolean {
+    return (
+      this.areOpponentsLockedOutOfSpells() ||
+      this.counterspellWeCouldCast() !== null
+    );
   }
 
   /** A counterspell in hand we could cast now, or null: Force of Will (exiling another blue card), Pact of Negation,
@@ -365,6 +422,8 @@ export class SisayGame extends CreatureDeckGame {
     // Deadpool only when a line asks for him (his text box exchange: loops.ts)
     const withoutDeadpool = candidates.filter((card) => card.name !== DEADPOOL);
     const choices = withoutDeadpool.length ? withoutDeadpool : candidates;
+    const soultrader = choices.find((card) => card.name === WARREN_SOULTRADER);
+    if (soultrader && isSoultraderWanted(this)) return soultrader;
     const chatterfang = choices.find((card) => card.name === CHATTERFANG);
     if (
       source.name === SISAY &&
@@ -441,8 +500,9 @@ export class SisayGame extends CreatureDeckGame {
     return this.canPay(this.abilityManaCost(sisay, 'search')!, true);
   }
 
-  /** A tutor to hand or top: the next card of the fetch order when Sisay can't fetch it now (she is not out, or it
-   *  costs too much for her power); otherwise the card we want most on the battlefield (VALUE). */
+  /** A tutor to hand or top: Soultrader when his line wants him (soultrader-line.ts); else the next card of the fetch
+   *  order when Sisay can't fetch it now (she is not out, or it costs too much for her power); otherwise the card we
+   *  want most on the battlefield (VALUE). */
   override tutorTarget(
     allowed: (card: CardDef) => boolean,
     toTop: boolean,
@@ -451,6 +511,10 @@ export class SisayGame extends CreatureDeckGame {
   ): CardDef | null {
     const candidates = this.library.filter(allowed);
     if (!candidates.length) return null;
+    const soultrader = candidates.find(
+      (card) => card.name === WARREN_SOULTRADER,
+    );
+    if (soultrader && isSoultraderWanted(this)) return soultrader;
     const sisay = this.sisay();
     const next = this.nextWantedCard(candidates);
     if (next && !(sisay && next.manaValue < this.power(sisay))) return next;
@@ -571,6 +635,17 @@ export class SisayGame extends CreatureDeckGame {
   }
 
   // ================================================================ candidates
+  /** The planner's score also counts how far Sisay's search reaches, and the Soultrader line as far as it is set
+   *  up. */
+  override positionValue(): number {
+    const sisay = this.sisay();
+    const reach = sisay
+      ? SISAY_POWER_VALUE *
+        (Math.min(MOST_USEFUL_SISAY_POWER, this.power(sisay)) - 2)
+      : 0;
+    return super.positionValue() + reach + soultraderSetupValue(this);
+  }
+
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
   }
