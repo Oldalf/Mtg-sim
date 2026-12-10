@@ -1,8 +1,8 @@
 /**
  * `npm run compare`: reads every decklist (.txt file) in scripts/compare/decks,
- * writes a Markdown report to scripts/compare/report.md, and prints a summary
- * of how many decks run each card. Lines that are not card lines (section
- * headers, blank lines, sideboard lines) are skipped.
+ * writes a self-contained HTML page to scripts/compare/result.html, and prints
+ * a summary of how many decks run each card. Lines that are not card lines
+ * (section headers, blank lines, sideboard lines) are skipped.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
@@ -10,11 +10,31 @@ import { fileURLToPath } from 'node:url';
 
 const COMPARE_FOLDER = path.dirname(fileURLToPath(import.meta.url));
 const DECKS_FOLDER = path.join(COMPARE_FOLDER, 'decks');
-const REPORT_FILE = path.join(COMPARE_FOLDER, 'report.md');
+const RESULT_FILE = path.join(COMPARE_FOLDER, 'result.html');
 const DECKLIST_FILE_EXTENSION = '.txt';
 // "1x Gale, Waterdeep Prodigy (sld) 2488" or "1 Sol Ring": the quantity, the
 // card name, then an optional set code and collector number that get dropped.
 const CARD_LINE_PATTERN = /^(\d+)x?\s+(.+?)(?:\s+\([^)]*\)(?:\s+\S+)?)?\s*$/;
+
+// Inline so the page is one file. The table's header row and first column
+// stay in place while the rest scrolls.
+const PAGE_STYLE = `
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #1d1d1f; }
+  h2 { margin-top: 28px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid #e3e3e3; text-align: left; white-space: nowrap; background: #fff; }
+  td.number, th.number { text-align: center; }
+  .summary-table td, .summary-table th, .deck-table td, .deck-table th { border: 1px solid #e3e3e3; }
+  .matrix-scroll { max-height: 80vh; overflow: auto; border: 1px solid #bbb; }
+  .matrix thead th { position: sticky; top: 0; z-index: 2; background: #f2f2f2; border-bottom: 2px solid #999; vertical-align: bottom; }
+  .matrix th.card { position: sticky; left: 0; z-index: 1; min-width: 16em; }
+  .matrix thead th.card { z-index: 3; }
+  .matrix th.deck { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; padding: 8px 4px; }
+  .matrix tr.group th { background: #e8eef7; font-weight: 600; }
+  .matrix tr.group th { position: sticky; left: 0; }
+  .matrix tbody tr:hover th, .matrix tbody tr:hover td { background: #fff8d6; }
+  .matrix td.yes { color: #1a7f37; font-weight: bold; text-align: center; }
+`;
 
 /** Lists the decklist file names in the decks folder, in alphabetical order. */
 async function listDecklistFileNames() {
@@ -86,7 +106,7 @@ function buildSummaryRows(deckCount, deckNamesPerCard) {
   for (let decksWithCard = deckCount; decksWithCard >= 1; decksWithCard--) {
     rows.push({
       decksWithCard,
-      percent: Math.round((decksWithCard / deckCount) * 100),
+      percent: percentOf(decksWithCard, deckCount),
       cardCount: cardsInExactlyThisManyDecks(deckNamesPerCard, decksWithCard)
         .length,
     });
@@ -94,121 +114,141 @@ function buildSummaryRows(deckCount, deckNamesPerCard) {
   return rows;
 }
 
-/** Escapes a value so it fits in one Markdown table cell. */
-function escapeTableCell(value) {
-  return String(value).replace(/\|/g, '\\|');
+/** Whole-number percentage of `part` out of `whole`. */
+function percentOf(part, whole) {
+  return Math.round((part / whole) * 100);
 }
 
-/** Builds Markdown table lines from a header row and a list of cell rows. */
-function markdownTable(headers, rows) {
-  const toLine = (cells) =>
-    `| ${cells.map((cell) => escapeTableCell(cell)).join(' | ')} |`;
-  const dividerLine = `| ${headers.map(() => '---').join(' | ')} |`;
-  return [toLine(headers), dividerLine, ...rows.map(toLine)];
+/** Escapes text so it can sit inside HTML without being read as markup. */
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-/** Markdown section listing the cards that every deck runs. */
-function buildSharedByAllSection(deckCount, deckNamesPerCard) {
-  const cardNames = cardsInExactlyThisManyDecks(deckNamesPerCard, deckCount);
-  const lines = [`## Shared by all ${deckCount} decks (100%)`, ''];
-  if (cardNames.length === 0) {
-    lines.push('None.');
-  } else {
-    lines.push(
-      ...cardNames.map((cardName) => `- ${escapeTableCell(cardName)}`),
-    );
-  }
-  return lines;
+/** Wraps a list of cell contents in one HTML row. */
+function htmlRow(cellHtmlList) {
+  return `<tr>${cellHtmlList.join('')}</tr>`;
 }
 
-/** Markdown table of cards that some but not all decks run, with a tick per deck. */
-function buildPartlySharedSection(decks, deckNamesPerCard) {
-  const deckCount = decks.length;
-  const partlySharedNames = [...deckNamesPerCard.keys()].filter((cardName) => {
-    const decksWithCard = deckNamesPerCard.get(cardName).length;
-    return decksWithCard >= 2 && decksWithCard < deckCount;
-  });
-  const sortedNames = partlySharedNames.sort(
-    (first, second) =>
-      deckNamesPerCard.get(second).length -
-        deckNamesPerCard.get(first).length || first.localeCompare(second),
+/** The overlap summary as an HTML table. */
+function buildOverlapTableHtml(deckCount, deckNamesPerCard) {
+  const headerRow = htmlRow([
+    '<th>In decks</th>',
+    '<th class="number">Share</th>',
+    '<th class="number">Cards</th>',
+  ]);
+  const bodyRows = buildSummaryRows(deckCount, deckNamesPerCard).map((row) =>
+    htmlRow([
+      `<td>${row.decksWithCard} of ${deckCount}</td>`,
+      `<td class="number">${row.percent}%</td>`,
+      `<td class="number">${row.cardCount}</td>`,
+    ]),
   );
-  const headers = ['Card', 'In', '%', ...decks.map((deck) => deck.deckName)];
-  const rows = sortedNames.map((cardName) => {
-    const deckNames = deckNamesPerCard.get(cardName);
-    const decksWithCard = deckNames.length;
-    return [
-      cardName,
-      `${decksWithCard} of ${deckCount}`,
-      `${Math.round((decksWithCard / deckCount) * 100)}%`,
-      ...decks.map((deck) => (deckNames.includes(deck.deckName) ? '✓' : '')),
-    ];
-  });
-  return [
-    `## Shared by some decks (${partlySharedNames.length} cards)`,
-    '',
-    ...markdownTable(headers, rows),
-  ];
+  return `<table class="summary-table"><thead>${headerRow}</thead><tbody>${bodyRows.join('')}</tbody></table>`;
 }
 
-/** Markdown section with one list per deck of the cards only that deck runs. */
-function buildOnlyInOneDeckSections(decks, deckNamesPerCard) {
-  const lines = ['## Only in one deck', ''];
-  for (const deck of decks) {
-    const cardNames = sortByName(
-      [...deck.cardNames].filter(
-        (cardName) => deckNamesPerCard.get(cardName).length === 1,
+/** The decks with how many distinct cards each one has, as an HTML table. */
+function buildDeckTableHtml(decks) {
+  const headerRow = htmlRow(['<th>Deck</th>', '<th class="number">Cards</th>']);
+  const bodyRows = decks.map((deck) =>
+    htmlRow([
+      `<td>${escapeHtml(deck.deckName)}</td>`,
+      `<td class="number">${deck.cardNames.size}</td>`,
+    ]),
+  );
+  return `<table class="deck-table"><thead>${headerRow}</thead><tbody>${bodyRows.join('')}</tbody></table>`;
+}
+
+/** The header row of the card matrix: fixed columns, then one column per deck. */
+function buildMatrixHeaderHtml(decks) {
+  const fixedHeaders = [
+    '<th class="card">Card</th>',
+    '<th class="number">In</th>',
+    '<th class="number">Share</th>',
+  ];
+  const deckHeaders = decks.map(
+    (deck) => `<th class="deck">${escapeHtml(deck.deckName)}</th>`,
+  );
+  return `<thead>${htmlRow([...fixedHeaders, ...deckHeaders])}</thead>`;
+}
+
+/** A band row that introduces the cards run by the same number of decks. */
+function buildGroupRowHtml(decksWithCard, deckCount, cardCount, columnCount) {
+  const percent = percentOf(decksWithCard, deckCount);
+  const cardWord = cardCount === 1 ? 'card' : 'cards';
+  return `<tr class="group"><th colspan="${columnCount}">In ${decksWithCard} of ${deckCount} decks (${percent}%): ${cardCount} ${cardWord}</th></tr>`;
+}
+
+/** One card's row: its name, how many decks run it, and a tick per deck. */
+function buildCardRowHtml(cardName, decks, deckNamesPerCard) {
+  const deckNames = deckNamesPerCard.get(cardName);
+  const deckCount = decks.length;
+  const tickCells = decks.map((deck) =>
+    deckNames.includes(deck.deckName) ? '<td class="yes">✓</td>' : '<td></td>',
+  );
+  return htmlRow([
+    `<th scope="row" class="card">${escapeHtml(cardName)}</th>`,
+    `<td class="number">${deckNames.length} of ${deckCount}</td>`,
+    `<td class="number">${percentOf(deckNames.length, deckCount)}%</td>`,
+    ...tickCells,
+  ]);
+}
+
+/** The card matrix: one band per deck count, then a row per card. */
+function buildMatrixHtml(decks, deckNamesPerCard) {
+  const deckCount = decks.length;
+  const columnCount = 3 + deckCount;
+  const bodyParts = [];
+  for (let decksWithCard = deckCount; decksWithCard >= 1; decksWithCard--) {
+    const cardNames = cardsInExactlyThisManyDecks(
+      deckNamesPerCard,
+      decksWithCard,
+    );
+    if (cardNames.length === 0) {
+      continue;
+    }
+    bodyParts.push(
+      buildGroupRowHtml(
+        decksWithCard,
+        deckCount,
+        cardNames.length,
+        columnCount,
       ),
     );
-    lines.push(`### Only in ${deck.deckName} (${cardNames.length})`, '');
-    if (cardNames.length === 0) {
-      lines.push('None.', '');
-    } else {
-      lines.push(
-        ...cardNames.map((cardName) => `- ${escapeTableCell(cardName)}`),
-        '',
-      );
+    for (const cardName of cardNames) {
+      bodyParts.push(buildCardRowHtml(cardName, decks, deckNamesPerCard));
     }
   }
-  return lines;
+  return `<div class="matrix-scroll"><table class="matrix">${buildMatrixHeaderHtml(decks)}<tbody>${bodyParts.join('')}</tbody></table></div>`;
 }
 
-/** Builds the whole Markdown report as one string. */
-function buildReport(decks, deckNamesPerCard) {
+/** Builds the whole page as one HTML string. */
+function buildResultHtml(decks, deckNamesPerCard) {
   const deckCount = decks.length;
   const today = new Date().toISOString().slice(0, 10);
-  const deckRows = decks.map((deck) => [deck.deckName, deck.cardNames.size]);
-  const summaryRows = buildSummaryRows(deckCount, deckNamesPerCard).map(
-    (row) => [
-      `${row.decksWithCard} of ${deckCount}`,
-      `${row.percent}%`,
-      row.cardCount,
-    ],
-  );
-
-  const lines = [
-    '# Decklist comparison',
-    '',
-    `Generated ${today} from ${deckCount} decklists in ${DECKS_FOLDER}.`,
-    '',
-    '## Decks',
-    '',
-    ...markdownTable(['Deck', 'Unique cards'], deckRows),
-    '',
-    '## Overlap',
-    '',
-    ...markdownTable(['In decks', 'Share', 'Cards'], summaryRows),
-    '',
-    ...buildSharedByAllSection(deckCount, deckNamesPerCard),
-    '',
-  ];
-  if (deckCount > 2) {
-    lines.push(...buildPartlySharedSection(decks, deckNamesPerCard), '');
-  }
-  if (deckCount > 1) {
-    lines.push(...buildOnlyInOneDeckSections(decks, deckNamesPerCard));
-  }
-  return lines.join('\n');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decklist comparison</title>
+<style>${PAGE_STYLE}</style>
+</head>
+<body>
+<h1>Decklist comparison</h1>
+<p>Generated ${today} from ${deckCount} decklists in ${escapeHtml(DECKS_FOLDER)}.</p>
+<h2>Overlap</h2>
+${buildOverlapTableHtml(deckCount, deckNamesPerCard)}
+<h2>Decks</h2>
+${buildDeckTableHtml(decks)}
+<h2>Cards</h2>
+${buildMatrixHtml(decks, deckNamesPerCard)}
+</body>
+</html>
+`;
 }
 
 /** Prints the overlap summary to the terminal as an aligned text table. */
@@ -231,9 +271,9 @@ async function main() {
   }
   const decks = await Promise.all(decklistFileNames.map(readDeck));
   const deckNamesPerCard = findDecksPerCard(decks);
-  await writeFile(REPORT_FILE, buildReport(decks, deckNamesPerCard) + '\n');
+  await writeFile(RESULT_FILE, buildResultHtml(decks, deckNamesPerCard));
   printSummary(decks.length, deckNamesPerCard);
-  console.log(`\nReport written to ${REPORT_FILE}`);
+  console.log(`\nReport written to ${RESULT_FILE}`);
 }
 
 main().catch((error) => {

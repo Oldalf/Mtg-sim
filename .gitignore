@@ -3,4 +3,4 @@ dist/
 data/scryfall/
 session-logs/
 scripts/compare/decks/
-scripts/compare/report.md
+scripts/compare/result.html
