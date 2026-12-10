@@ -18,6 +18,8 @@
  * counterspell we could cast at that moment (free, or paid with the mana left).
  */
 import {
+  CHATTERFANG,
+  COMBO_PIECES,
   COUNTERSPELLS,
   FIERCE_GUARDIANSHIP,
   FORCE_OF_WILL,
@@ -43,7 +45,11 @@ import {
   buildCandidates,
   buildEndStepCandidates,
 } from './candidates';
-import { mayHaveLoop, type Round } from './loops';
+import {
+  doesChatterfangStartTheTreasures,
+  mayHaveLoop,
+  type Round,
+} from './loops';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { rulesOf } from '../../engine/card-rules/card-rules';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
@@ -60,9 +66,10 @@ export class SisayGame extends CreatureDeckGame {
   override colors = ['W', 'U', 'B', 'R', 'G'];
   readonly values = VALUE;
 
-  /** A discard (The Queen of Dale's recruit, Gran-Gran's loot) keeps the counterspells: worthless to a goldfish, but
-   *  the second number is the win while holding one. */
+  /** A discard (The Queen of Dale's recruit, Gran-Gran's loot) keeps the pieces of the win, and the counterspells:
+   *  worthless to a goldfish, but the second number is the win while holding one. */
   override discardValue(card: CardDef): number {
+    if (COMBO_PIECES.has(card.name)) return 90;
     return COUNTERSPELLS.includes(card.name) ? 70 : this.cardValue(card);
   }
 
@@ -358,6 +365,13 @@ export class SisayGame extends CreatureDeckGame {
     // Deadpool only when a line asks for him (his text box exchange: loops.ts)
     const withoutDeadpool = candidates.filter((card) => card.name !== DEADPOOL);
     const choices = withoutDeadpool.length ? withoutDeadpool : candidates;
+    const chatterfang = choices.find((card) => card.name === CHATTERFANG);
+    if (
+      source.name === SISAY &&
+      chatterfang &&
+      doesChatterfangStartTheTreasures(this, chatterfang)
+    )
+      return chatterfang;
     const pick =
       this.nextWantedCard(choices) ??
       super.cardToPutOntoBattlefieldFromLibrary(choices, source);

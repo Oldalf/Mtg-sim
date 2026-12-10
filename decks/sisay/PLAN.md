@@ -27,11 +27,11 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - **Second number:** the win while holding a counterspell we could cast at that moment: Pact of Negation, Fierce Guardianship (Sisay out), Mental Misstep (more than 2 life), Force of Will (another blue card to exile) for free; Flusterstorm, Force of Negation, Mindbreak Trap, Swan Song with the mana left.
 - **Sisay** is activated at the end of the opponents' turns, with the mana kept from our turn (`opponents_end_step`).
 - **Goldfish opponents never pay for Smothering Tithe.**
-- **Two busy opponents** (`busy_opponents` 2, Pontus 2026-12-07, C2l): from our turn 3, two of the three opponents cast two spells each turn, one noncreature: Lotho makes a Treasure for each, The Queen of Dale recruits for each. The third casts nothing. A discard keeps the counterspells (value 70).
+- **Two busy opponents** (`busy_opponents` 2, Pontus 2026-12-07, C2l): from our turn 3, two of the three opponents cast two spells each turn, one noncreature: Lotho makes a Treasure for each, The Queen of Dale recruits for each, The Cabbage Merchant makes a Food (two Foods tap for one mana). The third casts nothing. A discard keeps the pieces of the win (value 90) and the counterspells (value 70).
 - **Loops:** three rounds are played for real, then the rest is shortcut; the damage goes through `damageOpponent`. The draw-out: the opponents' libraries (92 cards at the start, one fewer each turn) are counted; one with none left is out. Goldfish games only for now.
 - **Sisay** goes to the command zone when she would go to the graveyard (a deck rule for now: the engine sends a dead commander to the graveyard).
 - **Counterspells, removal and protection** are held (no targets in a goldfish game). Imposter Mech is never cast.
-- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, The Cabbage Merchant, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, Deafening Silence; Fleet Captain Christopher Pike's "No" (tap two of the opponents' creatures). Mana Vault is used once (its {4} untap in the upkeep is not modelled).
+- **Not modelled:** Emiel's {G/W} counters, Agatha's Soul Cauldron's exile and the abilities it gives (only its "any colour for creatures' abilities" is), Marvin copying mana abilities, Derevi tapping the opponents' permanents, Teferi's -2 and -7, Chord's convoke, Nature's Rhythm's harmonize, Ranger-Captain's sacrifice outside the draw-out, Delighted Halfling's coloured mana for legends, Tataru's and Forbidden Orchard's opponent side. Played generically (by type and cost): Colossal Skyturtle, Esper Sentinel, Gran-Gran, Lavinia, Mystic Remora, Teferi, Time Raveler, Wan Shi Tong, Boseiju and Otawara (as lands); in the new list also Chatterfang, Warren Soultrader, Liliana the Faultless, Deafening Silence; Fleet Captain Christopher Pike's "No" (tap two of the opponents' creatures). Mana Vault is used once (its {4} untap in the upkeep is not modelled).
 
 ## How the AI plays
 
@@ -158,6 +158,29 @@ Pontus asked for a turn-8 game of the new list to replay in Archidekt: seed 14 (
 - **What a real game adds:** the hand is a mulligan on the play (Gemstone Caverns makes colourless); Lotho makes about 2 Treasures per turn cycle from the opponents' second spells; The Queen of Dale recruits 2 or 3 times per cycle. A goldfish game gives neither.
 
 The C2l tasks (Selvala's {G}, Tyvar's −2, a cEDH mulligan rule by mana sources and colours, the opponents' spells for Lotho and the Queen as settings, the 9-mana Sisay line) are in the root `PLAN.md`.
+
+## Pontus's game 3, the new list (`logs/game3_new_chatterfang.txt`, C6a, 2026-12-10)
+
+A turn-5 win. T1 Underground Sea, Sol Ring. T2 City of Brass, Formidable Speaker (discards Gemstone Caverns for Warren Soultrader), Gran-Gran. T3 Mana Confluence, Soultrader, the Speaker sacrificed for a Treasure, Sisay. T4 Mox Amber, The Cabbage Merchant, Teferi (Sisay 5/5). T5 two Foods help pay Sisay's search for Chatterfang; Soultrader sacrifices the Merchant to start the Squirrels; the Treasures pay for Liliana; then Pike, Ioreth, Marvin, Samut, Shang-Chi and Mount Doom. Only slips: Gran-Gran tapped by mistake, and Sisay's power counter not updated.
+
+He played turn 1 before pressing "next turn", so the log's T0 is a whole turn. The log reader folds T0 into turn 1 (right for the other logs, wrong here and in `game3_seed14_from_t7.txt`): for `--analyze`, a copy of the log with every turn one higher was used.
+
+What the AI lacked, all fixed:
+
+1. The Cabbage Merchant had no rule.
+2. With Soultrader out it never fetched Chatterfang to start the Treasures.
+3. The step that pays for Liliana with Treasures (C2i) checked the wrong game state, so it only worked when the search could already be paid.
+4. Ioreth, Marvin and Pike did not kill without a spare mana creature for Pike's second untap, or with Mount Doom already tapped.
+5. Gran-Gran's loot threw away Liliana, Ioreth and other pieces.
+
+| Win by turn (500 games) | 5 | 6 | 7 | 8 | 10 |
+|---|---|---|---|---|---|
+| New list before | 9.2 | 28.4 | 56.4 | 76.0 | 89.4% |
+| New list after | 13.0 | 38.0 | 69.0 | 84.0 | 93.0% |
+| Classic before | | 58.4 | 81.8 | 89.6 | 98.4% |
+| Classic after | 28.0 | 60.8 | 83.6 | 91.4 | 98.6% |
+
+The classic's change is within the noise (±2); the new list's 500 games took 74 s (121 s before), the classic's 14 s. Next to look at: with his opening hand the AI casts Sisay and Gran-Gran on turn 2 and holds Formidable Speaker until turn 4, where Pontus cast the Speaker on turn 2 for Soultrader; and Gran-Gran's loot threw away Teferi.
 
 ## The cEDH measures (`--diag`, C3, 2026-12-06)
 

@@ -562,6 +562,9 @@ export interface CardRules {
     permanent: Permanent,
     creature: Permanent,
   ): { kind: string; evenIfSick?: boolean } | null;
+  /** While it is on the battlefield, two untapped Foods tap for one mana of any colour (The Cabbage Merchant;
+   *  mana-payment.ts). */
+  foodPairsTapForMana?: boolean;
   /** It doesn't untap during our untap step (Mana Vault). */
   doesNotUntapInOurUntapStep?: boolean;
   /** It is sacrificed for its mana (Lotus Petal): spent last, as a Treasure is (GameCore.isExpendableManaSource). */

@@ -10,7 +10,7 @@
 import * as C from '../cards/cards';
 import * as Facts from '../cards/card-facts';
 import { Cost } from '../cards/cards';
-import { ELDRAZI_SPAWN, TREASURE } from '../cards/tokens';
+import { ELDRAZI_SPAWN, FOOD, TREASURE } from '../cards/tokens';
 import type { GameCore } from './game-core';
 import { ManaPool, Permanent } from './game-types';
 import { isSourceOfClass } from './search-mana';
@@ -116,6 +116,8 @@ export function manaSourceKindOf(
     return game.isKeepingExpendableManaBack ? null : 'A';
   if (permanent.card === ELDRAZI_SPAWN)
     return game.isKeepingExpendableManaBack ? null : 'C';
+  if (permanent.card === FOOD && isStandingForFoodPair(game, permanent))
+    return 'A';
   if (permanent.land !== null) {
     // a land that is a creature (Nature's Revolt...) can't tap the turn it entered, unless it has haste
     if (
@@ -170,6 +172,16 @@ export function manaSourceKindOf(
   if (permanent.isCreature && game.mayHaveStaticEffects)
     return grantedManaKind(game, permanent, ignoreSick);
   return null;
+}
+
+/** "Tap two untapped Foods: add one mana of any color" (The Cabbage Merchant). A payment taps one source at a time,
+ *  so every second Food stands for itself and the Food before it: n Foods make n / 2 mana. */
+function isStandingForFoodPair(game: GameCore, food: Permanent): boolean {
+  return (
+    game.battlefield.some(
+      (permanent) => rulesOf(permanent.card)?.foodPairsTapForMana,
+    ) && game.foodsOnBattlefield().indexOf(food) % 2 === 1
+  );
 }
 
 /** What a source would make with a {G} in the pool to pay its mana ability (Selvala), else what it makes now. */

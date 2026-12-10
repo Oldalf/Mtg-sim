@@ -24,7 +24,7 @@ import {
   SOUL_CAULDRON,
   WARREN_SOULTRADER,
 } from '../cards';
-import { SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
+import { FOOD, SQUIRREL, TREASURE } from '../../../engine/cards/tokens';
 import { goForTheLoops } from '../loops';
 import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
 import { MULLIGAN } from '../mulligan';
@@ -834,6 +834,51 @@ export function runSisayTests(): boolean {
         [true, [0, 0, 0]],
         [40, 40, 40],
       ],
+    );
+  }
+  {
+    // Pontus's game 3, turn 5: two Foods and the other sources pay Sisay's search for Chatterfang, Soultrader starts
+    // the Squirrels with The Cabbage Merchant, Sisay fetches Liliana and then the kill
+    const game = board(
+      [
+        'Underground Sea',
+        'City of Brass',
+        'Mana Confluence',
+        'Sol Ring',
+        'Mox Amber',
+        SISAY,
+        GRAN_GRAN,
+        WARREN_SOULTRADER,
+        'The Cabbage Merchant',
+        'Teferi, Time Raveler',
+      ],
+      ['Touch the Spirit Realm', 'Tataru Taru'],
+      [
+        CHATTERFANG,
+        LILIANA,
+        'Fleet Captain Christopher Pike',
+        IORETH,
+        MARVIN,
+        "Samut, Hazoret's Champion",
+        SHANG_CHI,
+        'Mount Doom',
+      ],
+    );
+    game.createTokens(FOOD);
+    game.createTokens(FOOD);
+    check(
+      "Pontus's game 3: the AI wins from his turn-5 board",
+      [game.developWin(false), game.life],
+      [true, [0, 0, 0]],
+    );
+  }
+  {
+    const game = board([], ['Forest', LILIANA, 'Smothering Tithe', IORETH]);
+    game.discard(2);
+    check(
+      'a discard keeps the pieces of the win',
+      game.hand.map((card) => card.name).filter((name) => name !== 'Forest'),
+      [LILIANA, IORETH],
     );
   }
   {

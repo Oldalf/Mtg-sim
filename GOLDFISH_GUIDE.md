@@ -5,7 +5,7 @@ How the simulator's goldfish opponents treat cards that depend on what the oppon
 ## The goldfish opponents in general
 
 - They do nothing: they cast no spells, draw no extra cards, search nothing and keep nothing in their graveyards. They never block.
-- **Busy opponents** (`busy_opponents`, Sisay uses 2): from your turn 3, two of the three opponents each cast two spells per round, one of them noncreature. This only feeds the cards that trigger on it (Lotho, The Queen of Dale).
+- **Busy opponents** (`busy_opponents`, Sisay uses 2): from your turn 3, two of the three opponents each cast two spells per round, one of them noncreature. This only feeds the cards that trigger on it (Lotho, The Queen of Dale, The Cabbage Merchant).
 - **The interactive goldfish** (`goldfish_answers_start` and `goldfish_answers_per_cycle`, both off by default): the opponents hold answers from the playgroup's interaction and cast them only at your win attempt. The playgroup's rate is about 2 answers at the start and 0.3 per round (PLAN.md, C4c).
 
 ## The cards
@@ -22,7 +22,7 @@ How the simulator's goldfish opponents treat cards that depend on what the oppon
 | Mystic Remora | Not modelled: it does nothing (and costs no upkeep). | Simulator: 0 cards. Real games (a guess): about 1 card per round; players rarely pay. |
 | Tataru Taru | You draw 1 as it enters. The opponent always declines their draw, so no Treasures. | Simulator: 1 card, no Treasures. |
 | Wan Shi Tong, Librarian | Not modelled: a body. The opponents never search. | Simulator: a body. Real games: counters and cards from fetch lands and tutors. |
-| The Cabbage Merchant | Not modelled. | Simulator: nothing. |
+| The Cabbage Merchant | From your turn 3, two opponents each cast a noncreature spell per round: 2 Foods per round. Two untapped Foods tap for one mana of any colour. | Simulator: 2 Foods (1 mana) per round from your turn 3. |
 | Teferi, Time Raveler | His limit on the opponents does nothing (they cast nothing). | Simulator: only his own abilities count. |
 | Lavinia, Azorius Renegade | Her limits on the opponents do nothing. | Simulator: a body. |
 | Deathrite Shaman | Mana only from land cards in your own graveyard (the opponents' are empty). Its drain works. | Simulator: no mana until you have a land in your graveyard. |

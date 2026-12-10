@@ -19,7 +19,7 @@ export const SHARED_SETTING_DESCRIPTIONS: Record<string, string> = {
   search_budget:
     'How hard the AI looks for a winning line each time it checks: the most positions the kill search tries. 0 = no kill search (the deck checks its win its own way).',
   busy_opponents:
-    'How many goldfish opponents cast two spells, one of them noncreature, in each of their turns from our turn 3 on: each such turn triggers our "whenever a player casts their second spell" and "an opponent\'s first noncreature spell" cards (Lotho, Corrupt Shirriff; The Queen of Dale). 0 = the opponents cast nothing. In a pod the real spells are used.',
+    'How many goldfish opponents cast two spells, one of them noncreature, in each of their turns from our turn 3 on: each such turn triggers our "whenever a player casts their second spell" and "an opponent\'s first noncreature spell" cards (Lotho, Corrupt Shirriff; The Queen of Dale; The Cabbage Merchant). 0 = the opponents cast nothing. In a pod the real spells are used.',
   goldfish_answers_start:
     "The interactive goldfish: how many answers (the playgroup's cEDH interaction: counterspells, removal; engine/game/goldfish-answers.ts) the goldfish opponents hold together at the start. At a win attempt they answer it; an answer our counterspells don't stop takes the piece it hits and the turn goes on. 0 = no answers. Not in a pod.",
   goldfish_answers_per_cycle:

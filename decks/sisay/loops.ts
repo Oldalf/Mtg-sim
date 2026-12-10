@@ -24,7 +24,7 @@
 import { rulesOf, rulesOfPermanent } from '../../engine/card-rules/card-rules';
 import { DEADPOOL } from '../../engine/card-rules/copies';
 import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
-import { Cost } from '../../engine/cards/cards';
+import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   abilityOfPermanent,
   activatedAbilitiesOf,
@@ -157,7 +157,8 @@ export function mayHaveLoop(game: SisayGame): boolean {
     !game.sisay()
   )
     return false;
-  if (hasSquirrelTreasures(game)) return true;
+  if (hasSquirrelTreasures(game) || canTreasuresPayForLiliana(game))
+    return true;
   let untappers = 0;
   let hasBlink = false;
   for (const permanent of game.battlefield) {
@@ -571,9 +572,15 @@ function creatureUntapRotationRound(game: SisayGame, goal: Goal): Round | null {
   const damageSource = pieces.find((piece) =>
     loopAbilitiesOf(game, piece).some((name) => isProgressAbility(name, goal)),
   );
-  const manaSource = biggestManaSources(game).find(
-    (permanent) => permanent.isCreature && !pieces.includes(permanent),
-  );
+  // Pike untaps two: besides an untapper, our biggest mana creature, or any creature when the mana comes from
+  // elsewhere (the Squirrel Treasures, Pontus's game 3)
+  const isSpare = (permanent: Permanent) =>
+    permanent.isCreature && !pieces.includes(permanent);
+  const manaSource =
+    biggestManaSources(game).find(isSpare) ??
+    game.battlefield.find(
+      (permanent) => isSpare(permanent) && !permanent.token,
+    );
   if (!damageSource || !manaSource) return null;
   const damage = loopAbilitiesOf(game, damageSource).find((name) =>
     isProgressAbility(name, goal),
@@ -602,13 +609,23 @@ function creatureUntapRotationRound(game: SisayGame, goal: Goal): Round | null {
           ? 'untap two creatures'
           : 'untap two legends';
         if (!has(second, secondUntap)) continue;
-        // the setup also untaps an untapper the mana rounds left tapped
+        // the setup also untaps an untapper the mana rounds left tapped; a damage source tapped for mana (Mount
+        // Doom) is untapped by A, whom C then untaps
         const setupTargets = [
-          ...untappers.filter((piece) => piece !== third && piece.tapped),
+          ...(damageSource.tapped ? [first] : []),
+          ...untappers.filter(
+            (piece) => piece !== third && piece !== first && piece.tapped,
+          ),
+          ...(!damageSource.tapped && first.tapped ? [first] : []),
           manaSource,
         ].slice(0, 2);
         const round: Round = {
-          setup: [move(third, 'untap two creatures', setupTargets)],
+          setup: [
+            ...(damageSource.tapped
+              ? [move(first, 'untap one', [damageSource])]
+              : []),
+            move(third, 'untap two creatures', setupTargets),
+          ],
           repeat: [
             move(damageSource, damage, []),
             move(first, 'untap one', [damageSource]),
@@ -820,6 +837,38 @@ export function goForTheLoops(game: SisayGame): boolean {
   return true;
 }
 
+/** Soultrader out: is Chatterfang the legend that wins? With Liliana out he makes the Treasures endless; without
+ *  her, the Treasures may pay Sisay's next search, for her (Pontus's game 3). Tried on a copy of the game. */
+export function doesChatterfangStartTheTreasures(
+  game: SisayGame,
+  chatterfang: CardDef,
+): boolean {
+  if (
+    !game.isOnBattlefield(WARREN_SOULTRADER) ||
+    game.isOnBattlefield(CHATTERFANG)
+  )
+    return false;
+  if (game.isOnBattlefield(LILIANA)) return true;
+  const copy = quietCopy(game);
+  copy.putOntoBattlefield(new Permanent(chatterfang, null, false));
+  fetchLilianaWithTreasures(copy);
+  return copy.isOnBattlefield(LILIANA);
+}
+
+/** Soultrader and Chatterfang out, and enough life and creatures for the Treasures that pay Sisay's search for
+ *  Liliana. */
+function canTreasuresPayForLiliana(game: SisayGame): boolean {
+  if (
+    !game.isOnBattlefield(WARREN_SOULTRADER) ||
+    !game.isOnBattlefield(CHATTERFANG) ||
+    game.isOnBattlefield(LILIANA)
+  )
+    return false;
+  const copy = quietCopy(game);
+  fetchLilianaWithTreasures(copy);
+  return copy.isOnBattlefield(LILIANA);
+}
+
 /** Our life kept when Soultrader pays life for Treasures without Liliana. */
 const LIFE_KEPT_FOR_TREASURES = 10;
 
@@ -835,10 +884,10 @@ function fetchLilianaWithTreasures(game: SisayGame): void {
     !canSisayFetch(game, LILIANA)
   )
     return;
-  const canSearch = () => canActivateNow(game, game.sisay(), 'search');
+  const canSearch = (position: SisayGame) =>
+    canActivateNow(position, position.sisay(), 'search');
   // on a copy first: are there life and Squirrels enough?
-  const copy = quietCopy(game);
-  if (!makeTreasuresUntil(copy, canSearch)) return;
+  if (!makeTreasuresUntil(quietCopy(game), canSearch)) return;
   makeTreasuresUntil(game, canSearch);
   game.legendToFetch = LILIANA;
   try {
@@ -851,11 +900,11 @@ function fetchLilianaWithTreasures(game: SisayGame): void {
 /** Soultrader sacrifices Squirrels for Treasures (1 life each) until `canPayNow`. False if it never can. */
 function makeTreasuresUntil(
   game: SisayGame,
-  canPayNow: () => boolean,
+  canPayNow: (position: SisayGame) => boolean,
 ): boolean {
   const soultrader = game.findPermanent(WARREN_SOULTRADER);
   if (!soultrader) return false;
-  while (!canPayNow()) {
+  while (!canPayNow(game)) {
     const squirrel = creatureToSacrificeForTreasure(game, loopPieces(game));
     if (!squirrel || game.myLife <= LIFE_KEPT_FOR_TREASURES) return false;
     if (!game.activateAbility(soultrader, 'treasure', [squirrel])) return false;

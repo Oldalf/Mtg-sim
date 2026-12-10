@@ -2,14 +2,15 @@
  * Mana sources that need more than a line in card-facts.ts: fast mana (Mana Vault, Lotus Petal, the Moxen), lands
  * with a cost or a count (Ancient Tomb, Gaea's Cradle), sources of several colours (Bloom Tender), mana that other
  * permanents add or grant (Kinnan, Badgermole Cub, Esika, Cryptolith Rite, Enduring Vitality, Katilda, Relic of
- * Legends) and Treasure makers (Smothering Tithe, Lotho, Ragavan). Added for Sisay (cEDH), 2026-12-06.
+ * Legends), Treasure makers (Smothering Tithe, Lotho, Ragavan) and The Cabbage Merchant's Foods. Added for Sisay
+ * (cEDH), 2026-12-06.
  *
  * Mana kinds (GameCore.manaSourceKind): 'A3' is three mana in any combination of colours, '+WG' is one {W} and one
  * {G} (engine/game/mana-payment.ts).
  */
 import { coloursOf, hasCreatureType } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
-import { TREASURE } from '../cards/tokens';
+import { FOOD, TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { ManaPool, Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
@@ -315,6 +316,20 @@ export const MANA_SOURCES: CardRules[] = [
     // a goldfish game; in a pod the opponents' draws outside their turns are not watched.
     onEnter(game) {
       game.draw(1);
+    },
+  },
+  // ---------------------------------------------------------------- Foods
+  {
+    // whenever an opponent casts a noncreature spell, a Food; two untapped Foods tap for one mana of any colour
+    names: ['The Cabbage Merchant'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: sacrificing a Food when a creature deals combat damage to us is not modelled; a
+    // deck that uses Foods for anything else needs the mana to tap both Foods of a pair (isStandingForFoodPair).
+    foodPairsTapForMana: true,
+    onOpponentCasts(game, _merchant, spell) {
+      if (!spell.isCreature) game.createTokens(FOOD);
+    },
+    onGoldfishOpponentCastsTwoSpells(game) {
+      game.createTokens(FOOD);
     },
   },
 ];

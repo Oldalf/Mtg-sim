@@ -67,6 +67,8 @@ export const VALUE: Record<string, number> = {
   // with two busy opponents (config.ts): about 2 Treasures and 2 recruits a turn cycle
   'Lotho, Corrupt Shirriff': 80,
   'The Queen of Dale': 78,
+  // a Food for each busy opponent a turn cycle, two Foods a mana
+  'The Cabbage Merchant': 70,
   'Tataru Taru': 55,
   'Ragavan, Nimble Pilferer': 62,
   // the legends of the combo (their rules come with C2d): wanted out, below the mana
@@ -106,6 +108,18 @@ export const WARREN_SOULTRADER = 'Warren Soultrader';
 export const LILIANA = 'Liliana the Faultless';
 export const GRAN_GRAN = 'Gran-Gran';
 export const SOUL_CAULDRON = "Agatha's Soul Cauldron";
+/** The pieces of the win: a loot or a discard keeps them (Sisay can only fetch what is still in the library). */
+export const COMBO_PIECES = new Set<string>([
+  CHATTERFANG,
+  WARREN_SOULTRADER,
+  LILIANA,
+  'Ioreth of the Healing House',
+  'Marvin, Murderous Mimic',
+  'Fleet Captain Christopher Pike',
+  'Derevi, Empyrial Tactician',
+  'Emiel the Blessed',
+  'Mount Doom',
+]);
 export const SILENCE_PERMANENTS = [
   'Teferi, Time Raveler',
   'Lavinia, Azorius Renegade',

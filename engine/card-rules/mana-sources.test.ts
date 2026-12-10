@@ -5,7 +5,7 @@
  */
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
-import { HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
+import { FOOD, HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
 import { playGoldfishOpponentsTurns } from '../game/turn';
 import { Deck } from '../run/runner';
 import { enterTriggerOfCommonCard, rulesOf } from './card-rules';
@@ -308,6 +308,25 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
         names(game.graveyard),
       ],
       [[0, 0], 2, 2, 2, ['Swan Song', 'Swan Song']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.config.busy_opponents = 2;
+    putOnBattlefield(game, 'The Cabbage Merchant');
+    game.turn = 3;
+    playGoldfishOpponentsTurns(game);
+    playGoldfishOpponentsTurns(game);
+    const foods = game.foodsOnBattlefield().length;
+    const paysThree = pays(game, '{W}{U}{B}');
+    const paysTwo = pays(game, '{W}{U}');
+    game.takeFromBattlefield(game.battlefield[0]); // the Merchant leaves
+    for (const permanent of game.battlefield) permanent.tapped = false;
+    check(
+      'The Cabbage Merchant: a Food for each busy opponent; four Foods make two mana, not three; none without him',
+      [foods, paysThree, paysTwo, pays(game, '{W}')],
+      [4, false, true, false],
     );
   }
 
