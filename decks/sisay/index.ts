@@ -29,7 +29,8 @@ export const deck = {
   // counterspells, removal and protection do nothing against goldfish opponents
   rankProtect: {
     sections: ['counters', 'removal', 'protection'],
-    except: [] as string[],
+    // (it sits on Redirect Lightning's line in lists/swaney_new.txt, under Protection)
+    except: ['Eldritch Evolution'],
   },
   rankTurn: 8,
   cedhMeasures: true,

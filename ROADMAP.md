@@ -109,6 +109,26 @@ The plan and its notes per task are in git (`PLAN.md` at commit `9b787a2`), task
 
 The plan is in `PLAN.md` (tasks C1 to C7, Pontus, 2026-12-06): Pontus's Sisay deck (two lists) as a goldfish deck, measures that suit cEDH (win with protection, interaction held up), an "interactive goldfish" opponent that holds answers, then the Witherbloom deck, the friends' four cEDH decks in the pod, and later his own off-meta decks. Deals and politics are not modelled.
 
+## 14. Combo lines in the engine, and shared planning for them (proposed 2026-12-10, after step 13)
+
+Pontus's idea: cEDH decks have many combo lines and some are shared, so the engine should know how a line works, and a deck should only say which lines it plays and how much it wants them. It should also help a deck plan ahead.
+
+Today the cards' rules are in the engine, but each deck finds and plays its combos itself: `decks/sisay/loops.ts` (about 1,350 lines), `loops.ts` in Kinnan and Aesi, `decks/brigid/combo.ts`, `decks/azula/combos.ts`, Etali's loop in its `game.ts`, and Gale's and Codie's own searches. Planning ahead is also written by hand: the planner's trial turns skip the loops, so Sisay needed `soultrader-line.ts` to say "fetch this piece next" and "this board is closer to the win".
+
+The split to aim for:
+
+- **Engine:** a line says which pieces it needs, what they cost and what it gives (endless mana, damage, cards). Shared code then answers: can we win now, which piece is missing (what a tutor should find), and how close is this board (what the planner scores). It also plays the loop and lets the opponents answer it.
+- **Deck:** which lines it plays, in what order it wants them, and its mulligan and tutor choices around them.
+
+Steps, one at a time, each leaving results IDENTICAL (`--regress check`):
+
+1. Write down every line the decks have today and what they have in common. No code.
+2. Move the simplest ones first (Etali's Food Chain, Brigid's untappers).
+3. Add "missing piece" and "how close" on top, and replace Sisay's `soultrader-line.ts` with it. This changes how Sisay plays, so it is measured, not IDENTICAL.
+4. Sisay's board search (`loops.ts` tries what the board can do instead of naming combos) moves last, if another deck needs it.
+
+Gale's and Codie's searches stay where they are unless step 1 shows they gain something. The rule "deck planning stays in the deck" in `ENGINE.md` changes with this step.
+
 ## Ideas not decided (Pontus picks)
 
 Each names the model it would need. Pontus dropped the others on 2026-11-15 (shorter engine file names, a rule for test lists, the app knowing the adopted list, step 1's leftovers, a "watch" button). "One board, not two" became task U2 of step 12.

@@ -16,8 +16,10 @@ export const GREEN_SUNS_ZENITH = "Green Sun's Zenith";
 export const NATURES_RHYTHM = "Nature's Rhythm";
 export const CHORD_OF_CALLING = 'Chord of Calling';
 export const NEOFORM = 'Neoform';
+export const ELDRITCH_EVOLUTION = 'Eldritch Evolution';
 export const SUMMONERS_PACT = "Summoner's Pact";
 const TUTORS = [
+  ELDRITCH_EVOLUTION,
   DEMONIC_TUTOR,
   VAMPIRIC_TUTOR,
   IMPERIAL_SEAL,

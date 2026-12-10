@@ -2,8 +2,10 @@
 import {
   CHORD_OF_CALLING,
   CHROME_MOX,
+  COMBO_PIECES,
   DEMONIC_TUTOR,
   ELADAMRIS_CALL,
+  ELDRITCH_EVOLUTION,
   ENLIGHTENED_TUTOR,
   WORLDLY_TUTOR,
   GREEN_SUNS_ZENITH,
@@ -190,6 +192,10 @@ function addTutorCandidate(
     addNeoform(game, card, add);
     return true;
   }
+  if (card.name === ELDRITCH_EVOLUTION) {
+    addEldritchEvolution(game, card, add);
+    return true;
+  }
   if (card.name === SUMMONERS_PACT) {
     if (game.manaSources() >= MANA_SOURCES_FOR_PACT) add(64, cost, true, cast);
     return true;
@@ -227,12 +233,8 @@ function largestPayableX(game: SisayGame, cost: Cost): number {
 
 /** Neoform: only when the creature it sacrifices (the one we want least) has a creature one mana value up to find. */
 function addNeoform(game: SisayGame, card: CardDef, add: AddCandidate): void {
-  const sisay = game.sisay();
-  const others = game.creatures().filter((creature) => creature !== sisay);
-  if (!others.length) return;
-  const fodder = firstMin(others, (creature) =>
-    game.battlefieldValue(creature.card),
-  );
+  const fodder = leastWantedCreatureBesidesSisay(game);
+  if (!fodder) return;
   const manaValue = fodder.card.manaValue + 1;
   if (
     !game.library.some(
@@ -243,6 +245,47 @@ function addNeoform(game: SisayGame, card: CardDef, add: AddCandidate): void {
   add(70, game.effectiveCost(card), true, () =>
     game.castInstantOrSorceryChoosing(card, fodder),
   );
+}
+
+/** Eldritch Evolution (a creature of up to two mana value more than the one it sacrifices): when it finds a combo
+ *  piece, even for a mana creature, or else a creature we want more than the one we give up. A combo piece is never
+ *  given up. */
+function addEldritchEvolution(
+  game: SisayGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const fodder = leastWantedCreatureBesidesSisay(game, COMBO_PIECES);
+  if (!fodder) return;
+  const target = game.tutorTarget(
+    (candidate) =>
+      candidate.isCreature && candidate.manaValue <= fodder.card.manaValue + 2,
+    false,
+  );
+  if (!target) return;
+  const isUpgrade =
+    COMBO_PIECES.has(target.name) ||
+    game.battlefieldValue(target) > game.battlefieldValue(fodder.card);
+  if (!isUpgrade) return;
+  add(70, game.effectiveCost(card), true, () =>
+    game.castInstantOrSorceryChoosing(card, fodder),
+  );
+}
+
+/** The creature to give up for Neoform or Eldritch Evolution, never one of those to keep. */
+function leastWantedCreatureBesidesSisay(
+  game: SisayGame,
+  namesToKeep = new Set<string>(),
+) {
+  const sisay = game.sisay();
+  const others = game
+    .creatures()
+    .filter(
+      (creature) => creature !== sisay && !namesToKeep.has(creature.card.name),
+    );
+  return others.length
+    ? firstMin(others, (creature) => game.battlefieldValue(creature.card))
+    : null;
 }
 
 /** Chrome Mox needs a coloured nonland, nonartifact card to imprint, Mox Diamond a land card besides the one we

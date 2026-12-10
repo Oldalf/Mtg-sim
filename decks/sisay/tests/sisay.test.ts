@@ -887,6 +887,46 @@ export function runSisayTests(): boolean {
     );
   }
   {
+    // Eldritch Evolution: a one-drop becomes Soultrader (mana value 3); not cast with only Sisay, or when it would
+    // find nothing better than what it gives up
+    const evolution = 'Eldritch Evolution';
+    const offered = (battlefield: string[], library: string[]) => {
+      const game = board(
+        ['Forest', 'Forest', 'Forest', ...battlefield],
+        [evolution],
+        library,
+      );
+      const before = game.battlefield.length;
+      const candidate = buildCandidates(game, false).find(
+        (option) => option.cost.generic === 1 && option.isInstantOrSorcery,
+      );
+      candidate?.action();
+      return [
+        !!candidate,
+        game.isOnBattlefield(WARREN_SOULTRADER),
+        before - game.battlefield.length,
+      ];
+    };
+    check(
+      'Eldritch Evolution: sacrifices a mana creature for Soultrader',
+      offered([SISAY, 'Birds of Paradise'], [WARREN_SOULTRADER]),
+      [true, true, 0],
+    );
+    check(
+      'Eldritch Evolution: keeps Liliana (worth less than a mana creature) and sacrifices the mana creature',
+      offered([SISAY, LILIANA, 'Birds of Paradise'], [WARREN_SOULTRADER]),
+      [true, true, 0],
+    );
+    check(
+      'Eldritch Evolution: not with only Sisay, nor for nothing better than what it gives up',
+      [
+        offered([SISAY], [WARREN_SOULTRADER])[0],
+        offered([SISAY, SELVALA], ['Birds of Paradise'])[0],
+      ],
+      [false, false],
+    );
+  }
+  {
     // Sisay 3/3 (Gran-Gran): a green legend makes her 4/4, enough for the 3-drops
     const game = board([SISAY, GRAN_GRAN], [], [CHATTERFANG]);
     check(

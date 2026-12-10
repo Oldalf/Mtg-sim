@@ -58,7 +58,7 @@ Lifegain
 Protection
 1 Deflecting Swat (cmm) 214
 1 Legolas's Quick Reflexes (ltc) 493
-1 Redirect Lightning (tla) 343
+1 Eldritch Evolution (slp) 5
 1 Silence (sld) 2779
 1 Veil of Summer (soa) 60
 
