@@ -60,7 +60,7 @@ function planCopies(game: CodieGame, resolutionCount: number): CopyPlan | null {
       genericCost,
       0,
       0,
-      0,
+      [],
       0,
       2 * reiterateCasts + 2 * favorCasts,
     );
@@ -73,7 +73,7 @@ function planCopies(game: CodieGame, resolutionCount: number): CopyPlan | null {
 /** The mana cost of a finisher with this X (the copies not included). */
 function finisherCost(finisher: string, xValue: number): Cost {
   return finisher === CRACKLE_WITH_POWER
-    ? new Cost(3 * xValue, 0, 0, 0, 0, 2)
+    ? new Cost(3 * xValue, 0, 0, [], 0, 2)
     : new Cost(xValue, 0, 2);
 }
 

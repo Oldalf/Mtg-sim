@@ -90,7 +90,7 @@ function spendFromPool(
       : 'B';
   }
   pool.A -= blueNeeded + blackNeeded;
-  for (let hybridIndex = 0; hybridIndex < cost.hybrid; hybridIndex++) {
+  for (let hybridIndex = 0; hybridIndex < cost.hybrid.length; hybridIndex++) {
     const kind: PoolKey | null =
       pool.U >= pool.B && pool.U > 0
         ? 'U'

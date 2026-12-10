@@ -140,7 +140,8 @@ export function couldPayAtAll(
     pool.G +
     (isInstantOrSorcery ? pool.S : 0);
   for (const source of sources) manaInAll += manaOf(game, source);
-  if (manaInAll < cost.manaValue) return false;
+  const payableWithLife = cost.hybrid.filter((pip) => pip.includes('P')).length;
+  if (manaInAll < cost.manaValue - payableWithLife) return false;
   for (const colour of COLOURS) {
     const pips = pipsOf(cost, colour);
     if (pips === 0) continue;
@@ -168,9 +169,14 @@ export function payBySearch(
 ): boolean {
   const sources = untappedSources(game, isInstantOrSorcery);
   const neededColours = [
-    ...COLOURS.filter((colour) => pipsOf(cost, colour) > 0),
-    ...(cost.hybrid > 0 ? ['H'] : []),
-    'N',
+    ...new Set([
+      ...COLOURS.filter((colour) => pipsOf(cost, colour) > 0),
+      // {U/B} is asked for as "H", another hybrid symbol as each of its colours
+      ...cost.hybrid.flatMap((pip) =>
+        pip === 'UB' ? ['H'] : COLOURS.filter((colour) => pip.includes(colour)),
+      ),
+      'N',
+    ]),
   ];
   let tries = 0;
   const tryFrom = (firstSource: number): boolean => {

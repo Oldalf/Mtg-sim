@@ -17,6 +17,7 @@ import { isSourceOfClass } from './search-mana';
 import { rulesOf } from '../card-rules/card-rules';
 import {
   couldOtherOrderHelp,
+  canMake,
   couldPayAtAll,
   manaAdded,
   payBySearch,
@@ -270,10 +271,21 @@ export function whatPoolIsShortOf(
   poolLeft.W -= cost.white;
   if (poolLeft.R < cost.red) return 'R';
   poolLeft.R -= cost.red;
-  for (let hybridPip = 0; hybridPip < cost.hybrid; hybridPip++) {
-    if (poolLeft.U >= poolLeft.B && poolLeft.U > 0) poolLeft.U -= 1;
-    else if (poolLeft.B > 0) poolLeft.B -= 1;
-    else return 'H';
+  // a Phyrexian symbol takes its colour if that is in the pool already, else 2 life (never our last 2)
+  let lifePaid = 0;
+  for (const pip of cost.hybrid) {
+    if (pip === 'UB') {
+      if (poolLeft.U >= poolLeft.B && poolLeft.U > 0) poolLeft.U -= 1;
+      else if (poolLeft.B > 0) poolLeft.B -= 1;
+      else return 'H';
+      continue;
+    }
+    const colours = [...pip].filter((letter) => letter !== 'P') as Colour[];
+    const inPool = colours.find((colour) => poolLeft[colour] > 0);
+    if (inPool) poolLeft[inPool] -= 1;
+    else if (pip.includes('P') && game.myLife - game.painTaps - lifePaid > 2)
+      lifePaid += 2;
+    else return colourToTapFor(game, colours);
   }
   let genericLeft = cost.generic;
   // with Selvala out, {G} goes last: it pays her next activation
@@ -296,7 +308,24 @@ export function whatPoolIsShortOf(
     poolLeft[manaType] -= spent;
     genericLeft -= spent;
   }
-  return genericLeft > 0 ? 'N' : null;
+  if (genericLeft > 0) return 'N';
+  // (dealt with the pain lands' damage when the payment is committed)
+  if (mutate) game.painTaps += lifePaid;
+  return null;
+}
+
+type Colour = 'W' | 'U' | 'B' | 'R' | 'G';
+
+/** Of the two colours of a hybrid symbol, the one an untapped source of ours can make (else the first). */
+function colourToTapFor(game: GameCore, colours: Colour[]): Colour {
+  const canBeMade = (colour: Colour) =>
+    game.battlefield.some(
+      (permanent) =>
+        !permanent.tapped &&
+        game.manaSourceKind(permanent) !== null &&
+        canMake(game, permanent, colour),
+    );
+  return colours.find(canBeMade) ?? colours[0];
 }
 
 /** While a kill line is played (kill-line.ts): how much later than its rank a source is tapped. A source the deck

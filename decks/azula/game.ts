@@ -242,6 +242,11 @@ export class AzulaGame extends CreatureDeckGame {
 
 function colouredPips(cost: Cost): number {
   return (
-    cost.white + cost.blue + cost.black + cost.red + cost.green + cost.hybrid
+    cost.white +
+    cost.blue +
+    cost.black +
+    cost.red +
+    cost.green +
+    cost.hybrid.length
   );
 }

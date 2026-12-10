@@ -115,12 +115,13 @@ export class Board implements BoardZones {
     const pool = this.pool;
     const missingBlue = this.takeFromPool(['U', 'A'], cost.blue);
     const missingBlack = this.takeFromPool(['B', 'A'], cost.black);
-    let missingHybrid = 0;
-    for (let i = 0; i < cost.hybrid; i++)
-      missingHybrid += this.takeFromPool(
-        pool.U >= pool.B ? ['U', 'B', 'A'] : ['B', 'U', 'A'],
-        1,
-      );
+    // (this pool knows only blue, black and "any": what a Phyrexian symbol lacks was paid with life)
+    const missingHybrid = cost.hybrid.filter((pip) => {
+      const [first, second]: (keyof FloatingMana)[] =
+        pool.U >= pool.B ? ['U', 'B'] : ['B', 'U'];
+      const kinds = [first, second].filter((kind) => pip.includes(kind));
+      return this.takeFromPool([...kinds, 'A'], 1) > 0 && !pip.includes('P');
+    });
     const [moreOfColour, lessOfColour]: (keyof FloatingMana)[] =
       pool.U >= pool.B ? ['U', 'B'] : ['B', 'U'];
     const missingGeneric = this.takeFromPool(
@@ -133,13 +134,13 @@ export class Board implements BoardZones {
       ],
       cost.generic,
     );
-    if (missingBlue || missingBlack || missingHybrid || missingGeneric) {
+    if (missingBlue || missingBlack || missingHybrid.length || missingGeneric) {
       const alreadyOwed = this.owed ?? new Cost();
       this.owed = new Cost(
         alreadyOwed.generic + missingGeneric,
         alreadyOwed.blue + missingBlue,
         alreadyOwed.black + missingBlack,
-        alreadyOwed.hybrid + missingHybrid,
+        [...alreadyOwed.hybrid, ...missingHybrid],
       );
     }
   }

@@ -456,11 +456,8 @@ export const PERMANENTS: CardRules[] = [
     // at the beginning of our combat: {2}{R/G} to double a creature's power until end of turn; it must be blocked
     onBeginningOfCombat(game) {
       const creature = game.creatureToDoublePower();
-      // {R/G}: the engine's hybrid mana is blue or black, so try each colour
       const isPaid =
-        creature !== null &&
-        (game.pay(Cost.parse('{2}{R}'), true) ||
-          game.pay(Cost.parse('{2}{G}'), true));
+        creature !== null && game.pay(Cost.parse('{2}{R/G}'), true);
       if (!creature || !isPaid) return;
       game.say(`  Neyith doubles ${creature.card.name}'s power`);
       game.giveUntilEndOfTurn(creature, {

@@ -26,14 +26,14 @@ export const ROOT = path.resolve(__dirname, '..');
 export const DATA = path.join(ROOT, 'data', 'cards.json');
 
 // ------------------------------------------------------------------ costs
-/** A mana cost: g generic, u blue, b black, h hybrid (either colour), w white, r red, gn green.
- *  X counts as 0. */
+/** A mana cost; X counts as 0. `hybrid` holds the symbols that can be paid two ways, each as its two letters:
+ *  "UB" is {U/B}, "RG" is {R/G}, and "BP" is {B/P} ({B} or 2 life). */
 export class Cost {
   constructor(
     public generic = 0,
     public blue = 0,
     public black = 0,
-    public hybrid = 0,
+    public hybrid: readonly string[] = [],
     public white = 0,
     public red = 0,
     public green = 0,
@@ -49,11 +49,15 @@ export class Cost {
       else if (sym === 'W') cost.white += 1;
       else if (sym === 'R') cost.red += 1;
       else if (sym === 'G') cost.green += 1;
-      else if (sym.includes('/')) cost.hybrid += 1;
-      else if (sym === 'C') cost.generic += 1;
+      else if (sym.includes('/')) {
+        const options = sym.replace(/\//g, '');
+        // ({2/W}: no card of ours has it; the 2 generic is what it costs without its colour)
+        if (options.startsWith('2')) cost.generic += 2;
+        else cost.hybrid = [...cost.hybrid, options];
+      } else if (sym === 'C') cost.generic += 1;
       else if (sym === 'X') {
         /* X = 0 in the library */
-      } else cost.generic += 1; // anything else (snow, phyrexian...): treat as generic
+      } else cost.generic += 1; // anything else (snow...): treat as generic
     }
     return cost;
   }
@@ -63,7 +67,7 @@ export class Cost {
       this.generic + cost.generic,
       this.blue + cost.blue,
       this.black + cost.black,
-      this.hybrid + cost.hybrid,
+      [...this.hybrid, ...cost.hybrid],
       this.white + cost.white,
       this.red + cost.red,
       this.green + cost.green,
@@ -88,7 +92,7 @@ export class Cost {
       this.generic +
       this.blue +
       this.black +
-      this.hybrid +
+      this.hybrid.length +
       this.white +
       this.red +
       this.green
@@ -103,7 +107,9 @@ export class Cost {
       'B'.repeat(this.black) +
       'R'.repeat(this.red) +
       'G'.repeat(this.green) +
-      'H'.repeat(this.hybrid)
+      this.hybrid
+        .map((pip) => (pip === 'UB' ? 'H' : `(${pip[0]}/${pip[1]})`))
+        .join('')
     );
   }
 }
@@ -227,7 +233,7 @@ export class CardDef {
     this.flying = this.keywords.has('flying');
     this.haste = this.keywords.has('haste');
     this.isToken = !!(cardData as { token?: boolean }).token;
-    this.isBlue = this.cost.blue > 0 || this.cost.hybrid > 0;
+    this.isBlue = this.cost.blue > 0 || hasHybridSymbolOf(this.cost, 'U');
     this.oracle = cardData.oracle ?? '';
     this.known = KNOWN.has(name);
     let land: LandInfo | null = LANDS[name] ?? null;
@@ -256,11 +262,16 @@ export class CardDef {
 
   /** A black mana symbol in its cost (a getter, so it stays out of dumps of the card). */
   get isBlack(): boolean {
-    return this.cost.black > 0;
+    return this.cost.black > 0 || hasHybridSymbolOf(this.cost, 'B');
   }
   toString(): string {
     return this.name;
   }
+}
+
+/** Does a hybrid or Phyrexian symbol of the cost have this colour (by letter)? The card is that colour too. */
+export function hasHybridSymbolOf(cost: Cost, colourLetter: string): boolean {
+  return cost.hybrid.some((pip) => pip.includes(colourLetter));
 }
 
 /** How many {W}, {U}, {B}, {R} or {G} symbols (by letter) a cost has. Hybrid symbols are not counted. */
@@ -649,8 +660,6 @@ export function parseDecklistText(text: string): Decklist {
   return { commanders, library, missing, generic, sections, prints };
 }
 
-/** A card's colours: the coloured mana symbols in its cost, or a creature token's colours (makeToken). Hybrid {U/B}
- *  counts as blue and black. */
 /** Is the card black (a black pip in its mana cost, hybrid or Phyrexian too)? */
 export function isBlackCard(card: CardDef): boolean {
   const manaCost = cardDatabase()[card.name]?.mana_cost;
@@ -664,15 +673,18 @@ export function isBasicLand(card: CardDef): boolean {
   return /\bbasic\b/i.test(cardDatabase()[card.name]?.type_line ?? '');
 }
 
+/** A card's colours: the coloured mana symbols in its cost, or a creature token's colours (makeToken). A hybrid
+ *  symbol counts as both its colours, a Phyrexian one as its colour. */
 export function coloursOf(card: CardDef): ('W' | 'U' | 'B' | 'R' | 'G')[] {
   const tokenColours = card.tokenFace?.colours ?? [];
   const isColour = (pips: number, word: string) =>
     pips > 0 || tokenColours.includes(word);
   const colours: ('W' | 'U' | 'B' | 'R' | 'G')[] = [];
-  if (isColour(card.cost.white, 'white')) colours.push('W');
-  if (isColour(card.cost.blue + card.cost.hybrid, 'blue')) colours.push('U');
-  if (isColour(card.cost.black + card.cost.hybrid, 'black')) colours.push('B');
-  if (isColour(card.cost.red, 'red')) colours.push('R');
-  if (isColour(card.cost.green, 'green')) colours.push('G');
+  const hybrid = (letter: string) => hasHybridSymbolOf(card.cost, letter);
+  if (isColour(card.cost.white, 'white') || hybrid('W')) colours.push('W');
+  if (isColour(card.cost.blue, 'blue') || hybrid('U')) colours.push('U');
+  if (isColour(card.cost.black, 'black') || hybrid('B')) colours.push('B');
+  if (isColour(card.cost.red, 'red') || hybrid('R')) colours.push('R');
+  if (isColour(card.cost.green, 'green') || hybrid('G')) colours.push('G');
   return colours;
 }

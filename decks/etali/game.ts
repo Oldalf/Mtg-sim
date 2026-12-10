@@ -19,7 +19,6 @@ import {
   HELLKITE_COURSER,
   IMPERIAL_RECRUITER,
   MANAMORPHOSE,
-  RED_OR_GREEN_HYBRID,
   RITE_OF_FLAME,
   SQUEE,
   VALUE,
@@ -47,35 +46,6 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   // ================================================================ the deck's own cards
-  /** The engine reads a hybrid pip as blue or black: Wild Cantor's {R/G} is paid with red, else green. */
-  override effectiveCost(
-    card: CardDef,
-    base: Cost | null = null,
-    fromGraveyard = false,
-  ): Cost {
-    const cost = super.effectiveCost(card, base, fromGraveyard);
-    if (!cost.hybrid || !RED_OR_GREEN_HYBRID.has(card.name)) return cost;
-    const asRed = new Cost(
-      cost.generic,
-      cost.blue,
-      cost.black,
-      0,
-      cost.white,
-      cost.red + cost.hybrid,
-      cost.green,
-    );
-    if (this.canPay(asRed, card.isInstantOrSorcery)) return asRed;
-    return new Cost(
-      cost.generic,
-      cost.blue,
-      cost.black,
-      0,
-      cost.white,
-      cost.red,
-      cost.green + cost.hybrid,
-    );
-  }
-
   /** Hellkite Courser put Etali onto the battlefield: it returns to the command zone at the end step. */
   isEtaliBorrowedFromCommandZone = false;
 

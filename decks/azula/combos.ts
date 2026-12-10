@@ -383,7 +383,7 @@ function reachableFinisher(game: AzulaGame, plan: ComboPlan): string | null {
 
 /** A cost's coloured pips other than red (what endless red mana can't pay). */
 function nonRedPips(cost: Cost): Cost {
-  return new Cost(0, cost.blue, cost.black, 0, cost.white, 0, cost.green);
+  return new Cost(0, cost.blue, cost.black, [], cost.white, 0, cost.green);
 }
 
 function describeOutput(output: LoopOutput): string {

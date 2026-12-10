@@ -612,7 +612,7 @@ export abstract class GameCore<S = unknown> {
     if (!card.isCreature)
       for (const permanent of this.battlefield)
         if (Facts.REDUCE_NONCREATURE.has(permanent.card.name)) reduction++;
-    if (cost.blue || cost.hybrid)
+    if (cost.blue || C.hasHybridSymbolOf(cost, 'U'))
       for (const otherPermanent of this.battlefield)
         if (Facts.REDUCE_BLUE.has(otherPermanent.card.name)) reduction++;
     if (fromGraveyard)

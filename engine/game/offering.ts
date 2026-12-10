@@ -14,11 +14,18 @@ export function offeringCost(card: CardDef, sacrificed: Permanent): Cost {
   const sacrificedCost = sacrificed.card.cost;
   const difference = (mana: number, sacrificedMana: number) =>
     Math.max(0, mana - sacrificedMana);
+  const sacrificedHybrid = [...sacrificedCost.hybrid];
+  const hybridLeft = cost.hybrid.filter((pip) => {
+    const match = sacrificedHybrid.indexOf(pip);
+    if (match < 0) return true;
+    sacrificedHybrid.splice(match, 1);
+    return false;
+  });
   return new Cost(
     difference(cost.generic, sacrificedCost.generic),
     difference(cost.blue, sacrificedCost.blue),
     difference(cost.black, sacrificedCost.black),
-    difference(cost.hybrid, sacrificedCost.hybrid),
+    hybridLeft,
     difference(cost.white, sacrificedCost.white),
     difference(cost.red, sacrificedCost.red),
     difference(cost.green, sacrificedCost.green),

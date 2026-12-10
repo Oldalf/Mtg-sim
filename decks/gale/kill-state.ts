@@ -12,7 +12,7 @@
  */
 import * as C from '../../engine/cards/cards';
 import { COMBO_SPELLS, isUnearthLike } from './roles';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef, Cost, hasHybridSymbolOf } from '../../engine/cards/cards';
 import { KillStep } from '../../engine/game/game-types';
 import { THUNDERCLAP_DRAKE } from '../../engine/game/spell-copies';
 import { PaymentRecord, Pool, SearchMana } from '../../engine/game/search-mana';
@@ -280,7 +280,7 @@ export class KillSearchState {
     let red = extraRed;
     if (card.isInstantOrSorcery) red += this.reductionInstantSorcery;
     if (!card.isCreature) red += this.reductionNoncreature;
-    if (cost.blue || cost.hybrid) red += this.reductionBlue;
+    if (cost.blue || hasHybridSymbolOf(cost, 'U')) red += this.reductionBlue;
     if (fromGraveyard) red += this.reductionFromGraveyard;
     return cost.withGeneric(Math.max(0, cost.generic - red));
   }

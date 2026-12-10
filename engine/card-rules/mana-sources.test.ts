@@ -330,6 +330,52 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const withSource = (land: string, cost: string) => {
+      const game = fiveColourGame();
+      putOnBattlefield(game, land);
+      return pays(game, cost);
+    };
+    check(
+      '{R/G} (Wild Cantor): one Mountain or one Forest, not an Island',
+      ['Mountain', 'Forest', 'Island'].map((land) => withSource(land, '{R/G}')),
+      [true, true, false],
+    );
+    check(
+      '{B/G}{B/G}: a Swamp and a Forest',
+      (() => {
+        const game = fiveColourGame();
+        putOnBattlefield(game, 'Forest');
+        putOnBattlefield(game, 'Swamp');
+        return pays(game, '{B/G}{B/G}');
+      })(),
+      true,
+    );
+    check(
+      "a hybrid card is both its colours, a Phyrexian card one: Deathrite Shaman, Mental Misstep, Dismember (not blue, so Force of Will can't exile it)",
+      [
+        C.coloursOf(C.get('Deathrite Shaman')),
+        C.coloursOf(C.get('Mental Misstep')),
+        C.get('Dismember').isBlue,
+      ],
+      [['B', 'G'], ['U'], false],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const paidWithLife = pays(game, '{G/P}');
+    const lifeAfter = game.myLife;
+    game.myLife = 2;
+    const atTwoLife = pays(game, '{G/P}');
+    putOnBattlefield(game, 'Forest');
+    check(
+      '{G/P}: 2 life without mana, never our last 2; then a Forest pays it',
+      [paidWithLife, lifeAfter, atTwoLife, pays(game, '{G/P}'), game.myLife],
+      [true, 38, false, true, 2],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

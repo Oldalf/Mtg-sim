@@ -89,7 +89,7 @@ function describeFloatingMana(board: Board): string {
     )
     .join(' ');
   const owedText = board.owed
-    ? `, ${board.owed.generic + board.owed.blue + board.owed.black + board.owed.hybrid} mana of a cast still unpaid in the log`
+    ? `, ${board.owed.generic + board.owed.blue + board.owed.black + board.owed.hybrid.length} mana of a cast still unpaid in the log`
     : '';
   return `estimated floating mana: ${manaText || 'none'}${owedText}`;
 }

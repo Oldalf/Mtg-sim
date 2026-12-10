@@ -31,13 +31,6 @@ export const RITUAL_MANA: Record<string, number | 'cards in an opponent hand'> =
   };
 export const RITUALS = new Set(Object.keys(RITUAL_MANA));
 
-/** Cards whose {R/G} (or {G/P}) pip the engine reads as a blue-or-black hybrid: this deck pays it with red or green. */
-export const RED_OR_GREEN_HYBRID = new Set([
-  'Wild Cantor',
-  MANAMORPHOSE,
-  'Noxious Revival',
-]);
-
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */
 export const VALUE: Record<string, number> = {
   [FOOD_CHAIN]: 92,
@@ -96,5 +89,6 @@ C.registerKnown([
   DESPERATE_RITUAL,
   RITE_OF_FLAME,
   GEOSURGE,
-  ...RED_OR_GREEN_HYBRID,
+  'Wild Cantor',
+  'Noxious Revival',
 ]);

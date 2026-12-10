@@ -372,7 +372,7 @@ function addPermanentAbilityCandidates(
         );
     } else if (name === 'Fauna Shaman' && isReady) {
       if (game.hand.some((card) => card.isCreature))
-        add(58, new Cost(0, 0, 0, 0, 0, 0, 1), false, () =>
+        add(58, new Cost(0, 0, 0, [], 0, 0, 1), false, () =>
           game.activateAbility(permanent, 'tutor'),
         );
     } else if (
