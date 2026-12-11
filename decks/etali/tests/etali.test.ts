@@ -428,6 +428,35 @@ export function runEtaliTests(): boolean {
     );
   }
   {
+    const evolution = C.get('Eldritch Evolution');
+    const game = board(['Tinder Wall'], [], [], ['Forest', 'Forest']);
+    game.hand = [evolution];
+    check(
+      "Eldritch Evolution ({1}{G}{G}) with Tinder Wall the only creature and two Forests: the Wall can't be both the mana and the sacrifice, so it can't be cast",
+      [
+        game.castInstantOrSorcery(evolution),
+        game.isOnBattlefield('Tinder Wall'),
+      ],
+      [false, true],
+    );
+    const withBirds = board(
+      ['Tinder Wall', 'Birds of Paradise'],
+      [],
+      [],
+      ['Forest', 'Forest'],
+    );
+    withBirds.hand = [evolution];
+    check(
+      'Eldritch Evolution with Tinder Wall and Birds of Paradise: cast (the Forests and the Birds pay, the Wall, wanted least, is sacrificed)',
+      [
+        withBirds.castInstantOrSorcery(evolution),
+        withBirds.isOnBattlefield('Birds of Paradise'),
+        withBirds.isOnBattlefield('Tinder Wall'),
+      ],
+      [true, true, false],
+    );
+  }
+  {
     const game = board(
       [ETALI],
       ["Jeska's Will"],

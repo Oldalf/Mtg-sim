@@ -44,7 +44,7 @@ Cast Etali as soon as it can be paid (score 95), with rituals first when they ma
 
 ## C6b-2: fast mana (2026-12-11, eco)
 
-Goldfish, same seeds, before / after (1,000 games `--diag` for Etali's turn, 3,000 for the wins): Etali cast by turn 2 / 3 / 4 / 6: 4.4 / 13.0 / 22.4 / 49.3% -> 7.7 / 21.0 / 35.9 / 63.5%; win by turn 6 / 8 / 10: 7.7 / 11.2 / 15.0% -> 8.0 / 11.4 / 15.3%; first opponent dead by turn 10: 50.4 -> 60.2%. Etali comes down much earlier, but the wins hardly move: the win is Food Chain and Squee, which C6b-3 (speed) looks at.
+Goldfish, same seeds, before / after (1,000 games `--diag` for Etali's turn, 3,000 for the wins): Etali cast by turn 2 / 3 / 4 / 6: 4.4 / 13.0 / 22.4 / 49.3% -> 7.7 / 21.0 / 35.9 / 63.5%; win by turn 6 / 8 / 10: 7.7 / 11.2 / 15.0% -> 8.0 / 11.4 / 15.3%; first opponent dead by turn 10: 50.4 -> 60.2%. Etali comes down much earlier, but the wins hardly move: the win is Food Chain and Squee, which C6b-3 (speed) looks at. Without Lion's Eye Diamond (same seeds): Etali by turn 2 5.7%, wins 8.1 / 15.5% by turn 6 / 10: it costs no wins.
 
 ## First pod numbers (2026-12-09)
 

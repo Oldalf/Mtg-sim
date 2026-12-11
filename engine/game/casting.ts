@@ -91,7 +91,8 @@ export function castAndResolveInstantOrSorcery(
 
 /** Could an additional cost paid after the mana (sacrifice a creature: Eldritch Evolution) still be paid if the
  *  creatures that are sacrificed for mana (Tinder Wall, an Eldrazi Spawn) were gone? If not, the mana must not use
- *  them: one creature can't pay for both. */
+ *  them: one creature can't pay for both. (withoutExpendableMana then keeps Treasures and Lotus Petal back too: a
+ *  payment that needed them as well is refused. Rare.) */
 function canPayWithoutCreaturesSacrificedForMana(
   game: GameCore,
   canPayAdditionalCost: () => boolean,
