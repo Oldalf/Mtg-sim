@@ -26,6 +26,8 @@ export const TUTORS = [
 ];
 export const TINDER_WALL = 'Tinder Wall';
 export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
+export const WHEEL_OF_FORTUNE = 'Wheel of Fortune';
+export const THE_ONE_RING = 'The One Ring';
 
 /** The Spirit Guides: exiled from the hand for one mana of their colour (an engine rule), used to cast Etali. */
 export const SPIRIT_GUIDE_COLOUR: Record<string, 'R' | 'G'> = {

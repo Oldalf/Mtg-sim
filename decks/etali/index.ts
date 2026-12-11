@@ -43,5 +43,15 @@ export const deck = {
       measure: (rows: DiagRow[]) =>
         percentOf(rows, (row) => row.dualcaster === 1),
     },
+    {
+      // Etali's value wins: the stolen cards and combat, no loop
+      label: 'Won without a loop (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(
+          rows,
+          (row) => row.win !== null && row.loop === 0 && row.dualcaster === 0,
+        ),
+    },
   ],
 };

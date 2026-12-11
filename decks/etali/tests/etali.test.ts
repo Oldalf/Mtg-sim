@@ -7,6 +7,7 @@ import {
   pickOpponentCard,
 } from '../../../engine/card-rules/etali-and-food-chain';
 import * as C from '../../../engine/cards/cards';
+import { rulesOf } from '../../../engine/card-rules/card-rules';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
@@ -153,6 +154,96 @@ export function runEtaliTests(): boolean {
           .map((entry) => entry.weight)
           .reduce((total, weight) => Math.max(total, weight), 0),
       true,
+    );
+  }
+  {
+    const game = board([], [], [], []);
+    applyOpponentCardEffect(game, { kind: 'mana rock' });
+    check(
+      "An opponent's mana rock stays on our battlefield and taps for a mana",
+      [namesOnBattlefield(game), game.canPay(new C.Cost(1))],
+      [['Stolen mana rock'], true],
+    );
+  }
+  {
+    const game = board();
+    game.hand = [];
+    game.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, { kind: 'tutor', creatureOnly: false });
+    const creatureTutor = board();
+    creatureTutor.hand = [];
+    creatureTutor.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) =>
+      C.get(name),
+    );
+    applyOpponentCardEffect(creatureTutor, {
+      kind: 'tutor',
+      creatureOnly: true,
+    });
+    check(
+      "An opponent's tutor finds our loop piece (any card: Food Chain; a creature tutor: Squee)",
+      [
+        game.hand.map((card) => card.name),
+        creatureTutor.hand.map((card) => card.name),
+      ],
+      [[FOOD_CHAIN], [SQUEE]],
+    );
+  }
+
+  // ---------------------------------------------------------------- Wheel of Fortune and The One Ring
+  {
+    const game = board([], ['Forest', 'Sol Ring']);
+    game.resolve(C.get('Wheel of Fortune'));
+    check(
+      'Wheel of Fortune: the hand is discarded and we draw 7',
+      [game.hand.length, game.graveyard.map((card) => card.name).sort()],
+      [7, ['Forest', 'Sol Ring']],
+    );
+  }
+  {
+    const wheelCasts = (hand: string[]) =>
+      buildCandidates(
+        board([], hand, [], repeatName('Mountain', 3)),
+        false,
+      ).some(
+        (candidate) =>
+          candidate.isInstantOrSorcery && candidate.cost.manaValue === 3,
+      );
+    check(
+      'Wheel of Fortune is cast with two other cards in hand, not three, and never throws away Food Chain',
+      [
+        wheelCasts(['Wheel of Fortune', 'Forest', 'Forest']),
+        wheelCasts(['Wheel of Fortune', 'Forest', 'Forest', 'Forest']),
+        wheelCasts(['Wheel of Fortune', 'Forest', FOOD_CHAIN]),
+      ],
+      [true, false, false],
+    );
+  }
+  {
+    const game = board(['The One Ring'], [], [], repeatName('Mountain', 3));
+    game.hand = [];
+    const ring = game.findPermanent('The One Ring')!;
+    const hasRingCandidate = () =>
+      buildCandidates(game, false).some(
+        (candidate) => candidate.score === 90 && candidate.cost.manaValue === 0,
+      );
+    const offeredFirst = hasRingCandidate();
+    game.activateAbility(ring, 'draw');
+    const afterFirst = [ring.otherCounters, game.hand.length, ring.tapped];
+    ring.tapped = false;
+    game.activateAbility(ring, 'draw');
+    const lifeBefore = game.myLife;
+    rulesOf(ring.card)!.onUpkeep!(game, ring);
+    ring.otherCounters = 4;
+    check(
+      'The One Ring: tap for a burden counter, draw that many (1, then 2); lose 1 life a counter each upkeep; no more draws at 4 counters',
+      [
+        offeredFirst,
+        afterFirst,
+        game.hand.length,
+        lifeBefore - game.myLife,
+        hasRingCandidate(),
+      ],
+      [true, [1, 1, true], 3, 2, false],
     );
   }
 

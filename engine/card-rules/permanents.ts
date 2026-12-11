@@ -637,6 +637,24 @@ export const PERMANENTS: CardRules[] = [
       game.loseLife(1);
     },
   },
+  {
+    names: ['The One Ring'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the protection from everything until our next turn (when cast) is not
+    // modelled. Burden counters are otherCounters.
+    onUpkeep(game, ring) {
+      game.loseLife(ring.otherCounters ?? 0);
+    },
+    activatedAbilities: [
+      {
+        name: 'draw',
+        tapsIt: true,
+        resolve(game, ring) {
+          ring.otherCounters = (ring.otherCounters ?? 0) + 1;
+          game.draw(ring.otherCounters, 'The One Ring');
+        },
+      },
+    ],
+  },
 ];
 
 /** Eternal Witness: the card in our graveyard we want most goes to our hand. */

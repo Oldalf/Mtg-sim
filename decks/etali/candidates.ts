@@ -11,8 +11,10 @@ import {
   RITUAL_MANA,
   SPIRIT_GUIDE_COLOUR,
   SQUEE,
+  THE_ONE_RING,
   TINDER_WALL,
   TUTORS,
+  WHEEL_OF_FORTUNE,
 } from './cards';
 import type { EtaliGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -34,6 +36,14 @@ const MOST_MANA_CARDS_FOR_ETALI = 5;
 const JESKAS_WILL_WITH_ETALI_SCORE = 80;
 /** A clone spell on Etali: a second Etali trigger, more free spells. */
 const CLONE_ETALI_SCORE = 75;
+/** The One Ring's draw costs no mana: early, so the cards drawn can still be played. */
+const THE_ONE_RING_SCORE = 90;
+/** The One Ring stops drawing at this many burden counters (1 + 2 + 3 + 4 cards drawn; then 4 life each upkeep). */
+const MOST_BURDEN_COUNTERS = 4;
+/** Wheel of Fortune is cast when the hand holds at most this many other cards. */
+const MOST_CARDS_THROWN_AWAY_BY_WHEEL = 2;
+/** The cards of the two loops: Wheel of Fortune never throws one away. */
+const LOOP_PIECES = [FOOD_CHAIN, SQUEE, DUALCASTER_MAGE, ...HASTY_CLONE_SPELLS];
 
 export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
@@ -62,6 +72,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   addRitualsThatLetUsCastEtali(game, candidates);
   addSqueeFromGraveyard(game, add);
   addJeskasWillWithEtaliOut(game, add);
+  addTheOneRingDraw(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (
@@ -70,7 +81,8 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
       HOLD.has(card.name) ||
       RITUALS.has(card.name) ||
       HASTY_CLONE_SPELLS.includes(card.name) ||
-      (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game))
+      (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game)) ||
+      (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game))
     )
       continue;
     seenNames.add(card.name);
@@ -110,6 +122,34 @@ function isEvolutionWorthCasting(game: EtaliGame): boolean {
     game.isOnBattlefield(ETALI) &&
     game.library.some((card) => card.name === HELLKITE_COURSER);
   return hasOtherCreature || canFetchCourser;
+}
+
+/** Wheel of Fortune refills the hand: only when it throws away little (two other cards or fewer) and none of them is
+ *  a piece of a loop. */
+function isWheelWorthCasting(game: EtaliGame): boolean {
+  const otherCards = game.hand.filter((card) => card.name !== WHEEL_OF_FORTUNE);
+  return (
+    otherCards.length <= MOST_CARDS_THROWN_AWAY_BY_WHEEL &&
+    !otherCards.some((card) => LOOP_PIECES.includes(card.name))
+  );
+}
+
+/** The One Ring: tap it to draw (one more card each time), until the burden's life loss at each upkeep would grow
+ *  past MOST_BURDEN_COUNTERS. */
+function addTheOneRingDraw(
+  game: EtaliGame,
+  add: (
+    score: number,
+    cost: Cost,
+    isInstantOrSorcery: boolean,
+    action: () => boolean,
+  ) => void,
+): void {
+  const ring = game.findPermanent(THE_ONE_RING);
+  if (ring && !ring.tapped && (ring.otherCounters ?? 0) < MOST_BURDEN_COUNTERS)
+    add(THE_ONE_RING_SCORE, new Cost(), false, () =>
+      game.activateAbility(ring, 'draw'),
+    );
 }
 
 /** Tutors and cantrips are worth casting at once (they find the combo or cost nothing); the rest of the instants and

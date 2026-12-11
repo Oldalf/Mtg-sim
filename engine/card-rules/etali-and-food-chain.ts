@@ -13,8 +13,7 @@
  * by step: hasFoodChainSqueeLoop says it can be done, and a deck declares what it wins with it.
  */
 import * as C from '../cards/cards';
-import { makeToken } from '../cards/cards';
-import type { CardDef } from '../cards/cards';
+import { CardDef, makeToken } from '../cards/cards';
 import { castFromExileForFree } from '../game/casting';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
@@ -29,21 +28,43 @@ export const SQUEE = 'Squee, the Immortal';
 /** How many of an opponent's exiled cards are lands: a cEDH library is about 30 lands in 99 cards. */
 const LAND_SHARE_OF_LIBRARY = 0.3;
 
-/** What a nonland card exiled from an opponent's library does for us when we cast it free (a plain table: the share
- *  of the cards, and what it gives). Most cEDH cards are interaction, which has nothing to hit. */
+/** What a nonland card exiled from an opponent's library does for us when we cast it free. */
 type OpponentCardEffect =
   | { kind: 'nothing' }
   | { kind: 'creature'; power: number }
+  | { kind: 'mana rock' }
   | { kind: 'mana'; amount: number }
+  | { kind: 'tutor'; creatureOnly: boolean }
   | { kind: 'draw'; cards: number };
 
+/** A stolen mana rock or dork: one mana of any colour each turn (a dork's summoning sickness is not modelled). */
+export const STOLEN_MANA_ROCK = new CardDef('Stolen mana rock', {
+  name: 'Stolen mana rock',
+  type_line: 'Token Artifact — Stolen mana rock',
+  oracle: '{T}: Add one mana of any color.',
+  token: true,
+} as never);
+
+/** The weights are the nonland cards of the four cEDH decks of Pontus's pod (Brigid, Kefka, Kinnan, Sisay; 298
+ *  cards, counted 2026-12-11), by what they do for us cast free. */
 export const OPPONENT_CARDS: { weight: number; effect: OpponentCardEffect }[] =
   [
-    { weight: 6, effect: { kind: 'nothing' } }, // counterspells, removal, stax, combo pieces without their partners
-    { weight: 2, effect: { kind: 'creature', power: 3 } },
-    { weight: 1, effect: { kind: 'creature', power: 5 } },
-    { weight: 3, effect: { kind: 'mana', amount: 2 } }, // a ritual or a rock (a Treasure's worth)
-    { weight: 2, effect: { kind: 'draw', cards: 2 } },
+    // counterspells, removal, stax, protection, X spells (X is 0), Pacts, Chrome Mox and Mox Diamond
+    { weight: 106, effect: { kind: 'nothing' } },
+    // mana dorks and rocks (Sol Ring, Birds of Paradise, the Talismans...)
+    { weight: 51, effect: { kind: 'mana rock' } },
+    // rituals, Lotus Petal, Lion's Eye Diamond
+    { weight: 8, effect: { kind: 'mana', amount: 3 } },
+    // Demonic Tutor, Vampiric Tutor, Gamble, Enlightened Tutor...
+    { weight: 13, effect: { kind: 'tutor', creatureOnly: false } },
+    // Worldly Tutor, Eladamri's Call, Ranger-Captain of Eos, Recruiter of the Guard...
+    { weight: 12, effect: { kind: 'tutor', creatureOnly: true } },
+    // Necropotence, The One Ring, Gitaxian Probe, Borne Upon a Wind
+    { weight: 4, effect: { kind: 'draw', cards: 2 } },
+    // utility creatures, mostly power 1 or 2
+    { weight: 92, effect: { kind: 'creature', power: 2 } },
+    // Void Winnower, Apex Altisaur, Terastodon, Koma, Sphinx of the Second Sun...
+    { weight: 12, effect: { kind: 'creature', power: 7 } },
   ];
 
 /** The next card an opponent exiles: how many cards leave its library (lands first, then a nonland) and what the
@@ -73,7 +94,10 @@ export function applyOpponentCardEffect(
 ): void {
   if (effect.kind === 'creature')
     game.createTokens(makeToken('Stolen creature', effect.power, effect.power));
+  else if (effect.kind === 'mana rock') game.createTokens(STOLEN_MANA_ROCK);
   else if (effect.kind === 'mana') game.pool.C += effect.amount;
+  else if (effect.kind === 'tutor')
+    game.doTutor((card) => !effect.creatureOnly || card.isCreature, false);
   else if (effect.kind === 'draw') game.draw(effect.cards);
 }
 

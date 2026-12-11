@@ -54,6 +54,19 @@ export const DRAW_SPELLS: CardRules[] = [
     },
   },
   {
+    names: ['Wheel of Fortune'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents draw as many as the biggest hand had, at least 7 (Windfall's
+    // helper), where the card says exactly 7.
+    resolve(game) {
+      const handSize = game.hand.length;
+      for (const discarded of game.takeAllCards('hand'))
+        game.toGraveyard(discarded);
+      game.podAnnounceDiscards(handSize);
+      game.opponentsWheelTheirHands(7);
+      game.draw(7);
+    },
+  },
+  {
     names: ['Harmonize'],
     resolve(game) {
       game.draw(3);
