@@ -15,6 +15,8 @@
 import * as C from '../cards/cards';
 import { CardDef, makeToken } from '../cards/cards';
 import { castFromExileForFree } from '../game/casting';
+import { TREASURE } from '../cards/tokens';
+import { firstMin } from '../util/lists';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { ANSWERS } from '../game/answers';
@@ -24,6 +26,7 @@ import { permanentSpellCastTriggers } from './card-rules';
 export const ETALI = 'Etali, Primal Conqueror';
 export const FOOD_CHAIN = 'Food Chain';
 export const SQUEE = 'Squee, the Immortal';
+const HELLKITE_COURSER = 'Hellkite Courser';
 
 /** How many of an opponent's exiled cards are lands: a cEDH library is about 30 lands in 99 cards. */
 const LAND_SHARE_OF_LIBRARY = 0.3;
@@ -34,7 +37,15 @@ type OpponentCardEffect =
   | { kind: 'creature'; power: number }
   | { kind: 'mana rock' }
   | { kind: 'mana'; amount: number }
-  | { kind: 'tutor'; creatureOnly: boolean; toTop: boolean }
+  | {
+      kind: 'tutor';
+      creatureOnly: boolean;
+      toTop: boolean;
+      /** Ranger-Captain of Eos: a creature with mana value 1 or less. */
+      maxManaValue?: number;
+    }
+  | { kind: 'treasures'; count: number }
+  | { kind: 'eldritch evolution' }
   | { kind: 'draw'; cards: number };
 
 /** A stolen mana rock or dork: one mana of any colour each turn (a dork's summoning sickness is not modelled). */
@@ -46,11 +57,13 @@ export const STOLEN_MANA_ROCK = new CardDef('Stolen mana rock', {
 } as never);
 
 /** The weights are the nonland cards of the four cEDH decks of Pontus's pod (Brigid, Kefka, Kinnan, Sisay; 298
- *  cards, counted 2026-12-11), by what they do for us cast free. */
+ *  cards, counted 2026-12-11), by what they do for us cast free. The primer's notes on single cards (C6b-8) have
+ *  their own entries: An Offer You Can't Refuse (2 Treasures), Ranger-Captain of Eos (a creature with mana value 1
+ *  or less), Eldritch Evolution (sacrifice a creature, a bigger one enters). */
 export const OPPONENT_CARDS: { weight: number; effect: OpponentCardEffect }[] =
   [
     // counterspells, removal, stax, protection, X spells (X is 0), Pacts, Chrome Mox and Mox Diamond
-    { weight: 106, effect: { kind: 'nothing' } },
+    { weight: 104, effect: { kind: 'nothing' } },
     // mana dorks and rocks (Sol Ring, Birds of Paradise, the Talismans...)
     { weight: 51, effect: { kind: 'mana rock' } },
     // rituals, Lotus Petal, Lion's Eye Diamond
@@ -59,10 +72,24 @@ export const OPPONENT_CARDS: { weight: number; effect: OpponentCardEffect }[] =
     { weight: 6, effect: { kind: 'tutor', creatureOnly: false, toTop: false } },
     // Vampiric Tutor, Imperial Seal, Enlightened Tutor, Mystical Tutor, Lim-Dûl's Vault
     { weight: 7, effect: { kind: 'tutor', creatureOnly: false, toTop: true } },
-    // Eladamri's Call, Ranger-Captain of Eos, Recruiter of the Guard, Formidable Speaker...
-    { weight: 10, effect: { kind: 'tutor', creatureOnly: true, toTop: false } },
+    // Eladamri's Call, Recruiter of the Guard, Formidable Speaker, Green Sun's Zenith, Chord of Calling
+    { weight: 7, effect: { kind: 'tutor', creatureOnly: true, toTop: false } },
     // Worldly Tutor
     { weight: 2, effect: { kind: 'tutor', creatureOnly: true, toTop: true } },
+    // Ranger-Captain of Eos: Tinder Wall, Wild Cantor or Birds of Paradise
+    {
+      weight: 2,
+      effect: {
+        kind: 'tutor',
+        creatureOnly: true,
+        toTop: false,
+        maxManaValue: 1,
+      },
+    },
+    // An Offer You Can't Refuse (the primer stacks it to counter something we don't care about)
+    { weight: 2, effect: { kind: 'treasures', count: 2 } },
+    // Eldritch Evolution
+    { weight: 1, effect: { kind: 'eldritch evolution' } },
     // Necropotence, The One Ring, Gitaxian Probe, Borne Upon a Wind
     { weight: 4, effect: { kind: 'draw', cards: 2 } },
     // utility creatures, mostly power 1 or 2
@@ -102,10 +129,54 @@ export function applyOpponentCardEffect(
   else if (effect.kind === 'mana') game.pool.C += effect.amount;
   else if (effect.kind === 'tutor')
     game.doTutor(
-      (card) => !effect.creatureOnly || card.isCreature,
+      (card) =>
+        (!effect.creatureOnly || card.isCreature) &&
+        card.manaValue <= (effect.maxManaValue ?? Infinity),
       effect.toTop,
     );
+  else if (effect.kind === 'treasures')
+    game.createTokens(TREASURE, effect.count);
+  else if (effect.kind === 'eldritch evolution')
+    castStolenEldritchEvolution(game);
   else if (effect.kind === 'draw') game.draw(effect.cards);
+}
+
+/** A stolen Eldritch Evolution, as ours: sacrifice a creature, and a creature card with mana value up to 2 more
+ *  enters from the library. Etali is sacrificed only for Hellkite Courser (it brings Etali back at once); with no other
+ *  creature to sacrifice we don't cast it. */
+function castStolenEldritchEvolution(game: GameCore): void {
+  const etali = game.findPermanent(ETALI);
+  const hellkiteCourser = game.library.find(
+    (card) => card.name === HELLKITE_COURSER,
+  );
+  const otherCreatures = game
+    .creatures()
+    .filter((creature) => creature !== etali);
+  const sacrificed =
+    etali && hellkiteCourser
+      ? etali
+      : otherCreatures.length
+        ? firstMin(otherCreatures, (creature) =>
+            game.battlefieldValue(creature.card),
+          )
+        : null;
+  if (!sacrificed) return;
+  const maximumManaValue = sacrificed.card.manaValue + 2;
+  game.sacrifice(sacrificed);
+  game.say(`  search: mana value ${maximumManaValue} or less`);
+  game.searchLibrary(() => {
+    const cards = game.library.filter(
+      (card) => card.isCreature && card.manaValue <= maximumManaValue,
+    );
+    if (!cards.length) return;
+    const chosen =
+      sacrificed === etali
+        ? hellkiteCourser!
+        : (game.tutorTarget((card) => cards.includes(card), false) ?? cards[0]);
+    game.takeCardIfThere(chosen, 'library');
+    game.shuffle();
+    game.enter(chosen, 'library');
+  });
 }
 
 /** Each living opponent exiles cards until a nonland one; we cast it free. In a pod the real libraries lose the

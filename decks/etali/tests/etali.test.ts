@@ -215,6 +215,88 @@ export function runEtaliTests(): boolean {
     );
   }
 
+  // ---------------------------------------------------------------- the primer's notes on stolen cards
+  {
+    const game = board([], [], [], []);
+    applyOpponentCardEffect(game, { kind: 'treasures', count: 2 });
+    check(
+      "A stolen An Offer You Can't Refuse: 2 Treasures for us",
+      namesOnBattlefield(game),
+      ['Treasure', 'Treasure'],
+    );
+  }
+  {
+    const game = board();
+    game.hand = [];
+    game.library = [SQUEE, 'Tinder Wall', 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, {
+      kind: 'tutor',
+      creatureOnly: true,
+      toTop: false,
+      maxManaValue: 1,
+    });
+    check(
+      'A stolen Ranger-Captain of Eos: a creature with mana value 1 or less (Tinder Wall, not Squee)',
+      game.hand.map((card) => card.name),
+      ['Tinder Wall'],
+    );
+  }
+  {
+    const game = board([ETALI]);
+    game.library = [SQUEE, RIONYA, JAXIS, 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, {
+      kind: 'tutor',
+      creatureOnly: true,
+      toTop: true,
+    });
+    check(
+      'A stolen Worldly Tutor with Etali out and no loop one piece short: Rionya on top of the library',
+      game.library[0].name,
+      RIONYA,
+    );
+  }
+  {
+    const game = board([ETALI]);
+    game.library = [HELLKITE_COURSER, SQUEE, 'Forest'].map((name) =>
+      C.get(name),
+    );
+    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
+    check(
+      'A stolen Eldritch Evolution with only Etali out and Hellkite Courser in the library: Etali is sacrificed, Courser enters and brings Etali back',
+      [game.isOnBattlefield(HELLKITE_COURSER), game.isOnBattlefield(ETALI)],
+      [true, true],
+    );
+  }
+  {
+    const game = board([ETALI]);
+    game.library = [SQUEE, 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
+    check(
+      'A stolen Eldritch Evolution with only Etali out and no Hellkite Courser: not cast, Etali stays',
+      namesOnBattlefield(game).filter((name) => name === ETALI).length,
+      1,
+    );
+  }
+  {
+    const game = board(['Birds of Paradise', ETALI]);
+    game.library = [SQUEE, 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
+    check(
+      'A stolen Eldritch Evolution sacrifices Birds of Paradise (mana value 1) for Squee (mana value 3), not Etali',
+      [
+        game.isOnBattlefield('Birds of Paradise'),
+        game.isOnBattlefield(SQUEE),
+        game.isOnBattlefield(ETALI),
+      ],
+      [false, true, true],
+    );
+  }
+  check(
+    'The opponents card table still weighs the 298 nonland cards of the four pod decks',
+    OPPONENT_CARDS.reduce((total, entry) => total + entry.weight, 0),
+    298,
+  );
+
   // ---------------------------------------------------------------- Wheel of Fortune and The One Ring
   {
     const game = board([], ['Forest', 'Sol Ring']);
