@@ -34,7 +34,7 @@ type OpponentCardEffect =
   | { kind: 'creature'; power: number }
   | { kind: 'mana rock' }
   | { kind: 'mana'; amount: number }
-  | { kind: 'tutor'; creatureOnly: boolean }
+  | { kind: 'tutor'; creatureOnly: boolean; toTop: boolean }
   | { kind: 'draw'; cards: number };
 
 /** A stolen mana rock or dork: one mana of any colour each turn (a dork's summoning sickness is not modelled). */
@@ -55,10 +55,14 @@ export const OPPONENT_CARDS: { weight: number; effect: OpponentCardEffect }[] =
     { weight: 51, effect: { kind: 'mana rock' } },
     // rituals, Lotus Petal, Lion's Eye Diamond
     { weight: 8, effect: { kind: 'mana', amount: 3 } },
-    // Demonic Tutor, Vampiric Tutor, Gamble, Enlightened Tutor...
-    { weight: 13, effect: { kind: 'tutor', creatureOnly: false } },
-    // Worldly Tutor, Eladamri's Call, Ranger-Captain of Eos, Recruiter of the Guard...
-    { weight: 12, effect: { kind: 'tutor', creatureOnly: true } },
+    // Demonic Tutor, Gamble, Beseech the Mirror, Diabolic Intent...
+    { weight: 6, effect: { kind: 'tutor', creatureOnly: false, toTop: false } },
+    // Vampiric Tutor, Imperial Seal, Enlightened Tutor, Mystical Tutor, Lim-Dûl's Vault
+    { weight: 7, effect: { kind: 'tutor', creatureOnly: false, toTop: true } },
+    // Eladamri's Call, Ranger-Captain of Eos, Recruiter of the Guard, Formidable Speaker...
+    { weight: 10, effect: { kind: 'tutor', creatureOnly: true, toTop: false } },
+    // Worldly Tutor
+    { weight: 2, effect: { kind: 'tutor', creatureOnly: true, toTop: true } },
     // Necropotence, The One Ring, Gitaxian Probe, Borne Upon a Wind
     { weight: 4, effect: { kind: 'draw', cards: 2 } },
     // utility creatures, mostly power 1 or 2
@@ -97,7 +101,10 @@ export function applyOpponentCardEffect(
   else if (effect.kind === 'mana rock') game.createTokens(STOLEN_MANA_ROCK);
   else if (effect.kind === 'mana') game.pool.C += effect.amount;
   else if (effect.kind === 'tutor')
-    game.doTutor((card) => !effect.creatureOnly || card.isCreature, false);
+    game.doTutor(
+      (card) => !effect.creatureOnly || card.isCreature,
+      effect.toTop,
+    );
   else if (effect.kind === 'draw') game.draw(effect.cards);
 }
 

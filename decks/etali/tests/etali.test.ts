@@ -1,4 +1,4 @@
-/** Rules checks on hand-built boards. Run: npm run sim -- etali --test */
+﻿/** Rules checks on hand-built boards. Run: npm run sim -- etali --test */
 import {
   OPPONENT_CARDS,
   applyOpponentCardEffect,
@@ -169,7 +169,11 @@ export function runEtaliTests(): boolean {
     const game = board();
     game.hand = [];
     game.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, { kind: 'tutor', creatureOnly: false });
+    applyOpponentCardEffect(game, {
+      kind: 'tutor',
+      creatureOnly: false,
+      toTop: false,
+    });
     const creatureTutor = board();
     creatureTutor.hand = [];
     creatureTutor.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) =>
@@ -178,6 +182,7 @@ export function runEtaliTests(): boolean {
     applyOpponentCardEffect(creatureTutor, {
       kind: 'tutor',
       creatureOnly: true,
+      toTop: false,
     });
     check(
       "An opponent's tutor finds our loop piece (any card: Food Chain; a creature tutor: Squee)",
@@ -186,6 +191,22 @@ export function runEtaliTests(): boolean {
         creatureTutor.hand.map((card) => card.name),
       ],
       [[FOOD_CHAIN], [SQUEE]],
+    );
+  }
+
+  {
+    const game = board();
+    game.hand = [];
+    game.library = ['Forest', FOOD_CHAIN, 'Forest'].map((name) => C.get(name));
+    applyOpponentCardEffect(game, {
+      kind: 'tutor',
+      creatureOnly: false,
+      toTop: true,
+    });
+    check(
+      "An opponent's Vampiric Tutor puts our loop piece on top of the library",
+      [game.hand.length, game.library[0].name],
+      [0, FOOD_CHAIN],
     );
   }
 
