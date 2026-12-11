@@ -4,6 +4,7 @@ Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A frie
 
 ## Files
 
+- `primer.md`: the friend's newer primer (Pontus, 2026-12-11), as given; C6b-6 to C6b-8 come from it.
 - `decklist.txt`: the Archidekt export as given. `index.ts`, `config.ts` (`max_turn` 10 like Sisay).
 - `cards.ts`: names, `VALUE`, `HOLD`, the rituals table (`RITUAL_MANA`), the Spirit Guides' colours.
 - `game.ts`: `EtaliGame` (extends `CreatureDeckGame`): Imperial Recruiter, Hellkite Courser, Gamble, the rituals, the tutors' target, the Food Chain and Dualcaster loops, `winAttempt`, `podClose`, `--diag`.
