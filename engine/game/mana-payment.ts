@@ -156,7 +156,13 @@ export function manaSourceKindOf(
   const kindFromItsRule = itsRules?.manaSourceKind;
   if (kindFromItsRule) {
     // a creature can't tap for mana the turn it came under our control
-    if (permanent.isCreature && permanent.sick && !ignoreSick) return null;
+    if (
+      permanent.isCreature &&
+      permanent.sick &&
+      !ignoreSick &&
+      !itsRules.hasManaAbilityWithoutTap
+    )
+      return null;
     // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
     if (itsRules.manaAbilityCostsGreen && game.pool.G < 1) return null;
     return kindFromItsRule(game, permanent);

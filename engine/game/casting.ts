@@ -35,7 +35,14 @@ export function castAndResolveInstantOrSorcery(
       return false;
     if (!additionalCost.isPaidAfterMana) additionalCost.pay(game, card);
   }
-  if (!game.pay(cost, true)) return false;
+  const isManaPaid =
+    additionalCost?.isPaidAfterMana &&
+    !canPayWithoutCreaturesSacrificedForMana(game, () =>
+      additionalCost.canPay(game, card),
+    )
+      ? game.withoutExpendableMana(() => game.pay(cost, true))
+      : game.pay(cost, true);
+  if (!isManaPaid) return false;
   // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
   const modeWithX =
     mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
@@ -80,6 +87,25 @@ export function castAndResolveInstantOrSorcery(
     );
   shuffleBackIntoLibrary(game, card);
   return true;
+}
+
+/** Could an additional cost paid after the mana (sacrifice a creature: Eldritch Evolution) still be paid if the
+ *  creatures that are sacrificed for mana (Tinder Wall, an Eldrazi Spawn) were gone? If not, the mana must not use
+ *  them: one creature can't pay for both. */
+function canPayWithoutCreaturesSacrificedForMana(
+  game: GameCore,
+  canPayAdditionalCost: () => boolean,
+): boolean {
+  const battlefield = game.battlefield;
+  game.battlefield = battlefield.filter(
+    (permanent) =>
+      !(permanent.isCreature && game.isExpendableManaSource(permanent)),
+  );
+  try {
+    return canPayAdditionalCost();
+  } finally {
+    game.battlefield = battlefield;
+  }
 }
 
 /** Blue Sun's Zenith is shuffled into its owner's library instead of going to the graveyard. */

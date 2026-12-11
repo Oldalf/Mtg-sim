@@ -2,11 +2,16 @@
 import {
   ELDRITCH_EVOLUTION,
   ETALI,
+  FOOD_CHAIN,
   HELLKITE_COURSER,
   HOLD,
+  JESKAS_WILL,
+  LIONS_EYE_DIAMOND,
   RITUALS,
   RITUAL_MANA,
+  SPIRIT_GUIDE_COLOUR,
   SQUEE,
+  TINDER_WALL,
 } from './cards';
 import type { EtaliGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -17,8 +22,10 @@ import { Candidate } from '../../engine/game/game-types';
 const LOOP_SCORE = 200;
 /** Etali is the plan: cast it before anything else it can pay for. */
 const COMMANDER_SCORE = 95;
-/** The most rituals paid for together to cast Etali (each subset is tried on a copy of the game). */
-const MOST_RITUALS_FOR_ETALI = 4;
+/** The most mana cards of the hand used together to cast Etali (each subset is tried on the mana state). */
+const MOST_MANA_CARDS_FOR_ETALI = 5;
+/** Jeska's Will with Etali out: red mana for each card in an opponent's hand, and the top three cards to play. */
+const JESKAS_WILL_WITH_ETALI_SCORE = 80;
 
 export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
@@ -41,6 +48,7 @@ export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
     );
   addRitualsThatLetUsCastEtali(game, add);
   addSqueeFromGraveyard(game, add);
+  addJeskasWillWithEtaliOut(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (
@@ -90,6 +98,23 @@ function scoreOfSpell(card: CardDef): number {
       : 30;
 }
 
+/** Jeska's Will is a ritual for Etali (addRitualsThatLetUsCastEtali); once Etali is out, its second mode digs too. */
+function addJeskasWillWithEtaliOut(
+  game: EtaliGame,
+  add: (
+    score: number,
+    cost: Cost,
+    isInstantOrSorcery: boolean,
+    action: () => boolean,
+  ) => void,
+): void {
+  const will = game.hand.find((card) => card.name === JESKAS_WILL);
+  if (will && game.isOnBattlefield(ETALI))
+    add(JESKAS_WILL_WITH_ETALI_SCORE, game.effectiveCost(will), true, () =>
+      game.castInstantOrSorcery(will),
+    );
+}
+
 /** Squee in the graveyard (discarded or milled) may be cast from there. */
 function addSqueeFromGraveyard(
   game: EtaliGame,
@@ -107,7 +132,19 @@ function addSqueeFromGraveyard(
     );
 }
 
-/** A candidate that casts the fewest rituals in the hand that make Etali payable, then Etali. */
+/** A card of ours that adds mana toward Etali this turn: what using it costs (none for a Spirit Guide), the mana it
+ *  adds, and how to use it for real. */
+interface ManaStep {
+  card: CardDef;
+  cost: Cost;
+  isInstantOrSorcery: boolean;
+  mana: number;
+  colour: 'R' | 'G';
+  use: () => boolean;
+}
+
+/** A candidate that uses the fewest mana cards of the hand that make Etali payable (rituals, Tinder Wall, the Spirit
+ *  Guides), then Etali. Lion's Eye Diamond only when nothing else does it: it throws the rest of the hand away. */
 function addRitualsThatLetUsCastEtali(
   game: EtaliGame,
   add: (
@@ -121,21 +158,77 @@ function addRitualsThatLetUsCastEtali(
   if (!etali) return;
   const etaliCost = game.commanderCost(etali, game.effectiveCost(etali));
   if (game.canPay(etaliCost)) return;
-  const rituals = game.hand
-    .filter(
-      (card, i) => RITUALS.has(card.name) && game.hand.indexOf(card) === i,
-    )
-    .slice(0, MOST_RITUALS_FOR_ETALI);
-  if (!rituals.length) return;
-  const subsets = ritualSubsetsFewestFirst(rituals);
+  const steps = manaStepsInHand(game).slice(0, MOST_MANA_CARDS_FOR_ETALI);
+  const diamond = lionsEyeDiamondStep(game);
+  const subsets = stepSubsetsFewestFirst(steps);
+  if (diamond)
+    subsets.push([diamond], ...subsets.map((subset) => [...subset, diamond]));
   for (const subset of subsets) {
     if (!makeEtaliPayable(game, subset, etaliCost)) continue;
     add(COMMANDER_SCORE + 1, new Cost(), false, () => {
-      for (const ritual of subset) game.castInstantOrSorcery(ritual);
+      for (const step of subset) if (!step.use()) return false;
       return game.castPerm(etali, true);
     });
     return;
   }
+}
+
+/** The hand's cards that add mana toward Etali, as steps: the rituals, Tinder Wall (cast for {G}, sacrificed for
+ *  {R}{R} at once) and the Spirit Guides (exiled from the hand). */
+function manaStepsInHand(game: EtaliGame): ManaStep[] {
+  const steps: ManaStep[] = [];
+  for (const card of game.hand) {
+    if (RITUALS.has(card.name))
+      steps.push({
+        card,
+        cost: game.effectiveCost(card),
+        isInstantOrSorcery: true,
+        mana: manaOfRitual(game, card),
+        colour: 'R',
+        use: () => game.castInstantOrSorcery(card),
+      });
+    else if (card.name === TINDER_WALL)
+      steps.push({
+        card,
+        cost: game.effectiveCost(card),
+        isInstantOrSorcery: false,
+        mana: 2,
+        colour: 'R',
+        use: () => game.castPerm(card),
+      });
+    else if (SPIRIT_GUIDE_COLOUR[card.name])
+      steps.push({
+        card,
+        cost: new Cost(),
+        isInstantOrSorcery: true,
+        mana: 1,
+        colour: SPIRIT_GUIDE_COLOUR[card.name],
+        use: () => game.activateFromHand(card, 'mana'),
+      });
+  }
+  return steps;
+}
+
+/** Lion's Eye Diamond in hand (cast for {0}) or on the battlefield: three red mana, the hand discarded. Not while
+ *  the hand holds Food Chain, the card that wins. */
+function lionsEyeDiamondStep(game: EtaliGame): ManaStep | null {
+  if (game.hand.some((card) => card.name === FOOD_CHAIN)) return null;
+  const inHand = game.hand.find((card) => card.name === LIONS_EYE_DIAMOND);
+  const onBattlefield = game.findPermanent(LIONS_EYE_DIAMOND);
+  const card = inHand ?? onBattlefield?.card;
+  if (!card) return null;
+  return {
+    card,
+    cost: new Cost(),
+    isInstantOrSorcery: true,
+    mana: 3,
+    colour: game.colourOfAnyColourMana() === 'G' ? 'G' : 'R',
+    use: () => {
+      if (inHand && !game.castPerm(inHand)) return false;
+      const diamond = game.findPermanent(LIONS_EYE_DIAMOND);
+      return !!diamond && game.activateAbility(diamond, 'mana');
+    },
+  };
 }
 
 function manaOfRitual(game: EtaliGame, ritual: CardDef): number {
@@ -145,33 +238,31 @@ function manaOfRitual(game: EtaliGame, ritual: CardDef): number {
     : mana;
 }
 
-function ritualSubsetsFewestFirst(rituals: CardDef[]): CardDef[][] {
-  const subsets: CardDef[][] = [];
-  for (let mask = 1; mask < 1 << rituals.length; mask++)
-    subsets.push(rituals.filter((_ritual, i) => mask & (1 << i)));
+function stepSubsetsFewestFirst(steps: ManaStep[]): ManaStep[][] {
+  const subsets: ManaStep[][] = [];
+  for (let mask = 1; mask < 1 << steps.length; mask++)
+    subsets.push(steps.filter((_step, i) => mask & (1 << i)));
   return subsets.sort((first, second) => first.length - second.length);
 }
 
-/** Do these rituals, paid for in order, leave enough mana for Etali? Tried by paying and adding their mana, then
- *  restoring the mana state (a ritual is not cast to find out). */
+/** Do these steps, paid for in order, leave enough mana for Etali? Tried by paying and adding their mana, then
+ *  restoring the mana state (no card is used to find out). */
 function makeEtaliPayable(
   game: EtaliGame,
-  rituals: CardDef[],
+  steps: ManaStep[],
   etaliCost: Cost,
 ): boolean {
   const snapshot = game.takeSnapshot();
-  let isPayable = true;
-  // (a Lotus Petal or a Treasure sacrificed in the test could not be brought back)
-  game.withoutExpendableMana(() => {
-    for (const ritual of rituals) {
-      if (!game.pay(game.effectiveCost(ritual), true)) {
-        isPayable = false;
-        return;
-      }
-      game.pool.R += manaOfRitual(game, ritual);
-    }
-    isPayable = game.canPay(etaliCost);
-  });
+  // (a Lotus Petal or a Treasure sacrificed paying for a step could not be brought back; Etali's own payment is
+  // only tested, so they count for it)
+  const arePaid = game.withoutExpendableMana(() =>
+    steps.every((step) => {
+      if (!game.pay(step.cost, step.isInstantOrSorcery)) return false;
+      game.pool[step.colour] += step.mana;
+      return true;
+    }),
+  );
+  const isPayable = arePaid && game.canPay(etaliCost);
   game.restore(snapshot);
   return isPayable;
 }

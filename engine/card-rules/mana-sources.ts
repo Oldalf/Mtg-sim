@@ -1,5 +1,6 @@
 /**
- * Mana sources that need more than a line in card-facts.ts: fast mana (Mana Vault, Lotus Petal, the Moxen), lands
+ * Mana sources that need more than a line in card-facts.ts: fast mana (Mana Vault, Lotus Petal, Tinder Wall, Wild
+ * Cantor, Lion's Eye Diamond, the Moxen), lands
  * with a cost or a count (Ancient Tomb, Gaea's Cradle), sources of several colours (Bloom Tender), mana that other
  * permanents add or grant (Kinnan, Badgermole Cub, Esika, Cryptolith Rite, Enduring Vitality, Katilda, Relic of
  * Legends), Treasure makers (Smothering Tithe, Lotho, Ragavan) and The Cabbage Merchant's Foods. Added for Sisay
@@ -70,6 +71,44 @@ export const MANA_SOURCES: CardRules[] = [
     names: ['Lotus Petal'],
     manaSourceKind: (game) => (game.isKeepingExpendableManaBack ? null : 'A'),
     isSacrificedForMana: true,
+  },
+  {
+    // "Sacrifice this creature: Add {R}{R}": no {T}, so it is mana the turn it enters (a ritual for {G})
+    names: ['Tinder Wall'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {R}, sacrifice: 2 damage to a creature it blocks is not modelled.
+    manaSourceKind: (game) => (game.isKeepingExpendableManaBack ? null : '+RR'),
+    isSacrificedForMana: true,
+    hasManaAbilityWithoutTap: true,
+  },
+  {
+    // "Sacrifice this creature: Add one mana of any color": no {T}, so it is mana the turn it enters
+    names: ['Wild Cantor'],
+    manaSourceKind: (game) => (game.isKeepingExpendableManaBack ? null : 'A'),
+    isSacrificedForMana: true,
+    hasManaAbilityWithoutTap: true,
+  },
+  {
+    // "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant."
+    // No manaSourceKind: a payment would throw the hand away for any spell, so only a deck activates it.
+    names: ["Lion's Eye Diamond"],
+    activatedAbilities: [
+      {
+        name: 'mana',
+        resolve(game, diamond) {
+          const handSize = game.hand.length;
+          for (const discarded of game.takeAllCards('hand'))
+            game.toGraveyard(discarded);
+          game.podAnnounceDiscards(handSize);
+          game.sacrifice(diamond);
+          const colour = game.colourOfAnyColourMana();
+          game.pool[colour] += 3;
+          game.say(
+            diamond.card,
+            `discards the hand (${handSize} cards): ${colour.repeat(3)}`,
+          );
+        },
+      },
+    ],
   },
   {
     // imprint: the card in hand we want least that has a colour; it makes one mana of the card's colours

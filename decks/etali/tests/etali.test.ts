@@ -349,6 +349,97 @@ export function runEtaliTests(): boolean {
       false,
     );
   }
+  // ---------------------------------------------------------------- fast mana for Etali
+  const etaliPlay = (game: EtaliGame) =>
+    buildCandidates(game, false).find((candidate) => candidate.score === 96);
+  {
+    const game = board(
+      [],
+      ['Desperate Ritual', 'Simian Spirit Guide'],
+      [],
+      repeatName('Mountain', 5),
+    );
+    const played = etaliPlay(game)?.action();
+    check(
+      'Five Mountains, Desperate Ritual and Simian Spirit Guide: the guide is exiled for the seventh mana, Etali is cast',
+      [played, game.isOnBattlefield(ETALI), game.exile.at(0)?.name],
+      [true, true, 'Simian Spirit Guide'],
+    );
+  }
+  {
+    const game = board(
+      [],
+      ['Tinder Wall'],
+      [],
+      [...repeatName('Mountain', 5), 'Forest'],
+    );
+    const played = etaliPlay(game)?.action();
+    check(
+      'Six lands and Tinder Wall: the Wall is cast for {G} and sacrificed for {R}{R} at once, Etali is cast',
+      [
+        played,
+        game.isOnBattlefield(ETALI),
+        game.isOnBattlefield('Tinder Wall'),
+      ],
+      [true, true, false],
+    );
+  }
+  {
+    const game = board(
+      [],
+      ["Lion's Eye Diamond", 'Birds of Paradise', 'Simian Spirit Guide'],
+      [],
+      repeatName('Mountain', 6),
+    );
+    etaliPlay(game)?.action();
+    check(
+      "Six Mountains and Simian Spirit Guide: Etali without Lion's Eye Diamond (it would discard the hand)",
+      [game.isOnBattlefield(ETALI), game.hand.map((card) => card.name)],
+      [true, ["Lion's Eye Diamond", 'Birds of Paradise']],
+    );
+  }
+  {
+    const game = board(
+      [],
+      ["Lion's Eye Diamond", 'Birds of Paradise'],
+      [],
+      repeatName('Mountain', 4),
+    );
+    const played = etaliPlay(game)?.action();
+    check(
+      "Four Mountains and Lion's Eye Diamond: cast for {0}, the hand discarded for {R}{R}{R}, Etali is cast",
+      [
+        played,
+        game.isOnBattlefield(ETALI),
+        game.graveyard.map((card) => card.name).sort(),
+      ],
+      [true, true, ['Birds of Paradise', "Lion's Eye Diamond"]],
+    );
+    const holdingFoodChain = board(
+      [],
+      ["Lion's Eye Diamond", FOOD_CHAIN],
+      [],
+      repeatName('Mountain', 4),
+    );
+    check(
+      "Lion's Eye Diamond is not used while the hand holds Food Chain",
+      etaliPlay(holdingFoodChain),
+      undefined,
+    );
+  }
+  {
+    const game = board(
+      [ETALI],
+      ["Jeska's Will"],
+      [],
+      repeatName('Mountain', 3),
+    );
+    check(
+      "Jeska's Will with Etali out: cast for its mana and three cards",
+      buildCandidates(game, false).some((candidate) => candidate.score === 80),
+      true,
+    );
+  }
   {
     const game = board([], ['Wild Cantor'], [], ['Mountain']);
     check(

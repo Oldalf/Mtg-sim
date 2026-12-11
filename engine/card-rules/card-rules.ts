@@ -572,6 +572,9 @@ export interface CardRules {
   doesNotUntapInOurUntapStep?: boolean;
   /** It is sacrificed for its mana (Lotus Petal): spent last, as a Treasure is (GameCore.isExpendableManaSource). */
   isSacrificedForMana?: boolean;
+  /** Its mana ability has no {T} in its cost (Tinder Wall: "Sacrifice this creature: Add {R}{R}"), so a creature
+   *  uses it the turn it enters (manaSourceKindOf). */
+  hasManaAbilityWithoutTap?: boolean;
   /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
    *  more). engine/game/spell-only-mana.ts casts with it. */
   spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;

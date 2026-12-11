@@ -5,9 +5,9 @@ Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A frie
 ## Files
 
 - `decklist.txt`: the Archidekt export as given. `index.ts`, `config.ts` (`max_turn` 10 like Sisay).
-- `cards.ts`: names, `VALUE`, `HOLD`, the rituals table (`RITUAL_MANA`), the cards whose `{R/G}` pip needs a fix.
+- `cards.ts`: names, `VALUE`, `HOLD`, the rituals table (`RITUAL_MANA`), the Spirit Guides' colours.
 - `game.ts`: `EtaliGame` (extends `CreatureDeckGame`): Imperial Recruiter, Hellkite Courser, Gamble, the rituals, the tutors' target, the Food Chain loop, `winAttempt`, `podClose`, `--diag`.
-- `candidates.ts`: what the AI may do now (the loop, Etali, rituals that make Etali castable, Squee from the graveyard, the hand by `VALUE`).
+- `candidates.ts`: what the AI may do now (the loop, Etali, the mana cards that make Etali castable, Jeska's Will with Etali out, Squee from the graveyard, the hand by `VALUE`).
 - `tests/etali.test.ts`: one check per rule below.
 - Engine: `engine/card-rules/etali-and-food-chain.ts` (Etali, Food Chain, Squee: card facts that hold in any deck), registered in `engine/card-rules/card-rules.ts`.
 
@@ -28,9 +28,9 @@ Fast mana and rituals cast Etali on turn 1 or 2. When Etali enters, every player
 - **A pod can answer it:** `winAttempt()` names Etali (counter it), Food Chain and Squee (remove them), Food Chain's ability (an ability counter) and our counterspells as backup (Pyroblast, Red Elemental Blast).
 - **Tutors** (Worldly Tutor, Gamble, Imperial Recruiter, Eldritch Evolution, Eternal Witness): `tutorTarget` fetches the combo piece the deck lacks, Food Chain first, then Squee, then what the AI values most. Imperial Recruiter finds a creature with power 2 or less (Squee); Gamble fetches any card, then discards a card of the hand at random (it can discard what it fetched, as in the real game).
 - **Hellkite Courser:** Etali enters from the command zone with haste (no cast, no commander tax) and returns at the end step; its enter trigger runs again. Eldritch Evolution sacrifices Etali only when Hellkite Courser is in the library (it returns at once); otherwise another creature.
-- **Rituals and fast mana:** the engine's (Sol Ring, the Moxen, Mana Vault, Pyretic Ritual, Seething Song, Jeska's Will...). The deck adds Desperate Ritual (RRR), Rite of Flame (RR, +R for each Rite in a graveyard), Geosurge (RRRRRRR, as plain red: it is for artifact and creature spells only) and Manamorphose (a free cantrip). The AI casts rituals only when they make Etali castable this turn (`candidates.ts` tries each subset on a copy of the mana state).
-- The engine reads a `{R/G}` or `{G/P}` pip as a blue-or-black hybrid, so Wild Cantor, Manamorphose and Noxious Revival were uncastable: the deck pays that pip with red, else green (`effectiveCost` in `game.ts`). A fix of the engine for every deck is open (it would move other decks).
-- Removal, protection and counters are in `HOLD` (not cast in a goldfish game; the pod uses the engine's answer table). The spirit guides, Lion's Eye Diamond, Underworld Breach, Metamorphosis, Open the Omenpaths and Strike It Rich are held too (not modelled).
+- **Rituals and fast mana:** the engine's (Sol Ring, the Moxen, Mana Vault, Lotus Petal, Pyretic Ritual, Seething Song, Jeska's Will, the Spirit Guides, Tinder Wall and Wild Cantor (sacrificed for mana the turn they enter), Lion's Eye Diamond, Strike It Rich (its flashback is not modelled)). The deck adds Desperate Ritual (RRR), Rite of Flame (RR, +R for each Rite in a graveyard), Geosurge (RRRRRRR, as plain red: it is for artifact and creature spells only) and Manamorphose (a free cantrip).
+- **The mana for Etali** (`candidates.ts`): when Etali can't be paid, the AI tries the hand's mana cards together, fewest first, on the mana state: rituals, Tinder Wall (cast for {G}, sacrificed for {R}{R} at once), the Spirit Guides (exiled for one mana). Lion's Eye Diamond (cast for {0}, the hand discarded for {R}{R}{R}) only when nothing else is enough, and never while the hand holds Food Chain. The Spirit Guides and Lion's Eye Diamond are used for nothing else yet. Jeska's Will is a ritual for Etali; once Etali is out it is cast for its mana and the top three cards.
+- Removal, protection and counters are in `HOLD` (not cast in a goldfish game; the pod uses the engine's answer table). Underworld Breach, Metamorphosis and Open the Omenpaths are held too (not modelled).
 
 ## How the AI plays
 
@@ -39,8 +39,12 @@ Cast Etali as soon as it can be paid (score 95), with rituals first when they ma
 ## Not modelled (played generically, or not at all)
 
 - Win line 2 (Dualcaster Mage and the red clone spells: Twinflame, Molten Duplication, Heat Shimmer, Electroduplicate, Kindle the Inner Flame, Jaxis, Rionya, Wandering Archaic): they are played as plain creatures and spells for the fixing-up pass.
-- Cards played generically (by type and cost, their text ignored): Birgi, Chandra Flameshaper, Cream of the Crop, Disciple of Freyalise, Eldrazi Confluence, Fury (a plain 5-drop here), Hexing Squelcher, Hunting Velociraptor, Cursed Mirror, Orcish Lumberjack, Tinder Wall, Treasonous Ogre, _____ Goblin, World War Hulk, Wheel of Fortune, The One Ring, Talisman of Impulse and Grim Monolith (mana by their text), Roaming Throne, Ragavan, the lands with special abilities (City of Traitors, Crystal Vein, Gemstone Caverns, Gaea's Cradle, Boseiju's channel, Ancient Tomb's life).
+- Cards played generically (by type and cost, their text ignored): Birgi, Chandra Flameshaper, Cream of the Crop, Disciple of Freyalise, Eldrazi Confluence, Fury (a plain 5-drop here), Hexing Squelcher, Hunting Velociraptor, Cursed Mirror, Orcish Lumberjack, Treasonous Ogre, _____ Goblin, World War Hulk, Wheel of Fortune, The One Ring, Talisman of Impulse and Grim Monolith (mana by their text), Roaming Throne, Ragavan, the lands with special abilities (City of Traitors, Crystal Vein, Gemstone Caverns, Gaea's Cradle, Boseiju's channel, Ancient Tomb's life).
 - Food Chain's mana outside the loop (casting a creature by exiling another), Squee cast from exile by the AI outside the loop, Etali's flipped face and its poison, the Intuition / Gifts Ungiven / Tainted Pact / Ranger-Captain of Eos / Dryad Arbor flips of the primer (they are cards of the opponents' libraries: only the table above), the stax pieces that stop it (Drannith Magistrate, Vexing Bauble, Mindbreak Trap, Silence, Rhystic Study), opponent hate, and mulligan decisions.
+
+## C6b-2: fast mana (2026-12-11, eco)
+
+Goldfish, same seeds, before / after (1,000 games `--diag` for Etali's turn, 3,000 for the wins): Etali cast by turn 2 / 3 / 4 / 6: 4.4 / 13.0 / 22.4 / 49.3% -> 7.7 / 21.0 / 35.9 / 63.5%; win by turn 6 / 8 / 10: 7.7 / 11.2 / 15.0% -> 8.0 / 11.4 / 15.3%; first opponent dead by turn 10: 50.4 -> 60.2%. Etali comes down much earlier, but the wins hardly move: the win is Food Chain and Squee, which C6b-3 (speed) looks at.
 
 ## First pod numbers (2026-12-09)
 

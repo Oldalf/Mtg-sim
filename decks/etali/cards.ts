@@ -16,6 +16,15 @@ export const DESPERATE_RITUAL = 'Desperate Ritual';
 export const RITE_OF_FLAME = 'Rite of Flame';
 export const GEOSURGE = 'Geosurge';
 export const MANAMORPHOSE = 'Manamorphose';
+export const JESKAS_WILL = "Jeska's Will";
+export const TINDER_WALL = 'Tinder Wall';
+export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
+
+/** The Spirit Guides: exiled from the hand for one mana of their colour (an engine rule), used to cast Etali. */
+export const SPIRIT_GUIDE_COLOUR: Record<string, 'R' | 'G'> = {
+  'Elvish Spirit Guide': 'G',
+  'Simian Spirit Guide': 'R',
+};
 
 /** The rituals we pay for when their red mana lets us cast Etali now, and how much they make (the engine's: Pyretic
  *  Ritual, Seething Song, Jeska's Will; the deck's: game.ts). Geosurge's mana is for artifact and creature spells
@@ -27,7 +36,7 @@ export const RITUAL_MANA: Record<string, number | 'cards in an opponent hand'> =
     [GEOSURGE]: 7,
     'Pyretic Ritual': 3,
     'Seething Song': 5,
-    "Jeska's Will": 'cards in an opponent hand',
+    [JESKAS_WILL]: 'cards in an opponent hand',
   };
 export const RITUALS = new Set(Object.keys(RITUAL_MANA));
 
@@ -58,8 +67,9 @@ export const VALUE: Record<string, number> = {
   Fury: 68,
 };
 
-/** Cards never cast in a goldfish game: removal, protection and counters (the pod uses them as answers), and the
- *  cards this deck only plays for their cost or a combo it does not model. */
+/** Cards never cast from the hand loop: removal, protection and counters (the pod uses them as answers), the cards
+ *  used only to cast Etali (the Spirit Guides, Lion's Eye Diamond: candidates.ts), and the cards this deck plays for
+ *  a combo it does not model yet. */
 export const HOLD = new Set([
   'Lightning Bolt',
   'Pyrokinesis',
@@ -77,7 +87,6 @@ export const HOLD = new Set([
   'Underworld Breach',
   'Metamorphosis',
   'Open the Omenpaths',
-  'Strike It Rich',
 ]);
 
 // (not the rocks and the held cards: the engine finds a rock by its text only when no deck claims the card)
@@ -89,6 +98,5 @@ C.registerKnown([
   DESPERATE_RITUAL,
   RITE_OF_FLAME,
   GEOSURGE,
-  'Wild Cantor',
   'Noxious Revival',
 ]);

@@ -97,6 +97,13 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    names: ['Strike It Rich'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its flashback ({2}{R}) is not modelled (castWithFlashback is Deep Analysis's).
+    resolve(game) {
+      game.createTokens(TREASURE);
+    },
+  },
+  {
     names: ["Brass's Bounty"],
     resolve(game) {
       game.createTokens(TREASURE, game.landsOnBattlefield().length);

@@ -150,6 +150,54 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
 
   {
     const game = fiveColourGame();
+    putOnBattlefield(game, 'Tinder Wall').sick = true;
+    check(
+      'Tinder Wall: sacrificed for {R}{R} the turn it enters (no {T} in the cost)',
+      [pays(game, '{R}{R}'), battlefieldNames(game), names(game.graveyard)],
+      [true, [], ['Tinder Wall']],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    putOnBattlefield(game, 'Birds of Paradise').sick = true;
+    putOnBattlefield(game, 'Wild Cantor').sick = true;
+    check(
+      'Wild Cantor: sacrificed for one mana of any colour the turn it enters; Birds of Paradise, summoning sick, makes none',
+      [pays(game, '{B}'), battlefieldNames(game), pays(game, '{G}')],
+      [true, ['Birds of Paradise'], false],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.colors = ['R', 'G'];
+    const diamond = putOnBattlefield(game, "Lion's Eye Diamond");
+    game.hand = [C.get('Force of Will'), C.get('Volcanic Island')];
+    const isPaymentSource = game.manaSourceKind(diamond) !== null;
+    game.activateAbility(diamond, 'mana');
+    check(
+      "Lion's Eye Diamond: no source for a payment; activated, the hand is discarded and it is sacrificed for {R}{R}{R}",
+      [
+        isPaymentSource,
+        game.hand.length,
+        names(game.graveyard).sort(),
+        game.pool.R,
+      ],
+      [false, 0, ['Force of Will', "Lion's Eye Diamond", 'Volcanic Island'], 3],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    game.resolve(C.get('Strike It Rich'));
+    check('Strike It Rich: a Treasure', battlefieldNames(game), [
+      TREASURE.name,
+    ]);
+  }
+
+  {
+    const game = fiveColourGame();
     game.hand = [C.get('Force of Will'), C.get('Volcanic Island')];
     const mox = putOnBattlefield(game, 'Chrome Mox');
     enterTriggerOfCommonCard(game, mox);
