@@ -452,6 +452,23 @@ export function runEtaliTests(): boolean {
       ],
       [true, 1],
     );
+    const waitsForDualcaster = board([], ['Twinflame'], [], undefined, []);
+    waitsForDualcaster.library = repeatName('Forest', 20).map((name) =>
+      C.get(name),
+    );
+    etaliEnters(waitsForDualcaster);
+    waitsForDualcaster.library.push(C.get(DUALCASTER_MAGE));
+    const isCloneOnEtaliOffered = () =>
+      buildCandidates(waitsForDualcaster, false).some(
+        (candidate) => candidate.score === 75,
+      );
+    const withOneCloneSpell = isCloneOnEtaliOffered();
+    waitsForDualcaster.hand.push(C.get('Heat Shimmer'));
+    check(
+      'Dualcaster Mage still in the library: the last clone spell waits for it, a second one may copy Etali',
+      [withOneCloneSpell, isCloneOnEtaliOffered()],
+      [false, true],
+    );
     const keptForLoop = board([], ['Twinflame', DUALCASTER_MAGE]);
     etaliEnters(keptForLoop);
     check(
@@ -623,6 +640,26 @@ export function runEtaliTests(): boolean {
       "Lion's Eye Diamond is not used while the hand holds Food Chain",
       etaliPlay(holdingFoodChain),
       undefined,
+    );
+  }
+  {
+    const game = board(
+      ['Birds of Paradise'],
+      ['Eldritch Evolution', 'Twinflame'],
+      [],
+      repeatName('Forest', 4),
+    );
+    game.library = [DUALCASTER_MAGE, 'Birds of Paradise'].map((name) =>
+      C.get(name),
+    );
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Eldritch Evolution never fetches Dualcaster Mage (it would enter, of no use to the loop)',
+      [
+        game.isOnBattlefield(DUALCASTER_MAGE),
+        game.isOnBattlefield('Birds of Paradise'),
+      ],
+      [false, true],
     );
   }
   {
