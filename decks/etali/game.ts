@@ -20,6 +20,7 @@ import {
   GEOSURGE,
   HELLKITE_COURSER,
   IMPERIAL_RECRUITER,
+  LOOP_PIECES,
   MANAMORPHOSE,
   RITE_OF_FLAME,
   SQUEE,
@@ -38,6 +39,7 @@ import {
   HASTY_CLONE_SPELLS,
   dualcasterLoop,
 } from '../../engine/card-rules/dualcaster-and-clone-spells';
+import { JAXIS, RIONYA } from '../../engine/card-rules/hasty-token-copies';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 
@@ -45,6 +47,10 @@ import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 const RECRUITER_MAX_POWER = 2;
 /** The combo pieces a tutor fetches first (Food Chain wins games), the one the deck lacks. */
 const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
+/** The creatures that copy Etali each turn (Rionya: at each combat; Jaxis: {R}, a discard). */
+const ETALI_COPIERS = [RIONYA, JAXIS];
+/** A loop piece's value when we choose a card to discard: above every other card. */
+const LOOP_PIECE_DISCARD_VALUE = 100;
 
 export class EtaliGame extends CreatureDeckGame {
   override colors = ['R', 'G'];
@@ -188,6 +194,8 @@ export class EtaliGame extends CreatureDeckGame {
     ]
       .filter((missing) => missing.length)
       .sort((first, second) => first.length - second.length);
+    const etaliCopier = this.etaliCopierToTutor(lines, allowed);
+    if (etaliCopier) return etaliCopier;
     for (const missing of lines)
       for (const isPiece of missing) {
         const piece = this.library.find(
@@ -196,6 +204,40 @@ export class EtaliGame extends CreatureDeckGame {
         if (piece) return piece;
       }
     return super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** The primer's Worldly Tutor line: with Etali out and no loop one piece short, Rionya (or else Jaxis) for an Etali
+   *  copy each turn, unless we already hold one. Null otherwise. */
+  private etaliCopierToTutor(
+    linesMissingPieces: ((card: CardDef) => boolean)[][],
+    allowed: (card: CardDef) => boolean,
+  ): CardDef | null {
+    if (!this.config.tutor_etali_copiers || !this.isOnBattlefield(ETALI))
+      return null;
+    if (linesMissingPieces.some((missing) => missing.length <= 1)) return null;
+    if (ETALI_COPIERS.some((name) => this.hasPiece(name))) return null;
+    for (const name of ETALI_COPIERS) {
+      const copier = this.library.find(
+        (card) => card.name === name && allowed(card),
+      );
+      if (copier) return copier;
+    }
+    return null;
+  }
+
+  /** A loop piece is the last card we discard (Jaxis's cost, the hand size at the end of the turn). */
+  override discardValue(card: CardDef): number {
+    return LOOP_PIECES.includes(card.name)
+      ? LOOP_PIECE_DISCARD_VALUE
+      : super.discardValue(card);
+  }
+
+  /** The creature Jaxis and Rionya copy: Etali (another enter trigger), else the engine's pick. */
+  override creatureToMakeTokenCopyOf(source: Permanent): Permanent | null {
+    const etali = this.findPermanent(ETALI);
+    return etali && etali !== source
+      ? etali
+      : super.creatureToMakeTokenCopyOf(source);
   }
 
   /** The Food Chain line's pieces we hold neither on the battlefield nor in hand. */

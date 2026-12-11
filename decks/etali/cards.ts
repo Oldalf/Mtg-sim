@@ -6,8 +6,20 @@ import {
   FOOD_CHAIN,
   SQUEE,
 } from '../../engine/card-rules/etali-and-food-chain';
+import {
+  DUALCASTER_MAGE,
+  HASTY_CLONE_SPELLS,
+} from '../../engine/card-rules/dualcaster-and-clone-spells';
+import { JAXIS, RIONYA } from '../../engine/card-rules/hasty-token-copies';
 
-export { ETALI, FOOD_CHAIN, SQUEE };
+export { ETALI, FOOD_CHAIN, JAXIS, RIONYA, SQUEE };
+/** The cards of the two loops: never discarded or thrown away while another card can go. */
+export const LOOP_PIECES = [
+  FOOD_CHAIN,
+  SQUEE,
+  DUALCASTER_MAGE,
+  ...HASTY_CLONE_SPELLS,
+];
 export const IMPERIAL_RECRUITER = 'Imperial Recruiter';
 export const HELLKITE_COURSER = 'Hellkite Courser';
 export const ELDRITCH_EVOLUTION = 'Eldritch Evolution';
@@ -71,7 +83,8 @@ export const VALUE: Record<string, number> = {
   'Tinder Wall': 70,
   'Eternal Witness': 66,
   'The One Ring': 72,
-  'Jaxis, the Troublemaker': 62,
+  [JAXIS]: 62,
+  [RIONYA]: 70,
   'Dualcaster Mage': 60,
   Fury: 68,
 };

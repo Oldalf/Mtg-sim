@@ -7,7 +7,11 @@
  * again, and so on: endless hasty 2/2s. It is not played step by step: dualcasterLoop says it can be done, and a deck
  * declares what it wins with it (an attack, so before combat).
  */
-import { CardDef, Cost, makeTokenCopy } from '../cards/cards';
+import { CardDef, Cost } from '../cards/cards';
+import {
+  makeHastyCopiesUntilEndStep,
+  removeHastyCopies,
+} from './hasty-token-copies';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { firstMax } from '../util/lists';
@@ -62,28 +66,10 @@ export const DUALCASTER_AND_CLONE_SPELLS: CardRules[] = [
     // sacrifice it: no death triggers).
     resolve(game, spell) {
       const target = creatureToCopy(game);
-      if (!target) return;
-      const copy = makeTokenCopy(target.card, {
-        power: target.card.power,
-        toughness: target.card.toughness,
-      });
-      game.say(spell, 'makes a hasty token copy of', target.card);
-      const tokens = game.createTokens(copy);
-      if (copy.types.has('legendary')) {
-        // its enter trigger has run; the legend rule puts the copy away, and we keep the original
-        game.say('  the legend rule: the copy of', target.card, 'goes');
-        for (const token of tokens) game.takeFromBattlefieldIfThere(token);
-        return;
-      }
-      for (const token of tokens)
-        game.giveUntilEndOfTurn(token, { keywords: ['haste'] });
-      game.atBeginningOfNextEndStep(spell, copy);
+      if (target) makeHastyCopiesUntilEndStep(game, spell, target);
     },
     atNextEndStep(game, copy) {
-      for (const token of game.battlefield.filter(
-        (permanent) => permanent.card === copy,
-      ))
-        game.takeFromBattlefieldIfThere(token);
+      removeHastyCopies(game, copy);
     },
   },
 ];

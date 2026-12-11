@@ -364,6 +364,8 @@ export abstract class GameCore<S = unknown> {
   /** The creature spells we cast this turn (Radagast) and the life we gained (Ob Nixilis, the Ascended), counted from
    *  after our upkeep. The life count starts again with each other player's turn too (startOfOtherPlayersTurn). */
   creatureSpellsCastThisTurn = 0;
+  /** The instant and sorcery spells we cast this turn (Rionya, Fire Dancer). */
+  instantsAndSorceriesCastThisTurn = 0;
   lifeGainedThisTurn = 0;
   /** Natural Affinity: every land is a 2/2 creature until end of turn (beginNextTurn clears it). */
   areAllLandsCreaturesThisTurn = false;
@@ -1123,6 +1125,19 @@ export abstract class GameCore<S = unknown> {
    *  Default: none (an exchange loses both cards' own abilities). */
   creatureToExchangeTextBoxWith(_deadpool: Permanent): Permanent | null {
     return null;
+  }
+  /** The other creature of ours a hasty token copy is made of (Jaxis, the Troublemaker; Rionya, Fire Dancer), or null
+   *  for none. Default: the one we value most on the battlefield; a legendary one only when there is no other (its
+   *  copy is put away by the legend rule once its enter trigger has run). */
+  creatureToMakeTokenCopyOf(source: Permanent): Permanent | null {
+    const others = this.creatures().filter((creature) => creature !== source);
+    const nonlegendary = others.filter(
+      (creature) => !creature.card.types.has('legendary'),
+    );
+    const candidates = nonlegendary.length ? nonlegendary : others;
+    return candidates.length
+      ? firstMax(candidates, (creature) => this.battlefieldValue(creature.card))
+      : null;
   }
   /** The other creature of ours this one becomes a copy of (Aurora Shifter's {E}{E}), or null not to. Default: the
    *  nonlegendary one we value most on the battlefield, if it is worth more than the source. */
@@ -2351,6 +2366,7 @@ export abstract class GameCore<S = unknown> {
     // "once each turn" is each player's turn (Twilight Diviner, Baron Bertram)
     this.onceEachTurnUsed = [];
     this.creatureSpellsCastThisTurn = 0;
+    this.instantsAndSorceriesCastThisTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.opponentLifeAtTurnStart = this.life.slice();
   }
@@ -2368,6 +2384,7 @@ export abstract class GameCore<S = unknown> {
   }
 
   onCastInstantOrSorcery(fromGraveyard: boolean): void {
+    this.instantsAndSorceriesCastThisTurn += 1;
     triggerOnInstantOrSorceryCast(this, fromGraveyard);
   }
 
@@ -2575,6 +2592,7 @@ export abstract class GameCore<S = unknown> {
     startOurTurn(this);
     this.opponentLifeAtTurnStart = this.life.slice();
     this.creatureSpellsCastThisTurn = 0;
+    this.instantsAndSorceriesCastThisTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.creaturesDiedThisTurn = 0;
     this.hasCreatedTokenThisTurn = false;

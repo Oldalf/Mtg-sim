@@ -21,6 +21,8 @@ import {
   FOOD_CHAIN,
   HELLKITE_COURSER,
   IMPERIAL_RECRUITER,
+  JAXIS,
+  RIONYA,
   SQUEE,
 } from '../cards';
 
@@ -265,6 +267,102 @@ export function runEtaliTests(): boolean {
         hasRingCandidate(),
       ],
       [true, [1, 1, true], 3, 2, false],
+    );
+  }
+
+  // ---------------------------------------------------------------- Jaxis and Rionya copy Etali
+  {
+    const game = board([ETALI, JAXIS], ['Forest', FOOD_CHAIN]);
+    // (the copy's trigger exiles our library down to a nonland card: Sol Ring, cast free)
+    game.library = ['Sol Ring', ...repeatName('Forest', 20)].map((name) =>
+      C.get(name),
+    );
+    const librariesBefore = game.opponentLibrarySizes.slice();
+    const jaxisCandidate = buildCandidates(game, false).find(
+      (candidate) => candidate.score === 78,
+    );
+    const activated = jaxisCandidate?.action() ?? false;
+    check(
+      'Jaxis copies Etali ({R}, discard the Forest, never Food Chain): the copy exiles from every library, the legend rule leaves one Etali, the copy dies and draws a card',
+      [
+        activated,
+        game.opponentLibrarySizes.every(
+          (size, slot) => size < librariesBefore[slot],
+        ),
+        namesOnBattlefield(game).filter((name) => name === ETALI).length,
+        game.graveyard.map((card) => card.name),
+        game.hand.length,
+        game.hand.some((card) => card.name === FOOD_CHAIN),
+      ],
+      [true, true, 1, ['Forest'], 2, true],
+    );
+  }
+  {
+    const game = board([ETALI, JAXIS], [FOOD_CHAIN, 'Twinflame']);
+    check(
+      'Jaxis does not copy Etali when the hand holds only loop pieces',
+      buildCandidates(game, false).some((candidate) => candidate.score === 78),
+      false,
+    );
+  }
+  {
+    const game = board(['Birds of Paradise', JAXIS], ['Forest']);
+    const jaxis = game.findPermanent(JAXIS)!;
+    game.activateAbility(jaxis, 'copy');
+    const birdsAfterCopy = namesOnBattlefield(game).filter(
+      (name) => name === 'Birds of Paradise',
+    ).length;
+    game.runDelayedTriggersAtEndStep();
+    check(
+      'Jaxis copies a nonlegendary creature: a hasty token until the end step, then it is sacrificed and draws a card',
+      [
+        birdsAfterCopy,
+        namesOnBattlefield(game).filter((name) => name === 'Birds of Paradise')
+          .length,
+        game.hand.length,
+      ],
+      [2, 1, 1],
+    );
+  }
+  {
+    const game = board([ETALI, RIONYA]);
+    game.instantsAndSorceriesCastThisTurn = 2;
+    const librariesBefore = game.opponentLibrarySizes.slice();
+    const rionya = game.findPermanent(RIONYA)!;
+    rulesOf(rionya.card)!.onBeginningOfCombat!(game, rionya);
+    check(
+      'Rionya at the beginning of combat, two instants cast: three copies of Etali, three more triggers (each library loses 3+), one Etali left',
+      [
+        game.opponentLibrarySizes.every(
+          (size, slot) => librariesBefore[slot] - size >= 3,
+        ),
+        namesOnBattlefield(game).filter((name) => name === ETALI).length,
+      ],
+      [true, 1],
+    );
+  }
+  {
+    const tutorTarget = (
+      battlefield: string[],
+      hand: string[],
+      setting = 1,
+    ) => {
+      const game = board(battlefield, hand);
+      game.config.tutor_etali_copiers = setting;
+      game.library = [SQUEE, RIONYA, JAXIS, 'Forest'].map((name) =>
+        C.get(name),
+      );
+      return game.tutorTarget(() => true, false)?.name;
+    };
+    check(
+      'Tutors with Etali out: Rionya when no loop is one piece short; Squee when Food Chain is in hand; a loop piece with the setting off; a loop piece when Rionya is already in hand',
+      [
+        tutorTarget([ETALI], []),
+        tutorTarget([ETALI], [FOOD_CHAIN]),
+        tutorTarget([ETALI], [], 0),
+        tutorTarget([ETALI], [RIONYA]),
+      ],
+      [RIONYA, SQUEE, SQUEE, SQUEE],
     );
   }
 

@@ -5,7 +5,9 @@ import {
   FOOD_CHAIN,
   HELLKITE_COURSER,
   HOLD,
+  JAXIS,
   JESKAS_WILL,
+  LOOP_PIECES,
   LIONS_EYE_DIAMOND,
   RITUALS,
   RITUAL_MANA,
@@ -25,6 +27,10 @@ import {
   dualcasterLoop,
 } from '../../engine/card-rules/dualcaster-and-clone-spells';
 import { Candidate } from '../../engine/game/game-types';
+import {
+  abilityOfPermanent,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
 
 /** The loop wins the game: the top score. */
 const LOOP_SCORE = 200;
@@ -42,8 +48,8 @@ const THE_ONE_RING_SCORE = 90;
 const MOST_BURDEN_COUNTERS = 4;
 /** Wheel of Fortune is cast when the hand holds at most this many other cards. */
 const MOST_CARDS_THROWN_AWAY_BY_WHEEL = 2;
-/** The cards of the two loops: Wheel of Fortune never throws one away. */
-const LOOP_PIECES = [FOOD_CHAIN, SQUEE, DUALCASTER_MAGE, ...HASTY_CLONE_SPELLS];
+/** Jaxis copies Etali for {R} and a discard: another enter trigger, and a card back when the copy goes. */
+const JAXIS_COPIES_ETALI_SCORE = 78;
 
 export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
@@ -73,6 +79,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   addSqueeFromGraveyard(game, add);
   addJeskasWillWithEtaliOut(game, add);
   addTheOneRingDraw(game, add);
+  addJaxisCopiesEtali(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (
@@ -150,6 +157,27 @@ function addTheOneRingDraw(
     add(THE_ONE_RING_SCORE, new Cost(), false, () =>
       game.activateAbility(ring, 'draw'),
     );
+}
+
+/** Jaxis copies Etali: only when the card it discards is not a loop piece (game.discardValue keeps those). */
+function addJaxisCopiesEtali(
+  game: EtaliGame,
+  add: (
+    score: number,
+    cost: Cost,
+    isInstantOrSorcery: boolean,
+    action: () => boolean,
+  ) => void,
+): void {
+  const jaxis = game.findPermanent(JAXIS);
+  const etali = game.findPermanent(ETALI);
+  if (!jaxis || !etali) return;
+  const ability = abilityOfPermanent(game, jaxis, 'copy');
+  if (!ability || !canActivateAbility(game, jaxis, ability, [etali])) return;
+  if (game.hand.every((card) => LOOP_PIECES.includes(card.name))) return;
+  add(JAXIS_COPIES_ETALI_SCORE, Cost.parse('{R}'), false, () =>
+    game.activateAbility(jaxis, 'copy', [etali]),
+  );
 }
 
 /** Tutors and cantrips are worth casting at once (they find the combo or cost nothing); the rest of the instants and
