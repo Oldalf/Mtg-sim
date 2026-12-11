@@ -519,6 +519,30 @@ export function get(name: string): CardDef {
   return card;
 }
 
+/** The back faces made so far (backFaceOf), each with its front face. */
+const FRONT_OF_BACK_FACE = new Map<CardDef, CardDef>();
+const BACK_FACE_OF_FRONT = new Map<CardDef, CardDef>();
+
+/** A modal double-faced card's back face when it is not a land (Birgi's Harnfel, Horn of Bounty): a card of its own,
+ *  cast instead of the front (GameCore.castBackFace). Null for any other card. Off the battlefield it is the front
+ *  again (frontOfBackFace). */
+export function backFaceOf(card: CardDef): CardDef | null {
+  const known = BACK_FACE_OF_FRONT.get(card);
+  if (known) return known;
+  const cardData = cardDatabase()[card.name];
+  const back = cardData?.back;
+  if (cardData?.layout !== 'modal_dfc' || !back || card.mdfcLand) return null;
+  const backFace = new CardDef(back.name, { ...back });
+  BACK_FACE_OF_FRONT.set(card, backFace);
+  FRONT_OF_BACK_FACE.set(backFace, card);
+  return backFace;
+}
+
+/** The front face of a back face made by backFaceOf, or null for any other card. */
+export function frontOfBackFace(card: CardDef): CardDef | null {
+  return FRONT_OF_BACK_FACE.get(card) ?? null;
+}
+
 /** "Cycling {2}" in the card's text: the cost, or null if it has no cycling (landcycling is not cycling). */
 export function cyclingCost(card: CardDef): Cost | null {
   const match = card.oracle.match(/(?:^|\n)Cycling ((?:\{[^}]+\})+)/);

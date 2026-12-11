@@ -152,6 +152,7 @@ export function beginNextTurn(game: GameCore): void {
   }
   endCombatForOurCreatures(game);
   game.pool = emptyPool();
+  game.redManaKeptUntilEndOfTurn = 0;
   game.highTidesThisTurn = game.muck = 0;
   game.isEnergybendingActive = false;
   game.areAllLandsCreaturesThisTurn = false;
@@ -171,10 +172,12 @@ export function beginNextTurn(game: GameCore): void {
 
 /** See GameCore.enterStep. */
 export function moveToStep(game: GameCore, step: TurnStep): void {
-  const manaLost = Object.values(game.pool).reduce(
-    (total, amount) => total + amount,
-    0,
-  );
+  // Birgi's red mana stays until the end of the turn (as much of it as is still in the pool)
+  const redManaKept = Math.min(game.pool.R, game.redManaKeptUntilEndOfTurn);
+  game.redManaKeptUntilEndOfTurn = redManaKept;
+  const manaLost =
+    Object.values(game.pool).reduce((total, amount) => total + amount, 0) -
+    redManaKept;
   const manaBecomesRed = manaLost > 0 && isUnspentManaKeptAsRed(game);
   if (manaBecomesRed)
     game.say(
@@ -185,7 +188,7 @@ export function moveToStep(game: GameCore, step: TurnStep): void {
       `${manaLost} mana left in the pool is lost at the end of ${game.step}`,
     );
   game.pool = emptyPool();
-  if (manaBecomesRed) game.pool.R = manaLost;
+  game.pool.R = redManaKept + (manaBecomesRed ? manaLost : 0);
   const isOurMainPhase =
     (step === 'main1' || step === 'main2') && game.isOurTurn();
   if (isOurMainPhase && game.colourlessManaAtNextMainPhase > 0) {

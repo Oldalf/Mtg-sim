@@ -1,4 +1,4 @@
-﻿/**
+/**
  * What a card does, one object per card: the engine owns the rules, the deck owns the choices. A rule calls the game's
  * choice methods (cardValue, returnToHandValue, chooseLandToFetch, tutorTarget...) wherever the card asks its
  * controller to choose, so the deck decides without knowing how the card works.
@@ -59,6 +59,7 @@ import { FREE_CASTS } from './free-casts';
 import { ETALI_AND_FOOD_CHAIN } from './etali-and-food-chain';
 import { DUALCASTER_AND_CLONE_SPELLS } from './dualcaster-and-clone-spells';
 import { HASTY_TOKEN_COPIERS } from './hasty-token-copies';
+import { BIRGI_AND_HARNFEL } from './birgi-and-harnfel';
 import { FLASH } from './flash';
 import { AIRBEND } from './airbend';
 import { PREPARED } from './prepared';
@@ -635,6 +636,7 @@ for (const rules of [
   ...ETALI_AND_FOOD_CHAIN,
   ...DUALCASTER_AND_CLONE_SPELLS,
   ...HASTY_TOKEN_COPIERS,
+  ...BIRGI_AND_HARNFEL,
   ...FLASH,
   ...AIRBEND,
   ...PREPARED,

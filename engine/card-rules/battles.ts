@@ -24,9 +24,11 @@ export const AWAKENED_SKYCLAVE = new CardDef('Awakened Skyclave', {
   keywords: ['Vigilance', 'Haste'],
 } as never);
 
-/** The card a transformed card is again once it leaves the battlefield. */
+/** The card a transformed card, or a modal double-faced card cast as its back face, is again once it leaves the
+ *  battlefield. */
 export function frontFaceOf(card: CardDef): CardDef {
-  return card === AWAKENED_SKYCLAVE ? C.get(INVASION_OF_ZENDIKAR) : card;
+  if (card === AWAKENED_SKYCLAVE) return C.get(INVASION_OF_ZENDIKAR);
+  return C.frontOfBackFace(card) ?? card;
 }
 
 /** A battle's last defense counter is gone: it is defeated (its rule's whenDefeated, else it goes to the

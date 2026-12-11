@@ -17,8 +17,11 @@ import { MULLIGAN } from '../mulligan';
 import { keepsHand } from '../../../engine/game/mulligan';
 import { DUALCASTER_MAGE } from '../../../engine/card-rules/dualcaster-and-clone-spells';
 import {
+  BIRGI,
   ETALI,
+  ETERNAL_WITNESS,
   FOOD_CHAIN,
+  HARNFEL,
   HELLKITE_COURSER,
   IMPERIAL_RECRUITER,
   JAXIS,
@@ -920,6 +923,121 @@ export function runEtaliTests(): boolean {
       'Wild Cantor ({R/G}): castable with one red mana',
       game.canPay(game.effectiveCost(C.get('Wild Cantor'))),
       true,
+    );
+  }
+
+  // ---------------------------------------------------------------- Birgi // Harnfel, Eternal Witness copied
+  {
+    const game = board([BIRGI], ['Lightning Bolt'], [], ['Mountain']);
+    game.enterStep('main1');
+    game.castInstantOrSorcery(C.get('Lightning Bolt'));
+    game.pool.G += 1;
+    const redAfterBolt = game.pool.R;
+    game.enterStep('combat');
+    check(
+      "Birgi: a spell cast adds {R}; as the step ends only Birgi's {R} stays (the {G} is lost)",
+      [redAfterBolt, game.pool.R, game.pool.G],
+      [1, 1, 0],
+    );
+    game.pool.R = 0;
+    game.enterStep('main2');
+    game.pool.R += 1;
+    game.enterStep('end');
+    check(
+      "Birgi's {R} spent: other red mana is not kept as the step ends",
+      game.pool.R,
+      0,
+    );
+  }
+  {
+    const faceCast = (setting: number, lands: number) => {
+      const game = board([], [BIRGI], [], repeatName('Mountain', lands));
+      game.config.birgi_face = setting;
+      const play = buildCandidates(game, false).find(
+        (candidate) => candidate.score === 60,
+      );
+      play?.action();
+      return [BIRGI, HARNFEL].filter((name) => game.isOnBattlefield(name));
+    };
+    check(
+      'Birgi // Harnfel: setting 2 casts Harnfel with five mana and Birgi with three; setting 0 Birgi, setting 1 Harnfel',
+      [faceCast(2, 5), faceCast(2, 3), faceCast(0, 5), faceCast(1, 5)],
+      [[HARNFEL], [BIRGI], [BIRGI], [HARNFEL]],
+    );
+  }
+  {
+    const game = board([HARNFEL], ['Fury', FOOD_CHAIN]);
+    game.library = ['Sol Ring', 'Mountain', ...repeatName('Forest', 20)].map(
+      (name) => C.get(name),
+    );
+    const dig = buildCandidates(game, false).find(
+      (candidate) => candidate.score === 25,
+    );
+    dig?.action();
+    check(
+      'Harnfel digs: Fury discarded (never Food Chain), the top two to play this turn',
+      [
+        game.graveyard.map((card) => card.name),
+        game.hand.map((card) => card.name).sort(),
+      ],
+      [['Fury'], [FOOD_CHAIN, 'Mountain', 'Sol Ring']],
+    );
+    check(
+      'Harnfel: the cards it exiled are never discarded for its cost (only Food Chain is left: no dig)',
+      [
+        game.cardToDiscardForCost()?.name,
+        buildCandidates(game, false).some(
+          (candidate) => candidate.score === 25,
+        ),
+      ],
+      [FOOD_CHAIN, false],
+    );
+    game.endTurn();
+    check(
+      'Harnfel: the cards not played are exiled at the end of the turn',
+      game.hand.map((card) => card.name),
+      [FOOD_CHAIN],
+    );
+  }
+  {
+    const lowLibrary = board([HARNFEL], ['Fury']);
+    lowLibrary.library = repeatName('Forest', 15).map((name) => C.get(name));
+    const noMana = board([HARNFEL], ['Fury'], [], []);
+    noMana.landPlayed = true;
+    const digs = (game: EtaliGame) =>
+      buildCandidates(game, false).some((candidate) => candidate.score === 25);
+    check(
+      'Harnfel stops with 15 cards left in the library, and with no mana and no land drop left',
+      [digs(lowLibrary), digs(noMana)],
+      [false, false],
+    );
+  }
+  {
+    const game = board(
+      [ETERNAL_WITNESS],
+      ['Twinflame', 'Heat Shimmer'],
+      [FOOD_CHAIN, 'Sol Ring'],
+    );
+    const cloneOnWitness = buildCandidates(game, false).find(
+      (candidate) => candidate.score === 77,
+    );
+    cloneOnWitness?.action();
+    check(
+      'Food Chain in the graveyard: a clone spell copies Eternal Witness, and the copy returns Food Chain (not Sol Ring)',
+      [!!cloneOnWitness, game.hand.some((card) => card.name === FOOD_CHAIN)],
+      [true, true],
+    );
+    const nothingToReturn = board(
+      [ETERNAL_WITNESS],
+      ['Twinflame', 'Heat Shimmer'],
+      ['Sol Ring'],
+    );
+    check(
+      'No loop piece in the graveyard: no clone spell on Eternal Witness',
+      buildCandidates(nothingToReturn, false).some(
+        (candidate) => candidate.score === 77,
+      ),
+      false,
     );
   }
   return allPassed;

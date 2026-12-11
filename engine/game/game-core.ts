@@ -366,6 +366,9 @@ export abstract class GameCore<S = unknown> {
   creatureSpellsCastThisTurn = 0;
   /** The instant and sorcery spells we cast this turn (Rionya, Fire Dancer). */
   instantsAndSorceriesCastThisTurn = 0;
+  /** The red mana in the pool that is not lost as steps end, until the end of the turn (Birgi's: moveToStep keeps up
+   *  to this much red). */
+  redManaKeptUntilEndOfTurn = 0;
   lifeGainedThisTurn = 0;
   /** Natural Affinity: every land is a 2/2 creature until end of turn (beginNextTurn clears it). */
   areAllLandsCreaturesThisTurn = false;
@@ -2367,6 +2370,7 @@ export abstract class GameCore<S = unknown> {
     this.onceEachTurnUsed = [];
     this.creatureSpellsCastThisTurn = 0;
     this.instantsAndSorceriesCastThisTurn = 0;
+    this.redManaKeptUntilEndOfTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.opponentLifeAtTurnStart = this.life.slice();
   }
@@ -2407,6 +2411,40 @@ export abstract class GameCore<S = unknown> {
       return false;
     permanentSpellCastTriggers(this, card, manaSpent);
     return true;
+  }
+  /** Casts a modal double-faced card from hand as its back face (C.backFaceOf: Harnfel, Horn of Bounty). */
+  castBackFace(card: CardDef): boolean {
+    const backFace = C.backFaceOf(card);
+    const index = this.hand.indexOf(card);
+    if (!backFace || index < 0) return false;
+    this.turnCardInHand(index, backFace);
+    if (this.castPerm(backFace)) return true;
+    this.turnCardInHand(index, card);
+    return false;
+  }
+  /** The card in hand at `index` shows its other face (castBackFace), for the log too. */
+  private turnCardInHand(index: number, face: CardDef): void {
+    this.moveRecorder?.noteCardLeft(this.hand[index], 'hand');
+    this.hand[index] = face;
+    this.moveRecorder?.noteCardArrived(face, 'hand');
+  }
+  /** The card we discard to pay a cost (Jaxis, Harnfel): the least wanted in hand (discardValue), never one we may
+   *  play this turn only (in the real game it waits in exile), or null when there is none. */
+  cardToDiscardForCost(): CardDef | null {
+    const discardable = this.hand.filter(
+      (card) => !this.cardsPlayableThisTurnOnly.includes(card),
+    );
+    return discardable.length
+      ? firstMin(discardable, (card) => this.discardValue(card))
+      : null;
+  }
+  /** Discards cardToDiscardForCost (the caller checked there is one). */
+  discardCardForCost(): void {
+    const discarded = this.cardToDiscardForCost();
+    if (!discarded) return;
+    this.moveCard(discarded, 'hand', 'graveyard');
+    this.say('  discard', discarded);
+    this.podAnnounceDiscards(1);
   }
   /** Casts a permanent card from our graveyard (graveyard-casting.ts checks the permission first). */
   castPermFromGraveyard(card: CardDef): boolean {
@@ -2593,6 +2631,7 @@ export abstract class GameCore<S = unknown> {
     this.opponentLifeAtTurnStart = this.life.slice();
     this.creatureSpellsCastThisTurn = 0;
     this.instantsAndSorceriesCastThisTurn = 0;
+    this.redManaKeptUntilEndOfTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.creaturesDiedThisTurn = 0;
     this.hasCreatedTokenThisTurn = false;
@@ -2647,6 +2686,7 @@ export abstract class GameCore<S = unknown> {
   /** Cards exiled that we may play this turn only (Jeska's Will): in hand until the end of the turn, then exiled. */
   cardsPlayableThisTurnOnly: CardDef[] = [];
   endTurn(): void {
+    this.redManaKeptUntilEndOfTurn = 0;
     for (const card of this.cardsPlayableThisTurnOnly)
       if (this.hand.includes(card)) this.moveCard(card, 'hand', 'exile');
     this.cardsPlayableThisTurnOnly = [];

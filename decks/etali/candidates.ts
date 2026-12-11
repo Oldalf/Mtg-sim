@@ -1,8 +1,11 @@
 /** Everything Etali's AI may do now, with a score each (higher first). */
 import {
+  BIRGI,
   ELDRITCH_EVOLUTION,
   ETALI,
+  ETERNAL_WITNESS,
   FOOD_CHAIN,
+  HARNFEL,
   HELLKITE_COURSER,
   HOLD,
   JAXIS,
@@ -19,7 +22,7 @@ import {
   WHEEL_OF_FORTUNE,
 } from './cards';
 import type { EtaliGame } from './game';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef, Cost, backFaceOf } from '../../engine/cards/cards';
 import { hasFoodChainSqueeLoop } from '../../engine/card-rules/etali-and-food-chain';
 import {
   DUALCASTER_MAGE,
@@ -50,16 +53,28 @@ const MOST_BURDEN_COUNTERS = 4;
 const MOST_CARDS_THROWN_AWAY_BY_WHEEL = 2;
 /** Jaxis copies Etali for {R} and a discard: another enter trigger, and a card back when the copy goes. */
 const JAXIS_COPIES_ETALI_SCORE = 78;
+/** A clone spell on Eternal Witness: its copy returns Food Chain or Dualcaster Mage from the graveyard. Above a clone
+ *  spell on Etali: the loop piece wins the game. */
+const CLONE_WITNESS_SCORE = 77;
+/** Harnfel digs two cards for one discarded: the last thing done, with the mana left over. */
+const HARNFEL_DIG_SCORE = 25;
+/** Harnfel stops digging when the library is down to this many cards (Etali exiles ours too). */
+const FEWEST_LIBRARY_CARDS_FOR_HARNFEL = 15;
+/** Harnfel digs only with at least this much mana left to play what it exiles (or a land drop). */
+const LEAST_MANA_FOR_HARNFEL = 2;
+
+type AddCandidate = (
+  score: number,
+  cost: Cost,
+  isInstantOrSorcery: boolean,
+  action: () => boolean,
+  rock?: CardDef,
+) => void;
 
 export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
-  const add = (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-    rock?: CardDef,
-  ) => candidates.push({ score, cost, isInstantOrSorcery, action, rock });
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action, rock) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action, rock });
 
   if (hasFoodChainSqueeLoop(game))
     add(LOOP_SCORE, new Cost(), false, () => game.goForTheLoop());
@@ -67,6 +82,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const loop = main2 ? null : dualcasterLoop(game);
   if (loop)
     add(LOOP_SCORE, loop.cost, true, () => game.goForTheDualcasterLoop());
+  addCloneSpellOnEternalWitness(game, add);
   addCloneSpellOnEtali(game, add);
   for (const commander of game.command.slice())
     add(
@@ -80,11 +96,14 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   addJeskasWillWithEtaliOut(game, add);
   addTheOneRingDraw(game, add);
   addJaxisCopiesEtali(game, add);
+  addBirgiOrHarnfel(game, add);
+  addHarnfelDig(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (
       seenNames.has(card.name) ||
       card.land !== null ||
+      card.name === BIRGI ||
       HOLD.has(card.name) ||
       RITUALS.has(card.name) ||
       HASTY_CLONE_SPELLS.includes(card.name) ||
@@ -143,15 +162,7 @@ function isWheelWorthCasting(game: EtaliGame): boolean {
 
 /** The One Ring: tap it to draw (one more card each time), until the burden's life loss at each upkeep would grow
  *  past MOST_BURDEN_COUNTERS. */
-function addTheOneRingDraw(
-  game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
-): void {
+function addTheOneRingDraw(game: EtaliGame, add: AddCandidate): void {
   const ring = game.findPermanent(THE_ONE_RING);
   if (ring && !ring.tapped && (ring.otherCounters ?? 0) < MOST_BURDEN_COUNTERS)
     add(THE_ONE_RING_SCORE, new Cost(), false, () =>
@@ -160,15 +171,7 @@ function addTheOneRingDraw(
 }
 
 /** Jaxis copies Etali: only when the card it discards is not a loop piece (game.discardValue keeps those). */
-function addJaxisCopiesEtali(
-  game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
-): void {
+function addJaxisCopiesEtali(game: EtaliGame, add: AddCandidate): void {
   const jaxis = game.findPermanent(JAXIS);
   const etali = game.findPermanent(ETALI);
   if (!jaxis || !etali) return;
@@ -191,15 +194,7 @@ function scoreOfSpell(card: CardDef): number {
 }
 
 /** Jeska's Will is a ritual for Etali (addRitualsThatLetUsCastEtali); once Etali is out, its second mode digs too. */
-function addJeskasWillWithEtaliOut(
-  game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
-): void {
+function addJeskasWillWithEtaliOut(game: EtaliGame, add: AddCandidate): void {
   const will = game.hand.find((card) => card.name === JESKAS_WILL);
   if (will && game.isOnBattlefield(ETALI))
     add(JESKAS_WILL_WITH_ETALI_SCORE, game.effectiveCost(will), true, () =>
@@ -209,45 +204,92 @@ function addJeskasWillWithEtaliOut(
 
 /** With Etali out, a clone spell copies it: the hasty copy's enter trigger casts more free spells, and it attacks.
  *  Not while Dualcaster Mage is in hand: the clone spell is kept for the loop. */
-function addCloneSpellOnEtali(
-  game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
-): void {
+function addCloneSpellOnEtali(game: EtaliGame, add: AddCandidate): void {
   const etali = game.findPermanent(ETALI);
   if (!etali || game.hand.some((card) => card.name === DUALCASTER_MAGE)) return;
+  const cloneSpell = cloneSpellToCast(game);
+  if (cloneSpell)
+    add(CLONE_ETALI_SCORE, game.effectiveCost(cloneSpell), true, () =>
+      game.castInstantOrSorceryChoosing(cloneSpell, etali),
+    );
+}
+
+/** The cheapest clone spell in hand we may cast on a creature of ours, or null. With keep_clone_for_dualcaster on,
+ *  the last one waits for Dualcaster Mage while a tutor or a draw can still find it. */
+function cloneSpellToCast(game: EtaliGame): CardDef | null {
   const cloneSpells = game.hand
     .filter((card) => HASTY_CLONE_SPELLS.includes(card.name))
     .sort((first, second) => first.manaValue - second.manaValue);
   const canStillFindDualcaster = game.library.some(
     (card) => card.name === DUALCASTER_MAGE,
   );
-  // the last clone spell waits for Dualcaster Mage while a tutor or a draw can still find it
   if (
-    !cloneSpells.length ||
-    (cloneSpells.length === 1 && canStillFindDualcaster)
+    cloneSpells.length === 1 &&
+    game.config.keep_clone_for_dualcaster &&
+    canStillFindDualcaster
   )
+    return null;
+  return cloneSpells[0] ?? null;
+}
+
+/** Eternal Witness is out and Food Chain or Dualcaster Mage is in the graveyard (not in hand or on the battlefield):
+ *  a clone spell copies Eternal Witness, and the copy returns it (game.returnToHandValue). Not while Dualcaster Mage
+ *  is in hand: the clone spell is kept for the loop. */
+function addCloneSpellOnEternalWitness(
+  game: EtaliGame,
+  add: AddCandidate,
+): void {
+  const witness = game.findPermanent(ETERNAL_WITNESS);
+  if (!witness || game.hand.some((card) => card.name === DUALCASTER_MAGE))
     return;
-  const cloneSpell = cloneSpells[0];
-  add(CLONE_ETALI_SCORE, game.effectiveCost(cloneSpell), true, () =>
-    game.castInstantOrSorceryChoosing(cloneSpell, etali),
+  if (!game.loopPieceToReturnFromGraveyard()) return;
+  const cloneSpell = cloneSpellToCast(game);
+  if (cloneSpell)
+    add(CLONE_WITNESS_SCORE, game.effectiveCost(cloneSpell), true, () => {
+      if (!game.castInstantOrSorceryChoosing(cloneSpell, witness)) return false;
+      game.witnessCopiedForLoopPiece = true;
+      return true;
+    });
+}
+
+/** Birgi // Harnfel in hand: the face birgi_face names (2: Harnfel when we can pay for it, else Birgi). */
+function addBirgiOrHarnfel(game: EtaliGame, add: AddCandidate): void {
+  const card = game.hand.find((handCard) => handCard.name === BIRGI);
+  const harnfel = card && backFaceOf(card);
+  if (!card || !harnfel) return;
+  const face = game.config.birgi_face;
+  const harnfelCost = game.effectiveCost(harnfel);
+  const isHarnfel =
+    face === 1 || (face === 2 && game.canPay(harnfelCost, false));
+  if (isHarnfel)
+    add(game.battlefieldValue(harnfel), harnfelCost, false, () =>
+      game.castBackFace(card),
+    );
+  else
+    add(game.battlefieldValue(card), game.effectiveCost(card), false, () =>
+      game.castPerm(card),
+    );
+}
+
+/** Harnfel digs (discard a card: exile the top two, play them this turn) while the card it discards is not a loop
+ *  piece, the library is not running low, and mana or a land drop is left to play what it finds. */
+function addHarnfelDig(game: EtaliGame, add: AddCandidate): void {
+  const harnfel = game.findPermanent(HARNFEL);
+  if (!harnfel) return;
+  const ability = abilityOfPermanent(game, harnfel, 'dig');
+  if (!ability || !canActivateAbility(game, harnfel, ability, [])) return;
+  const discarded = game.cardToDiscardForCost();
+  if (!discarded || LOOP_PIECES.includes(discarded.name)) return;
+  if (game.library.length <= FEWEST_LIBRARY_CARDS_FOR_HARNFEL) return;
+  const hasManaLeft = game.canPay(new Cost(LEAST_MANA_FOR_HARNFEL), true);
+  if (!hasManaLeft && game.landPlayed) return;
+  add(HARNFEL_DIG_SCORE, new Cost(), false, () =>
+    game.activateAbility(harnfel, 'dig'),
   );
 }
 
 /** Squee in the graveyard (discarded or milled) may be cast from there. */
-function addSqueeFromGraveyard(
-  game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
-): void {
+function addSqueeFromGraveyard(game: EtaliGame, add: AddCandidate): void {
   const squee = game.graveyard.find((card) => card.name === SQUEE);
   if (squee)
     add(game.battlefieldValue(squee), game.effectiveCost(squee), false, () =>

@@ -7,7 +7,6 @@
 import { CardDef, makeTokenCopy } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
-import { firstMin } from '../util/lists';
 import type { CardRules } from './card-rules';
 
 export const JAXIS = 'Jaxis, the Troublemaker';
@@ -50,14 +49,6 @@ export function removeHastyCopies(game: GameCore, copy: CardDef): number {
   return tokens.length;
 }
 
-/** Jaxis's cost: our least wanted card in hand is discarded. */
-function discardLeastWantedCard(game: GameCore): void {
-  const discarded = firstMin(game.hand, (card) => game.discardValue(card));
-  game.moveCard(discarded, 'hand', 'graveyard');
-  game.say('  discard', discarded);
-  game.podAnnounceDiscards(1);
-}
-
 export const HASTY_TOKEN_COPIERS: CardRules[] = [
   {
     names: [JAXIS],
@@ -69,11 +60,11 @@ export const HASTY_TOKEN_COPIERS: CardRules[] = [
         manaCost: '{R}',
         tapsIt: true,
         canActivate: (game, jaxis, chosen) =>
-          game.hand.length > 0 &&
+          game.cardToDiscardForCost() !== null &&
           (chosen[0] ?? game.creatureToMakeTokenCopyOf(jaxis)) !== null,
         resolve(game, jaxis, chosen) {
           const target = chosen[0] ?? game.creatureToMakeTokenCopyOf(jaxis)!;
-          discardLeastWantedCard(game);
+          game.discardCardForCost();
           const putAway = makeHastyCopiesUntilEndStep(game, jaxis.card, target);
           if (putAway) game.draw(putAway, JAXIS);
         },

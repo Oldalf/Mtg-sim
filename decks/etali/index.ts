@@ -44,6 +44,13 @@ export const deck = {
         percentOf(rows, (row) => row.dualcaster === 1),
     },
     {
+      label:
+        'A clone spell copied Eternal Witness for a loop piece (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(rows, (row) => row.witnessCopied === 1),
+    },
+    {
       // Etali's value wins: the stolen cards and combat, no loop
       label: 'Won without a loop (% of games)',
       unit: '%' as const,

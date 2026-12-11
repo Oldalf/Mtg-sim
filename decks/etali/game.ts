@@ -51,6 +51,11 @@ const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
 const ETALI_COPIERS = [RIONYA, JAXIS];
 /** A loop piece's value when we choose a card to discard: above every other card. */
 const LOOP_PIECE_DISCARD_VALUE = 100;
+/** The Dualcaster loop's pieces. */
+const DUALCASTER_LINE = [DUALCASTER_MAGE, ...HASTY_CLONE_SPELLS];
+/** How much Eternal Witness wants Food Chain back, and a piece of the Dualcaster loop: above every other card. */
+const RETURN_FOOD_CHAIN_VALUE = 200;
+const RETURN_DUALCASTER_LINE_VALUE = 150;
 
 export class EtaliGame extends CreatureDeckGame {
   override colors = ['R', 'G'];
@@ -232,6 +237,31 @@ export class EtaliGame extends CreatureDeckGame {
       : super.discardValue(card);
   }
 
+  /** Eternal Witness (and a copy of it) returns Food Chain first, then Dualcaster Mage or a clone spell (Squee is
+   *  cast from the graveyard anyway), then what the AI values most. */
+  override returnToHandValue(card: CardDef): number {
+    if (card.name === FOOD_CHAIN) return RETURN_FOOD_CHAIN_VALUE;
+    if (DUALCASTER_LINE.includes(card.name))
+      return RETURN_DUALCASTER_LINE_VALUE;
+    return super.returnToHandValue(card);
+  }
+
+  /** Food Chain or Dualcaster Mage in the graveyard, and neither in hand nor on the battlefield: what a copy of
+   *  Eternal Witness would return (Dualcaster Mage only with a clone spell left in hand for the loop). Null otherwise. */
+  loopPieceToReturnFromGraveyard(): CardDef | null {
+    const foodChain = this.graveyard.find((card) => card.name === FOOD_CHAIN);
+    if (foodChain && !this.hasPiece(FOOD_CHAIN)) return foodChain;
+    const dualcaster = this.graveyard.find(
+      (card) => card.name === DUALCASTER_MAGE,
+    );
+    const cloneSpellsInHand = this.hand.filter((card) =>
+      HASTY_CLONE_SPELLS.includes(card.name),
+    ).length;
+    if (dualcaster && !this.hasPiece(DUALCASTER_MAGE) && cloneSpellsInHand >= 2)
+      return dualcaster;
+    return null;
+  }
+
   /** The creature Jaxis and Rionya copy: Etali (another enter trigger), else the engine's pick. */
   override creatureToMakeTokenCopyOf(source: Permanent): Permanent | null {
     const etali = this.findPermanent(ETALI);
@@ -383,9 +413,13 @@ export class EtaliGame extends CreatureDeckGame {
       this.etaliCastTurn = this.turn;
   }
 
+  /** A clone spell copied Eternal Witness for a loop piece in the graveyard (candidates.ts). */
+  witnessCopiedForLoopPiece = false;
+
   override diag(): Record<string, number | null> {
     return {
       etaliTurn: this.etaliCastTurn,
+      witnessCopied: this.witnessCopiedForLoopPiece ? 1 : 0,
       loop: this.declaredLoop === 'food chain' ? 1 : 0,
       dualcaster: this.declaredLoop === 'dualcaster' ? 1 : 0,
     };
