@@ -265,6 +265,33 @@ export function runSisayTests(): boolean {
   };
   const loopResult = (game: SisayGame) => [goForTheLoops(game), game.life];
   {
+    // no Mount Doom: Derevi and Emiel make endless mana with Selvala, then Emiel blinks Orcish Bowmasters
+    const game = loopBoard([
+      SISAY,
+      SELVALA,
+      DEREVI,
+      EMIEL,
+      'Orcish Bowmasters',
+    ]);
+    check(
+      'loops: with endless mana Emiel blinks Orcish Bowmasters until the opponents are dead',
+      [goForTheLoops(game), game.hasWon(), game.wonWithLoop],
+      [true, true, true],
+    );
+  }
+  {
+    const game = board([], ['Island'], ['Cryptolith Rite']);
+    game.enter(C.get('Pia, Aether Ascetic'), 'hand');
+    check(
+      'Pia: as she enters we discard a card and find an enchantment',
+      [
+        game.hand.map((card) => card.name),
+        game.graveyard.map((card) => card.name),
+      ],
+      [['Cryptolith Rite'], ['Island']],
+    );
+  }
+  {
     // Sisay 5/5 (green, white and blue among the legends): Selvala makes four, Emiel's blink costs three
     const game = loopBoard([SISAY, SELVALA, DEREVI, EMIEL, MOUNT_DOOM]);
     check(

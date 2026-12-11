@@ -4,7 +4,13 @@
  */
 import * as C from '../cards/cards';
 import type { CardDef } from '../cards/cards';
-import { GOAT, HUMAN_SOLDIER, LIFELINK_VAMPIRE, ZOMBIE } from '../cards/tokens';
+import {
+  GOAT,
+  HUMAN_SOLDIER,
+  LIFELINK_VAMPIRE,
+  ORC_ARMY,
+  ZOMBIE,
+} from '../cards/tokens';
 import { SHRIEKMAW } from '../game/answers';
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
@@ -12,7 +18,7 @@ import { Cost } from '../cards/cards';
 import type { Permanent } from '../game/game-types';
 import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
-import { firstMax } from '../util/lists';
+import { firstMax, firstMin } from '../util/lists';
 import type { CardRules } from './card-rules';
 import {
   creatureOrArtifactToSacrifice,
@@ -21,6 +27,15 @@ import {
 import { returnBestCreatureCardToHand } from './self-mill';
 
 export const MASSACRE_WURM = 'Massacre Wurm';
+export const ORCISH_BOWMASTERS = 'Orcish Bowmasters';
+
+/** "Amass Orcs 1": a +1/+1 counter on our Army, a 0/0 Orc Army token made first if we have none. */
+function amassOrcs(game: GameCore): void {
+  const army =
+    game.creatures().find((creature) => creature.card === ORC_ARMY) ??
+    game.createTokens(ORC_ARMY)[0];
+  if (army) game.addCounters(army, 1);
+}
 
 /** Haru-Onna and Kiri-Onna: "Whenever you cast a Spirit or Arcane spell, you may return this creature to its owner's
  *  hand" (the deck's choice: wantsToReturnToHand). Arcane is a spell subtype, on the type line like a creature type. */
@@ -46,6 +61,25 @@ const DESTROY_CREATURE: Answer = {
 };
 
 export const PERMANENTS: CardRules[] = [
+  {
+    // as it enters: 1 damage to any target (here the opponent closest to dead), then amass Orcs 1
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the ping when an opponent draws an extra card is not modelled, and it never
+    // targets a creature (a pod casts it as removal instead: answers.ts).
+    names: [ORCISH_BOWMASTERS],
+    onEnter(game) {
+      const living = game.life
+        .map((_life, i) => i)
+        .filter((i) => game.isOpponentAlive(i));
+      if (living.length) {
+        const weakest = firstMin(living, (i) => game.life[i]);
+        game.withCardDealingDamage(ORCISH_BOWMASTERS, () =>
+          game.damageOpponent(weakest, 1),
+        );
+        game.say(ORCISH_BOWMASTERS, 'deals 1 damage to an opponent');
+      }
+      amassOrcs(game);
+    },
+  },
   {
     // whenever it becomes tapped, draw a card, then discard a card
     // CHECK WHEN ANOTHER DECK PLAYS IT: with an empty library it draws nothing (we would lose the game instead).

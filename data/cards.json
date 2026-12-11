@@ -16270,5 +16270,31 @@
   "layout": "normal",
   "oracle_id": "fd50d76c-7654-47b9-a5b6-d075874e4357",
   "scryfall_id": "550860b4-887d-423a-8add-816c2a8da615"
+ },
+ "Pia, Aether Ascetic": {
+  "name": "Pia, Aether Ascetic",
+  "full_name": "Pia, Aether Ascetic",
+  "mana_cost": "{2}{G}",
+  "type_line": "Legendary Creature — Human Druid",
+  "oracle": "When Pia enters, you may discard a card. If you do, search your library for an enchantment card, reveal it, put it into your hand, then shuffle.",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6519dc16-4960-4220-aaa8-7e4279743714",
+  "scryfall_id": "ff0bc30f-9d20-458e-808f-bdc2825905a5"
+ },
+ "Plateau": {
+  "name": "Plateau",
+  "full_name": "Plateau",
+  "mana_cost": "",
+  "type_line": "Land — Mountain Plains",
+  "oracle": "({T}: Add {R} or {W}.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "c7a15ca4-085f-4d92-8387-c3711c04c8fa",
+  "scryfall_id": "bb979a96-a57d-4fb5-8ebe-0bd398272abe"
  }
 }

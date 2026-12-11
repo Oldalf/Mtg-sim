@@ -51,6 +51,8 @@ export const LIFELINK_SOLDIER = makeToken('Soldier', 1, 1, 'white', [
 ]);
 /** A 1/1 green Squirrel (Chatterfang). */
 export const SQUIRREL = makeToken('Squirrel', 1, 1, 'green');
+/** The Army amass makes (Orcish Bowmasters). */
+export const ORC_ARMY = makeToken('Orc Army', 0, 0, 'black');
 /** A 1/1 white Cat (Cat Collector). */
 export const CAT = makeToken('Cat', 1, 1, 'white');
 /** A 1/1 colourless Servo artifact creature (fabricate: Marionette Apprentice). */

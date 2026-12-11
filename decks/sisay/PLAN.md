@@ -1,6 +1,6 @@
 # Sisay (Sisay, Weatherlight Captain): deck plan
 
-Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches legends until two untappers make endless mana, then Mount Doom is untapped again and again, or (under a Silence effect) Deadpool's text makes the opponents draw their libraries out. Two lists: `decklist.txt` (the Swaney classic) and `lists/swaney_new.txt` (Swaney's newest list since 2026-12-09, with Fleet Captain Christopher Pike and Worldly Tutor; the results before that date are of his September list, which it replaced). Run it with `npm run sim -- sisay` (see the root README); the cEDH plan is step 13 of the root `PLAN.md` (C1 to C9).
+Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches legends until two untappers make endless mana, then Mount Doom is untapped again and again, or (under a Silence effect) Deadpool's text makes the opponents draw their libraries out. Three lists: `decklist.txt` (the Swaney classic), `lists/pontus_mixed.txt` (his own mix, below) and `lists/swaney_new.txt` (Swaney's newest list since 2026-12-09, with Fleet Captain Christopher Pike and Worldly Tutor; the results before that date are of his September list, which it replaced). Run it with `npm run sim -- sisay` (see the root README); the cEDH plan is step 13 of the root `PLAN.md` (C1 to C9).
 
 ## Files
 
@@ -227,6 +227,20 @@ Pontus: judge a cEDH hand by its mana sources (lands, moxes, Sol Ring, dorks), a
 A white or green land adds nothing once the colours fit. The rule: the first two sevens keep 3+ sources with the colours, or 4+ sources; the six keeps 2+ sources. Against the old "2 to 5 lands" (`--set smart_mulligan=0`, same seeds): classic, 4,000 games, 47.9 / 74.4 / 86.6 / 92.5 / 95.5% by turn 6 / 7 / 8 / 9 / 10 (old 46.4 / 74.2 / 86.6 / 92.5 / 95.7), protection held at a win by turn 8 60.2% (old 61.6: it keeps mana over interaction); new list, 500 games, 23.8 / 47.8 / 66.8 / 80.6 / 87.6% (old 23.4 / 47.2 / 64.2 / 79.8 / 87.2). About the same speed, a little faster early; adopted as the cEDH way to judge a hand.
 
 Best cards in the opening 7: Relic of Legends (+1.08 turns), Arcane Signet (+0.79), Ragavan, Bloom Tender (+0.66), Selvala, Green Sun's Zenith, Noble Hierarch (+0.60). Worst: Crop Rotation (−0.53), Enlightened Tutor, The Cabbage Merchant (−0.50), Mana Vault (−0.46: used once, see the rules above), the held counterspells and Redirect Lightning (dead in a goldfish game).
+
+## Pontus's mixed list (`lists/pontus_mixed.txt`, 2026-12-11)
+
+His own mix of the two lists: Swaney-new's untappers and Chatterfang line plus Derevi, Emiel, Lavinia, Orcish Bowmasters, Pia, Aether Ascetic and Plateau (in the slots of Forbidden Orchard, Eldritch Evolution, Avacyn's Pilgrim, Dismember, Summoner's Pact and Worldly Tutor, so the shuffle stays comparable). New rules: **Orcish Bowmasters** (enter: 1 damage to the opponent closest to dead, amass Orcs 1; with endless mana and no Mount Doom round Emiel blinks it for ever, `playBowmastersBlinks` in `loops.ts`; not modelled: the ping when an opponent draws an extra card, which matters only in the draw-out) and **Pia** (enter: discard a card, an enchantment to hand). Sisay can't fetch Bowmasters (not legendary): it must be cast from hand.
+
+500 games, same seeds, full power (classic 14 s, Swaney-new 98 s, mixed 124 s):
+
+| Win by turn | 6 | 7 | 8 | 10 | with protection, 8 / 10 |
+|---|---|---|---|---|---|
+| Classic | 59.4 | 84.6 | 92.0 | 98.2 | 63.0 / 68.0% |
+| Swaney-new | 41.8 | 68.2 | 83.0 | 94.4 | 63.2 / 73.6% |
+| Mixed | 53.8 | 78.6 | 87.6 | 94.4 | 53.0 / 58.0% |
+
+The mixed list is 10 to 12 points faster than Swaney-new by turns 6 and 7 (real) and about level with the classic (4 to 6 points behind, inside the noise of ±6.3). Its own protected win (Teferi out or a castable counterspell) is 10 points under both others by turn 10, but `--diag`'s "holding 1+ protection" by turn 8 is level with Swaney-new (56.4 vs 55.6): the gap is probably the Teferi-on-board part (cause not checked). 6.8% of its wins are the Deadpool draw-out. Before / after the Bowmasters and Pia rules (300 games, same seeds): win by turn 6 / 7 / 8 / 10 55.0 / 77.7 / 86.3 / 94.3% became 57.7 / 79.7 / 87.7 / 94.3%: within noise; how often the Emiel and Bowmasters kill fires is not measured (the hand-built test shows it works). The draw-heavy-opponent half of Bowmasters is not modelled, so a goldfish can't show it.
 
 ## Open
 

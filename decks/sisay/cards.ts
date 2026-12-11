@@ -128,6 +128,8 @@ export const COMBO_PIECES = new Set<string>([
   'Derevi, Empyrial Tactician',
   'Emiel the Blessed',
   'Mount Doom',
+  // Emiel blinks it with endless mana (loops.ts)
+  'Orcish Bowmasters',
 ]);
 export const SILENCE_PERMANENTS = [
   'Teferi, Time Raveler',

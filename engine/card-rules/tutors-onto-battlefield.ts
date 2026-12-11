@@ -207,6 +207,16 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
   },
   {
     // it may discard a card (the one we want least) to find a creature card; {1}, {T}: untap another permanent
+    // as it enters we may discard a card to search for an enchantment card, to hand
+    names: ['Pia, Aether Ascetic'],
+    onEnter(game) {
+      const isEnchantment = (card: CardDef) => card.types.has('enchantment');
+      if (!game.hand.length || !game.library.some(isEnchantment)) return;
+      game.discard(1);
+      game.doTutor(isEnchantment, false);
+    },
+  },
+  {
     names: [FORMIDABLE_SPEAKER],
     onEnter(game) {
       if (!game.hand.length) return;

@@ -2,7 +2,8 @@
  * `npm run compare`: reads every decklist (.txt file) in scripts/compare/decks,
  * writes a self-contained HTML page to scripts/compare/result.html, and prints
  * a summary of how many decks run each card. Lines that are not card lines
- * (section headers, blank lines, sideboard lines) are skipped.
+ * (section headers, blank lines, sideboard lines) are skipped. Decklists whose
+ * file name starts with "-" are left out.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
@@ -12,6 +13,9 @@ const COMPARE_FOLDER = path.dirname(fileURLToPath(import.meta.url));
 const DECKS_FOLDER = path.join(COMPARE_FOLDER, 'decks');
 const RESULT_FILE = path.join(COMPARE_FOLDER, 'result.html');
 const DECKLIST_FILE_EXTENSION = '.txt';
+// A decklist whose file name starts with this is left out of the comparison,
+// so a list can be parked in the folder without being deleted.
+const SKIPPED_DECKLIST_PREFIX = '-';
 // "1x Gale, Waterdeep Prodigy (sld) 2488" or "1 Sol Ring": the quantity, the
 // card name, then an optional set code and collector number that get dropped.
 const CARD_LINE_PATTERN = /^(\d+)x?\s+(.+?)(?:\s+\([^)]*\)(?:\s+\S+)?)?\s*$/;
@@ -36,7 +40,10 @@ const PAGE_STYLE = `
   .matrix td.yes { color: #1a7f37; font-weight: bold; text-align: center; }
 `;
 
-/** Lists the decklist file names in the decks folder, in alphabetical order. */
+/**
+ * Lists the decklist file names in the decks folder, in alphabetical order,
+ * leaving out the skipped ones.
+ */
 async function listDecklistFileNames() {
   let fileNames;
   try {
@@ -46,6 +53,7 @@ async function listDecklistFileNames() {
   }
   return fileNames
     .filter((fileName) => fileName.endsWith(DECKLIST_FILE_EXTENSION))
+    .filter((fileName) => !fileName.startsWith(SKIPPED_DECKLIST_PREFIX))
     .sort((first, second) => first.localeCompare(second));
 }
 

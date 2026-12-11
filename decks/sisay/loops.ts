@@ -24,6 +24,7 @@
 import { rulesOf, rulesOfPermanent } from '../../engine/card-rules/card-rules';
 import { DEADPOOL } from '../../engine/card-rules/copies';
 import { MOUNT_DOOM } from '../../engine/card-rules/untappers';
+import { ORCISH_BOWMASTERS } from '../../engine/card-rules/permanents';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   abilityOfPermanent,
@@ -154,6 +155,7 @@ export function mayHaveLoop(game: SisayGame): boolean {
   if (
     !game.isOnBattlefield(MOUNT_DOOM) &&
     !game.isOnBattlefield(DEATHRITE) &&
+    !game.isOnBattlefield(ORCISH_BOWMASTERS) &&
     !game.sisay()
   )
     return false;
@@ -818,6 +820,7 @@ export function goForTheLoops(game: SisayGame): boolean {
     searchWithSisay(game, manaRound.repeat);
     if (playDamageRounds(game, manaRound.repeat)) return;
     const supply: ManaSupply = { round: manaRound.repeat };
+    if (playBowmastersBlinks(game, supply)) return;
     const hasNewUntappers = addUntappers(game, supply);
     if (hasNewUntappers) {
       // (the new untappers are pieces too, kept out of payments; a mana round that lost a piece is looked for again)
@@ -974,6 +977,57 @@ function playDamageRounds(game: SisayGame, manaRound: LoopMove[]): boolean {
       if (game.isOpponentAlive(i)) game.damageOpponent(i, game.life[i]);
   });
   return game.hasWon();
+}
+
+// ================================================================ Orcish Bowmasters
+const BOWMASTERS_BLINKS_PLAYED_FOR_REAL = 3;
+
+/** With endless mana: Emiel blinks Orcish Bowmasters for ever, 1 damage each time it enters (Pontus, 2026-12-11).
+ *  Emiel is fetched or cast if needed, Bowmasters cast from hand. Three blinks for real, then the rest shortcut. */
+function playBowmastersBlinks(game: SisayGame, supply: ManaSupply): boolean {
+  const inHand = (name: string) => game.hand.find((card) => card.name === name);
+  if (!game.isOnBattlefield(ORCISH_BOWMASTERS) && !inHand(ORCISH_BOWMASTERS))
+    return false;
+  const cast = (name: string) => {
+    const card = inHand(name);
+    if (!card) return false;
+    const cost = game.effectiveCost(card);
+    return (
+      makeManaFrom(game, supply, () => game.canPay(cost)) && game.castPerm(card)
+    );
+  };
+  if (!game.isOnBattlefield(EMIEL) && !cast(EMIEL))
+    fetchWithSisay(game, EMIEL, supply);
+  if (!game.isOnBattlefield(EMIEL)) return false;
+  if (!game.isOnBattlefield(ORCISH_BOWMASTERS) && !cast(ORCISH_BOWMASTERS))
+    return false;
+  for (let blinks = 0; blinks < BOWMASTERS_BLINKS_PLAYED_FOR_REAL; blinks++) {
+    if (game.hasWon()) break;
+    const lifeBefore = totalLife(game);
+    const canBlink = () => {
+      const bowmasters = game.findPermanent(ORCISH_BOWMASTERS);
+      return (
+        !!bowmasters &&
+        canActivateNow(game, game.findPermanent(EMIEL), 'blink', [bowmasters])
+      );
+    };
+    if (!makeManaFrom(game, supply, canBlink)) return false;
+    game.activateAbility(game.findPermanent(EMIEL)!, 'blink', [
+      game.findPermanent(ORCISH_BOWMASTERS)!,
+    ]);
+    if (totalLife(game) >= lifeBefore) return false;
+  }
+  if (!game.hasWon()) {
+    game.sayHighlight(
+      'endless Orcish Bowmasters: Emiel blinks it, 1 damage each time, repeated',
+    );
+    game.withCardDealingDamage(ORCISH_BOWMASTERS, () => {
+      for (let i = 0; i < game.life.length; i++)
+        if (game.isOpponentAlive(i)) game.damageOpponent(i, game.life[i]);
+    });
+  }
+  game.wonWithLoop = game.hasWon();
+  return game.wonWithLoop;
 }
 
 // ================================================================ more untappers (C2j)

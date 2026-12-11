@@ -20,6 +20,7 @@ How the simulator's goldfish opponents treat cards that depend on what the oppon
 | Rhystic Study | Nothing: goldfish opponents cast no spells. (In a pod you draw unless the caster has {1} spare.) | Simulator: 0 cards. Real games (a guess): about 1 card per round; players pay for the first triggers. |
 | Esper Sentinel | Not modelled: a 1/1 body. | Simulator: 0 cards. Real games (a guess): about 1 card per round; players often pay. |
 | Mystic Remora | Not modelled: it does nothing (and costs no upkeep). | Simulator: 0 cards. Real games (a guess): about 1 card per round; players rarely pay. |
+| Orcish Bowmasters | Enters for 1 damage and an Orc Army counter. Not modelled: the ping when an opponent draws an extra card (cantrips, tutors), so draw-heavy opponents show nothing. | Simulator: the enter ping only (and Emiel blinking it for ever). Real games: about 1 damage per extra card an opponent draws. |
 | Tataru Taru | You draw 1 as it enters. The opponent always declines their draw, so no Treasures. | Simulator: 1 card, no Treasures. |
 | Wan Shi Tong, Librarian | Not modelled: a body. The opponents never search. | Simulator: a body. Real games: counters and cards from fetch lands and tutors. |
 | The Cabbage Merchant | From your turn 3, two opponents each cast a noncreature spell per round: 2 Foods per round. Two untapped Foods tap for one mana of any colour. | Simulator: 2 Foods (1 mana) per round from your turn 3. |
