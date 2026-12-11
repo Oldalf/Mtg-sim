@@ -91,6 +91,7 @@ export const HOLD = new Set([
   'Elvish Spirit Guide',
   'Simian Spirit Guide',
   "Lion's Eye Diamond",
+  'Dualcaster Mage',
   'Underworld Breach',
   'Metamorphosis',
   'Open the Omenpaths',

@@ -14,6 +14,7 @@ import { EtaliGame } from '../game';
 import { buildCandidates } from '../candidates';
 import { MULLIGAN } from '../mulligan';
 import { keepsHand } from '../../../engine/game/mulligan';
+import { DUALCASTER_MAGE } from '../../../engine/card-rules/dualcaster-and-clone-spells';
 import {
   ETALI,
   FOOD_CHAIN,
@@ -165,8 +166,8 @@ export function runEtaliTests(): boolean {
     );
     check(
       'The loop: Etali is cast again and again, every opponent is out',
-      [game.goForTheLoop(), game.areOpponentsBeaten(), game.isLoopDeclared],
-      [true, true, true],
+      [game.goForTheLoop(), game.areOpponentsBeaten(), game.declaredLoop],
+      [true, true, 'food chain'],
     );
     check(
       'The loop names what can be answered: Etali, Food Chain and Squee',
@@ -349,6 +350,146 @@ export function runEtaliTests(): boolean {
       'Desperate Ritual with five Mountains: only six mana, no ritual play',
       buildCandidates(short, false).some((candidate) => candidate.score === 96),
       false,
+    );
+  }
+
+  // ---------------------------------------------------------------- Dualcaster Mage and the clone spells
+  {
+    const game = board(['Birds of Paradise'], [DUALCASTER_MAGE, 'Twinflame']);
+    check(
+      'Dualcaster Mage, Twinflame, a creature and five mana: the loop is a candidate before combat, not after',
+      [
+        buildCandidates(game, false).some(
+          (candidate) => candidate.score === 200,
+        ),
+        buildCandidates(game, true).some(
+          (candidate) => candidate.score === 200,
+        ),
+      ],
+      [true, false],
+    );
+    check(
+      'The Dualcaster loop: endless hasty 2/2s, every opponent is out',
+      [
+        game.goForTheDualcasterLoop(),
+        game.areOpponentsBeaten(),
+        game.declaredLoop,
+        game.isOnBattlefield(DUALCASTER_MAGE),
+        game.graveyard.map((card) => card.name),
+      ],
+      [true, true, 'dualcaster', true, ['Twinflame']],
+    );
+    check(
+      'The Dualcaster loop names what can be answered: Dualcaster Mage and the clone spell',
+      game.winAttempt(),
+      {
+        spells: [DUALCASTER_MAGE, 'Twinflame'],
+        perms: [DUALCASTER_MAGE],
+        abilities: [DUALCASTER_MAGE],
+        backup: 0,
+      },
+    );
+  }
+  {
+    const noCreature = board([], [DUALCASTER_MAGE, 'Twinflame']);
+    const noMana = board(
+      ['Birds of Paradise'],
+      [DUALCASTER_MAGE, 'Twinflame'],
+      [],
+      repeatName('Mountain', 3),
+    );
+    check(
+      'No Dualcaster loop without a creature to copy first, or without the mana for both',
+      [noCreature.goForTheDualcasterLoop(), noMana.goForTheDualcasterLoop()],
+      [false, false],
+    );
+  }
+  {
+    const game = board(['Birds of Paradise'], ['Molten Duplication']);
+    game.castInstantOrSorcery(C.get('Molten Duplication'));
+    const copies = () =>
+      game.battlefield.filter(
+        (permanent) =>
+          permanent.card.name === 'Birds of Paradise' && permanent.token,
+      );
+    check(
+      'A clone spell makes a hasty token copy that leaves at the end step',
+      [
+        copies().length,
+        copies().length > 0 && game.hasOwnKeyword(copies()[0], 'haste'),
+      ],
+      [1, true],
+    );
+    game.runDelayedTriggersAtEndStep();
+    check(
+      'The clone spell: the copy is gone at the end step',
+      copies().length,
+      0,
+    );
+  }
+  {
+    const game = board([], ['Twinflame'], [], undefined, []);
+    game.library = repeatName('Forest', 20).map((name) => C.get(name));
+    etaliEnters(game);
+    const cloneOnEtali = buildCandidates(game, false).find(
+      (candidate) => candidate.score === 75,
+    );
+    check(
+      'With Etali out, a clone spell on Etali is a candidate',
+      !!cloneOnEtali,
+      true,
+    );
+    const librariesBefore = game.opponentLibrarySizes.slice();
+    cloneOnEtali?.action();
+    check(
+      "Twinflame on Etali: the copy's enter trigger runs (every opponent exiles again), then the legend rule puts the copy away",
+      [
+        game.opponentLibrarySizes.every(
+          (size, slot) => size < librariesBefore[slot],
+        ),
+        game.battlefield.filter((permanent) => permanent.card.name === ETALI)
+          .length,
+      ],
+      [true, 1],
+    );
+    const keptForLoop = board([], ['Twinflame', DUALCASTER_MAGE]);
+    etaliEnters(keptForLoop);
+    check(
+      'With Dualcaster Mage in hand, the clone spell is kept for the loop (not cast on Etali)',
+      buildCandidates(keptForLoop, false).some(
+        (candidate) => candidate.score === 75,
+      ),
+      false,
+    );
+  }
+  {
+    const game = board(
+      [FOOD_CHAIN],
+      ['Worldly Tutor', 'Twinflame'],
+      [],
+      ['Forest', 'Mountain'],
+    );
+    game.library = [SQUEE, DUALCASTER_MAGE].map((name) => C.get(name));
+    game.castInstantOrSorcery(C.get('Worldly Tutor'));
+    check(
+      'A tutor with each line one piece short: Squee (Food Chain first on a tie)',
+      game.library[0].name,
+      SQUEE,
+    );
+    const dualcasterShort = board(
+      [],
+      ['Worldly Tutor', 'Twinflame'],
+      [],
+      ['Forest', 'Mountain'],
+    );
+    dualcasterShort.library = [SQUEE, DUALCASTER_MAGE].map((name) =>
+      C.get(name),
+    );
+    dualcasterShort.castInstantOrSorcery(C.get('Worldly Tutor'));
+    check(
+      'A tutor with the Dualcaster line one piece short and Food Chain two: Dualcaster Mage',
+      dualcasterShort.library[0].name,
+      DUALCASTER_MAGE,
     );
   }
   // ---------------------------------------------------------------- the mulligan and the fast mana kept for Etali

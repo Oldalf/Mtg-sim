@@ -8,10 +8,12 @@
  *
  * How it wins: Etali comes down early on fast mana and rituals, and each of its free casts finds more. The win is
  * Food Chain and Squee with Etali castable: endless creature mana, so Etali enters again and again until every
- * library is exiled (declared by goForTheLoop; the others may answer it in a pod).
+ * library is exiled (declared by goForTheLoop; the others may answer it in a pod). The second win is Dualcaster Mage
+ * and a red clone spell: endless hasty 2/2s (goForTheDualcasterLoop; the engine's dualcaster-and-clone-spells.ts).
  */
 import {
   DESPERATE_RITUAL,
+  ELDRITCH_EVOLUTION,
   ETALI,
   FOOD_CHAIN,
   GAMBLE,
@@ -31,6 +33,11 @@ import {
   creaturesToExileForSquee,
   hasFoodChainSqueeLoop,
 } from '../../engine/card-rules/etali-and-food-chain';
+import {
+  DUALCASTER_MAGE,
+  HASTY_CLONE_SPELLS,
+  dualcasterLoop,
+} from '../../engine/card-rules/dualcaster-and-clone-spells';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 
@@ -167,21 +174,48 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   // ================================================================ tutors
-  /** A tutor fetches the combo piece the deck still lacks (Food Chain first), else what we want most. */
+  /** A tutor fetches a piece of the win line that lacks the fewest (Food Chain and Squee on a tie), else what we
+   *  want most. */
   override tutorTarget(
     allowed: (card: CardDef) => boolean,
     toTop: boolean,
     spent: string | null = null,
     rampOk = false,
   ): CardDef | null {
-    for (const name of COMBO_PIECES) {
-      if (this.hasPiece(name)) continue;
-      const piece = this.library.find(
-        (card) => card.name === name && allowed(card),
-      );
-      if (piece) return piece;
-    }
+    const lines = [
+      this.missingFoodChainPieces(),
+      this.missingDualcasterPieces(),
+    ]
+      .filter((missing) => missing.length)
+      .sort((first, second) => first.length - second.length);
+    for (const missing of lines)
+      for (const isPiece of missing) {
+        const piece = this.library.find(
+          (card) => isPiece(card) && allowed(card),
+        );
+        if (piece) return piece;
+      }
     return super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** The Food Chain line's pieces we hold neither on the battlefield nor in hand. */
+  private missingFoodChainPieces(): ((card: CardDef) => boolean)[] {
+    return COMBO_PIECES.filter((name) => !this.hasPiece(name)).map(
+      (name) => (card: CardDef) => card.name === name,
+    );
+  }
+
+  /** The Dualcaster line's pieces not in hand. Eldritch Evolution puts its creature onto the battlefield, where
+   *  Dualcaster Mage is no use: that line is not for it. */
+  private missingDualcasterPieces(): ((card: CardDef) => boolean)[] {
+    if (this.instantOrSorceryBeingCast?.card.name === ELDRITCH_EVOLUTION)
+      return [];
+    const missing: ((card: CardDef) => boolean)[] = [];
+    if (!this.hand.some((card) => card.name === DUALCASTER_MAGE))
+      missing.push((card) => card.name === DUALCASTER_MAGE);
+    if (!this.hand.some((card) => HASTY_CLONE_SPELLS.includes(card.name)))
+      missing.push((card) => HASTY_CLONE_SPELLS.includes(card.name));
+    return missing;
   }
 
   /** Is this combo piece on the battlefield or in hand (we need no tutor for it)? */
@@ -191,9 +225,9 @@ export class EtaliGame extends CreatureDeckGame {
     );
   }
 
-  // ================================================================ the Food Chain loop
-  /** The loop is declared: the others may answer it (winAttempt). */
-  isLoopDeclared = false;
+  // ================================================================ the loops
+  /** The loop declared (the others may answer it: winAttempt), or null. */
+  declaredLoop: 'food chain' | 'dualcaster' | null = null;
 
   /** Food Chain, Squee and Etali: Etali enters endlessly, each time exiling a card from every library, until none
    *  has a card left. The opponents are out (a library exiled to nothing loses at the next draw, as with a mill). */
@@ -201,19 +235,44 @@ export class EtaliGame extends CreatureDeckGame {
     if (!hasFoodChainSqueeLoop(this)) return false;
     if (!this.isOnBattlefield(SQUEE) && !this.castSqueeForTheLoop())
       return false;
+    this.declareLoop(
+      'food chain',
+      'Food Chain and Squee: endless creature mana; Etali is cast again and again, exiling every library',
+    );
+    return true;
+  }
+
+  /** Dualcaster Mage and a clone spell: endless hasty 2/2s, which attack this turn (so it is played before combat).
+   *  The opponents are out. */
+  goForTheDualcasterLoop(): boolean {
+    const loop = dualcasterLoop(this);
+    if (!loop || !this.pay(loop.cost, true)) return false;
+    const { cloneSpell, dualcaster } = loop;
+    this.takeCard(cloneSpell, 'hand');
+    this.sayEvent('cast', 'cast', cloneSpell);
+    this.takeCard(dualcaster, 'hand');
+    this.sayEvent('cast', 'cast', dualcaster, '(flash)');
+    this.enter(dualcaster, 'hand');
+    this.say('  Dualcaster Mage copies', cloneSpell, 'onto itself');
+    this.putCard(cloneSpell, 'graveyard');
+    this.declareLoop(
+      'dualcaster',
+      'Dualcaster Mage copies the clone spell onto itself again and again: endless hasty 2/2s attack',
+    );
+    return true;
+  }
+
+  private declareLoop(loop: 'food chain' | 'dualcaster', line: string): void {
     this.podPre = [
       this.life.slice(),
       this.opponentLibrarySizes.slice(),
       this.poison.slice(),
     ];
-    this.isLoopDeclared = true;
-    this.sayHighlight(
-      'Food Chain and Squee: endless creature mana; Etali is cast again and again, exiling every library',
-    );
+    this.declaredLoop = loop;
+    this.sayHighlight(line);
     for (let slot = 0; slot < this.life.length; slot++)
       if (this.isOpponentAlive(slot))
         this.opponentLosesLife(slot, this.life[slot]);
-    return true;
   }
 
   /** Squee is in the graveyard or the hand: cast it with mana, else with Food Chain's mana from other creatures
@@ -237,15 +296,28 @@ export class EtaliGame extends CreatureDeckGame {
     return true;
   }
 
-  /** A pod: the others answer the loop by countering Etali or removing Food Chain or Squee. */
+  /** A pod: the others answer the Food Chain loop by countering Etali or removing Food Chain or Squee, and the
+   *  Dualcaster loop by countering the clone spell or Dualcaster Mage, or removing Dualcaster Mage before its trigger
+   *  copies the spell (the copy loses its target). */
   override winAttempt(): WinAttempt | null {
-    if (!this.isLoopDeclared) return null;
+    if (!this.declaredLoop) return null;
     const backup = this.hand.filter((card) => {
       const answer = this.answer(card);
       return (
         answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
       );
     }).length;
+    if (this.declaredLoop === 'dualcaster') {
+      const cloneSpell = this.graveyard
+        .filter((card) => HASTY_CLONE_SPELLS.includes(card.name))
+        .pop();
+      return {
+        spells: [DUALCASTER_MAGE, ...(cloneSpell ? [cloneSpell.name] : [])],
+        perms: [DUALCASTER_MAGE],
+        abilities: [DUALCASTER_MAGE],
+        backup,
+      };
+    }
     return {
       spells: [ETALI],
       perms: [FOOD_CHAIN, SQUEE],
@@ -256,7 +328,7 @@ export class EtaliGame extends CreatureDeckGame {
 
   override podWinStopped(): void {
     super.podWinStopped();
-    this.isLoopDeclared = false;
+    this.declaredLoop = null;
   }
 
   // ================================================================ --diag
@@ -272,7 +344,8 @@ export class EtaliGame extends CreatureDeckGame {
   override diag(): Record<string, number | null> {
     return {
       etaliTurn: this.etaliCastTurn,
-      loop: this.isLoopDeclared ? 1 : 0,
+      loop: this.declaredLoop === 'food chain' ? 1 : 0,
+      dualcaster: this.declaredLoop === 'dualcaster' ? 1 : 0,
     };
   }
 

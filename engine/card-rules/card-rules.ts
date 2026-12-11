@@ -57,6 +57,7 @@ import { ALTERNATE_WINS } from './alternate-wins';
 import { CAST_TRIGGERS } from './cast-triggers';
 import { FREE_CASTS } from './free-casts';
 import { ETALI_AND_FOOD_CHAIN } from './etali-and-food-chain';
+import { DUALCASTER_AND_CLONE_SPELLS } from './dualcaster-and-clone-spells';
 import { FLASH } from './flash';
 import { AIRBEND } from './airbend';
 import { PREPARED } from './prepared';
@@ -631,6 +632,7 @@ for (const rules of [
   ...CAST_TRIGGERS,
   ...FREE_CASTS,
   ...ETALI_AND_FOOD_CHAIN,
+  ...DUALCASTER_AND_CLONE_SPELLS,
   ...FLASH,
   ...AIRBEND,
   ...PREPARED,

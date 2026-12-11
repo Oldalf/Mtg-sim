@@ -37,5 +37,11 @@ export const deck = {
       unit: '%' as const,
       measure: (rows: DiagRow[]) => percentOf(rows, (row) => row.loop === 1),
     },
+    {
+      label: 'Won with the Dualcaster loop (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(rows, (row) => row.dualcaster === 1),
+    },
   ],
 };

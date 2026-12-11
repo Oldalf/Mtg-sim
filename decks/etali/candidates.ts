@@ -17,6 +17,11 @@ import {
 import type { EtaliGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { hasFoodChainSqueeLoop } from '../../engine/card-rules/etali-and-food-chain';
+import {
+  DUALCASTER_MAGE,
+  HASTY_CLONE_SPELLS,
+  dualcasterLoop,
+} from '../../engine/card-rules/dualcaster-and-clone-spells';
 import { Candidate } from '../../engine/game/game-types';
 
 /** The loop wins the game: the top score. */
@@ -27,8 +32,10 @@ const COMMANDER_SCORE = 95;
 const MOST_MANA_CARDS_FOR_ETALI = 5;
 /** Jeska's Will with Etali out: red mana for each card in an opponent's hand, and the top three cards to play. */
 const JESKAS_WILL_WITH_ETALI_SCORE = 80;
+/** A clone spell on Etali: a second Etali trigger, more free spells. */
+const CLONE_ETALI_SCORE = 75;
 
-export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
+export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const candidates: Candidate[] = [];
   const add = (
     score: number,
@@ -40,6 +47,11 @@ export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
 
   if (hasFoodChainSqueeLoop(game))
     add(LOOP_SCORE, new Cost(), false, () => game.goForTheLoop());
+  // the hasty copies attack: before combat only
+  const loop = main2 ? null : dualcasterLoop(game);
+  if (loop)
+    add(LOOP_SCORE, loop.cost, true, () => game.goForTheDualcasterLoop());
+  addCloneSpellOnEtali(game, add);
   for (const commander of game.command.slice())
     add(
       COMMANDER_SCORE,
@@ -57,6 +69,7 @@ export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
       card.land !== null ||
       HOLD.has(card.name) ||
       RITUALS.has(card.name) ||
+      HASTY_CLONE_SPELLS.includes(card.name) ||
       (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game))
     )
       continue;
@@ -124,6 +137,37 @@ function addJeskasWillWithEtaliOut(
     add(JESKAS_WILL_WITH_ETALI_SCORE, game.effectiveCost(will), true, () =>
       game.castInstantOrSorcery(will),
     );
+}
+
+/** With Etali out, a clone spell copies it: the hasty copy's enter trigger casts more free spells, and it attacks.
+ *  Not while Dualcaster Mage is in hand: the clone spell is kept for the loop. */
+function addCloneSpellOnEtali(
+  game: EtaliGame,
+  add: (
+    score: number,
+    cost: Cost,
+    isInstantOrSorcery: boolean,
+    action: () => boolean,
+  ) => void,
+): void {
+  const etali = game.findPermanent(ETALI);
+  if (!etali || game.hand.some((card) => card.name === DUALCASTER_MAGE)) return;
+  const cloneSpells = game.hand
+    .filter((card) => HASTY_CLONE_SPELLS.includes(card.name))
+    .sort((first, second) => first.manaValue - second.manaValue);
+  const canStillFindDualcaster = game.library.some(
+    (card) => card.name === DUALCASTER_MAGE,
+  );
+  // the last clone spell waits for Dualcaster Mage while a tutor or a draw can still find it
+  if (
+    !cloneSpells.length ||
+    (cloneSpells.length === 1 && canStillFindDualcaster)
+  )
+    return;
+  const cloneSpell = cloneSpells[0];
+  add(CLONE_ETALI_SCORE, game.effectiveCost(cloneSpell), true, () =>
+    game.castInstantOrSorceryChoosing(cloneSpell, etali),
+  );
 }
 
 /** Squee in the graveyard (discarded or milled) may be cast from there. */
