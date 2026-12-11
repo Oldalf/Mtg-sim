@@ -17,6 +17,13 @@ export const RITE_OF_FLAME = 'Rite of Flame';
 export const GEOSURGE = 'Geosurge';
 export const MANAMORPHOSE = 'Manamorphose';
 export const JESKAS_WILL = "Jeska's Will";
+/** The tutors that find the combo pieces (tutorTarget in game.ts). */
+export const TUTORS = [
+  'Worldly Tutor',
+  GAMBLE,
+  IMPERIAL_RECRUITER,
+  ELDRITCH_EVOLUTION,
+];
 export const TINDER_WALL = 'Tinder Wall';
 export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
 

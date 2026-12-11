@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Etali, Primal Conqueror's deck (cEDH, a friend's pod-only deck): see PLAN.md. The win, combat, values and the
  * planner's score come from the engine's CreatureDeckGame; Etali, Food Chain and Squee are the engine's
  * (engine/card-rules/etali-and-food-chain.ts).
@@ -24,6 +24,8 @@ import {
   VALUE,
 } from './cards';
 import { buildCandidates } from './candidates';
+import { MULLIGAN } from './mulligan';
+import { MulliganRule } from '../../engine/game/mulligan';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   creaturesToExileForSquee,
@@ -43,6 +45,45 @@ export class EtaliGame extends CreatureDeckGame {
 
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
+  }
+
+  override mulliganRule(): MulliganRule | null {
+    return this.config.smart_mulligan ? MULLIGAN : null;
+  }
+
+  // ================================================================ fast mana kept for Etali
+  /** While true, the one-shot mana makes none (it is kept for Etali): Mana Vault, which doesn't untap, and the
+   *  sources sacrificed for their mana (Lotus Petal, Tinder Wall, Wild Cantor, Treasures). */
+  isKeepingFastManaForEtali = false;
+
+  override manaSourceKind(
+    permanent: Permanent,
+    ignoreSick = false,
+    ignoreEnergybending = false,
+  ): string | null {
+    if (this.isKeepingFastManaForEtali && this.isOneShotMana(permanent))
+      return null;
+    return super.manaSourceKind(permanent, ignoreSick, ignoreEnergybending);
+  }
+
+  private isOneShotMana(permanent: Permanent): boolean {
+    return (
+      permanent.card.name === 'Mana Vault' ||
+      this.isExpendableManaSource(permanent)
+    );
+  }
+
+  /** Runs a payment (or a test of one) that may not spend the one-shot mana while Etali waits in the command
+   *  zone. */
+  withFastManaKeptForEtali<T>(payment: () => T): T {
+    if (!this.command.some((card) => card.name === ETALI)) return payment();
+    const wasKeeping = this.isKeepingFastManaForEtali;
+    this.isKeepingFastManaForEtali = true;
+    try {
+      return payment();
+    } finally {
+      this.isKeepingFastManaForEtali = wasKeeping;
+    }
   }
 
   // ================================================================ the deck's own cards

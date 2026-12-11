@@ -132,6 +132,8 @@ export const LANDS: Record<string, LandInfo> = {
   'Misty Rainforest': fetchLand('forest', 'island'),
   // {T}: Add {C}{C}; it deals 2 damage to us (its rule, card-rules/mana-sources.ts)
   'Ancient Tomb': { mana: 'C2' },
+  // {T}: Add {C}{C}; sacrificed when we play another land (its rule, card-rules/mana-sources.ts)
+  'City of Traitors': { mana: 'C2' },
   // {G} for each creature we control (its rule)
   "Gaea's Cradle": { mana: '' },
   'City of Brass': { mana: 'A', pain: 'WUBRG' },

@@ -190,6 +190,19 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
 
   {
     const game = fiveColourGame();
+    const city = putOnBattlefield(game, 'City of Traitors');
+    const paysTwo = game.canPay(Cost.parse('{2}'));
+    game.hand = [C.get('Forest')];
+    game.playLand();
+    check(
+      'City of Traitors: {C}{C}; when we play another land it is tapped for {C}{C} first, then sacrificed',
+      [paysTwo, game.battlefield.includes(city), game.pool.C],
+      [true, false, 2],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
     game.resolve(C.get('Strike It Rich'));
     check('Strike It Rich: a Treasure', battlefieldNames(game), [
       TREASURE.name,

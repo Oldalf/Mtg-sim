@@ -5,6 +5,7 @@
  */
 import { CardDef } from '../cards/cards';
 import { LandInfo } from '../cards/card-facts';
+import { rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
 import { Permanent } from './game-types';
 import { COLOURS } from './mana-payment';
@@ -126,6 +127,8 @@ export function playBestLand(game: GameCore): boolean {
   game.takeCard(land, fromGraveyard ? 'graveyard' : 'hand');
   game.landPlayed = true;
   game.landDropsUsed += 1;
+  for (const permanent of game.battlefield.slice())
+    rulesOf(permanent.card)?.onWePlayAnotherLand?.(game, permanent);
   const landInfo = { ...landInfoOf(land) };
   if (landInfo.special === 'wilds') {
     crackEvolvingWilds(game, land, landInfo);

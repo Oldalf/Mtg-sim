@@ -200,6 +200,9 @@ export interface CardRules {
   ): void;
   /** A land entered under our control while this is on the battlefield (landfall: "a land you control enters"). */
   onLandfall?(game: GameCore, permanent: Permanent, land: Permanent): void;
+  /** We play a land (a land drop, not a land put onto the battlefield) while this is on the battlefield (City of
+   *  Traitors: "When you play another land, sacrifice"). engine/game/land-play.ts runs it before the land enters. */
+  onWePlayAnotherLand?(game: GameCore, permanent: Permanent): void;
   /** The permanent types it lets us play from our graveyard during our turns, a card of each type once a turn
    *  (Muldrotha; engine/game/graveyard-casting.ts). */
   typesPlayableFromGraveyard?: string[];

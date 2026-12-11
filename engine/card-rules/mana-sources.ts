@@ -53,6 +53,19 @@ export const MANA_SOURCES: CardRules[] = [
     },
   },
   {
+    // {T}: Add {C}{C} (card-facts.ts); "When you play another land, sacrifice City of Traitors": tapped for its mana
+    // first if it is untapped, as a player does in response
+    names: ['City of Traitors'],
+    onWePlayAnotherLand(game, city) {
+      if (!city.tapped) {
+        city.tapped = true;
+        game.pool.C += 2;
+      }
+      game.say(city.card, 'is sacrificed (another land played)');
+      game.sacrifice(city);
+    },
+  },
+  {
     names: ["Gaea's Cradle"],
     manaSourceKind(game) {
       const creatures = game.creatures().length;

@@ -10,6 +10,8 @@
  * A clause:   { lands: [min, max], need: ["G", "ramp"] }
  *   lands    how many lands the hand has (modal double-faced lands count)
  *   sources  instead of lands (cEDH): how many mana sources, the lands plus the rule's `fastMana` cards
+ *   mana     (a turbo deck) the mana the hand makes on the rule's `manaOnTurn.turn`: one per land, at most one land
+ *            per turn, plus each card's mana in `manaOnTurn.cards` (a ritual's net gain, a rock's mana)
  *   need   every item must hold (default none). An item is
  *            "G"          at least one land that makes that colour (W, U, B, R or G; fetch lands count for all)
  *            "G>=2"       at least two of them
@@ -28,7 +30,15 @@ import * as C from '../cards/cards';
 export interface Clause {
   lands?: [number, number];
   sources?: [number, number];
+  mana?: [number, number];
   need?: string[];
+}
+
+/** What a hand's `mana` counts: the lands it can have played by this turn, plus these cards' mana (the extra mana
+ *  of a land that makes two goes here too). */
+export interface ManaOnTurn {
+  turn: number;
+  cards: Record<string, number>;
 }
 
 export interface MulliganRule {
@@ -36,6 +46,8 @@ export interface MulliganRule {
   tags?: Record<string, string[]>;
   /** Cards that count as a mana source for a clause's `sources`, like a land (moxes, Sol Ring, mana dorks). */
   fastMana?: string[];
+  /** What a clause's `mana` counts (see above). */
+  manaOnTurn?: ManaOnTurn;
   /** One list of clauses per attempt (see above). */
   keep: Clause[][];
   /** A hand of this many cards or fewer is always kept (default 5). */
@@ -94,6 +106,14 @@ export function countManaSources(
     .length;
 }
 
+/** The mana the hand makes on the rule's manaOnTurn turn (0 when the rule has none). */
+export function manaOnTurnOf(rule: MulliganRule, hand: C.CardDef[]): number {
+  if (!rule.manaOnTurn) return 0;
+  const { turn, cards } = rule.manaOnTurn;
+  const lands = Math.min(turn, hand.filter(isLand).length);
+  return hand.reduce((mana, card) => mana + (cards[card.name] ?? 0), lands);
+}
+
 /** Keep this opening hand (attempt 0, 1, 2, ...)? */
 export function keepsHand(
   rule: MulliganRule,
@@ -103,12 +123,14 @@ export function keepsHand(
   const clauses = rule.keep[Math.min(attempt, rule.keep.length - 1)];
   const lands = hand.filter(isLand).length;
   const sources = countManaSources(rule, hand);
+  const mana = manaOnTurnOf(rule, hand);
   const isWithin = (count: number, range?: [number, number]) =>
     range === undefined || (count >= range[0] && count <= range[1]);
   return clauses.some(
     (clause) =>
       isWithin(lands, clause.lands) &&
       isWithin(sources, clause.sources) &&
+      isWithin(mana, clause.mana) &&
       (clause.need ?? []).every((need) => meets(rule, hand, need)),
   );
 }

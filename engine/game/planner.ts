@@ -168,7 +168,7 @@ export function moveRockFirst(game: GameCore, candidates: Candidate[]): void {
       candidate.score > 0 &&
       game.canPay(candidate.cost, candidate.isInstantOrSorcery),
   );
-  if (!top) return;
+  if (!top || top.isPaidInItsAction) return;
   for (let i = 0; i < candidates.length; i++) {
     const candidate = candidates[i];
     if (candidate.score < 50 || !candidate.rock || candidate === top) continue;

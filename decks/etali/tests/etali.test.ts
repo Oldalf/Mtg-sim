@@ -12,6 +12,8 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { EtaliGame } from '../game';
 import { buildCandidates } from '../candidates';
+import { MULLIGAN } from '../mulligan';
+import { keepsHand } from '../../../engine/game/mulligan';
 import {
   ETALI,
   FOOD_CHAIN,
@@ -349,6 +351,61 @@ export function runEtaliTests(): boolean {
       false,
     );
   }
+  // ---------------------------------------------------------------- the mulligan and the fast mana kept for Etali
+  {
+    const keeps = (names: string[], attempt = 0) =>
+      keepsHand(
+        MULLIGAN,
+        attempt,
+        names.map((name) => C.get(name)),
+      );
+    check(
+      'Mulligan: two lands, Sol Ring and Mana Vault make 7 on turn 2 (Etali): keep',
+      keeps([
+        'Mountain',
+        'Forest',
+        'Sol Ring',
+        'Mana Vault',
+        'Fury',
+        'Fury',
+        'Fury',
+      ]),
+      true,
+    );
+    check(
+      'Mulligan: three lands and nothing else make 2 on turn 2: mulligan; with Food Chain and Sol Ring: keep',
+      [
+        keeps(['Mountain', 'Forest', 'Taiga', 'Fury', 'Fury', 'Fury', 'Fury']),
+        keeps([
+          'Mountain',
+          'Forest',
+          'Taiga',
+          FOOD_CHAIN,
+          'Sol Ring',
+          'Fury',
+          'Fury',
+        ]),
+      ],
+      [false, true],
+    );
+  }
+  {
+    const game = board(
+      ['Mana Vault', 'Lotus Petal'],
+      ['Arcane Signet', FOOD_CHAIN],
+      [],
+      [],
+    );
+    const manaValuesOfPlays = buildCandidates(game, false).map(
+      (candidate) => candidate.cost.manaValue,
+    );
+    check(
+      'Etali in the command zone: Mana Vault and Lotus Petal pay for Food Chain, not for Arcane Signet',
+      [manaValuesOfPlays.includes(3), manaValuesOfPlays.includes(2)],
+      [true, false],
+    );
+  }
+
   // ---------------------------------------------------------------- fast mana for Etali
   const etaliPlay = (game: EtaliGame) =>
     buildCandidates(game, false).find((candidate) => candidate.score === 96);

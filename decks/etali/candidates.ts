@@ -12,6 +12,7 @@ import {
   SPIRIT_GUIDE_COLOUR,
   SQUEE,
   TINDER_WALL,
+  TUTORS,
 } from './cards';
 import type { EtaliGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -46,7 +47,7 @@ export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
       false,
       () => game.castPerm(commander, true),
     );
-  addRitualsThatLetUsCastEtali(game, add);
+  addRitualsThatLetUsCastEtali(game, candidates);
   addSqueeFromGraveyard(game, add);
   addJeskasWillWithEtaliOut(game, add);
   const seenNames = new Set<string>();
@@ -61,20 +62,30 @@ export function buildCandidates(game: EtaliGame, _main2: boolean): Candidate[] {
       continue;
     seenNames.add(card.name);
     const cost = game.effectiveCost(card);
+    // a minor play leaves the one-shot mana for Etali
+    const pay = (cast: () => boolean) =>
+      isWorthFastMana(card) ? cast() : game.withFastManaKeptForEtali(cast);
+    if (!pay(() => game.canPay(cost, card.isInstantOrSorcery))) continue;
     if (card.isInstantOrSorcery)
       add(scoreOfSpell(card), cost, true, () =>
-        game.castInstantOrSorcery(card),
+        pay(() => game.castInstantOrSorcery(card)),
       );
     else
       add(
         game.battlefieldValue(card),
         cost,
         false,
-        () => game.castPerm(card),
+        () => pay(() => game.castPerm(card)),
         card.rock ? card : undefined,
       );
   }
   return candidates;
+}
+
+/** The cards worth the one-shot mana (Mana Vault, Lotus Petal, Tinder Wall...) before Etali is cast: the combo
+ *  pieces and the tutors that find them. */
+function isWorthFastMana(card: CardDef): boolean {
+  return [FOOD_CHAIN, SQUEE, ...TUTORS].includes(card.name);
 }
 
 /** Eldritch Evolution sacrifices a creature: not Etali, unless Hellkite Courser can bring it back at once. */
@@ -91,7 +102,7 @@ function isEvolutionWorthCasting(game: EtaliGame): boolean {
 /** Tutors and cantrips are worth casting at once (they find the combo or cost nothing); the rest of the instants and
  *  sorceries only when nothing better is left. */
 function scoreOfSpell(card: CardDef): number {
-  return ['Worldly Tutor', 'Gamble', ELDRITCH_EVOLUTION].includes(card.name)
+  return TUTORS.includes(card.name)
     ? 85
     : card.name === 'Manamorphose'
       ? 60
@@ -147,12 +158,7 @@ interface ManaStep {
  *  Guides), then Etali. Lion's Eye Diamond only when nothing else does it: it throws the rest of the hand away. */
 function addRitualsThatLetUsCastEtali(
   game: EtaliGame,
-  add: (
-    score: number,
-    cost: Cost,
-    isInstantOrSorcery: boolean,
-    action: () => boolean,
-  ) => void,
+  candidates: Candidate[],
 ): void {
   const etali = game.command[0];
   if (!etali) return;
@@ -165,9 +171,15 @@ function addRitualsThatLetUsCastEtali(
     subsets.push([diamond], ...subsets.map((subset) => [...subset, diamond]));
   for (const subset of subsets) {
     if (!makeEtaliPayable(game, subset, etaliCost)) continue;
-    add(COMMANDER_SCORE + 1, new Cost(), false, () => {
-      for (const step of subset) if (!step.use()) return false;
-      return game.castPerm(etali, true);
+    candidates.push({
+      score: COMMANDER_SCORE + 1,
+      cost: new Cost(),
+      isInstantOrSorcery: false,
+      isPaidInItsAction: true,
+      action: () => {
+        for (const step of subset) if (!step.use()) return false;
+        return game.castPerm(etali, true);
+      },
     });
     return;
   }

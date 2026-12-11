@@ -1,6 +1,6 @@
 # Etali, Primal Conqueror (a friend's cEDH deck): deck plan
 
-Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A friend's deck, **pod-only**: no goldfish tuning, no mulligan study, no swap proposals, no regress baseline. Run it with `npm run pod -- etali ...` (`npm run sim -- etali` plays it against goldfish opponents too). This is the first pass ("commander + main combo", agreed with Pontus, 2026-12-09); a fixing-up pass comes later.
+Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A friend's deck, **pod-only**: no swap proposals, no regress baseline. Run it with `npm run pod -- etali ...` (`npm run sim -- etali` plays it against goldfish opponents too). The first pass was "commander + main combo" (agreed with Pontus, 2026-12-09); the fixing-up pass (step 13 C6b-1 to C6b-5, 2026-12-11) adds the fast mana, a mulligan and the speed fixes.
 
 ## Files
 
@@ -8,6 +8,7 @@ Red-green fast mana and rituals into Etali on turn 1-3, bracket 5 (cEDH). A frie
 - `cards.ts`: names, `VALUE`, `HOLD`, the rituals table (`RITUAL_MANA`), the Spirit Guides' colours.
 - `game.ts`: `EtaliGame` (extends `CreatureDeckGame`): Imperial Recruiter, Hellkite Courser, Gamble, the rituals, the tutors' target, the Food Chain loop, `winAttempt`, `podClose`, `--diag`.
 - `candidates.ts`: what the AI may do now (the loop, Etali, the mana cards that make Etali castable, Jeska's Will with Etali out, Squee from the graveyard, the hand by `VALUE`).
+- `mulligan.ts`: the mulligan rule (plain data: the mana a hand makes on turn 2).
 - `tests/etali.test.ts`: one check per rule below.
 - Engine: `engine/card-rules/etali-and-food-chain.ts` (Etali, Food Chain, Squee: card facts that hold in any deck), registered in `engine/card-rules/card-rules.ts`.
 
@@ -34,17 +35,36 @@ Fast mana and rituals cast Etali on turn 1 or 2. When Etali enters, every player
 
 ## How the AI plays
 
-Cast Etali as soon as it can be paid (score 95), with rituals first when they make it possible. Then Food Chain, Squee, the rocks and mana creatures by `VALUE`, tutors at once. The loop is the top candidate whenever it is there. `positionValue` rewards Food Chain, Squee and Etali on the battlefield; `podClose` is 1 with the loop ready, else the combo pieces on the battlefield. The deck keeps the default mulligan (keep 2-5 lands): the primer says to mulligan hands that cannot cast Etali on turn 1-2, which is not modelled.
+Cast Etali as soon as it can be paid (score 95), with rituals first when they make it possible. Then Food Chain, Squee, the rocks and mana creatures by `VALUE`, tutors at once. The loop is the top candidate whenever it is there. `positionValue` rewards Food Chain, Squee and Etali on the battlefield; `podClose` is 1 with the loop ready, else the combo pieces on the battlefield.
+
+- **Fast mana is kept for Etali:** while Etali is in the command zone, Mana Vault (it doesn't untap) and the sources sacrificed for mana (Lotus Petal, Tinder Wall, Wild Cantor, Treasures) pay only for Etali, Food Chain, Squee and the tutors (`withFastManaKeptForEtali`). The rocks and everything else are paid with the rest.
+- **The rituals-then-Etali play** pays as it goes, so the planner never casts a rock before it (`isPaidInItsAction`): a rock first could leave too little for Etali.
+- **The mulligan** (`mulligan.ts`): the primer keeps only hands that cast Etali on turn 1 or 2. The rule counts the mana a hand makes on turn 2: two lands, plus each fast card's mana (Sol Ring 2, Mana Vault 3, Lion's Eye Diamond 3, Jeska's Will 4, a ritual its net gain...). The first two sevens keep 5+ mana, or 3+ with a combo card (Food Chain, Squee or a tutor); the six keeps 3+. The primer's strict rule (7+ mana, 5+ at six) was tried and is worse in the sim: it throws away the Food Chain and tutor hands, which win (by turn 6 / 10: 5.3 / 12.4% against the old rule's 8.1 / 15.3%).
 
 ## Not modelled (played generically, or not at all)
 
 - Win line 2 (Dualcaster Mage and the red clone spells: Twinflame, Molten Duplication, Heat Shimmer, Electroduplicate, Kindle the Inner Flame, Jaxis, Rionya, Wandering Archaic): they are played as plain creatures and spells for the fixing-up pass.
-- Cards played generically (by type and cost, their text ignored): Birgi, Chandra Flameshaper, Cream of the Crop, Disciple of Freyalise, Eldrazi Confluence, Fury (a plain 5-drop here), Hexing Squelcher, Hunting Velociraptor, Cursed Mirror, Orcish Lumberjack, Treasonous Ogre, _____ Goblin, World War Hulk, Wheel of Fortune, The One Ring, Talisman of Impulse and Grim Monolith (mana by their text), Roaming Throne, Ragavan, the lands with special abilities (City of Traitors, Crystal Vein, Gemstone Caverns, Gaea's Cradle, Boseiju's channel, Ancient Tomb's life).
-- Food Chain's mana outside the loop (casting a creature by exiling another), Squee cast from exile by the AI outside the loop, Etali's flipped face and its poison, the Intuition / Gifts Ungiven / Tainted Pact / Ranger-Captain of Eos / Dryad Arbor flips of the primer (they are cards of the opponents' libraries: only the table above), the stax pieces that stop it (Drannith Magistrate, Vexing Bauble, Mindbreak Trap, Silence, Rhystic Study), opponent hate, and mulligan decisions.
+- Cards played generically (by type and cost, their text ignored): Birgi, Chandra Flameshaper, Cream of the Crop, Disciple of Freyalise, Eldrazi Confluence, Fury (a plain 5-drop here), Hexing Squelcher, Hunting Velociraptor, Cursed Mirror, Orcish Lumberjack, Treasonous Ogre, _____ Goblin, World War Hulk, Wheel of Fortune, The One Ring, Talisman of Impulse and Grim Monolith (mana by their text), Roaming Throne, Ragavan, the lands with special abilities (Crystal Vein's sacrifice for {C}{C}, Gemstone Caverns, Gaea's Cradle, Boseiju's channel, Ancient Tomb's life).
+- Food Chain's mana outside the loop (casting a creature by exiling another), Squee cast from exile by the AI outside the loop, Etali's flipped face and its poison, the Intuition / Gifts Ungiven / Tainted Pact / Ranger-Captain of Eos / Dryad Arbor flips of the primer (they are cards of the opponents' libraries: only the table above), the stax pieces that stop it (Drannith Magistrate, Vexing Bauble, Mindbreak Trap, Silence, Rhystic Study), opponent hate.
+- Etali's value wins (Pontus, 2026-12-11): several Etali triggers that steal enough to win without Food Chain. The sim's stolen cards are a weak table (see above), so an early Etali counts for little in the wins yet; the table is C6b-5's.
 
 ## C6b-2: fast mana (2026-12-11, eco)
 
 Goldfish, same seeds, before / after (1,000 games `--diag` for Etali's turn, 3,000 for the wins): Etali cast by turn 2 / 3 / 4 / 6: 4.4 / 13.0 / 22.4 / 49.3% -> 7.7 / 21.0 / 35.9 / 63.5%; win by turn 6 / 8 / 10: 7.7 / 11.2 / 15.0% -> 8.0 / 11.4 / 15.3%; first opponent dead by turn 10: 50.4 -> 60.2%. Etali comes down much earlier, but the wins hardly move: the win is Food Chain and Squee, which C6b-3 (speed) looks at. Without Lion's Eye Diamond (same seeds): Etali by turn 2 5.7%, wins 8.1 / 15.5% by turn 6 / 10: it costs no wins.
+
+## C6b-3: speed (2026-12-11, eco)
+
+Same seeds, each step on top of the last (1,000 games `--diag`, 3,000 for the wins). Etali cast by turn 2 / 3 / 4 / 6, win by turn 6 / 10, first opponent dead by turn 10:
+
+| Step | Etali by turn 2 / 3 / 4 / 6 | Win by turn 6 / 10 | 1st dead T10 |
+|---|---|---|---|
+| after C6b-2 | 7.7 / 21.0 / 35.9 / 63.5 | 8.0 / 15.3 | 60.2 |
+| no rock before the rituals-then-Etali play | 7.8 / 21.0 / 35.9 / 63.5 | 8.1 / 15.3 | 60.3 |
+| the mulligan | 9.9 / 25.0 / 38.2 / 59.2 | 9.1 / 17.0 | 60.8 |
+| City of Traitors makes {C}{C} | 10.2 / 25.9 / 39.6 / 60.6 | 9.0 / 17.0 | 62.5 |
+| fast mana kept for Etali | 10.6 / 29.9 / 46.2 / 66.3 | 8.9 / 16.4 | 65.5 |
+
+Etali comes down on turn 4 or sooner in 46% of games (22% before C6b-2). The wins move a little (15.0 -> 16-17% by turn 10): they need Food Chain and Squee. Pod `etali brigid kefka kinnan`, 200 games: Etali 20.0% (5.5% by round 4), Brigid 15.0%, Kefka 29.0%, Kinnan 36.0%.
 
 ## First pod numbers (2026-12-09)
 
