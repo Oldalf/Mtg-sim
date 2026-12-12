@@ -36,8 +36,14 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
     sayProtection(table, player, attempt.protect!, 'no one can cast spells');
     return false;
   }
+  // protection already in place: a Silence cast earlier, a Grand Abolisher out
+  if (game.areOpponentsLockedOutOfSpells()) {
+    table.sayHighlight(player, 'no one can cast spells in this turn');
+    return false;
+  }
   const silencedOpponent =
-    protection?.stops === 'one-opponent'
+    protection?.stops === 'one-opponent' ||
+    game.isOneOpponentLockedOutOfSpells()
       ? opponentWithMostInteraction(table, player)
       : -1;
   if (protection)

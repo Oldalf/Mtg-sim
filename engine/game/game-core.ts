@@ -333,6 +333,11 @@ export abstract class GameCore<S = unknown> {
   /** The deck's colours: what an "either colour" source (Command Tower, a dual land) makes. */
   colors: string[] = ['U', 'B'];
   turn = 0;
+  /** The turn a spell of ours (Silence, Orim's Chant, Veil of Summer) stops the opponents' answers, or -1. The caster's
+   *  own state: a card cast for us from another player's exile protects us, never its owner. */
+  turnOpponentsCantCastSpells = -1;
+  turnOneOpponentCantCastSpells = -1;
+  turnBlueAndBlackAnswersAreStopped = -1;
   /** Which step of our turn we are in (see enterStep). Before the first turn it is the first thing a turn does. */
   step: TurnStep = 'upkeep';
   life: number[];

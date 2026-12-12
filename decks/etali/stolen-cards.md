@@ -159,6 +159,12 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Eldritch Evolution | B | sacrifices the creature we'd miss least, never Etali unless it finds Hellkite Courser; only with a creature to find; cast after the stolen creatures | card-rules/creature-spells.ts; decks/etali/worth-casting.ts |
 | Diabolic Intent | Ke | tutor; sacrifices a creature other than Etali (none: not cast); cast after the stolen creatures | card-rules/creature-spells.ts; decks/etali/worth-casting.ts |
 | Summoner's Pact | B Ki | tutors a green creature; cast only when the mana that untaps can pay {2}{G}{G} at our next upkeep | card-rules/tutors-onto-battlefield.ts; decks/etali/worth-casting.ts |
+| Grand Abolisher | B | 2/2; while it stays, the opponents can't cast spells in our turn (its ability ban is not modelled) | card-rules/protection.ts |
+| Jennifer Walters // The Sensational She-Hulk | B | 2/3; while it stays, the opponents can't cast spells in our turn (transform not modelled) | card-rules/protection.ts |
+| Orim's Chant | B | one opponent can't cast spells this turn (a pod: the one with the most interaction; no effect in the goldfish table; kicker not modelled) | card-rules/protection.ts |
+| Silence | B S | the opponents can't cast spells this turn: cast it before our key spells, never stops us | card-rules/protection.ts |
+| Veil of Summer | B | blue and black answers are stopped this turn (its draw is not modelled) | card-rules/protection.ts |
+| Voice of Victory | B | 1/3; while it stays, the opponents can't cast spells in our turn (mobilize not modelled) | card-rules/protection.ts |
 
 ## Needs a rule
 
@@ -189,12 +195,6 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Clever Impersonator | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
 | Flesh Duplicate | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
 | Gigantoplasm | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
-| Grand Abolisher | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
-| Jennifer Walters // The Sensational She-Hulk | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
-| Orim's Chant | B | opponents can't cast spells this turn: protects the rest of the turn in a pod (a goldfish game: nothing) | D |
-| Silence | B S | opponents can't cast spells this turn: protects the rest of the turn in a pod (a goldfish game: nothing) | D |
-| Veil of Summer | B | our spells can't be countered this turn; draws if a blue or black spell was cast (pod protection) | D |
-| Voice of Victory | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
 | An Offer You Can't Refuse | Ke S | with another of our spells on the stack: counter it, 2 Treasures (step 5) | E |
 | Swan Song | Ke Ki S | same idea: counter our own enchantment, instant or sorcery, we get a 2/2 flying Bird (lower value) | E |
 

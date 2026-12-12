@@ -123,7 +123,8 @@ export function answerWinAttempt(
     const answer = game.answer(card);
     if (!answer || !canAnswerAWin(answer)) continue;
     const isStoppedByVeil =
-      PROTECTIONS[winAttempt.protect ?? '']?.stops === 'blue-black-cards' &&
+      (PROTECTIONS[winAttempt.protect ?? '']?.stops === 'blue-black-cards' ||
+        owner.areBlueAndBlackAnswersStopped()) &&
       (card.isBlue || card.isBlack);
     if (isStoppedByVeil) continue;
     if (answer.kind === 'counter') {
