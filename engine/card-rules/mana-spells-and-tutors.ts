@@ -8,6 +8,7 @@ import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { TREASURE } from '../cards/tokens';
 import type { CardRules } from './card-rules';
+import { playThisTurnTerms } from '../game/playable-exile';
 
 /** Turnabout's modes. */
 const TURNABOUT_LANDS = 'untap all lands';
@@ -36,10 +37,10 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     resolve(game) {
       game.pool.R += game.mostCardsInAnOpponentsHand();
       if (!game.controlsCommander()) return;
-      for (const card of game.takeTopCardsOfLibrary(3)) {
-        game.putCard(card, 'hand');
-        game.cardsPlayableThisTurnOnly.push(card);
-      }
+      game.exileAsPlayable(
+        game.takeTopCardsOfLibrary(3),
+        playThisTurnTerms("Jeska's Will"),
+      );
     },
   },
   {

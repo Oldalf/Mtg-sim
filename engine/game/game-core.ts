@@ -2471,14 +2471,11 @@ export abstract class GameCore<S = unknown> {
     this.hand[index] = face;
     this.moveRecorder?.noteCardArrived(face, 'hand');
   }
-  /** The card we discard to pay a cost (Jaxis, Harnfel): the least wanted in hand (discardValue), never one we may
-   *  play this turn only (in the real game it waits in exile), or null when there is none. */
+  /** The card we discard to pay a cost (Jaxis, Harnfel): the least wanted in hand (discardValue), or null when the
+   *  hand is empty. */
   cardToDiscardForCost(): CardDef | null {
-    const discardable = this.hand.filter(
-      (card) => !this.cardsPlayableThisTurnOnly.includes(card),
-    );
-    return discardable.length
-      ? firstMin(discardable, (card) => this.discardValue(card))
+    return this.hand.length
+      ? firstMin(this.hand, (card) => this.discardValue(card))
       : null;
   }
   /** Discards cardToDiscardForCost (the caller checked there is one). */
@@ -2785,13 +2782,8 @@ export abstract class GameCore<S = unknown> {
     return playableExileCandidates(this);
   }
 
-  /** Cards exiled that we may play this turn only (Jeska's Will): in hand until the end of the turn, then exiled. */
-  cardsPlayableThisTurnOnly: CardDef[] = [];
   endTurn(): void {
     this.redManaKeptUntilEndOfTurn = 0;
-    for (const card of this.cardsPlayableThisTurnOnly)
-      if (this.hand.includes(card)) this.moveCard(card, 'hand', 'exile');
-    this.cardsPlayableThisTurnOnly = [];
     returnBlinkedCards(this);
     this.endStep();
     if (this.isCast >= 4 && this.isOnBattlefield('Case of the Ransacked Lab'))

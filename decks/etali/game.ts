@@ -26,7 +26,7 @@ import {
   SQUEE,
   VALUE,
 } from './cards';
-import { buildCandidates } from './candidates';
+import { buildCandidates, buildPlayableExileCandidates } from './candidates';
 import { MULLIGAN } from './mulligan';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { CardDef, Cost } from '../../engine/cards/cards';
@@ -63,6 +63,10 @@ export class EtaliGame extends CreatureDeckGame {
 
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
+  }
+  /** The cards Harnfel and Jeska's Will exile, played as the hand's cards are. */
+  override playableExileCandidates(): Candidate[] {
+    return buildPlayableExileCandidates(this);
   }
 
   override mulliganRule(): MulliganRule | null {

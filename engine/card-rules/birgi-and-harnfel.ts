@@ -4,6 +4,7 @@
  * until the end of the turn; Harnfel digs two cards for a discarded one.
  */
 import type { CardRules } from './card-rules';
+import { playThisTurnTerms } from '../game/playable-exile';
 
 export const BIRGI = 'Birgi, God of Storytelling';
 export const HARNFEL = 'Harnfel, Horn of Bounty';
@@ -23,8 +24,7 @@ export const BIRGI_AND_HARNFEL: CardRules[] = [
   },
   {
     names: [HARNFEL],
-    // the exiled cards wait in hand and are exiled at the end of the turn unless played (cardsPlayableThisTurnOnly,
-    // as Jeska's Will); they can't be discarded for its cost (cardToDiscardForCost)
+    // the exiled cards go to the playable exile until the end of the turn (as Jeska's Will's)
     activatedAbilities: [
       {
         name: 'dig',
@@ -32,12 +32,10 @@ export const BIRGI_AND_HARNFEL: CardRules[] = [
           game.library.length > 0 && game.cardToDiscardForCost() !== null,
         resolve(game, harnfel) {
           game.discardCardForCost();
-          const exiled = game.takeTopCardsOfLibrary(CARDS_EXILED_BY_HARNFEL);
-          game.say(' ', harnfel.card, 'exiles', exiled, 'to play this turn');
-          for (const card of exiled) {
-            game.putCard(card, 'hand');
-            game.cardsPlayableThisTurnOnly.push(card);
-          }
+          game.exileAsPlayable(
+            game.takeTopCardsOfLibrary(CARDS_EXILED_BY_HARNFEL),
+            playThisTurnTerms(harnfel.card.name),
+          );
         },
       },
     ],

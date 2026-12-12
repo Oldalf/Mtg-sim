@@ -34,6 +34,7 @@ import {
   abilityOfPermanent,
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
+import { costToPlayFromExile } from '../../engine/game/playable-exile';
 
 /** The loop wins the game: the top score. */
 const LOOP_SCORE = 200;
@@ -103,19 +104,12 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
     if (
       seenNames.has(card.name) ||
       card.land !== null ||
-      card.name === BIRGI ||
-      HOLD.has(card.name) ||
-      RITUALS.has(card.name) ||
-      HASTY_CLONE_SPELLS.includes(card.name) ||
-      (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game)) ||
-      (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game))
+      isLeftToItsOwnCandidate(game, card)
     )
       continue;
     seenNames.add(card.name);
     const cost = game.effectiveCost(card);
-    // a minor play leaves the one-shot mana for Etali
-    const pay = (cast: () => boolean) =>
-      isWorthFastMana(card) ? cast() : game.withFastManaKeptForEtali(cast);
+    const pay = payKeepingFastManaForEtali(game, card);
     if (!pay(() => game.canPay(cost, card.isInstantOrSorcery))) continue;
     if (card.isInstantOrSorcery)
       add(scoreOfSpell(card), cost, true, () =>
@@ -129,6 +123,64 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
         () => pay(() => game.castPerm(card)),
         card.rock ? card : undefined,
       );
+  }
+  return candidates;
+}
+
+/** The cards the loop over the hand leaves alone: Birgi (addBirgiOrHarnfel), the answers held, the rituals (cast
+ *  for Etali), the clone spells (cast on a creature of ours), and Eldritch Evolution and Wheel of Fortune when not
+ *  worth it. */
+function isLeftToItsOwnCandidate(game: EtaliGame, card: CardDef): boolean {
+  return (
+    card.name === BIRGI ||
+    HOLD.has(card.name) ||
+    RITUALS.has(card.name) ||
+    HASTY_CLONE_SPELLS.includes(card.name) ||
+    (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game)) ||
+    (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game))
+  );
+}
+
+/** How to pay for a card: a minor play leaves the one-shot mana for Etali. */
+function payKeepingFastManaForEtali(
+  game: EtaliGame,
+  card: CardDef,
+): (cast: () => boolean) => boolean {
+  return (cast) =>
+    isWorthFastMana(card) ? cast() : game.withFastManaKeptForEtali(cast);
+}
+
+/** The playable exile's cards (Harnfel's and Jeska's Will's, this turn only), played as the hand's: a land with the
+ *  land drop, the same cards left out, the same scores, the one-shot mana kept for Etali on a minor play. */
+export function buildPlayableExileCandidates(game: EtaliGame): Candidate[] {
+  const candidates: Candidate[] = [];
+  const entries = game.chooseEntriesToPlayFromExile(
+    game.entriesPlayableFromExile().filter((entry) => entry.duration !== 'now'),
+  );
+  for (const entry of entries) {
+    const card = entry.card;
+    const play = () => game.playFromPlayableExile(entry);
+    if (card.land !== null) {
+      candidates.push({
+        score: game.cardValue(card),
+        cost: new Cost(),
+        isInstantOrSorcery: false,
+        action: play,
+      });
+      continue;
+    }
+    if (isLeftToItsOwnCandidate(game, card)) continue;
+    const cost = costToPlayFromExile(game, entry);
+    const pay = payKeepingFastManaForEtali(game, card);
+    if (!pay(() => game.canPay(cost, card.isInstantOrSorcery))) continue;
+    candidates.push({
+      score: card.isInstantOrSorcery
+        ? scoreOfSpell(card)
+        : game.battlefieldValue(card),
+      cost,
+      isInstantOrSorcery: card.isInstantOrSorcery,
+      action: () => pay(play),
+    });
   }
   return candidates;
 }

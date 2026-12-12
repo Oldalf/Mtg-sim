@@ -12,7 +12,7 @@ import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { EtaliGame } from '../game';
-import { buildCandidates } from '../candidates';
+import { buildCandidates, buildPlayableExileCandidates } from '../candidates';
 import { MULLIGAN } from '../mulligan';
 import { keepsHand } from '../../../engine/game/mulligan';
 import { DUALCASTER_MAGE } from '../../../engine/card-rules/dualcaster-and-clone-spells';
@@ -998,6 +998,18 @@ export function runEtaliTests(): boolean {
       buildCandidates(game, false).some((candidate) => candidate.score === 80),
       true,
     );
+    buildCandidates(game, false)
+      .find((candidate) => candidate.score === 80)
+      ?.action();
+    check(
+      "Jeska's Will: its three cards are on the playable exile for this turn",
+      game.playableExile.map((entry) => [entry.source, entry.duration]),
+      [
+        ["Jeska's Will", 1],
+        ["Jeska's Will", 1],
+        ["Jeska's Will", 1],
+      ],
+    );
   }
   {
     const game = board([], ['Wild Cantor'], [], ['Mountain']);
@@ -1056,16 +1068,20 @@ export function runEtaliTests(): boolean {
       (candidate) => candidate.score === 25,
     );
     dig?.action();
+    const zoneNames = () =>
+      game.playableExile.map((entry) => entry.card.name).sort();
     check(
-      'Harnfel digs: Fury discarded (never Food Chain), the top two to play this turn',
+      'Harnfel digs: Fury discarded (never Food Chain), the top two on the playable exile for this turn',
       [
         game.graveyard.map((card) => card.name),
-        game.hand.map((card) => card.name).sort(),
+        game.hand.map((card) => card.name),
+        zoneNames(),
+        game.playableExile.map((entry) => entry.duration),
       ],
-      [['Fury'], [FOOD_CHAIN, 'Mountain', 'Sol Ring']],
+      [['Fury'], [FOOD_CHAIN], ['Mountain', 'Sol Ring'], [1, 1]],
     );
     check(
-      'Harnfel: the cards it exiled are never discarded for its cost (only Food Chain is left: no dig)',
+      'Harnfel: the cards it exiled are not in hand (only Food Chain is left to discard: no dig)',
       [
         game.cardToDiscardForCost()?.name,
         buildCandidates(game, false).some(
@@ -1074,11 +1090,16 @@ export function runEtaliTests(): boolean {
       ],
       [FOOD_CHAIN, false],
     );
-    game.endTurn();
     check(
-      'Harnfel: the cards not played are exiled at the end of the turn',
-      game.hand.map((card) => card.name),
-      [FOOD_CHAIN],
+      'Harnfel: its cards are candidates of the turn (Sol Ring cast, the Mountain played)',
+      buildPlayableExileCandidates(game).length,
+      2,
+    );
+    game.expirePlayableExileAtEndOfOurTurn();
+    check(
+      'Harnfel: the cards not played stay exiled at the end of the turn',
+      [zoneNames(), game.exile.map((card) => card.name).sort()],
+      [[], ['Mountain', 'Sol Ring']],
     );
   }
   {

@@ -56,6 +56,19 @@ export interface PlayableExileEntry {
 /** What an effect says about every card it exiles together. */
 export type PlayableExileTerms = Omit<PlayableExileEntry, 'card' | 'group'>;
 
+/** "Exile the top cards of your library. You may play them this turn" (Harnfel, Jeska's Will): our own cards, lands
+ *  too, at their mana cost, until the end of this turn. */
+export function playThisTurnTerms(source: string): PlayableExileTerms {
+  return {
+    owner: 'us',
+    playableBy: 'us',
+    cost: 'normal',
+    mayPlayLands: true,
+    duration: 1,
+    source,
+  };
+}
+
 /**
  * Exiles a group of cards that may be played on these terms, and returns the group's number. Our own cards must
  * already be taken out of their zone (takeTopCardsOfLibrary and the like): they are put into our exile here, so the
