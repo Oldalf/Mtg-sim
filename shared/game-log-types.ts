@@ -68,7 +68,8 @@ export interface GameEvent {
   /** The acting player's playable exile after the event (the exiled cards it may play), in the order exiled. Left
    *  out when it is empty. */
   playableExile?: PlayableExileCard[];
-  /** Set on the line where cards entered the playable exile or stopped being playable (one line per group). */
+  /** Set on the line where cards entered the playable exile, were played from it (the play's own line: the cast or
+   *  the land), or stopped being playable (one line per group). */
   playableExileChange?: PlayableExileChange;
 }
 
@@ -99,9 +100,11 @@ export interface PlayableExileCard {
   group: number;
 }
 
-/** Cards that entered a player's playable exile or stopped being playable, one group at a time. */
+/** Cards that entered a player's playable exile, left it or were played from it, one group at a time. 'exiled': the
+ *  group entered; 'played': this card was played (its cast or land line); 'skipped': the cards of a 'now' group not
+ *  played when its effect ended; 'expired': its time ran out, or its owner or player left the game. */
 export interface PlayableExileChange {
-  change: 'exiled' | 'expired';
+  change: 'exiled' | 'played' | 'skipped' | 'expired';
   source: string;
   group: number;
   cards: string[];

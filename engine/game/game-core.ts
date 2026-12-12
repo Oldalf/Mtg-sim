@@ -63,6 +63,7 @@ import {
   PlayerCounters,
 } from '../game-log/game-log';
 import { CardZone, MoveRecorder } from '../game-log/game-log-moves';
+import type { PlayableExileChange } from '../../shared/game-log-types';
 import { firstMax, firstMin, removeOrThrow, sortDesc } from '../util/lists';
 import {
   Candidate,
@@ -221,8 +222,12 @@ import {
   addPlayableExileToEvent,
   endPlayableExileGroup,
   entriesPlayableFromExile,
+  entriesWorthPlayingNow,
   exileAsPlayable,
   expirePlayableExileAtEndOfOurTurn,
+  playFromPlayableExile,
+  playPlayableExileGroupNow,
+  playableExileCandidates,
   removePlayableExileEntry,
 } from './playable-exile';
 
@@ -288,6 +293,8 @@ export abstract class GameCore<S = unknown> {
   playableExile: readonly PlayableExileEntry[] = [];
   /** How many groups of cards effects have put on the playable exile in this game (the last group's number). */
   playableExileGroupsMade = 0;
+  /** What the next log line says about the playable exile (only with the log on; sayEvent puts it there). */
+  playableExileChangeForNextLogLine: PlayableExileChange | null = null;
   /** The dungeon and room we are in (dungeons.ts); null when in none. */
   dungeonPosition: DungeonPosition | null = null;
   completedDungeons = 0;
@@ -495,6 +502,10 @@ export abstract class GameCore<S = unknown> {
     const pool = this.poolAsSymbols();
     if (pool) event.pool = pool;
     addPlayableExileToEvent(this, event);
+    if (this.playableExileChangeForNextLogLine) {
+      event.playableExileChange = this.playableExileChangeForNextLogLine;
+      this.playableExileChangeForNextLogLine = null;
+    }
     this.log.push(event);
   }
 
@@ -2322,11 +2333,27 @@ export abstract class GameCore<S = unknown> {
     return castAndResolveInstantOrSorcery(
       this,
       card,
-      fromGraveyard,
+      fromGraveyard ? 'graveyard' : 'hand',
       base,
       mode,
       triggerOptions,
     );
+  }
+
+  /** Casts an instant or sorcery from our exile (the playable exile: playFromPlayableExile checks the permission).
+   *  `base` replaces its mana cost before cost changes ('any type of mana', 'free'). It goes to the graveyard. */
+  castInstantOrSorceryFromExile(card: CardDef, base: Cost | null): boolean {
+    if (!this.canCastSpells()) return false;
+    return castAndResolveInstantOrSorcery(this, card, 'exile', base, null, {});
+  }
+
+  /** Casts a permanent spell from our exile (the playable exile, as castInstantOrSorceryFromExile). */
+  castPermFromExile(card: CardDef, base: Cost | null): boolean {
+    if (!this.canCastSpells()) return false;
+    const manaSpent = this.effectiveCost(card, base).manaValue;
+    if (!castPermanentSpell(this, card, 'exile', base)) return false;
+    permanentSpellCastTriggers(this, card, manaSpent);
+    return true;
   }
 
   /** The upkeep triggers the game itself has: rebound, the epic spells' copies, and the initiative (its holder ventures into Undercity). */
@@ -2612,6 +2639,7 @@ export abstract class GameCore<S = unknown> {
 
   orderedCandidates(main2: boolean): Candidate[] {
     const candidates = this.candidates(main2);
+    candidates.push(...this.playableExileCandidates());
     candidates.push(...this.ritualCandidates(candidates));
     sortDesc(candidates, (candidate) => candidate.score);
     moveRockFirst(this, candidates);
@@ -2723,6 +2751,38 @@ export abstract class GameCore<S = unknown> {
   /** Our turn's cleanup: the playable exile's counters go down, and the entries that ran out end. */
   expirePlayableExileAtEndOfOurTurn(): void {
     expirePlayableExileAtEndOfOurTurn(this);
+  }
+
+  /** The deck's choice: which of these playable exile entries to play now, in order. Default: the ones we can play
+   *  now (canPlayFromExileNow: payable, no counterspell or answer), the card cardValue likes most first. */
+  chooseEntriesToPlayFromExile(
+    entries: readonly PlayableExileEntry[],
+  ): PlayableExileEntry[] {
+    return entriesWorthPlayingNow(this, entries);
+  }
+
+  /** What playing an entry's card is worth as a candidate of our turn (0 or less: not played). Default: a land's and
+   *  an instant's or sorcery's cardValue, a permanent's battlefieldValue. */
+  scoreToPlayFromExile(entry: PlayableExileEntry): number {
+    const card = entry.card;
+    return card.land === null && !card.isInstantOrSorcery
+      ? this.battlefieldValue(card)
+      : this.cardValue(card);
+  }
+
+  /** Plays an entry's card (a land with our land drop, a spell cast from exile at its cost). False when it can't. */
+  playFromPlayableExile(entry: PlayableExileEntry): boolean {
+    return playFromPlayableExile(this, entry);
+  }
+
+  /** An effect lets us cast its group now (Etali): the choice is played in order, then the rest is skipped. */
+  playPlayableExileGroupNow(group: number): void {
+    playPlayableExileGroupNow(this, group);
+  }
+
+  /** The candidates of our turn for the playable exile's entries (orderedCandidates adds them for every deck). */
+  playableExileCandidates(): Candidate[] {
+    return playableExileCandidates(this);
   }
 
   /** Cards exiled that we may play this turn only (Jeska's Will): in hand until the end of the turn, then exiled. */

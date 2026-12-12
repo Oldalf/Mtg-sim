@@ -2,6 +2,9 @@
  * Checks of the playable exile (playable-exile.ts): a group of cards enters with its entries and the log shows it,
  * the counters go down at the end of our turns and the entries end at 0 (the cards stay exiled), 'now' entries end
  * with their effect, an entry of a player who left stops being playable, and a copy of the game shares no change.
+ * Playing from it: a permanent and an instant are real casts from exile at the entry's cost ('normal', 'any type of
+ * mana', 'free'), a land takes our land drop, a 'now' group plays the deck's choice and skips the rest (a
+ * counterspell), and the other entries are candidates of our turn.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -11,6 +14,7 @@ import { boardAt } from '../../shared/game-log-board';
 import { goldfishGameLog } from '../game-log/game-log';
 import { MoveRecorder } from '../game-log/game-log-moves';
 import { PlayableExileTerms } from './playable-exile';
+import { Permanent } from './game-types';
 
 const LIBRARY = ['Island', 'Counterspell', 'Brainstorm', 'Ponder', 'Swamp'];
 
@@ -38,6 +42,26 @@ const UNTIL_END_OF_TURN: PlayableExileTerms = {
   duration: 1,
   source: 'Harnfel, Horn of Bounty',
 };
+
+/** Puts untapped lands onto our battlefield, to pay with. */
+function putLands(game: ReturnType<typeof newGame>, names: string[]): void {
+  for (const name of names) {
+    const card = C.get(name);
+    game.putOntoBattlefield(new Permanent(card, card.land));
+  }
+}
+
+/** Exiles these cards (taken from nowhere: test cards) on the given terms, with Harnfel's by default. */
+function exileCards(
+  game: ReturnType<typeof newGame>,
+  names: string[],
+  terms: Partial<PlayableExileTerms> = {},
+): number {
+  return game.exileAsPlayable(
+    names.map((name) => C.get(name)),
+    { ...UNTIL_END_OF_TURN, ...terms },
+  );
+}
 
 const namesOf = (cards: C.CardDef[]) => cards.map((card) => card.name);
 const playableNames = (game: ReturnType<typeof newGame>) =>
@@ -240,6 +264,170 @@ export function runPlayableExileTests(allDecks: Record<string, Deck>): boolean {
       [game.playableExileGroupsMade, copiesGroup],
       [1, 2],
     );
+  }
+
+  {
+    const game = newGame(allDecks, true);
+    game.turn = 1;
+    game.step = 'main1';
+    putLands(game, ['Island', 'Island']);
+    exileCards(game, ['Sol Ring', 'Ponder']);
+    const spellsCastBefore = game.spellsCast;
+    const ponder = game.playableExile[1];
+    check(
+      'an instant or sorcery: cast from exile',
+      game.playFromPlayableExile(ponder),
+      true,
+    );
+    const castLine = game.log.find((event) =>
+      event.text.startsWith('cast Ponder'),
+    );
+    check(
+      'the cast line says from exile and that it was played from the playable exile',
+      [castLine?.text.trim(), castLine?.playableExileChange?.change],
+      ['cast Ponder (from exile)', 'played'],
+    );
+    check(
+      'a real cast: counted, and the card goes to the graveyard',
+      [
+        game.spellsCast - spellsCastBefore,
+        game.instantsAndSorceriesCastThisTurn,
+        namesOf(game.graveyard),
+        playableNames(game),
+      ],
+      [1, 1, ['Ponder'], ['Sol Ring']],
+    );
+    check(
+      'a permanent: cast from exile',
+      game.playFromPlayableExile(game.playableExile[0]),
+      true,
+    );
+    check(
+      'the permanent is on the battlefield, the exile and the zone are empty',
+      [
+        game.isOnBattlefield('Sol Ring'),
+        game.exile.length,
+        game.playableExile.length,
+      ],
+      [true, 0, 0],
+    );
+    check(
+      'the moves were recorded as they happened (casts)',
+      game.unrecordedCardMoves,
+      [],
+    );
+  }
+
+  {
+    const castsWith = (
+      cost: PlayableExileTerms['cost'],
+      lands: string[],
+    ): boolean => {
+      const game = newGame(allDecks);
+      game.step = 'main1';
+      putLands(game, lands);
+      exileCards(game, ['Counterspell'], { cost });
+      // a counterspell is never cast from here: Brainstorm stands in for a blue card
+      exileCards(game, ['Brainstorm'], { cost });
+      return game.playFromPlayableExile(game.playableExile[1]);
+    };
+    check(
+      "the cost kinds: 'normal' needs blue; 'any type of mana' takes red; 'free' needs no land",
+      [
+        castsWith('normal', ['Mountain']),
+        castsWith('normal', ['Island']),
+        castsWith('any type of mana', ['Mountain']),
+        castsWith('free', []),
+      ],
+      [false, true, true, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks, true);
+    game.turn = 1;
+    game.step = 'main1';
+    exileCards(game, ['Forest', 'Swamp']);
+    game.playLand();
+    check(
+      'a land: our land drop plays it (playLand), from exile',
+      game.landsOnBattlefield().length,
+      1,
+    );
+    check(
+      'no land drop left: the other land is not playable',
+      game.playFromPlayableExile(game.playableExile[0]),
+      false,
+    );
+    const castOnly = newGame(allDecks);
+    exileCards(castOnly, ['Forest'], { mayPlayLands: false });
+    check(
+      'cast only: a land is not played',
+      castOnly.playFromPlayableExile(castOnly.playableExile[0]),
+      false,
+    );
+    check(
+      'the land line says from exile',
+      game.log.some((event) => event.text.startsWith('play land from exile')),
+      true,
+    );
+  }
+
+  {
+    const game = newGame(allDecks, true);
+    game.turn = 1;
+    game.step = 'main1';
+    const group = exileCards(game, ['Counterspell', 'Ponder', 'Brainstorm'], {
+      duration: 'now',
+      cost: 'free',
+      source: 'Etali, Primal Conqueror',
+    });
+    game.playPlayableExileGroupNow(group);
+    check(
+      "'now': the choice is cast, the counterspell is skipped and stays exiled",
+      [
+        namesOf(game.graveyard).sort(),
+        namesOf(game.exile),
+        game.playableExile.length,
+      ],
+      [['Brainstorm', 'Ponder'], ['Counterspell'], 0],
+    );
+    const skippedLine = game.log[game.log.length - 1];
+    check(
+      'the log: the skipped cards',
+      [skippedLine.text, skippedLine.playableExileChange?.change],
+      [
+        "skipped, exiled by Etali, Primal Conqueror: ['Counterspell']",
+        'skipped',
+      ],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    game.step = 'main1';
+    putLands(game, ['Island']);
+    exileCards(game, ['Ponder', 'Sol Ring']);
+    exileCards(game, ['Brainstorm'], { duration: 'now' });
+    const candidates = game.playableExileCandidates();
+    check(
+      "candidates of our turn: what we can pay for, not the 'now' entries",
+      candidates.map((candidate) => [
+        candidate.score,
+        candidate.isInstantOrSorcery,
+      ]),
+      [
+        [30, true],
+        [30, false],
+      ],
+    );
+    check(
+      'every deck sees them (orderedCandidates)',
+      game.orderedCandidates(false).length >= 2,
+      true,
+    );
+    candidates[0].action();
+    check('a candidate plays its card', namesOf(game.graveyard), ['Ponder']);
   }
 
   const wrong = checks

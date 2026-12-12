@@ -18,15 +18,19 @@ import {
 } from './spell-copies';
 import { startEpic } from './epic';
 
-/** Pays for the spell, casts it from hand or graveyard and resolves it. False when it can't be paid. */
+/** Where an instant or sorcery is cast from: hand, graveyard (flashback and the like) or the playable exile. */
+export type InstantOrSorceryZone = 'hand' | 'graveyard' | 'exile';
+
+/** Pays for the spell, casts it from hand, graveyard or exile and resolves it. False when it can't be paid. */
 export function castAndResolveInstantOrSorcery(
   game: GameCore,
   card: CardDef,
-  fromGraveyard: boolean,
+  fromZone: InstantOrSorceryZone,
   base: Cost | null,
   mode: string | null,
   triggerOptions: Record<string, unknown>,
 ): boolean {
+  const fromGraveyard = fromZone === 'graveyard';
   const cost = game.effectiveCost(card, base, fromGraveyard);
   const additionalCost = rulesOf(card)?.additionalCost;
   if (additionalCost) {
@@ -46,7 +50,7 @@ export function castAndResolveInstantOrSorcery(
   // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
   const modeWithX =
     mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
-  game.takeCard(card, fromGraveyard ? 'graveyard' : 'hand');
+  game.takeCard(card, fromZone);
   game.runBecameTappedTriggers();
   if (additionalCost?.isPaidAfterMana) additionalCost.pay(game, card);
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
@@ -54,7 +58,7 @@ export function castAndResolveInstantOrSorcery(
     'cast',
     'cast',
     card,
-    fromGraveyard ? '(from graveyard)' : '',
+    fromZone === 'hand' ? '' : `(from ${fromZone})`,
     mode ? `[${mode}]` : '',
   );
   game.spellsCast += 1;
@@ -63,7 +67,7 @@ export function castAndResolveInstantOrSorcery(
   try {
     game.castTriggers(card, fromGraveyard, triggerOptions);
     copyNextInstantOrSorcery(game, card, modeWithX);
-    if (!fromGraveyard) instantOrSorceryFromHandCastTriggers(game, card);
+    if (fromZone === 'hand') instantOrSorceryFromHandCastTriggers(game, card);
     game.weCastSpellSpending(card, cost.manaValue);
     game.lastSpellCast = { card, mode: modeWithX };
     if (game.podCounters(card)) {
@@ -76,7 +80,7 @@ export function castAndResolveInstantOrSorcery(
     game.instantOrSorceryBeingCast = null;
   }
   if (card.keywords.has('epic')) startEpic(game, card);
-  if (!fromGraveyard && card.keywords.has('rebound')) {
+  if (fromZone === 'hand' && card.keywords.has('rebound')) {
     // rebound: exiled as it resolves, cast again for free at our next upkeep
     game.putCard(card, 'exile');
     game.reboundCards = [...game.reboundCards, card];
@@ -165,15 +169,17 @@ export function triggerOnInstantOrSorceryCast(
 }
 
 /** Pays for a permanent spell (a commander with its tax) and puts it onto the battlefield, unless it is countered.
- *  From the graveyard or the top of the library: a permission (graveyard-casting.ts, GameCore.castFromTopOfLibrary);
- *  a countered one goes to the graveyard. */
+ *  From the graveyard, the top of the library or the playable exile: a permission (graveyard-casting.ts,
+ *  GameCore.castFromTopOfLibrary, playable-exile.ts); a countered one goes to the graveyard. `base` replaces the mana
+ *  cost before cost changes (the playable exile's 'any type of mana' and 'free'). */
 export function castPermanentSpell(
   game: GameCore,
   card: CardDef,
-  fromZone: 'hand' | 'command' | 'graveyard' | 'library',
+  fromZone: 'hand' | 'command' | 'graveyard' | 'library' | 'exile',
+  base: Cost | null = null,
 ): boolean {
   const fromCommand = fromZone === 'command';
-  let cost = game.effectiveCost(card);
+  let cost = game.effectiveCost(card, base);
   if (fromCommand) cost = game.commanderCost(card, cost);
   if (game.xOfSpellBeingCast)
     cost = cost.plus(new Cost(game.xOfSpellBeingCast));
@@ -190,6 +196,7 @@ export function castPermanentSpell(
     game.sayEvent('cast', 'cast from the graveyard', card);
   else if (fromZone === 'library')
     game.sayEvent('cast', 'cast from the top of the library', card);
+  else if (fromZone === 'exile') game.sayEvent('cast', 'cast from exile', card);
   else game.sayEvent('cast', 'cast', card);
   game.weCastSpellSpending(card, cost.manaValue);
   if (game.podCounters(card)) {
@@ -197,10 +204,7 @@ export function castPermanentSpell(
     game.putCard(card, fromCommand ? 'command' : 'graveyard');
     return true;
   }
-  game.enter(
-    card,
-    fromZone === 'graveyard' || fromZone === 'library' ? fromZone : 'hand',
-  );
+  game.enter(card, fromZone === 'command' ? 'hand' : fromZone);
   return true;
 }
 

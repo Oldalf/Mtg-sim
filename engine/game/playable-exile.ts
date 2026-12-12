@@ -4,18 +4,32 @@
  * working); an entry here is the permission to play one, with its terms: who may play it, what it costs, whether a
  * land may be played, and for how long.
  *
- * An entry ends when the card is played (removePlayableExileEntry), when the effect that exiled it ends ('now':
- * endPlayableExileGroup), when its counter of our turn ends runs out (expirePlayableExileAtEndOfOurTurn), or when its
- * owner or the player who may play it leaves the game. The card then stays exiled for good.
+ * Playing a card from it is a real play: a land with our land drop (land-play.ts playLandCard), a spell through the
+ * same cast paths as from hand (casting.ts), so the cast triggers, storm counts and a pod's counterspells see it. What
+ * to play and in what order is the deck's choice (GameCore.chooseEntriesToPlayFromExile; the default plays what we can
+ * pay for, best cardValue first). An effect that lets us cast "now" plays its group at once
+ * (playPlayableExileGroupNow); the other entries are candidates of the deck's turn (playableExileCandidates, added to
+ * every deck's candidates by GameCore.orderedCandidates).
+ *
+ * An entry ends when the card is played (playFromPlayableExile), when the effect that exiled it ends ('now':
+ * endPlayableExileGroup, the cards left are skipped), when its counter of our turn ends runs out
+ * (expirePlayableExileAtEndOfOurTurn), or when its owner or the player who may play it leaves the game. The card then
+ * stays exiled for good.
  *
  * The entries are never changed in place: every change makes a new list (and a new entry), so a copy of the game
  * (GameCore.clone copies lists shallowly) never shares a change with the game.
  */
-import { CardDef } from '../cards/cards';
+import { CardDef, Cost } from '../cards/cards';
+import { COUNTERS } from '../cards/card-facts';
 import type { GameCore } from './game-core';
+import type { Candidate } from './game-types';
+import { ANSWERS } from './answers';
+import { playLandCard } from './land-play';
+import { sortDesc } from '../util/lists';
 import type {
   GameEvent,
   PlayableExileCard,
+  PlayableExileChange,
   PlayableExileCost,
   PlayableExileDuration,
 } from '../../shared/game-log-types';
@@ -58,13 +72,13 @@ export function exileAsPlayable(
     ...game.playableExile,
     ...cards.map((card) => ({ ...terms, card, group })),
   ];
+  markNextLogLine(game, 'exiled', terms.source, group, cards);
   game.sayEvent(
     'note',
     `${terms.source} exiles`,
     cards,
     `(${describeTerms(game, terms)})`,
   );
-  markPlayableExileChange(game, 'exiled', terms.source, group, cards);
   return group;
 }
 
@@ -89,7 +103,8 @@ export function removePlayableExileEntry(
   );
 }
 
-/** The effect that exiled this group has finished resolving: its 'now' cards not played stay exiled for good. */
+/** The effect that exiled this group has finished resolving: its 'now' cards not played are skipped and stay exiled
+ *  for good. */
 export function endPlayableExileGroup(
   game: GameCore<unknown>,
   group: number,
@@ -97,7 +112,115 @@ export function endPlayableExileGroup(
   dropEntries(
     game,
     (entry) => entry.group === group && entry.duration === 'now',
+    'skipped',
   );
+}
+
+/** The mana cost an entry is cast with before cost changes: its own (null) for 'normal', the same amount of generic
+ *  mana for 'any type of mana', nothing for 'free'. */
+export function baseCostOf(entry: PlayableExileEntry): Cost | null {
+  if (entry.cost === 'normal') return null;
+  if (entry.cost === 'free') return new Cost();
+  return new Cost(entry.card.cost.manaValue);
+}
+
+/** What playing the entry costs now (a land: nothing, it takes a land drop). */
+export function costToPlayFromExile(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): Cost {
+  if (entry.card.land !== null) return new Cost();
+  return game.effectiveCost(entry.card, baseCostOf(entry));
+}
+
+/**
+ * Can we play this entry now? A land needs a land drop left; a spell must be castable and paid for. A counterspell or
+ * an answer of the answer table (ANSWERS) is never cast from here: nothing of the opponents' is on the stack in our
+ * turn, and the engine has no target for it outside a pod's answer windows. Another player's card waits in its owner's
+ * exile: it can't be cast yet (C6b-9b).
+ */
+export function canPlayFromExileNow(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): boolean {
+  const card = entry.card;
+  if (!entriesPlayableFromExile(game).includes(entry)) return false;
+  if (!game.exile.includes(card)) return false;
+  if (card.land !== null)
+    return entry.mayPlayLands && game.landDropsUsed < game.landDropsAllowed();
+  if (!game.canCastSpells() || ANSWERS[card.name] || COUNTERS.has(card.name))
+    return false;
+  return game.canPay(costToPlayFromExile(game, entry), card.isInstantOrSorcery);
+}
+
+/** The default choice of what to play from the playable exile and in what order: what we can play now, the card
+ *  cardValue likes most first. */
+export function entriesWorthPlayingNow(
+  game: GameCore<unknown>,
+  entries: readonly PlayableExileEntry[],
+): PlayableExileEntry[] {
+  return sortDesc(
+    entries.filter((entry) => canPlayFromExileNow(game, entry)),
+    (entry) => game.cardValue(entry.card),
+  );
+}
+
+/** Plays an entry's card: a land with our land drop, a spell cast from exile at the entry's cost. False (and the entry
+ *  kept) when it can't be played now. */
+export function playFromPlayableExile(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): boolean {
+  if (!canPlayFromExileNow(game, entry)) return false;
+  const card = entry.card;
+  const entriesBefore = game.playableExile;
+  removePlayableExileEntry(game, entry);
+  markNextLogLine(game, 'played', entry.source, entry.group, [card]);
+  let isPlayed = true;
+  if (card.land !== null) playLandCard(game, card, 'exile');
+  else if (card.isInstantOrSorcery)
+    isPlayed = game.castInstantOrSorceryFromExile(card, baseCostOf(entry));
+  else isPlayed = game.castPermFromExile(card, baseCostOf(entry));
+  if (!isPlayed) {
+    game.playableExile = entriesBefore;
+    game.playableExileChangeForNextLogLine = null;
+  }
+  return isPlayed;
+}
+
+/** An effect lets us cast its group's cards now: the deck's choice of them is played in its order (each only if it
+ *  can still be paid for), then the group ends and the rest is skipped. */
+export function playPlayableExileGroupNow(
+  game: GameCore<unknown>,
+  group: number,
+): void {
+  const entriesOfGroup = game.playableExile.filter(
+    (entry) => entry.group === group,
+  );
+  for (const entry of game.chooseEntriesToPlayFromExile(entriesOfGroup))
+    game.playFromPlayableExile(entry);
+  game.endPlayableExileGroup(group);
+}
+
+/** The deck's candidates for the entries it may play during its turn (not the 'now' ones: their effect plays them),
+ *  scored by GameCore.scoreToPlayFromExile; a score of 0 or less leaves the card out. */
+export function playableExileCandidates(game: GameCore<unknown>): Candidate[] {
+  if (!game.playableExile.length) return [];
+  const entries = game.chooseEntriesToPlayFromExile(
+    entriesPlayableFromExile(game).filter((entry) => entry.duration !== 'now'),
+  );
+  const candidates: Candidate[] = [];
+  for (const entry of entries) {
+    const score = game.scoreToPlayFromExile(entry);
+    if (score <= 0) continue;
+    candidates.push({
+      score,
+      cost: costToPlayFromExile(game, entry),
+      isInstantOrSorcery: entry.card.isInstantOrSorcery,
+      action: () => game.playFromPlayableExile(entry),
+    });
+  }
+  return candidates;
 }
 
 /**
@@ -116,6 +239,7 @@ export function expirePlayableExileAtEndOfOurTurn(
   dropEntries(
     game,
     (entry) => entry.duration === 0 || !isStillPlayable(game, entry),
+    'expired',
   );
 }
 
@@ -146,6 +270,7 @@ function isStillPlayable(
 function dropEntries(
   game: GameCore<unknown>,
   shouldDrop: (entry: PlayableExileEntry) => boolean,
+  change: 'expired' | 'skipped',
 ): void {
   const dropped = game.playableExile.filter(shouldDrop);
   if (!dropped.length) return;
@@ -155,21 +280,28 @@ function dropEntries(
     const entriesOfGroup = dropped.filter((entry) => entry.group === group);
     const cards = entriesOfGroup.map((entry) => entry.card);
     const source = entriesOfGroup[0].source;
-    game.sayEvent('note', `no longer playable, exiled by ${source}:`, cards);
-    markPlayableExileChange(game, 'expired', source, group, cards);
+    markNextLogLine(game, change, source, group, cards);
+    game.sayEvent(
+      'note',
+      change === 'skipped'
+        ? `skipped, exiled by ${source}:`
+        : `no longer playable, exiled by ${source}:`,
+      cards,
+    );
   }
 }
 
-/** Marks the log line just written as the one where a group entered or left the playable exile. */
-function markPlayableExileChange(
+/** Marks the next log line as the one where cards entered, left or were played from the playable exile
+ *  (GameCore.sayEvent puts it on that line). */
+function markNextLogLine(
   game: GameCore<unknown>,
-  change: 'exiled' | 'expired',
+  change: PlayableExileChange['change'],
   source: string,
   group: number,
   cards: CardDef[],
 ): void {
   if (!game.verbose) return;
-  game.log[game.log.length - 1].playableExileChange = {
+  game.playableExileChangeForNextLogLine = {
     change,
     source,
     group,

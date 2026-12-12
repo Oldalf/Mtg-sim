@@ -122,9 +122,24 @@ export function playBestLand(game: GameCore): boolean {
   const land = firstMax(lands, (candidate) =>
     scoreLandToPlay(game, candidate, landsOnBattlefield, needManaNow),
   );
+  const exileEntry = game
+    .entriesPlayableFromExile()
+    .find((entry) => entry.card === land);
+  if (exileEntry) return game.playFromPlayableExile(exileEntry);
   const fromGraveyard = !game.hand.includes(land);
   if (fromGraveyard) useLandPermission(game);
-  game.takeCard(land, fromGraveyard ? 'graveyard' : 'hand');
+  playLandCard(game, land, fromGraveyard ? 'graveyard' : 'hand');
+  return true;
+}
+
+/** Plays this land card with a land drop (the caller checked there is one left): from hand, from our graveyard
+ *  (Muldrotha) or from the playable exile. */
+export function playLandCard(
+  game: GameCore,
+  land: CardDef,
+  fromZone: 'hand' | 'graveyard' | 'exile',
+): void {
+  game.takeCard(land, fromZone);
   game.landPlayed = true;
   game.landDropsUsed += 1;
   for (const permanent of game.battlefield.slice())
@@ -132,31 +147,43 @@ export function playBestLand(game: GameCore): boolean {
   const landInfo = { ...landInfoOf(land) };
   if (landInfo.special === 'wilds') {
     crackEvolvingWilds(game, land, landInfo);
-    return true;
+    return;
   }
   if (landInfo.special === 'fetch') {
     crackFetchLand(game, land, landInfo);
-    return true;
+    return;
   }
   const permanent = new Permanent(land, landInfo, landEntersTapped(game, land));
   permanent.sick = false;
   game.sayEvent(
     'land',
-    fromGraveyard ? 'play land from the graveyard' : 'play land',
+    fromZone === 'hand'
+      ? 'play land'
+      : fromZone === 'graveyard'
+        ? 'play land from the graveyard'
+        : 'play land from exile',
     land.land !== null ? land : 'Inundated Archive (MDFC)',
     permanent.tapped ? '(tapped)' : '',
   );
   if (landInfo.special === 'bounce') returnLandToHand(game);
   game.putOntoBattlefield(permanent);
   game.onLandEnter(permanent, false);
-  return true;
 }
 
-/** The lands in our graveyard we may play (Muldrotha; first, so they win a tie and the hand keeps its card), then
- *  the lands in hand. A land-on-the-back-side card counts only when we have no real land and few lands out. */
+/** The lands in our graveyard we may play (Muldrotha) and on the playable exile (first, so they win a tie and the
+ *  hand keeps its card), then the lands in hand. A land-on-the-back-side card counts only when we have no real land and few lands out. */
 function landsWeCouldPlay(game: GameCore): CardDef[] {
   const lands = [
     ...landsPlayableFromGraveyard(game),
+    ...game
+      .entriesPlayableFromExile()
+      .filter(
+        (entry) =>
+          entry.mayPlayLands &&
+          entry.card.land !== null &&
+          game.exile.includes(entry.card),
+      )
+      .map((entry) => entry.card),
     ...game.hand.filter((card) => card.land !== null),
   ];
   const mdfcLands = game.hand.filter((card) => card.mdfcLand);
