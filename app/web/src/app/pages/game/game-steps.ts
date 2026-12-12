@@ -17,6 +17,8 @@ import {
 import type {
   GameEvent,
   GameLog,
+  PlayableExileCard,
+  PlayableExileChange,
 } from '../../../../../../shared/game-log-types';
 
 /** A line of the log: one event with text. */
@@ -28,6 +30,8 @@ export interface LogLine {
   isHighlight: boolean;
   /** The card moves of the event, as `--moves` shows them ("gale; Island; moved hand => battlefield"). */
   moves: string[];
+  /** Set on the line where a group entered the playable exile, was cast from it, skipped or expired. */
+  playableExileChange?: PlayableExileChange;
 }
 
 /** A turn of the log; in a pod, one player's turn of a round. */
@@ -77,9 +81,36 @@ export function turnsOfGame(gameLog: GameLog): LogTurn[] {
       text: describeEventText(event),
       isHighlight: event.isHighlight,
       moves: movesOf(gameLog, event),
+      playableExileChange: event.playableExileChange,
     });
   });
   return turns;
+}
+
+// ================================================================ playable exile
+
+/** How long a card of the playable exile may still be played: "this turn", "until next turn", "now", "while exiled". */
+export function describePlayableExileDuration(
+  duration: PlayableExileCard['duration'],
+): string {
+  if (duration === 'now') return 'now';
+  if (duration === 'while it stays exiled') return 'while exiled';
+  return duration <= 1 ? 'this turn' : 'until next turn';
+}
+
+/** What playing the card costs, in a few words: "mana cost", "any type of mana", "free". */
+export function describePlayableExileCost(
+  cost: PlayableExileCard['cost'],
+): string {
+  return cost === 'normal' ? 'mana cost' : cost;
+}
+
+/** Who the card belongs to or may be played by, when that is not just this player: "owner meren", "everyone". */
+export function describePlayableExileWho(entry: PlayableExileCard): string[] {
+  return [
+    ...(entry.owner ? [`owner ${entry.owner}`] : []),
+    ...(entry.playableBy ? [`playable by ${entry.playableBy}`] : []),
+  ];
 }
 
 // ================================================================ steps

@@ -36,6 +36,11 @@ import type { LogTurn } from './game-steps';
             @if (line.playerName) {
               <span class="player">{{ line.playerName }}:</span>
             }
+            @if (line.playableExileChange; as exileChange) {
+              <span class="exile-change" [attr.data-change]="exileChange.change"
+                >playable exile {{ exileChange.change }}</span
+              >
+            }
             {{ line.text }}
             @if (showMoves()) {
               @for (move of line.moves; track $index) {
@@ -83,6 +88,22 @@ import type { LogTurn } from './game-steps';
     }
     .player {
       color: var(--mat-sys-tertiary);
+    }
+    .exile-change {
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
+      font: var(--mat-sys-label-small);
+      &[data-change='played'] {
+        background: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+      }
+      &[data-change='skipped'],
+      &[data-change='expired'] {
+        background: var(--mat-sys-surface-container-highest);
+        color: var(--mat-sys-on-surface-variant);
+      }
     }
     .move {
       display: block;

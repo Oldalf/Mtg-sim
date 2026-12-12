@@ -12,6 +12,9 @@ import {
   cardsOfEvent,
   eventIndexFromLine,
   speedFromStored,
+  describePlayableExileCost,
+  describePlayableExileDuration,
+  describePlayableExileWho,
   nextEvent,
   nextHighlight,
   nextTurn,
@@ -303,5 +306,62 @@ describe('eventIndexFromLine', () => {
     expect(eventIndexFromLine('501', 500)).toBe(0);
     expect(eventIndexFromLine('abc', 500)).toBe(0);
     expect(eventIndexFromLine('2.5', 500)).toBe(0);
+  });
+});
+
+describe('the playable exile', () => {
+  it('says how long, what it costs and whose the card is', () => {
+    expect(describePlayableExileDuration(1)).toBe('this turn');
+    expect(describePlayableExileDuration(2)).toBe('until next turn');
+    expect(describePlayableExileDuration('now')).toBe('now');
+    expect(describePlayableExileDuration('while it stays exiled')).toBe(
+      'while exiled',
+    );
+    expect(describePlayableExileCost('normal')).toBe('mana cost');
+    expect(describePlayableExileCost('free')).toBe('free');
+    const entry = {
+      card: 'Sol Ring',
+      cost: 'free' as const,
+      mayPlayLands: false,
+      duration: 1,
+      source: 'Etali, Primal Conqueror',
+      group: 1,
+    };
+    expect(describePlayableExileWho(entry)).toEqual([]);
+    expect(
+      describePlayableExileWho({
+        ...entry,
+        owner: 'meren',
+        playableBy: 'everyone',
+      }),
+    ).toEqual(['owner meren', 'playable by everyone']);
+  });
+
+  it('gives a log line its change', () => {
+    const exiled = {
+      ...makeEvent(1, 0, 'note', 'Etali exiles: Sol Ring'),
+      playableExileChange: {
+        change: 'exiled' as const,
+        source: 'Etali, Primal Conqueror',
+        group: 1,
+        cards: ['Sol Ring'],
+      },
+    };
+    const log: GameLog = {
+      seed: 1,
+      players: [
+        {
+          name: 'etali',
+          deckName: 'etali',
+          commanders: ['Etali'],
+          seat: 0,
+          librarySize: 90,
+        },
+      ],
+      events: [exiled],
+    };
+    expect(turnsOfGame(log)[0].lines[0].playableExileChange?.change).toBe(
+      'exiled',
+    );
   });
 });

@@ -10,6 +10,7 @@ import {
 } from '../../../../../../shared/game-log-types';
 import { CardImage } from '../../shared/card-image/card-image';
 import { TokenCard } from '../../shared/token-card/token-card';
+import { PlayableExile } from './playable-exile';
 import { splitBattlefield } from './game-steps';
 import { countLands, permanentGrid } from './table-layout';
 
@@ -29,7 +30,7 @@ interface CountedZone {
  */
 @Component({
   selector: 'app-player-seat',
-  imports: [CardImage, TokenCard],
+  imports: [CardImage, PlayableExile, TokenCard],
   templateUrl: './player-seat.html',
   styleUrl: './player-seat.scss',
   host: {

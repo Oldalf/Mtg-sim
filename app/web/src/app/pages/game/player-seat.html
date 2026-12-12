@@ -93,6 +93,14 @@
     >
   </div>
 
+  @if (board().playableExile?.length) {
+    <app-playable-exile
+      [entries]="board().playableExile ?? []"
+      [cardFacts]="cardFacts()"
+      [prints]="prints()"
+    />
+  }
+
   <div class="zones">
     <span class="zone-count">library {{ board().librarySize }}</span>
     @for (zone of countedZones(); track zone.key) {
