@@ -152,6 +152,9 @@ interface GoldfishAnswerUsed {
   how: string;
 }
 
+const isBlueOrBlack = (cardName: string): boolean =>
+  C.get(cardName).isBlue || C.get(cardName).isBlack;
+
 /** What this held answer would hit in the win attempt, or null. */
 function answerUse(
   game: Game<unknown>,
@@ -161,6 +164,7 @@ function answerUse(
   const answer = ANSWERS[card] ?? GOLDFISH_ONLY_ANSWERS[card];
   if (!answer || !canAnswerAWin(answer)) return null;
   if (!answer.isNotASpell && game.areOpponentsLockedOutOfSpells()) return null;
+  if (game.areBlueAndBlackAnswersStopped() && isBlueOrBlack(card)) return null;
   if (answer.kind === 'counter') {
     const target = attempt.spells.find((name) =>
       answerHitsSpell(answer, C.get(name)),

@@ -43,6 +43,7 @@ import { PERMANENTS } from './permanents';
 import { RAMP_SPELLS } from './ramp-spells';
 import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
+import { PROTECTION_CARDS } from './protection';
 import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
@@ -574,6 +575,9 @@ export interface CardRules {
   /** While it is on the battlefield, each opponent casts spells only when they could cast a sorcery (Teferi, Time
    *  Raveler): they can't respond to anything of ours (engine/game/goldfish-answers.ts). */
   opponentsCastOnlyAsSorceries?: boolean;
+  /** While it is on the battlefield, the opponents can't cast spells during our turn (Grand Abolisher, Voice of
+   *  Victory, Jennifer Walters). Its controller's, never its owner's. */
+  opponentsCantCastSpellsOnOurTurn?: boolean;
   /** It doesn't untap during our untap step (Mana Vault). */
   doesNotUntapInOurUntapStep?: boolean;
   /** It is sacrificed for its mana (Lotus Petal): spent last, as a Treasure is (GameCore.isExpendableManaSource). */
@@ -623,6 +627,7 @@ for (const rules of [
   ...BLINK_AND_DUNGEONS,
   ...TOKENS_AND_LIFE_GAIN,
   ...UNTIL_END_OF_TURN,
+  ...PROTECTION_CARDS,
   ...MONARCH,
   ...TOKEN_COPIES,
   ...PLANESWALKERS,

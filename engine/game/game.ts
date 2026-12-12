@@ -521,11 +521,28 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   winAttempt(): WinAttempt | null {
     return null;
   }
-  /** Does a permanent of ours stop the opponents casting spells while we act (Teferi, Time Raveler)? */
+  /** Do a permanent of ours (Teferi, Time Raveler; Grand Abolisher) or a spell cast this turn (Silence) stop the
+   *  opponents casting spells while we act? */
   areOpponentsLockedOutOfSpells(): boolean {
-    return this.battlefield.some(
-      (permanent) => rulesOf(permanent.card)?.opponentsCastOnlyAsSorceries,
+    return (
+      this.turnOpponentsCantCastSpells === this.turn ||
+      this.battlefield.some((permanent) => {
+        const rules = rulesOf(permanent.card);
+        return (
+          rules?.opponentsCastOnlyAsSorceries ||
+          rules?.opponentsCantCastSpellsOnOurTurn
+        );
+      })
     );
+  }
+  /** Did we cast Orim's Chant this turn (one opponent can't cast spells; a pod picks the one holding the most
+   *  interaction, the goldfish table has no single opponent to stop)? */
+  isOneOpponentLockedOutOfSpells(): boolean {
+    return this.turnOneOpponentCantCastSpells === this.turn;
+  }
+  /** Did we cast Veil of Summer this turn: blue and black answers can't counter our spells or target our permanents? */
+  areBlueAndBlackAnswersStopped(): boolean {
+    return this.turnBlueAndBlackAnswersAreStopped === this.turn;
   }
   /** What this card answers in a pod (null = it isn't interaction). */
   answer(card: CardDef): Answer | null {

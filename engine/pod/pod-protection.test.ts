@@ -2,6 +2,7 @@
  * Checks of the protection a deck casts before going for the win (Silence, Orim's Chant, Autumn's Veil), on a hand-built
  * table: Codie's finisher is counterspelled unless protection stops the answers. Run: npm run pod -- --test
  */
+import { rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
@@ -90,6 +91,53 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
       "no mana for Silence: Codie's win attempt names no protection",
       table.games[CODIE_SEAT].winAttempt()?.protect,
       undefined,
+    );
+  }
+
+  // cards we cast (a stolen Silence is cast the same way): the state is the caster's, set before the win attempt
+  const castBeforeTheWin = (spellName: string, galeHand: string[]) => {
+    const table = tableWithWinAttempt(allDecks, [], galeHand);
+    const codie = table.games[CODIE_SEAT];
+    const spell = C.get(spellName);
+    rulesOf(spell)?.resolve?.(codie, spell, {
+      fromGraveyard: false,
+      mode: null,
+    });
+    return {
+      table,
+      isStopped: answerWin(table, codie),
+      gale: table.games[GALE_SEAT],
+    };
+  };
+  check(
+    'Silence cast earlier in the turn: the win stands, Gale is not locked',
+    [
+      castBeforeTheWin('Silence', ['Counterspell']).isStopped,
+      castBeforeTheWin('Silence', []).gale.areOpponentsLockedOutOfSpells(),
+    ],
+    [false, false],
+  );
+  check(
+    "Orim's Chant cast earlier: the opponent with the counterspell is stopped",
+    castBeforeTheWin("Orim's Chant", ['Counterspell']).isStopped,
+    false,
+  );
+  check(
+    'Veil of Summer cast earlier: a blue counterspell is no answer',
+    castBeforeTheWin('Veil of Summer', ['Counterspell']).isStopped,
+    false,
+  );
+  for (const creatureName of [
+    'Grand Abolisher',
+    'Voice of Victory',
+    'Jennifer Walters',
+  ]) {
+    const table = tableWithWinAttempt(allDecks, [], ['Counterspell']);
+    putOnBattlefield(table.games[CODIE_SEAT], creatureName);
+    check(
+      `${creatureName} out: the others can't answer the win`,
+      answerWin(table, table.games[CODIE_SEAT]),
+      false,
     );
   }
 

@@ -80,13 +80,6 @@ export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   'Clever Impersonator',
   'Flesh Duplicate',
   'Gigantoplasm',
-  // D: pod protection
-  'Grand Abolisher',
-  'Jennifer Walters',
-  "Orim's Chant",
-  'Silence',
-  'Veil of Summer',
-  'Voice of Victory',
   // E: counter our own spell
   "An Offer You Can't Refuse",
   'Swan Song',
