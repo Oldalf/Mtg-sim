@@ -95,6 +95,7 @@ export function playTurn(game: GameCore): boolean {
   game.logCardMovesSoFar();
   game.endTurn();
   game.endUntilEndOfTurnEffects();
+  game.expirePlayableExileAtEndOfOurTurn();
   game.onOurTurnEnds();
   if (!game.inArena()) playOpponentsEndStep(game);
   if (

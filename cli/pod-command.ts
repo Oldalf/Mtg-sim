@@ -14,6 +14,7 @@ import { runPodCardTests } from '../engine/pod/pod-cards.test';
 import { runForcedAttackTests } from '../engine/pod/pod-forced-attacks.test';
 import { runDungeonTests } from '../engine/game/dungeons.test';
 import { runBlinkTests } from '../engine/game/blink.test';
+import { runPlayableExileTests } from '../engine/game/playable-exile.test';
 import { runTreasureTests } from '../engine/game/treasure.test';
 import { runPodRankTests } from '../engine/pod/pod-rank.test';
 import { runCardDrawTests } from '../engine/game/card-draw.test';
@@ -100,6 +101,7 @@ export async function runPodCommand(
     const isEdgarRemovalRight = runEdgarRemovalTests(decks);
     const isSearchManaRight = runSearchManaTests();
     const isBlinkRight = runBlinkTests(decks);
+    const isPlayableExileRight = runPlayableExileTests(decks);
     const areDungeonsRight = runDungeonTests(decks);
     const areTreasuresRight = runTreasureTests(decks);
     const areCommonCardsRight = runCommonCardTests(decks);
@@ -135,6 +137,7 @@ export async function runPodCommand(
         isEdgarRemovalRight &&
         isSearchManaRight &&
         isBlinkRight &&
+        isPlayableExileRight &&
         areDungeonsRight &&
         areTreasuresRight &&
         areCommonCardsRight &&

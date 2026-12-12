@@ -16,6 +16,7 @@ import {
   type GameEvent,
   type GameLog,
   type ManaPaid,
+  type PlayableExileCard,
   type PlayerCounters,
   type TokenFace,
 } from './game-log-types';
@@ -83,6 +84,8 @@ export interface PlayerBoard extends BoardZones {
   playerCounters: PlayerCounters;
   /** Floating mana as mana symbols ("UUB"), empty when the pool is empty. */
   pool: string;
+  /** The exiled cards this player may play (GameEvent.playableExile). Left out when there are none. */
+  playableExile?: PlayableExileCard[];
 }
 
 /** The zones that are lists of card names. */
@@ -215,8 +218,13 @@ export class TableBoards {
     // the pool empties between steps; an event carries only the acting player's pool
     if (event.kind === 'turn-start')
       for (const board of this.boards) board.pool = '';
-    if (this.boards[event.player])
-      this.boards[event.player].pool = event.pool ?? '';
+    const actingBoard = this.boards[event.player];
+    if (actingBoard) {
+      actingBoard.pool = event.pool ?? '';
+      // like the pool, an event carries the acting player's playable exile
+      if (event.playableExile) actingBoard.playableExile = event.playableExile;
+      else delete actingBoard.playableExile;
+    }
     for (const move of event.moves) applyMove(this.boards[move.player], move);
     event.life
       .slice(0, this.boards.length)
@@ -319,6 +327,11 @@ export function describeBoard(board: PlayerBoard): string[] {
     ...(board.exile.length ? [`exile: ${names(board.exile)}`] : []),
     ...(board.commandZone.length
       ? [`command zone: ${names(board.commandZone)}`]
+      : []),
+    ...(board.playableExile?.length
+      ? [
+          `playable exile: ${board.playableExile.map((entry) => `${entry.card} (${entry.source})`).join(', ')}`,
+        ]
       : []),
   ];
 }

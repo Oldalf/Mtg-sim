@@ -12,6 +12,7 @@
 import * as C from '../cards/cards';
 import { Config, Permanent } from '../game/game-types';
 import { Game } from '../game/game';
+import { addPlayableExileToEvent } from '../game/playable-exile';
 import {
   EventKind,
   GameEvent,
@@ -294,6 +295,9 @@ export class PodTable {
     event.activePlayer =
       this.turnPlayerInLog >= 0 ? this.turnPlayerInLog : player;
     event.moves = this.collectCardMoves();
+    // the line is that player's: it carries its playable exile, as the player's own lines do
+    const gameOfPlayer = this.games[player];
+    if (gameOfPlayer) addPlayableExileToEvent(gameOfPlayer, event);
     this.log.push(event);
   }
 

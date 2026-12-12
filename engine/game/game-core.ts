@@ -215,6 +215,16 @@ import {
   planBestOption,
   ritualCandidatesThatHelp,
 } from './planner';
+import {
+  PlayableExileEntry,
+  PlayableExileTerms,
+  addPlayableExileToEvent,
+  endPlayableExileGroup,
+  entriesPlayableFromExile,
+  exileAsPlayable,
+  expirePlayableExileAtEndOfOurTurn,
+  removePlayableExileEntry,
+} from './playable-exile';
 
 /** What a payment changes, to try one and undo it: the pool, which permanents are tapped, how many payments the log has
  *  noted (an undone payment is not logged), and what a committed payment adds: the mana spent, and the life a pain
@@ -273,6 +283,11 @@ export abstract class GameCore<S = unknown> {
   cardsReturningAtEndStep: BlinkedCard[] = [];
   /** Cards exiled by rebound, cast again at our next upkeep. */
   reboundCards: CardDef[] = [];
+  /** The exiled cards we may play, each with its terms (playable-exile.ts). Replaced on every change, never changed
+   *  in place, so a copy of the game keeps its own. */
+  playableExile: readonly PlayableExileEntry[] = [];
+  /** How many groups of cards effects have put on the playable exile in this game (the last group's number). */
+  playableExileGroupsMade = 0;
   /** The dungeon and room we are in (dungeons.ts); null when in none. */
   dungeonPosition: DungeonPosition | null = null;
   completedDungeons = 0;
@@ -479,6 +494,7 @@ export abstract class GameCore<S = unknown> {
     this.paymentsForLog = [];
     const pool = this.poolAsSymbols();
     if (pool) event.pool = pool;
+    addPlayableExileToEvent(this, event);
     this.log.push(event);
   }
 
@@ -2681,6 +2697,32 @@ export abstract class GameCore<S = unknown> {
   /** The pod calls this at the end of another player's turn (blink.ts). */
   returnBlinkedCardsAtOpponentEndStep(): void {
     returnCardsBlinkedInOpponentTurn(this);
+  }
+
+  /** Exiles a group of cards we may play on these terms (playable-exile.ts) and returns the group's number. Our own
+   *  cards must already be taken out of their zone. */
+  exileAsPlayable(cards: CardDef[], terms: PlayableExileTerms): number {
+    return exileAsPlayable(this, cards, terms);
+  }
+
+  /** The playable exile's entries we may play now. */
+  entriesPlayableFromExile(): PlayableExileEntry[] {
+    return entriesPlayableFromExile(this);
+  }
+
+  /** Takes an entry off the playable exile as its card is played. */
+  removePlayableExileEntry(entry: PlayableExileEntry): void {
+    removePlayableExileEntry(this, entry);
+  }
+
+  /** The effect that exiled this group has finished: its 'now' cards stay exiled for good. */
+  endPlayableExileGroup(group: number): void {
+    endPlayableExileGroup(this, group);
+  }
+
+  /** Our turn's cleanup: the playable exile's counters go down, and the entries that ran out end. */
+  expirePlayableExileAtEndOfOurTurn(): void {
+    expirePlayableExileAtEndOfOurTurn(this);
   }
 
   /** Cards exiled that we may play this turn only (Jeska's Will): in hand until the end of the turn, then exiled. */

@@ -65,6 +65,46 @@ export interface GameEvent {
   /** The acting player's floating mana after the event, as mana symbols ("UUB"; S = mana only for instants and
    *  sorceries). Left out when the pool is empty. */
   pool?: string;
+  /** The acting player's playable exile after the event (the exiled cards it may play), in the order exiled. Left
+   *  out when it is empty. */
+  playableExile?: PlayableExileCard[];
+  /** Set on the line where cards entered the playable exile or stopped being playable (one line per group). */
+  playableExileChange?: PlayableExileChange;
+}
+
+/** What playing a card from the playable exile costs: its mana cost, its mana cost paid with mana of any type, or
+ *  nothing. */
+export type PlayableExileCost = 'normal' | 'any type of mana' | 'free';
+
+/** How long a card on the playable exile may be played. 'now': only while the effect that exiled it resolves. A
+ *  number: how many ends of its player's turns are left (1: this turn; 2: until the end of its next turn). 'while
+ *  it stays exiled': for the rest of the game. */
+export type PlayableExileDuration = 'now' | 'while it stays exiled' | number;
+
+/** A card on a player's playable exile, as the log writes it. */
+export interface PlayableExileCard {
+  card: string;
+  /** How the log names the card's owner when it is another player's (a pod player's name, "opponent 2" in a
+   *  goldfish game). Left out for the player's own card. */
+  owner?: string;
+  /** Who may play it when that is not only this player: 'everyone', or how the log names another player. */
+  playableBy?: string;
+  cost: PlayableExileCost;
+  /** May a land among them be played (with a land drop), or are they cast only? */
+  mayPlayLands: boolean;
+  duration: PlayableExileDuration;
+  /** The card whose effect exiled it ("Etali, Primal Conqueror"). */
+  source: string;
+  /** The cards one effect exiled together share a group number (counted per player, from 1). */
+  group: number;
+}
+
+/** Cards that entered a player's playable exile or stopped being playable, one group at a time. */
+export interface PlayableExileChange {
+  change: 'exiled' | 'expired';
+  source: string;
+  group: number;
+  cards: string[];
 }
 
 /** A mana source tapped for a payment, and what it added to the pool ("U", "UUU" with High Tide). */
