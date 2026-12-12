@@ -251,6 +251,31 @@ export function runEtaliTests(): boolean {
     );
   }
   {
+    const game = board([], [], [], undefined, [
+      'Birds of Paradise',
+      ...repeatName('Forest', 20),
+    ]);
+    putOnTopOfOpponentLibraries(game, [
+      ['Ranger of Eos'],
+      ['Gitaxian Probe'],
+      ["Archdruid's Charm"],
+    ]);
+    const libraryBefore = game.library.length;
+    etaliEnters(game);
+    check(
+      "Etali casts the opponents' tutors and draw cards: they search and draw from our library, the creature stays theirs",
+      [
+        game.anotherPlayersCardsCast,
+        game.anotherPlayersCardsWeCantCastYet,
+        game.findPermanent('Ranger of Eos')?.isOwnedByGoldfishOpponent,
+        libraryBefore - game.library.length >= 3,
+        game.hand.some((card) => card.name === 'Birds of Paradise') ||
+          game.isOnBattlefield('Birds of Paradise'),
+      ],
+      [3, 0, true, true, true],
+    );
+  }
+  {
     const game = board([], [], [], undefined, ['Pyroblast']);
     putOnTopOfOpponentLibraries(game, [
       ['Eldritch Evolution'],

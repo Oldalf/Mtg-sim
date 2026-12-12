@@ -180,6 +180,140 @@ export function runTutorsOntoBattlefieldTests(
     );
   }
 
+  // ---- the tutors and draw cards another player's deck plays (Etali casts them: C6b-9b-4 A)
+  /** A game whose library is exactly these cards. */
+  const gameWithOnlyThisLibrary = (
+    library: string[],
+    lands: string[] = [],
+  ): TestGame => {
+    const game = gameWith(lands, library);
+    game.library = library.map((name) => C.get(name));
+    return game;
+  };
+  {
+    const game = gameWithOnlyThisLibrary([
+      'Llanowar Elves',
+      'Sol Ring',
+      'Birds of Paradise',
+      KINNAN,
+    ]);
+    game.enter(C.get('Ranger of Eos'));
+    check(
+      'Ranger of Eos: up to two creature cards with mana value 1 or less to hand (Kinnan costs 2)',
+      names(game.hand).sort(),
+      ['Birds of Paradise', 'Llanowar Elves'],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary([
+      'Sol Ring',
+      'Birds of Paradise',
+      KINNAN,
+    ]);
+    game.enter(C.get('Brightglass Gearhulk'));
+    check(
+      'Brightglass Gearhulk: up to two artifact, creature or enchantment cards with mana value 1 or less to hand',
+      names(game.hand).sort(),
+      ['Birds of Paradise', 'Sol Ring'],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary([
+      'Craterhoof Behemoth',
+      'Birds of Paradise',
+    ]);
+    game.enter(C.get('Recruiter of the Guard'));
+    check(
+      'Recruiter of the Guard: a creature card with toughness 2 or less to hand',
+      names(game.hand),
+      ['Birds of Paradise'],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary([
+      'Craterhoof Behemoth',
+      KINNAN,
+      'Llanowar Elves',
+    ]);
+    game.enter(C.get('Woodland Bellower'));
+    check(
+      'Woodland Bellower: a nonlegendary green creature card with mana value 3 or less onto the battlefield',
+      [isOut(game, 'Llanowar Elves'), isOut(game, KINNAN), game.hand.length],
+      [true, false, 0],
+    );
+  }
+  {
+    const forests = ['Forest', 'Forest', 'Forest'];
+    const game = gameWithOnlyThisLibrary(['Mountain'], forests);
+    castFromHand(game, "Archdruid's Charm");
+    const mountain = game.battlefield.find(
+      (permanent) => permanent.card.name === 'Mountain',
+    );
+    const creatureGame = gameWithOnlyThisLibrary(['Llanowar Elves'], forests);
+    castFromHand(creatureGame, "Archdruid's Charm");
+    check(
+      "Archdruid's Charm: a land card onto the battlefield tapped, a creature card to hand",
+      [mountain?.tapped, names(creatureGame.hand)],
+      [true, ['Llanowar Elves']],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary(['Island', 'Island']);
+    castFromHand(game, 'Gitaxian Probe');
+    check(
+      'Gitaxian Probe: draws a card (the Phyrexian mana paid with 2 life) and goes to the graveyard',
+      [names(game.hand), names(game.graveyard)],
+      [['Island'], ['Gitaxian Probe']],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary(['Island', 'Island', 'Island']);
+    putOnBattlefield(game, 'Ranger of Eos'); // power 3
+    const lifeBefore = game.myLife;
+    game.enter(C.get('Disciple of Freyalise'));
+    check(
+      'Disciple of Freyalise: sacrifices a creature with power 3, gains 3 and draws 3',
+      [
+        isOut(game, 'Ranger of Eos'),
+        game.hand.length,
+        game.myLife - lifeBefore,
+      ],
+      [false, 3, 3],
+    );
+    const aloneWithBirds = gameWithOnlyThisLibrary(['Island']);
+    putOnBattlefield(aloneWithBirds, 'Birds of Paradise');
+    aloneWithBirds.enter(C.get('Disciple of Freyalise'));
+    check(
+      'Disciple of Freyalise: a creature with power under 3 is not worth the sacrifice',
+      [isOut(aloneWithBirds, 'Birds of Paradise'), aloneWithBirds.hand.length],
+      [true, 0],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary([KINNAN]);
+    putOnBattlefield(game, 'Island');
+    game.enter(C.get('Wishclaw Talisman'));
+    check(
+      'Wishclaw Talisman: pays {1}, any card to hand, then an opponent gets the Talisman',
+      [
+        names(game.hand),
+        isOut(game, 'Wishclaw Talisman'),
+        game.graveyard.length,
+      ],
+      [[KINNAN], false, 0],
+    );
+  }
+  {
+    const game = gameWithOnlyThisLibrary(['Island'], ['Island', 'Island']);
+    game.sorceriesHaveFlashThisTurn = false;
+    castFromHand(game, 'Borne Upon a Wind');
+    check(
+      'Borne Upon a Wind: draws a card and gives our spells flash this turn',
+      [game.hand.length, game.sorceriesHaveFlashThisTurn],
+      [1, true],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

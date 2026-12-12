@@ -50,20 +50,16 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Cyclonic Rift',
 ]);
 
+/** Answers (ANSWERS: never cast from the playable exile) that also have a mode that helps us, which their engine rule
+ *  casts: Archdruid's Charm's search. */
+export const STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE: ReadonlySet<string> =
+  new Set(["Archdruid's Charm"]);
+
 /** Not cast until the engine has their rule for us. */
 export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
-  // A: tutors and draw
-  'Disciple of Freyalise',
-  "Archdruid's Charm",
-  'Brightglass Gearhulk',
-  'Ranger of Eos',
-  'Recruiter of the Guard',
-  'Borne Upon a Wind',
-  'Gitaxian Probe',
+  // A: tutors and draw (Necropotence and the Sphinx stay: a draw step replacement and an extra turn step)
   'Necropotence',
-  'Wishclaw Talisman',
   'Sphinx of the Second Sun',
-  'Woodland Bellower',
   // B: mana, Treasures and untaps
   'Arbor Elf',
   'Boreal Druid',

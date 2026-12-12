@@ -67,6 +67,10 @@ const DUALCASTER_LINE = [DUALCASTER_MAGE, ...HASTY_CLONE_SPELLS];
 const RETURN_FOOD_CHAIN_VALUE = 200;
 const RETURN_DUALCASTER_LINE_VALUE = 150;
 
+/** Etali itself, not a token copy of it. */
+const isEtaliItself = (permanent: Permanent) =>
+  permanent.card.name === ETALI && !permanent.card.isToken;
+
 export class EtaliGame extends CreatureDeckGame {
   override colors = ['R', 'G'];
   readonly values = VALUE;
@@ -95,18 +99,27 @@ export class EtaliGame extends CreatureDeckGame {
   /** A spell's sacrifice takes the creature we'd miss least, never Etali (a token copy may go), unless Eldritch
    *  Evolution can find Hellkite Courser to put it back at once. */
   override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
-    const isEtali = (permanent: Permanent) =>
-      permanent.card.name === ETALI && !permanent.card.isToken;
-    const others = this.creatures().filter((permanent) => !isEtali(permanent));
-    if (others.length)
-      return firstMin(others, (permanent) =>
-        this.battlefieldValue(permanent.card),
-      );
-    const etali = this.creatures().find(isEtali) ?? null;
+    const other = this.creatureWeMissLeastBesidesEtali(null);
+    if (other) return other;
+    const etali = this.creatures().find(isEtaliItself) ?? null;
     const canCourserReturnEtali =
       spell.name === ELDRITCH_EVOLUTION &&
       this.library.some((card) => card.name === HELLKITE_COURSER);
     return canCourserReturnEtali ? etali : null;
+  }
+  /** A card's sacrifice for its effect (Disciple of Freyalise) never takes Etali. */
+  override creatureToSacrificeFor(source: Permanent): Permanent | null {
+    return this.creatureWeMissLeastBesidesEtali(source);
+  }
+  private creatureWeMissLeastBesidesEtali(
+    source: Permanent | null,
+  ): Permanent | null {
+    const others = this.creatures().filter(
+      (permanent) => permanent !== source && !isEtaliItself(permanent),
+    );
+    return others.length
+      ? firstMin(others, (permanent) => this.battlefieldValue(permanent.card))
+      : null;
   }
 
   override goldfishOpponentDecklistFiles(): string[] {

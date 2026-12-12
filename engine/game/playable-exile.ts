@@ -25,7 +25,10 @@ import type { GameCore } from './game-core';
 import type { Candidate } from './game-types';
 import { ANSWERS } from './answers';
 import { playLandCard } from './land-play';
-import { canCastAnotherPlayersCard } from './stolen-cards';
+import {
+  canCastAnotherPlayersCard,
+  STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE,
+} from './stolen-cards';
 import { sortDesc } from '../util/lists';
 import type {
   GameEvent,
@@ -200,9 +203,12 @@ export function canPlayFromExileNow(
   if (!isInItsOwnersExile(game, entry)) return false;
   if (card.land !== null)
     return entry.mayPlayLands && game.landDropsUsed < game.landDropsAllowed();
-  if (!game.canCastSpells() || ANSWERS[card.name] || COUNTERS.has(card.name))
-    return false;
-  if (entry.owner !== 'us' && !canCastAnotherPlayersCard(card.name))
+  const isAnotherPlayersCard = entry.owner !== 'us';
+  const isAnswerWeCast =
+    isAnotherPlayersCard && STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE.has(card.name);
+  if (!game.canCastSpells() || COUNTERS.has(card.name)) return false;
+  if (ANSWERS[card.name] && !isAnswerWeCast) return false;
+  if (isAnotherPlayersCard && !canCastAnotherPlayersCard(card.name))
     return false;
   return game.canPay(costToPlayFromExile(game, entry), card.isInstantOrSorcery);
 }

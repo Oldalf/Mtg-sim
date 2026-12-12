@@ -66,6 +66,17 @@ export function putCardFromLibraryOntoBattlefield(
   });
 }
 
+/** Searches for up to `count` cards that pass `allowed`, to hand: one search, one card at a time (the deck picks). */
+function tutorUpTo(
+  game: GameCore,
+  count: number,
+  allowed: (card: CardDef) => boolean,
+): void {
+  game.searchLibrary(() => {
+    for (let found = 0; found < count; found++) game.doTutor(allowed, false);
+  });
+}
+
 /** May Sisay's ability find a card now (a legendary permanent card with mana value less than her power)? */
 function legendsSisayCanFind(game: GameCore, sisay: Permanent): CardDef[] {
   const power = game.power(sisay);
@@ -203,6 +214,89 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
     names: ['Ranger-Captain of Eos'],
     onEnter(game) {
       game.doTutor((card) => card.isCreature && card.manaValue <= 1, false);
+    },
+  },
+  {
+    // pay {1} and remove a wish counter: any card to hand, then an opponent gets the Talisman (it leaves our
+    // battlefield). Used as it enters, when {1} is left: a card cast on its own is a tutor. (A deck that casts it from
+    // hand pays the {1} with the cast: castAndActivateWishclaw, so it never enters.)
+    names: ['Wishclaw Talisman'],
+    onEnter(game, talisman) {
+      if (!game.pay(new Cost(1))) return;
+      game.say(talisman.card, ': tutor');
+      game.doTutor(() => true, false);
+      // an opponent gains control: a card of another player goes home, ours is theirs now
+      game.takeFromBattlefield(talisman);
+      if (talisman.isAnotherPlayersCard)
+        game.putCard(talisman.card, 'graveyard');
+    },
+  },
+  {
+    // up to two creature cards with mana value 1 or less, to hand (our library, whoever owns the card)
+    names: ['Ranger of Eos'],
+    onEnter(game) {
+      tutorUpTo(game, 2, (card) => card.isCreature && card.manaValue <= 1);
+    },
+  },
+  {
+    names: ['Brightglass Gearhulk'],
+    onEnter(game) {
+      tutorUpTo(
+        game,
+        2,
+        (card) =>
+          (card.isCreature ||
+            card.types.has('artifact') ||
+            card.types.has('enchantment')) &&
+          card.manaValue <= 1,
+      );
+    },
+  },
+  {
+    names: ['Recruiter of the Guard'],
+    onEnter(game) {
+      tutorUpTo(game, 1, (card) => card.isCreature && card.toughness <= 2);
+    },
+  },
+  {
+    // a nonlegendary green creature card with mana value 3 or less onto the battlefield
+    names: ['Woodland Bellower'],
+    onEnter(game, bellower) {
+      putCardFromLibraryOntoBattlefield(
+        game,
+        (card) =>
+          card.isCreature &&
+          isGreen(card) &&
+          !isLegendary(card) &&
+          card.manaValue <= 3,
+        bellower.card,
+      );
+    },
+  },
+  {
+    // the first mode only: a creature card to hand, or a land card onto the battlefield tapped (the other modes are
+    // the answer table's, ANSWERS)
+    names: ["Archdruid's Charm"],
+    resolve(game, spell) {
+      if (game.avoidsSearchingLibrary()) return;
+      game.searchLibrary(() => {
+        const found = game.tutorTarget(
+          (card) => card.isCreature || card.land !== null,
+          false,
+          null,
+          true,
+        );
+        if (found === null) return game.shuffle();
+        if (found.land !== null) {
+          game.putLandFromLibrary(found, spell.name);
+          game.battlefield[game.battlefield.length - 1].tapped = true;
+        } else {
+          game.takeCard(found, 'library');
+          game.putCard(found, 'hand');
+          game.say(spell, '-> tutor', found);
+        }
+        game.shuffle();
+      });
     },
   },
   {

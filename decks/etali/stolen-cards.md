@@ -6,8 +6,8 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 
 | Group | Different cards | Copies |
 |---|---|---|
-| Works as is | 138 | 183 |
-| Needs a rule | 36 | 44 |
+| Works as is | 147 | 193 |
+| Needs a rule | 27 | 34 |
 | Skipped | 39 | 64 |
 
 "Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
@@ -165,22 +165,22 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Silence | B S | the opponents can't cast spells this turn: cast it before our key spells, never stops us | card-rules/protection.ts |
 | Veil of Summer | B | blue and black answers are stopped this turn (its draw is not modelled) | card-rules/protection.ts |
 | Voice of Victory | B | 1/3; while it stays, the opponents can't cast spells in our turn (mobilize not modelled) | card-rules/protection.ts |
+| Disciple of Freyalise // Garden of Freyalise | B Ki | sacrifices a creature with power 3 or more (the deck picks: creatureToSacrificeFor), gains and draws its power; not a smaller one | card-rules/draw-spells.ts |
+| Archdruid's Charm | B | first mode only: a creature to hand or a land onto the battlefield tapped, from our library (the answer table keeps the exile mode; STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE lets us cast it) | card-rules/tutors-onto-battlefield.ts |
+| Brightglass Gearhulk | B | 4/4; searches our library for up to two artifact, creature or enchantment cards with mana value 1 or less | card-rules/tutors-onto-battlefield.ts |
+| Ranger of Eos | B | searches our library for up to two creature cards with mana value 1 or less | card-rules/tutors-onto-battlefield.ts |
+| Recruiter of the Guard | B | searches our library for a creature with toughness 2 or less | card-rules/tutors-onto-battlefield.ts |
+| Borne Upon a Wind | Ke | draws a card; our spells have flash this turn | game/instant-speed.ts (resolveFlashSpell) |
+| Gitaxian Probe | Ke | draws a card (2 life for its mana) | card-rules/draw-spells.ts |
+| Wishclaw Talisman | Ke | as it enters we pay {1}: any card from our library to hand, then it goes back to its owner (an opponent gains it) | card-rules/tutors-onto-battlefield.ts |
+| Woodland Bellower | Ki | 6/5; puts a nonlegendary green creature with mana value 3 or less from our library onto the battlefield | card-rules/tutors-onto-battlefield.ts |
 
 ## Needs a rule
 
 | Card | Decks | What the rule must do for us | Batch |
 |---|---|---|---|
-| Disciple of Freyalise // Garden of Freyalise | B Ki | ETB may sacrifice a creature: draw cards equal to its power (the creature we miss least) | A |
-| Archdruid's Charm | B | mode 1: creature or land from library (creature to hand, land onto the battlefield) | A |
-| Brightglass Gearhulk | B | 4/4; ETB two artifact/creature/enchantment cards with mana value 1 or less to hand | A |
-| Ranger of Eos | B | ETB up to two creature cards with mana value 1 or less to hand | A |
-| Recruiter of the Guard | B | ETB a creature with toughness 2 or less to hand | A |
-| Borne Upon a Wind | Ke | draw 1; our spells have flash this turn (the engine has the flash part) | A |
-| Gitaxian Probe | Ke | draw 1 (free: 2 life) | A |
-| Necropotence | Ke | pay life, exile the top card, put it in hand at the end step: a draw-many plan with a life limit; skips our draw step | A |
-| Wishclaw Talisman | Ke | cast it free and pay {1} once: any card to hand (the engine path castAndActivateWishclaw takes it from hand); an opponent then gets it | A |
-| Sphinx of the Second Sun | Ki | 6/6 flier; an extra untap, upkeep and draw after our postcombat main: an untap and a draw each turn | A |
-| Woodland Bellower | Ki | ETB a nonlegendary green creature with mana value 3 or less onto the battlefield | A |
+| Necropotence | Ke | pay life, exile the top card, put it in hand at the end step: a draw-many plan with a life limit; skips our draw step. Left: it replaces our draw step and the life paid is a plan decision | A |
+| Sphinx of the Second Sun | Ki | 6/6 flier; an extra untap, upkeep and draw after our postcombat main: an untap and a draw each turn. Left: it adds an untap, upkeep and draw step after our postcombat main, which the turn loop has no place for | A |
 | Arbor Elf | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
 | Boreal Druid | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
 | Grim Monolith | Ke | {T}: {C}{C}{C}, does not untap ({4} untaps it): like Mana Vault | B |
