@@ -29,7 +29,30 @@ function untappedTreasure(game: GameCore): Permanent | null {
   );
 }
 
+/** Disciple of Freyalise sacrifices only a creature that draws at least this many cards. */
+const MINIMUM_POWER_WORTH_SACRIFICING = 3;
+
 export const DRAW_SPELLS: CardRules[] = [
+  {
+    // (looking at a hand tells a goldfish nothing; the Phyrexian mana is paid by the cost)
+    names: ['Gitaxian Probe'],
+    resolve(game, spell) {
+      game.draw(1, spell.name);
+    },
+  },
+  {
+    // we may sacrifice another creature: gain life and draw cards equal to its power (the deck picks which one)
+    names: ['Disciple of Freyalise'],
+    onEnter(game, disciple) {
+      const sacrificed = game.creatureToSacrificeFor(disciple);
+      if (!sacrificed) return;
+      const power = game.power(sacrificed);
+      if (power < MINIMUM_POWER_WORTH_SACRIFICING) return;
+      game.sacrifice(sacrificed);
+      game.gainLife(power);
+      game.draw(power, disciple.card.name);
+    },
+  },
   {
     names: ['Decode Transmissions'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: a warped spell doesn't count for the void
