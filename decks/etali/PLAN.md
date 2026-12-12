@@ -160,7 +160,6 @@ Above the noise (about 2.6 at turn 10): Etali never sacrificed to Eldritch Evolu
 
 ## Open (Etali is done for now, Pontus 2026-12-12)
 
-- The pod run crashes on one game (seed 135 of `pod etali kefka kinnan sisay`): "not in list: Worldly Tutor" from `candidates.ts` (a candidate casts a card that has left the hand). Task 1 in the main `PLAN.md`.
 - Stolen cards still not cast: Necropotence (replaces our draw step) and Sphinx of the Second Sun (an extra untap, upkeep and draw step). Removal skipped until it has an answer-table entry for its pod use: Abrupt Decay, Cyclonic Rift, Legolas's Quick Reflexes, Redirect Lightning, Sink into Stupor, Deflecting Swat.
 - Underworld Breach's escape: with Kefka's pass (task 3), then Etali can use it.
 - Grim Monolith's {4} untap is not modelled: it matters only with Power Artifact, Zirda or Rings of Brighthearth (none in these decks).

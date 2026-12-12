@@ -449,6 +449,13 @@ function makeEtaliPayable(
   etaliCost: Cost,
 ): boolean {
   const snapshot = game.takeSnapshot();
+  // Lion's Eye Diamond is sacrificed for its mana: off the battlefield while we try, so it no longer counts as
+  // an artifact for Mox Opal
+  const diamond = steps.some((step) => step.card.name === LIONS_EYE_DIAMOND)
+    ? game.findPermanent(LIONS_EYE_DIAMOND)
+    : undefined;
+  const diamondIndex = diamond ? game.battlefield.indexOf(diamond) : -1;
+  if (diamondIndex >= 0) game.battlefield.splice(diamondIndex, 1);
   // (a Lotus Petal or a Treasure sacrificed paying for a step could not be brought back; Etali's own payment is
   // only tested, so they count for it)
   const arePaid = game.withoutExpendableMana(() =>
@@ -459,6 +466,9 @@ function makeEtaliPayable(
     }),
   );
   const isPayable = arePaid && game.canPay(etaliCost);
+  // back in its place first: the snapshot knows the permanents by position
+  if (diamond && diamondIndex >= 0)
+    game.battlefield.splice(diamondIndex, 0, diamond);
   game.restore(snapshot);
   return isPayable;
 }

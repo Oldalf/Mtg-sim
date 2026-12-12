@@ -1194,6 +1194,20 @@ export function runEtaliTests(): boolean {
   }
   {
     const game = board(
+      ["Lion's Eye Diamond", 'Mox Opal', 'Sol Ring'],
+      ['Birds of Paradise'],
+      [],
+      repeatName('Mountain', 3),
+    );
+    game.findPermanent('Sol Ring')!.tapped = true;
+    check(
+      "Lion's Eye Diamond is not used when sacrificing it turns Mox Opal's metalcraft off and Etali can't be paid",
+      etaliPlay(game),
+      undefined,
+    );
+  }
+  {
+    const game = board(
       ['Birds of Paradise'],
       ['Eldritch Evolution', 'Twinflame'],
       [],
