@@ -1,0 +1,256 @@
+# Stolen cards: what Etali does with each of the pod's real cards
+
+Step C6b-9b, split point (1), 2026-12-12. Source: the nonland cards (commanders and the Kinnan sideboard left out) of `decks/brigid`, `decks/kefka`, `decks/kinnan` and `decks/sisay` `decklist.txt`: **291 copies, 213 different cards**. (The roadmap says 298: the lists give 291 without the Kinnan sideboard and 299 with its 8 nonland cards, so the old count was off by one or two.) The decks: B Brigid, Ke Kefka, Ki Kinnan, S Sisay; a count above 1 is written `x2`.
+
+An engine rule here means a shared one in `engine/` (the card-rules files, `cards/card-facts.ts`, `game/answers.ts`). A rule living only in `decks/<name>/` does not count. The engine has no generic parser for "{T}: Add" text: mana sources are tables (`ROCKS`, `MANA_CREATURES`) and rules.
+
+| Group | Different cards | Copies |
+|---|---|---|
+| Works as is | 141 | 187 |
+| Needs a rule | 33 | 40 |
+| Skipped | 39 | 64 |
+
+"Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
+
+Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap (7), C clones, blink and bounce (7), D pod protection (6), E counter our own spell (2, plan step 5). B and C can be merged into one task, and so can D and E.
+
+## Works as is
+
+| Card | Decks | What it does for us | Where the rule lives |
+|---|---|---|---|
+| Emiel the Blessed | B S | 4/4; {3}: blink another creature of ours (Etali again) | card-rules/untappers.ts |
+| Archivist of Oghma | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Beastrider Vanguard | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Duskwatch Recruiter // Krallenhorde Howler | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Esper Sentinel | B S | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Recruitment Officer | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| The Queen of Dale | B | 2/1; recruit when an opponent casts (pod) | card-rules/permanents.ts |
+| Water Tribe Rallier | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Springheart Nantuko | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Allosaurus Shepherd | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Giver of Runes | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Skrelv, Defector Mite | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Avacyn's Pilgrim | B | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Badgermole Cub | B Ki S | mana or Treasure source | card-rules/mana-sources.ts |
+| Birds of Paradise | B Ki S | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Chrome Mox | B Ke Ki S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Crop Rotation | B Ki S | sacrifice a land, fetch a land (a free untapped land) | card-rules/ramp-spells.ts |
+| Delighted Halfling | B Ki S | mana dork ({C} only: its legendary-spell any colour is not modelled) | cards/card-facts.ts |
+| Elvish Mystic | B Ki | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Elvish Spirit Guide | B Ki S | cast from exile as a 2/2 body (its hand-exile mana ability is for the hand only) | cr/abilities.ts (hand ability); body here |
+| Fyndhorn Elves | B Ki | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Llanowar Elves | B Ki | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Lotus Petal | B Ke Ki S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Mana Vault | B Ke S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Mox Amber | B Ki S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Sol Ring | B Ke Ki S | mana rock | cards/card-facts.ts (ROCKS) |
+| Starfield Shepherd | B | 3/2 flier; searches Plains or a one-drop creature to hand | card-rules/permanents.ts |
+| Weathered Wayfarer | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Eternal Witness | B | returns a card from our graveyard | card-rules/permanents.ts; cards/card-facts.ts |
+| Aven Interrupter | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Endurance | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Witch Enchanter // Witch-Blessed Meadow | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Drannith Magistrate | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Tax Collector | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Eladamri's Call | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
+| Eldritch Evolution | B | sacrifice a creature, a bigger one enters (the stolen one already has an entry in the old table) | card-rules/creature-spells.ts |
+| Enlightened Tutor | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
+| Formidable Speaker | B Ki | discard a card, tutor a creature (tutorTarget) | card-rules/untappers.ts, tutors-onto-battlefield.ts |
+| Ranger-Captain of Eos | B S | tutors a creature with mana value 1 or less | card-rules/tutors-onto-battlefield.ts |
+| Stoneforge Mystic | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Summoner's Pact | B Ki | tutors a green creature; we must pay {2}{G}{G} at our next upkeep or lose: the plan casts it only when that is payable | card-rules/tutors-onto-battlefield.ts |
+| Worldly Tutor | B Ki | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
+| Flash Thompson, Spider-Fan | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Hyrax Tower Scout | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
+| Quirion Ranger | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Scryb Ranger | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Seedcradle Witch | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Staff of Domination | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
+| Umbral Mantle | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
+| Village Bell-Ringer | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
+| Wirewood Symbiote | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Harmonic Prodigy | Ke | 1/3 prowess; Shaman/Wizard doubling does nothing for Etali | game/trigger-doublers.ts |
+| Mockingbird | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Faerie Mastermind | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Rhystic Study | Ke S | draws when an opponent casts (pod) | game/opponent-cast-triggers.ts |
+| Thassa's Oracle | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |
+| The One Ring | Ke | engine rule for its text | card-rules/permanents.ts |
+| Hexing Squelcher | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Samut, Tyrant of Naktamun | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Valley Floodcaller | Ke | 2/2 flash; lets us cast noncreature spells at flash speed | card-rules/flash.ts |
+| Arcane Signet | Ke Ki S | mana rock | cards/card-facts.ts (ROCKS) |
+| Cabal Ritual | Ke | BBB (BBBBB with threshold); spends only on generic costs in a red-green deck | card-rules/mana-spells-and-tutors.ts |
+| Dark Ritual | Ke | BBB (BBBBB with threshold); spends only on generic costs in a red-green deck | card-rules/mana-spells-and-tutors.ts |
+| Fellwar Stone | Ke | mana rock | cards/card-facts.ts (ROCKS) |
+| Lion's Eye Diamond | Ke | fast mana with its own rule | card-rules/mana-sources.ts |
+| Mox Diamond | Ke Ki S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Mox Opal | Ke S | fast mana with its own rule | card-rules/mana-sources.ts |
+| Ragavan, Nimble Pilferer | Ke S | mana or Treasure source | card-rules/mana-sources.ts |
+| Simian Spirit Guide | Ke | cast from exile as a 2/2 body (its hand-exile mana ability is for the hand only) | cr/abilities.ts (hand ability); body here |
+| Storm-Kiln Artist | Ke | Treasure for each instant or sorcery we cast | game/spell-copies.ts |
+| Talisman of Dominance | Ke | mana rock | cards/card-facts.ts (ROCKS) |
+| Vivi Ornitier | Ke | mana from its power; grows on noncreature spells | card-rules/cast-triggers.ts |
+| Reanimate | Ke | returns a creature from our graveyard (life loss = its mana value) | card-rules/prepared.ts |
+| Orcish Bowmasters | Ke | engine rule for its text | card-rules/permanents.ts |
+| Snap | Ke | bounce a creature of ours, untap two lands (mana; Etali back in hand is a plan choice) | card-rules/mana-spells-and-tutors.ts |
+| Opposition Agent | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Beseech the Mirror | Ke | tutor (Diabolic Intent needs a creature to sacrifice; Beseech's bargain casts the card free) | card-rules/creature-spells.ts |
+| Demonic Tutor | Ke S | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
+| Diabolic Intent | Ke | tutor (Diabolic Intent needs a creature to sacrifice; Beseech's bargain casts the card free) | card-rules/creature-spells.ts |
+| Gamble | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |
+| Gifts Ungiven | Ke | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
+| Imperial Seal | Ke | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
+| Lim-Dûl's Vault | Ke | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
+| Mystical Tutor | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |
+| Vampiric Tutor | Ke S | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
+| Deadeye Navigator | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Wandering Archaic // Explore the Vastlands | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Shai-Hulud | Ki | text not in data/cards.json: treated as a body (check the card) | generic enter |
+| Spellskite | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Ulvenwald Oddity // Ulvenwald Behemoth | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Armored Scrapgorger | Ki | mana creature | card-rules/mana-creatures.ts |
+| Biomancer's Familiar | Ki | 2/2; cost reducer for creature abilities | card-rules/cost-and-mana.ts |
+| Bloom Tender | Ki S | mana or Treasure source | card-rules/mana-sources.ts |
+| Circle of Dreams Druid | Ki | mana creature | card-rules/mana-creatures.ts |
+| Cryptolith Rite | Ki | our creatures tap for any colour | card-rules/mana-sources.ts |
+| Devoted Druid | Ki | mana creature | card-rules/mana-creatures.ts |
+| Enduring Vitality | Ki S | our creatures tap for any colour | card-rules/mana-sources.ts |
+| Fanatic of Rhonas | Ki | mana creature | card-rules/mana-creatures.ts |
+| Gene Pollinator | Ki | mana creature | card-rules/mana-creatures.ts |
+| Incubation Druid | Ki | mana creature | card-rules/mana-creatures.ts |
+| Jaspera Sentinel | Ki | mana creature | card-rules/mana-creatures.ts |
+| Nyxbloom Ancient | Ki | 5/5; triples our mana | card-rules/doublers.ts |
+| Priest of Titania | Ki | mana creature | card-rules/mana-creatures.ts |
+| Rok-Tahk, Budding Scientist | Ki | mana creature | card-rules/mana-creatures.ts |
+| Sanctum Weaver | Ki | mana creature | card-rules/mana-creatures.ts |
+| Saruli Caretaker | Ki | mana creature | card-rules/mana-creatures.ts |
+| Seedborn Muse | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Shang-Chi, Master of Kung Fu | Ki S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Apex Altisaur | Ki | 10/10 body; its fight needs an opponent's creature (none in a goldfish game) | generic enter |
+| Manglehorn | Ki | 2/2; ETB may destroy an artifact (none to choose in a goldfish game; a pod's rock is a later question) | generic enter |
+| Terastodon | Ki | 9/9 body; ETB may destroy up to three noncreature permanents (3/3 Elephants for their controllers): the plan must not target our own rocks | card-rules/big-creatures.ts |
+| Void Winnower | Ki | 11/9 body: Food Chain exiles it for 10 mana; its text only binds opponents | generic enter |
+| Riptide Shapeshifter | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Knacksaw Clique | Ki | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Pili-Pala | Ki | mana creature | card-rules/mana-creatures.ts |
+| Samut, Hazoret's Champion | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Marvin, Murderous Mimic | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Agatha's Soul Cauldron | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Wan Shi Tong, Librarian | S | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Deathrite Shaman | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Derevi, Empyrial Tactician | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Esika, God of the Tree // The Prismatic Bridge | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Gran-Gran | S | engine rule for its text | card-rules/permanents.ts |
+| Ignoble Hierarch | S | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Kinnan, Bonder Prodigy | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Loki's Scepter | S | any-colour rock; its steal-a-creature ETB is not modelled (no opponent creature in a goldfish game) | cards/card-facts.ts (ROCKS) |
+| Lotho, Corrupt Shirriff | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Noble Hierarch | S | mana dork | cards/card-facts.ts (MANA_CREATURES) |
+| Relic of Legends | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Selvala, Heart of the Wilds | S | engine rule for its text | card-rules/permanents.ts |
+| Smothering Tithe | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Tataru Taru | S | mana or Treasure source | card-rules/mana-sources.ts |
+| The Cabbage Merchant | S | mana or Treasure source | card-rules/mana-sources.ts |
+| Colossal Skyturtle | S | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Deadpool, Trading Card | S | 5/3 body | card-rules/copies.ts |
+| Touch the Spirit Realm | S | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Lavinia, Azorius Renegade | S | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Teferi, Time Raveler | S | opponents sorcery-speed only (protects the turn in a pod) | card-rules/planeswalkers.ts |
+| Ioreth of the Healing House | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Teferi, Who Slows the Sunset | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Tyvar, Jubilant Brawler | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+
+## Needs a rule
+
+| Card | Decks | What the rule must do for us | Batch |
+|---|---|---|---|
+| Disciple of Freyalise // Garden of Freyalise | B Ki | ETB may sacrifice a creature: draw cards equal to its power (the creature we miss least) | A |
+| Archdruid's Charm | B | mode 1: creature or land from library (creature to hand, land onto the battlefield) | A |
+| Brightglass Gearhulk | B | 4/4; ETB two artifact/creature/enchantment cards with mana value 1 or less to hand | A |
+| Ranger of Eos | B | ETB up to two creature cards with mana value 1 or less to hand | A |
+| Recruiter of the Guard | B | ETB a creature with toughness 2 or less to hand | A |
+| Borne Upon a Wind | Ke | draw 1; our spells have flash this turn (the engine has the flash part) | A |
+| Gitaxian Probe | Ke | draw 1 (free: 2 life) | A |
+| Necropotence | Ke | pay life, exile the top card, put it in hand at the end step: a draw-many plan with a life limit; skips our draw step | A |
+| Wishclaw Talisman | Ke | cast it free and pay {1} once: any card to hand (the engine path castAndActivateWishclaw takes it from hand); an opponent then gets it | A |
+| Sphinx of the Second Sun | Ki | 6/6 flier; an extra untap, upkeep and draw after our postcombat main: an untap and a draw each turn | A |
+| Woodland Bellower | Ki | ETB a nonlegendary green creature with mana value 3 or less onto the battlefield | A |
+| Arbor Elf | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
+| Boreal Druid | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
+| Grim Monolith | Ke | {T}: {C}{C}{C}, does not untap ({4} untaps it): like Mana Vault | B |
+| Professional Face-Breaker | Ke | menace; a Treasure whenever our creatures deal combat damage; sacrifice a Treasure: exile the top card, play it this turn | B |
+| Rite of Flame | Ke | RR, plus R for each Rite of Flame in each graveyard (the Etali deck has it only in its own folder) | B |
+| Talisman of Creativity | Ke | rock: {C}, or {U}/{R} for 1 damage (Talisman of Dominance is in the table) | B |
+| Great Oak Guardian | Ki | flash 4/5; ETB untap our creatures (our dorks make mana again) | B |
+| Displacer Kitten | Ke | 2/2; each noncreature spell we cast blinks Etali: another trigger | C |
+| Phantasmal Image | Ke Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
+| Imposter Mech | Ke S | copy of a creature an opponent controls (pod only; none in a goldfish game, then a 3/1 Vehicle) | C |
+| Chain of Vapor | Ke | bounce our own Etali or a creature to replay it, no sacrifice | C |
+| Clever Impersonator | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
+| Flesh Duplicate | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
+| Gigantoplasm | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
+| Grand Abolisher | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
+| Jennifer Walters // The Sensational She-Hulk | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
+| Orim's Chant | B | opponents can't cast spells this turn: protects the rest of the turn in a pod (a goldfish game: nothing) | D |
+| Silence | B S | opponents can't cast spells this turn: protects the rest of the turn in a pod (a goldfish game: nothing) | D |
+| Veil of Summer | B | our spells can't be countered this turn; draws if a blue or black spell was cast (pod protection) | D |
+| Voice of Victory | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
+| An Offer You Can't Refuse | Ke S | with another of our spells on the stack: counter it, 2 Treasures (step 5) | E |
+| Swan Song | Ke Ki S | same idea: counter our own enchantment, instant or sorcery, we get a 2/2 flying Bird (lower value) | E |
+
+## Skipped
+
+| Card | Decks | Why not cast |
+|---|---|---|
+| Dryad Arbor | B | a land card: Etali's exile skips it like any land (counts as a land for the exile count) |
+| Legolas's Quick Reflexes | B Ki S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Swords to Plowshares | B | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Walking Ballista | B | X spell: cast free X is 0, it finds or makes nothing |
+| Vexing Bauble | B Ki | symmetric stax that hits our own mana, free casts or fast play |
+| Chord of Calling | B S | X spell: cast free X is 0, it finds or makes nothing |
+| Finale of Devastation | B Ki | X spell: cast free X is 0, it finds or makes nothing |
+| Green Sun's Zenith | B Ki S | X spell: cast free X is 0, it finds or makes nothing |
+| Invasion of Ikoria // Zilortha, Apex of Ikoria | B | X spell: cast free X is 0, it finds or makes nothing |
+| Nature's Rhythm | B Ki S | X spell: cast free X is 0, it finds or makes nothing |
+| Flusterstorm | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Force of Negation | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Force of Will | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Mindbreak Trap | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Miscast | Ke | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Pact of Negation | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Mystic Remora | Ke S | cumulative upkeep we would not pay: draws only in a pod, once |
+| Final Fortune | Ke | extra turn, then we lose the game |
+| Brain Freeze | Ke | mills a target player: no value for us |
+| Redirect Lightning | Ke S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Underworld Breach | Ke | escape is not modelled (it would also exile our graveyard at the end step) |
+| Fierce Guardianship | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Pyroblast | Ke | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Red Elemental Blast | Ke | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Sink into Stupor // Soporific Springs | Ke Ki | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Toxic Deluge | Ke | hurts us: a sweeper of our creatures; destroys our own artifacts |
+| Defense Grid | Ke | symmetric stax that hits our own mana, free casts or fast play |
+| Demonic Consultation | Ke | exiles our own library |
+| Tainted Pact | Ke | exiles our own library |
+| Mental Misstep | Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
+| Force of Vigor | Ki | hurts us: a sweeper of our creatures; destroys our own artifacts |
+| Into the Flood Maw | Ki | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Collector Ouphe | Ki | symmetric stax that hits our own mana, free casts or fast play |
+| Damping Sphere | Ki | symmetric stax that hits our own mana, free casts or fast play |
+| Root Maze | Ki | symmetric stax that hits our own mana, free casts or fast play |
+| Soulless Jailer | Ki | symmetric stax that hits our own mana, free casts or fast play |
+| Deflecting Swat | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Abrupt Decay | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Cyclonic Rift | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+
+## Kinnan sideboard (not in its library: listed for completeness, not counted above)
+
+| Card | Group | Note |
+|---|---|---|
+| Endurance | Works as is | body |
+| Marvin, Murderous Mimic | Works as is | engine rule |
+| Training Grounds | Works as is | cost reducer |
+| Koma, Cosmos Serpent | Works as is | body (text not in data/cards.json) |
+| Prime Speaker Vannifar | Works as is | text not in data/cards.json: body |
+| Bane of Progress | Skipped | destroys all our artifacts and enchantments (rocks) |
+| Thorn of Amethyst | Skipped | symmetric: noncreature spells cost 1 more |
+| Trinisphere | Skipped | symmetric: every spell costs at least 3 |
