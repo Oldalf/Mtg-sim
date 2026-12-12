@@ -13,15 +13,16 @@ import { copySpell } from '../game/spell-copies';
 export const DEADPOOL = 'Deadpool, Trading Card';
 
 /** "You may have this creature enter as a copy of any creature": the creature of ours with the best enter trigger
- *  (the deck's blinkValue) that has an enter rule, or null. The opponents' creatures are not copied. */
+ *  (the deck's blinkValue) that has an enter rule other than a clone's, or null. The opponents' creatures are not copied. */
 function creatureToEnterAsACopyOf(
   game: GameCore,
   clone: Permanent,
 ): Permanent | null {
-  return bestCreatureToBlink(
-    game,
-    (creature) => creature !== clone && !!rulesOf(creature.card)?.onEnter,
-  );
+  return bestCreatureToBlink(game, (creature) => {
+    const enterRule = rulesOf(creature.card)?.onEnter;
+    // (a clone that copied nothing is no copy target: its enter rule would copy again, endlessly)
+    return creature !== clone && !!enterRule && enterRule !== enterAsACopy;
+  });
 }
 
 /** The clone enters as a copy of one of our creatures: its enter trigger runs for the clone, and when the copy is
