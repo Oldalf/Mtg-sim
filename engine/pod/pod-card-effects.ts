@@ -377,6 +377,56 @@ export function exileTopCards(
   );
 }
 
+/** Opponent `slot` exiles cards from the top of its library until it exiles a nonland card (Etali). Returns that card
+ *  (in the opponent's exile), or null when the library ran out first. */
+export function exileUntilNonland(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+): CardDef | null {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  let exiledCount = 0;
+  let nonlandCard: CardDef | null = null;
+  while (opponentGame.library.length && nonlandCard === null) {
+    const [card] = opponentGame.takeTopCardsOfLibrary(1);
+    opponentGame.putCard(card, 'exile');
+    exiledCount++;
+    if (card.land === null) nonlandCard = card;
+  }
+  table.sayAs(
+    opponent,
+    `exiles ${exiledCount} card(s) from the library`,
+    'note',
+  );
+  return nonlandCard;
+}
+
+/** Is this card in opponent `slot`'s exile? */
+export function isInExileOf(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  card: CardDef,
+): boolean {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  return table.games[opponent].exile.includes(card);
+}
+
+/** Opponent `slot`'s exiled card leaves its exile for the player of `game`, to be cast (Etali). Returns the owner's
+ *  game. */
+export function takeCardFromExileOf(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  card: CardDef,
+): Game<unknown> {
+  const opponentGame =
+    table.games[table.opponentsOf[table.playerOf(game)][slot]];
+  opponentGame.giveExiledCardToAnotherPlayer(card);
+  return opponentGame;
+}
+
 /** The greatest mana value among every player's exiled cards. */
 export function greatestManaValueInExile(table: PodTable): number {
   return Math.max(

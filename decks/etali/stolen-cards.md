@@ -6,13 +6,13 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 
 | Group | Different cards | Copies |
 |---|---|---|
-| Works as is | 141 | 187 |
-| Needs a rule | 33 | 40 |
+| Works as is | 138 | 183 |
+| Needs a rule | 36 | 44 |
 | Skipped | 39 | 64 |
 
 "Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
 
-Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap (7), C clones, blink and bounce (7), D pod protection (6), E counter our own spell (2, plan step 5). B and C can be merged into one task, and so can D and E.
+Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap (7), C clones, blink and bounce (7), D pod protection (6), E counter our own spell (2, plan step 5). B and C can be merged into one task, and so can D and E. Plan (3): cards whose cost the default chooser pays badly, so the plan must decide when to cast them (moved here in point (2), after the first real casts).
 
 ## Works as is
 
@@ -53,12 +53,10 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Drannith Magistrate | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Tax Collector | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Eladamri's Call | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
-| Eldritch Evolution | B | sacrifice a creature, a bigger one enters (the stolen one already has an entry in the old table) | card-rules/creature-spells.ts |
 | Enlightened Tutor | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
 | Formidable Speaker | B Ki | discard a card, tutor a creature (tutorTarget) | card-rules/untappers.ts, tutors-onto-battlefield.ts |
 | Ranger-Captain of Eos | B S | tutors a creature with mana value 1 or less | card-rules/tutors-onto-battlefield.ts |
 | Stoneforge Mystic | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
-| Summoner's Pact | B Ki | tutors a green creature; we must pay {2}{G}{G} at our next upkeep or lose: the plan casts it only when that is payable | card-rules/tutors-onto-battlefield.ts |
 | Worldly Tutor | B Ki | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
 | Flash Thompson, Spider-Fan | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Hyrax Tower Scout | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
@@ -96,7 +94,6 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Opposition Agent | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Beseech the Mirror | Ke | tutor (Diabolic Intent needs a creature to sacrifice; Beseech's bargain casts the card free) | card-rules/creature-spells.ts |
 | Demonic Tutor | Ke S | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
-| Diabolic Intent | Ke | tutor (Diabolic Intent needs a creature to sacrifice; Beseech's bargain casts the card free) | card-rules/creature-spells.ts |
 | Gamble | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |
 | Gifts Ungiven | Ke | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
 | Imperial Seal | Ke | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
@@ -197,6 +194,9 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Voice of Victory | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
 | An Offer You Can't Refuse | Ke S | with another of our spells on the stack: counter it, 2 Treasures (step 5) | E |
 | Swan Song | Ke Ki S | same idea: counter our own enchantment, instant or sorcery, we get a 2/2 flying Bird (lower value) | E |
+| Eldritch Evolution | B | sacrifices a creature: with Etali our only creature the default chooser sacrifices Etali (and our own copy did the same); cast only when the plan picks the creature | plan (3) |
+| Diabolic Intent | Ke | sacrifices a creature as a cost: the same as Eldritch Evolution | plan (3) |
+| Summoner's Pact | B Ki | tutors a green creature; we lose at our next upkeep unless we pay {2}{G}{G}: cast only when the plan knows that is payable | plan (3) |
 
 ## Skipped
 

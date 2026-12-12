@@ -25,6 +25,7 @@ import type { GameCore } from './game-core';
 import type { Candidate } from './game-types';
 import { ANSWERS } from './answers';
 import { playLandCard } from './land-play';
+import { canCastAnotherPlayersCard } from './stolen-cards';
 import { sortDesc } from '../util/lists';
 import type {
   GameEvent,
@@ -69,6 +70,12 @@ export function playThisTurnTerms(source: string): PlayableExileTerms {
   };
 }
 
+/** A card one effect exiled, and whose it is. */
+export interface ExiledCardOfPlayer {
+  card: CardDef;
+  owner: PlayerOfGame;
+}
+
 /**
  * Exiles a group of cards that may be played on these terms, and returns the group's number. Our own cards must
  * already be taken out of their zone (takeTopCardsOfLibrary and the like): they are put into our exile here, so the
@@ -79,12 +86,31 @@ export function exileAsPlayable(
   cards: CardDef[],
   terms: PlayableExileTerms,
 ): number {
+  const { owner, ...sharedTerms } = terms;
+  return exileGroupAsPlayable(
+    game,
+    cards.map((card) => ({ card, owner })),
+    sharedTerms,
+  );
+}
+
+/** exileAsPlayable for a group whose cards have several owners (Etali: ours and each opponent's). */
+export function exileGroupAsPlayable(
+  game: GameCore<unknown>,
+  exiled: ExiledCardOfPlayer[],
+  terms: Omit<PlayableExileTerms, 'owner'>,
+): number {
   const group = ++game.playableExileGroupsMade;
-  if (terms.owner === 'us') game.putCards(cards, 'exile');
+  const cards = exiled.map(({ card }) => card);
+  game.putCards(
+    exiled.filter(({ owner }) => owner === 'us').map(({ card }) => card),
+    'exile',
+  );
   game.playableExile = [
     ...game.playableExile,
-    ...cards.map((card) => ({ ...terms, card, group })),
+    ...exiled.map(({ card, owner }) => ({ ...terms, owner, card, group })),
   ];
+  countAnotherPlayersCards(game, exiled);
   markNextLogLine(game, 'exiled', terms.source, group, cards);
   game.sayEvent(
     'note',
@@ -93,6 +119,19 @@ export function exileAsPlayable(
     `(${describeTerms(game, terms)})`,
   );
   return group;
+}
+
+/** For --diag: the other players' cards put on our playable exile, and those the engine can't cast for us yet. */
+function countAnotherPlayersCards(
+  game: GameCore<unknown>,
+  exiled: ExiledCardOfPlayer[],
+): void {
+  for (const { card, owner } of exiled) {
+    if (owner === 'us') continue;
+    game.anotherPlayersCardsExiledForUs++;
+    if (!canCastAnotherPlayersCard(card.name))
+      game.anotherPlayersCardsWeCantCastYet++;
+  }
 }
 
 /** The entries we may play now: ours to play, and their owner and player still in the game. */
@@ -147,10 +186,10 @@ export function costToPlayFromExile(
 }
 
 /**
- * Can we play this entry now? A land needs a land drop left; a spell must be castable and paid for. A counterspell or
- * an answer of the answer table (ANSWERS) is never cast from here: nothing of the opponents' is on the stack in our
- * turn, and the engine has no target for it outside a pod's answer windows. Another player's card waits in its owner's
- * exile: it can't be cast yet (C6b-9b).
+ * Can we play this entry now? Its card must still be in its owner's exile. A land needs a land drop left; a spell must
+ * be castable and paid for. A counterspell or an answer of the answer table (ANSWERS) is never cast from here: nothing
+ * of the opponents' is on the stack in our turn, and the engine has no target for it outside a pod's answer windows.
+ * Another player's card is cast only when the engine can cast it for us (stolen-cards.ts).
  */
 export function canPlayFromExileNow(
   game: GameCore<unknown>,
@@ -158,10 +197,12 @@ export function canPlayFromExileNow(
 ): boolean {
   const card = entry.card;
   if (!entriesPlayableFromExile(game).includes(entry)) return false;
-  if (!game.exile.includes(card)) return false;
+  if (!isInItsOwnersExile(game, entry)) return false;
   if (card.land !== null)
     return entry.mayPlayLands && game.landDropsUsed < game.landDropsAllowed();
   if (!game.canCastSpells() || ANSWERS[card.name] || COUNTERS.has(card.name))
+    return false;
+  if (entry.owner !== 'us' && !canCastAnotherPlayersCard(card.name))
     return false;
   return game.canPay(costToPlayFromExile(game, entry), card.isInstantOrSorcery);
 }
@@ -185,16 +226,54 @@ export function playFromPlayableExile(
   entry: PlayableExileEntry,
 ): boolean {
   if (!canPlayFromExileNow(game, entry)) return false;
+  if (entry.owner !== 'us') return castAnotherPlayersCard(game, entry);
   const card = entry.card;
-  const base = baseCostOf(entry);
   return useEntry(game, entry, () => {
-    if (card.land === null)
-      return card.isInstantOrSorcery
-        ? game.castInstantOrSorceryFromExile(card, base)
-        : game.castPermFromExile(card, base);
+    if (card.land === null) return castSpellOfEntry(game, entry);
     playLandCard(game, card, 'exile');
     return true;
   });
+}
+
+/** Casts the entry's spell from our exile at the entry's cost. */
+function castSpellOfEntry(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): boolean {
+  const base = baseCostOf(entry);
+  return entry.card.isInstantOrSorcery
+    ? game.castInstantOrSorceryFromExile(entry.card, base)
+    : game.castPermFromExile(entry.card, base);
+}
+
+/** Another player's card: it comes from its owner's exile to ours and is cast from there. It goes back to its owner as
+ *  it leaves the stack, and a permanent stays theirs (GameCore.anotherPlayersCardBeingCast). A cast that fails sends
+ *  it back to its owner's exile. */
+function castAnotherPlayersCard(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): boolean {
+  const card = entry.card;
+  game.anotherPlayersCardBeingCast = game.takeCardFromOpponentsExile(
+    entry.owner as number,
+    card,
+  );
+  const isCast = useEntry(game, entry, () => castSpellOfEntry(game, entry));
+  if (isCast) game.anotherPlayersCardsCast++;
+  // (with the card still marked as being cast, putCard sends it to its owner)
+  else game.moveCard(card, 'exile', 'exile');
+  game.anotherPlayersCardBeingCast = null;
+  return isCast;
+}
+
+/** Is the entry's card still in its owner's exile (ours, or an opponent's)? */
+function isInItsOwnersExile(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): boolean {
+  return entry.owner === 'us'
+    ? game.exile.includes(entry.card)
+    : game.isCardInOpponentsExile(entry.owner, entry.card);
 }
 
 /** The entry of the playable exile that lets us cast this card now (ours to play, in our exile), or null. A deck that
@@ -205,7 +284,9 @@ export function entryToCastCard(
 ): PlayableExileEntry | null {
   if (!game.playableExile.length || !game.exile.includes(card)) return null;
   return (
-    entriesPlayableFromExile(game).find((entry) => entry.card === card) ?? null
+    entriesPlayableFromExile(game).find(
+      (entry) => entry.card === card && entry.owner === 'us',
+    ) ?? null
   );
 }
 
@@ -370,7 +451,7 @@ function markNextLogLine(
 /** "may cast them now, free", "may play them until the end of our next turn" */
 function describeTerms(
   game: GameCore<unknown>,
-  terms: PlayableExileTerms,
+  terms: Omit<PlayableExileTerms, 'owner'>,
 ): string {
   const play = terms.mayPlayLands ? 'play' : 'cast';
   const duration = terms.duration;

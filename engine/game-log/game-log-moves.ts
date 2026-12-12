@@ -280,6 +280,19 @@ export class MoveRecorder {
     this.cardsOnTheirWay.push({ card, fromZone, wasRecorded: true });
   }
 
+  /** A card in a zone shows its other face (cast as its back face from hand): the log has one face leave the table and
+   *  the other come, as the two faces have two names. */
+  noteCardTurned(fromFace: CardDef, toFace: CardDef, zone: CardZone): void {
+    const oldFace = logKeyOf(fromFace);
+    const newFace = logKeyOf(toFace);
+    addToCount(this.lastState.cardsInZone[zone], oldFace, -1);
+    addToCount(this.lastState.cardsInZone[zone], newFace, 1);
+    this.recordedMoves.push(
+      { card: oldFace, fromZone: zone, toZone: TOKEN_ZONE },
+      { card: newFace, fromZone: TOKEN_ZONE, toZone: zone },
+    );
+  }
+
   /** The game put a card into a zone. A token comes from nowhere. */
   noteCardArrived(cardDef: CardDef, toZone: CardZone, isToken = false): void {
     const card = logKeyOf(cardDef);

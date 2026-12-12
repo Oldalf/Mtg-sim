@@ -78,6 +78,9 @@ export class Permanent {
   /** In a pod, the game of the player who owns it while another player controls it (Volatile Stormdrake's
    *  exchange); null when its controller owns it. When it leaves the battlefield the card goes to its owner. */
   owner: GameCore<unknown> | null = null;
+  /** A goldfish opponent owns it (a card of theirs we cast: Etali's trigger). A goldfish opponent has no game to be
+   *  `owner`: when it leaves the battlefield the card leaves our game. Unset for ours. */
+  isOwnedByGoldfishOpponent?: boolean;
 
   constructor(
     public card: CardDef,
@@ -94,6 +97,11 @@ export class Permanent {
 
   get isCreature(): boolean {
     return this.card.isCreature || this.isEarthbent === true;
+  }
+
+  /** Does another player own it (it goes to them when it leaves the battlefield)? */
+  get isAnotherPlayersCard(): boolean {
+    return this.owner !== null || this.isOwnedByGoldfishOpponent === true;
   }
 
   copy(): Permanent {
@@ -130,8 +138,16 @@ export class Permanent {
       };
     permanent.attached = this.attached;
     permanent.owner = this.owner;
+    if (this.isOwnedByGoldfishOpponent)
+      permanent.isOwnedByGoldfishOpponent = true;
     return permanent;
   }
+}
+
+/** A card another player owns, with its owner's game (null: a goldfish opponent, who has none). */
+export interface CardOfAnotherPlayer {
+  card: CardDef;
+  owner: GameCore<unknown> | null;
 }
 
 /** These creatures attack this combat (Fire Lord Azula copies spells while she attacks). */
@@ -386,6 +402,17 @@ export interface Arena {
   manifestFromHand(game: Game<unknown>, slot: number, count: number): number;
   /** Opponent `slot` exiles the top `count` cards of its library. */
   exileTopCards(game: Game<unknown>, slot: number, count: number): void;
+  /** Opponent `slot` exiles cards from the top of its library until it exiles a nonland card (Etali). Returns that
+   *  card, which stays in its owner's exile, or null when the library ran out first. */
+  exileUntilNonland(game: Game<unknown>, slot: number): CardDef | null;
+  /** Is this card in opponent `slot`'s exile? */
+  isInExile(game: Game<unknown>, slot: number, card: CardDef): boolean;
+  /** Opponent `slot`'s exiled card leaves its exile for us, to be cast (Etali). Returns the owner's game. */
+  takeFromExile(
+    game: Game<unknown>,
+    slot: number,
+    card: CardDef,
+  ): GameCore<unknown>;
   /** The greatest mana value among every player's exiled cards. */
   greatestManaValueInExile(game: Game<unknown>): number;
   /** We searched our library: each other living player's `onOpponentSearchesLibrary` runs. */

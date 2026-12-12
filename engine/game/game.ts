@@ -248,6 +248,23 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podExileTopCards(slot: number, count: number): void {
     if (this.inArena()) this.arena!.exileTopCards(this, slot, count);
   }
+  /** A pod: the real library. A planner's copy may not touch it (another player's cards): it counts one card off. */
+  override exileFromOpponentLibraryUntilNonland(slot: number): CardDef | null {
+    if (this.inArena()) return this.arena!.exileUntilNonland(this, slot);
+    if (!this.isPodGame())
+      return super.exileFromOpponentLibraryUntilNonland(slot);
+    this.millOpponent(slot, 1);
+    return null;
+  }
+  override isCardInOpponentsExile(slot: number, card: CardDef): boolean {
+    return !this.inArena() || this.arena!.isInExile(this, slot, card);
+  }
+  override takeFromOpponentsExile(
+    slot: number,
+    card: CardDef,
+  ): GameCore<unknown> | null {
+    return this.inArena() ? this.arena!.takeFromExile(this, slot, card) : null;
+  }
   override greatestManaValueInExile(): number {
     return this.inArena()
       ? this.arena!.greatestManaValueInExile(this)

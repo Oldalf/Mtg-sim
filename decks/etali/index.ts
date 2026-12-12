@@ -2,7 +2,7 @@
 import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
 import { DiagRow } from '../../engine/run/runner';
-import { percentOf } from '../../engine/tools/diag-metrics';
+import { averageOf, percentOf } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { EtaliGame } from './game';
 import { runEtaliTests } from './tests/etali.test';
@@ -49,6 +49,25 @@ export const deck = {
       unit: '%' as const,
       measure: (rows: DiagRow[]) =>
         percentOf(rows, (row) => row.witnessCopied === 1),
+    },
+    {
+      label: "Opponents' cards Etali exiled for us (average per game)",
+      unit: 'n' as const,
+      measure: (rows: DiagRow[]) =>
+        averageOf(rows, (row) => row.opponentCardsExiled ?? 0),
+    },
+    {
+      label: "Opponents' cards we cast (average per game)",
+      unit: 'n' as const,
+      measure: (rows: DiagRow[]) =>
+        averageOf(rows, (row) => row.opponentCardsCast ?? 0),
+    },
+    {
+      label:
+        "Opponents' cards the engine can't cast for us yet (average per game)",
+      unit: 'n' as const,
+      measure: (rows: DiagRow[]) =>
+        averageOf(rows, (row) => row.opponentCardsNotCastableYet ?? 0),
     },
     {
       // Etali's value wins: the stolen cards and combat, no loop

@@ -1,11 +1,12 @@
 ﻿/** Rules checks on hand-built boards. Run: npm run sim -- etali --test */
 import {
-  OPPONENT_CARDS,
-  applyOpponentCardEffect,
   creaturesToExileForSquee,
   hasFoodChainSqueeLoop,
-  pickOpponentCard,
 } from '../../../engine/card-rules/etali-and-food-chain';
+import {
+  SKIPPED_STOLEN_CARDS,
+  STOLEN_CARDS_NEEDING_A_RULE,
+} from '../../../engine/game/stolen-cards';
 import * as C from '../../../engine/cards/cards';
 import { rulesOf } from '../../../engine/card-rules/card-rules';
 import { Permanent } from '../../../engine/game/game-types';
@@ -63,6 +64,19 @@ function board(
 function etaliEnters(game: EtaliGame): void {
   game.takeCard(C.get(ETALI), 'command');
   game.enter(C.get(ETALI), 'command');
+}
+
+/** The pod decks the goldfish opponents play (the deck's decklist files). */
+const podDeckFiles = (game: EtaliGame) => game.goldfishOpponentDecklistFiles();
+
+/** Gives each goldfish opponent a library whose top cards are these (top first), then ten Forests. */
+function putOnTopOfOpponentLibraries(game: EtaliGame, topCards: string[][]) {
+  game.goldfishOpponentLibraries = topCards.map((names) =>
+    [...names, ...repeatName('Forest', 10)].map((name) => C.get(name)),
+  );
+  game.opponentLibrarySizes = game.goldfishOpponentLibraries.map(
+    (library) => library.length,
+  );
 }
 
 const namesOnBattlefield = (game: EtaliGame) =>
@@ -127,175 +141,160 @@ export function runEtaliTests(): boolean {
       ['Pyroblast'],
     );
   }
+  // ---------------------------------------------------------------- the opponents' real cards
   {
-    const game = board();
-    const creaturesBefore = game.creatures().length;
-    applyOpponentCardEffect(game, { kind: 'creature', power: 3 });
-    applyOpponentCardEffect(game, { kind: 'mana', amount: 2 });
-    check(
-      "An opponent's exiled card: a creature is a token, mana goes to the pool",
-      [game.creatures().length - creaturesBefore, game.pool.C],
-      [1, 2],
+    const game = board([], [], [], undefined, ['Forest']);
+    const librariesBefore = game.opponentLibrarySizes.slice();
+    etaliEnters(game);
+    const podDeckLibraries = podDeckFiles(game).map((file) =>
+      C.loadDecklist(file).library.slice().sort(),
     );
-    const handBefore = game.hand.length;
-    applyOpponentCardEffect(game, { kind: 'draw', cards: 2 });
-    check(
-      "An opponent's exiled card that draws: two cards",
-      game.hand.length - handBefore,
-      2,
-    );
-    const first = pickOpponentCard(board());
-    const second = pickOpponentCard(board());
-    check(
-      "The opponents' cards are drawn with the game's random numbers: the same seed, the same card",
-      first,
-      second,
+    const deckOfEachOpponent = (game.goldfishOpponentLibraries ?? []).map(
+      (library) =>
+        podDeckLibraries.findIndex(
+          (deckLibrary) =>
+            JSON.stringify(deckLibrary) ===
+            JSON.stringify(library.map((card) => card.name).sort()),
+        ),
     );
     check(
-      "The opponents' card table: most cards do nothing for us",
-      OPPONENT_CARDS.filter((entry) => entry.effect.kind === 'nothing')[0]
-        .weight >
-        OPPONENT_CARDS.filter((entry) => entry.effect.kind !== 'nothing')
-          .map((entry) => entry.weight)
-          .reduce((total, weight) => Math.max(total, weight), 0),
+      "Etali in a goldfish game: each opponent's library is a different pod deck (no commander), shuffled, and Etali exiles from its top",
+      [
+        deckOfEachOpponent.length,
+        deckOfEachOpponent.every((deckIndex) => deckIndex >= 0),
+        new Set(deckOfEachOpponent).size,
+        game.opponentLibrarySizes.every(
+          (size, slot) => size < librariesBefore[slot],
+        ),
+      ],
+      [3, true, 3, true],
+    );
+    const sameSeed = board([], [], [], undefined, ['Forest']);
+    etaliEnters(sameSeed);
+    const namesOfLibraries = (libraries: readonly (readonly C.CardDef[])[]) =>
+      libraries.map((library) => library.map((card) => card.name).join('|'));
+    check(
+      "The opponents' libraries come from the game's random numbers: the same seed, the same cards",
+      namesOfLibraries(sameSeed.goldfishOpponentLibraries!).join('/') ===
+        namesOfLibraries(game.goldfishOpponentLibraries!).join('/'),
       true,
     );
-  }
-  {
-    const game = board([], [], [], []);
-    applyOpponentCardEffect(game, { kind: 'mana rock' });
+    const otherDeck = board();
     check(
-      "An opponent's mana rock stays on our battlefield and taps for a mana",
-      [namesOnBattlefield(game), game.canPay(new C.Cost(1))],
-      [['Stolen mana rock'], true],
+      "A game where Etali never enters builds no library for the opponents (other decks' games don't change)",
+      otherDeck.goldfishOpponentLibraries,
+      null,
     );
   }
   {
     const game = board();
-    game.hand = [];
-    game.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, {
-      kind: 'tutor',
-      creatureOnly: false,
-      toTop: false,
-    });
-    const creatureTutor = board();
-    creatureTutor.hand = [];
-    creatureTutor.library = [FOOD_CHAIN, SQUEE, 'Forest'].map((name) =>
+    game.library = ['Forest', 'Pyroblast', FOOD_CHAIN].map((name) =>
       C.get(name),
     );
-    applyOpponentCardEffect(creatureTutor, {
-      kind: 'tutor',
-      creatureOnly: true,
-      toTop: false,
-    });
+    putOnTopOfOpponentLibraries(game, [
+      ['Forest', 'Sol Ring'],
+      ['Demonic Tutor'],
+      ['Birds of Paradise'],
+    ]);
+    etaliEnters(game);
+    const stolen = game.battlefield.filter(
+      (permanent) => permanent.isOwnedByGoldfishOpponent,
+    );
     check(
-      "An opponent's tutor finds our loop piece (any card: Food Chain; a creature tutor: Squee)",
+      "Etali casts the opponents' real cards free: a rock and a creature stay theirs on our battlefield, a tutor finds Food Chain and goes back to its owner",
       [
+        stolen.map((permanent) => permanent.card.name).sort(),
         game.hand.map((card) => card.name),
-        creatureTutor.hand.map((card) => card.name),
+        game.graveyard.map((card) => card.name),
+        game.exile.map((card) => card.name),
+        game.anotherPlayersCardsCast,
+        game.opponentLibrarySizes,
       ],
-      [[FOOD_CHAIN], [SQUEE]],
-    );
-  }
-
-  {
-    const game = board();
-    game.hand = [];
-    game.library = ['Forest', FOOD_CHAIN, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, {
-      kind: 'tutor',
-      creatureOnly: false,
-      toTop: true,
-    });
-    check(
-      "An opponent's Vampiric Tutor puts our loop piece on top of the library",
-      [game.hand.length, game.library[0].name],
-      [0, FOOD_CHAIN],
-    );
-  }
-
-  // ---------------------------------------------------------------- the primer's notes on stolen cards
-  {
-    const game = board([], [], [], []);
-    applyOpponentCardEffect(game, { kind: 'treasures', count: 2 });
-    check(
-      "A stolen An Offer You Can't Refuse: 2 Treasures for us",
-      namesOnBattlefield(game),
-      ['Treasure', 'Treasure'],
-    );
-  }
-  {
-    const game = board();
-    game.hand = [];
-    game.library = [SQUEE, 'Tinder Wall', 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, {
-      kind: 'tutor',
-      creatureOnly: true,
-      toTop: false,
-      maxManaValue: 1,
-    });
-    check(
-      'A stolen Ranger-Captain of Eos: a creature with mana value 1 or less (Tinder Wall, not Squee)',
-      game.hand.map((card) => card.name),
-      ['Tinder Wall'],
-    );
-  }
-  {
-    const game = board([ETALI]);
-    game.library = [SQUEE, RIONYA, JAXIS, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, {
-      kind: 'tutor',
-      creatureOnly: true,
-      toTop: true,
-    });
-    check(
-      'A stolen Worldly Tutor with Etali out and no loop one piece short: Rionya on top of the library',
-      game.library[0].name,
-      RIONYA,
-    );
-  }
-  {
-    const game = board([ETALI]);
-    game.library = [HELLKITE_COURSER, SQUEE, 'Forest'].map((name) =>
-      C.get(name),
-    );
-    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
-    check(
-      'A stolen Eldritch Evolution with only Etali out and Hellkite Courser in the library: Etali is sacrificed, Courser enters and brings Etali back',
-      [game.isOnBattlefield(HELLKITE_COURSER), game.isOnBattlefield(ETALI)],
-      [true, true],
-    );
-  }
-  {
-    const game = board([ETALI]);
-    game.library = [SQUEE, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
-    check(
-      'A stolen Eldritch Evolution with only Etali out and no Hellkite Courser: not cast, Etali stays',
-      namesOnBattlefield(game).filter((name) => name === ETALI).length,
-      1,
-    );
-  }
-  {
-    const game = board(['Birds of Paradise', ETALI]);
-    game.library = [SQUEE, 'Forest'].map((name) => C.get(name));
-    applyOpponentCardEffect(game, { kind: 'eldritch evolution' });
-    check(
-      'A stolen Eldritch Evolution sacrifices Birds of Paradise (mana value 1) for Squee (mana value 3), not Etali',
       [
-        game.isOnBattlefield('Birds of Paradise'),
-        game.isOnBattlefield(SQUEE),
-        game.isOnBattlefield(ETALI),
+        ['Birds of Paradise', 'Sol Ring'],
+        [FOOD_CHAIN],
+        [],
+        ['Forest', 'Pyroblast'],
+        3,
+        [10, 10, 10],
       ],
-      [false, true, true],
+    );
+    const birds = game.findPermanent('Birds of Paradise')!;
+    game.sacrifice(birds);
+    check(
+      'A stolen permanent that leaves the battlefield goes to its owner: not into our graveyard',
+      [game.isOnBattlefield('Birds of Paradise'), game.graveyard.length],
+      [false, 0],
     );
   }
-  check(
-    'The opponents card table still weighs the 298 nonland cards of the four pod decks',
-    OPPONENT_CARDS.reduce((total, entry) => total + entry.weight, 0),
-    298,
-  );
+  {
+    const game = board([], [], [], undefined, ['Forest']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Toxic Deluge'],
+      ['Necropotence'],
+      ['Force of Will'],
+    ]);
+    etaliEnters(game);
+    check(
+      "Etali skips the opponents' cards the engine doesn't cast for us yet (Toxic Deluge and Force of Will skipped, Necropotence needs a rule): none cast",
+      [
+        game.anotherPlayersCardsExiledForUs,
+        game.anotherPlayersCardsWeCantCastYet,
+        game.anotherPlayersCardsCast,
+        namesOnBattlefield(game).filter((name) => name !== 'Mountain'),
+      ],
+      [3, 3, 0, [ETALI]],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, ['Pyroblast']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Eldritch Evolution'],
+      ["Summoner's Pact"],
+      ['Diabolic Intent'],
+    ]);
+    etaliEnters(game);
+    check(
+      'With Etali our only creature, a stolen Eldritch Evolution or Diabolic Intent is not cast (it would sacrifice Etali), nor a Pact',
+      [namesOnBattlefield(game).includes(ETALI), game.costsDueAtNextUpkeep],
+      [true, []],
+    );
+  }
+  {
+    const game = board([BIRGI], [], [], ['Forest'], ['Forest']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Sol Ring'],
+      ['Arcane Signet'],
+      ['Birds of Paradise'],
+    ]);
+    const redBefore = game.pool.R;
+    etaliEnters(game);
+    check(
+      "Birgi adds {R} for each of the opponents' cards we cast",
+      [game.anotherPlayersCardsCast, game.pool.R - redBefore],
+      [3, 3],
+    );
+  }
+  {
+    const pod = podDeckFiles(board()).flatMap((file) =>
+      C.loadDecklist(file).library.map((cardName) => C.get(cardName)),
+    );
+    const listed = [...SKIPPED_STOLEN_CARDS, ...STOLEN_CARDS_NEEDING_A_RULE];
+    check(
+      "The stolen cards' lists name the pod decks' cards (a typo would let a card through)",
+      listed.filter(
+        (cardName) =>
+          !pod.some((card) => card.name === cardName) &&
+          cardName !== 'Dryad Arbor',
+      ),
+      [],
+    );
+    check(
+      "Every card of the pod decks has card data (an opponent's library is real cards)",
+      pod.filter((card) => !card.name).length,
+      0,
+    );
+  }
 
   // ---------------------------------------------------------------- Wheel of Fortune and The One Ring
   {

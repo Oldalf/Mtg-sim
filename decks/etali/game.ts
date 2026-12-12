@@ -28,8 +28,9 @@ import {
 } from './cards';
 import { buildCandidates, buildPlayableExileCandidates } from './candidates';
 import { MULLIGAN } from './mulligan';
+import * as path from 'path';
 import { MulliganRule } from '../../engine/game/mulligan';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef, Cost, ROOT } from '../../engine/cards/cards';
 import {
   creaturesToExileForSquee,
   hasFoodChainSqueeLoop,
@@ -43,6 +44,9 @@ import { JAXIS, RIONYA } from '../../engine/card-rules/hasty-token-copies';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 
+/** The decks of Pontus's cEDH pod: in a goldfish game each opponent plays one of them (a different one each), so
+ *  Etali's trigger exiles and casts real cards. */
+const POD_DECKS_OF_GOLDFISH_OPPONENTS = ['brigid', 'kefka', 'kinnan', 'sisay'];
 /** The largest power a creature may have for Imperial Recruiter to find it. */
 const RECRUITER_MAX_POWER = 2;
 /** The combo pieces a tutor fetches first (Food Chain wins games), the one the deck lacks. */
@@ -67,6 +71,12 @@ export class EtaliGame extends CreatureDeckGame {
   /** The cards Harnfel and Jeska's Will exile, played as the hand's cards are. */
   override playableExileCandidates(): Candidate[] {
     return buildPlayableExileCandidates(this);
+  }
+
+  override goldfishOpponentDecklistFiles(): string[] {
+    return POD_DECKS_OF_GOLDFISH_OPPONENTS.map((deckName) =>
+      path.join(ROOT, 'decks', deckName, 'decklist.txt'),
+    );
   }
 
   override mulliganRule(): MulliganRule | null {
@@ -426,6 +436,9 @@ export class EtaliGame extends CreatureDeckGame {
       witnessCopied: this.witnessCopiedForLoopPiece ? 1 : 0,
       loop: this.declaredLoop === 'food chain' ? 1 : 0,
       dualcaster: this.declaredLoop === 'dualcaster' ? 1 : 0,
+      opponentCardsExiled: this.anotherPlayersCardsExiledForUs,
+      opponentCardsCast: this.anotherPlayersCardsCast,
+      opponentCardsNotCastableYet: this.anotherPlayersCardsWeCantCastYet,
     };
   }
 

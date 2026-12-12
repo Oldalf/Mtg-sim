@@ -68,6 +68,7 @@ import { firstMax, firstMin, removeOrThrow, sortDesc } from '../util/lists';
 import {
   Candidate,
   CardListZone,
+  CardOfAnotherPlayer,
   Config,
   DelayedTrigger,
   KillSearcher,
@@ -226,12 +227,15 @@ import {
   entriesWorthPlayingNow,
   entryToCastCard,
   exileAsPlayable,
+  exileGroupAsPlayable,
+  type ExiledCardOfPlayer,
   expirePlayableExileAtEndOfOurTurn,
   playFromPlayableExile,
   playPlayableExileGroupNow,
   playableExileCandidates,
   removePlayableExileEntry,
 } from './playable-exile';
+import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-libraries';
 
 /** What a payment changes, to try one and undo it: the pool, which permanents are tapped, how many payments the log has
  *  noted (an undone payment is not logged), and what a committed payment adds: the mana spent, and the life a pain
@@ -311,8 +315,20 @@ export abstract class GameCore<S = unknown> {
    *  The list is replaced, never changed in place, so a copy of the game keeps its own. */
   delayedTriggersAtNextEndStep: DelayedTrigger[] = [];
   battlefield: Permanent[] = [];
-  /** Cards another player owns that left our battlefield and are on their way to a zone (see putCard). */
-  cardsGoingToTheirOwner: { card: CardDef; owner: GameCore<unknown> }[] = [];
+  /** Cards another player owns that left our battlefield or the stack and are on their way to a zone (see putCard).
+   *  A null owner is a goldfish opponent: the card leaves our game. */
+  cardsGoingToTheirOwner: CardOfAnotherPlayer[] = [];
+  /** Another player's card we are casting from the playable exile (Etali's), with its owner: where it goes from the
+   *  stack is its owner's zone, and the permanent it becomes stays the owner's (putCard, enter). */
+  anotherPlayersCardBeingCast: CardOfAnotherPlayer | null = null;
+  /** Each goldfish opponent's deck as cards, in its shuffled order, once an effect needs them
+   *  (goldfish-opponent-libraries.ts); null until then. The lists never change, so a copy of the game shares them. */
+  goldfishOpponentLibraries: readonly (readonly CardDef[])[] | null = null;
+  /** Other players' cards put on our playable exile (Etali's), how many of them we cast, and how many were on the
+   *  list the engine can't cast for us yet (stolen-cards.ts): for --diag. */
+  anotherPlayersCardsExiledForUs = 0;
+  anotherPlayersCardsCast = 0;
+  anotherPlayersCardsWeCantCastYet = 0;
   pool: ManaPool = emptyPool();
   /** The deck's colours: what an "either colour" source (Command Tower, a dual land) makes. */
   colors: string[] = ['U', 'B'];
@@ -922,19 +938,31 @@ export abstract class GameCore<S = unknown> {
   putCard(cardOrBackFace: CardDef, toZone: CardListZone): void {
     // off the battlefield a transformed card is its front face again (Awakened Skyclave)
     const card = frontFaceOf(cardOrBackFace);
+    const beingCast = this.anotherPlayersCardBeingCast;
+    // another player's spell leaves the stack for its owner's zone (a card of ours of the same name going to hand, a
+    // tutor's, is not it; another going elsewhere first is the same card to every zone, as cards of a name are one)
+    if (beingCast?.card === card && toZone !== 'hand') {
+      this.anotherPlayersCardBeingCast = null;
+      this.cardsGoingToTheirOwner.push(beingCast);
+    }
     if (this.sendToItsOwner(card, toZone)) return;
     this[toZone].push(card);
     this.moveRecorder?.noteCardArrived(card, LOG_ZONE[toZone]);
   }
 
-  /** If this card left our battlefield and another player owns it, it goes to that player's zone. A copy of the
-   *  game (the planner's, a kill check's) keeps it, so that it never touches the owner's real game. */
+  /** If this card left our battlefield (or the stack) and another player owns it, it goes to that player's zone; a
+   *  goldfish opponent's leaves our game. A copy of a pod game (the planner's, a kill check's) keeps it, so that it never
+   *  touches the owner's real game. */
   private sendToItsOwner(card: CardDef, toZone: CardListZone): boolean {
     const index = this.cardsGoingToTheirOwner.findIndex(
       (goingHome) => goingHome.card === card,
     );
     if (index < 0) return false;
     const [{ owner }] = this.cardsGoingToTheirOwner.splice(index, 1);
+    if (owner === null) {
+      this.moveRecorder?.noteCardGivenAway(card);
+      return true;
+    }
     if (!this.inArena()) return false;
     this.moveRecorder?.noteCardGivenAway(card);
     owner.receiveOwnCard(card, toZone);
@@ -947,6 +975,47 @@ export abstract class GameCore<S = unknown> {
     const zone = this.commanderNames.includes(card.name) ? 'command' : toZone;
     this[zone].push(card);
     this.moveRecorder?.noteCardFromOtherPlayer(card, LOG_ZONE[zone]);
+  }
+
+  /** Our exiled card leaves for another player, who casts it (Etali's trigger in a pod). */
+  giveExiledCardToAnotherPlayer(card: CardDef): void {
+    this.takeCard(card, 'exile');
+    this.moveRecorder?.noteCardGivenAway(card);
+  }
+
+  /** Opponent `slot`'s exiled card comes to our exile, to be cast from there (Etali): its owner's game is returned (a
+   *  pod), or null (a goldfish opponent, whose exile the game doesn't keep). */
+  takeCardFromOpponentsExile(slot: number, card: CardDef): CardOfAnotherPlayer {
+    const owner = this.takeFromOpponentsExile(slot, card);
+    this.exile.push(card);
+    this.moveRecorder?.noteCardFromOtherPlayer(card, 'exile');
+    return { card, owner };
+  }
+
+  /** Opponent `slot`'s card leaves its exile for us: its owner's game. A goldfish game keeps no opponent's exile. */
+  takeFromOpponentsExile(
+    _slot: number,
+    _card: CardDef,
+  ): GameCore<unknown> | null {
+    return null;
+  }
+
+  /** Is this card of opponent `slot` still in its exile? A goldfish game keeps no opponent's exile: yes. */
+  isCardInOpponentsExile(_slot: number, _card: CardDef): boolean {
+    return true;
+  }
+
+  /** The decklist files the goldfish opponents play when an effect needs their real cards (Etali's trigger:
+   *  goldfish-opponent-libraries.ts). Default none: their libraries stay a count. */
+  goldfishOpponentDecklistFiles(): string[] {
+    return [];
+  }
+
+  /** Opponent `slot` exiles cards from the top of its library until it exiles a nonland card (Etali). Returns that
+   *  card, which waits in its owner's exile, or null. A goldfish game uses goldfish-opponent-libraries.ts; a pod the
+   *  real library (Game). */
+  exileFromOpponentLibraryUntilNonland(slot: number): CardDef | null {
+    return exileFromGoldfishLibraryUntilNonland(this, slot);
   }
 
   /** Another player gains control of a permanent of ours (or one we control goes back to its owner). It keeps its
@@ -1024,7 +1093,7 @@ export abstract class GameCore<S = unknown> {
     if (permanent.land === null) this.hasNonlandPermanentLeftThisTurn = true;
     leaveTheBattlefieldWithAttachments(this, permanent);
     this.moveRecorder?.notePermanentLeft(permanent);
-    if (permanent.owner !== null && !permanent.token)
+    if (permanent.isAnotherPlayersCard && !permanent.token)
       this.cardsGoingToTheirOwner.push({
         card: permanent.card,
         owner: permanent.owner,
@@ -1337,6 +1406,8 @@ export abstract class GameCore<S = unknown> {
   ): Permanent {
     const permanent = new Permanent(card);
     if (options.token || card.isToken) permanent.token = true;
+    else if (this.anotherPlayersCardBeingCast?.card === card)
+      this.keepOwnerOfCardBeingCast(permanent);
     if (options.tapped) permanent.tapped = true;
     if (entersPrepared(card)) permanent.isPrepared = true;
     this.putOntoBattlefield(permanent);
@@ -1350,6 +1421,14 @@ export abstract class GameCore<S = unknown> {
     if (this.mayBeAffectedByOtherPlayers && this.isCreatureNow(permanent))
       this.podAnnounceCreatureEnters(permanent);
     return permanent;
+  }
+
+  /** Another player's permanent spell we cast resolves: we control the permanent, its owner keeps it. */
+  private keepOwnerOfCardBeingCast(permanent: Permanent): void {
+    const owner = this.anotherPlayersCardBeingCast!.owner;
+    this.anotherPlayersCardBeingCast = null;
+    if (owner === null) permanent.isOwnedByGoldfishOpponent = true;
+    else permanent.owner = owner;
   }
 
   /** Cascade: from the top, the first nonland card that costs less; a permanent is cast for free (its cast triggers
@@ -2495,9 +2574,8 @@ export abstract class GameCore<S = unknown> {
   }
   /** The card in hand at `index` shows its other face (castBackFace), for the log too. */
   private turnCardInHand(index: number, face: CardDef): void {
-    this.moveRecorder?.noteCardLeft(this.hand[index], 'hand');
+    this.moveRecorder?.noteCardTurned(this.hand[index], face, 'hand');
     this.hand[index] = face;
-    this.moveRecorder?.noteCardArrived(face, 'hand');
   }
   /** The card we discard to pay a cost (Jaxis, Harnfel): the least wanted in hand (discardValue), or null when the
    *  hand is empty. */
@@ -2756,6 +2834,15 @@ export abstract class GameCore<S = unknown> {
    *  cards must already be taken out of their zone. */
   exileAsPlayable(cards: CardDef[], terms: PlayableExileTerms): number {
     return exileAsPlayable(this, cards, terms);
+  }
+
+  /** Exiles a group of cards of several owners (Etali: ours and each opponent's) we may play on the same terms, and
+   *  returns the group's number. */
+  exileGroupAsPlayable(
+    exiled: ExiledCardOfPlayer[],
+    terms: Omit<PlayableExileTerms, 'owner'>,
+  ): number {
+    return exileGroupAsPlayable(this, exiled, terms);
   }
 
   /** The playable exile's entries we may play now. */

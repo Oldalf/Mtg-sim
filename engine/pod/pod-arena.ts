@@ -32,6 +32,9 @@ import {
   damagePermanents,
   manifestFromHand,
   exileTopCards,
+  exileUntilNonland,
+  isInExileOf,
+  takeCardFromExileOf,
   greatestManaValueInExile,
   makeOpponentsSacrifice,
   creaturesShrinkWouldKill,
@@ -166,6 +169,11 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() => manifestFromHand(table, game, slot, count)),
     exileTopCards: (game, slot, count) =>
       table.runOffTurn(() => exileTopCards(table, game, slot, count)),
+    exileUntilNonland: (game, slot) =>
+      table.runOffTurn(() => exileUntilNonland(table, game, slot)),
+    isInExile: (game, slot, card) => isInExileOf(table, game, slot, card),
+    takeFromExile: (game, slot, card) =>
+      takeCardFromExileOf(table, game, slot, card),
     greatestManaValueInExile: () => greatestManaValueInExile(table),
     prefer: (game, slot) => attackPreference(table, game, slot),
     mustAttack: (_game, creature) => table.mustAttack(creature),

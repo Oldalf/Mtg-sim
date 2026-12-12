@@ -99,7 +99,7 @@ export function blink(
   permanent: Permanent,
   options: BlinkOptions = {},
 ): Permanent | null {
-  if (!game.battlefield.includes(permanent) || permanent.owner !== null)
+  if (!game.battlefield.includes(permanent) || permanent.isAnotherPlayersCard)
     return null;
   game.takeFromBattlefield(permanent);
   if (permanent.token) {
@@ -166,7 +166,7 @@ function returnWaitingCards(game: GameCore, inOpponentTurn: boolean): void {
  *  (blinkValue above 0) are chosen, except for an "all" spell, which takes every one that qualifies. */
 export function blinkTargets(game: GameCore, spell: BlinkSpell): Permanent[] {
   const qualifies = (permanent: Permanent): boolean => {
-    if (permanent.owner !== null) return false;
+    if (permanent.isAnotherPlayersCard) return false;
     const card = permanent.card;
     if (spell.targets === 'creature') return card.isCreature;
     if (spell.targets === 'nontokenCreature')
