@@ -15,6 +15,10 @@ import { CFG } from '../config';
 import { EtaliGame } from '../game';
 import { buildCandidates, buildPlayableExileCandidates } from '../candidates';
 import { MULLIGAN } from '../mulligan';
+import {
+  canPayPactsAtNextUpkeep,
+  isEvolutionWorthCasting,
+} from '../worth-casting';
 import { keepsHand } from '../../../engine/game/mulligan';
 import { DUALCASTER_MAGE } from '../../../engine/card-rules/dualcaster-and-clone-spells';
 import {
@@ -255,9 +259,86 @@ export function runEtaliTests(): boolean {
     ]);
     etaliEnters(game);
     check(
-      'With Etali our only creature, a stolen Eldritch Evolution or Diabolic Intent is not cast (it would sacrifice Etali), nor a Pact',
+      'With Etali our only creature, a stolen Eldritch Evolution or Diabolic Intent is not cast (it would sacrifice Etali), nor a Pact without green mana for its upkeep',
       [namesOnBattlefield(game).includes(ETALI), game.costsDueAtNextUpkeep],
       [true, []],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, [
+      'Underworld Breach',
+      FOOD_CHAIN,
+    ]);
+    putOnTopOfOpponentLibraries(game, [
+      ['Diabolic Intent'],
+      ['Esper Sentinel'],
+      ['Sol Ring'],
+    ]);
+    const castOrder: string[] = [];
+    const playFromExile = game.playFromPlayableExile.bind(game);
+    game.playFromPlayableExile = (entry) => {
+      castOrder.push(entry.card.name);
+      return playFromExile(entry);
+    };
+    etaliEnters(game);
+    check(
+      "Etali's group in play order: mana first, the sacrifice tutor last (it sacrifices the stolen creature, not Etali); our own Underworld Breach skipped",
+      [
+        castOrder,
+        namesOnBattlefield(game).filter((name) => name !== 'Mountain'),
+        game.exile.map((card) => card.name),
+      ],
+      [
+        ['Sol Ring', 'Esper Sentinel', 'Diabolic Intent'],
+        [ETALI, 'Sol Ring'],
+        ['Underworld Breach'],
+      ],
+    );
+  }
+  {
+    const sacrificed = (
+      battlefield: string[],
+      spell: string,
+      library = ['Forest'],
+    ) => {
+      const game = board(battlefield, [], [], undefined, library);
+      return game.creatureToSacrificeForSpell(C.get(spell))?.card.name ?? null;
+    };
+    check(
+      'A spell sacrifices the creature we miss least, never Etali; Eldritch Evolution may take Etali when it finds Hellkite Courser, Diabolic Intent never',
+      [
+        sacrificed([ETALI, 'Birds of Paradise'], 'Eldritch Evolution'),
+        sacrificed([ETALI], 'Eldritch Evolution'),
+        sacrificed([ETALI], 'Eldritch Evolution', [HELLKITE_COURSER]),
+        sacrificed([ETALI], 'Diabolic Intent', [HELLKITE_COURSER]),
+      ],
+      ['Birds of Paradise', null, ETALI, null],
+    );
+  }
+  {
+    const game = board([ETALI, 'Birds of Paradise'], ['Eldritch Evolution']);
+    game.library = ['Forest', 'Forest'].map((name) => C.get(name));
+    check(
+      'Eldritch Evolution is not cast when the library has no creature card for it to find',
+      isEvolutionWorthCasting(game, C.get('Eldritch Evolution')),
+      false,
+    );
+  }
+  {
+    const canPayPact = (lands: string[], pactsDue = 0) => {
+      const game = board(['Lotus Petal'], [], [], lands);
+      game.costsDueAtNextUpkeep = new Array(pactsDue).fill('{2}{G}{G}');
+      return canPayPactsAtNextUpkeep(game);
+    };
+    check(
+      "Summoner's Pact only when the mana that untaps pays {2}{G}{G} at our next upkeep (Lotus Petal doesn't count): 2 Forests and 2 Mountains yes; 1 Forest and 3 Mountains no; 3 lands no; a second pact needs 8",
+      [
+        canPayPact(['Forest', 'Forest', 'Mountain', 'Mountain']),
+        canPayPact(['Forest', 'Mountain', 'Mountain', 'Mountain']),
+        canPayPact(['Forest', 'Forest', 'Mountain']),
+        canPayPact(['Forest', 'Forest', 'Mountain', 'Mountain'], 1),
+      ],
+      [true, false, false, false],
     );
   }
   {

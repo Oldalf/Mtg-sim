@@ -6,7 +6,6 @@ import {
   ETERNAL_WITNESS,
   FOOD_CHAIN,
   HARNFEL,
-  HELLKITE_COURSER,
   HOLD,
   JAXIS,
   JESKAS_WILL,
@@ -22,6 +21,7 @@ import {
   WHEEL_OF_FORTUNE,
 } from './cards';
 import type { EtaliGame } from './game';
+import { isEvolutionWorthCasting, isWheelWorthCasting } from './worth-casting';
 import { CardDef, Cost, backFaceOf } from '../../engine/cards/cards';
 import { hasFoodChainSqueeLoop } from '../../engine/card-rules/etali-and-food-chain';
 import {
@@ -50,8 +50,6 @@ const CLONE_ETALI_SCORE = 75;
 const THE_ONE_RING_SCORE = 90;
 /** The One Ring stops drawing at this many burden counters (1 + 2 + 3 + 4 cards drawn; then 4 life each upkeep). */
 const MOST_BURDEN_COUNTERS = 4;
-/** Wheel of Fortune is cast when the hand holds at most this many other cards. */
-const MOST_CARDS_THROWN_AWAY_BY_WHEEL = 2;
 /** Jaxis copies Etali for {R} and a discard: another enter trigger, and a card back when the copy goes. */
 const JAXIS_COPIES_ETALI_SCORE = 78;
 /** A clone spell on Eternal Witness: its copy returns Food Chain or Dualcaster Mage from the graveyard. Above a clone
@@ -136,7 +134,8 @@ function isLeftToItsOwnCandidate(game: EtaliGame, card: CardDef): boolean {
     HOLD.has(card.name) ||
     RITUALS.has(card.name) ||
     HASTY_CLONE_SPELLS.includes(card.name) ||
-    (card.name === ELDRITCH_EVOLUTION && !isEvolutionWorthCasting(game)) ||
+    (card.name === ELDRITCH_EVOLUTION &&
+      !isEvolutionWorthCasting(game, card)) ||
     (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game))
   );
 }
@@ -189,27 +188,6 @@ export function buildPlayableExileCandidates(game: EtaliGame): Candidate[] {
  *  pieces and the tutors that find them. */
 function isWorthFastMana(card: CardDef): boolean {
   return [FOOD_CHAIN, SQUEE, ...TUTORS].includes(card.name);
-}
-
-/** Eldritch Evolution sacrifices a creature: not Etali, unless Hellkite Courser can bring it back at once. */
-function isEvolutionWorthCasting(game: EtaliGame): boolean {
-  const hasOtherCreature = game
-    .creatures()
-    .some((permanent) => permanent.card.name !== ETALI);
-  const canFetchCourser =
-    game.isOnBattlefield(ETALI) &&
-    game.library.some((card) => card.name === HELLKITE_COURSER);
-  return hasOtherCreature || canFetchCourser;
-}
-
-/** Wheel of Fortune refills the hand: only when it throws away little (two other cards or fewer) and none of them is
- *  a piece of a loop. */
-function isWheelWorthCasting(game: EtaliGame): boolean {
-  const otherCards = game.hand.filter((card) => card.name !== WHEEL_OF_FORTUNE);
-  return (
-    otherCards.length <= MOST_CARDS_THROWN_AWAY_BY_WHEEL &&
-    !otherCards.some((card) => LOOP_PIECES.includes(card.name))
-  );
 }
 
 /** The One Ring: tap it to draw (one more card each time), until the burden's life loss at each upkeep would grow

@@ -156,6 +156,9 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Ioreth of the Healing House | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
 | Teferi, Who Slows the Sunset | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
 | Tyvar, Jubilant Brawler | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Eldritch Evolution | B | sacrifices the creature we'd miss least, never Etali unless it finds Hellkite Courser; only with a creature to find; cast after the stolen creatures | card-rules/creature-spells.ts; decks/etali/worth-casting.ts |
+| Diabolic Intent | Ke | tutor; sacrifices a creature other than Etali (none: not cast); cast after the stolen creatures | card-rules/creature-spells.ts; decks/etali/worth-casting.ts |
+| Summoner's Pact | B Ki | tutors a green creature; cast only when the mana that untaps can pay {2}{G}{G} at our next upkeep | card-rules/tutors-onto-battlefield.ts; decks/etali/worth-casting.ts |
 
 ## Needs a rule
 
@@ -194,9 +197,6 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Voice of Victory | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
 | An Offer You Can't Refuse | Ke S | with another of our spells on the stack: counter it, 2 Treasures (step 5) | E |
 | Swan Song | Ke Ki S | same idea: counter our own enchantment, instant or sorcery, we get a 2/2 flying Bird (lower value) | E |
-| Eldritch Evolution | B | sacrifices a creature: with Etali our only creature the default chooser sacrifices Etali (and our own copy did the same); cast only when the plan picks the creature | plan (3) |
-| Diabolic Intent | Ke | sacrifices a creature as a cost: the same as Eldritch Evolution | plan (3) |
-| Summoner's Pact | B Ki | tutors a green creature; we lose at our next upkeep unless we pay {2}{G}{G}: cast only when the plan knows that is payable | plan (3) |
 
 ## Skipped
 

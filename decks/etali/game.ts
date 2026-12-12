@@ -27,6 +27,10 @@ import {
   VALUE,
 } from './cards';
 import { buildCandidates, buildPlayableExileCandidates } from './candidates';
+import {
+  isWorthPlayingFromExile,
+  orderEntriesToPlayFromExile,
+} from './worth-casting';
 import { MULLIGAN } from './mulligan';
 import * as path from 'path';
 import { MulliganRule } from '../../engine/game/mulligan';
@@ -43,6 +47,8 @@ import {
 import { JAXIS, RIONYA } from '../../engine/card-rules/hasty-token-copies';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
+import type { PlayableExileEntry } from '../../engine/game/playable-exile';
+import { firstMin } from '../../engine/util/lists';
 
 /** The decks of Pontus's cEDH pod: in a goldfish game each opponent plays one of them (a different one each), so
  *  Etali's trigger exiles and casts real cards. */
@@ -71,6 +77,36 @@ export class EtaliGame extends CreatureDeckGame {
   /** The cards Harnfel and Jeska's Will exile, played as the hand's cards are. */
   override playableExileCandidates(): Candidate[] {
     return buildPlayableExileCandidates(this);
+  }
+
+  /** The playable exile's cards worth playing, mana first and the sacrifice tutors last (worth-casting.ts). */
+  override chooseEntriesToPlayFromExile(
+    entries: readonly PlayableExileEntry[],
+  ): PlayableExileEntry[] {
+    return orderEntriesToPlayFromExile(this, entries);
+  }
+  /** Checked again as each card is cast: the cards cast before it may have changed what it is worth. */
+  override playFromPlayableExile(entry: PlayableExileEntry): boolean {
+    return (
+      isWorthPlayingFromExile(this, entry) && super.playFromPlayableExile(entry)
+    );
+  }
+
+  /** A spell's sacrifice takes the creature we'd miss least, never Etali (a token copy may go), unless Eldritch
+   *  Evolution can find Hellkite Courser to put it back at once. */
+  override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
+    const isEtali = (permanent: Permanent) =>
+      permanent.card.name === ETALI && !permanent.card.isToken;
+    const others = this.creatures().filter((permanent) => !isEtali(permanent));
+    if (others.length)
+      return firstMin(others, (permanent) =>
+        this.battlefieldValue(permanent.card),
+      );
+    const etali = this.creatures().find(isEtali) ?? null;
+    const canCourserReturnEtali =
+      spell.name === ELDRITCH_EVOLUTION &&
+      this.library.some((card) => card.name === HELLKITE_COURSER);
+    return canCourserReturnEtali ? etali : null;
   }
 
   override goldfishOpponentDecklistFiles(): string[] {

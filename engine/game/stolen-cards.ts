@@ -50,7 +50,7 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Cyclonic Rift',
 ]);
 
-/** Not cast until the engine has their rule for us (or, for the last three, until the deck's plan decides). */
+/** Not cast until the engine has their rule for us. */
 export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   // A: tutors and draw
   'Disciple of Freyalise',
@@ -90,11 +90,6 @@ export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   // E: counter our own spell
   "An Offer You Can't Refuse",
   'Swan Song',
-  // the plan decides (point (3)): with Etali our only creature, the sacrifice would take Etali; the pact's upkeep
-  // cost loses the game when it can't be paid
-  'Eldritch Evolution',
-  'Diabolic Intent',
-  "Summoner's Pact",
 ]);
 
 /** May the engine cast this card for a player who doesn't own it? */

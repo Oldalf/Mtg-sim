@@ -3027,6 +3027,14 @@ export abstract class GameCore<S = unknown> {
   discardValue(card: CardDef): number {
     return this.cardValue(card);
   }
+  /** The creature sacrificed to cast a spell (Eldritch Evolution, Diabolic Intent), when the deck picked none:
+   *  default the one we'd miss least; null when none may go. */
+  creatureToSacrificeForSpell(_spell: CardDef): Permanent | null {
+    const creatures = this.creatures();
+    return creatures.length
+      ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
+      : null;
+  }
   instantOrSorceryDevValue(_card: CardDef, _fromGraveyard = false): number {
     return 0;
   }

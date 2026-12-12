@@ -6,29 +6,26 @@
 import { CardDef, makeTokenCopy } from '../cards/cards';
 import { castCardWithoutPaying } from '../game/spell-copies';
 import { permanentSpellCastTriggers } from './card-rules';
-import { firstMin } from '../util/lists';
 import type { GameCore } from '../game/game-core';
 import type { AdditionalCost, CardRules } from './card-rules';
 
-/** The creature sacrificed for the spell: the deck's pick, else the one we'd miss least; null when we have none. */
-function creatureToSacrificeForSpell(game: GameCore) {
+/** The creature sacrificed for the spell: the deck's pick, else the deck's choice (GameCore.creatureToSacrificeForSpell);
+ *  null when we have none. */
+function creatureToSacrificeForSpell(game: GameCore, spell: CardDef) {
   const chosen = game.permanentChosenForSpell;
   // (a pick that was sacrificed for the spell's mana, an Eldrazi Spawn, is gone: another one pays)
   if (chosen && game.battlefield.includes(chosen))
     return chosen.isCreature ? chosen : null;
-  const creatures = game.creatures();
-  return creatures.length
-    ? firstMin(creatures, (creature) => game.battlefieldValue(creature.card))
-    : null;
+  return game.creatureToSacrificeForSpell(spell);
 }
 
 /** "As an additional cost to cast this spell, sacrifice a creature" (Village Rites): after the mana, so it may be
  *  tapped for it first. */
 export const SACRIFICE_A_CREATURE: AdditionalCost = {
   isPaidAfterMana: true,
-  canPay: (game) => creatureToSacrificeForSpell(game) !== null,
-  pay(game) {
-    const creature = creatureToSacrificeForSpell(game);
+  canPay: (game, spell) => creatureToSacrificeForSpell(game, spell) !== null,
+  pay(game, spell) {
+    const creature = creatureToSacrificeForSpell(game, spell);
     if (creature) game.sacrifice(creature);
   },
 };
@@ -116,10 +113,10 @@ export const CREATURE_SPELLS: CardRules[] = [
     names: ['Victimize'],
     // two creature cards of our graveyard are targeted, then we sacrifice a creature (as it resolves) and they return
     // tapped: the one sacrificed now can't be one of them
-    resolve(game) {
+    resolve(game, spell) {
       const first = game.bestCreatureInGraveyard();
       const second = game.bestCreatureInGraveyard((card) => card !== first);
-      const creature = creatureToSacrificeForSpell(game);
+      const creature = creatureToSacrificeForSpell(game, spell);
       if (!creature) return;
       game.sacrifice(creature);
       for (const target of [first, second])
@@ -132,9 +129,10 @@ export const CREATURE_SPELLS: CardRules[] = [
     // (exiled as it resolves: EXILES_ITSELF)
     additionalCost: {
       isPaidAfterMana: true,
-      canPay: (game) => creatureToSacrificeForSpell(game) !== null,
-      pay(game) {
-        const creature = creatureToSacrificeForSpell(game)!;
+      canPay: (game, spell) =>
+        creatureToSacrificeForSpell(game, spell) !== null,
+      pay(game, spell) {
+        const creature = creatureToSacrificeForSpell(game, spell)!;
         game.manaValueSacrificedForSpell = creature.card.manaValue;
         game.sacrifice(creature);
       },
