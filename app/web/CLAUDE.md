@@ -21,7 +21,7 @@ The page of the app (roadmap step 4): an Angular 22 project with Angular Materia
 
 ## Learned while building it (step 4)
 
-- `ng` needs Node 26 on the PATH; an older default Node fails. With fnm: `%APPDATA%\fnm\node-versions\v26.13.1\installation`.
+- `ng` needs Node 26 on the PATH; an older default Node fails. Node 26 is the system default on this machine.
 - Signal Forms: put `[formRoot]="theForm"` on the `<form>` and give the action as `form(model, rules, { submission: { action } })`. `formRoot` adds `novalidate`; without it the browser's own number check silently blocks the submit. Number fields of settings get `step="any"` (0.25 is a valid setting).
 - Signal Forms marks the items of an array in the model with a symbol key. JSON leaves it out, so the server never sees it, but a test comparing objects directly does.
 - At the theme's density (-2) a `fill` form field hides its label: use `appearance="outline"` per field (setting it app-wide pulls the form field into the first bundle). A native `<select matNativeControl>` needs `floatLabel="always"`.

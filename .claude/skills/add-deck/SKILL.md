@@ -103,7 +103,7 @@ One step at a time; each step ends with something that runs. Ask Pontus "eco or 
 - **Identical tokens that differ in counters or tapped state** (Vampire tokens after an attack trigger) are told apart by name only in a log. The recorder corrects this itself (`MoveRecorder`); if `--test` still reports "the board rebuilt from the log" differences, look first for a zone change made by hand, or a card taken out of a zone before it really leaves (Nine-Lives Familiar waiting for the end step stays in the graveyard until then).
 - **A hand-built test board with `game.arena` set to a stub** (`{ real: () => true }`) is a pod game for `inArena()`: that is how to test a `winAttempt` without a whole pod (`decks/edgar/tests/edgar.test.ts`).
 - **How to answer "how does it win?"**: tag the damage by source (combat, drains, a combo piece) in `damageOpponent`, return the source of the killing blow from `diag()` and add `diagMetrics` for it (`decks/edgar/index.ts`: `winTypeMetrics`). Then `--diag` shows it.
-- **On this machine** Node comes from fnm and PowerShell swallows `--` after `npm run`: see the memory note "Running node here" (use `node dist/sim.js <deck> ...`).
+- **On this machine** Node 26 is installed system-wide and `npm run sim -- <deck> ...` works as written; no fnm needed.
 - **A card's X is 0 in the card data**: compute X in the deck.
 - **Same seeds, same results.** Use the game's `rng`, never `Math.random()`.
 
