@@ -293,10 +293,7 @@ export function runEtaliTests(): boolean {
     );
   }
   {
-    const game = board([], [], [], undefined, [
-      'Underworld Breach',
-      FOOD_CHAIN,
-    ]);
+    const game = board([], [], [], undefined, ['Silence', FOOD_CHAIN]);
     putOnTopOfOpponentLibraries(game, [
       ['Diabolic Intent'],
       ['Esper Sentinel'],
@@ -310,17 +307,25 @@ export function runEtaliTests(): boolean {
     };
     etaliEnters(game);
     check(
-      "Etali's group in play order: mana first, the sacrifice tutor last (it sacrifices the stolen creature, not Etali); our own Underworld Breach skipped",
+      "Etali's group in play order: Silence first, then mana, the sacrifice tutor last (it sacrifices the stolen creature, not Etali)",
       [
         castOrder,
         namesOnBattlefield(game).filter((name) => name !== 'Mountain'),
-        game.exile.map((card) => card.name),
       ],
       [
-        ['Sol Ring', 'Esper Sentinel', 'Diabolic Intent'],
+        ['Silence', 'Sol Ring', 'Esper Sentinel', 'Diabolic Intent'],
         [ETALI, 'Sol Ring'],
-        ['Underworld Breach'],
       ],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, ['Underworld Breach']);
+    putOnTopOfOpponentLibraries(game, [['Forest'], ['Forest'], ['Forest']]);
+    etaliEnters(game);
+    check(
+      'Our own Underworld Breach, exiled by Etali, is skipped (escape is not modelled)',
+      game.exile.map((card) => card.name),
+      ['Underworld Breach'],
     );
   }
   {

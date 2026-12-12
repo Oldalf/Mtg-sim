@@ -6,6 +6,7 @@
 import { ELDRITCH_EVOLUTION, LOOP_PIECES, WHEEL_OF_FORTUNE } from './cards';
 import type { EtaliGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
+import { PROTECTION_CARDS } from '../../engine/card-rules/protection';
 import { isTutor } from '../../engine/game/cedh-measures';
 import { SKIPPED_STOLEN_CARDS } from '../../engine/game/stolen-cards';
 import {
@@ -23,6 +24,10 @@ const PACT_MANA = 4;
 const PACT_GREEN_MANA = 2;
 /** The tutors that sacrifice a creature: cast after the stolen creatures, which can go instead of Etali. */
 const SACRIFICE_TUTORS = [ELDRITCH_EVOLUTION, DIABOLIC_INTENT];
+/** Cards that stop the opponents' answers this turn (engine/card-rules/protection.ts). */
+const PROTECTION_CARD_NAMES = new Set(
+  PROTECTION_CARDS.flatMap((rules) => rules.names),
+);
 /** Mana abilities and Treasures in a card's text ("Add {R}", "Add one mana of any color", "create a Treasure"). */
 const MAKES_MANA = /\badd (\{|one mana|two mana|three mana|x mana)|treasure/i;
 
@@ -84,9 +89,11 @@ export function isWorthPlayingFromExile(
   return true;
 }
 
-/** The order the playable exile's cards are played in: mana first, then tutors (through tutorTarget), then the rest,
- *  and the sacrifice tutors last. */
+/** The order the playable exile's cards are played in: protection first (Silence, Grand Abolisher: the opponents
+ *  can't answer what follows), then mana, then tutors (through tutorTarget), then the rest, and the sacrifice tutors
+ *  last. */
 function playOrder(card: CardDef): number {
+  if (PROTECTION_CARD_NAMES.has(card.name)) return -1;
   if (SACRIFICE_TUTORS.includes(card.name)) return 3;
   if (card.land !== null || card.rock || MAKES_MANA.test(card.oracle)) return 0;
   if (isTutor(card)) return 1;
