@@ -28,6 +28,7 @@ import {
 } from './cards';
 import { buildCandidates, buildPlayableExileCandidates } from './candidates';
 import {
+  counterOurOwnSpellsForValue,
   isWorthPlayingFromExile,
   orderEntriesToPlayFromExile,
 } from './worth-casting';
@@ -88,6 +89,11 @@ export class EtaliGame extends CreatureDeckGame {
     entries: readonly PlayableExileEntry[],
   ): PlayableExileEntry[] {
     return orderEntriesToPlayFromExile(this, entries);
+  }
+  /** Etali's group: An Offer You Can't Refuse or Swan Song first counters a spell of it we would skip anyway. */
+  override playPlayableExileGroupNow(group: number): void {
+    counterOurOwnSpellsForValue(this, group);
+    super.playPlayableExileGroupNow(group);
   }
   /** Checked again as each card is cast: the cards cast before it may have changed what it is worth. */
   override playFromPlayableExile(entry: PlayableExileEntry): boolean {

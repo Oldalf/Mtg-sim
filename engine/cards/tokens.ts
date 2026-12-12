@@ -124,6 +124,8 @@ export const HUMAN_SOLDIER = makeToken('Human Soldier', 1, 1, 'white');
 export const FOX = makeToken('Fox', 2, 2, 'white', ['vigilance']);
 export const MOONFOLK = makeToken('Moonfolk', 1, 2, 'blue', ['flying']);
 export const RAT = makeToken('Rat', 1, 1, 'black', ['lifelink']);
+/** Swan Song's, for the countered spell's controller. */
+export const SWAN_SONG_BIRD = makeToken('Bird', 2, 2, 'blue', ['flying']);
 /** Aether Channeler's. */
 export const FLYING_BIRD = makeToken('Bird', 1, 1, 'white', ['flying']);
 /** Niko, Light of Hope's Shard: an enchantment token, "{2}, Sacrifice this token: Scry 1, then draw a card." */

@@ -11,8 +11,11 @@ import { isTutor } from '../../engine/game/cedh-measures';
 import { SKIPPED_STOLEN_CARDS } from '../../engine/game/stolen-cards';
 import {
   canPlayFromExileNow,
+  castAndCounterOurOwnSpell,
   type PlayableExileEntry,
 } from '../../engine/game/playable-exile';
+import { ANSWERS } from '../../engine/game/answers';
+import { COUNTERS } from '../../engine/cards/card-facts';
 import { sortDesc } from '../../engine/util/lists';
 
 /** Wheel of Fortune is cast when the hand holds at most this many other cards. */
@@ -114,4 +117,56 @@ export function orderEntriesToPlayFromExile(
   return sortDesc(playable, (entry) => game.cardValue(entry.card))
     .filter((entry) => isWorthPlayingFromExile(game, entry))
     .sort((first, second) => playOrder(first.card) - playOrder(second.card));
+}
+
+/** The counterspells Etali turns on a spell of its own group for value, and the spells each may target. */
+const COUNTERSPELLS_FOR_VALUE: Record<string, (card: CardDef) => boolean> = {
+  // 2 Treasures: any noncreature spell
+  "An Offer You Can't Refuse": (card) => !card.isCreature,
+  // a 2/2 flying Bird: an instant, sorcery or enchantment spell
+  'Swan Song': (card) =>
+    card.isInstantOrSorcery || card.types.has('enchantment'),
+};
+
+/** Is the entry's card one we would skip anyway (worth nothing to us), and castable with no target of its own (not a
+ *  counterspell, nor targeted removal: a board wipe is fine)? Then it costs us nothing to cast it only to counter it. */
+function isSpellWeWouldSkip(
+  game: EtaliGame,
+  entry: PlayableExileEntry,
+): boolean {
+  const card = entry.card;
+  return (
+    card.land === null &&
+    !COUNTERS.has(card.name) &&
+    (ANSWERS[card.name]?.kind ?? 'wipe') === 'wipe' &&
+    orderEntriesToPlayFromExile(game, [entry]).length === 0
+  );
+}
+
+/** Etali's group holds An Offer You Can't Refuse or Swan Song: each counters a spell of the group we would skip
+ *  anyway, so its reward is free. Without such a spell it is skipped (a spell we would cast is worth more than 2
+ *  Treasures or a Bird). */
+export function counterOurOwnSpellsForValue(
+  game: EtaliGame,
+  group: number,
+): void {
+  if (!game.canCastSpells()) return;
+  for (const [counterspellName, canTarget] of Object.entries(
+    COUNTERSPELLS_FOR_VALUE,
+  )) {
+    const entriesOfGroup = game.playableExile.filter(
+      (entry) => entry.group === group,
+    );
+    const counterspell = entriesOfGroup.find(
+      (entry) => entry.card.name === counterspellName,
+    );
+    if (!counterspell) continue;
+    const target = entriesOfGroup.find(
+      (entry) =>
+        entry !== counterspell &&
+        canTarget(entry.card) &&
+        isSpellWeWouldSkip(game, entry),
+    );
+    if (target) castAndCounterOurOwnSpell(game, target, counterspell);
+  }
 }

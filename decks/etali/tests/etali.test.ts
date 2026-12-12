@@ -329,6 +329,36 @@ export function runEtaliTests(): boolean {
     );
   }
   {
+    const afterEtali = (topCards: string[][]) => {
+      const game = board([], [], [], undefined, ['Forest']);
+      putOnTopOfOpponentLibraries(game, topCards);
+      etaliEnters(game);
+      return [
+        namesOnBattlefield(game).filter(
+          (name) => name !== 'Mountain' && name !== ETALI,
+        ),
+        game.anotherPlayersCardsCast,
+      ];
+    };
+    check(
+      "An Offer You Can't Refuse counters a stolen spell we would skip (Toxic Deluge) for 2 Treasures; Swan Song counters Chord of Calling (X 0) for a Bird; with nothing we would skip, Offer is not cast",
+      [
+        afterEtali([
+          ["An Offer You Can't Refuse"],
+          ['Toxic Deluge'],
+          ['Sol Ring'],
+        ]),
+        afterEtali([['Swan Song'], ['Chord of Calling'], ['Forest']]),
+        afterEtali([["An Offer You Can't Refuse"], ['Sol Ring'], ['Forest']]),
+      ],
+      [
+        [['Treasure', 'Treasure', 'Sol Ring'], 3],
+        [['Bird'], 2],
+        [['Sol Ring'], 1],
+      ],
+    );
+  }
+  {
     const sacrificed = (
       battlefield: string[],
       spell: string,

@@ -66,9 +66,6 @@ export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   // A: tutors and draw (Necropotence and the Sphinx stay: a draw step replacement and an extra turn step)
   'Necropotence',
   'Sphinx of the Second Sun',
-  // E: counter our own spell
-  "An Offer You Can't Refuse",
-  'Swan Song',
 ]);
 
 /** May the engine cast this card for a player who doesn't own it? */

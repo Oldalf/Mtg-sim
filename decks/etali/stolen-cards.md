@@ -6,8 +6,8 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 
 | Group | Different cards | Copies |
 |---|---|---|
-| Works as is | 175 | 225 |
-| Needs a rule | 4 | 7 |
+| Works as is | 177 | 230 |
+| Needs a rule | 2 | 2 |
 | Skipped | 34 | 59 |
 
 "Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
@@ -193,6 +193,8 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Red Elemental Blast | Ke | a pod only: destroys an opponent's blue permanent; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
 | Force of Vigor | Ki | a pod only: destroys up to two of the opponents' artifacts or enchantments; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
 | Into the Flood Maw | Ki | a pod only: bounces an opponent's creature; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| An Offer You Can't Refuse | Ke S | counters a stolen spell of the group we would skip anyway (castAndCounterOurOwnSpell): 2 Treasures for us; not cast without one | game/playable-exile.ts; decks/etali/worth-casting.ts; card-rules/cost-and-mana.ts |
+| Swan Song | Ke Ki S | counters a stolen instant, sorcery or enchantment of the group we would skip anyway: a 2/2 flying Bird for us; not cast without one | game/playable-exile.ts; decks/etali/worth-casting.ts; card-rules/cost-and-mana.ts |
 
 ## Needs a rule
 
@@ -200,8 +202,6 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 |---|---|---|---|
 | Necropotence | Ke | pay life, exile the top card, put it in hand at the end step: a draw-many plan with a life limit; skips our draw step. Left: it replaces our draw step and the life paid is a plan decision | A |
 | Sphinx of the Second Sun | Ki | 6/6 flier; an extra untap, upkeep and draw after our postcombat main: an untap and a draw each turn. Left: it adds an untap, upkeep and draw step after our postcombat main, which the turn loop has no place for | A |
-| An Offer You Can't Refuse | Ke S | with another of our spells on the stack: counter it, 2 Treasures (step 5) | E |
-| Swan Song | Ke Ki S | same idea: counter our own enchantment, instant or sorcery, we get a 2/2 flying Bird (lower value) | E |
 
 ## Skipped
 

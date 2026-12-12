@@ -5,7 +5,7 @@
  */
 import * as C from '../cards/cards';
 import type { CardDef } from '../cards/cards';
-import { TREASURE } from '../cards/tokens';
+import { SWAN_SONG_BIRD, TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import type { CardRules } from './card-rules';
@@ -49,6 +49,13 @@ export const COST_AND_MANA: CardRules[] = [
     // its controller (us) creates two Treasures
     whenItCountersOurSpell(game) {
       game.createTokens(TREASURE, 2);
+    },
+  },
+  {
+    names: ['Swan Song'],
+    // the countered spell's controller (us) creates a 2/2 blue Bird with flying
+    whenItCountersOurSpell(game) {
+      game.createTokens(SWAN_SONG_BIRD);
     },
   },
   {

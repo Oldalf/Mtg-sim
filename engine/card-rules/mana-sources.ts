@@ -84,6 +84,9 @@ export const MANA_SOURCES: CardRules[] = [
     // {T}: {C}{C}{C}, it doesn't untap and {4} untaps it: used once, like Mana Vault
     names: ['Grim Monolith'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: paying {4} to untap it is not modelled. Its mana is in card-facts.ts (ROCKS).
+    // The untap matters with a reducer of artifact abilities (Power Artifact, Zirda, the Dawnwaker: {2}, so each loop
+    // nets {C}: endless colourless mana) or Rings of Brighthearth; Biomancer's Familiar, Training Grounds and
+    // Heartstone reduce creatures' abilities only, and Kinnan's extra {C} makes it break even.
     doesNotUntapInOurUntapStep: true,
   },
   {

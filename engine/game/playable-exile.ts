@@ -22,7 +22,7 @@
 import { CardDef, Cost } from '../cards/cards';
 import { COUNTERS } from '../cards/card-facts';
 import type { GameCore } from './game-core';
-import type { Candidate } from './game-types';
+import type { Candidate, CardOfAnotherPlayer } from './game-types';
 import { ANSWERS } from './answers';
 import { playLandCard } from './land-play';
 import {
@@ -291,6 +291,59 @@ export function resolveStolenRemoval(
   const removal = ANSWERS[card.name];
   game.podSnipeUpTo(removal, card.name, removal.count ?? 1, 0);
   return true;
+}
+
+/** Casts the target entry's spell, then the counterspell entry's on it, both free from the playable exile (real
+ *  casts: Birgi, Rionya and storm see both), for what countering our own spell gives us (An Offer You Can't Refuse's
+ *  Treasures, Swan Song's Bird). Neither resolves; each goes to its owner's graveyard. The deck picks the pair. */
+export function castAndCounterOurOwnSpell(
+  game: GameCore<unknown>,
+  target: PlayableExileEntry,
+  counterspell: PlayableExileEntry,
+): void {
+  const targetOfAnotherPlayer = castWithoutResolving(game, target);
+  const counterspellOfAnotherPlayer = castWithoutResolving(game, counterspell);
+  game.say(' ', counterspell.card, 'counters our own', target.card);
+  putIntoItsOwnersGraveyard(game, target.card, targetOfAnotherPlayer);
+  putIntoItsOwnersGraveyard(
+    game,
+    counterspell.card,
+    counterspellOfAnotherPlayer,
+  );
+  game.weCounteredOurOwnSpell(counterspell.card, target.card, 0);
+}
+
+/** The entry's spell is cast for free and stays on the stack (castAndCounterOurOwnSpell). Returns the card and its
+ *  owner when another player owns it. */
+function castWithoutResolving(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+): CardOfAnotherPlayer | null {
+  const card = entry.card;
+  const ofAnotherPlayer =
+    entry.owner === 'us'
+      ? null
+      : game.takeCardFromOpponentsExile(entry.owner, card);
+  removePlayableExileEntry(game, entry);
+  markNextLogLine(game, 'played', entry.source, entry.group, [card]);
+  game.takeCard(card, 'exile');
+  game.sayEvent('cast', 'cast from exile', card);
+  game.spellsCast += 1;
+  if (card.isInstantOrSorcery) game.onCastInstantOrSorcery(false);
+  game.weCastSpellSpending(card, 0);
+  if (ofAnotherPlayer) game.anotherPlayersCardsCast++;
+  return ofAnotherPlayer;
+}
+
+/** A spell leaves the stack for its owner's graveyard (ours, or another player's). */
+function putIntoItsOwnersGraveyard(
+  game: GameCore<unknown>,
+  card: CardDef,
+  ofAnotherPlayer: CardOfAnotherPlayer | null,
+): void {
+  game.anotherPlayersCardBeingCast = ofAnotherPlayer;
+  game.putCard(card, 'graveyard');
+  game.anotherPlayersCardBeingCast = null;
 }
 
 /** Is the entry's card still in its owner's exile (ours, or an opponent's)? */
