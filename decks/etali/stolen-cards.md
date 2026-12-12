@@ -6,9 +6,9 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 
 | Group | Different cards | Copies |
 |---|---|---|
-| Works as is | 169 | 219 |
+| Works as is | 175 | 225 |
 | Needs a rule | 4 | 7 |
-| Skipped | 40 | 65 |
+| Skipped | 34 | 59 |
 
 "Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
 
@@ -187,6 +187,12 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Flesh Duplicate | Ki | same as Phantasmal Image (vanishing not modelled) | card-rules/copies.ts |
 | Gigantoplasm | Ki | same as Phantasmal Image ({X} not modelled) | card-rules/copies.ts |
 | Imposter Mech | Ke S | 3/1 Vehicle body: it copies an opponent's creature only (pod only, not modelled) | generic enter |
+| Chain of Vapor | Ke | a pod only: bounces an opponent's nonland permanent (the copy chain is not modelled); not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| Swords to Plowshares | B | a pod only: exiles the creature the pod picks among the opponents (bestRemovalTarget); not cast in a goldfish game (only our targets) | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| Pyroblast | Ke | a pod only: destroys an opponent's blue permanent; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| Red Elemental Blast | Ke | a pod only: destroys an opponent's blue permanent; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| Force of Vigor | Ki | a pod only: destroys up to two of the opponents' artifacts or enchantments; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
+| Into the Flood Maw | Ki | a pod only: bounces an opponent's creature; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
 
 ## Needs a rule
 
@@ -201,10 +207,8 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 
 | Card | Decks | Why not cast |
 |---|---|---|
-| Chain of Vapor | Ke | an answer of the answer table: never cast from exile (bouncing our own Etali to replay it is the plan's choice) |
 | Dryad Arbor | B | a land card: Etali's exile skips it like any land (counts as a land for the exile count) |
-| Legolas's Quick Reflexes | B Ki S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
-| Swords to Plowshares | B | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Legolas's Quick Reflexes | B Ki S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
 | Walking Ballista | B | X spell: cast free X is 0, it finds or makes nothing |
 | Vexing Bauble | B Ki | symmetric stax that hits our own mana, free casts or fast play |
 | Chord of Calling | B S | X spell: cast free X is 0, it finds or makes nothing |
@@ -221,26 +225,22 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Mystic Remora | Ke S | cumulative upkeep we would not pay: draws only in a pod, once |
 | Final Fortune | Ke | extra turn, then we lose the game |
 | Brain Freeze | Ke | mills a target player: no value for us |
-| Redirect Lightning | Ke S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Redirect Lightning | Ke S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
 | Underworld Breach | Ke | escape is not modelled (it would also exile our graveyard at the end step) |
 | Fierce Guardianship | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
-| Pyroblast | Ke | removal, bounce or redirect: no target but our own (a pod target is a later question) |
-| Red Elemental Blast | Ke | removal, bounce or redirect: no target but our own (a pod target is a later question) |
-| Sink into Stupor // Soporific Springs | Ke Ki | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Sink into Stupor // Soporific Springs | Ke Ki | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
 | Toxic Deluge | Ke | hurts us: a sweeper of our creatures; destroys our own artifacts |
 | Defense Grid | Ke | symmetric stax that hits our own mana, free casts or fast play |
 | Demonic Consultation | Ke | exiles our own library |
 | Tainted Pact | Ke | exiles our own library |
 | Mental Misstep | Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
-| Force of Vigor | Ki | hurts us: a sweeper of our creatures; destroys our own artifacts |
-| Into the Flood Maw | Ki | removal, bounce or redirect: no target but our own (a pod target is a later question) |
 | Collector Ouphe | Ki | symmetric stax that hits our own mana, free casts or fast play |
 | Damping Sphere | Ki | symmetric stax that hits our own mana, free casts or fast play |
 | Root Maze | Ki | symmetric stax that hits our own mana, free casts or fast play |
 | Soulless Jailer | Ki | symmetric stax that hits our own mana, free casts or fast play |
-| Deflecting Swat | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
-| Abrupt Decay | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
-| Cyclonic Rift | S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
+| Deflecting Swat | S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
+| Abrupt Decay | S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
+| Cyclonic Rift | S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
 
 ## Kinnan sideboard (not in its library: listed for completeness, not counted above)
 

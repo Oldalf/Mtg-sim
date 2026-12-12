@@ -356,6 +356,12 @@ export interface Arena {
     sourceName: string,
     minimumValue?: number,
   ): string | null;
+  /** Is there a legal target worth at least `minimumValue` among the opponents' permanents for this removal? */
+  hasRemovalTarget(
+    game: Game<unknown>,
+    answer: Answer,
+    minimumValue?: number,
+  ): boolean;
   /** Every creature each opponent controls goes back to its owner's hand (a commander to the command zone, a token is
    *  gone). Not targeted: no shield stops it. `sourceName` names it in the log. */
   bounceAllCreatures(game: Game<unknown>, sourceName: string): void;

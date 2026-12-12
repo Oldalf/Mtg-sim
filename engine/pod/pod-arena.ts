@@ -10,6 +10,7 @@ import { fightOpponent } from './pod-combat';
 import { answerWin, counterSpell, shouldGoForKill } from './pod-win-answers';
 import {
   attackPreference,
+  bestRemovalTarget,
   bounceEveryOpponentsCreatures,
   counterTargetingPlayer,
   snipeBestTarget,
@@ -76,6 +77,9 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         snipeBestTarget(table, game, answer, sourceName, minimumValue),
       ),
+    hasRemovalTarget: (game, answer, minimumValue = 0) =>
+      bestRemovalTarget(table, table.playerOf(game), answer, minimumValue) !==
+      null,
     bounceAllCreatures: (game, sourceName) =>
       table.runOffTurn(() =>
         bounceEveryOpponentsCreatures(table, game, sourceName),

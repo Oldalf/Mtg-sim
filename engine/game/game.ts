@@ -230,6 +230,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
   }
+  override podHasRemovalTarget(answer: Answer): boolean {
+    return this.inArena() && this.arena!.hasRemovalTarget(this, answer);
+  }
   override podSnipe(answer: Answer, sourceName: string): void {
     if (this.inArena()) this.arena!.snipe(this, answer, sourceName);
   }

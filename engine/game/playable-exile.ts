@@ -28,6 +28,7 @@ import { playLandCard } from './land-play';
 import {
   canCastAnotherPlayersCard,
   STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE,
+  STOLEN_REMOVAL_CAST_IN_A_POD,
 } from './stolen-cards';
 import { sortDesc } from '../util/lists';
 import type {
@@ -192,7 +193,8 @@ export function costToPlayFromExile(
  * Can we play this entry now? Its card must still be in its owner's exile. A land needs a land drop left; a spell must
  * be castable and paid for. A counterspell or an answer of the answer table (ANSWERS) is never cast from here: nothing
  * of the opponents' is on the stack in our turn, and the engine has no target for it outside a pod's answer windows.
- * Another player's card is cast only when the engine can cast it for us (stolen-cards.ts).
+ * Another player's card is cast only when the engine can cast it for us (stolen-cards.ts); its removal only in a pod,
+ * with a target among the other opponents' permanents.
  */
 export function canPlayFromExileNow(
   game: GameCore<unknown>,
@@ -206,8 +208,11 @@ export function canPlayFromExileNow(
   const isAnotherPlayersCard = entry.owner !== 'us';
   const isAnswerWeCast =
     isAnotherPlayersCard && STOLEN_ANSWERS_CAST_FOR_ANOTHER_MODE.has(card.name);
-  if (!game.canCastSpells() || COUNTERS.has(card.name)) return false;
-  if (ANSWERS[card.name] && !isAnswerWeCast) return false;
+  if (!game.canCastSpells()) return false;
+  if (isAnotherPlayersCard && STOLEN_REMOVAL_CAST_IN_A_POD.has(card.name)) {
+    if (!game.podHasRemovalTarget(ANSWERS[card.name])) return false;
+  } else if (COUNTERS.has(card.name) || (ANSWERS[card.name] && !isAnswerWeCast))
+    return false;
   if (isAnotherPlayersCard && !canCastAnotherPlayersCard(card.name))
     return false;
   return game.canPay(costToPlayFromExile(game, entry), card.isInstantOrSorcery);
@@ -270,6 +275,22 @@ function castAnotherPlayersCard(
   else game.moveCard(card, 'exile', 'exile');
   game.anotherPlayersCardBeingCast = null;
   return isCast;
+}
+
+/** Another player's removal we cast (STOLEN_REMOVAL_CAST_IN_A_POD) resolves: it has no rule of its own, so it takes
+ *  the other opponents' best permanent the answer table lets it hit. False for any other card. */
+export function resolveStolenRemoval(
+  game: GameCore<unknown>,
+  card: CardDef,
+): boolean {
+  if (
+    game.anotherPlayersCardBeingCast?.card !== card ||
+    !STOLEN_REMOVAL_CAST_IN_A_POD.has(card.name)
+  )
+    return false;
+  const removal = ANSWERS[card.name];
+  game.podSnipeUpTo(removal, card.name, removal.count ?? 1, 0);
+  return true;
 }
 
 /** Is the entry's card still in its owner's exile (ours, or an opponent's)? */

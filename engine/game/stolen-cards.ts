@@ -11,7 +11,6 @@
 export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Dryad Arbor',
   "Legolas's Quick Reflexes",
-  'Swords to Plowshares',
   'Walking Ballista',
   'Vexing Bauble',
   'Chord of Calling',
@@ -31,16 +30,12 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Redirect Lightning',
   'Underworld Breach',
   'Fierce Guardianship',
-  'Pyroblast',
-  'Red Elemental Blast',
   'Sink into Stupor',
   'Toxic Deluge',
   'Defense Grid',
   'Demonic Consultation',
   'Tainted Pact',
   'Mental Misstep',
-  'Force of Vigor',
-  'Into the Flood Maw',
   'Collector Ouphe',
   'Damping Sphere',
   'Root Maze',
@@ -48,9 +43,17 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Deflecting Swat',
   'Abrupt Decay',
   'Cyclonic Rift',
-  // an answer of the answer table: canPlayFromExileNow never casts it, and bouncing our own Etali to replay it is the
-  // plan's choice, not a free cast's
+]);
+
+/** Removal of the answer table (ANSWERS), cast in a pod only, on the other opponents' best permanent: in a goldfish
+ *  game its only targets are ours (canPlayFromExileNow; the hit: castAnotherPlayersCard). */
+export const STOLEN_REMOVAL_CAST_IN_A_POD: ReadonlySet<string> = new Set([
+  'Swords to Plowshares',
+  'Into the Flood Maw',
   'Chain of Vapor',
+  'Force of Vigor',
+  'Pyroblast',
+  'Red Elemental Blast',
 ]);
 
 /** Answers (ANSWERS: never cast from the playable exile) that also have a mode that helps us, which their engine rule

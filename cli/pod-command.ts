@@ -8,6 +8,7 @@ import * as Pod from '../engine/pod/pod';
 import { buildPodReport, printPod } from '../engine/pod/pod-report';
 import { runPodTests } from '../engine/pod/pod.test';
 import { runProtectionTests } from '../engine/pod/pod-protection.test';
+import { runStolenRemovalTests } from '../engine/pod/pod-stolen-removal.test';
 import { runEldraziTests } from '../engine/pod/pod-eldrazi.test';
 import { runControlExchangeTests } from '../engine/pod/pod-exchange.test';
 import { runPodCardTests } from '../engine/pod/pod-cards.test';
@@ -122,6 +123,7 @@ export async function runPodCommand(
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
+    const isStolenRemovalRight = runStolenRemovalTests(decks);
     const arePodCardsRight = runPodCardTests(decks);
     process.exit(
       podTestsPassed &&
@@ -157,7 +159,8 @@ export async function runPodCommand(
         areCodieCardsRight &&
         isPodRankRight &&
         areEldraziRight &&
-        isProtectionRight
+        isProtectionRight &&
+        isStolenRemovalRight
         ? 0
         : 1,
     );

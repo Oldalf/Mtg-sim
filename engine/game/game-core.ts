@@ -234,6 +234,7 @@ import {
   playPlayableExileGroupNow,
   playableExileCandidates,
   removePlayableExileEntry,
+  resolveStolenRemoval,
 } from './playable-exile';
 import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-libraries';
 
@@ -1389,6 +1390,7 @@ export abstract class GameCore<S = unknown> {
     fromGraveyard: boolean,
     mode: string | null,
   ): void {
+    if (resolveStolenRemoval(this, card)) return;
     if (resolveSpellByRules(this, card, { fromGraveyard, mode })) return;
     if (resolveSacrificeDrawSpell(this, card)) return;
     if (resolveLandSearch(this, card)) return;
@@ -3435,6 +3437,10 @@ export abstract class GameCore<S = unknown> {
   podEdict(_nontoken: boolean, _greatestPower = false): void {}
   /** An enter trigger's removal takes the biggest threat's best legal target (a pod only: Shriekmaw). */
   podSnipe(_answer: Answer, _sourceName: string): void {}
+  /** Has this removal a target among the opponents' permanents (a pod only: in a goldfish game they have none)? */
+  podHasRemovalTarget(_answer: Answer): boolean {
+    return false;
+  }
   /** Every creature of every living opponent goes back to its owner's hand (a pod only: Avatar's Wrath). */
   podBounceEveryOpponentsCreatures(_sourceName: string): void {}
   /** Our creature fights the opponents' best creature it can kill (a pod only: Bushwhack). */
