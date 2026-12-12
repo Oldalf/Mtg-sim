@@ -1,6 +1,6 @@
 # Sisay (Sisay, Weatherlight Captain): deck plan
 
-Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches legends until two untappers make endless mana, then Mount Doom is untapped again and again, or (under a Silence effect) Deadpool's text makes the opponents draw their libraries out. Three lists: `decklist.txt` (the Swaney classic), `lists/pontus_mixed.txt` (his own mix, below) and `lists/swaney_new.txt` (Swaney's newest list since 2026-12-09, with Fleet Captain Christopher Pike and Worldly Tutor; the results before that date are of his September list, which it replaced). Run it with `npm run sim -- sisay` (see the root README); the cEDH plan is step 13 of the root `PLAN.md` (C1 to C9).
+Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches legends until two untappers make endless mana, then Mount Doom is untapped again and again, or (under a Silence effect) Deadpool's text makes the opponents draw their libraries out. Three lists: `decklist.txt` (the Swaney classic), `lists/pontus_mixed.txt` (his own mix, below) and `lists/swaney_new.txt` (Swaney's newest list since 2026-12-09, with Fleet Captain Christopher Pike and Worldly Tutor; the results before that date are of his September list, which it replaced). Run it with `npm run sim -- sisay` (see the root README); the cEDH plan is step 13 of the root `PLAN.md`.
 
 ## Files
 

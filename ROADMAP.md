@@ -107,7 +107,7 @@ The plan and its notes per task are in git (`PLAN.md` at commit `9b787a2`), task
 
 ## 13. cEDH decks (in progress)
 
-The plan is in `PLAN.md` (tasks C1 to C7, Pontus, 2026-12-06): Pontus's Sisay deck (two lists) as a goldfish deck, measures that suit cEDH (win with protection, interaction held up), an "interactive goldfish" opponent that holds answers, then the Witherbloom deck, the friends' four cEDH decks in the pod, and later his own off-meta decks. Deals and politics are not modelled.
+The plan is in `PLAN.md` (Pontus, 2026-12-06; cleaned up 2026-12-12, the done tasks in git at `8faf5e0`): Pontus's Sisay deck (two lists) as a goldfish deck, measures that suit cEDH (win with protection, interaction held up), an "interactive goldfish" opponent that holds answers, the friends' four cEDH decks in the pod (Etali done; Kinnan, Kefka and Brigid next), then stax and the cEDH pods, and later his own off-meta decks. Deals and politics are not modelled.
 
 ## 14. Combo lines in the engine, and shared planning for them (proposed 2026-12-10, after step 13)
 
