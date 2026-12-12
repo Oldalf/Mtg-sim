@@ -11,7 +11,6 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 - Codie's last cards and its turn-5 question stay in `decks/codie/PLAN.md`; Azula's pilot stays parked in `decks/azula/PLAN.md` (2026-12-06).
 - Cards not fully modelled are `CHECK WHEN ANOTHER DECK PLAYS IT` comments or "Not modelled" lines in a deck's `PLAN.md`; `/add-deck` reads them when a deck plays the card (2026-12-06).
 - Where the analyzer and the viewer read a real log's line differently (step 12, in git at `cc29da9`): kept as they are (2026-12-06).
-- The Witherbloom deck is out of the plan: Pontus adds it when he wants it (2026-12-09).
 - Etali is done for now (2026-12-12); what is left is in `decks/etali/PLAN.md` "Open".
 
 ## Step 13: cEDH decks (Pontus, 2026-12-06)
