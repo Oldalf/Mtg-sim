@@ -1206,6 +1206,45 @@ export function runEtaliTests(): boolean {
       undefined,
     );
   }
+  for (const isPaidInItsAction of [true, false]) {
+    const game = board([], ['Sol Ring', 'Mox Opal']);
+    game.config = { ...game.config, planner: 0 };
+    let staleRuns = 0;
+    // a play that throws the hand away and then fails, ahead of one that casts from that hand
+    game.candidates = function (this: EtaliGame) {
+      const cost = new C.Cost();
+      const failingPlay = {
+        score: 90,
+        cost,
+        isInstantOrSorcery: false,
+        isPaidInItsAction,
+        action: () => {
+          for (const card of this.takeAllCards('hand')) this.toGraveyard(card);
+          return false;
+        },
+      };
+      const solRing = this.hand.find((card) => card.name === 'Sol Ring');
+      if (!solRing) return this.hand.length ? [] : [failingPlay];
+      const castSolRing = {
+        score: 80,
+        cost,
+        isInstantOrSorcery: false,
+        action: () => {
+          if (!this.hand.includes(solRing)) staleRuns++;
+          return this.castPerm(solRing);
+        },
+      };
+      return [failingPlay, castSolRing];
+    };
+    game.develop(false);
+    check(
+      isPaidInItsAction
+        ? 'A play of several steps that would fail is rolled back: the hand is kept and the next play is made'
+        : 'A play that fails after spending cards fizzles: no later play of the old list runs',
+      [game.isOnBattlefield('Sol Ring'), game.hand.length, staleRuns],
+      isPaidInItsAction ? [true, 1, 0] : [false, 0, 0],
+    );
+  }
   {
     const game = board(
       ['Birds of Paradise'],

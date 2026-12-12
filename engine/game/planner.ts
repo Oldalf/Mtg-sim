@@ -6,7 +6,7 @@
  * GameCore's ritualCandidates, orderedCandidates, plan and develop call these.
  */
 import { Rng } from '../util/rng';
-import { Cost } from '../cards/cards';
+import { CardDef, Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
 import { Candidate, ManaPool, Permanent } from './game-types';
@@ -294,6 +294,35 @@ function closePlays(
   return options.filter((i) => bestScore - candidates[i].score <= maxScoreGap);
 }
 
+/** Would this candidate's play succeed? Tried on a copy, so a failure spends nothing of the real game. */
+function succeedsOnCopy(
+  game: GameCore,
+  main2: boolean,
+  index: number,
+): boolean {
+  const copy = game.clone();
+  copy.verbose = false;
+  copy.inRollout = true;
+  return copy.orderedCandidates(main2)[index].action() !== false;
+}
+
+/** The zones our plays take cards from. */
+function copyZonesPlayedFrom(game: GameCore): CardDef[][] {
+  return [game.hand.slice(), game.graveyard.slice(), game.command.slice()];
+}
+
+/** Has a card left one of those zones? Cards only added (a land bounced, cards drawn) leave the list good. */
+function hasLostACard(game: GameCore, zonesBefore: CardDef[][]): boolean {
+  const count = (zone: CardDef[], card: CardDef) =>
+    zone.filter((other) => other === card).length;
+  const zonesNow = copyZonesPlayedFrom(game);
+  return zonesBefore.some((zoneBefore, i) =>
+    zoneBefore.some(
+      (card) => count(zonesNow[i], card) < count(zoneBefore, card),
+    ),
+  );
+}
+
 /** Do the best thing we can pay for, again and again (see GameCore.develop). Returns true when the game is won. */
 export function developTurn(game: GameCore, main2: boolean): boolean {
   for (let step = 0; step < 40; step++) {
@@ -355,14 +384,20 @@ export function developTurn(game: GameCore, main2: boolean): boolean {
       const pick = options.length > 1 ? game.plan(options, main2) : options[0];
       order = [pick, ...afford.filter((i) => i !== pick)];
     }
-    let done = false;
+    let hasActed = false;
     for (const index of order) {
-      if (candidates[index].action() !== false) {
-        done = true;
+      const candidate = candidates[index];
+      // a play of several steps can fail after spending cards: rolled back by trying it on a copy first
+      if (candidate.isPaidInItsAction && !succeedsOnCopy(game, main2, index))
+        continue;
+      const zonesBefore = copyZonesPlayedFrom(game);
+      // a play that still fails after spending cards fizzles: the list is out of date, so a new one is made
+      if (candidate.action() !== false || hasLostACard(game, zonesBefore)) {
+        hasActed = true;
         break;
       }
     }
-    if (!done) return false;
+    if (!hasActed) return false;
   }
   return false;
 }
