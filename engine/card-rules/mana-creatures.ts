@@ -71,6 +71,15 @@ function tapsAnotherPermanentForMana(
 
 export const MANA_CREATURE_RULES: CardRules[] = [
   {
+    // "{T}: Untap target Forest": a Forest tapped for {G} and untapped again is one {G} more, so it makes {G} while we
+    // have a Forest (its own mana is not kept by the engine's payment: the Forest taps for itself)
+    names: ['Arbor Elf'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it can untap a Forest only; a Forest that is not a basic land type of ours
+    // (no Forest on the battlefield) leaves it with no mana.
+    manaSourceKind: (game) =>
+      game.landsOnBattlefield().some((land) => land.land?.forest) ? 'G' : null,
+  },
+  {
     // {G} for each Elf on the battlefield (ours: the opponents' Elves are not counted)
     names: ['Priest of Titania'],
     manaSourceKind: (game) =>

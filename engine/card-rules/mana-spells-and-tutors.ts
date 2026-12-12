@@ -26,6 +26,17 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    // {R}{R}, then {R} for each card named Rite of Flame in each graveyard: only ours are counted (a stolen one goes to
+    // its owner, and this one is not in the graveyard yet)
+    names: ['Rite of Flame'],
+    resolve(game) {
+      const ritesInOurGraveyard = game.graveyard.filter(
+        (card) => card.name === 'Rite of Flame',
+      ).length;
+      game.pool.R += 2 + ritesInOurGraveyard;
+    },
+  },
+  {
     names: ['Mana Geyser'],
     resolve(game) {
       game.pool.R += game.opponentsTappedLands();

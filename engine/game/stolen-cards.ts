@@ -48,6 +48,9 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Deflecting Swat',
   'Abrupt Decay',
   'Cyclonic Rift',
+  // an answer of the answer table: canPlayFromExileNow never casts it, and bouncing our own Etali to replay it is the
+  // plan's choice, not a free cast's
+  'Chain of Vapor',
 ]);
 
 /** Answers (ANSWERS: never cast from the playable exile) that also have a mode that helps us, which their engine rule
@@ -60,22 +63,6 @@ export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   // A: tutors and draw (Necropotence and the Sphinx stay: a draw step replacement and an extra turn step)
   'Necropotence',
   'Sphinx of the Second Sun',
-  // B: mana, Treasures and untaps
-  'Arbor Elf',
-  'Boreal Druid',
-  'Grim Monolith',
-  'Professional Face-Breaker',
-  'Rite of Flame',
-  'Talisman of Creativity',
-  'Great Oak Guardian',
-  // C: clones, blink and bounce
-  'Displacer Kitten',
-  'Phantasmal Image',
-  'Imposter Mech',
-  'Chain of Vapor',
-  'Clever Impersonator',
-  'Flesh Duplicate',
-  'Gigantoplasm',
   // E: counter our own spell
   "An Offer You Can't Refuse",
   'Swan Song',

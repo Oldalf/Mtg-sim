@@ -49,6 +49,17 @@ const anotherPermanent = (source: Permanent) => (permanent: Permanent) =>
 
 export const UNTAPPERS: CardRules[] = [
   {
+    // flash (card text); enters: our creatures get +2/+2 until end of turn and untap (target player: us)
+    names: ['Great Oak Guardian'],
+    onEnter(game) {
+      for (const creature of game.creatures()) {
+        creature.tapped = false;
+        game.giveUntilEndOfTurn(creature, { power: 2, toughness: 2 });
+      }
+      game.say('Great Oak Guardian: our creatures get +2/+2 and untap');
+    },
+  },
+  {
     names: [IORETH],
     activatedAbilities: [
       {

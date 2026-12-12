@@ -183,6 +183,11 @@ export const ROCKS: Record<string, string> = {
   "Commander's Sphere": 'A',
   'Chromatic Lantern': 'A',
   'Pristine Talisman': 'C',
+  // {T}: {C}{C}{C}, it doesn't untap (its rule, card-rules/mana-sources.ts): in this table so the engine does not read
+  // its text as one {C}
+  'Grim Monolith': 'C3',
+  // {T}: {U} or {R} and 1 damage to us (its rule, card-rules/mana-sources.ts)
+  'Talisman of Creativity': 'U/R',
   // {1}, {T}: Add {W}{U}: one mana more, of either colour
   'Azorius Signet': 'W/U',
   'Midnight Clock': 'U',
@@ -228,6 +233,7 @@ export const MANA_CREATURES: Record<string, string> = {
   'Llanowar Elves': 'G',
   'Elvish Mystic': 'G',
   'Fyndhorn Elves': 'G',
+  'Boreal Druid': 'C',
   'Sylvan Caryatid': 'A',
   'Skull Prophet': 'A',
   'Birds of Paradise': 'A',
