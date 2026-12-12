@@ -48,6 +48,9 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Deflecting Swat',
   'Abrupt Decay',
   'Cyclonic Rift',
+  // an answer of the answer table: canPlayFromExileNow never casts it, and bouncing our own Etali to replay it is the
+  // plan's choice, not a free cast's
+  'Chain of Vapor',
 ]);
 
 /** Not cast until the engine has their rule for us (or, for the last three, until the deck's plan decides). */
@@ -64,22 +67,6 @@ export const STOLEN_CARDS_NEEDING_A_RULE: ReadonlySet<string> = new Set([
   'Wishclaw Talisman',
   'Sphinx of the Second Sun',
   'Woodland Bellower',
-  // B: mana, Treasures and untaps
-  'Arbor Elf',
-  'Boreal Druid',
-  'Grim Monolith',
-  'Professional Face-Breaker',
-  'Rite of Flame',
-  'Talisman of Creativity',
-  'Great Oak Guardian',
-  // C: clones, blink and bounce
-  'Displacer Kitten',
-  'Phantasmal Image',
-  'Imposter Mech',
-  'Chain of Vapor',
-  'Clever Impersonator',
-  'Flesh Duplicate',
-  'Gigantoplasm',
   // D: pod protection
   'Grand Abolisher',
   'Jennifer Walters',

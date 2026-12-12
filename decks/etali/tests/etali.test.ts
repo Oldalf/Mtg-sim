@@ -8,7 +8,10 @@ import {
   STOLEN_CARDS_NEEDING_A_RULE,
 } from '../../../engine/game/stolen-cards';
 import * as C from '../../../engine/cards/cards';
-import { rulesOf } from '../../../engine/card-rules/card-rules';
+import {
+  creaturesDealtCombatDamageTriggers,
+  rulesOf,
+} from '../../../engine/card-rules/card-rules';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
@@ -273,6 +276,118 @@ export function runEtaliTests(): boolean {
       "Birgi adds {R} for each of the opponents' cards we cast",
       [game.anotherPlayersCardsCast, game.pool.R - redBefore],
       [3, 3],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, ['Forest']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Boreal Druid'],
+      ['Grim Monolith'],
+      ['Talisman of Creativity'],
+    ]);
+    etaliEnters(game);
+    const kindOf = (cardName: string) =>
+      game.manaSourceKind(game.findPermanent(cardName)!, true);
+    check(
+      "Etali casts the opponents' mana sources: Boreal Druid {C}, Grim Monolith {C}{C}{C}, Talisman of Creativity {U} or {R}",
+      [
+        game.anotherPlayersCardsCast,
+        kindOf('Boreal Druid'),
+        kindOf('Grim Monolith'),
+        kindOf('Talisman of Creativity'),
+      ],
+      [3, 'C', 'C3', 'U/R'],
+    );
+    const lifeBefore = game.myLife;
+    const paid = game.pay(C.Cost.parse('{U}'), false, true);
+    check(
+      'Talisman of Creativity deals 1 damage to us when it is tapped for mana',
+      [paid, lifeBefore - game.myLife],
+      [true, 1],
+    );
+  }
+  {
+    const game = board([], [], [], ['Forest'], ['Forest']);
+    const arborElf = new Permanent(C.get('Arbor Elf'));
+    arborElf.sick = false;
+    game.putOntoBattlefield(arborElf);
+    const withoutForest = board(['Arbor Elf'], [], [], ['Mountain']);
+    withoutForest.battlefield.forEach((permanent) => (permanent.sick = false));
+    check(
+      'Arbor Elf: {G} with a Forest of ours (it untaps it), none without one',
+      [
+        game.manaSourceKind(arborElf),
+        withoutForest.manaSourceKind(withoutForest.findPermanent('Arbor Elf')!),
+      ],
+      ['G', null],
+    );
+  }
+  {
+    const game = board([], [], [], undefined, ['Forest']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Rite of Flame'],
+      ['Great Oak Guardian'],
+      ['Professional Face-Breaker'],
+    ]);
+    const mystic = new Permanent(C.get('Elvish Mystic'));
+    mystic.sick = false;
+    mystic.tapped = true;
+    game.putOntoBattlefield(mystic);
+    const redBefore = game.pool.R;
+    etaliEnters(game);
+    check(
+      "Etali casts the opponents' Rite of Flame ({R}{R}) and Great Oak Guardian (our creatures untap, +2/+2)",
+      [
+        game.anotherPlayersCardsCast,
+        game.pool.R - redBefore,
+        mystic.tapped,
+        game.power(mystic) - mystic.card.power,
+      ],
+      [3, 2, false, 2],
+    );
+    const faceBreaker = game.findPermanent('Professional Face-Breaker')!;
+    creaturesDealtCombatDamageTriggers(game, [faceBreaker]);
+    check(
+      "Professional Face-Breaker: a Treasure when our creatures deal combat damage (the opponent's creature is ours to use)",
+      game.battlefield.filter((permanent) => permanent.card.name === 'Treasure')
+        .length,
+      1,
+    );
+  }
+  {
+    const game = board([], [], [], undefined, ['Forest']);
+    putOnTopOfOpponentLibraries(game, [
+      ['Phantasmal Image', 'Boreal Druid'],
+      ['Arcane Signet', 'Elvish Mystic'],
+      ['Fellwar Stone', 'Birds of Paradise'],
+    ]);
+    const firstEtali = new Permanent(C.get(ETALI));
+    firstEtali.sick = false;
+    game.putOntoBattlefield(firstEtali);
+    etaliEnters(game);
+    check(
+      "A clone cast from the exile copies Etali: its trigger runs again (a second set of the opponents' cards is cast), and the legend rule puts the clone away to its owner",
+      [
+        game.anotherPlayersCardsCast,
+        namesOnBattlefield(game).includes('Phantasmal Image'),
+        namesOnBattlefield(game).includes('Boreal Druid'),
+        namesOnBattlefield(game).includes('Birds of Paradise'),
+        game.graveyard.length,
+      ],
+      [6, false, true, true, 0],
+    );
+  }
+  {
+    const game = board(
+      ['Displacer Kitten', ETERNAL_WITNESS],
+      ['Desperate Ritual'],
+      ['Brainstorm'],
+    );
+    game.castInstantOrSorcery(C.get('Desperate Ritual'));
+    check(
+      'Displacer Kitten: a noncreature spell blinks a creature with an enter trigger (Eternal Witness returns a card)',
+      game.hand.map((card) => card.name),
+      ['Brainstorm'],
     );
   }
   {

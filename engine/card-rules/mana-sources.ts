@@ -81,6 +81,21 @@ export const MANA_SOURCES: CardRules[] = [
     doesNotUntapInOurUntapStep: true,
   },
   {
+    // {T}: {C}{C}{C}, it doesn't untap and {4} untaps it: used once, like Mana Vault
+    names: ['Grim Monolith'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: paying {4} to untap it is not modelled. Its mana is in card-facts.ts (ROCKS).
+    doesNotUntapInOurUntapStep: true,
+  },
+  {
+    // {T}: {C}, or {T}: {U} or {R} and 1 damage to us. The engine can't tell which a payment uses, so it is {U} or {R}
+    // with the damage every time (a payment of generic mana with it costs the life too).
+    // (its mana is in card-facts.ts, ROCKS)
+    names: ['Talisman of Creativity'],
+    onTappedForMana(game) {
+      game.loseLife(1);
+    },
+  },
+  {
     names: ['Lotus Petal'],
     manaSourceKind: (game) => (game.isKeepingExpendableManaBack ? null : 'A'),
     isSacrificedForMana: true,
@@ -342,6 +357,15 @@ export const MANA_SOURCES: CardRules[] = [
     names: ['Smothering Tithe'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: an opponent's other draws are not counted, and in a pod no one pays.
     onOpponentUpkeep(game) {
+      game.createTokens(TREASURE);
+    },
+  },
+  {
+    // menace (card text); one or more of our creatures deal combat damage to a player: a Treasure
+    names: ['Professional Face-Breaker'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: "sacrifice a Treasure: exile the top card, you may play it this turn" is not
+    // modelled (a Treasure is spent as mana).
+    onOurCreaturesDealCombatDamage(game) {
       game.createTokens(TREASURE);
     },
   },

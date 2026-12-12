@@ -3,13 +3,54 @@
  * Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
  * another creature (Permanent.textBoxOf, GameCore.exchangeTextBoxes).
  */
-import { rulesOfPermanent } from './card-rules';
+import { rulesOf, rulesOfPermanent } from './card-rules';
 import type { CardRules } from './card-rules';
+import { bestCreatureToBlink } from '../game/blink';
+import type { GameCore } from '../game/game-core';
+import type { Permanent } from '../game/game-types';
 import { copySpell } from '../game/spell-copies';
 
 export const DEADPOOL = 'Deadpool, Trading Card';
 
+/** "You may have this creature enter as a copy of any creature": the creature of ours with the best enter trigger
+ *  (the deck's blinkValue) that has an enter rule, or null. The opponents' creatures are not copied. */
+function creatureToEnterAsACopyOf(
+  game: GameCore,
+  clone: Permanent,
+): Permanent | null {
+  return bestCreatureToBlink(
+    game,
+    (creature) => creature !== clone && !!rulesOf(creature.card)?.onEnter,
+  );
+}
+
+/** The clone enters as a copy of one of our creatures: its enter trigger runs for the clone, and when the copy is
+ *  legendary the legend rule puts the clone away (we keep the original), as for the hasty token copies. */
+function enterAsACopy(game: GameCore, clone: Permanent): void {
+  const original = creatureToEnterAsACopyOf(game, clone);
+  if (!original) return;
+  game.becomeCopy(clone, original.card);
+  rulesOf(original.card)!.onEnter!(game, clone);
+  if (original.card.types.has('legendary')) {
+    game.say('  the legend rule: the copy of', original.card, 'goes');
+    game.dies(clone);
+  }
+}
+
 export const COPIES: CardRules[] = [
+  {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only the copied card's enter trigger is used, and only for a creature of ours
+    // (never an opponent's, nor a nonland permanent: Clever Impersonator copies creatures only); the copy keeps its
+    // own printed power and toughness, and the Illusion sacrifice, vanishing 3 and Gigantoplasm's {X} are not
+    // modelled. A copy of a legendary creature is put away at once by the legend rule.
+    names: [
+      'Phantasmal Image',
+      'Clever Impersonator',
+      'Flesh Duplicate',
+      'Gigantoplasm',
+    ],
+    onEnter: enterAsACopy,
+  },
   {
     // as he enters, he may exchange text boxes with another creature of ours (the deck's choice); the upkeep loss and
     // the sacrifice belong to whichever creature has his text box (rulesOfPermanent)

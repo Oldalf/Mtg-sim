@@ -6,9 +6,9 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 
 | Group | Different cards | Copies |
 |---|---|---|
-| Works as is | 138 | 183 |
-| Needs a rule | 36 | 44 |
-| Skipped | 39 | 64 |
+| Works as is | 151 | 198 |
+| Needs a rule | 22 | 28 |
+| Skipped | 40 | 65 |
 
 "Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
 
@@ -156,6 +156,19 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Ioreth of the Healing House | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
 | Teferi, Who Slows the Sunset | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
 | Tyvar, Jubilant Brawler | S | untap/haste/ability helper: untaps our permanents, which is mana | card-rules/untappers.ts |
+| Arbor Elf | B | {G} while we have a Forest (it untaps a Forest) | card-rules/mana-creatures.ts |
+| Boreal Druid | B | mana dork ({C}) | cards/card-facts.ts (MANA_CREATURES) |
+| Grim Monolith | Ke | {C}{C}{C} once, does not untap ({4} untap not modelled): like Mana Vault | card-rules/mana-sources.ts |
+| Talisman of Creativity | Ke | rock: {U} or {R}, 1 damage to us each tap | card-rules/mana-sources.ts |
+| Rite of Flame | Ke | {R}{R}, plus {R} for each Rite in our graveyard | card-rules/mana-spells-and-tutors.ts |
+| Professional Face-Breaker | Ke | menace; a Treasure when our creatures deal combat damage (the Treasure sacrifice is not modelled) | card-rules/mana-sources.ts |
+| Great Oak Guardian | Ki | 4/5 flash; our creatures get +2/+2 and untap (our dorks make mana again) | card-rules/untappers.ts |
+| Displacer Kitten | Ke | each noncreature spell we cast blinks our creature with the best enter trigger (Etali again) | card-rules/cast-triggers.ts |
+| Phantasmal Image | Ke Ki | enters as a copy of our creature with the best enter trigger (Etali again; the legend rule puts the clone away) | card-rules/copies.ts |
+| Clever Impersonator | Ki | same as Phantasmal Image (creatures of ours only) | card-rules/copies.ts |
+| Flesh Duplicate | Ki | same as Phantasmal Image (vanishing not modelled) | card-rules/copies.ts |
+| Gigantoplasm | Ki | same as Phantasmal Image ({X} not modelled) | card-rules/copies.ts |
+| Imposter Mech | Ke S | 3/1 Vehicle body: it copies an opponent's creature only (pod only, not modelled) | generic enter |
 
 ## Needs a rule
 
@@ -172,20 +185,6 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Wishclaw Talisman | Ke | cast it free and pay {1} once: any card to hand (the engine path castAndActivateWishclaw takes it from hand); an opponent then gets it | A |
 | Sphinx of the Second Sun | Ki | 6/6 flier; an extra untap, upkeep and draw after our postcombat main: an untap and a draw each turn | A |
 | Woodland Bellower | Ki | ETB a nonlegendary green creature with mana value 3 or less onto the battlefield | A |
-| Arbor Elf | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
-| Boreal Druid | B | mana dork the engine does not know (Brigid's deck has its own table: Druid {C}, Arbor Elf {G} by untapping a Forest) | B |
-| Grim Monolith | Ke | {T}: {C}{C}{C}, does not untap ({4} untaps it): like Mana Vault | B |
-| Professional Face-Breaker | Ke | menace; a Treasure whenever our creatures deal combat damage; sacrifice a Treasure: exile the top card, play it this turn | B |
-| Rite of Flame | Ke | RR, plus R for each Rite of Flame in each graveyard (the Etali deck has it only in its own folder) | B |
-| Talisman of Creativity | Ke | rock: {C}, or {U}/{R} for 1 damage (Talisman of Dominance is in the table) | B |
-| Great Oak Guardian | Ki | flash 4/5; ETB untap our creatures (our dorks make mana again) | B |
-| Displacer Kitten | Ke | 2/2; each noncreature spell we cast blinks Etali: another trigger | C |
-| Phantasmal Image | Ke Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
-| Imposter Mech | Ke S | copy of a creature an opponent controls (pod only; none in a goldfish game, then a 3/1 Vehicle) | C |
-| Chain of Vapor | Ke | bounce our own Etali or a creature to replay it, no sacrifice | C |
-| Clever Impersonator | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
-| Flesh Duplicate | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
-| Gigantoplasm | Ki | enters as a copy of a creature of ours: Etali again (the legend rule puts one away, as for Jaxis); else the best other creature; Clever Impersonator may copy any nonland permanent (Sol Ring) | C |
 | Grand Abolisher | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
 | Jennifer Walters // The Sensational She-Hulk | B | while it stays, opponents can't cast spells during our turn (pod protection); Voice has mobilize 2 | D |
 | Orim's Chant | B | opponents can't cast spells this turn: protects the rest of the turn in a pod (a goldfish game: nothing) | D |
@@ -202,6 +201,7 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 
 | Card | Decks | Why not cast |
 |---|---|---|
+| Chain of Vapor | Ke | an answer of the answer table: never cast from exile (bouncing our own Etali to replay it is the plan's choice) |
 | Dryad Arbor | B | a land card: Etali's exile skips it like any land (counts as a land for the exile count) |
 | Legolas's Quick Reflexes | B Ki S | removal, bounce or redirect: no target but our own (a pod target is a later question) |
 | Swords to Plowshares | B | removal, bounce or redirect: no target but our own (a pod target is a later question) |

@@ -6,10 +6,11 @@
  */
 import { FLYING_SPIRIT } from '../cards/tokens';
 import type { Answer } from '../game/answers';
-import { blink } from '../game/blink';
+import { bestCreatureToBlink, blink } from '../game/blink';
 import type { GameCore } from '../game/game-core';
 import { copySpell } from '../game/spell-copies';
 import type { CardDef } from '../cards/cards';
+import { rulesOf } from './card-rules';
 import type { CardRules } from './card-rules';
 
 /** Hullbreaker Horror's "return target nonland permanent to its owner's hand" (an opponent's, in a pod). */
@@ -26,6 +27,24 @@ export function isOurSecondSpellThisTurn(game: GameCore): boolean {
 }
 
 export const CAST_TRIGGERS: CardRules[] = [
+  {
+    // a noncreature spell: blink a creature of ours that has an enter trigger (Etali again). It may blink itself or a
+    // noncreature permanent too (not modelled), and a creature that could still attack this turn loses its attack.
+    names: ['Displacer Kitten'],
+    onWeCastSpell(game, kitten, spell) {
+      if (spell.isCreature) return;
+      const target = bestCreatureToBlink(
+        game,
+        (creature) =>
+          creature !== kitten &&
+          !creature.isAnotherPlayersCard &&
+          !!rulesOf(creature.card)?.onEnter,
+      );
+      if (!target) return;
+      game.say(`${kitten.card.name} blinks`, target.card);
+      blink(game, target);
+    },
+  },
   {
     names: ['Ruric Thar, the Unbowed'],
     // a player casts a noncreature spell: 6 damage to that player (an opponent's spell: opponent-cast-triggers.ts)
