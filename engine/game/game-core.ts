@@ -222,7 +222,9 @@ import {
   addPlayableExileToEvent,
   endPlayableExileGroup,
   entriesPlayableFromExile,
+  castInstantOrSorceryOfEntry,
   entriesWorthPlayingNow,
+  entryToCastCard,
   exileAsPlayable,
   expirePlayableExileAtEndOfOurTurn,
   playFromPlayableExile,
@@ -2330,6 +2332,16 @@ export abstract class GameCore<S = unknown> {
     triggerOptions: Record<string, unknown> = {},
   ): boolean {
     if (!this.canCastSpells()) return false;
+    // a card we may play from the playable exile (Jeska's Will's) is cast from there
+    const exileEntry = fromGraveyard ? null : entryToCastCard(this, card);
+    if (exileEntry && !this.hand.includes(card))
+      return castInstantOrSorceryOfEntry(
+        this,
+        exileEntry,
+        base,
+        mode,
+        triggerOptions,
+      );
     return castAndResolveInstantOrSorcery(
       this,
       card,
@@ -2342,9 +2354,21 @@ export abstract class GameCore<S = unknown> {
 
   /** Casts an instant or sorcery from our exile (the playable exile: playFromPlayableExile checks the permission).
    *  `base` replaces its mana cost before cost changes ('any type of mana', 'free'). It goes to the graveyard. */
-  castInstantOrSorceryFromExile(card: CardDef, base: Cost | null): boolean {
+  castInstantOrSorceryFromExile(
+    card: CardDef,
+    base: Cost | null,
+    mode: string | null = null,
+    triggerOptions: Record<string, unknown> = {},
+  ): boolean {
     if (!this.canCastSpells()) return false;
-    return castAndResolveInstantOrSorcery(this, card, 'exile', base, null, {});
+    return castAndResolveInstantOrSorcery(
+      this,
+      card,
+      'exile',
+      base,
+      mode,
+      triggerOptions,
+    );
   }
 
   /** Casts a permanent spell from our exile (the playable exile, as castInstantOrSorceryFromExile). */
@@ -2449,6 +2473,10 @@ export abstract class GameCore<S = unknown> {
   }
   castPerm(card: CardDef, fromCommand = false): boolean {
     if (!this.canCastSpells()) return false;
+    // a card we may play from the playable exile is cast from there
+    const exileEntry = fromCommand ? null : entryToCastCard(this, card);
+    if (exileEntry && !this.hand.includes(card))
+      return this.playFromPlayableExile(exileEntry);
     const manaSpent = this.manaToCast(card, fromCommand);
     if (!castPermanentSpell(this, card, fromCommand ? 'command' : 'hand'))
       return false;

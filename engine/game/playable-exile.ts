@@ -186,14 +186,59 @@ export function playFromPlayableExile(
 ): boolean {
   if (!canPlayFromExileNow(game, entry)) return false;
   const card = entry.card;
+  const base = baseCostOf(entry);
+  return useEntry(game, entry, () => {
+    if (card.land === null)
+      return card.isInstantOrSorcery
+        ? game.castInstantOrSorceryFromExile(card, base)
+        : game.castPermFromExile(card, base);
+    playLandCard(game, card, 'exile');
+    return true;
+  });
+}
+
+/** The entry of the playable exile that lets us cast this card now (ours to play, in our exile), or null. A deck that
+ *  casts a card itself (GameCore.castInstantOrSorcery, castPerm) casts it from there when it isn't in hand. */
+export function entryToCastCard(
+  game: GameCore<unknown>,
+  card: CardDef,
+): PlayableExileEntry | null {
+  if (!game.playableExile.length || !game.exile.includes(card)) return null;
+  return (
+    entriesPlayableFromExile(game).find((entry) => entry.card === card) ?? null
+  );
+}
+
+/** Casts an instant or sorcery a deck picked from the playable exile, with the deck's cost, mode and trigger options
+ *  (the cost by default the entry's). False (and the entry kept) when it can't be paid. */
+export function castInstantOrSorceryOfEntry(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+  base: Cost | null,
+  mode: string | null,
+  triggerOptions: Record<string, unknown>,
+): boolean {
+  return useEntry(game, entry, () =>
+    game.castInstantOrSorceryFromExile(
+      entry.card,
+      base ?? baseCostOf(entry),
+      mode,
+      triggerOptions,
+    ),
+  );
+}
+
+/** Takes the entry off the playable exile and marks the play's log line, then plays; when the play fails, the entry
+ *  is put back. */
+function useEntry(
+  game: GameCore<unknown>,
+  entry: PlayableExileEntry,
+  play: () => boolean,
+): boolean {
   const entriesBefore = game.playableExile;
   removePlayableExileEntry(game, entry);
-  markNextLogLine(game, 'played', entry.source, entry.group, [card]);
-  let isPlayed = true;
-  if (card.land !== null) playLandCard(game, card, 'exile');
-  else if (card.isInstantOrSorcery)
-    isPlayed = game.castInstantOrSorceryFromExile(card, baseCostOf(entry));
-  else isPlayed = game.castPermFromExile(card, baseCostOf(entry));
+  markNextLogLine(game, 'played', entry.source, entry.group, [entry.card]);
+  const isPlayed = play();
   if (!isPlayed) {
     game.playableExile = entriesBefore;
     game.playableExileChangeForNextLogLine = null;

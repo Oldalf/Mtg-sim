@@ -22,7 +22,7 @@ import { firstMin } from '../../engine/util/lists';
 
 export function exileFromHand(game: CodieGame, name: string): void {
   const card = game.cardInHand(name)!;
-  game.takeCardIfThere(card, 'hand');
+  game.takeCardWePlay(card);
   game.putCard(card, 'exile');
 }
 
@@ -41,7 +41,7 @@ export function castManaSpell(
     const reiterateCard = game.cardInHand(REITERATE);
     if (!reiterateCard || !game.pay(cost, true)) return false;
     if (copy === 1) {
-      game.takeCardIfThere(reiterateCard, 'hand');
+      game.takeCardWePlay(reiterateCard);
       game.putCard(reiterateCard, 'graveyard');
     } // (with buyback it stays in hand)
     game.spellsCast += 1;
@@ -98,11 +98,11 @@ export function beginReiterateLoop(
     game.putCard(card, 'exile');
     const flashbackCard = game.cardInHand(FLASHBACK);
     if (flashbackCard) {
-      game.takeCardIfThere(flashbackCard, 'hand');
+      game.takeCardWePlay(flashbackCard);
       game.putCard(flashbackCard, 'graveyard');
     }
   } else {
-    game.takeCardIfThere(card, 'hand');
+    game.takeCardWePlay(card);
     game.putCard(card, 'graveyard');
   }
   game.pay(first, true);
@@ -198,7 +198,7 @@ export function spendSpell(
   if (!card) return null;
   const cost = game.effectiveCost(card, base);
   if (!game.pay(cost, true)) return null;
-  game.takeCardIfThere(card, 'hand');
+  game.takeCardWePlay(card);
   game.putCard(card, 'graveyard');
   game.spellsCast += 1;
   game.weCastSpell(card);

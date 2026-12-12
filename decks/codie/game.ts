@@ -43,7 +43,7 @@ import {
   JESKAS_WILL,
   PROFANE_TUTOR,
 } from './cards';
-import { buildCandidates } from './candidates';
+import { buildCandidates, buildPlayableExileCandidates } from './candidates';
 import {
   chooseCodieLand,
   chooseTutorTarget,
@@ -106,7 +106,7 @@ export class CodieGame extends Game<CodieGame> {
       return;
     const card = this.cardInHand('Mana Drain');
     if (!card) return;
-    this.takeCardIfThere(card, 'hand');
+    this.takeCardWePlay(card);
     this.putCard(card, 'graveyard');
     this.pool.C += 2 + Math.floor(this.rng.random() * 4);
   }
@@ -151,11 +151,39 @@ export class CodieGame extends Game<CodieGame> {
   }
 
   // ================================================================ rules of the cards
-  inHand(name: string): boolean {
-    return this.hand.some((card) => card.name === name);
+  /** The cards we may play: the hand, then the playable exile's cards in our exile (Jeska's Will's). */
+  cardsWePlay(): CardDef[] {
+    if (!this.playableExile.length) return this.hand;
+    return [
+      ...this.hand,
+      ...this.entriesPlayableFromExile()
+        .map((entry) => entry.card)
+        .filter((card) => this.exile.includes(card)),
+    ];
   }
+  /** Do we hold a card of this name to play: in hand, or on the playable exile (Jeska's Will's cards)? */
+  inHand(name: string): boolean {
+    return this.cardInHand(name) !== undefined;
+  }
+  /** A card of this name we may play: from hand, else from the playable exile. The engine's casts take it from
+   *  either; a spell the solver spends itself is taken with takeCardWePlay. */
   cardInHand(name: string): CardDef | undefined {
-    return this.hand.find((card) => card.name === name);
+    return (
+      this.hand.find((card) => card.name === name) ??
+      this.entriesPlayableFromExile().find(
+        (entry) => entry.card.name === name && this.exile.includes(entry.card),
+      )?.card
+    );
+  }
+  /** Takes a card found by cardInHand out of its zone: the hand, or our exile (its playable exile entry used). */
+  takeCardWePlay(card: CardDef): void {
+    if (this.takeCardIfThere(card, 'hand')) return;
+    const entry = this.entriesPlayableFromExile().find(
+      (playable) => playable.card === card,
+    );
+    if (!entry) return;
+    this.removePlayableExileEntry(entry);
+    this.takeCard(card, 'exile');
   }
   override commanderCost(_card: CardDef, cost: Cost): Cost {
     return cost.withGeneric(cost.generic + 2 * this.commanderCasts);
@@ -325,6 +353,10 @@ export class CodieGame extends Game<CodieGame> {
   candidates(_main2: boolean): Candidate[] {
     return buildCandidates(this, _main2);
   }
+  /** The cards Jeska's Will exiles, played as the hand's cards are. */
+  override playableExileCandidates(): Candidate[] {
+    return buildPlayableExileCandidates(this);
+  }
 
   // ================================================================ the planner's score
   override positionValue(): number {
@@ -332,7 +364,11 @@ export class CodieGame extends Game<CodieGame> {
     let value = 0;
     value += 22 * Math.min(14, this.manaSources());
     value +=
-      0.5 * this.hand.reduce((total, card) => total + this.cardValue(card), 0);
+      0.5 *
+      this.cardsWePlay().reduce(
+        (total, card) => total + this.cardValue(card),
+        0,
+      );
     if (this.isOnBattlefield(CODIE)) value += 40;
     if (this.inHand(REITERATE)) value += 30;
     for (const name of [JESKAS_WILL, MANA_GEYSER, BRASS_BOUNTY])
@@ -378,7 +414,7 @@ export class CodieGame extends Game<CodieGame> {
     return nextTurn ? this.copyAtNextTurn() : this.copyForSearch();
   }
   killSearchStateKey(): string {
-    const hand = this.hand
+    const hand = this.cardsWePlay()
       .map((card) => card.name)
       .sort()
       .join(',');
@@ -438,11 +474,13 @@ export class CodieGame extends Game<CodieGame> {
     );
     if (!finisher) return null;
     const afterTheLine = this.killLineCopy ?? this;
-    const hasCounterBackup = afterTheLine.hand.some(
-      (card) =>
-        afterTheLine.answer(card)?.kind === 'counter' &&
-        afterTheLine.canPay(afterTheLine.answerCost(card), true),
-    );
+    const hasCounterBackup = afterTheLine
+      .cardsWePlay()
+      .some(
+        (card) =>
+          afterTheLine.answer(card)?.kind === 'counter' &&
+          afterTheLine.canPay(afterTheLine.answerCost(card), true),
+      );
     const protect = Object.keys(PROTECTIONS).find(
       (name) =>
         afterTheLine.inHand(name) &&

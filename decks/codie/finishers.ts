@@ -15,7 +15,7 @@ import { Cost } from '../../engine/cards/cards';
 // ---------------------------------------------------------------- the finishers
 /** Does a counterspell / protection spell stay castable after this state? */
 export function isBackupReady(game: CodieGame): boolean {
-  for (const card of game.hand) {
+  for (const card of game.cardsWePlay()) {
     const backup = BACKUP[card.name];
     if (!backup) continue;
     if (backup[1] === 'commander' && !game.isOnBattlefield(CODIE)) continue;
@@ -147,7 +147,8 @@ export function castFinisher(
   if (copies === null) return `no way to copy ${name}`;
   const cost = finisherCost(name, xValue).plus(copies.cost);
   if (!game.pay(cost, true)) return `cannot pay ${cost} for ${name}`;
-  game.takeCard(card, fromLibrary ? 'library' : 'hand');
+  if (fromLibrary) game.takeCard(card, 'library');
+  else game.takeCardWePlay(card);
   game.sayEvent('cast', step.text);
   game.spellsCast += 1;
   if (copies.reiterateCasts > 0) moveFromHandToGraveyard(game, REITERATE);
@@ -167,7 +168,7 @@ export function castFinisher(
 function moveFromHandToGraveyard(game: CodieGame, name: string): void {
   const card = game.cardInHand(name);
   if (!card) return;
-  game.takeCard(card, 'hand');
+  game.takeCardWePlay(card);
   game.putCard(card, 'graveyard');
 }
 

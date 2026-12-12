@@ -56,6 +56,24 @@ export function buildCandidates(game: CodieGame, _main2: boolean): Candidate[] {
   return candidates;
 }
 
+/** The playable exile's cards (Jeska's Will's, this turn only) are played as the hand's cards are (their casts take
+ *  them from the exile: GameCore.castInstantOrSorcery, castPerm). Not its lands: lands are played at the start of the
+ *  turn. */
+export function buildPlayableExileCandidates(game: CodieGame): Candidate[] {
+  const candidates: Candidate[] = [];
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action });
+  const seenNames = new Set(game.hand.map((card) => card.name));
+  for (const entry of game.entriesPlayableFromExile()) {
+    const card = entry.card;
+    if (seenNames.has(card.name) || card.land !== null) continue;
+    seenNames.add(card.name);
+    if (!HOLD.has(card.name) && game.exile.includes(card))
+      addCardInHandCandidate(game, card, add);
+  }
+  return candidates;
+}
+
 /** Codie: {4}, T: WUBRG (net +1 mana, all five colours) and the next spell makes a free cheaper instant or sorcery. */
 function addCodieCandidates(game: CodieGame, add: AddCandidate): void {
   const codie = game.findPermanent(CODIE);
