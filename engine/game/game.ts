@@ -6,13 +6,20 @@
  * A deck subclasses Game. It may override the pod hooks too: evasion(), blockValue(), fogPrevent(), podClose(),
  * podShield(), winAttempt(), podWinStopped(), combatHit().
  */
-import { Cost, CardDef, isBasicLand, isBlackCard } from '../cards/cards';
+import {
+  Cost,
+  CardDef,
+  get as getCard,
+  isBasicLand,
+  isBlackCard,
+} from '../cards/cards';
 import { ANSWERS, Answer, KEY_SPELLS, canAnswerAWin } from './answers';
 import {
   annihilatorOf,
   attackDefenderTrigger,
   rulesOf,
   areOurCreatureSpellsUncounterable,
+  hasSplitSecond,
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
 import { GameCore } from './game-core';
@@ -127,6 +134,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podCounters(card: CardDef): boolean {
     if (card.isCreature && areOurCreatureSpellsUncounterable(this))
       return false;
+    if (hasSplitSecond(this, card)) return false;
     return this.inArena() && this.arena!.counter(this, card);
   }
   override podBounceEveryPermanentOfColour(
@@ -700,6 +708,8 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return (
       !!arena &&
       arena.real(this) &&
+      // a split second spell: Siren Stormtamer's ability can't be activated in response
+      !hasSplitSecond(this, getCard(sourceName)) &&
       arena.counterTargetingPlayer(this, slot, sourceName, lifeLoss)
     );
   }

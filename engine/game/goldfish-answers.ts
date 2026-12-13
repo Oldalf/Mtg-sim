@@ -20,7 +20,11 @@ import * as C from '../cards/cards';
 import { ANSWERS, Answer, canAnswerAWin } from './answers';
 import type { Game } from './game';
 import type { Permanent, WinAttempt } from './game-types';
-import { answerHitsPermanentTypes, answerHitsSpell } from './pod-answers';
+import {
+  answerHitsPermanentTypes,
+  answerHitsSpell,
+  counterableSpellsOf,
+} from './pod-answers';
 
 /** The interaction the goldfish opponents draw, with how often each is drawn (its share of the pool). Plain data:
  *  change it to change the table. The pool is the interaction of Pontus's playgroup's cEDH decks (2026-12-09), one
@@ -166,7 +170,7 @@ function answerUse(
   if (!answer.isNotASpell && game.areOpponentsLockedOutOfSpells()) return null;
   if (game.areBlueAndBlackAnswersStopped() && isBlueOrBlack(card)) return null;
   if (answer.kind === 'counter') {
-    const target = attempt.spells.find((name) =>
+    const target = counterableSpellsOf(game, attempt).find((name) =>
       answerHitsSpell(answer, C.get(name)),
     );
     if (target) return { card, answer, target, how: 'countered' };

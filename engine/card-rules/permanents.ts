@@ -501,6 +501,10 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    names: ['Samut, Tyrant of Naktamun'],
+    givesOurInstantsAndSorceriesSplitSecond: true,
+  },
+  {
     names: ['Rhythm of the Wild'],
     makesOurCreatureSpellsUncounterable: true,
     asAnotherOfOursEnters(game, _permanent, entering) {

@@ -172,6 +172,8 @@ export interface CardRules {
   hasUnpayableWard?: boolean;
   /** While it is on the battlefield: our creature spells can't be countered (Rhythm of the Wild). */
   makesOurCreatureSpellsUncounterable?: boolean;
+  /** While it is on the battlefield: our instant and sorcery spells have split second (Samut, Tyrant of Naktamun). */
+  givesOurInstantsAndSorceriesSplitSecond?: boolean;
   /** At the beginning of our combat, while it is on the battlefield. */
   onBeginningOfCombat?(game: GameCore, permanent: Permanent): void;
   /** A goldfish opponent cast two spells this turn, one of them noncreature (the busy_opponents setting): "a player
@@ -1531,6 +1533,21 @@ export function areOurCreatureSpellsUncounterable(game: GameCore): boolean {
   return game.battlefield.some(
     (permanent) =>
       rulesOf(permanent.card)?.makesOurCreatureSpellsUncounterable === true,
+  );
+}
+
+/** Does this spell of ours have split second (its own keyword, or Samut, Tyrant of Naktamun out for an instant or
+ *  sorcery)? While it is on the stack no player casts a spell or activates an ability that isn't a mana ability: it
+ *  can't be countered, and nothing is done in response to it (by the others or by us). */
+export function hasSplitSecond(game: GameCore, spell: CardDef): boolean {
+  if (spell.keywords.has('split second')) return true;
+  return (
+    spell.isInstantOrSorcery &&
+    game.battlefield.some(
+      (permanent) =>
+        rulesOf(permanent.card)?.givesOurInstantsAndSorceriesSplitSecond ===
+        true,
+    )
   );
 }
 

@@ -3,7 +3,9 @@
  * engine/game/answers.ts). Every function takes the PodTable it works on.
  */
 import { Answer, PROTECTIONS } from '../game/answers';
+import * as C from '../cards/cards';
 import { CardDef } from '../cards/cards';
+import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
 import { PodTable } from './pod-table';
 
@@ -86,8 +88,13 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
     }
   }
   const unshielded = used.filter((usedAnswer) => !usedAnswer.shield);
-  // the winner answers back with its own counterspells (a counter ability is not a spell: it can't be countered)
-  const counterable = unshielded.filter((usedAnswer) => !usedAnswer.isAbility);
+  // the winner answers back with its own counterspells (a counter ability is not a spell, and a split second spell
+  // can't be responded to: neither can be countered)
+  const counterable = unshielded.filter(
+    (usedAnswer) =>
+      !usedAnswer.isAbility &&
+      !hasSplitSecond(table.games[usedAnswer.owner], C.get(usedAnswer.card)),
+  );
   const counteredBack = game.podBurnCounters(
     counterable.slice(0, attempt.backup).map((usedAnswer) => usedAnswer.card),
   );
@@ -214,7 +221,9 @@ export function counterSpell(
     const counter = possibleCounters[0];
     opponentGame.podCast(counter);
     table.stats.answers[opponent]++;
-    const backupCounter = counterspellsAgainst(game, counter)[0];
+    const backupCounter = hasSplitSecond(opponentGame, counter)
+      ? undefined
+      : counterspellsAgainst(game, counter)[0];
     if (backupCounter) {
       game.podCast(backupCounter);
       game.weCounteredSpell(backupCounter, counter);

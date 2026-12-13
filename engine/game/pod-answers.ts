@@ -17,6 +17,7 @@ import {
 } from './answers';
 import type { Game } from './game';
 import type { GameCore } from './game-core';
+import { hasSplitSecond } from '../card-rules/card-rules';
 import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 
 const FORCE_OF_WILL = 'Force of Will';
@@ -110,6 +111,16 @@ export function answerHitsPermanentTypes(
   return hits.some((hitType) => types.has(hitType));
 }
 
+/** The win attempt's spells that can be countered: not those with split second (hasSplitSecond). */
+export function counterableSpellsOf(
+  owner: GameCore,
+  winAttempt: WinAttempt,
+): string[] {
+  return winAttempt.spells.filter(
+    (name) => !hasSplitSecond(owner, C.get(name)),
+  );
+}
+
 /** See Game.podRespond. */
 export function answerWinAttempt(
   game: Game<unknown>,
@@ -118,6 +129,7 @@ export function answerWinAttempt(
   owner: Game<unknown>,
 ): AnswerUsed[] {
   const out: AnswerUsed[] = [];
+  const counterableSpells = counterableSpellsOf(owner, winAttempt);
   for (const card of game.hand.slice()) {
     if (out.filter((x) => !x.shield).length >= need) break;
     const answer = game.answer(card);
@@ -128,7 +140,7 @@ export function answerWinAttempt(
       (card.isBlue || card.isBlack);
     if (isStoppedByVeil) continue;
     if (answer.kind === 'counter') {
-      const target = winAttempt.spells.find((x) =>
+      const target = counterableSpells.find((x) =>
         answerHitsSpell(answer, C.get(x)),
       );
       if (!target || !game.podCast(card)) continue;
@@ -162,7 +174,7 @@ export function answerWinAttempt(
     const ability = BOARD_COUNTERS[permanent.card.name];
     if (!ability) continue;
     const answer = boardCounterAnswer(ability);
-    const target = winAttempt.spells.find((x) =>
+    const target = counterableSpells.find((x) =>
       answerHitsSpell(answer, C.get(x)),
     );
     if (!target || !game.useBoardCounter(permanent)) continue;

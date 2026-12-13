@@ -2,7 +2,7 @@
  * Checks of the protection a deck casts before going for the win (Silence, Orim's Chant, Autumn's Veil), on a hand-built
  * table: Codie's finisher is counterspelled unless protection stops the answers. Run: npm run pod -- --test
  */
-import { rulesOf } from '../card-rules/card-rules';
+import { hasSplitSecond, rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
@@ -138,6 +138,38 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
       `${creatureName} out: the others can't answer the win`,
       answerWin(table, table.games[CODIE_SEAT]),
       false,
+    );
+  }
+
+  {
+    // split second: Samut, Tyrant of Naktamun gives Codie's sorcery split second, Legolas's Quick Reflexes has it
+    const withSamut = (hasSamut: boolean) => {
+      const table = tableWithWinAttempt(allDecks, [], ['Counterspell']);
+      const codie = table.games[CODIE_SEAT];
+      if (hasSamut) putOnBattlefield(codie, 'Samut, Tyrant of Naktamun');
+      return { table, codie };
+    };
+    const counteredAtCast = (hasSamut: boolean) => {
+      const { table, codie } = withSamut(hasSamut);
+      // Gale counters any spell
+      table.settings.counterAtWeight = 0;
+      table.settings.counterAnyWeight = 0;
+      return codie.podCounters(C.get('Exsanguinate'));
+    };
+    const { table, codie } = withSamut(true);
+    check(
+      "split second: Samut's sorcery can't be countered (cast or win), a creature spell can, Legolas's Quick Reflexes has it",
+      [
+        counteredAtCast(false),
+        counteredAtCast(true),
+        answerWin(table, codie),
+        hasSplitSecond(codie, C.get("Thassa's Oracle")),
+        hasSplitSecond(
+          withSamut(false).codie,
+          C.get("Legolas's Quick Reflexes"),
+        ),
+      ],
+      [true, false, false, false, true],
     );
   }
 

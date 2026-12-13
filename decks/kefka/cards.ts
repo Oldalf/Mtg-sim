@@ -68,6 +68,7 @@ export const VALUE: Record<string, number> = {
   'The One Ring': 84,
   'Vivi Ornitier': 80,
   'Storm-Kiln Artist': 74,
+  'Samut, Tyrant of Naktamun': 72,
   'Professional Face-Breaker': 66,
   'Ragavan, Nimble Pilferer': 62,
   'Displacer Kitten': 60,
@@ -104,4 +105,5 @@ C.registerKnown([
   'Mystical Tutor',
   'Gamble',
   'Necropotence',
+  'Samut, Tyrant of Naktamun',
 ]);
