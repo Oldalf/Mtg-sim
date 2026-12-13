@@ -100,7 +100,8 @@ function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
       return game.castPerm(oracle);
     });
   const exiler = game.libraryExilerInHand();
-  if (!exiler || !game.isSafeToGoForTheCombo()) return;
+  // (always as soon as it can, also in a pod: waiting for the opponents' hands to shrink won less, PLAN.md)
+  if (!exiler) return;
   // (two spells: tried on a copy first, so a failed Oracle never leaves the library exiled)
   add(
     COMBO_SCORE,
@@ -120,7 +121,7 @@ function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
  *  are there (the planner's copies, with a shuffled library, must see the same list); the action plays it only when a
  *  copy of the game wins with it, else it does nothing and returns false. */
 function addBreachLoop(game: KefkaGame, add: AddCandidate): void {
-  if (!hasBreachLoopPieces(game) || !game.isSafeToGoForTheCombo()) return;
+  if (!hasBreachLoopPieces(game)) return;
   const breachInHand = game.hand.find(
     (card) => card.name === UNDERWORLD_BREACH,
   );
@@ -136,7 +137,7 @@ function addBreachLoop(game: KefkaGame, add: AddCandidate): void {
 function addReanimatedOracleCombo(game: KefkaGame, add: AddCandidate): void {
   const reanimate = game.reanimateForOracle();
   const exiler = game.libraryExilerInHand();
-  if (!reanimate || !exiler || !game.isSafeToGoForTheCombo()) return;
+  if (!reanimate || !exiler) return;
   const cost = game.effectiveCost(exiler).plus(game.effectiveCost(reanimate));
   add(
     COMBO_SCORE,

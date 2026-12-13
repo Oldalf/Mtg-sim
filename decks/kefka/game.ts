@@ -109,22 +109,6 @@ export class KefkaGame extends CreatureDeckGame {
     });
   }
 
-  /** The cards in the hand of opponent `slot`: a pod only (a goldfish opponent never answers). */
-  opponentHandSize(slot: number): number {
-    return this.arena ? this.arena.handSize(this, slot) : 0;
-  }
-
-  /** In a pod: go for the combo when a counterspell backs it up, or when no opponent holds more than one card (a
-   *  Kefka trigger has stripped their hands). A goldfish game always goes. */
-  isSafeToGoForTheCombo(): boolean {
-    if (!this.arena) return true;
-    if (this.counterspellsWeCanCast().length > 0) return true;
-    for (let slot = 0; slot < this.life.length; slot++)
-      if (this.isOpponentAlive(slot) && this.opponentHandSize(slot) > 1)
-        return false;
-    return true;
-  }
-
   // ================================================================ choices
   /** The combo pieces (and Reanimate for a binned Oracle) are never discarded (Kefka makes us discard). */
   override discardValue(card: CardDef): number {
