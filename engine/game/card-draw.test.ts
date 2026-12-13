@@ -22,6 +22,7 @@ import {
 } from './card-draw';
 import { triggersOfCreatureEntering } from './creature-enter-triggers';
 import { Permanent } from './game-types';
+import { rulesOf } from '../card-rules/card-rules';
 
 function newGame(allDecks: Record<string, Deck>) {
   const deck = allDecks.goldfish;
@@ -256,6 +257,32 @@ export function runCardDrawTests(allDecks: Record<string, Deck>): boolean {
       "Night's Whisper: draws two and loses 2 life",
       [game.hand.length, game.myLife],
       [2, 38],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const necropotence = putOnBattlefield(game, 'Necropotence');
+    game.hand = [C.get('Island'), C.get('Island'), C.get('Island')];
+    rulesOf(necropotence.card)!.onEndStep!(game, necropotence);
+    check(
+      'Necropotence: the draw step is skipped; at the end step 4 life paid for a hand of 7',
+      [game.skipsOurDrawStep(), game.hand.length, game.myLife],
+      [true, 7, 36],
+    );
+    game.hand.push(C.get('Swamp'));
+    game.discard(1);
+    const exiledByDiscard = game.exile.length;
+    const handSize = game.discardHand();
+    check(
+      'Necropotence: a discarded card is exiled (one discard, then a whole hand)',
+      [exiledByDiscard, game.exile.length, game.graveyard.length],
+      [1, 1 + handSize, 0],
+    );
+    game.myLife = 12;
+    check(
+      'Necropotence: keeps 10 life (2 cards at 12 life)',
+      game.lifeToPayForNecropotence(),
+      2,
     );
   }
 

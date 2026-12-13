@@ -68,7 +68,8 @@ export function playTurn(game: GameCore): boolean {
   game.upkeep();
   game.upkeepTriggersOfTheGame();
   game.enterStep('draw');
-  if (!(game.turn === 1 && game.onPlay)) game.draw(1);
+  if (game.skipsOurDrawStep()) game.say('draw step skipped');
+  else if (!(game.turn === 1 && game.onPlay)) game.draw(1);
   game.logCardMovesSoFar();
   game.enterStep('main1');
   game.useLoyaltyAbilities();

@@ -580,6 +580,10 @@ export interface CardRules {
   opponentsCantCastSpellsOnOurTurn?: boolean;
   /** It doesn't untap during our untap step (Mana Vault). */
   doesNotUntapInOurUntapStep?: boolean;
+  /** "Skip your draw step" (Necropotence). */
+  skipsOurDrawStep?: boolean;
+  /** "Whenever you discard a card" (Necropotence: exile it from the graveyard). GameCore.discardedCardTriggers runs it. */
+  onWeDiscard?(game: GameCore, permanent: Permanent, card: CardDef): void;
   /** It is sacrificed for its mana (Lotus Petal): spent last, as a Treasure is (GameCore.isExpendableManaSource). */
   isSacrificedForMana?: boolean;
   /** Its mana ability has no {T} in its cost (Tinder Wall: "Sacrifice this creature: Add {R}{R}"), so a creature

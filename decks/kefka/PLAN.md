@@ -43,7 +43,7 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 ## Not modelled (played generically, or never cast)
 
 - Played generically (as a permanent or spell with no effect beyond its type and cost, so a body, a rock by its text, or nothing): Badlands and the other dual lands (read from their text), Cavern of Souls (no uncounterable Kefka), Defense Grid, Opposition Agent (a 3/2 body), Displacer Kitten (no blink), Grim Monolith, Mystic Remora and Rhystic Study (the engine's pod triggers), Professional Face-Breaker, Samut, Talisman of Creativity, The One Ring (no protection), Vivi Ornitier (no pings, no mana), Storm-Kiln Artist (no Treasures from spells beyond the engine), Faerie Mastermind, Ragavan, Valley Floodcaller, Wishclaw Talisman.
-- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze outside win line 2's loop, Necropotence, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
+- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze outside win line 2's loop, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
 - Left for the fixing-up pass: win line 3 (Vivi damage with the Breach loop), Lion's Eye Diamond as plain fast mana, copying or blinking Thassa's Oracle (Kitten, Mockingbird, Image, Mech), stax (Opposition Agent, Defense Grid), Cavern of Souls for Kefka, Kefka's {8} sacrifice, the politics.
 - Scryfall's keyword list gives the front face of Kefka Flying; only the back face has it.
 
@@ -74,6 +74,7 @@ What the pod logs showed:
 ## Task 2 part 3 (2026-12-13): Vivi Ornitier and Necropotence
 
 - Vivi Ornitier (engine, `cast-triggers.ts`): {0} makes X mana of {U} and/or {R} (X her power), in our turn, once a turn (she is tapped as the marker), the turn she enters too; the payment taps her last. A new mana kind, 'UR*3' (`colourCombinationKind`), so she never pays {B}. Her ping already counted, also for spells escaped with Breach (win line 3 needs nothing more). Goldfish 500: by turn 10 91.6% -> 92.6%, average 6.51 -> 6.53 (noise). Pod `kefka sisay etali brigid -n 1000`: Kefka 25.0% -> 25.5%, Sisay 45.9% -> 45.8%, Etali 15.8% -> 15.9%, Brigid 12.4% -> 11.9% (noise). Azula plays her too.
+- Necropotence (engine, `life-loss.ts`): no draw step; a discarded card is exiled (every discard path, now through `discardedCardTriggers`; Windfall, Wheel of Fortune and Lion's Eye Diamond share `discardHand`); at the end of our turn it pays life for a hand of seven, keeping 10 life (`lifeToPayForNecropotence`), the cards coming at the end step before the cleanup. Out of `HOLD`. Goldfish 500: by turn 10 92.6% -> 92.6%, average 6.53 -> 6.52. Pod 1,000 by the life kept: 10: Kefka 25.7%, 20: 25.9%, 30: 25.0% (all noise; 10 kept).
 
 ## Open
 

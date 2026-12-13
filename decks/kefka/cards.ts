@@ -93,8 +93,6 @@ export const HOLD = new Set<string>([
   'Imposter Mech',
   // win line 2: cast only by its loop (breach-loop.ts)
   ...BREACH_LOOP_PIECES,
-  // not modelled yet (task 2 part c)
-  'Necropotence',
 ]);
 
 // (not the rocks: the engine finds a rock by its text only when no deck claims the card)
@@ -105,4 +103,5 @@ C.registerKnown([
   'Harmonic Prodigy',
   'Mystical Tutor',
   'Gamble',
+  'Necropotence',
 ]);

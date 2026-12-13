@@ -126,10 +126,7 @@ export const MANA_SOURCES: CardRules[] = [
       {
         name: 'mana',
         resolve(game, diamond) {
-          const handSize = game.hand.length;
-          for (const discarded of game.takeAllCards('hand'))
-            game.toGraveyard(discarded);
-          game.podAnnounceDiscards(handSize);
+          const handSize = game.discardHand();
           game.sacrifice(diamond);
           const colour = game.colourOfAnyColourMana();
           game.pool[colour] += 3;

@@ -457,6 +457,7 @@ export const ABILITIES: CardRules[] = [
           game.takeCard(discarded, 'hand');
           game.toGraveyard(discarded);
           game.podAnnounceDiscards(1);
+          game.discardedCardTriggers(discarded);
           game.doTutor((card) => card.isCreature, false);
         },
       },

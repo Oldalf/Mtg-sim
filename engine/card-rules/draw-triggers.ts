@@ -141,11 +141,13 @@ export const DRAW_TRIGGERS: CardRules[] = [
         manaCost: '{1}{U}{U}',
         canActivate: (game) => game.cardsToDiscardForOrmos() !== null,
         resolve(game) {
-          for (const card of game.cardsToDiscardForOrmos() ?? []) {
+          const discardedCards = game.cardsToDiscardForOrmos() ?? [];
+          for (const card of discardedCards) {
             game.takeCardIfThere(card, 'hand');
             game.toGraveyard(card);
           }
           game.podAnnounceDiscards(3);
+          for (const card of discardedCards) game.discardedCardTriggers(card);
           game.draw(5);
         },
       },

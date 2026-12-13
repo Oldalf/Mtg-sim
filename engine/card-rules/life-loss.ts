@@ -19,6 +19,29 @@ export const LIFE_LOSS: CardRules[] = [
     },
   },
   {
+    // Skip your draw step. Whenever you discard a card, exile it from your graveyard. Pay 1 life: exile the top card
+    // face down, to our hand at our next end step. The life is paid at the end of main 2 (the deck's
+    // lifeToPayForNecropotence), so the cards come at this end step, before the cleanup discard.
+    names: ['Necropotence'],
+    skipsOurDrawStep: true,
+    onWeDiscard(game, _necropotence, card) {
+      if (!game.graveyard.includes(card)) return;
+      game.moveCard(card, 'graveyard', 'exile');
+      game.say('  Necropotence exiles the discarded', card);
+    },
+    onEndStep(game, necropotence) {
+      const lifePaid = game.lifeToPayForNecropotence();
+      if (lifePaid <= 0) return;
+      game.loseLife(lifePaid);
+      for (const card of game.takeTopCardsOfLibrary(lifePaid))
+        game.putCard(card, 'hand');
+      game.say(
+        `${lifePaid} life paid: ${lifePaid} cards to hand`,
+        necropotence.card,
+      );
+    },
+  },
+  {
     names: ['Gray Merchant of Asphodel'],
     onEnter(game) {
       game.gainLife(game.drainEach(game.devotion('B')));

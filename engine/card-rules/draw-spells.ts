@@ -18,6 +18,7 @@ const DISCARD_A_CARD: AdditionalCost = {
     game.moveCard(discarded, 'hand', 'graveyard');
     game.say('  discard', discarded);
     game.podAnnounceDiscards(1);
+    game.discardedCardTriggers(discarded);
   },
 };
 
@@ -69,10 +70,7 @@ export const DRAW_SPELLS: CardRules[] = [
   {
     names: ['Windfall'],
     resolve(game) {
-      const handSize = game.hand.length;
-      for (const discarded of game.takeAllCards('hand'))
-        game.toGraveyard(discarded);
-      game.podAnnounceDiscards(handSize);
+      const handSize = game.discardHand();
       game.draw(game.opponentsWheelTheirHands(handSize));
     },
   },
@@ -81,10 +79,7 @@ export const DRAW_SPELLS: CardRules[] = [
     // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents draw as many as the biggest hand had, at least 7 (Windfall's
     // helper), where the card says exactly 7.
     resolve(game) {
-      const handSize = game.hand.length;
-      for (const discarded of game.takeAllCards('hand'))
-        game.toGraveyard(discarded);
-      game.podAnnounceDiscards(handSize);
+      game.discardHand();
       game.opponentsWheelTheirHands(7);
       game.draw(7);
     },

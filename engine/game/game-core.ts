@@ -262,6 +262,9 @@ export interface VindictiveLichTargets {
   discard: number | null;
 }
 export type TurnStep = 'upkeep' | 'draw' | 'main1' | 'combat' | 'main2' | 'end';
+/** Necropotence pays life for cards up to a hand of seven (the cleanup discards more), and keeps this much life. */
+const FULL_HAND = 7;
+const NECROPOTENCE_LIFE_FLOOR = 10;
 /** What the game log calls each zone (Archidekt's names). */
 const LOG_ZONE: Record<CardListZone, CardZone> = {
   library: 'library',
@@ -1298,7 +1301,40 @@ export abstract class GameCore<S = unknown> {
       this.toGraveyard(card);
       this.say('discard', card);
       this.podAnnounceDiscards(1);
+      this.discardedCardTriggers(card);
     }
+  }
+  /** Discards our whole hand (Windfall, Lion's Eye Diamond). Returns how many cards were discarded. */
+  discardHand(): number {
+    const discardedCards = this.takeAllCards('hand');
+    for (const discarded of discardedCards) this.toGraveyard(discarded);
+    this.podAnnounceDiscards(discardedCards.length);
+    for (const discarded of discardedCards)
+      this.discardedCardTriggers(discarded);
+    return discardedCards.length;
+  }
+  /** "Whenever you discard a card" triggers of our permanents (Necropotence exiles it), for every way to discard. */
+  discardedCardTriggers(card: CardDef): void {
+    for (const permanent of this.battlefield)
+      rulesOf(permanent.card)?.onWeDiscard?.(this, permanent, card);
+  }
+  /** Do we skip our draw step (Necropotence)? */
+  skipsOurDrawStep(): boolean {
+    return this.battlefield.some(
+      (permanent) => rulesOf(permanent.card)?.skipsOurDrawStep === true,
+    );
+  }
+  /** Necropotence: how much life we pay at the end of our turn, a card for each (they come to hand at the end step).
+   *  By default up to a full hand of seven, keeping NECROPOTENCE_LIFE_FLOOR life; a deck can choose otherwise. */
+  lifeToPayForNecropotence(): number {
+    return Math.max(
+      0,
+      Math.min(
+        FULL_HAND - this.hand.length,
+        this.myLife - NECROPOTENCE_LIFE_FLOOR,
+        this.library.length,
+      ),
+    );
   }
 
   scry(count: number, surveil = false): void {
@@ -2610,6 +2646,7 @@ export abstract class GameCore<S = unknown> {
     this.moveCard(discarded, 'hand', 'graveyard');
     this.say('  discard', discarded);
     this.podAnnounceDiscards(1);
+    this.discardedCardTriggers(discarded);
   }
   /** Casts a permanent card from our graveyard (graveyard-casting.ts checks the permission first). */
   castPermFromGraveyard(card: CardDef): boolean {
