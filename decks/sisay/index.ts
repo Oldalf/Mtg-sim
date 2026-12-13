@@ -14,9 +14,9 @@ const win = (row: DiagRow) => (row.win ?? 11) as number;
 export const deck = {
   name: 'sisay',
   dir: path.join(ROOT, 'decks', 'sisay'),
-  defaultList: 'decklist.txt',
+  defaultList: 'lists/pontus_mixed.txt',
   tests: runSisayTests,
-  regress: { lists: ['decklist.txt'] },
+  regress: { lists: ['lists/pontus_mixed.txt', 'decklist.txt'] },
   config: CFG,
   settingDescriptions: SETTING_DESCRIPTIONS,
   podCfg: (players: number) => ({ win_dead: players - 1 }),
