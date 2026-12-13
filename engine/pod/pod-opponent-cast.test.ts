@@ -3,6 +3,7 @@
  * opponent casts (not on its own controller's), Rhystic Study draws unless the caster pays {1}, and a spell an
  * opponent of a player with neither card casts changes nothing. Run: npm run pod -- --test
  */
+import { rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
@@ -143,6 +144,47 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     const wasCast = meren.castInstantOrSorceryChoosing(sawInHalf, target);
     check('Saw in Half was cast', wasCast, true);
     check('Saw in Half grows the Mauler', mauler.counters, 1);
+  }
+  {
+    // the cEDH draw engines (task 5a): each opponent's first noncreature spell, a second spell, every noncreature
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const gale = table.games[GALE];
+    putOnBattlefield(gale, 'Esper Sentinel');
+    putOnBattlefield(gale, 'Mystic Remora');
+    putOnBattlefield(gale, 'The Queen of Dale');
+    putOnBattlefield(gale, 'Lotho, Corrupt Shirriff');
+    gale.library = new Array(10).fill(C.get('Island'));
+    const solRing = C.get('Sol Ring');
+    const handBefore = gale.hand.length;
+    meren.podAnnounceCast(spell); // a creature: Lotho counts it
+    meren.podAnnounceCast(solRing); // Sentinel, Remora, Queen (a draw and a discard), Lotho's second
+    meren.podAnnounceCast(solRing); // Remora only
+    const treasures = gale.battlefield.filter(
+      (permanent) => permanent.card.name === 'Treasure',
+    ).length;
+    check(
+      'Esper Sentinel, Mystic Remora (each noncreature spell), The Queen of Dale (first, a draw then a discard), Lotho (second spell: a Treasure)',
+      [gale.hand.length - handBefore, treasures],
+      [3, 1],
+    );
+  }
+  {
+    // Mystic Remora's cumulative upkeep: paid in a pod while it can, sacrificed in a goldfish game
+    const table = newTable(allDecks);
+    const gale = table.games[GALE];
+    const remora = putOnBattlefield(gale, 'Mystic Remora');
+    for (let island = 0; island < 3; island++) putOnBattlefield(gale, 'Island');
+    const upkeep = () => (
+      rulesOf(remora.card)?.onUpkeep?.(gale, remora),
+      gale.isOnBattlefield('Mystic Remora')
+    );
+    const keptAt = [upkeep(), upkeep()];
+    check(
+      'Mystic Remora: upkeep {1} then {2} paid from three Islands; then sacrificed',
+      [...keptAt, upkeep()],
+      [true, true, false],
+    );
   }
   {
     const table = newTable(allDecks);

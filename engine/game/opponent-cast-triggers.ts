@@ -4,7 +4,7 @@
  * opponents who cast anything, so none of this runs there.
  *   Taurean Mauler: a +1/+1 counter on it (changeling; its size matters in a pod).
  *   Ruric Thar: 6 damage to an opponent who casts a noncreature spell (its own controller's: the deck).
- *   Rhystic Study: we draw unless the caster pays {1}. Mystic Remora and Esper Sentinel are not modelled.
+ *   Rhystic Study: we draw unless the caster pays {1}. Esper Sentinel and Mystic Remora: opponent-spell-triggers.ts.
  */
 import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';

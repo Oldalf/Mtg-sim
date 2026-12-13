@@ -3795,9 +3795,13 @@ export abstract class GameCore<S = unknown> {
     attackedByTriggers(this, attackerCount);
   }
   /** An opponent cast this spell: run our triggers for it (see opponent-cast-triggers.ts). A deck may add its own. */
-  onOpponentCast(spell: CardDef, caster: GameCore<unknown>): void {
+  onOpponentCast(
+    spell: CardDef,
+    caster: GameCore<unknown>,
+    casterSlot = 0,
+  ): void {
     triggerOnOpponentCast(this, caster, spell);
-    opponentCastTriggers(this, spell);
+    opponentCastTriggers(this, spell, caster, casterSlot);
   }
   /** A cycle of the goldfish opponents' turns: the interactive goldfish draws their answers (Game). */
   drawGoldfishOpponentsAnswers(): void {}

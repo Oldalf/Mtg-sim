@@ -100,8 +100,13 @@ export function buildArena(table: PodTable): Arena {
     isTurnOf: (game) => table.currentPlayer === table.playerOrCopyOf(game),
     announceCast: (game, spell) =>
       table.runOffTurn(() => {
-        for (const opponent of table.livingOpponents(table.playerOf(game)))
-          table.games[opponent].onOpponentCast(spell, game);
+        const caster = table.playerOf(game);
+        for (const opponent of table.livingOpponents(caster))
+          table.games[opponent].onOpponentCast(
+            spell,
+            game,
+            table.opponentsOf[opponent].indexOf(caster),
+          );
       }),
     announceDeath: (game, permanent) => {
       // a Treasure or a Food dying is no creature dying

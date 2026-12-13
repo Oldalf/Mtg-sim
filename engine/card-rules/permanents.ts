@@ -21,11 +21,22 @@ import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
 import { firstMax, firstMin } from '../util/lists';
 import type { CardRules } from './card-rules';
+import { isFirstNoncreatureSpellThisTurn } from './opponent-spell-triggers';
 import {
   creatureOrArtifactToSacrifice,
   creatureToSacrifice,
 } from './abilities';
 import { returnBestCreatureCardToHand } from './self-mill';
+
+/** The Queen of Dale's recruit: draw a card, then discard a card; a nonland card discarded makes a 1/1 Human Soldier. */
+function recruitForTheQueen(game: GameCore, queen: Permanent): void {
+  game.say("an opponent's first noncreature spell: recruit, from", queen.card);
+  game.draw(1);
+  const handBefore = game.hand.slice();
+  game.discard(1, 'The Queen of Dale');
+  const discarded = handBefore.find((card) => !game.hand.includes(card));
+  if (discarded && discarded.land === null) game.createTokens(HUMAN_SOLDIER);
+}
 
 export const MASSACRE_WURM = 'Massacre Wurm';
 export const ORCISH_BOWMASTERS = 'Orcish Bowmasters';
@@ -518,19 +529,11 @@ export const PERMANENTS: CardRules[] = [
     // whenever an opponent casts their first noncreature spell each turn: recruit (draw a card, then discard a card; a
     // nonland card discarded makes a 1/1 white Human Soldier)
     names: ['The Queen of Dale'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a goldfish opponent's spell only with the busy_opponents setting; in a pod the
-    // other players' spells are not seen yet.
-    onGoldfishOpponentCastsTwoSpells(game, queen) {
-      game.say(
-        "an opponent's first noncreature spell: recruit, from",
-        queen.card,
-      );
-      game.draw(1);
-      const handBefore = game.hand.slice();
-      game.discard(1, 'The Queen of Dale');
-      const discarded = handBefore.find((card) => !game.hand.includes(card));
-      if (discarded && discarded.land === null)
-        game.createTokens(HUMAN_SOLDIER);
+    // (a goldfish opponent's spell only with the busy_opponents setting)
+    onGoldfishOpponentCastsTwoSpells: recruitForTheQueen,
+    onOpponentCasts(game, queen, spell, _caster, casterSlot) {
+      if (isFirstNoncreatureSpellThisTurn(queen, spell, casterSlot))
+        recruitForTheQueen(game, queen);
     },
   },
   {

@@ -44,6 +44,7 @@ import { RAMP_SPELLS } from './ramp-spells';
 import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 import { PROTECTION_CARDS } from './protection';
+import { OPPONENT_SPELL_TRIGGERS } from './opponent-spell-triggers';
 import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
@@ -403,8 +404,15 @@ export interface CardRules {
   whenCast?(game: GameCore, spell: CardDef): void;
   /** Its annihilator N while it attacks (the defending player sacrifices N permanents: a pod). */
   annihilator?(game: GameCore, permanent: Permanent): number;
-  /** An opponent cast this spell, while it is on the battlefield. */
-  onOpponentCasts?(game: GameCore, permanent: Permanent, spell: CardDef): void;
+  /** An opponent cast this spell, while it is on the battlefield (a pod). `caster` is that opponent's game, `casterSlot`
+   *  its slot among our opponents (a per-opponent "each turn" count keys on it: Permanent.usesThisTurn). */
+  onOpponentCasts?(
+    game: GameCore,
+    permanent: Permanent,
+    spell: CardDef,
+    caster: GameCore,
+    casterSlot: number,
+  ): void;
   /** Creatures attacked us (a pod), while it is on the battlefield. */
   onCreaturesAttackUs?(
     game: GameCore,
@@ -637,6 +645,7 @@ for (const rules of [
   ...TOKENS_AND_LIFE_GAIN,
   ...UNTIL_END_OF_TURN,
   ...PROTECTION_CARDS,
+  ...OPPONENT_SPELL_TRIGGERS,
   ...MONARCH,
   ...TOKEN_COPIES,
   ...PLANESWALKERS,
@@ -1720,12 +1729,17 @@ export function goldfishOpponentSpellTriggers(game: GameCore): void {
 }
 
 /** The triggers of our permanents for a spell an opponent cast. GameCore.onOpponentCast runs them. */
-export function opponentCastTriggers(game: GameCore, spell: CardDef): void {
+export function opponentCastTriggers(
+  game: GameCore,
+  spell: CardDef,
+  caster: GameCore,
+  casterSlot: number,
+): void {
   for (const permanent of game.battlefield.slice()) {
     const rules = rulesOf(permanent.card);
     if (rules?.onOpponentCasts)
       runTrigger(game, permanent, () =>
-        rules.onOpponentCasts!(game, permanent, spell),
+        rules.onOpponentCasts!(game, permanent, spell, caster, casterSlot),
       );
   }
 }
