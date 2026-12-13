@@ -49,6 +49,26 @@ const anotherPermanent = (source: Permanent) => (permanent: Permanent) =>
 
 export const UNTAPPERS: CardRules[] = [
   {
+    // {2}{G}{W}: target creature gets +3/+3 until end of turn; untap it (no {T}: a loop for an untapped mana creature)
+    names: ['Seedcradle Witch'],
+    activatedAbilities: [
+      {
+        name: 'untap one',
+        manaCost: '{2}{G}{W}',
+        resolve(game, witch, chosen) {
+          const isCreature = (permanent: Permanent) => permanent.isCreature;
+          const [target] = chosen.length
+            ? chosen.filter(isCreature)
+            : game.permanentsToUntap(witch, 1, isCreature);
+          if (!target) return;
+          game.giveUntilEndOfTurn(target, { power: 3, toughness: 3 });
+          target.tapped = false;
+          game.say(witch.card, `gives ${target.card.name} +3/+3 and untaps it`);
+        },
+      },
+    ],
+  },
+  {
     // flash (card text); enters: our creatures get +2/+2 until end of turn and untap (target player: us)
     names: ['Great Oak Guardian'],
     onEnter(game) {

@@ -48,6 +48,9 @@ export class BrigidGame extends CreatureDeckGame {
   wonWithCombo = false;
   /** The first turn the loop stood (endless mana), or null. */
   endlessManaTurn: number | null = null;
+  /** Recruitment Officer's digs in the combo this turn (combo.ts caps them), and the turn they are of. */
+  officerDigs = 0;
+  officerDigsTurn = 0;
   /** The spells we cast this turn (their names), and the turn they are of. */
   spellNamesCastThisTurn: string[] = [];
   spellNamesTurn = 0;
@@ -141,6 +144,15 @@ export class BrigidGame extends CreatureDeckGame {
         source,
       )
     );
+  }
+
+  officerDigsThisTurn(): number {
+    return this.officerDigsTurn === this.turn ? this.officerDigs : 0;
+  }
+
+  countOfficerDig(): void {
+    this.officerDigs = this.officerDigsThisTurn() + 1;
+    this.officerDigsTurn = this.turn;
   }
 
   // ================================================================ the combo's choices

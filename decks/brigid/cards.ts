@@ -17,6 +17,21 @@ export const CROP_ROTATION = 'Crop Rotation';
 export const STONEFORGE_MYSTIC = 'Stoneforge Mystic';
 export const ENLIGHTENED_TUTOR = 'Enlightened Tutor';
 
+export const ARCHDRUIDS_CHARM = "Archdruid's Charm";
+export const RECRUITMENT_OFFICER = 'Recruitment Officer';
+export const SEEDCRADLE_WITCH = 'Seedcradle Witch';
+export const FORMIDABLE_SPEAKER = 'Formidable Speaker';
+
+/** Creatures whose enter trigger can find Walking Ballista (mana value 0, toughness 0): with endless mana Emiel
+ *  blinks one of them for it. Formidable Speaker last: it discards a card. */
+export const BLINKED_TUTORS = [
+  'Ranger-Captain of Eos',
+  'Ranger of Eos',
+  'Recruiter of the Guard',
+  'Brightglass Gearhulk',
+  FORMIDABLE_SPEAKER,
+];
+
 /** The two cards that untap Brigid with a blink: Emiel blinks one of these. */
 export const BLINKED_UNTAPPERS = [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT];
 
@@ -61,7 +76,7 @@ export const HOLD = new Set<string>([
   WALKING_BALLISTA,
   FINALE_OF_DEVASTATION,
   'Swords to Plowshares',
-  "Archdruid's Charm",
+  ARCHDRUIDS_CHARM,
   'Endurance',
   'Aven Interrupter',
   'Silence',
@@ -86,5 +101,9 @@ C.registerKnown([
   VILLAGE_BELL_RINGER,
   HYRAX_TOWER_SCOUT,
   FINALE_OF_DEVASTATION,
+  ARCHDRUIDS_CHARM,
+  RECRUITMENT_OFFICER,
+  SEEDCRADLE_WITCH,
+  ...BLINKED_TUTORS,
   ...Object.keys(DORK_MANA),
 ]);

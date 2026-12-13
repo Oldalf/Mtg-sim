@@ -6,10 +6,12 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { BrigidGame } from '../game';
 import {
+  ARCHDRUIDS_CHARM,
   BRIGID,
   EMIEL,
   FINALE_OF_DEVASTATION,
   HYRAX_TOWER_SCOUT,
+  SEEDCRADLE_WITCH,
   STAFF_OF_DOMINATION,
   UMBRAL_MANTLE,
   VILLAGE_BELL_RINGER,
@@ -338,6 +340,58 @@ export function runBrigidTests(): boolean {
         [BRIGID, STAFF_OF_DOMINATION, WALKING_BALLISTA],
         [BRIGID, STAFF_OF_DOMINATION],
       ],
+    );
+  }
+  {
+    // with endless mana and Walking Ballista in the library: the new ways to find it
+    const findsBallista = (extraNames: string[], handNames: string[]) => {
+      const { game } = comboBoard(bodies(5), [
+        STAFF_OF_DOMINATION,
+        ...extraNames,
+      ]);
+      game.library = [...repeat('Forest', 20), WALKING_BALLISTA].map((name) =>
+        C.get(name),
+      );
+      // (the Staff's own draw would find it first: this board's loop is the Staff, but its draw is tested above)
+      game.battlefield = game.battlefield.filter(
+        (permanent) => permanent.card.name !== STAFF_OF_DOMINATION,
+      );
+      put(game, UMBRAL_MANTLE);
+      game.activateAbility(game.findPermanent(UMBRAL_MANTLE)!, 'equip');
+      game.hand = handNames.map((name) => C.get(name));
+      game.pool.G = 60;
+      game.pool.W = 60;
+      for (let step = 0; step < 40; step++) {
+        const next = nextComboStep(game);
+        if (!next || game.hand.some((card) => card.name === WALKING_BALLISTA))
+          break;
+        next();
+      }
+      return game.hand.some((card) => card.name === WALKING_BALLISTA);
+    };
+    check(
+      "endless mana finds Ballista: Emiel blinks Ranger of Eos; Recruitment Officer digs; Archdruid's Charm; nothing",
+      [
+        findsBallista([EMIEL, 'Ranger of Eos'], []),
+        findsBallista(['Recruitment Officer'], []),
+        findsBallista([], [ARCHDRUIDS_CHARM]),
+        findsBallista([], []),
+      ],
+      [true, true, true, false],
+    );
+  }
+  {
+    const { game, brigid } = comboBoard(bodies(5), [SEEDCRADLE_WITCH]);
+    const witch = game.findPermanent(SEEDCRADLE_WITCH)!;
+    game.pool.G = 20;
+    game.pool.W = 20;
+    const loop = endlessManaLoop(game)?.name;
+    brigid.tapped = true;
+    game.activateAbility(witch, 'untap one', [brigid]);
+    check(
+      'Seedcradle Witch: a loop with 5 other creatures; {2}{G}{W} untaps Brigid, the Witch stays untapped',
+      [loop, brigid.tapped, witch.tapped, game.pool.G + game.pool.W],
+      [SEEDCRADLE_WITCH, false, false, 36],
     );
   }
   return allPassed;

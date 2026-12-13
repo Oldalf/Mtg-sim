@@ -7,20 +7,27 @@
  *   Staff of Domination   {1} untaps the Staff, {3} untaps Brigid: 4, so 5 other creatures
  *   Umbral Mantle         equipped to her, {3}: 3, so 4 other creatures
  *   Emiel + a blinkable   {3} blinks Village Bell-Ringer or Hyrax Tower Scout, which untaps her as it enters: 3, so 4
+ *   Seedcradle Witch      {2}{G}{W} untaps her (no {T}): 4, so 5 other creatures
  *
  * With endless mana the deck finds Walking Ballista (the Staff draws the library, Duskwatch Recruiter digs for
- * creatures, Finale of Devastation with X of 10 fetches it and keeps it alive with +X/+X, the tutors in hand find it)
+ * creatures, Emiel blinks a creature whose enter trigger finds it, Recruitment Officer digs, Archdruid's Charm finds
+ * it, Finale of Devastation with X of 10 fetches it and keeps it alive with +X/+X, the tutors in hand find it)
  * and the Ballista's endless counters end the game. The mana itself is a pool filled up whenever the loop stands
  * (BrigidGame.candidates).
  */
 import { Cost, type CardDef } from '../../engine/cards/cards';
 import { Permanent } from '../../engine/game/game-types';
 import {
+  ARCHDRUIDS_CHARM,
+  BLINKED_TUTORS,
   BLINKED_UNTAPPERS,
   BRIGID,
   DUSKWATCH_RECRUITER,
   EMIEL,
   FINALE_OF_DEVASTATION,
+  FORMIDABLE_SPEAKER,
+  RECRUITMENT_OFFICER,
+  SEEDCRADLE_WITCH,
   STAFF_OF_DOMINATION,
   UMBRAL_MANTLE,
   WALKING_BALLISTA,
@@ -48,7 +55,15 @@ export const UNTAP_LOOPS: UntapLoop[] = [
     pieceGroups: [[EMIEL], BLINKED_UNTAPPERS],
     untapCost: 3,
   },
+  {
+    name: SEEDCRADLE_WITCH,
+    pieceGroups: [[SEEDCRADLE_WITCH]],
+    untapCost: 4,
+  },
 ];
+
+/** Recruitment Officer's digs in one turn at most (four cards each: more than the library). */
+const MOST_OFFICER_DIGS = 30;
 
 /** The combo's candidate comes before everything else. */
 export const COMBO_SCORE = 99;
@@ -121,9 +136,31 @@ export function nextComboStep(game: BrigidGame): (() => boolean) | null {
   if (duskwatch && !duskwatch.transformed)
     return () =>
       findBallista(game, ballistaInLibrary, 'Duskwatch Recruiter digs');
+  const emiel = game.findPermanent(EMIEL);
+  const tutorToBlink = emiel && blinkedTutorOut(game);
+  if (emiel && tutorToBlink)
+    return () => game.activateAbility(emiel, 'blink', [tutorToBlink]);
+  const officer = game.findPermanent(RECRUITMENT_OFFICER);
+  if (officer && game.officerDigsThisTurn() < MOST_OFFICER_DIGS)
+    return () => {
+      game.countOfficerDig();
+      return game.activateAbility(officer, 'dig');
+    };
+  const charm = game.hand.find((card) => card.name === ARCHDRUIDS_CHARM);
+  if (charm) return () => game.castInstantOrSorcery(charm);
   const finale = game.hand.find((card) => card.name === FINALE_OF_DEVASTATION);
   if (finale)
     return () => game.castInstantOrSorceryWithX(finale, FINALE_MINIMUM_X);
+  return null;
+}
+
+/** A creature of ours whose enter trigger finds Walking Ballista (Formidable Speaker only with a card to discard). */
+function blinkedTutorOut(game: BrigidGame): Permanent | null {
+  for (const name of BLINKED_TUTORS) {
+    if (name === FORMIDABLE_SPEAKER && !game.hand.length) continue;
+    const tutor = game.findPermanent(name);
+    if (tutor) return tutor;
+  }
   return null;
 }
 

@@ -88,6 +88,32 @@ function legendsSisayCanFind(game: GameCore, sisay: Permanent): CardDef[] {
 
 export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
   {
+    // {3}{W}: the top four, a creature card with mana value 3 or less to hand (the deck's tutorTarget picks, or none),
+    // the rest to the bottom in a random order. Not a search (no shuffle, nothing for Archivist of Oghma).
+    names: ['Recruitment Officer'],
+    activatedAbilities: [
+      {
+        name: 'dig',
+        manaCost: '{3}{W}',
+        resolve(game, officer) {
+          const topFour = game.library.slice(0, 4);
+          const found = game.tutorTarget(
+            (card) =>
+              topFour.includes(card) && card.isCreature && card.manaValue <= 3,
+            false,
+          );
+          const looked = game.takeTopCardsOfLibrary(topFour.length);
+          const rest = looked.filter((card) => card !== found);
+          game.rng.shuffle(rest);
+          game.putCards(rest, 'library');
+          if (!found) return;
+          game.putCard(found, 'hand');
+          game.say(officer.card, '-> to hand', found);
+        },
+      },
+    ],
+  },
+  {
     // she gets +1/+1 for each colour among our other legendary permanents; WUBRG: a legendary permanent card with
     // mana value less than her power onto the battlefield (no {T}: as often as we can pay, at instant speed)
     names: [SISAY],
