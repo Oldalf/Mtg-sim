@@ -343,6 +343,8 @@ export abstract class GameCore<S = unknown> {
   turnOpponentsCantCastSpells = -1;
   turnOneOpponentCantCastSpells = -1;
   turnBlueAndBlackAnswersAreStopped = -1;
+  /** The turn our spells can't be countered (Veil of Summer), or -1. */
+  turnOurSpellsCantBeCountered = -1;
   /** Which step of our turn we are in (see enterStep). Before the first turn it is the first thing a turn does. */
   step: TurnStep = 'upkeep';
   life: number[];

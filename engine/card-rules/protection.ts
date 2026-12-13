@@ -27,7 +27,10 @@ export const PROTECTION_CARDS: CardRules[] = [
     // CHECK WHEN ANOTHER DECK PLAYS IT: its draw (an opponent cast a blue or black spell this turn) is not modelled.
     resolve(game) {
       game.turnBlueAndBlackAnswersAreStopped = game.turn;
-      game.say('Veil of Summer: blue and black answers are stopped this turn');
+      game.turnOurSpellsCantBeCountered = game.turn;
+      game.say(
+        "Veil of Summer: our spells can't be countered and blue and black answers are stopped this turn",
+      );
     },
   },
   {

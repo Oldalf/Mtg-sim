@@ -177,8 +177,12 @@ export function counterSpell(
   if (!table.answersEnabled) return false;
   const caster = table.playerOf(game);
   const weight = game.podWeight(spell);
+  // Orim's Chant cast this turn: the opponent with the most interaction can't cast spells (as at the win)
+  const silencedOpponent = game.isOneOpponentLockedOutOfSpells()
+    ? opponentWithMostInteraction(table, caster)
+    : -1;
   for (const opponent of table.opponentsOf[caster]) {
-    if (!table.isAlive[opponent]) continue;
+    if (!table.isAlive[opponent] || opponent === silencedOpponent) continue;
     const opponentGame = table.games[opponent];
     const possibleCounters = counterspellsAgainst(opponentGame, spell);
     const boardCounters = opponentGame.boardCountersAgainst(spell);

@@ -17,7 +17,7 @@ import {
   VILLAGE_BELL_RINGER,
   WALKING_BALLISTA,
 } from '../cards';
-import { endlessManaLoop, nextComboStep } from '../combo';
+import { completesLoop, endlessManaLoop, nextComboStep } from '../combo';
 
 /** A game on turn 6 with these lands (untapped). */
 function emptyBoard(lands: string[] = [], library: string[] = []): BrigidGame {
@@ -420,6 +420,29 @@ export function runBrigidTests(): boolean {
       'Stoneforge Mystic finds Umbral Mantle; Finale with Hyrax out fetches Emiel (X = 4)',
       [mantleInHand, finaleGame.isOnBattlefield(EMIEL)],
       [true, true],
+    );
+  }
+  {
+    // with endless mana: Silence is cast before the Ballista
+    const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
+    game.hand = [C.get(WALKING_BALLISTA), C.get('Silence')];
+    game.pool.G = 60;
+    game.pool.W = 60;
+    nextComboStep(game)?.();
+    const silenceFirst = [
+      game.areOpponentsLockedOutOfSpells(),
+      game.hand.map((card) => card.name),
+    ];
+    // the card that completes the loop: Umbral Mantle with 4 other creatures, not with 3
+    const mantleCompletes = (creatureCount: number) =>
+      completesLoop(
+        comboBoard(bodies(creatureCount)).game,
+        C.get(UMBRAL_MANTLE),
+      );
+    check(
+      'endless mana: Silence before the Ballista; Umbral Mantle completes the loop with 4 other creatures, not 3',
+      [silenceFirst, mantleCompletes(4), mantleCompletes(3)],
+      [[true, [WALKING_BALLISTA]], true, false],
     );
   }
   return allPassed;

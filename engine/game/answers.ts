@@ -205,6 +205,7 @@ export const PROTECTIONS: Record<string, Protection> = {
   Silence: { cost: '{W}', stops: 'all-opponents' },
   "Orim's Chant": { cost: '{W}', stops: 'one-opponent' },
   "Autumn's Veil": { cost: '{G}', stops: 'blue-black-cards' },
+  'Veil of Summer': { cost: '{G}', stops: 'blue-black-cards' },
 };
 /** Shriekmaw's enters-the-battlefield trigger (Meren). */
 export const SHRIEKMAW: Answer = {

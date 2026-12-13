@@ -63,6 +63,7 @@ export function runStolenRemovalTests(allDecks: Record<string, Deck>): boolean {
       ['Swords to Plowshares', 'Sol Ring', 'Sol Ring'],
       [[], [], ['Birds of Paradise']],
     );
+    table.games[3].hand = []; // (no Legolas's Quick Reflexes to shield the Birds)
     const etali = etaliEnters(table);
     check(
       'A stolen Swords to Plowshares exiles a creature of an opponent (the target the pod picks: bestRemovalTarget)',

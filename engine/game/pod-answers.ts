@@ -23,6 +23,9 @@ import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 const FORCE_OF_WILL = 'Force of Will';
 const FIERCE_GUARDIANSHIP = 'Fierce Guardianship';
 const DAZE = 'Daze';
+const GIVER_OF_RUNES = 'Giver of Runes';
+const SKRELV = 'Skrelv, Defector Mite';
+const LEGOLAS_QUICK_REFLEXES = "Legolas's Quick Reflexes";
 
 /** An answer we cast (or a counter ability we used) against a win attempt. */
 export interface AnswerUsed {
@@ -111,11 +114,13 @@ export function answerHitsPermanentTypes(
   return hits.some((hitType) => types.has(hitType));
 }
 
-/** The win attempt's spells that can be countered: not those with split second (hasSplitSecond). */
+/** The win attempt's spells that can be countered: not those with split second (hasSplitSecond), none after Veil of
+ *  Summer. */
 export function counterableSpellsOf(
   owner: GameCore,
   winAttempt: WinAttempt,
 ): string[] {
+  if (owner.turnOurSpellsCantBeCountered === owner.turn) return [];
   return winAttempt.spells.filter(
     (name) => !hasSplitSecond(owner, C.get(name)),
   );
@@ -252,7 +257,53 @@ export function shieldFromRemoval(
     }
     return 'Soratami Rainshaper';
   }
-  return useStormtamer(game, permanent);
+  return (
+    useProtectionGiver(game, permanent) ??
+    castLegolasQuickReflexes(game, permanent) ??
+    useStormtamer(game, permanent)
+  );
+}
+
+/** Giver of Runes ({T}: protection from the removal's colour) or Skrelv, Defector Mite ({W/P}, {T}: hexproof from
+ *  it; paid with 2 life when {W} is short), untapped and not summoning sick, on another creature of ours. Returns
+ *  its name if one was used. */
+function useProtectionGiver(
+  game: Game<unknown>,
+  permanent: Permanent,
+): string | null {
+  const isReady = (giver: Permanent) =>
+    giver !== permanent && !giver.tapped && !giver.sick;
+  const giver = game.battlefield.find(
+    (candidate) => candidate.card.name === GIVER_OF_RUNES && isReady(candidate),
+  );
+  if (giver) {
+    giver.tapped = true;
+    return GIVER_OF_RUNES;
+  }
+  const skrelv = game.battlefield.find(
+    (candidate) => candidate.card.name === SKRELV && isReady(candidate),
+  );
+  if (!skrelv) return null;
+  if (!game.pay(Cost.parse('{W}'), true)) game.loseLife(2);
+  skrelv.tapped = true;
+  return SKRELV;
+}
+
+/** Legolas's Quick Reflexes ({G}, split second: it can't be countered back) gives the creature hexproof. */
+function castLegolasQuickReflexes(
+  game: Game<unknown>,
+  permanent: Permanent,
+): string | null {
+  const reflexes = game.hand.find(
+    (card) => card.name === LEGOLAS_QUICK_REFLEXES,
+  );
+  if (!reflexes || !game.canPay(game.effectiveCost(reflexes), true))
+    return null;
+  game.pay(game.effectiveCost(reflexes), true);
+  game.moveCard(reflexes, 'hand', 'graveyard');
+  game.weCastSpellSpending(reflexes, reflexes.manaValue);
+  permanent.tapped = false;
+  return LEGOLAS_QUICK_REFLEXES;
 }
 
 /** See Game.podShieldPlayer: Siren Stormtamer counters an opponent's spell or ability that targets us, if we want to

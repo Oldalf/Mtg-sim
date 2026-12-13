@@ -135,6 +135,12 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (card.isCreature && areOurCreatureSpellsUncounterable(this))
       return false;
     if (hasSplitSecond(this, card)) return false;
+    // Silence or Grand Abolisher: no one casts a counterspell; Veil of Summer: our spells can't be countered
+    if (
+      this.areOpponentsLockedOutOfSpells() ||
+      this.turnOurSpellsCantBeCountered === this.turn
+    )
+      return false;
     return this.inArena() && this.arena!.counter(this, card);
   }
   override podBounceEveryPermanentOfColour(

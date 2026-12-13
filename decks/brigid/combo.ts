@@ -26,10 +26,14 @@ import {
   EMIEL,
   FINALE_OF_DEVASTATION,
   FORMIDABLE_SPEAKER,
+  LOCK_CREATURES,
+  ORIMS_CHANT,
   RECRUITMENT_OFFICER,
   SEEDCRADLE_WITCH,
+  SILENCE,
   STAFF_OF_DOMINATION,
   UMBRAL_MANTLE,
+  VEIL_OF_SUMMER,
   WALKING_BALLISTA,
 } from './cards';
 import { isAttachedTo } from '../../engine/game/attachments';
@@ -111,8 +115,63 @@ export function loopPieceNames(game: BrigidGame): string[] {
   return loop ? [BRIGID, ...(piecesOut(game, loop) ?? [])] : [];
 }
 
-/** The next thing the endless mana lets us do towards the win, or null when only the tutors in hand can help. */
+/** The next thing the endless mana lets us do towards the win, or null when only the tutors in hand can help. Before
+ *  any step, the protection in hand is cast (the endless mana pays for it). */
 export function nextComboStep(game: BrigidGame): (() => boolean) | null {
+  const step = nextStepTowardsBallista(game);
+  if (!step) return null;
+  return castProtection(game) ?? step;
+}
+
+/** Would the loop stand once this card from hand is out (Brigid ready, its pieces out with this one, enough other
+ *  creatures)? Umbral Mantle's equip is {0}. */
+export function completesLoop(game: BrigidGame, card: CardDef): boolean {
+  const brigid = brigidReadyToTap(game);
+  if (!brigid) return false;
+  const otherCreatures =
+    game.creatures().length - 1 + (card.isCreature ? 1 : 0);
+  const isOut = (name: string) =>
+    name === card.name || game.isOnBattlefield(name);
+  return UNTAP_LOOPS.some(
+    (loop) =>
+      loop.pieceGroups.some((group) => group.includes(card.name)) &&
+      loop.pieceGroups.every((group) => group.some(isOut)) &&
+      otherCreatures > loop.untapCost,
+  );
+}
+
+/** The protection spell in hand to cast before the card that completes the loop (Silence, else Veil of Summer, else
+ *  Orim's Chant), or undefined: the protection of a creature is cast for its own value. */
+export function protectionSpellInHand(game: BrigidGame): CardDef | undefined {
+  if (game.areOpponentsLockedOutOfSpells()) return undefined;
+  for (const name of [SILENCE, VEIL_OF_SUMMER, ORIMS_CHANT]) {
+    const spell = game.hand.find((card) => card.name === name);
+    if (spell) return spell;
+  }
+  return undefined;
+}
+
+/** The protection still worth casting this turn (each is offered only while it adds something), or null. */
+function castProtection(game: BrigidGame): (() => boolean) | null {
+  if (game.areOpponentsLockedOutOfSpells()) return null;
+  const inHand = (name: string) => game.hand.find((card) => card.name === name);
+  for (const name of LOCK_CREATURES) {
+    const creature = inHand(name);
+    if (creature) return () => game.castPerm(creature);
+  }
+  const silence = inHand(SILENCE);
+  if (silence) return () => game.castInstantOrSorcery(silence);
+  const veil = inHand(VEIL_OF_SUMMER);
+  if (veil && !game.areBlueAndBlackAnswersStopped())
+    return () => game.castInstantOrSorcery(veil);
+  const chant = inHand(ORIMS_CHANT);
+  if (chant && !game.isOneOpponentLockedOutOfSpells())
+    return () => game.castInstantOrSorcery(chant);
+  return null;
+}
+
+/** The next step towards Walking Ballista's win, or null. */
+function nextStepTowardsBallista(game: BrigidGame): (() => boolean) | null {
   const loop = endlessManaLoop(game);
   if (!loop) return null;
   const ballistaInHand = game.hand.find(

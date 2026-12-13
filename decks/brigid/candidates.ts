@@ -7,7 +7,13 @@ import {
   UMBRAL_MANTLE,
   WALKING_BALLISTA,
 } from './cards';
-import { COMBO_SCORE, endlessManaLoop, nextComboStep } from './combo';
+import {
+  COMBO_SCORE,
+  completesLoop,
+  endlessManaLoop,
+  nextComboStep,
+  protectionSpellInHand,
+} from './combo';
 import type { BrigidGame } from './game';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
@@ -89,11 +95,27 @@ function addHandCardCandidate(
   card: CardDef,
   add: AddCandidate,
 ): void {
-  const cost = game.effectiveCost(card);
-  const cast = () =>
-    card.isInstantOrSorcery
+  // the turn we go off: the protection first, if we can pay for both (the pieces cast now can't be countered)
+  const protectionInHand = completesLoop(game, card)
+    ? protectionSpellInHand(game)
+    : undefined;
+  const protection =
+    protectionInHand &&
+    game.canPay(
+      game.effectiveCost(card).plus(game.effectiveCost(protectionInHand)),
+      card.isInstantOrSorcery,
+    )
+      ? protectionInHand
+      : undefined;
+  const cast = () => {
+    if (protection) game.castInstantOrSorcery(protection);
+    return card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
       : game.castPerm(card);
+  };
+  const cost = protection
+    ? game.effectiveCost(card).plus(game.effectiveCost(protection))
+    : game.effectiveCost(card);
   if (card.name === FINALE_OF_DEVASTATION) {
     addFinaleForMissingPiece(game, card, add);
     return;

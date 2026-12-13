@@ -173,6 +173,55 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // protection also stops the counterspell when a spell is cast (Gale counters any spell, Codie casts Exsanguinate)
+    const counteredAfter = (protection: string | null) => {
+      const table = tableWithWinAttempt(allDecks, [], ['Counterspell']);
+      table.settings.counterAtWeight = 0;
+      table.settings.counterAnyWeight = 0;
+      const codie = table.games[CODIE_SEAT];
+      if (protection === 'Grand Abolisher') putOnBattlefield(codie, protection);
+      else if (protection) {
+        const spell = C.get(protection);
+        rulesOf(spell)?.resolve?.(codie, spell, {
+          fromGraveyard: false,
+          mode: null,
+        });
+      }
+      return codie.podCounters(C.get('Exsanguinate'));
+    };
+    check(
+      "countered at the cast: with nothing, Silence, Grand Abolisher, Veil of Summer, Orim's Chant (Gale holds the counterspell)",
+      [
+        counteredAfter(null),
+        counteredAfter('Silence'),
+        counteredAfter('Grand Abolisher'),
+        counteredAfter('Veil of Summer'),
+        counteredAfter("Orim's Chant"),
+      ],
+      [true, false, false, false, false],
+    );
+  }
+
+  {
+    // removal on our creature: Giver of Runes taps to protect it (once), then Legolas's Quick Reflexes from hand
+    const table = tableWithWinAttempt(allDecks, [], []);
+    const codie = table.games[CODIE_SEAT];
+    const giver = putOnBattlefield(codie, 'Giver of Runes');
+    const elves = putOnBattlefield(codie, 'Llanowar Elves');
+    codie.hand = [C.get("Legolas's Quick Reflexes")];
+    check(
+      "shields from removal: Giver of Runes, then Legolas's Quick Reflexes ({G}), then none",
+      [
+        codie.podShield(elves),
+        codie.podShield(elves),
+        codie.podShield(elves),
+        codie.podShield(giver),
+      ],
+      ['Giver of Runes', "Legolas's Quick Reflexes", null, null],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]) => [
       label,
