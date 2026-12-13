@@ -96,8 +96,11 @@ function buildDeckReport(
       won.filter((game) => game.how === 'last standing').length,
       won.length,
     ),
+    // out first: on its own, in a round before the game ended (not with the table when a combo kills everyone)
     outFirstPercent: percentOfGames(
-      games.filter((game) => game.out[0] === player).length,
+      games.filter(
+        (game) => game.out[0] === player && game.outRound[0] < game.turn,
+      ).length,
     ),
     winPercentBySeat: spec.decks.map((_, seat) => {
       const gamesInSeat = games.filter((game) => game.seat[player] === seat);
@@ -238,7 +241,7 @@ function printHowDecksWentOut(report: PodReport): void {
       '.',
   );
   console.log(
-    `"declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left.`,
+    `"declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left; "out first" = the first one out, in a round before the game ended.`,
   );
 }
 

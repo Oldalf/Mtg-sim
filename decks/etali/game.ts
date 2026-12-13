@@ -75,6 +75,7 @@ const isEtaliItself = (permanent: Permanent) =>
 export class EtaliGame extends CreatureDeckGame {
   override colors = ['R', 'G'];
   readonly values = VALUE;
+  override readonly podComboPieces = LOOP_PIECES;
 
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);

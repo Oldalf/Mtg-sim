@@ -36,6 +36,13 @@ import { PROTECTIONS } from '../../engine/game/answers';
 export class BrigidGame extends CreatureDeckGame {
   override colors = ['G', 'W'];
   readonly values = VALUE;
+  override readonly podComboPieces = [
+    STAFF_OF_DOMINATION,
+    UMBRAL_MANTLE,
+    EMIEL,
+    ...BLINKED_UNTAPPERS,
+    WALKING_BALLISTA,
+  ];
 
   /** Did the Ballista win the game (set by combo.ts)? */
   wonWithCombo = false;

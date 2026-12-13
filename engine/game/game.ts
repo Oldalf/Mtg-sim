@@ -62,6 +62,11 @@ import {
   Zone,
 } from './game-types';
 
+/** The counter weight a combo piece adds (podComboPieces): with 10 a mana value, a piece of 4 reaches the weight the
+ *  others always counter at (counter_any, 85); a cheaper one is countered by a player who holds two counterspells
+ *  and sees the caster as the biggest threat. */
+const COMBO_PIECE_WEIGHT = 50;
+
 export abstract class Game<S = unknown> extends GameCore<S> {
   /** Set in a pod game: real opponents with real blockers. */
   arena: Arena | null = null;
@@ -752,12 +757,16 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   podBurnCounters(against: string[]): string[] {
     return spendCountersAgainst(this, against);
   }
-  /** How much the others want to counter this spell of ours: mana value x 10, +30 for a commander, + the card's key bonus. */
+  /** The pieces of our combo (a cEDH deck): the others know the deck and counter them as they are cast (podWeight). */
+  readonly podComboPieces: readonly string[] = [];
+  /** How much the others want to counter this spell of ours: mana value x 10, +30 for a commander, + the card's key
+   *  bonus, + COMBO_PIECE_WEIGHT for a piece of our combo. */
   podWeight(card: CardDef): number {
     return (
       10 * card.manaValue +
       (this.commanderNames.includes(card.name) ? 30 : 0) +
-      (KEY_SPELLS[card.name] ?? 0)
+      (KEY_SPELLS[card.name] ?? 0) +
+      (this.podComboPieces.includes(card.name) ? COMBO_PIECE_WEIGHT : 0)
     );
   }
   /** How close we are to winning, 0 to 1 (decks override it): part of the threat the others see. */

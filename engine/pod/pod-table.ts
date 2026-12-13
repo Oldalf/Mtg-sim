@@ -79,6 +79,8 @@ export class PodTable {
   readonly outReason: string[];
   /** Players in the order they went out. */
   readonly outOrder: number[] = [];
+  /** The round each of them went out in (outOrder's order). */
+  readonly outRounds: number[] = [];
   /** threats[player] = how dangerous that player looks (Game.threat), refreshed before each turn. */
   readonly threats: number[];
   /** damageDealt[i][j] = life player i took off player j. */
@@ -248,6 +250,7 @@ export class PodTable {
       turn,
       how,
       out: this.outOrder,
+      outRound: this.outRounds,
       why: this.outReason,
       seat: this.seatOf,
       firstDeckSeenByTurn4: this.spec.rank
@@ -388,6 +391,7 @@ export class PodTable {
     if (!this.isAlive[player]) return;
     this.isAlive[player] = false;
     this.outOrder.push(player);
+    this.outRounds.push(this.round);
     this.outReason[player] = reason;
     this.endGoadsBy(player);
     this.endEffectsUntilNextTurnOf(player);

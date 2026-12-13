@@ -32,6 +32,7 @@ const COMBO_PIECE_HELD_VALUE = 60;
 export class KefkaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
+  override readonly podComboPieces = [...COMBO_PIECES, ...BREACH_LOOP_PIECES];
   /** How the winning Thassa's Oracle entered: cast from hand, Reanimate, or escaped with Underworld Breach. A pod
    *  counters that spell (winAttempt). */
   oracleCameBy: 'cast' | 'reanimate' | 'escape' = 'cast';

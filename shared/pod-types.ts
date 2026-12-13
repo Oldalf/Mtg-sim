@@ -34,6 +34,7 @@ export interface PodGame extends PodStats {
   how: string; // "last standing" | "declared" (a combo / kill line / the deck's own win rule)
   why: string[]; // why[i] = how deck i was eliminated ("" = it wasn't): life | commander | poison | decked
   out: number[]; // players eliminated, in order
+  outRound: number[]; // outRound[i] = the round out[i] was eliminated in
   seat: number[]; // seat[i] = the seat (0 = first to play) of deck i
   /** With PodSpec.rank: the cards the first deck had seen by the end of its fourth turn (null: the game ended before). */
   firstDeckSeenByTurn4?: string[] | null;

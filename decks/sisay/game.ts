@@ -71,6 +71,7 @@ const SISAY_POWER_VALUE = 40;
 export class SisayGame extends CreatureDeckGame {
   override colors = ['W', 'U', 'B', 'R', 'G'];
   readonly values = VALUE;
+  override readonly podComboPieces = [...COMBO_PIECES];
 
   /** A discard (The Queen of Dale's recruit, Gran-Gran's loot) keeps the pieces of the win, and the counterspells:
    *  worthless to a goldfish, but the second number is the win while holding one. */

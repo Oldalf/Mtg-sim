@@ -33,6 +33,11 @@ const CREATURES_FOR_CRADLE = 3;
 export class KinnanGame extends CreatureDeckGame {
   override colors = ['G', 'U'];
   readonly values = VALUE;
+  override readonly podComboPieces = [
+    DEADEYE_NAVIGATOR,
+    GREAT_OAK_GUARDIAN,
+    BIOMANCERS_FAMILIAR,
+  ];
 
   kinnan(): Permanent | null {
     return this.findPermanent(KINNAN);
