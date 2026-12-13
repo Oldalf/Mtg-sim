@@ -49,6 +49,18 @@ export const FILTER_COLOURS: Record<string, [string, string]> = {
 export const isFilterKind = (kind: string | null): boolean =>
   kind !== null && kind in FILTER_COLOURS;
 
+/** The kind of "add N mana in any combination of these colours" (Vivi Ornitier: 'UR*3' is three of {U} and/or {R}). */
+export const colourCombinationKind = (colours: string, count: number): string =>
+  `${colours}*${count}`;
+
+/** The colours and the mana count of a colour-combination kind, or null for another kind. */
+export function parseColourCombinationKind(
+  kind: string,
+): { colours: string; count: number } | null {
+  const match = /^([WUBRG]+)\*(\d+)$/.exec(kind);
+  return match ? { colours: match[1], count: parseInt(match[2], 10) } : null;
+}
+
 export const LANDS: Record<string, LandInfo> = {
   Island: { mana: 'U', island: true, basic: true },
   Swamp: { mana: 'B', swamp: true, basic: true },

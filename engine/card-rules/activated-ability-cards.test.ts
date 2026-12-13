@@ -444,6 +444,22 @@ export function runActivatedAbilityCardTests(
   {
     const game = newGame(allDecks);
     putLands(game, 'Island', 2);
+    putOnBattlefield(game, UNDERWORLD_BREACH);
+    const vivi = putOnBattlefield(game, 'Vivi Ornitier');
+    const brainFreeze = C.get('Brain Freeze');
+    game.graveyard = [brainFreeze, ...cardsNamed('Swamp', 3)];
+    const lifeBefore = game.life[0];
+    castWithBreachEscape(game, brainFreeze);
+    check(
+      'Underworld Breach: an escaped spell is cast, so Vivi Ornitier pings each opponent and grows',
+      [lifeBefore - game.life[0], vivi.counters],
+      [1, 1],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 2);
     const breach = putOnBattlefield(game, UNDERWORLD_BREACH);
     const diamond = C.get("Lion's Eye Diamond");
     game.graveyard = [diamond, ...cardsNamed('Swamp', 3)];

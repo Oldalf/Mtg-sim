@@ -5,7 +5,11 @@
  * sources one by one: which to tap, and for a source of more than one colour which colour it makes. It stops at
  * the first way that pays, and gives up after a fixed number of tries.
  */
-import { FILTER_COLOURS, isFilterKind } from '../cards/card-facts';
+import {
+  FILTER_COLOURS,
+  isFilterKind,
+  parseColourCombinationKind,
+} from '../cards/card-facts';
 import { Cost } from '../cards/cards';
 import * as C from '../cards/cards';
 import type { GameCore } from './game-core';
@@ -63,6 +67,8 @@ export function canMake(
   if (isFilterKind(kind)) return FILTER_COLOURS[kind].includes(colour);
   if (kind === 'GU') return colour === 'G' || colour === 'U';
   if (/^A\d+$/.test(kind) || kind === 'AA') return true;
+  const combination = parseColourCombinationKind(kind);
+  if (combination) return combination.colours.includes(colour);
   if (kind.startsWith('+')) return kind.includes(colour);
   return kind.includes('/') && kind.includes(colour);
 }
@@ -75,6 +81,8 @@ function manaOf(game: GameCore<unknown>, permanent: Permanent): number {
     mana = 2;
   else if (/^[CA]\d+$/.test(kind)) mana = parseInt(kind.slice(1), 10);
   else if (kind.startsWith('+')) mana = kind.length - 1;
+  else if (parseColourCombinationKind(kind))
+    mana = parseColourCombinationKind(kind)!.count;
   if (permanent.land !== null) {
     if (game.islandTyped(permanent)) mana += game.highTidesThisTurn;
     if (game.swampTyped(permanent)) mana += game.muck;

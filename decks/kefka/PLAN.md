@@ -71,6 +71,10 @@ What the pod logs showed:
 - "Out first" (65%) is mostly not Kefka dying early: when Sisay's Mount Doom loop kills the table at once, the first player listed counts as out first. Kefka goes out alone before the game ends in about 36 of 400 games (9%). Fixed: "out first" now counts only a player out in a round before the game ended (Kefka about 5-8%).
 - Sisay wins 43-46%; its kill is an ability loop (Mount Doom, Emiel), so Kefka's counterspells can't answer it; only its removal (Snap, Chain of Vapor) or countering the setup creatures could. Done (Pontus, 2026-12-13): each cEDH deck names its combo pieces (`podComboPieces`), +50 counter weight (`engine/game/game.ts`). Pod 1,000 games, bonus 0 -> 50: Brigid's pieces countered 0.05 -> 0.14 a game (its stopped attempts 24% -> 15%), Kefka 25.0 -> 25.0%, Sisay 44.2 -> 45.9%, Etali 15.6 -> 15.8%, Brigid 14.4 -> 12.4% (0, 30, 50, 70 all within noise). Sisay's pieces come in by Sisay's ability (not cast), so counterspells can't stop them; Sisay herself as a piece did nothing (she is cast again from the command zone).
 
+## Task 2 part 3 (2026-12-13): Vivi Ornitier and Necropotence
+
+- Vivi Ornitier (engine, `cast-triggers.ts`): {0} makes X mana of {U} and/or {R} (X her power), in our turn, once a turn (she is tapped as the marker), the turn she enters too; the payment taps her last. A new mana kind, 'UR*3' (`colourCombinationKind`), so she never pays {B}. Her ping already counted, also for spells escaped with Breach (win line 3 needs nothing more). Goldfish 500: by turn 10 91.6% -> 92.6%, average 6.51 -> 6.53 (noise). Pod `kefka sisay etali brigid -n 1000`: Kefka 25.0% -> 25.5%, Sisay 45.9% -> 45.8%, Etali 15.8% -> 15.9%, Brigid 12.4% -> 11.9% (noise). Azula plays her too.
+
 ## Open
 
 What the primer adds for the rest of task 2 (2026-12-13):

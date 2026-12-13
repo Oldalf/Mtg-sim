@@ -84,6 +84,17 @@ function extraRank(short: string, sourceKind: string): number | null {
       return sourceKind.includes('U') || sourceKind.includes('B') ? 2.4 : null;
     return sourceKind.includes(short) ? 2.4 : null;
   }
+  const combination = Facts.parseColourCombinationKind(sourceKind);
+  if (combination) {
+    // Vivi Ornitier: tapped after every other source (she grows with each spell cast before)
+    if (short === 'N') return 8;
+    if (short === 'H')
+      return combination.colours.includes('U') ||
+        combination.colours.includes('B')
+        ? 3.5
+        : null;
+    return combination.colours.includes(short) ? 3.5 : null;
+  }
   if (sourceKind === 'GU')
     return short === 'G' || short === 'U' ? 1 : short === 'N' ? 5 : null; // Simic Growth Chamber: both
   if (sourceKind === 'AA')
@@ -499,7 +510,13 @@ export function tapForMana(
     pool.C += parseInt(sourceKind.slice(1), 10);
   else if (sourceKind !== null && /^A\d+$/.test(sourceKind))
     addManaOfAnyColours(game, parseInt(sourceKind.slice(1), 10), short);
-  else if (sourceKind !== null && sourceKind.startsWith('+'))
+  else if (
+    sourceKind !== null &&
+    Facts.parseColourCombinationKind(sourceKind)
+  ) {
+    const { colours, count } = Facts.parseColourCombinationKind(sourceKind)!;
+    addManaOfColourCombination(game, count, colours, short);
+  } else if (sourceKind !== null && sourceKind.startsWith('+'))
     for (const manaType of sourceKind.slice(1))
       pool[manaType as keyof ManaPool] += 1;
   else if (sourceKind !== null && sourceKind.includes('/')) {
@@ -560,6 +577,36 @@ function addManaOfAnyColours(
   }
   for (const colour of game.manaColoursToAdd(manaLeft))
     pool[colour as keyof ManaPool] += 1;
+}
+
+/** "Add N mana in any combination of these colours" (Vivi Ornitier): what the cost being paid needs first, then the
+ *  colours the deck wants (GameCore.manaColoursToAdd); a colour the source can't make becomes its first colour. */
+function addManaOfColourCombination(
+  game: GameCore,
+  count: number,
+  colours: string,
+  short: string,
+): void {
+  const pool = game.pool;
+  const makeableColour = (wanted: string) =>
+    colours.includes(wanted) ? wanted : colours[0];
+  let manaLeft = count;
+  if (COLOURS.includes(short)) {
+    pool[makeableColour(short) as keyof ManaPool] += 1;
+    manaLeft -= 1;
+  }
+  const payment = game.costBeingPaid;
+  while (manaLeft > 0 && payment) {
+    const stillShort = game.short(payment.cost, payment.isInstantOrSorcery);
+    if (stillShort === null) break;
+    const colour =
+      stillShort === 'H' ? 'U' : stillShort === 'N' ? colours[0] : stillShort;
+    if (!colours.includes(colour)) break; // another source pays that colour
+    pool[colour as keyof ManaPool] += 1;
+    manaLeft -= 1;
+  }
+  for (const colour of game.manaColoursToAdd(manaLeft))
+    pool[makeableColour(colour) as keyof ManaPool] += 1;
 }
 
 /** High Tide's {U} for a tapped Island and Bubbling Muck's {B} for a tapped Swamp. */

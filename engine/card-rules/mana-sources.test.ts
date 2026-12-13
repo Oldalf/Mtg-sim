@@ -437,6 +437,34 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = newGame(allDecks);
+    game.colors = ['U', 'B', 'R'];
+    const vivi = putOnBattlefield(game, 'Vivi Ornitier');
+    vivi.sick = true;
+    const kindAtPowerZero = game.manaSourceKind(vivi);
+    game.addCounters(vivi, 2);
+    const paysBlack = game.canPay(Cost.parse('{B}'));
+    const kindInOpponentsTurn = (() => {
+      game.isInOpponentsTurn = true;
+      const kind = game.manaSourceKind(vivi);
+      game.isInOpponentsTurn = false;
+      return kind;
+    })();
+    const paidBlueAndRed = pays(game, '{U}{R}');
+    check(
+      "Vivi Ornitier: no mana at power 0; at power 2 (the turn she entered) {U}{R}, tapped as the once-a-turn marker, never {B}, not in an opponent's turn",
+      [
+        kindAtPowerZero,
+        paysBlack,
+        kindInOpponentsTurn,
+        paidBlueAndRed,
+        vivi.tapped,
+      ],
+      [null, false, null, true, true],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

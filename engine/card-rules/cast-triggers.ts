@@ -4,6 +4,7 @@
  * Adventurer; Gale's "from your hand" (onWeCastInstantOrSorceryFromHand). What a blink or a bounce takes is the
  * deck's choice (blinkValue, creatureToBlinkUntilNextEndStep, the pod's snipe).
  */
+import { colourCombinationKind } from '../cards/card-facts';
 import { FLYING_SPIRIT } from '../cards/tokens';
 import type { Answer } from '../game/answers';
 import { bestCreatureToBlink, blink } from '../game/blink';
@@ -56,7 +57,16 @@ export const CAST_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Vivi Ornitier'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its {0} mana ability isn't modelled.
+    // {0}: X mana in any combination of {U} and/or {R}, X her power; only in our turn, once each turn. No {T}: she
+    // makes it the turn she enters. She is tapped as the marker of the use (a test payment's snapshot restores it;
+    // the turn's once-each-turn list it would not). The payment taps her last: she grows with each spell cast before.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: an untap effect on her gives a second use this turn.
+    manaSourceKind(game, vivi) {
+      const power = game.power(vivi);
+      if (power <= 0 || !game.isOurTurn()) return null;
+      return colourCombinationKind('UR', power);
+    },
+    hasManaAbilityWithoutTap: true,
     onWeCastSpell(game, vivi, spell) {
       // a noncreature spell: a +1/+1 counter on Vivi, 1 damage to each opponent
       if (spell.isCreature) return;
