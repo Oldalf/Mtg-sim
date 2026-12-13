@@ -16,7 +16,7 @@ import {
   GREATER_GOOD,
   sacrificeToGreaterGood,
 } from '../../engine/game/card-draw';
-import { Permanent } from '../../engine/game/game-types';
+import { Permanent, TRIGGER } from '../../engine/game/game-types';
 
 export function playsOnOpponentsTurns(game: MerenGame): boolean {
   return game.config.opponents_turns !== 0;
@@ -38,8 +38,7 @@ function sacrificeSnake(game: MerenGame): boolean {
   if (!snake || !game.hasOutletNow()) return false;
   const isWorthSomething =
     game.isOnBattlefield(MEREN) ||
-    (game.isOnBattlefield('Morbid Opportunist') &&
-      !game.hasUsedOnceEachTurn('Morbid Opportunist'));
+    game.isLimitedAbilityLeft('Morbid Opportunist', TRIGGER);
   if (!isWorthSomething) return false;
   return game.sacrificeToOutlet(snake);
 }
@@ -82,7 +81,7 @@ export function keepsJunjiForOpponentsTurn(game: MerenGame): boolean {
   return (
     playsOnOpponentsTurns(game) &&
     game.isOnBattlefield('Twilight Diviner') &&
-    game.hasUsedOnceEachTurn('Twilight Diviner') &&
+    !game.isLimitedAbilityLeft('Twilight Diviner', TRIGGER) &&
     (game.graveyard.some((card) => card.name === GRAY_MERCHANT) ||
       game.isOnBattlefield(GRAY_MERCHANT))
   );

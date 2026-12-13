@@ -12,7 +12,7 @@ import * as Facts from '../cards/card-facts';
 import { Cost } from '../cards/cards';
 import { ELDRAZI_SPAWN, FOOD, TREASURE } from '../cards/tokens';
 import type { GameCore } from './game-core';
-import { ManaPool, Permanent } from './game-types';
+import { MANA_ABILITY, ManaPool, Permanent } from './game-types';
 import { isSourceOfClass } from './search-mana';
 import { rulesOf } from '../card-rules/card-rules';
 import {
@@ -176,7 +176,8 @@ export function manaSourceKindOf(
       return null;
     if (
       itsRules.manaAbilityUsesEachTurn !== undefined &&
-      permanent.usesThisTurn >= itsRules.manaAbilityUsesEachTurn
+      permanent.timesUsedThisTurn(MANA_ABILITY) >=
+        itsRules.manaAbilityUsesEachTurn
     )
       return null;
     // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
@@ -588,14 +589,17 @@ function addManaOfAnyColours(
  *  (Vivi Ornitier). */
 export function markManaSourceUsed(permanent: Permanent): void {
   if (rulesOf(permanent.card)?.manaAbilityUsesEachTurn !== undefined)
-    permanent.usesThisTurn += 1;
+    permanent.usesThisTurn.push(MANA_ABILITY);
   else permanent.tapped = true;
 }
 
 /** Undoes markManaSourceUsed (a payment that was only tried). */
 export function unmarkManaSourceUsed(permanent: Permanent): void {
   if (rulesOf(permanent.card)?.manaAbilityUsesEachTurn !== undefined)
-    permanent.usesThisTurn = Math.max(0, permanent.usesThisTurn - 1);
+    permanent.usesThisTurn.splice(
+      permanent.usesThisTurn.lastIndexOf(MANA_ABILITY),
+      1,
+    );
   else permanent.tapped = false;
 }
 

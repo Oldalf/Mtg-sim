@@ -244,7 +244,7 @@ import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-librar
 interface Snap {
   pool: ManaPool;
   tapped: boolean[];
-  usesThisTurn: number[];
+  usesThisTurn: string[][];
   paymentsLogged: number;
   myLife: number;
   died: boolean;
@@ -803,7 +803,9 @@ export abstract class GameCore<S = unknown> {
     return {
       pool: { ...this.pool },
       tapped: this.battlefield.map((permanent) => permanent.tapped),
-      usesThisTurn: this.battlefield.map((permanent) => permanent.usesThisTurn),
+      usesThisTurn: this.battlefield.map((permanent) =>
+        permanent.usesThisTurn.slice(),
+      ),
       paymentsLogged: this.paymentsForLog.length,
       myLife: this.myLife,
       died: this.died,
@@ -823,7 +825,7 @@ export abstract class GameCore<S = unknown> {
     );
     for (let i = 0; i < permanentCount; i++) {
       this.battlefield[i].tapped = snapshot.tapped[i];
-      this.battlefield[i].usesThisTurn = snapshot.usesThisTurn[i];
+      this.battlefield[i].usesThisTurn = snapshot.usesThisTurn[i].slice();
     }
     this.myLife = snapshot.myLife;
     this.died = snapshot.died;
@@ -1847,8 +1849,6 @@ export abstract class GameCore<S = unknown> {
   /** True while a sacrifice is resolving (for "whenever you sacrifice" triggers, Mayhem Devil, Carmen). */
   isSacrificing = false;
 
-  /** The "once each turn" triggers used this turn, by card name (startTurn clears it). */
-  onceEachTurnUsed: string[] = [];
   /** The order our triggers from these permanents resolve in, when they trigger at the same time (the controller's
    *  choice). Default: battlefield order. */
   orderSimultaneousTriggers(permanents: Permanent[]): Permanent[] {
@@ -2151,15 +2151,18 @@ export abstract class GameCore<S = unknown> {
     const mostLandsOfAnOpponent = this.turn + (this.turn >= 3 ? 1 : 0);
     return this.landsOnBattlefield().length < mostLandsOfAnOpponent;
   }
-  /** Has this card's "once each turn" trigger been used this turn? */
-  hasUsedOnceEachTurn(cardName: string): boolean {
-    return this.onceEachTurnUsed.includes(cardName);
+  /** Starts a turn's "once each turn" count afresh: each permanent's uses (Permanent.usesThisTurn). */
+  clearUsesThisTurn(): void {
+    for (const permanent of this.battlefield) permanent.usesThisTurn = [];
   }
-  /** Uses a card's "once each turn" trigger: true the first time this turn, false after. */
-  useOnceEachTurn(cardName: string): boolean {
-    if (this.onceEachTurnUsed.includes(cardName)) return false;
-    this.onceEachTurnUsed.push(cardName);
-    return true;
+  /** Is one of our permanents with this name still free to use this limited ability this turn (Twilight Diviner's
+   *  copy)? */
+  isLimitedAbilityLeft(cardName: string, ability: string): boolean {
+    return this.battlefield.some(
+      (permanent) =>
+        permanent.card.name === cardName &&
+        permanent.timesUsedThisTurn(ability) === 0,
+    );
   }
 
   /** Activates an ability of our permanent by its name (activated-abilities.ts): pays its costs and resolves it.
@@ -2572,7 +2575,7 @@ export abstract class GameCore<S = unknown> {
    *  step (Ob Nixilis, the Ascended), not the life we gained in ours. */
   startOfOtherPlayersTurn(): void {
     // "once each turn" is each player's turn (Twilight Diviner, Baron Bertram)
-    this.onceEachTurnUsed = [];
+    this.clearUsesThisTurn();
     this.creatureSpellsCastThisTurn = 0;
     this.instantsAndSorceriesCastThisTurn = 0;
     this.redManaKeptUntilEndOfTurn = 0;
@@ -2973,7 +2976,6 @@ export abstract class GameCore<S = unknown> {
     const maximumHandSize = this.maximumHandSize();
     if (this.hand.length > maximumHandSize)
       this.discard(this.hand.length - maximumHandSize);
-    for (const permanent of this.battlefield) permanent.usesThisTurn = 0;
   }
 
   /** Our maximum hand size at cleanup: none, twenty (Twenty-Toed Toad) or seven. */

@@ -252,10 +252,10 @@ export const BLINK_AND_DUNGEONS: CardRules[] = [
   {
     names: ['Genku, Future Shaper'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the token order is fixed (Fox, Moonfolk, Rat).
-    onAnotherOfOursLeaves(game, _permanent, left) {
+    onAnotherOfOursLeaves(game, genku, left) {
       if (left.token) return;
       for (const token of GENKU_TOKENS)
-        if (game.useOnceEachTurn(`Genku: ${token.name}`)) {
+        if (genku.useLimitedAbility(token.name)) {
           game.createTokens(token);
           return;
         }

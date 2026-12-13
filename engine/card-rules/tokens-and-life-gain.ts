@@ -20,6 +20,7 @@ import {
 import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import { TRIGGER } from '../game/game-types';
 import { fetchLand } from '../game/land-search';
 import type { ActivatedAbility, CardRules } from './card-rules';
 import { foodsToSacrifice } from './abilities';
@@ -354,7 +355,7 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
     onAnotherOfOursEnters(game, permanent, entered) {
       if (
         entered.card.types.has('artifact') &&
-        game.useOnceEachTurn(permanent.card.name)
+        permanent.useLimitedAbility(TRIGGER)
       )
         game.createTokens(LIFELINK_SOLDIER);
     },
@@ -390,11 +391,11 @@ export const TOKENS_AND_LIFE_GAIN: CardRules[] = [
   {
     names: ['Belladonna Took'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the modes come in a fixed order (life, a card, counters), one each turn.
-    onAnotherOfOursEnters(game, _permanent, entered) {
+    onAnotherOfOursEnters(game, belladonna, entered) {
       if (!entered.token) return;
-      if (game.useOnceEachTurn('Belladonna Took: life')) game.gainLife(1);
-      else if (game.useOnceEachTurn('Belladonna Took: draw')) game.draw(1);
-      else if (game.useOnceEachTurn('Belladonna Took: counters'))
+      if (belladonna.useLimitedAbility('life')) game.gainLife(1);
+      else if (belladonna.useLimitedAbility('draw')) game.draw(1);
+      else if (belladonna.useLimitedAbility('counters'))
         for (const creature of game.creatures()) game.addCounters(creature, 1);
     },
   },

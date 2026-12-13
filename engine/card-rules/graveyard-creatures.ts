@@ -10,6 +10,7 @@ import { Cost } from '../cards/cards';
 import { DEATHTOUCH_SNAKE, MOBILIZE_WARRIOR } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import { TRIGGER } from '../game/game-types';
 import { fetchLand } from '../game/land-search';
 import { creatureToSacrifice } from './abilities';
 
@@ -202,10 +203,10 @@ export const GRAVEYARD_CREATURES: CardRules[] = [
     onEnter(game) {
       game.scry(2, true); // surveil 2
     },
-    onAnotherOfOursEnters(game, permanent, entered, from) {
+    onAnotherOfOursEnters(game, diviner, entered, from) {
       // a creature of ours entered from a graveyard: a token copy of it (once each turn)
       if (from !== 'graveyard' || !entered.card.isCreature) return;
-      if (!game.useOnceEachTurn('Twilight Diviner')) return;
+      if (!diviner.useLimitedAbility(TRIGGER)) return;
       game.say('  Twilight Diviner copies', entered.card);
       game.enter(entered.card, 'token', { token: true });
     },

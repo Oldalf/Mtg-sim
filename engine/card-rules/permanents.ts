@@ -16,6 +16,7 @@ import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
 import { Cost } from '../cards/cards';
 import type { Permanent } from '../game/game-types';
+import { TRIGGER } from '../game/game-types';
 import { corpseAugurDies, CORPSE_AUGUR } from '../game/card-draw';
 import { fetchLand } from '../game/land-search';
 import { firstMax, firstMin } from '../util/lists';
@@ -289,10 +290,10 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Welcoming Vampire'],
-    onAnotherOfOursEnters(game, _permanent, entered) {
+    onAnotherOfOursEnters(game, vampire, entered) {
       // another creature with power 2 or less enters: draw a card (once each turn)
       if (!entered.card.isCreature || game.power(entered) > 2) return;
-      if (game.useOnceEachTurn('Welcoming Vampire')) game.draw(1);
+      if (vampire.useLimitedAbility(TRIGGER)) game.draw(1);
     },
   },
   {
@@ -309,11 +310,10 @@ export const PERMANENTS: CardRules[] = [
         },
       },
     ],
-    onAnotherOfOursEnters(game, _permanent, entered) {
+    onAnotherOfOursEnters(game, baron, entered) {
       // tokens enter: create a 1/1 lifelink Vampire (once each turn)
       if (!entered.token) return;
-      if (game.useOnceEachTurn('Baron Bertram Graywater'))
-        game.createTokens(LIFELINK_VAMPIRE);
+      if (baron.useLimitedAbility(TRIGGER)) game.createTokens(LIFELINK_VAMPIRE);
     },
   },
   {

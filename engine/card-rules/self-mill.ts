@@ -128,11 +128,11 @@ export const SELF_MILL: CardRules[] = [
     // one mode not chosen yet this turn (chooseMode)
     onCardsLeaveOurGraveyard(game, permanent) {
       const open = [JUDGMENT_DRAW, JUDGMENT_TREASURE, JUDGMENT_ZOMBIE].filter(
-        (mode) => !game.onceEachTurnUsed.includes(mode),
+        (mode) => permanent.timesUsedThisTurn(mode) === 0,
       );
       if (!open.length) return;
       const mode = game.chooseMode(permanent.card, open);
-      game.useOnceEachTurn(mode);
+      permanent.useLimitedAbility(mode);
       if (mode === JUDGMENT_DRAW) game.draw(1);
       else if (mode === JUDGMENT_TREASURE) game.createTokens(TREASURE);
       else game.createTokens(ZOMBIE_DRUID);

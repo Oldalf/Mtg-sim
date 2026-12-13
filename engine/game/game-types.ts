@@ -30,6 +30,11 @@ export interface DelayedTrigger {
   card: CardDef;
 }
 
+/** The key of a "this ability triggers only once each turn" trigger in Permanent.usesThisTurn. */
+export const TRIGGER = 'trigger';
+/** The key of a mana ability with a limit each turn (Vivi Ornitier) in Permanent.usesThisTurn. */
+export const MANA_ABILITY = 'mana';
+
 export class Permanent {
   tapped: boolean;
   sick: boolean;
@@ -38,9 +43,21 @@ export class Permanent {
   token = false;
   /** +1/+1 counters minus -1/-1 counters. */
   counters = 0;
-  /** How many times its ability with a limit each turn was used this turn ("activate only once each turn": Vivi
-   *  Ornitier's mana). The cleanup step sets it back to 0. */
-  usesThisTurn = 0;
+  /** Its abilities with a limit each turn used this turn, one entry for each use ("this ability triggers only once
+   *  each turn": TRIGGER; a mode's name; Vivi Ornitier's mana: MANA_ABILITY). Cleared as each turn begins
+   *  (GameCore.clearUsesThisTurn), right after the last turn's cleanup. */
+  usesThisTurn: string[] = [];
+  /** How many times this turn it used this ability. */
+  timesUsedThisTurn(ability: string): number {
+    return this.usesThisTurn.filter((used) => used === ability).length;
+  }
+  /** Uses an ability that is limited to `timesEachTurn` uses a turn: true if it was still free (it is used now), false
+   *  when the limit was reached. */
+  useLimitedAbility(ability: string, timesEachTurn = 1): boolean {
+    if (this.timesUsedThisTurn(ability) >= timesEachTurn) return false;
+    this.usesThisTurn.push(ability);
+    return true;
+  }
   /** Counters of another kind (quest counters: Airbender Ascension); unset until it gets one. */
   otherCounters?: number;
   /** Loyalty counters of a planeswalker (GameCore.putOntoBattlefield gives it its starting loyalty); unset for
@@ -113,7 +130,7 @@ export class Permanent {
     permanent.transformed = this.transformed;
     permanent.token = this.token;
     permanent.counters = this.counters;
-    permanent.usesThisTurn = this.usesThisTurn;
+    permanent.usesThisTurn = this.usesThisTurn.slice();
     if (this.otherCounters !== undefined)
       permanent.otherCounters = this.otherCounters;
     if (this.loyalty !== undefined) permanent.loyalty = this.loyalty;

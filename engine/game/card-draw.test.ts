@@ -286,6 +286,34 @@ export function runCardDrawTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Welcoming Vampire');
+    putOnBattlefield(game, 'Welcoming Vampire');
+    game.enter(C.get('Llanowar Elves'));
+    game.enter(C.get('Llanowar Elves'));
+    const drawnThisTurn = game.hand.length;
+    game.clearUsesThisTurn();
+    game.enter(C.get('Llanowar Elves'));
+    check(
+      'Welcoming Vampire: once each turn for each copy (two copies, two creatures: 2 cards), again the next turn',
+      [drawnThisTurn, game.hand.length],
+      [2, 4],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    const permanent = putOnBattlefield(game, 'Welcoming Vampire');
+    const snapshot = game.takeSnapshot();
+    const uses = [1, 2, 3].map(() => permanent.useLimitedAbility('twice', 2));
+    game.restore(snapshot);
+    check(
+      'a limited ability: twice each turn allows two uses; a snapshot undoes them',
+      [uses, permanent.timesUsedThisTurn('twice')],
+      [[true, true, false], 0],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]) => [
       label,

@@ -7,6 +7,7 @@
  *     under our control. We lose 2 life.
  * Both are scored in battlefield-value points (cards.ts VALUE) and the higher one is taken.
  */
+import { TRIGGER } from '../../engine/game/game-types';
 import { ENTER_AGAIN } from './cards';
 import type { MerenGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
@@ -33,10 +34,7 @@ export function junjiTargetWorth(game: MerenGame, card: CardDef): number {
   const isOurs = !game.inArena() || game.graveyard.includes(card);
   let worth = game.battlefieldValue(card);
   if (isOurs && ENTER_AGAIN.has(card.name)) worth += ENTER_TRIGGER_WORTH;
-  if (
-    game.isOnBattlefield('Twilight Diviner') &&
-    !game.hasUsedOnceEachTurn('Twilight Diviner')
-  )
+  if (game.isLimitedAbilityLeft('Twilight Diviner', TRIGGER))
     worth *= DIVINER_COPY_FACTOR;
   if (game.myLife <= LOW_LIFE) worth -= LOW_LIFE_COST;
   return worth;

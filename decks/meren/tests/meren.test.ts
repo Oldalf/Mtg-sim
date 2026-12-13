@@ -6,7 +6,7 @@ import { CFG } from '../config';
 import { MerenGame } from '../game';
 import { buildCandidates } from '../candidates';
 import { TREASURE } from '../../../engine/cards/tokens';
-import { Arena } from '../../../engine/game/game-types';
+import { Arena, TRIGGER } from '../../../engine/game/game-types';
 import { playGoldfishOpponentsTurns } from '../../../engine/game/turn';
 import { GRAY_MERCHANT, MEREN, TOKENS } from '../cards';
 import {
@@ -550,7 +550,7 @@ function checkOpponentsTurns(check: Check): void {
   // fresh in this one) copies it. The copy enters before the drains resolve: devotion 6 (two Gray Merchants 4, Diviner 1,
   // Seer 1) for each drain.
   game = board([JUNJI, 'Twilight Diviner', 'Viscera Seer', GRAY_MERCHANT]);
-  game.useOnceEachTurn('Twilight Diviner');
+  game.findPermanent('Twilight Diviner')!.useLimitedAbility(TRIGGER);
   game.startOfOtherPlayersTurn();
   game.opponentUpkeep();
   game.opponentEndStep();
@@ -570,7 +570,7 @@ function checkOpponentsTurns(check: Check): void {
     [],
     [GRAY_MERCHANT],
   );
-  game.useOnceEachTurn('Twilight Diviner');
+  game.findPermanent('Twilight Diviner')!.useLimitedAbility(TRIGGER);
   game.endStep();
   check(
     "... and kept at our end step when Diviner's copy is used up this turn",

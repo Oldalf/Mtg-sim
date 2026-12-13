@@ -7,6 +7,7 @@ import * as C from '../cards/cards';
 import { ELDRAZI_SPAWN, LIFELINK_VAMPIRE, TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import { TRIGGER } from '../game/game-types';
 import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
 
@@ -340,6 +341,5 @@ function isAnotherCreature(permanent: Permanent, dead: Permanent): boolean {
 
 /** "Draw a card; this ability triggers only once each turn" (Morbid Opportunist). */
 function drawOnceEachTurn(game: GameCore, permanent: Permanent): void {
-  if (game.useOnceEachTurn(permanent.card.name))
-    game.draw(1, permanent.card.name);
+  if (permanent.useLimitedAbility(TRIGGER)) game.draw(1, permanent.card.name);
 }
