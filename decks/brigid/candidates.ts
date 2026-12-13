@@ -157,12 +157,22 @@ function addXSearch(game: BrigidGame, card: CardDef, add: AddCandidate): void {
   const { isGreenOnly, score } = X_SEARCHES[card.name];
   const cost = game.effectiveCost(card);
   const largestX = largestPayableX(game, cost);
+  const canFind = (candidate: CardDef) =>
+    candidate.isCreature &&
+    candidate.manaValue > 0 &&
+    (!isGreenOnly || coloursOf(candidate).includes('G'));
+  // a missing piece it could find for more mana: wait for that mana rather than fetch something smaller now
+  const missingPiece = endlessManaLoop(game)
+    ? null
+    : game.wantedPiece(
+        game.library.filter(
+          (candidate) =>
+            canFind(candidate) && candidate.name !== WALKING_BALLISTA,
+        ),
+      );
+  if (missingPiece && missingPiece.manaValue > largestX) return;
   const findable = game.library.filter(
-    (candidate) =>
-      candidate.isCreature &&
-      candidate.manaValue <= largestX &&
-      candidate.manaValue > 0 &&
-      (!isGreenOnly || coloursOf(candidate).includes('G')),
+    (candidate) => canFind(candidate) && candidate.manaValue <= largestX,
   );
   if (!findable.length) return;
   const target = game.cardToPutOntoBattlefieldFromLibrary(findable, card);

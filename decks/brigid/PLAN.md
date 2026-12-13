@@ -50,6 +50,8 @@ Goldfish 1,000 games: 264 had endless mana, 161 of them never won (157 with Walk
 - Left in the 78: Seedcradle Witch out with no way to the Ballista (19: endless +3/+3 and an attack would win), Eternal Witness + Emiel regrowing a tutor (9).
 - The 334 games with no endless mana and no win: Umbral Mantle and Staff of Domination stay in the library in 330 (Stoneforge Mystic, out in 64, had no rule); Emiel out without Bell-Ringer or Hyrax in 127, Hyrax without Emiel in 76; Finale held in hand in 49.
 - Step 2: Stoneforge Mystic finds an Equipment (engine rule; its put-onto-the-battlefield ability is not modelled), so Umbral Mantle; Finale of Devastation fetches a missing creature piece before the loop. Goldfish 1,000: by turn 5 / 10: 25.2 / 58.8% -> 28.8 / 65.2%, average 6.35 -> 6.33; no endless mana and no win 334 -> 242; endless mana with no win 78 -> 106 (Finale is spent earlier; most of them have nothing that can reach the Ballista). Pod: Brigid 16.4% -> 19.1%.
+- Step 3: Green Sun's Zenith, Nature's Rhythm and Chord of Calling wait for the X that finds a missing piece instead of fetching a smaller creature now. Goldfish 1,000: by turn 5 / 10: 28.6 / 64.7% -> 30.5 / 66.3%. Pod: Brigid 19.4% -> 20.0%.
+- Checked, no change: a mulligan rule by mana sources (lands plus fast mana, as Sisay's) does no better than the default "keep 2 to 5 lands" (8,000 games: the best rule 67.4% by turn 10 against 66.4%, the first try 64.3%; noise about 1.6): no `mulligan.ts`. Brigid flips on turn 3 or 4 in most games; Gaea's Cradle and Crop Rotation work as they are. What is left of the slow games is the deck finding both halves of a loop (Emiel without Bell-Ringer or Hyrax, or the other way round).
 
 ## Task 3 part 4 (2026-12-13): protection in the pod
 

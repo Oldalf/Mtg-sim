@@ -445,5 +445,22 @@ export function runBrigidTests(): boolean {
       [[true, [WALKING_BALLISTA]], true, false],
     );
   }
+  {
+    // Nature's Rhythm waits for the X that finds the missing Hyrax Tower Scout (Emiel out) instead of fetching an elf
+    const rhythmOffered = (forestCount: number) => {
+      const game = emptyBoard(repeat('Forest', forestCount), [
+        'Llanowar Elves',
+        HYRAX_TOWER_SCOUT,
+      ]);
+      put(game, EMIEL);
+      game.hand = [C.get("Nature's Rhythm")];
+      return game.candidates(false).some((candidate) => candidate.score === 72);
+    };
+    check(
+      "Nature's Rhythm with Emiel out: not with 4 Forests (X = 2), cast with 5 (X = 3 for Hyrax)",
+      [rhythmOffered(4), rhythmOffered(5)],
+      [false, true],
+    );
+  }
   return allPassed;
 }
