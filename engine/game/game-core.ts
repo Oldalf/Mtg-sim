@@ -2713,6 +2713,13 @@ export abstract class GameCore<S = unknown> {
     return this.graveyard.length >= 7 ? 5 : 3;
   }
 
+  /** Rite of Flame: {R}{R}, and {R} more for each Rite of Flame in our graveyard. */
+  riteOfFlameMana(): number {
+    return (
+      2 + this.graveyard.filter((card) => card.name === 'Rite of Flame').length
+    );
+  }
+
   /** Drain Power: a goldfish opponent has about one land per turn, and part of them (config.opp_lands_untapped,
    *  rounded down) is still untapped during our turn. */
   drainPowerMana(): number {

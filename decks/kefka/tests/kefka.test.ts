@@ -7,6 +7,7 @@ import { Rng } from '../../../engine/util/rng';
 import {
   DEMONIC_CONSULTATION,
   KEFKA,
+  REANIMATE,
   TAINTED_PACT,
   THASSAS_ORACLE,
 } from '../cards';
@@ -277,6 +278,65 @@ export function runKefkaTests(): boolean {
       'A tutor takes the missing piece first (Oracle), then the exiler, then protection',
       [target(noPieces), target(onlyOracle), target(bothPieces)],
       [THASSAS_ORACLE, DEMONIC_CONSULTATION, 'Force of Will'],
+    );
+  }
+  {
+    const game = board([], [THASSAS_ORACLE], undefined, [
+      DEMONIC_CONSULTATION,
+      'Force of Will',
+    ]);
+    check(
+      "A search that can't find Thassa's Oracle (Mystical Tutor) takes the exiler, not protection",
+      game.tutorTarget((card) => card.isInstantOrSorcery, true)?.name,
+      DEMONIC_CONSULTATION,
+    );
+  }
+  {
+    const game = board([], [], undefined, [
+      THASSAS_ORACLE,
+      DEMONIC_CONSULTATION,
+      TAINTED_PACT,
+      'Force of Will',
+      'Sol Ring',
+    ]);
+    const { searched, toGraveyard } = game.giftsUngivenPile();
+    const names = (cards: CardDef[]) => cards.map((card) => card.name).sort();
+    check(
+      "Gifts Ungiven never offers Thassa's Oracle; the opponent bins the two exilers",
+      [names(searched).includes(THASSAS_ORACLE), names(toGraveyard)],
+      [false, [DEMONIC_CONSULTATION, TAINTED_PACT].sort()],
+    );
+  }
+  {
+    const game = board(
+      [],
+      [DEMONIC_CONSULTATION, REANIMATE],
+      ['Swamp', 'Swamp'],
+    );
+    game.graveyard.push(C.get(THASSAS_ORACLE));
+    game.develop();
+    check(
+      "Thassa's Oracle in the graveyard: Demonic Consultation, then Reanimate on the Oracle wins",
+      [game.wonTheGameBy, game.winAttempt()?.spells],
+      ['Oracle', [REANIMATE]],
+    );
+  }
+  {
+    const game = board(['The One Ring'], []);
+    game.develop();
+    check(
+      'The AI taps The One Ring to draw (a burden counter, one card)',
+      [game.hand.length, game.findPermanent('The One Ring')?.otherCounters],
+      [1, 1],
+    );
+  }
+  {
+    const game = board([], ['Dark Ritual', 'Rite of Flame'], ['Swamp']);
+    game.develop();
+    check(
+      'The AI casts no ritual with nothing to pay for',
+      game.hand.length,
+      2,
     );
   }
   {

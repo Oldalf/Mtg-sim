@@ -30,10 +30,7 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     // its owner, and this one is not in the graveyard yet)
     names: ['Rite of Flame'],
     resolve(game) {
-      const ritesInOurGraveyard = game.graveyard.filter(
-        (card) => card.name === 'Rite of Flame',
-      ).length;
-      game.pool.R += 2 + ritesInOurGraveyard;
+      game.pool.R += game.riteOfFlameMana();
     },
   },
   {

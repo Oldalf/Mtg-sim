@@ -78,7 +78,8 @@ export function ritualCandidatesThatHelp(
       cardName !== 'High Tide' &&
       cardName !== 'Cabal Ritual' &&
       cardName !== 'Drain Power' &&
-      cardName !== 'Energy Tap'
+      cardName !== 'Energy Tap' &&
+      cardName !== 'Rite of Flame'
     )
       continue;
     if (affordableBest === null) affordableBest = bestAffordable();
@@ -91,6 +92,8 @@ export function ritualCandidatesThatHelp(
     else if (cardName === 'High Tide') game.highTidesThisTurn += 1;
     else if (cardName === 'Cabal Ritual') game.pool.B += game.cabalMana();
     else if (cardName === 'Drain Power') game.pool.C += game.drainPowerMana();
+    else if (cardName === 'Rite of Flame')
+      game.pool.R += game.riteOfFlameMana();
     else game.pool.C += game.energyTapTarget()?.card.manaValue ?? 0;
     const gain = bestAffordable();
     const playsWithRitual = severalPlays

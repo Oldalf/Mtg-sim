@@ -2,9 +2,12 @@
 import * as C from '../../engine/cards/cards';
 
 export const KEFKA = 'Kefka, Court Mage';
+export const THE_ONE_RING = 'The One Ring';
 export const THASSAS_ORACLE = "Thassa's Oracle";
 export const DEMONIC_CONSULTATION = 'Demonic Consultation';
 export const TAINTED_PACT = 'Tainted Pact';
+/** Reanimate brings Thassa's Oracle back when it was binned or discarded. */
+export const REANIMATE = 'Reanimate';
 
 /** The two spells that exile the library, the cheaper first: then Thassa's Oracle wins. */
 export const LIBRARY_EXILERS = [DEMONIC_CONSULTATION, TAINTED_PACT];
@@ -71,7 +74,7 @@ export const HOLD = new Set<string>([
   'Snap',
   'Chain of Vapor',
   "An Offer You Can't Refuse",
-  'Sink into Stupor // Soporific Springs',
+  'Sink into Stupor',
   'Redirect Lightning',
   'Hexing Squelcher',
   'Orcish Bowmasters',
@@ -85,7 +88,6 @@ export const HOLD = new Set<string>([
   "Lion's Eye Diamond",
   'Brain Freeze',
   'Necropotence',
-  'Rite of Flame',
 ]);
 
 // (not the rocks: the engine finds a rock by its text only when no deck claims the card)

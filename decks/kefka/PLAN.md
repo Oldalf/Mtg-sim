@@ -24,7 +24,12 @@ Kefka makes every player discard each time he enters or attacks and draws us a c
 - Kefka's {8}: transforms him (5/7; whenever an opponent loses life on our turn we draw that many cards, mandatory). The AI uses it in main phase 2 only with 8 spare mana and at least 50 cards left in the library (the draw can deck us). The sacrifice (each opponent sacrifices a permanent) is not modelled.
 - The kill order: one candidate casts the exiler and then Thassa's Oracle, planned with the mana for both ({B}{U}{U} or {1}{B}{U}{U}; rituals and rocks may help to pay). Oracle alone is cast when its devotion (its own {U}{U} too) covers the library. A pod only goes for it when we hold a counterspell we can pay for, or no opponent holds more than one card (Kefka strips them); a goldfish game always goes.
 - A pod answers the win at the declaration: `winAttempt()` names Thassa's Oracle as the spell to counter (removal does nothing: the trigger is already on the stack), backup = the counterspells we can still cast. A countered Oracle goes to the graveyard, the library stays exiled and we are decked at our next draw (that is the real risk of the line). A counter aimed at Consultation or Pact is not modelled separately.
-- Tutors: `tutorTarget` takes Thassa's Oracle if missing, then the cheaper exiler, then a counterspell if we hold none. Gamble is cast with a piece in hand only from 5 cards in hand (its discard is random).
+- Tutors: `tutorTarget` takes Thassa's Oracle if missing, then the cheaper exiler (also when the search can't find the Oracle: Mystical Tutor), then a counterspell if we hold none. Gamble is cast only from 5 cards in hand, Gamble counted (its random discard can hit the card found).
+- Gifts Ungiven: the opponent bins the two cards that hurt us most (the combo pieces first), so no pile of four can promise a piece; the AI never offers Thassa's Oracle and Gifts is a value card (`giftsUngivenPile`). Before this the opponent binned the Oracle in 33 of 500 games.
+- Reanimate: with Thassa's Oracle in our graveyard (binned, discarded), the exiler and then Reanimate on the Oracle wins (its enter trigger); Reanimate is kept for that and never discarded. A pod counters Reanimate then.
+- The One Ring: tapped to draw until 4 burden counters (as Etali).
+- The rituals (Dark Ritual, Cabal Ritual, Rite of Flame) are the engine's: cast only when they pay for a better play (Rite of Flame joined the engine's rituals).
+- The planner's score (`positionValue`) adds 60 for each combo piece held (Thassa's Oracle or Reanimate for it, an exiler), so it tutors before it develops.
 - `podClose()`: 0.4 for each combo piece in hand (the others see it coming).
 
 ## How the AI plays
@@ -33,8 +38,8 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 
 ## Not modelled (played generically, or never cast)
 
-- Played generically (as a permanent or spell with no effect beyond its type and cost, so a body, a rock by its text, or nothing): Badlands and the other dual lands (read from their text), Cavern of Souls (no uncounterable Kefka), Defense Grid, Opposition Agent (a 3/2 body), Displacer Kitten (no blink), Gitaxian Probe (no draw), Grim Monolith, Mystic Remora and Rhystic Study (the engine's pod triggers), Professional Face-Breaker, Samut, Talisman of Creativity, The One Ring (no protection, no draw), Vivi Ornitier (no pings, no mana), Storm-Kiln Artist (no Treasures from spells beyond the engine), Faerie Mastermind, Ragavan, Valley Floodcaller, Wishclaw Talisman.
-- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze (win line 2), Necropotence, Rite of Flame, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
+- Played generically (as a permanent or spell with no effect beyond its type and cost, so a body, a rock by its text, or nothing): Badlands and the other dual lands (read from their text), Cavern of Souls (no uncounterable Kefka), Defense Grid, Opposition Agent (a 3/2 body), Displacer Kitten (no blink), Grim Monolith, Mystic Remora and Rhystic Study (the engine's pod triggers), Professional Face-Breaker, Samut, Talisman of Creativity, The One Ring (no protection), Vivi Ornitier (no pings, no mana), Storm-Kiln Artist (no Treasures from spells beyond the engine), Faerie Mastermind, Ragavan, Valley Floodcaller, Wishclaw Talisman.
+- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze (win line 2), Necropotence, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
 - Left for the fixing-up pass: win lines 2 and 3 (Breach + LED + Brain Freeze, Vivi damage), copying or blinking Thassa's Oracle (Kitten, Mockingbird, Image, Mech), stax (Opposition Agent, Defense Grid), Cavern of Souls for Kefka, Kefka's {8} sacrifice, the politics.
 - Scryfall's keyword list gives the front face of Kefka Flying; only the back face has it.
 
@@ -43,6 +48,12 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 - Goldfish (3 opponents, 200 games, `node dist/sim.js kefka -n 200`): win by turn 5 21.5%, turn 7 48%, turn 10 80%, average 6.8.
 - Pod with 3 goldfish decks (`pod kefka goldfish goldfish goldfish --set pod_race=true -n 300`): Kefka wins 90.0%, average round 7.5, 79% by round 10.
 - Pod `kefka sisay gale meren -n 200`: Kefka 26.0%, Sisay 48.5%, Gale 9.0%, Meren 16.5% (about +/-7 points). Kefka is out first in 61% of games (killed by life loss and attacks); 0.28 win attempts per game, 8.8% of them stopped.
+
+## Task 2 part 1 (2026-12-13): the slow games
+
+Goldfish, 500 games (`npm run sim -- kefka -n 500`), before and after: win by turn 5 23.4% -> 25.2%, turn 6 41.6% -> 45.2%, turn 10 84.6% -> 88.4%, average 6.62 -> 6.55; no win by turn 10 77 -> 58 games (Thassa's Oracle lost: 52 -> 13). Etali (Rite of Flame in the engine's rituals): within noise (500 games, at most 0.2 points).
+
+What the slow games showed: the turns go to gathering the two pieces (in 131 of the wins both were held the turn before); the colours (fast mana is colourless, the combo wants {B}{U}{U}) hold a few games a turn or two. Tried and dropped (2,000 games, within noise): a mulligan rule (3+ sources with a tutor, a piece or an engine), Kefka cast below a tutor for a missing piece. What is left is the win lines and engines the deck does not have yet (parts 2 and 3).
 
 ## Open
 

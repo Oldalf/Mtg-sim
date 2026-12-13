@@ -1,8 +1,8 @@
 /** Everything Kefka's AI may do now, with a score each (higher first). */
-import { COMBO_PIECES, HOLD, KEFKA, THASSAS_ORACLE, TUTORS } from './cards';
+import { COMBO_PIECES, HOLD, KEFKA, THE_ONE_RING, TUTORS } from './cards';
 import type { KefkaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
-import { REANIMATION_SPELLS } from '../../engine/cards/card-facts';
+import { REANIMATION_SPELLS, RITUALS } from '../../engine/cards/card-facts';
 import { Candidate } from '../../engine/game/game-types';
 import { devotionToBlue } from '../../engine/card-rules/library-combo';
 import { firstMin } from '../../engine/util/lists';
@@ -13,11 +13,16 @@ const COMBO_SCORE = 100;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
 const TUTOR_SCORE = 35;
 const KEFKA_TRANSFORM_SCORE = 45;
+/** The One Ring's draw costs no mana: early, so the cards drawn can still be played. */
+const THE_ONE_RING_SCORE = 90;
+/** The One Ring stops drawing at this many burden counters (1 + 2 + 3 + 4 cards drawn; then 4 life each upkeep). */
+const MOST_BURDEN_COUNTERS = 4;
 /** Kefka, Ruler of Ruin draws a card for each life an opponent loses on our turn, and the draw is not optional: the
  *  transform waits for this many cards in the library. */
 const LIBRARY_NEEDED_TO_TRANSFORM = 50;
-/** Gamble discards a random card: with a piece of the combo in hand, only when the hand is this big. */
-const HAND_SIZE_FOR_GAMBLE_WITH_A_PIECE = 5;
+/** Gamble discards a random card after it finds one: only from a hand this big (Gamble counted), so the card found
+ *  is lost one time in five at most. */
+const HAND_SIZE_FOR_GAMBLE = 5;
 
 type AddCandidate = (
   score: number,
@@ -42,12 +47,19 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
   addComboCandidates(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
-    if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
+    // (the rituals are the engine's: cast only when they pay for a play)
+    if (
+      seenNames.has(card.name) ||
+      card.land !== null ||
+      HOLD.has(card.name) ||
+      RITUALS.has(card.name)
+    )
       continue;
     seenNames.add(card.name);
     if (COMBO_PIECES.includes(card.name)) continue;
     addHandCardCandidate(game, card, add);
   }
+  addTheOneRingDraw(game, add);
   if (main2) addKefkaTransform(game, add);
   return candidates;
 }
@@ -55,6 +67,7 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
 /** The combo: the spell that exiles the library, then Thassa's Oracle, with the mana for both. Thassa's Oracle alone
  *  when our devotion to blue (its own {U}{U} too) covers the library. */
 function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
+  addReanimatedOracleCombo(game, add);
   const oracle = game.oracleInHand();
   if (!oracle) return;
   const oracleCost = game.effectiveCost(oracle);
@@ -66,6 +79,19 @@ function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
   add(COMBO_SCORE, game.effectiveCost(exiler).plus(oracleCost), true, () => {
     if (!game.castInstantOrSorcery(exiler)) return false;
     return game.castPerm(oracle);
+  });
+}
+
+/** Thassa's Oracle binned or discarded: the exiler, then Reanimate brings it back (its enter trigger wins). */
+function addReanimatedOracleCombo(game: KefkaGame, add: AddCandidate): void {
+  const reanimate = game.reanimateForOracle();
+  const exiler = game.libraryExilerInHand();
+  if (!reanimate || !exiler || !game.isSafeToGoForTheCombo()) return;
+  const cost = game.effectiveCost(exiler).plus(game.effectiveCost(reanimate));
+  add(COMBO_SCORE, cost, true, () => {
+    if (!game.castInstantOrSorcery(exiler)) return false;
+    game.oracleReanimated = true;
+    return game.castInstantOrSorcery(reanimate);
   });
 }
 
@@ -83,9 +109,8 @@ function addHandCardCandidate(
     if (card.name === 'Diabolic Intent' && !hasCreatureToSacrifice(game))
       return;
     if (card.name === 'Gamble' && !isGambleSafe(game)) return;
-    const isPieceMissing = !game.oracleInHand() || !game.libraryExilerInHand();
     add(
-      isPieceMissing ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE,
+      game.isComboPieceMissing() ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE,
       cost,
       true,
       cast,
@@ -94,6 +119,7 @@ function addHandCardCandidate(
   }
   // reanimation: only with a creature card in the graveyard worth it
   if (REANIMATION_SPELLS[card.name]) {
+    if (game.reanimateForOracle()) return; // kept for the combo
     const best = game.bestCreatureInGraveyard();
     if (best)
       add(
@@ -117,9 +143,9 @@ function addHandCardCandidate(
   );
 }
 
+/** Gamble's random discard may hit the card it found: only with a big enough hand. */
 function isGambleSafe(game: KefkaGame): boolean {
-  const hasPiece = game.oracleInHand() || game.libraryExilerInHand();
-  return !hasPiece || game.hand.length >= HAND_SIZE_FOR_GAMBLE_WITH_A_PIECE;
+  return game.hand.length >= HAND_SIZE_FOR_GAMBLE;
 }
 
 /** Diabolic Intent sacrifices the creature we want least: not Kefka, and not a creature worth more than a tutor. */
@@ -130,6 +156,16 @@ function hasCreatureToSacrifice(game: KefkaGame): boolean {
     game.battlefieldValue(creature.card),
   );
   return leastWanted.card.name !== KEFKA;
+}
+
+/** The One Ring: tap it to draw (one more card each time), until the burden's life loss at each upkeep would grow
+ *  past MOST_BURDEN_COUNTERS. */
+function addTheOneRingDraw(game: KefkaGame, add: AddCandidate): void {
+  const ring = game.findPermanent(THE_ONE_RING);
+  if (ring && !ring.tapped && (ring.otherCounters ?? 0) < MOST_BURDEN_COUNTERS)
+    add(THE_ONE_RING_SCORE, new Cost(), false, () =>
+      game.activateAbility(ring, 'draw'),
+    );
 }
 
 /** Second main phase, with eight mana spare: Kefka becomes Kefka, Ruler of Ruin. */

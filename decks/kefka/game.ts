@@ -12,6 +12,7 @@ import {
   COMBO_PIECES,
   COUNTERSPELLS,
   LIBRARY_EXILERS,
+  REANIMATE,
   THASSAS_ORACLE,
   VALUE,
 } from './cards';
@@ -22,9 +23,14 @@ import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Answer } from '../../engine/game/answers';
 import { firstMax } from '../../engine/util/lists';
 
+/** The planner's score for each piece of the combo held: above a creature on the battlefield (6 a power). */
+const COMBO_PIECE_HELD_VALUE = 60;
+
 export class KefkaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
+  /** The combo's Thassa's Oracle came back with Reanimate (a pod counters Reanimate then). */
+  oracleReanimated = false;
 
   // ================================================================ the combo
   /** The spell of the combo that exiles the library, in hand (the cheaper first), or null. */
@@ -38,6 +44,26 @@ export class KefkaGame extends CreatureDeckGame {
 
   oracleInHand(): CardDef | null {
     return this.hand.find((card) => card.name === THASSAS_ORACLE) ?? null;
+  }
+
+  /** Reanimate in hand while Thassa's Oracle is in our graveyard: Reanimate stands in for casting it. */
+  reanimateForOracle(): CardDef | null {
+    if (!this.graveyard.some((card) => card.name === THASSAS_ORACLE))
+      return null;
+    return this.hand.find((card) => card.name === REANIMATE) ?? null;
+  }
+
+  /** Thassa's Oracle in hand or on the battlefield, or Reanimate for it. */
+  hasOracle(): boolean {
+    return (
+      !!this.oracleInHand() ||
+      this.isOnBattlefield(THASSAS_ORACLE) ||
+      !!this.reanimateForOracle()
+    );
+  }
+
+  isComboPieceMissing(): boolean {
+    return !this.hasOracle() || !this.libraryExilerInHand();
   }
 
   /** The counterspells in hand we can pay for now: the backup of a win attempt. */
@@ -67,13 +93,44 @@ export class KefkaGame extends CreatureDeckGame {
   }
 
   // ================================================================ choices
-  /** The combo pieces are never discarded (Kefka makes us discard). */
+  /** The combo pieces (and Reanimate for a binned Oracle) are never discarded (Kefka makes us discard). */
   override discardValue(card: CardDef): number {
-    return COMBO_PIECES.includes(card.name)
+    const isKeptForTheCombo =
+      card.name === REANIMATE && !!this.reanimateForOracle();
+    return COMBO_PIECES.includes(card.name) || isKeptForTheCombo
       ? 500
       : COUNTERSPELLS.includes(card.name)
         ? 70
         : this.cardValue(card);
+  }
+
+  /** Reanimate takes Thassa's Oracle back above any other creature (it is only cast for it with the library gone:
+   *  candidates.ts). */
+  override reanimationValue(card: CardDef): number {
+    return card.name === THASSAS_ORACLE ? 1000 : super.reanimationValue(card);
+  }
+
+  /** Gifts Ungiven: the opponent bins the two cards that hurt us most (the combo pieces first), so Thassa's Oracle is
+   *  never one of the four; the rest are the cards tutorTarget wants. */
+  override giftsUngivenPile(): { searched: CardDef[]; toGraveyard: CardDef[] } {
+    const searched: CardDef[] = [];
+    for (let i = 0; i < 4; i++) {
+      const pickedNames = new Set(searched.map((card) => card.name));
+      const target = this.tutorTarget(
+        (card) => card.name !== THASSAS_ORACLE && !pickedNames.has(card.name),
+        false,
+      );
+      if (target === null) break;
+      searched.push(target);
+      this.takeCard(target, 'library');
+    }
+    const toGraveyard = searched
+      .slice()
+      .sort(
+        (first, second) => this.discardValue(second) - this.discardValue(first),
+      )
+      .slice(0, 2);
+    return { searched, toGraveyard };
   }
 
   /** The missing piece of the combo first (Thassa's Oracle, then the cheaper exiler), protection second (a counterspell
@@ -89,13 +146,10 @@ export class KefkaGame extends CreatureDeckGame {
       names
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
-    const hasOracle =
-      this.oracleInHand() || this.isOnBattlefield(THASSAS_ORACLE);
-    const missingPiece = !hasOracle
-      ? findable([THASSAS_ORACLE])
-      : !this.libraryExilerInHand()
-        ? findable(LIBRARY_EXILERS)
-        : undefined;
+    // (when this search can't find Thassa's Oracle, the exiler is the missing piece it can find)
+    const missingPiece =
+      (!this.hasOracle() ? findable([THASSAS_ORACLE]) : undefined) ??
+      (!this.libraryExilerInHand() ? findable(LIBRARY_EXILERS) : undefined);
     if (missingPiece) return missingPiece;
     if (!this.hand.some((card) => COUNTERSPELLS.includes(card.name))) {
       const protection = findable(COUNTERSPELLS);
@@ -121,16 +175,17 @@ export class KefkaGame extends CreatureDeckGame {
   override winAttempt(): WinAttempt | null {
     if (this.wonTheGameBy !== 'Oracle') return null;
     return {
-      spells: [THASSAS_ORACLE],
+      spells: [this.oracleReanimated ? REANIMATE : THASSAS_ORACLE],
       perms: [],
       backup: this.counterspellsWeCanCast().length,
     };
   }
 
-  /** The win was stopped: a countered Oracle never entered. Our library is gone: we lose at our next draw. */
+  /** The win was stopped: a countered Oracle (or Reanimate) never entered. Our library is gone: we lose at our next
+   *  draw. */
   override podLose(name: string, how: string, answer?: Answer): void {
     const oracle = this.findPermanent(THASSAS_ORACLE);
-    if (name === THASSAS_ORACLE && oracle) {
+    if ((name === THASSAS_ORACLE || name === REANIMATE) && oracle) {
       this.podRemove(oracle, 'destroy');
       return;
     }
@@ -145,6 +200,14 @@ export class KefkaGame extends CreatureDeckGame {
   }
 
   // ================================================================ the planner and the pod
+  /** The board's score, plus the combo pieces held: one is worth a tutor spent, both are a win next turn. */
+  override positionValue(): number {
+    let value = super.positionValue();
+    if (this.hasOracle()) value += COMBO_PIECE_HELD_VALUE;
+    if (this.libraryExilerInHand()) value += COMBO_PIECE_HELD_VALUE;
+    return value;
+  }
+
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
   }
