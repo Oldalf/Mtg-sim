@@ -1,5 +1,6 @@
 /** Everything Brigid's AI may do now, with a score each (higher first). */
 import {
+  BRIGID,
   CROP_ROTATION,
   FINALE_OF_DEVASTATION,
   GAEAS_CRADLE,
@@ -18,6 +19,11 @@ import type { BrigidGame } from './game';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import { isAttachedTo } from '../../engine/game/attachments';
+import {
+  abilityNamed,
+  canActivateAbility,
+} from '../../engine/game/activated-abilities';
+import { UNTAP_BY_RETURNING } from '../../engine/card-rules/untappers';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -43,6 +49,8 @@ const TUTORS = new Set([
   "Summoner's Pact",
   'Eldritch Evolution',
 ]);
+/** Untapping Brigid for a card we could not pay for: just below the combo and the Mantle's equip. */
+const UNTAP_BRIGID_SCORE = 97;
 /** Summoner's Pact is cast once we can pay its {2}{G}{G} at the next upkeep with mana to spare. */
 const MANA_SOURCES_FOR_PACT = 5;
 /** Crop Rotation finds Gaea's Cradle once this many creatures are out. */
@@ -72,6 +80,7 @@ export function buildCandidates(
     seenNames.add(card.name);
     addHandCardCandidate(game, card, add);
   }
+  addUntapBrigid(game, candidates, add);
   return candidates;
 }
 
@@ -80,6 +89,49 @@ function addComboStep(game: BrigidGame, add: AddCandidate): void {
   if (game.inRollout) return;
   const step = nextComboStep(game);
   if (step) add(COMBO_SCORE, new Cost(), false, step);
+}
+
+/** The once-a-turn untappers (Quirion Ranger, Scryb Ranger, Wirewood Symbiote): untap a tapped, flipped Brigid when
+ *  her mana (a {G} or {W} for each other creature, one fewer if the untapper returns a creature) lets us cast a
+ *  candidate we can't pay for now. Checked once the other candidates are in. */
+function addUntapBrigid(
+  game: BrigidGame,
+  candidates: Candidate[],
+  add: AddCandidate,
+): void {
+  const brigid = game.findPermanent(BRIGID);
+  if (!brigid?.transformed || !brigid.tapped) return;
+  const untapper = game.battlefield.find((permanent) => {
+    const ability = abilityNamed(permanent, UNTAP_BY_RETURNING);
+    return !!ability && canActivateAbility(game, permanent, ability, [brigid]);
+  });
+  if (!untapper) return;
+  const returnsACreature = untapper.card.name === 'Wirewood Symbiote';
+  const brigidMana = game.creatures().length - 1 - (returnsACreature ? 1 : 0);
+  const unaffordable = candidates.filter(
+    (candidate) =>
+      candidate.score > 0 &&
+      !game.canPay(candidate.cost, candidate.isInstantOrSorcery),
+  );
+  const isAffordableWithBrigid = (candidate: Candidate) => {
+    // her mana is all {G} or all {W} per tap; try each split of it
+    for (let white = 0; white <= brigidMana; white++) {
+      const snapshot = game.takeSnapshot();
+      game.pool.G += brigidMana - white;
+      game.pool.W += white;
+      const isAffordable = game.canPay(
+        candidate.cost,
+        candidate.isInstantOrSorcery,
+      );
+      game.restore(snapshot);
+      if (isAffordable) return true;
+    }
+    return false;
+  };
+  if (brigidMana > 0 && unaffordable.some(isAffordableWithBrigid))
+    add(UNTAP_BRIGID_SCORE, new Cost(), false, () =>
+      game.activateAbility(untapper, UNTAP_BY_RETURNING, [brigid]),
+    );
 }
 
 /** Equip {0}: Umbral Mantle goes onto Brigid. */

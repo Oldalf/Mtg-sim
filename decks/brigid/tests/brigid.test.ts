@@ -1,5 +1,6 @@
 /** Rules checks on hand-built boards. Run: npm run sim -- brigid --test */
 import { firstMainPhaseTriggers } from '../../../engine/card-rules/card-rules';
+import { UNTAP_BY_RETURNING } from '../../../engine/card-rules/untappers';
 import * as C from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
@@ -460,6 +461,23 @@ export function runBrigidTests(): boolean {
       "Nature's Rhythm with Emiel out: not with 4 Forests (X = 2), cast with 5 (X = 3 for Hyrax)",
       [rhythmOffered(4), rhythmOffered(5)],
       [false, true],
+    );
+  }
+  {
+    // Quirion Ranger: return a Forest (a tapped one first), untap Brigid; once each turn
+    const { game, brigid } = comboBoard([]);
+    const ranger = put(game, 'Quirion Ranger');
+    put(game, 'Forest');
+    const tappedForest = put(game, 'Forest');
+    tappedForest.tapped = true;
+    brigid.tapped = true;
+    const first = game.activateAbility(ranger, UNTAP_BY_RETURNING, [brigid]);
+    brigid.tapped = true;
+    const second = game.activateAbility(ranger, UNTAP_BY_RETURNING, [brigid]);
+    check(
+      'Quirion Ranger returns the tapped Forest and untaps Brigid, once each turn',
+      [first, second, brigid.tapped, game.battlefield.includes(tappedForest)],
+      [true, false, true, false],
     );
   }
   return allPassed;

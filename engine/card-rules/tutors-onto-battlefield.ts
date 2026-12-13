@@ -243,12 +243,24 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
     },
   },
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its sacrifice ability (the opponents can't cast noncreature spells this turn)
-    // is a pod answer not used yet.
+    // enters: a creature card with mana value 1 or less; sacrifice it: the opponents can't cast noncreature spells
+    // this turn (the deck decides when)
     names: ['Ranger-Captain of Eos'],
     onEnter(game) {
       game.doTutor((card) => card.isCreature && card.manaValue <= 1, false);
     },
+    activatedAbilities: [
+      {
+        name: 'lock noncreature spells',
+        resolve(game, captain) {
+          game.sacrifice(captain);
+          game.turnOpponentsCantCastNoncreatureSpells = game.turn;
+          game.say(
+            "Ranger-Captain of Eos: the opponents can't cast noncreature spells this turn",
+          );
+        },
+      },
+    ],
   },
   {
     // pay {1} and remove a wish counter: any card to hand, then an opponent gets the Talisman (it leaves our

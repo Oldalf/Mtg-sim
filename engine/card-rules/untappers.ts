@@ -11,7 +11,7 @@
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { blink, bestCreatureToBlink } from '../game/blink';
-import type { CardDef } from '../cards/cards';
+import { hasSubtype, type CardDef } from '../cards/cards';
 import type { CardRules } from './card-rules';
 
 export const IORETH = 'Ioreth of the Healing House';
@@ -47,7 +47,62 @@ export function untapPermanents(
 const anotherPermanent = (source: Permanent) => (permanent: Permanent) =>
   permanent !== source;
 
+/** Name of the "return a permanent: untap target creature, once each turn" ability (Quirion Ranger, Wirewood
+ *  Symbiote): the deck passes the creature to untap. */
+export const UNTAP_BY_RETURNING = 'untap one by returning';
+
+/** "Return a <subtype> you control to its owner's hand: Untap target creature. Activate only once each turn." The
+ *  permanent returned: a tapped one first (its mana is spent), never the creature to untap. */
+function untapByReturning(subtype: string): CardRules['activatedAbilities'] {
+  const returnable = (game: GameCore, target: Permanent | undefined) =>
+    game.battlefield
+      .filter(
+        (permanent) =>
+          permanent !== target && hasSubtype(permanent.card, subtype),
+      )
+      .sort((first, second) => Number(second.tapped) - Number(first.tapped));
+  return [
+    {
+      name: UNTAP_BY_RETURNING,
+      canActivate: (game, source, chosen) =>
+        source.timesUsedThisTurn(UNTAP_BY_RETURNING) === 0 &&
+        returnable(game, chosen[0]).length > 0,
+      resolve(game, source, chosen) {
+        const [returned] = returnable(game, chosen[0]);
+        if (!returned || !source.useLimitedAbility(UNTAP_BY_RETURNING)) return;
+        game.takeFromBattlefield(returned);
+        game.putCard(returned.card, 'hand');
+        game.say(source.card, `returns ${returned.card.name} to hand`);
+        untapPermanents(
+          game,
+          source,
+          chosen,
+          1,
+          (permanent) => permanent.isCreature,
+        );
+      },
+    },
+  ];
+}
+
 export const UNTAPPERS: CardRules[] = [
+  {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: Scryb Ranger's protection from blue is not modelled.
+    names: ['Quirion Ranger', 'Scryb Ranger'],
+    activatedAbilities: untapByReturning('forest'),
+  },
+  {
+    names: ['Wirewood Symbiote'],
+    activatedAbilities: untapByReturning('elf'),
+  },
+  {
+    // enters: untap target creature (the deck's choice); CHECK WHEN ANOTHER DECK PLAYS IT: the "tap target creature"
+    // mode is not modelled.
+    names: ['Flash Thompson, Spider-Fan'],
+    onEnter(game, flash) {
+      untapPermanents(game, flash, [], 1, (permanent) => permanent.isCreature);
+    },
+  },
   {
     // {2}{G}{W}: target creature gets +3/+3 until end of turn; untap it (no {T}: a loop for an untapped mana creature)
     names: ['Seedcradle Witch'],

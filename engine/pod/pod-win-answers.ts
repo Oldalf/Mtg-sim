@@ -184,7 +184,10 @@ export function counterSpell(
   for (const opponent of table.opponentsOf[caster]) {
     if (!table.isAlive[opponent] || opponent === silencedOpponent) continue;
     const opponentGame = table.games[opponent];
-    const possibleCounters = counterspellsAgainst(opponentGame, spell);
+    // (Ranger-Captain of Eos sacrificed: no counterspell, a permanent's counter ability still works)
+    const possibleCounters = game.areOpponentsLockedOutOfNoncreatureSpells()
+      ? []
+      : counterspellsAgainst(opponentGame, spell);
     const boardCounters = opponentGame.boardCountersAgainst(spell);
     if (!possibleCounters.length && !boardCounters.length) continue;
     const casterIsBiggestThreat = table

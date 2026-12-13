@@ -169,6 +169,12 @@ function answerUse(
   if (!answer || !canAnswerAWin(answer)) return null;
   if (!answer.isNotASpell && game.areOpponentsLockedOutOfSpells()) return null;
   if (game.areBlueAndBlackAnswersStopped() && isBlueOrBlack(card)) return null;
+  if (
+    !answer.isNotASpell &&
+    game.areOpponentsLockedOutOfNoncreatureSpells() &&
+    !C.get(card).isCreature
+  )
+    return null;
   if (answer.kind === 'counter') {
     const target = counterableSpellsOf(game, attempt).find((name) =>
       answerHitsSpell(answer, C.get(name)),

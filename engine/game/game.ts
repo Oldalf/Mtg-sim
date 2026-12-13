@@ -558,6 +558,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       })
     );
   }
+  /** Did we sacrifice Ranger-Captain of Eos this turn: the opponents can't cast noncreature spells (counterspells,
+   *  removal)? */
+  areOpponentsLockedOutOfNoncreatureSpells(): boolean {
+    return this.turnOpponentsCantCastNoncreatureSpells === this.turn;
+  }
   /** Did we cast Orim's Chant this turn (one opponent can't cast spells; a pod picks the one holding the most
    *  interaction, the goldfish table has no single opponent to stop)? */
   isOneOpponentLockedOutOfSpells(): boolean {

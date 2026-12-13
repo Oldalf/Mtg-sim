@@ -201,6 +201,22 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
       ],
       [true, false, false, false, false],
     );
+    // Ranger-Captain of Eos sacrificed: no counterspell at the cast or at the win
+    const table = tableWithWinAttempt(allDecks, [], ['Counterspell']);
+    table.settings.counterAtWeight = 0;
+    table.settings.counterAnyWeight = 0;
+    const codie = table.games[CODIE_SEAT];
+    const captain = putOnBattlefield(codie, 'Ranger-Captain of Eos');
+    codie.activateAbility(captain, 'lock noncreature spells');
+    check(
+      'Ranger-Captain of Eos sacrificed: gone, no counter at the cast, the win stands',
+      [
+        codie.isOnBattlefield('Ranger-Captain of Eos'),
+        codie.podCounters(C.get('Exsanguinate')),
+        answerWin(table, codie),
+      ],
+      [false, false, false],
+    );
   }
 
   {

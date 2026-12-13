@@ -33,7 +33,8 @@ export const BLINKED_TUTORS = [
 ];
 
 /** What the combo casts before it goes for the win (combo.ts), most protection first: a creature that stops the
- *  opponents casting spells on our turn, Silence, Veil of Summer (our spells can't be countered), Orim's Chant. */
+ *  opponents casting spells on our turn, Silence, Ranger-Captain of Eos's sacrifice (no noncreature spells), Veil of
+ *  Summer (our spells can't be countered), Orim's Chant. */
 export const LOCK_CREATURES = [
   'Grand Abolisher',
   'Voice of Victory',
@@ -42,6 +43,7 @@ export const LOCK_CREATURES = [
 export const SILENCE = 'Silence';
 export const VEIL_OF_SUMMER = 'Veil of Summer';
 export const ORIMS_CHANT = "Orim's Chant";
+export const RANGER_CAPTAIN_OF_EOS = 'Ranger-Captain of Eos';
 
 /** The two cards that untap Brigid with a blink: Emiel blinks one of these. */
 export const BLINKED_UNTAPPERS = [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT];

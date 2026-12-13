@@ -144,6 +144,8 @@ export function answerWinAttempt(
         owner.areBlueAndBlackAnswersStopped()) &&
       (card.isBlue || card.isBlack);
     if (isStoppedByVeil) continue;
+    if (owner.areOpponentsLockedOutOfNoncreatureSpells() && !card.isCreature)
+      continue;
     if (answer.kind === 'counter') {
       const target = counterableSpells.find((x) =>
         answerHitsSpell(answer, C.get(x)),

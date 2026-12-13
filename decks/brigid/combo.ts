@@ -28,6 +28,7 @@ import {
   FORMIDABLE_SPEAKER,
   LOCK_CREATURES,
   ORIMS_CHANT,
+  RANGER_CAPTAIN_OF_EOS,
   RECRUITMENT_OFFICER,
   SEEDCRADLE_WITCH,
   SILENCE,
@@ -116,7 +117,7 @@ export function loopPieceNames(game: BrigidGame): string[] {
 }
 
 /** The next thing the endless mana lets us do towards the win, or null when only the tutors in hand can help. Before
- *  any step, the protection in hand is cast (the endless mana pays for it). */
+ *  any step, the protection is cast (the endless mana pays for it). */
 export function nextComboStep(game: BrigidGame): (() => boolean) | null {
   const step = nextStepTowardsBallista(game);
   if (!step) return null;
@@ -151,6 +152,12 @@ export function protectionSpellInHand(game: BrigidGame): CardDef | undefined {
   return undefined;
 }
 
+/** Would the loop still make endless mana with one other creature fewer (Ranger-Captain of Eos sacrificed)? */
+function loopStandsWithOneCreatureFewer(game: BrigidGame): boolean {
+  const loop = endlessManaLoop(game);
+  return !!loop && game.creatures().length - 2 > loop.untapCost;
+}
+
 /** The protection still worth casting this turn (each is offered only while it adds something), or null. */
 function castProtection(game: BrigidGame): (() => boolean) | null {
   if (game.areOpponentsLockedOutOfSpells()) return null;
@@ -161,6 +168,10 @@ function castProtection(game: BrigidGame): (() => boolean) | null {
   }
   const silence = inHand(SILENCE);
   if (silence) return () => game.castInstantOrSorcery(silence);
+  if (game.areOpponentsLockedOutOfNoncreatureSpells()) return null;
+  const captain = game.findPermanent(RANGER_CAPTAIN_OF_EOS);
+  if (captain && loopStandsWithOneCreatureFewer(game))
+    return () => game.activateAbility(captain, 'lock noncreature spells');
   const veil = inHand(VEIL_OF_SUMMER);
   if (veil && !game.areBlueAndBlackAnswersStopped())
     return () => game.castInstantOrSorcery(veil);
