@@ -1,6 +1,13 @@
 /** Everything Brigid's AI may do now, with a score each (higher first). */
-import { CROP_ROTATION, GAEAS_CRADLE, HOLD, UMBRAL_MANTLE } from './cards';
-import { COMBO_SCORE, nextComboStep } from './combo';
+import {
+  CROP_ROTATION,
+  FINALE_OF_DEVASTATION,
+  GAEAS_CRADLE,
+  HOLD,
+  UMBRAL_MANTLE,
+  WALKING_BALLISTA,
+} from './cards';
+import { COMBO_SCORE, endlessManaLoop, nextComboStep } from './combo';
 import type { BrigidGame } from './game';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
@@ -29,7 +36,6 @@ const TUTORS = new Set([
   'Enlightened Tutor',
   "Summoner's Pact",
   'Eldritch Evolution',
-  'Finale of Devastation',
 ]);
 /** Summoner's Pact is cast once we can pay its {2}{G}{G} at the next upkeep with mana to spare. */
 const MANA_SOURCES_FOR_PACT = 5;
@@ -88,6 +94,10 @@ function addHandCardCandidate(
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
       : game.castPerm(card);
+  if (card.name === FINALE_OF_DEVASTATION) {
+    addFinaleForMissingPiece(game, card, add);
+    return;
+  }
   if (card.name in X_SEARCHES) {
     addXSearch(game, card, add);
     return;
@@ -136,6 +146,32 @@ function addXSearch(game: BrigidGame, card: CardDef, add: AddCandidate): void {
   const target = game.cardToPutOntoBattlefieldFromLibrary(findable, card);
   const x = target.manaValue;
   add(score, cost.withGeneric(cost.generic + x), true, () =>
+    game.castInstantOrSorceryWithX(card, x),
+  );
+}
+
+/** Finale of Devastation before the loop stands: X is the mana value of a missing creature piece (Emiel, Village
+ *  Bell-Ringer, Hyrax Tower Scout), only when one is findable (else it waits for the combo: the Ballista at X of 10,
+ *  combo.ts). */
+function addFinaleForMissingPiece(
+  game: BrigidGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  if (endlessManaLoop(game)) return;
+  const cost = game.effectiveCost(card);
+  const largestX = largestPayableX(game, cost);
+  const piece = game.wantedPiece(
+    game.library.filter(
+      (candidate) =>
+        candidate.isCreature &&
+        candidate.name !== WALKING_BALLISTA &&
+        candidate.manaValue <= largestX,
+    ),
+  );
+  if (!piece) return;
+  const x = piece.manaValue;
+  add(TUTOR_SCORE, cost.withGeneric(cost.generic + x), true, () =>
     game.castInstantOrSorceryWithX(card, x),
   );
 }

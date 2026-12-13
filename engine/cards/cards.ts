@@ -497,6 +497,13 @@ export function cardDatabase(): Record<string, CardData> {
   return cardDatabaseCache;
 }
 
+/** Is this subtype on the card's type line (Equipment, Elf, ...)? Case ignored. */
+export function hasSubtype(card: CardDef, subtype: string): boolean {
+  const typeLine = cardDatabase()[card.name]?.type_line ?? '';
+  const subtypes = typeLine.split('—')[1] ?? '';
+  return subtypes.toLowerCase().split(/\s+/).includes(subtype.toLowerCase());
+}
+
 /** Read data/cards.json again (after cards were added to it). */
 export function reloadCardDatabase(): void {
   cardDatabaseCache = null;

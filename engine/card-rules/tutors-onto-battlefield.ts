@@ -5,7 +5,7 @@
  * search takes is the deck's choice: `cardToPutOntoBattlefieldFromLibrary` for one that goes onto the battlefield,
  * `tutorTarget` (through doTutor) for one that goes to hand or on top.
  */
-import { Cost, coloursOf } from '../cards/cards';
+import { Cost, coloursOf, hasSubtype } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
@@ -87,6 +87,14 @@ function legendsSisayCanFind(game: GameCore, sisay: Permanent): CardDef[] {
 }
 
 export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
+  {
+    // enters: may search for an Equipment card, to hand
+    // CHECK WHEN ANOTHER DECK PLAYS IT: {1}{W}, {T}: put an Equipment from hand onto the battlefield is not modelled.
+    names: ['Stoneforge Mystic'],
+    onEnter(game) {
+      game.doTutor((card) => hasSubtype(card, 'equipment'), false);
+    },
+  },
   {
     // {3}{W}: the top four, a creature card with mana value 3 or less to hand (the deck's tutorTarget picks, or none),
     // the rest to the bottom in a random order. Not a search (no shuffle, nothing for Archivist of Oghma).

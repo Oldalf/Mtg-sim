@@ -394,5 +394,33 @@ export function runBrigidTests(): boolean {
       [SEEDCRADLE_WITCH, false, false, 36],
     );
   }
+  {
+    // before the loop: Stoneforge Mystic finds Umbral Mantle; Finale of Devastation fetches the missing Emiel at X = 4
+    const game = emptyBoard(repeat('Plains', 8), [
+      'Forest',
+      UMBRAL_MANTLE,
+      EMIEL,
+      WALKING_BALLISTA,
+    ]);
+    game.hand = [C.get('Stoneforge Mystic')];
+    game.castPerm(game.hand[0]);
+    const mantleInHand = game.hand.some((card) => card.name === UMBRAL_MANTLE);
+    const finaleGame = emptyBoard(repeat('Forest', 8), [
+      'Forest',
+      EMIEL,
+      WALKING_BALLISTA,
+    ]);
+    put(finaleGame, HYRAX_TOWER_SCOUT);
+    finaleGame.hand = [C.get(FINALE_OF_DEVASTATION)];
+    const finale = finaleGame
+      .candidates(false)
+      .find((candidate) => candidate.score === 70);
+    finale?.action();
+    check(
+      'Stoneforge Mystic finds Umbral Mantle; Finale with Hyrax out fetches Emiel (X = 4)',
+      [mantleInHand, finaleGame.isOnBattlefield(EMIEL)],
+      [true, true],
+    );
+  }
   return allPassed;
 }

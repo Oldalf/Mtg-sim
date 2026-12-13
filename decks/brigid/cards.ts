@@ -74,7 +74,6 @@ export const VALUE: Record<string, number> = {
  *  (combo.ts). The pod uses the protection and removal as answers. */
 export const HOLD = new Set<string>([
   WALKING_BALLISTA,
-  FINALE_OF_DEVASTATION,
   'Swords to Plowshares',
   ARCHDRUIDS_CHARM,
   'Endurance',
