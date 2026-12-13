@@ -452,16 +452,20 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
       return kind;
     })();
     const paidBlueAndRed = pays(game, '{U}{R}');
+    const kindAfterUse = game.manaSourceKind(vivi);
+    game.endTurn();
     check(
-      "Vivi Ornitier: no mana at power 0; at power 2 (the turn she entered) {U}{R}, tapped as the once-a-turn marker, never {B}, not in an opponent's turn",
+      "Vivi Ornitier: no mana at power 0; at power 2 (the turn she entered) {U}{R} once a turn, untapped, never {B}, not in an opponent's turn; usable again after the cleanup",
       [
         kindAtPowerZero,
         paysBlack,
         kindInOpponentsTurn,
         paidBlueAndRed,
         vivi.tapped,
+        kindAfterUse,
+        game.manaSourceKind(vivi) !== null,
       ],
-      [null, false, null, true, true],
+      [null, false, null, true, false, null, true],
     );
   }
 

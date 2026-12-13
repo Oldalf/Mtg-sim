@@ -38,6 +38,9 @@ export class Permanent {
   token = false;
   /** +1/+1 counters minus -1/-1 counters. */
   counters = 0;
+  /** How many times its ability with a limit each turn was used this turn ("activate only once each turn": Vivi
+   *  Ornitier's mana). The cleanup step sets it back to 0. */
+  usesThisTurn = 0;
   /** Counters of another kind (quest counters: Airbender Ascension); unset until it gets one. */
   otherCounters?: number;
   /** Loyalty counters of a planeswalker (GameCore.putOntoBattlefield gives it its starting loyalty); unset for
@@ -110,6 +113,7 @@ export class Permanent {
     permanent.transformed = this.transformed;
     permanent.token = this.token;
     permanent.counters = this.counters;
+    permanent.usesThisTurn = this.usesThisTurn;
     if (this.otherCounters !== undefined)
       permanent.otherCounters = this.otherCounters;
     if (this.loyalty !== undefined) permanent.loyalty = this.loyalty;

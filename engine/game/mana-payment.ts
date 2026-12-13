@@ -174,6 +174,11 @@ export function manaSourceKindOf(
       !itsRules.hasManaAbilityWithoutTap
     )
       return null;
+    if (
+      itsRules.manaAbilityUsesEachTurn !== undefined &&
+      permanent.usesThisTurn >= itsRules.manaAbilityUsesEachTurn
+    )
+      return null;
     // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
     if (itsRules.manaAbilityCostsGreen && game.pool.G < 1) return null;
     return kindFromItsRule(game, permanent);
@@ -464,7 +469,7 @@ export function tapForMana(
     return;
   }
   const sourceKind = game.manaSourceKind(permanent);
-  permanent.tapped = true;
+  markManaSourceUsed(permanent);
   const pool = game.pool;
   if (sourceKind !== null && rulesOf(permanent.card)?.manaAbilityCostsGreen) {
     // Selvala: spend the {G} (her kind made sure one is in the pool), then add all she makes
@@ -577,6 +582,21 @@ function addManaOfAnyColours(
   }
   for (const colour of game.manaColoursToAdd(manaLeft))
     pool[colour as keyof ManaPool] += 1;
+}
+
+/** A mana source is used: tapped, or one more use this turn for an ability with no {T} and a limit each turn
+ *  (Vivi Ornitier). */
+export function markManaSourceUsed(permanent: Permanent): void {
+  if (rulesOf(permanent.card)?.manaAbilityUsesEachTurn !== undefined)
+    permanent.usesThisTurn += 1;
+  else permanent.tapped = true;
+}
+
+/** Undoes markManaSourceUsed (a payment that was only tried). */
+export function unmarkManaSourceUsed(permanent: Permanent): void {
+  if (rulesOf(permanent.card)?.manaAbilityUsesEachTurn !== undefined)
+    permanent.usesThisTurn = Math.max(0, permanent.usesThisTurn - 1);
+  else permanent.tapped = false;
 }
 
 /** "Add N mana in any combination of these colours" (Vivi Ornitier): what the cost being paid needs first, then the
@@ -692,7 +712,7 @@ function payFromSources(
   const made: string[] = [];
   const undo = () => {
     game.pool = poolBefore;
-    for (const permanent of tapped) permanent.tapped = false;
+    for (const permanent of tapped) unmarkManaSourceUsed(permanent);
     tapped.length = 0;
     made.length = 0;
     game.painTaps = 0;

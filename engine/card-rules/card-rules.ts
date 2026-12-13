@@ -589,6 +589,9 @@ export interface CardRules {
   /** Its mana ability has no {T} in its cost (Tinder Wall: "Sacrifice this creature: Add {R}{R}"), so a creature
    *  uses it the turn it enters (manaSourceKindOf). */
   hasManaAbilityWithoutTap?: boolean;
+  /** Its mana ability has no {T} and may be used this many times each turn (Vivi Ornitier: 1): using it adds to the
+   *  permanent's usesThisTurn instead of tapping it. */
+  manaAbilityUsesEachTurn?: number;
   /** {T}: the mana it makes for this spell only, 0 for none (Helga: her power, for creature spells of mana value 4 or
    *  more). engine/game/spell-only-mana.ts casts with it. */
   spellOnlyMana?(game: GameCore, permanent: Permanent, spell: CardDef): number;

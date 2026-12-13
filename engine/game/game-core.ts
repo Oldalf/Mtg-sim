@@ -244,6 +244,7 @@ import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-librar
 interface Snap {
   pool: ManaPool;
   tapped: boolean[];
+  usesThisTurn: number[];
   paymentsLogged: number;
   myLife: number;
   died: boolean;
@@ -802,6 +803,7 @@ export abstract class GameCore<S = unknown> {
     return {
       pool: { ...this.pool },
       tapped: this.battlefield.map((permanent) => permanent.tapped),
+      usesThisTurn: this.battlefield.map((permanent) => permanent.usesThisTurn),
       paymentsLogged: this.paymentsForLog.length,
       myLife: this.myLife,
       died: this.died,
@@ -819,8 +821,10 @@ export abstract class GameCore<S = unknown> {
       this.battlefield.length,
       snapshot.tapped.length,
     );
-    for (let i = 0; i < permanentCount; i++)
+    for (let i = 0; i < permanentCount; i++) {
       this.battlefield[i].tapped = snapshot.tapped[i];
+      this.battlefield[i].usesThisTurn = snapshot.usesThisTurn[i];
+    }
     this.myLife = snapshot.myLife;
     this.died = snapshot.died;
     this.spent = snapshot.spent;
@@ -2969,6 +2973,7 @@ export abstract class GameCore<S = unknown> {
     const maximumHandSize = this.maximumHandSize();
     if (this.hand.length > maximumHandSize)
       this.discard(this.hand.length - maximumHandSize);
+    for (const permanent of this.battlefield) permanent.usesThisTurn = 0;
   }
 
   /** Our maximum hand size at cleanup: none, twenty (Twenty-Toed Toad) or seven. */

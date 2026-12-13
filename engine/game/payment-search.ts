@@ -15,7 +15,7 @@ import * as C from '../cards/cards';
 import type { GameCore } from './game-core';
 import { rulesOf } from '../card-rules/card-rules';
 import { Permanent } from './game-types';
-import { manaSourceKindIfFedGreen } from './mana-payment';
+import { manaSourceKindIfFedGreen, unmarkManaSourceUsed } from './mana-payment';
 
 /** How many tries the search makes before it gives up. */
 const SEARCH_TRIES = 2000;
@@ -207,7 +207,7 @@ export function payBySearch(
         if (tryFrom(index + 1)) return true;
         tapped.pop();
         made.pop();
-        source.tapped = false;
+        unmarkManaSourceUsed(source);
         game.pool = poolBefore;
         game.painTaps = painTapsBefore;
       }

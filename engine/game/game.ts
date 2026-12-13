@@ -51,6 +51,7 @@ import {
   mayAttackOpponentInSlot,
   planAttackOn,
 } from './pod-attacks';
+import { markManaSourceUsed } from './mana-payment';
 import {
   Arena,
   Evasion,
@@ -731,7 +732,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
         !this.isExpendableManaSource(permanent) &&
         this.manaSourceKind(permanent)
       ) {
-        permanent.tapped = true;
+        markManaSourceUsed(permanent);
         amount--;
       }
   }

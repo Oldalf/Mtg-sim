@@ -58,15 +58,15 @@ export const CAST_TRIGGERS: CardRules[] = [
   {
     names: ['Vivi Ornitier'],
     // {0}: X mana in any combination of {U} and/or {R}, X her power; only in our turn, once each turn. No {T}: she
-    // makes it the turn she enters. She is tapped as the marker of the use (a test payment's snapshot restores it;
-    // the turn's once-each-turn list it would not). The payment taps her last: she grows with each spell cast before.
-    // CHECK WHEN ANOTHER DECK PLAYS IT: an untap effect on her gives a second use this turn.
+    // makes it the turn she enters and stays untapped (the use is counted in usesThisTurn). The payment uses her
+    // last: she grows with each spell cast before.
     manaSourceKind(game, vivi) {
       const power = game.power(vivi);
       if (power <= 0 || !game.isOurTurn()) return null;
       return colourCombinationKind('UR', power);
     },
     hasManaAbilityWithoutTap: true,
+    manaAbilityUsesEachTurn: 1,
     onWeCastSpell(game, vivi, spell) {
       // a noncreature spell: a +1/+1 counter on Vivi, 1 damage to each opponent
       if (spell.isCreature) return;
