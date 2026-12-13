@@ -12,7 +12,7 @@ A friend's bracket 5 Izzet-Dimir-Rakdos (UBR) combo deck, pod-only (no goldfish 
 - `tests/kefka.test.ts`: one check per card rule.
 - Engine: `engine/card-rules/discard-draws.ts` (Kefka), `engine/card-rules/library-combo.ts` (Thassa's Oracle, Demonic Consultation, Tainted Pact, Mystical Tutor, Gamble), Harmonic Prodigy in `engine/game/trigger-doublers.ts`.
 
-## How the deck wins (Pontus's friend's primer, 2026-12-09)
+## How the deck wins (`primer.md`: Pontus's quick primer, 2026-12-13)
 
 Kefka makes every player discard each time he enters or attacks and draws us a card per card type discarded: opponents' hands shrink, we stay ahead. Win line 1: Demonic Consultation or Tainted Pact exiles the library, then Thassa's Oracle wins. Win line 2: Underworld Breach + Lion's Eye Diamond + Brain Freeze. Win line 3: Vivi Ornitier pings with every noncreature spell. Tutors (Demonic, Vampiric, Imperial Seal, Diabolic Intent, Gifts, Lim-Dul's Vault) fetch the missing combo piece first, protection second. Free counters back the win up.
 
@@ -56,5 +56,12 @@ Goldfish, 500 games (`npm run sim -- kefka -n 500`), before and after: win by tu
 What the slow games showed: the turns go to gathering the two pieces (in 131 of the wins both were held the turn before); the colours (fast mana is colourless, the combo wants {B}{U}{U}) hold a few games a turn or two. Tried and dropped (2,000 games, within noise): a mulligan rule (3+ sources with a tutor, a piece or an engine), Kefka cast below a tutor for a missing piece. What is left is the win lines and engines the deck does not have yet (parts 2 and 3).
 
 ## Open
+
+What the primer adds for the rest of task 2 (2026-12-13):
+
+- (b) Underworld Breach gives every nonland card in the graveyard escape, Thassa's Oracle too: with Breach out (or findable) a binned Oracle is still a piece, so `giftsUngivenPile` may offer it then. Brain Freeze mills opponents out with the loop, or mills us for the Oracle.
+- (c) Vivi Ornitier taps for {U} or {R} equal to its power and pings with each noncreature spell (line 3 with the Breach loop); Storm-Kiln Artist's Treasures; Samut gives instants and sorceries split second (a pod can't counter the exiler, only the Oracle); Necropotence.
+- The mulligan: the primer keeps fast mana with a draw engine and protection, and goes down to 5 for a turn-2 Kefka. The tutor rule tried in (a) did nothing; a "Kefka on turn 2" rule (mana by turn 2, as Etali's) is worth one try, mostly for the pod (Kefka early is the grind plan, not the fastest goldfish).
+- The pod: Kefka early strips hands before the combo (`isSafeToGoForTheCombo` already waits for that); Cavern of Souls makes him uncounterable.
 
 - The fixing-up pass above, and a look at when the AI should wait for backup.
