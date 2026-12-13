@@ -229,6 +229,7 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
       game.takeFromBattlefield(talisman);
       if (talisman.isAnotherPlayersCard)
         game.putCard(talisman.card, 'graveyard');
+      else game.moveRecorder?.noteCardGivenAway(talisman.card);
     },
   },
   {

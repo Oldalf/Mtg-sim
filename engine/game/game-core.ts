@@ -1987,6 +1987,18 @@ export abstract class GameCore<S = unknown> {
     )
       this.firstOpponentDeadTurn = this.turn;
   }
+  /** Who Brain Freeze mills: 'us' or an opponent's slot. By default the living opponent with the fewest cards left. */
+  brainFreezeTarget(): 'us' | number {
+    let target = -1;
+    for (let i = 0; i < this.life.length; i++)
+      if (
+        this.isOpponentAlive(i) &&
+        (target < 0 ||
+          this.opponentLibrarySizes[i] < this.opponentLibrarySizes[target])
+      )
+        target = i;
+    return target < 0 ? 'us' : target;
+  }
   /** Each opponent mills cards (Breach the Multiverse). A goldfish game counts their libraries only. */
   millEachOpponent(count: number): void {
     for (let i = 0; i < this.opponentLibrarySizes.length; i++)

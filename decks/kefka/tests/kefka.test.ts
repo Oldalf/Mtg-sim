@@ -349,6 +349,50 @@ export function runKefkaTests(): boolean {
     );
   }
 
+  // ---- win line 2: Underworld Breach, Lion's Eye Diamond, Brain Freeze
+  const breachLoopHand = [
+    'Underworld Breach',
+    "Lion's Eye Diamond",
+    'Brain Freeze',
+  ];
+  const breachLoopLands = ['Volcanic Island', 'Island', 'Island', 'Island'];
+  {
+    const game = board(
+      [],
+      [...breachLoopHand, THASSAS_ORACLE],
+      breachLoopLands,
+      repeatName('Forest', 20),
+    );
+    game.graveyard = repeatName('Swamp', 6).map((name) => C.get(name));
+    game.develop();
+    check(
+      "The Breach loop: Brain Freeze mills us, Lion's Eye Diamond and Brain Freeze escape, Thassa's Oracle escapes and wins",
+      [game.wonTheGameBy, game.library.length, game.oracleCameBy, game.died],
+      ['Oracle', 0, 'escape', false],
+    );
+  }
+  {
+    const game = board([], breachLoopHand, breachLoopLands);
+    game.graveyard = repeatName('Swamp', 6).map((name) => C.get(name));
+    game.opponentLibrarySizes = [3, 3, 3];
+    game.develop();
+    check(
+      "The Breach loop without Thassa's Oracle: Brain Freeze's copies mill the opponents out; a pod counters Brain Freeze",
+      [game.hasWon(), game.opponentLibrarySizes, game.winAttempt()?.spells],
+      [true, [0, 0, 0], ['Brain Freeze']],
+    );
+  }
+  {
+    const game = board([], breachLoopHand, ['Island', 'Island']);
+    game.graveyard = repeatName('Swamp', 6).map((name) => C.get(name));
+    game.develop();
+    check(
+      'The Breach loop is not started when it cannot win (no {R} for Underworld Breach)',
+      game.hand.map((card) => card.name).sort(),
+      breachLoopHand.slice().sort(),
+    );
+  }
+
   // ---- the pod: the win and its answers
   {
     const game = board(

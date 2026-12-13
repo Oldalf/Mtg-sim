@@ -14,12 +14,14 @@ import {
 import {
   castInstantOrSorceryTriggers,
   copyNextInstantOrSorcery,
+  copySpell,
   EXILES_ITSELF,
 } from './spell-copies';
 import { startEpic } from './epic';
 
-/** Where an instant or sorcery is cast from: hand, graveyard (flashback and the like) or the playable exile. */
-export type InstantOrSorceryZone = 'hand' | 'graveyard' | 'exile';
+/** Where an instant or sorcery is cast from: hand, graveyard (flashback and the like: exiled after), the graveyard with
+ *  escape (Underworld Breach: back to the graveyard after) or the playable exile. */
+export type InstantOrSorceryZone = 'hand' | 'graveyard' | 'escape' | 'exile';
 
 /** Pays for the spell, casts it from hand, graveyard or exile and resolves it. False when it can't be paid. */
 export function castAndResolveInstantOrSorcery(
@@ -30,7 +32,7 @@ export function castAndResolveInstantOrSorcery(
   mode: string | null,
   triggerOptions: Record<string, unknown>,
 ): boolean {
-  const fromGraveyard = fromZone === 'graveyard';
+  const fromGraveyard = fromZone === 'graveyard' || fromZone === 'escape';
   const cost = game.effectiveCost(card, base, fromGraveyard);
   const additionalCost = rulesOf(card)?.additionalCost;
   if (additionalCost) {
@@ -50,7 +52,7 @@ export function castAndResolveInstantOrSorcery(
   // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
   const modeWithX =
     mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
-  game.takeCard(card, fromZone);
+  game.takeCard(card, fromZone === 'escape' ? 'graveyard' : fromZone);
   game.runBecameTappedTriggers();
   if (additionalCost?.isPaidAfterMana) additionalCost.pay(game, card);
   if (card.isSorcery) game.nextSorceryHasFlash = false; // Quicken's flash is for one sorcery
@@ -58,7 +60,11 @@ export function castAndResolveInstantOrSorcery(
     'cast',
     'cast',
     card,
-    fromZone === 'hand' ? '' : `(from ${fromZone})`,
+    fromZone === 'hand'
+      ? ''
+      : fromZone === 'escape'
+        ? '(from the graveyard, with escape)'
+        : `(from ${fromZone})`,
     mode ? `[${mode}]` : '',
   );
   game.spellsCast += 1;
@@ -66,12 +72,13 @@ export function castAndResolveInstantOrSorcery(
   game.instantOrSorceryBeingCast = { card, mode: modeWithX };
   try {
     game.castTriggers(card, fromGraveyard, triggerOptions);
+    copyForStorm(game, card, modeWithX);
     copyNextInstantOrSorcery(game, card, modeWithX);
     if (fromZone === 'hand') instantOrSorceryFromHandCastTriggers(game, card);
     game.weCastSpellSpending(card, cost.manaValue);
     game.lastSpellCast = { card, mode: modeWithX };
     if (game.podCounters(card)) {
-      game.putCard(card, fromGraveyard ? 'exile' : 'graveyard');
+      game.putCard(card, fromZone === 'graveyard' ? 'exile' : 'graveyard');
       shuffleBackIntoLibrary(game, card);
       return true;
     }
@@ -87,10 +94,27 @@ export function castAndResolveInstantOrSorcery(
   } else
     game.putCard(
       card,
-      fromGraveyard || EXILES_ITSELF.has(card.name) ? 'exile' : 'graveyard',
+      fromZone === 'graveyard' || EXILES_ITSELF.has(card.name)
+        ? 'exile'
+        : 'graveyard',
     );
   shuffleBackIntoLibrary(game, card);
   return true;
+}
+
+/** Storm (rule 702.40, Brain Freeze): a copy for each spell cast before it this turn. Each copy resolves on its own
+ *  (it picks its own target). CHECK WHEN ANOTHER DECK PLAYS IT: only our own spells are counted (a pod's other
+ *  players' spells this turn are not). */
+function copyForStorm(
+  game: GameCore,
+  card: CardDef,
+  mode: string | null,
+): void {
+  if (!card.keywords.has('storm')) return;
+  const stormCount = game.spellsCast - 1;
+  if (stormCount <= 0) return;
+  game.say(`  storm (${card.name}): ${stormCount}`);
+  copySpell(game, card, stormCount, mode);
 }
 
 /** Could an additional cost paid after the mana (sacrifice a creature: Eldritch Evolution) still be paid if the

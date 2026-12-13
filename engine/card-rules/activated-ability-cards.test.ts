@@ -10,7 +10,14 @@ import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { castAdventure, castFromAdventure } from '../game/adventures';
 import { castWithOffering, offeringCost } from '../game/offering';
-import { castWithEscape, castWithEvoke } from '../game/alternative-casts';
+import {
+  UNDERWORLD_BREACH,
+  canEscapeWithBreach,
+  castWithBreachEscape,
+  castWithEscape,
+  castWithEvoke,
+} from '../game/alternative-casts';
+import { rulesOf } from './card-rules';
 import { RETURN_LANDS } from './moonfolk';
 import { newGame, putOnBattlefield } from './merged-cards.test';
 
@@ -406,6 +413,73 @@ export function runActivatedAbilityCardTests(
         permanentNames(game.battlefield).includes('Goat'),
       ],
       [4, 2, true],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 2);
+    putOnBattlefield(game, UNDERWORLD_BREACH);
+    const brainFreeze = C.get('Brain Freeze');
+    game.graveyard = [brainFreeze, ...cardsNamed('Swamp', 3)];
+    const librariesBefore = game.opponentLibrarySizes.slice();
+    const wasCast = castWithBreachEscape(game, brainFreeze);
+    check(
+      'Underworld Breach: Brain Freeze escapes for {1}{U} and three cards exiled, an opponent mills 3, it goes back to the graveyard',
+      [
+        wasCast,
+        game.exile.length,
+        librariesBefore[0] - game.opponentLibrarySizes[0],
+        namesOf(game.graveyard),
+      ],
+      [true, 3, 3, ['Brain Freeze']],
+    );
+    check(
+      'Underworld Breach: no escape without three other cards to exile',
+      canEscapeWithBreach(game, brainFreeze),
+      false,
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 2);
+    const breach = putOnBattlefield(game, UNDERWORLD_BREACH);
+    const diamond = C.get("Lion's Eye Diamond");
+    game.graveyard = [diamond, ...cardsNamed('Swamp', 3)];
+    castWithBreachEscape(game, diamond);
+    check(
+      "Underworld Breach: a permanent card (Lion's Eye Diamond) escapes onto the battlefield for its mana cost",
+      [game.isOnBattlefield("Lion's Eye Diamond"), game.exile.length],
+      [true, 3],
+    );
+    rulesOf(breach.card)!.onEndStep!(game, breach);
+    check(
+      'Underworld Breach is sacrificed at the end step',
+      game.isOnBattlefield(UNDERWORLD_BREACH),
+      false,
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    putLands(game, 'Island', 2);
+    game.spellsCast = 2;
+    const brainFreeze = C.get('Brain Freeze');
+    game.hand = [brainFreeze];
+    const librariesBefore = game.opponentLibrarySizes.reduce(
+      (total, size) => total + size,
+      0,
+    );
+    game.castInstantOrSorcery(brainFreeze);
+    const librariesAfter = game.opponentLibrarySizes.reduce(
+      (total, size) => total + size,
+      0,
+    );
+    check(
+      'Storm: Brain Freeze as the third spell of the turn is copied twice (9 cards milled)',
+      librariesBefore - librariesAfter,
+      9,
     );
   }
 

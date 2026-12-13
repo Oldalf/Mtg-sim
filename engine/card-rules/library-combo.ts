@@ -1,7 +1,7 @@
 /**
  * The library combo of Kefka's deck (cEDH, step 13 C6): Demonic Consultation or Tainted Pact exiles our library,
  * then Thassa's Oracle wins (devotion to blue is at least the cards left in the library). Gamble and Mystical Tutor
- * find the pieces.
+ * find the pieces. Win line 2: Underworld Breach (escape for the graveyard) and Brain Freeze (storm, mill three).
  *
  * The AI always names a card that is not in the library with Demonic Consultation (it names the spell itself), so the
  * top six are exiled and no card is ever found: the whole library goes. Tainted Pact in a singleton deck never sees a
@@ -24,6 +24,23 @@ export function exileLibrary(game: GameCore): void {
 }
 
 export const LIBRARY_COMBO: CardRules[] = [
+  {
+    // each nonland card in our graveyard has escape (engine/game/alternative-casts.ts: castWithBreachEscape); the
+    // deck plays the loop (Kefka: Lion's Eye Diamond and Brain Freeze)
+    names: ['Underworld Breach'],
+    onEndStep(game, breach) {
+      game.sacrifice(breach);
+    },
+  },
+  {
+    // storm is the engine's (casting.ts); each copy picks its own target: us (self-mill) or an opponent
+    names: ['Brain Freeze'],
+    resolve(game) {
+      const target = game.brainFreezeTarget();
+      if (target === 'us') game.millOurselves(3);
+      else game.millOpponent(target, 3);
+    },
+  },
   {
     names: ["Thassa's Oracle"],
     // The win is checked with the library as it is when the trigger resolves; if it does not win, we look at the top

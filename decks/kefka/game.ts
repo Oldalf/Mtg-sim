@@ -11,6 +11,8 @@
 import {
   COMBO_PIECES,
   COUNTERSPELLS,
+  BRAIN_FREEZE,
+  BREACH_LOOP_PIECES,
   LIBRARY_EXILERS,
   REANIMATE,
   THASSAS_ORACLE,
@@ -22,6 +24,7 @@ import { Candidate, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Answer } from '../../engine/game/answers';
 import { firstMax } from '../../engine/util/lists';
+import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
 
 /** The planner's score for each piece of the combo held: above a creature on the battlefield (6 a power). */
 const COMBO_PIECE_HELD_VALUE = 60;
@@ -29,8 +32,13 @@ const COMBO_PIECE_HELD_VALUE = 60;
 export class KefkaGame extends CreatureDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
-  /** The combo's Thassa's Oracle came back with Reanimate (a pod counters Reanimate then). */
-  oracleReanimated = false;
+  /** How the winning Thassa's Oracle entered: cast from hand, Reanimate, or escaped with Underworld Breach. A pod
+   *  counters that spell (winAttempt). */
+  oracleCameBy: 'cast' | 'reanimate' | 'escape' = 'cast';
+  /** The Breach loop is being played and goes for Thassa's Oracle (breach-loop.ts): Brain Freeze mills us first. */
+  breachLoopMillsUs = false;
+  /** The Breach loop milled the opponents out (a pod counters Brain Freeze then). */
+  hasMilledOpponentsOut = false;
 
   // ================================================================ the combo
   /** The spell of the combo that exiles the library, in hand (the cheaper first), or null. */
@@ -53,12 +61,37 @@ export class KefkaGame extends CreatureDeckGame {
     return this.hand.find((card) => card.name === REANIMATE) ?? null;
   }
 
-  /** Thassa's Oracle in hand or on the battlefield, or Reanimate for it. */
+  /** Underworld Breach in hand or out: a card in our graveyard can still be cast (escape). */
+  hasBreach(): boolean {
+    return (
+      this.isOnBattlefield(UNDERWORLD_BREACH) ||
+      this.hand.some((card) => card.name === UNDERWORLD_BREACH)
+    );
+  }
+
+  /** Thassa's Oracle in hand or on the battlefield, or in the graveyard with Reanimate or Underworld Breach for it. */
   hasOracle(): boolean {
+    const isOracleInGraveyard = this.graveyard.some(
+      (card) => card.name === THASSAS_ORACLE,
+    );
     return (
       !!this.oracleInHand() ||
       this.isOnBattlefield(THASSAS_ORACLE) ||
-      !!this.reanimateForOracle()
+      !!this.reanimateForOracle() ||
+      (isOracleInGraveyard && this.hasBreach())
+    );
+  }
+
+  /** The pieces of the Breach loop we don't have where the loop can use them (hand, battlefield, graveyard). */
+  breachLoopPiecesMissing(): string[] {
+    return BREACH_LOOP_PIECES.filter(
+      (name) =>
+        !this.hand.some((card) => card.name === name) &&
+        !this.isOnBattlefield(name) &&
+        !(
+          name !== UNDERWORLD_BREACH &&
+          this.graveyard.some((card) => card.name === name)
+        ),
     );
   }
 
@@ -96,7 +129,8 @@ export class KefkaGame extends CreatureDeckGame {
   /** The combo pieces (and Reanimate for a binned Oracle) are never discarded (Kefka makes us discard). */
   override discardValue(card: CardDef): number {
     const isKeptForTheCombo =
-      card.name === REANIMATE && !!this.reanimateForOracle();
+      (card.name === REANIMATE && !!this.reanimateForOracle()) ||
+      BREACH_LOOP_PIECES.includes(card.name);
     return COMBO_PIECES.includes(card.name) || isKeptForTheCombo
       ? 500
       : COUNTERSPELLS.includes(card.name)
@@ -110,14 +144,46 @@ export class KefkaGame extends CreatureDeckGame {
     return card.name === THASSAS_ORACLE ? 1000 : super.reanimationValue(card);
   }
 
+  /** Brain Freeze mills us while the Breach loop goes for Thassa's Oracle (it is still in our library, hand or
+   *  graveyard), else the opponents. */
+  override brainFreezeTarget(): 'us' | number {
+    const isOracleReachable = [this.library, this.hand, this.graveyard].some(
+      (zone) => zone.some((card) => card.name === THASSAS_ORACLE),
+    );
+    return this.breachLoopMillsUs &&
+      this.library.length > 0 &&
+      isOracleReachable
+      ? 'us'
+      : super.brainFreezeTarget();
+  }
+
+  /** Escape never exiles the Breach loop's pieces or Thassa's Oracle; otherwise the cards we want least. */
+  override cardsToExileForEscape(
+    card: CardDef,
+    count: number,
+  ): CardDef[] | null {
+    const isKept = (other: CardDef) =>
+      other === card ||
+      other.name === THASSAS_ORACLE ||
+      BREACH_LOOP_PIECES.includes(other.name);
+    const others = this.graveyard.filter((other) => !isKept(other));
+    if (others.length < count) return null;
+    return others
+      .sort((first, second) => this.cardValue(first) - this.cardValue(second))
+      .slice(0, count);
+  }
+
   /** Gifts Ungiven: the opponent bins the two cards that hurt us most (the combo pieces first), so Thassa's Oracle is
-   *  never one of the four; the rest are the cards tutorTarget wants. */
+   *  one of the four only with Underworld Breach to escape it; the rest are the cards tutorTarget wants. */
   override giftsUngivenPile(): { searched: CardDef[]; toGraveyard: CardDef[] } {
     const searched: CardDef[] = [];
     for (let i = 0; i < 4; i++) {
       const pickedNames = new Set(searched.map((card) => card.name));
+      const isOracleSafeToBin = this.hasBreach();
       const target = this.tutorTarget(
-        (card) => card.name !== THASSAS_ORACLE && !pickedNames.has(card.name),
+        (card) =>
+          (isOracleSafeToBin || card.name !== THASSAS_ORACLE) &&
+          !pickedNames.has(card.name),
         false,
       );
       if (target === null) break;
@@ -147,9 +213,18 @@ export class KefkaGame extends CreatureDeckGame {
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
     // (when this search can't find Thassa's Oracle, the exiler is the missing piece it can find)
-    const missingPiece =
+    const oracleLinePiece =
       (!this.hasOracle() ? findable([THASSAS_ORACLE]) : undefined) ??
       (!this.libraryExilerInHand() ? findable(LIBRARY_EXILERS) : undefined);
+    // the Breach loop's last missing piece comes first when the Oracle line misses more
+    const breachMissing = this.breachLoopPiecesMissing();
+    const oracleLineMissing =
+      (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);
+    const breachLinePiece =
+      breachMissing.length === 1 && oracleLineMissing > 1
+        ? findable(breachMissing)
+        : undefined;
+    const missingPiece = breachLinePiece ?? oracleLinePiece;
     if (missingPiece) return missingPiece;
     if (!this.hand.some((card) => COUNTERSPELLS.includes(card.name))) {
       const protection = findable(COUNTERSPELLS);
@@ -165,17 +240,27 @@ export class KefkaGame extends CreatureDeckGame {
   }
 
   // ================================================================ the win
-  /** Thassa's Oracle wins the game outright (a pod: every other player is beaten with it). */
+  /** Thassa's Oracle wins the game outright (a pod: every other player is beaten with it); so does milling every
+   *  opponent out (the Breach loop's Brain Freeze). */
   override hasWon(): boolean {
-    return this.wonTheGameBy !== null || super.hasWon();
+    return (
+      this.wonTheGameBy !== null || this.hasMilledOpponentsOut || super.hasWon()
+    );
   }
 
-  /** A pod: the others answer the win by countering Thassa's Oracle (removing it in response does nothing: the trigger
-   *  is on the stack). Our backup: the counterspells we can still cast. */
+  /** A pod: the others answer the win by countering the spell that brought Thassa's Oracle in (removing it in response
+   *  does nothing: the trigger is on the stack), or the last Brain Freeze of a mill. Our backup: the counterspells we
+   *  can still cast (none after Lion's Eye Diamond discarded our hand). */
   override winAttempt(): WinAttempt | null {
+    if (this.hasMilledOpponentsOut)
+      return {
+        spells: [BRAIN_FREEZE],
+        perms: [],
+        backup: this.counterspellsWeCanCast().length,
+      };
     if (this.wonTheGameBy !== 'Oracle') return null;
     return {
-      spells: [this.oracleReanimated ? REANIMATE : THASSAS_ORACLE],
+      spells: [this.oracleCameBy === 'reanimate' ? REANIMATE : THASSAS_ORACLE],
       perms: [],
       backup: this.counterspellsWeCanCast().length,
     };
@@ -190,6 +275,11 @@ export class KefkaGame extends CreatureDeckGame {
       return;
     }
     super.podLose(name, how, answer);
+  }
+
+  override podWinStopped(): void {
+    super.podWinStopped();
+    this.hasMilledOpponentsOut = false;
   }
 
   /** How close the others think we are: both pieces in hand is a win next, one piece is a threat. */

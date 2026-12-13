@@ -6,6 +6,14 @@ export const THE_ONE_RING = 'The One Ring';
 export const THASSAS_ORACLE = "Thassa's Oracle";
 export const DEMONIC_CONSULTATION = 'Demonic Consultation';
 export const TAINTED_PACT = 'Tainted Pact';
+export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
+export const BRAIN_FREEZE = 'Brain Freeze';
+/** Win line 2's pieces (breach-loop.ts): Thassa's Oracle finishes it, or Brain Freeze mills the opponents. */
+export const BREACH_LOOP_PIECES = [
+  'Underworld Breach',
+  LIONS_EYE_DIAMOND,
+  BRAIN_FREEZE,
+];
 /** Reanimate brings Thassa's Oracle back when it was binned or discarded. */
 export const REANIMATE = 'Reanimate';
 
@@ -83,10 +91,9 @@ export const HOLD = new Set<string>([
   'Mockingbird',
   'Phantasmal Image',
   'Imposter Mech',
-  // win lines 2 and 3 (PLAN.md): not modelled, so never cast
-  'Underworld Breach',
-  "Lion's Eye Diamond",
-  'Brain Freeze',
+  // win line 2: cast only by its loop (breach-loop.ts)
+  ...BREACH_LOOP_PIECES,
+  // not modelled yet (task 2 part c)
   'Necropotence',
 ]);
 

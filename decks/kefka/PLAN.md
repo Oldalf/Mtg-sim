@@ -9,8 +9,10 @@ A friend's bracket 5 Izzet-Dimir-Rakdos (UBR) combo deck, pod-only (no goldfish 
 - `cards.ts`: names, `VALUE`, `HOLD` (cards never cast), the combo pieces, tutors and counterspells.
 - `game.ts`: `KefkaGame` (extends `CreatureDeckGame`): the combo helpers, `tutorTarget`, `discardValue`, `winAttempt`, `podLose`, `podClose`.
 - `candidates.ts`: what the AI may do now.
+- `breach-loop.ts`: win line 2 (Underworld Breach, Lion's Eye Diamond, Brain Freeze).
+- `primer.md`: Pontus's quick primer.
 - `tests/kefka.test.ts`: one check per card rule.
-- Engine: `engine/card-rules/discard-draws.ts` (Kefka), `engine/card-rules/library-combo.ts` (Thassa's Oracle, Demonic Consultation, Tainted Pact, Mystical Tutor, Gamble), Harmonic Prodigy in `engine/game/trigger-doublers.ts`.
+- Engine: `engine/card-rules/discard-draws.ts` (Kefka), `engine/card-rules/library-combo.ts` (Thassa's Oracle, Demonic Consultation, Tainted Pact, Mystical Tutor, Gamble, Underworld Breach, Brain Freeze), `engine/game/alternative-casts.ts` (Breach's escape: `castWithBreachEscape`), storm in `engine/game/casting.ts`, Harmonic Prodigy in `engine/game/trigger-doublers.ts`.
 
 ## How the deck wins (`primer.md`: Pontus's quick primer, 2026-12-13)
 
@@ -29,6 +31,8 @@ Kefka makes every player discard each time he enters or attacks and draws us a c
 - Reanimate: with Thassa's Oracle in our graveyard (binned, discarded), the exiler and then Reanimate on the Oracle wins (its enter trigger); Reanimate is kept for that and never discarded. A pod counters Reanimate then.
 - The One Ring: tapped to draw until 4 burden counters (as Etali).
 - The rituals (Dark Ritual, Cabal Ritual, Rite of Flame) are the engine's: cast only when they pay for a better play (Rite of Flame joined the engine's rituals).
+- Win line 2 (`breach-loop.ts`): with Underworld Breach (cast as part of the line), Lion's Eye Diamond and Brain Freeze in hand, out or in the graveyard: Brain Freeze (from hand, else escaped for {1}{U} and three cards), Lion's Eye Diamond (cast, or escaped for {0}) sacrificed for three blue mana (our hand is discarded), round after round: one mana up each round, storm two more. Brain Freeze mills us while Thassa's Oracle can be reached, then the Oracle (hand, else escaped for {U}{U}) wins; otherwise the copies mill the opponents out (a win: they are out). Escape never exiles the loop's pieces or the Oracle. The line is played only when a copy of the game wins with it; when milling us would deck us (a draw on our turn: Kefka, Ruler of Ruin with Vivi's pings) it mills the opponents instead. A pod counters the spell that brought the Oracle in, or Brain Freeze for a mill (no counterspells left as backup: the Diamond discarded them).
+- With Underworld Breach in hand or out, an Oracle in the graveyard still counts (escape), and Gifts Ungiven may offer it. Tutors take the Breach loop's last missing piece when the Oracle line misses both pieces.
 - The planner's score (`positionValue`) adds 60 for each combo piece held (Thassa's Oracle or Reanimate for it, an exiler), so it tutors before it develops.
 - `podClose()`: 0.4 for each combo piece in hand (the others see it coming).
 
@@ -39,8 +43,8 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 ## Not modelled (played generically, or never cast)
 
 - Played generically (as a permanent or spell with no effect beyond its type and cost, so a body, a rock by its text, or nothing): Badlands and the other dual lands (read from their text), Cavern of Souls (no uncounterable Kefka), Defense Grid, Opposition Agent (a 3/2 body), Displacer Kitten (no blink), Grim Monolith, Mystic Remora and Rhystic Study (the engine's pod triggers), Professional Face-Breaker, Samut, Talisman of Creativity, The One Ring (no protection), Vivi Ornitier (no pings, no mana), Storm-Kiln Artist (no Treasures from spells beyond the engine), Faerie Mastermind, Ragavan, Valley Floodcaller, Wishclaw Talisman.
-- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze (win line 2), Necropotence, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
-- Left for the fixing-up pass: win lines 2 and 3 (Breach + LED + Brain Freeze, Vivi damage), copying or blinking Thassa's Oracle (Kitten, Mockingbird, Image, Mech), stax (Opposition Agent, Defense Grid), Cavern of Souls for Kefka, Kefka's {8} sacrifice, the politics.
+- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze outside win line 2's loop, Necropotence, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
+- Left for the fixing-up pass: win line 3 (Vivi damage with the Breach loop), Lion's Eye Diamond as plain fast mana, copying or blinking Thassa's Oracle (Kitten, Mockingbird, Image, Mech), stax (Opposition Agent, Defense Grid), Cavern of Souls for Kefka, Kefka's {8} sacrifice, the politics.
 - Scryfall's keyword list gives the front face of Kefka Flying; only the back face has it.
 
 ## First results (full power, seeded)
@@ -54,6 +58,10 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 Goldfish, 500 games (`npm run sim -- kefka -n 500`), before and after: win by turn 5 23.4% -> 25.2%, turn 6 41.6% -> 45.2%, turn 10 84.6% -> 88.4%, average 6.62 -> 6.55; no win by turn 10 77 -> 58 games (Thassa's Oracle lost: 52 -> 13). Etali (Rite of Flame in the engine's rituals): within noise (500 games, at most 0.2 points).
 
 What the slow games showed: the turns go to gathering the two pieces (in 131 of the wins both were held the turn before); the colours (fast mana is colourless, the combo wants {B}{U}{U}) hold a few games a turn or two. Tried and dropped (2,000 games, within noise): a mulligan rule (3+ sources with a tutor, a piece or an engine), Kefka cast below a tutor for a missing piece. What is left is the win lines and engines the deck does not have yet (parts 2 and 3).
+
+## Task 2 part 2 (2026-12-13): Underworld Breach
+
+Goldfish 500 games: win by turn 6 45.2% -> 47.2%, turn 10 88.4% -> 91.6%, average 6.55 -> 6.51; the Breach loop wins 48 of 500 games (all with the Oracle). Pod `kefka sisay etali brigid -n 400` (same seeds), before / after: Kefka 23.0% -> 22.8%, Sisay 47.0% -> 47.0%, Etali 15.5% -> 16.0%, Brigid 13.0% -> 12.8% (noise). Etali's goldfish IDENTICAL (its own Breach still held). In the pod Kefka is out first in 65% of games (life 74%: attacks): it dies before it combos, the next thing to look at (part d).
 
 ## Open
 

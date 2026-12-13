@@ -1,11 +1,17 @@
 /**
- * Casting a creature for another cost than its mana cost: evoke (rule 702.74: Shriekmaw) from hand, and escape (rule
- * 702.138: Woe Strider) from the graveyard. When to do either is the deck's choice.
+ * Casting a card for another cost than its mana cost: evoke (rule 702.74: Shriekmaw) from hand, and escape (rule
+ * 702.138: Woe Strider) from the graveyard, also the escape Underworld Breach gives every nonland card in our
+ * graveyard. When to do any of them is the deck's choice.
  */
 import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import { permanentSpellCastTriggers, rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
+import { castAndResolveInstantOrSorcery, castPermanentSpell } from './casting';
+
+export const UNDERWORLD_BREACH = 'Underworld Breach';
+/** Underworld Breach's escape: the card's mana cost and this many other cards of our graveyard exiled. */
+const BREACH_CARDS_TO_EXILE = 3;
 
 /** Casts the card from hand for its evoke cost: it enters, then it is sacrificed. False when it can't. */
 export function castWithEvoke(game: GameCore, card: CardDef): boolean {
@@ -59,4 +65,36 @@ export function castWithEscape(game: GameCore, card: CardDef): boolean {
 function countCreatureSpell(game: GameCore): void {
   game.spellsCast += 1;
   game.creatureSpellsCastThisTurn += 1;
+}
+
+/** Can this card of our graveyard be cast with Underworld Breach's escape now (Breach out, a nonland card, three other
+ *  cards to exile, the mana)? */
+export function canEscapeWithBreach(game: GameCore, card: CardDef): boolean {
+  return (
+    game.isOnBattlefield(UNDERWORLD_BREACH) &&
+    card.land === null &&
+    game.graveyard.includes(card) &&
+    game.graveyard.length > BREACH_CARDS_TO_EXILE &&
+    game.canCastSpells() &&
+    game.canPay(game.effectiveCost(card, null, true), card.isInstantOrSorcery)
+  );
+}
+
+/** Casts the card from our graveyard with Underworld Breach's escape: its mana cost, and three other cards of our
+ *  graveyard exiled (the deck picks them: cardsToExileForEscape). An instant or sorcery goes back to the graveyard
+ *  after (escape does not exile it); a permanent enters. False when it can't. */
+export function castWithBreachEscape(game: GameCore, card: CardDef): boolean {
+  if (!canEscapeWithBreach(game, card)) return false;
+  const exiled = game.cardsToExileForEscape(card, BREACH_CARDS_TO_EXILE);
+  if (!exiled) return false;
+  for (const exiledCard of exiled) {
+    game.takeCard(exiledCard, 'graveyard');
+    game.putCard(exiledCard, 'exile');
+  }
+  if (card.isInstantOrSorcery)
+    return castAndResolveInstantOrSorcery(game, card, 'escape', null, null, {});
+  const manaSpent = game.effectiveCost(card).manaValue;
+  if (!castPermanentSpell(game, card, 'graveyard')) return false;
+  permanentSpellCastTriggers(game, card, manaSpent);
+  return true;
 }
