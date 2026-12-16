@@ -1,7 +1,7 @@
 /** Blue Farm's tests: one check per rule the deck writes or the engine wrote for it (npm run sim -- bluefarm --test). */
 import * as C from '../../../engine/cards/cards';
 import { creaturesDealtCombatDamageTriggers } from '../../../engine/card-rules/card-rules';
-import { Permanent } from '../../../engine/game/game-types';
+import { Arena, Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { TYMNA } from '../cards';
@@ -145,6 +145,24 @@ export function runBlueFarmTests(): boolean {
       ['Oracle', 'escape'],
     );
   }
+  // ---- Culling the Weak (engine: mana-spells-and-tutors.ts)
+  {
+    const game = board(
+      [TYMNA, 'Rograkh, Son of Rohgahh'],
+      ['Culling the Weak'],
+    );
+    game.pool.B = 1;
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Culling the Weak sacrifices the least wanted creature, not a commander, for {B}{B}{B}{B}',
+      [
+        game.isOnBattlefield('Rograkh, Son of Rohgahh'),
+        game.isOnBattlefield(TYMNA),
+        game.pool.B,
+      ],
+      [false, true, 4],
+    );
+  }
   // ---- Necrodominance and Intuition (engine rules: life-loss.ts, mana-spells-and-tutors.ts)
   {
     const game = board(['Necrodominance'], ['Island', 'Island']);
@@ -179,6 +197,34 @@ export function runBlueFarmTests(): boolean {
         game.hand.map((card) => card.name),
       ],
       [true, ['Brain Freeze', 'Force of Will']],
+    );
+  }
+  // ---- protection in a pod (candidates.ts: withProtectionFirst; engine: Hexing Squelcher)
+  {
+    // a stub arena makes this the real game of a pod
+    const game = board(
+      [],
+      ['Grand Abolisher', 'Demonic Consultation', "Thassa's Oracle"],
+      ['Scrubland', 'Tundra', 'Underground Sea', 'Volcanic Island', 'Island'],
+    );
+    game.arena = {
+      real: () => true,
+      counter: () => false,
+      announceCast: () => {},
+    } as unknown as Arena;
+    game.develop();
+    check(
+      "A pod: Grand Abolisher is cast before Demonic Consultation and Thassa's Oracle",
+      [game.isOnBattlefield('Grand Abolisher'), game.wonTheGameBy],
+      [true, 'Oracle'],
+    );
+  }
+  {
+    const game = board(['Hexing Squelcher']);
+    check(
+      "Hexing Squelcher: our spells can't be countered",
+      game.podCounters(C.get('Demonic Consultation')),
+      false,
     );
   }
   return allPassed;

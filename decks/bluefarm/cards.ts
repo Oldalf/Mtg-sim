@@ -38,6 +38,15 @@ export const COUNTERSPELLS = [
   "An Offer You Can't Refuse",
 ];
 
+/** What a pod win attempt casts first when there is mana for both (candidates.ts), most protection first: a creature
+ *  that stops the opponents casting spells on our turn, then Silence. Hexing Squelcher (our spells can't be countered)
+ *  is cast as a permanent whenever it can. */
+export const PROTECTION_FIRST = [
+  'Grand Abolisher',
+  'Voice of Victory',
+  'Silence',
+];
+
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */
 export const VALUE: Record<string, number> = {
   [TYMNA]: 88,
@@ -61,6 +70,8 @@ export const VALUE: Record<string, number> = {
   'Tataru Taru': 60,
   'The Queen of Dale': 62,
   'Ragavan, Nimble Pilferer': 60,
+  'Hexing Squelcher': 72,
+  'Samut, Tyrant of Naktamun': 70,
 };
 
 /** Cards never cast in a goldfish game: removal, protection and counterspells (the pod uses them as answers). */
@@ -70,7 +81,6 @@ export const HOLD = new Set<string>([
   'Snapback',
   'Chain of Vapor',
   'Into the Flood Maw',
-  'Hexing Squelcher',
   'Final Fortune',
   'Last Chance',
   'Mnemonic Betrayal',
@@ -79,7 +89,6 @@ export const HOLD = new Set<string>([
   'Mockingbird',
   // not modelled for this deck yet (PLAN.md task 10): late-game rituals, protection before a win, recursion, piles
   'Rain of Filth',
-  'Culling the Weak',
   'Silence',
   'Borne Upon a Wind',
   "Sevinne's Reclamation",

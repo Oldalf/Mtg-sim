@@ -3,6 +3,7 @@ import {
   HOLD,
   INTUITION,
   NECRODOMINANCE,
+  PROTECTION_FIRST,
   TUTORS,
   WISHCLAW_TALISMAN,
 } from './cards';
@@ -52,7 +53,11 @@ export function buildCandidates(
       false,
       () => game.castPerm(commander, true),
     );
-  candidates.push(...oracleComboCandidates(game));
+  const comboCandidates = oracleComboCandidates(game);
+  candidates.push(
+    ...comboCandidates,
+    ...withProtectionFirst(game, comboCandidates),
+  );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     // (the rituals are the engine's: cast only when they pay for a play)
@@ -68,6 +73,33 @@ export function buildCandidates(
     addHandCardCandidate(game, card, add);
   }
   return candidates;
+}
+
+/** A pod: each combo candidate again, with protection cast first, when we can pay for both (the primer protects its
+ *  win). Scored one higher, so it is taken over the bare combo whenever it can be paid for. */
+function withProtectionFirst(
+  game: BlueFarmGame,
+  comboCandidates: Candidate[],
+): Candidate[] {
+  if (!game.isPodGame() || game.areOpponentsLockedOutOfSpells()) return [];
+  const protection = PROTECTION_FIRST.map((name) =>
+    game.hand.find((card) => card.name === name),
+  ).find((card) => card !== undefined);
+  if (!protection) return [];
+  const protectionCost = game.effectiveCost(protection);
+  const castProtection = () =>
+    protection.isInstantOrSorcery
+      ? game.castInstantOrSorcery(protection)
+      : game.castPerm(protection);
+  return comboCandidates
+    .filter((combo) => game.canPay(combo.cost.plus(protectionCost)))
+    .map((combo) => ({
+      ...combo,
+      score: combo.score + 1,
+      cost: combo.cost.plus(protectionCost),
+      isPaidInItsAction: true,
+      action: () => castProtection() && combo.action(),
+    }));
 }
 
 function addHandCardCandidate(

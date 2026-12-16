@@ -17,7 +17,10 @@ import {
 } from './answers';
 import type { Game } from './game';
 import type { GameCore } from './game-core';
-import { hasSplitSecond } from '../card-rules/card-rules';
+import {
+  hasSplitSecond,
+  isOurSpellUncounterable,
+} from '../card-rules/card-rules';
 import { spellTaxOf } from './stax-effects';
 import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 
@@ -129,15 +132,17 @@ export function answerHitsPermanentTypes(
   return hits.some((hitType) => types.has(hitType));
 }
 
-/** The win attempt's spells that can be countered: not those with split second (hasSplitSecond), none after Veil of
- *  Summer. */
+/** The win attempt's spells that can be countered: not those with split second (hasSplitSecond) or made
+ *  uncounterable by a permanent of ours (Hexing Squelcher, Rhythm of the Wild), none after Veil of Summer. */
 export function counterableSpellsOf(
   owner: GameCore,
   winAttempt: WinAttempt,
 ): string[] {
   if (owner.turnOurSpellsCantBeCountered === owner.turn) return [];
   return winAttempt.spells.filter(
-    (name) => !hasSplitSecond(owner, C.get(name)),
+    (name) =>
+      !hasSplitSecond(owner, C.get(name)) &&
+      !isOurSpellUncounterable(owner, C.get(name)),
   );
 }
 

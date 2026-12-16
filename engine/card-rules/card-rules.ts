@@ -174,6 +174,8 @@ export interface CardRules {
   hasUnpayableWard?: boolean;
   /** While it is on the battlefield: our creature spells can't be countered (Rhythm of the Wild). */
   makesOurCreatureSpellsUncounterable?: boolean;
+  /** While it is on the battlefield: our spells can't be countered (Hexing Squelcher). */
+  makesOurSpellsUncounterable?: boolean;
   /** While it is on the battlefield: our instant and sorcery spells have split second (Samut, Tyrant of Naktamun). */
   givesOurInstantsAndSorceriesSplitSecond?: boolean;
   /** At the beginning of our combat, while it is on the battlefield. */
@@ -1566,12 +1568,19 @@ export function attackDefenderTrigger(
     );
 }
 
-/** Does a permanent of ours stop our creature spells from being countered (Rhythm of the Wild)? */
-export function areOurCreatureSpellsUncounterable(game: GameCore): boolean {
-  return game.battlefield.some(
-    (permanent) =>
-      rulesOf(permanent.card)?.makesOurCreatureSpellsUncounterable === true,
-  );
+/** Does a permanent of ours stop this spell of ours from being countered: any spell (Hexing Squelcher), or a
+ *  creature spell (Rhythm of the Wild)? */
+export function isOurSpellUncounterable(
+  game: GameCore,
+  spell: CardDef,
+): boolean {
+  return game.battlefield.some((permanent) => {
+    const rules = rulesOf(permanent.card);
+    return (
+      rules?.makesOurSpellsUncounterable === true ||
+      (spell.isCreature && rules?.makesOurCreatureSpellsUncounterable === true)
+    );
+  });
 }
 
 /** Does this spell of ours have split second (its own keyword, or Samut, Tyrant of Naktamun out for an instant or

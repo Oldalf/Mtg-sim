@@ -18,7 +18,7 @@ import {
   annihilatorOf,
   attackDefenderTrigger,
   rulesOf,
-  areOurCreatureSpellsUncounterable,
+  isOurSpellUncounterable,
   hasSplitSecond,
   type PermanentOfAnotherPlayer,
 } from '../card-rules/card-rules';
@@ -132,8 +132,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return !this.inArena() || this.arena!.go(this);
   }
   override podCounters(card: CardDef): boolean {
-    if (card.isCreature && areOurCreatureSpellsUncounterable(this))
-      return false;
+    if (isOurSpellUncounterable(this, card)) return false;
     if (hasSplitSecond(this, card)) return false;
     // Silence or Grand Abolisher: no one casts a counterspell; Veil of Summer: our spells can't be countered
     if (

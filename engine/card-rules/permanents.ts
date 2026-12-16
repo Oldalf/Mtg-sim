@@ -512,6 +512,11 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its own "can't be countered" and the wards (pay 2 life) are not modelled
+    names: ['Hexing Squelcher'],
+    makesOurSpellsUncounterable: true,
+  },
+  {
     names: ['Samut, Tyrant of Naktamun'],
     givesOurInstantsAndSorceriesSplitSecond: true,
   },
