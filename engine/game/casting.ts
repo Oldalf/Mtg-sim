@@ -260,6 +260,7 @@ export function castAndActivateWishclaw(
   if (!game.pay(game.effectiveCost(card).plus(new Cost(1)), false))
     return false;
   game.takeCard(card, 'hand'); // it goes to an opponent
+  game.moveRecorder?.noteCardGivenAway(card);
   game.runBecameTappedTriggers();
   game.say('Wishclaw Talisman (cast + activate)');
   game.weCastSpell(card);

@@ -118,5 +118,68 @@ export function runBlueFarmTests(): boolean {
       'Oracle',
     );
   }
+  {
+    // seed 2, turn 7: Rite of Flame's red pays Breach, Sea and Confluence pay Brain Freeze, then the loop
+    const game = board(
+      [],
+      [
+        'Underworld Breach',
+        'Brain Freeze',
+        'Rite of Flame',
+        'Demonic Consultation',
+        'Force of Will',
+      ],
+      ['Underground Sea', 'Mana Confluence', 'Mox Diamond'],
+      repeatName('Forest', 50),
+    );
+    game.graveyard = [
+      "Lion's Eye Diamond",
+      "Thassa's Oracle",
+      'Intuition',
+      'Enlightened Tutor',
+    ].map((cardName) => C.get(cardName));
+    game.develop();
+    check(
+      'The Breach loop casts Rite of Flame first and wins with an escaped Oracle',
+      [game.wonTheGameBy, game.oracleCameBy],
+      ['Oracle', 'escape'],
+    );
+  }
+  // ---- Necrodominance and Intuition (engine rules: life-loss.ts, mana-spells-and-tutors.ts)
+  {
+    const game = board(['Necrodominance'], ['Island', 'Island']);
+    game.toGraveyard(C.get('Dark Ritual'));
+    game.endStep();
+    check(
+      'Necrodominance: a card bound for our graveyard is exiled; at the end step life pays for a hand of five; hand size five',
+      [
+        game.graveyard.length,
+        game.exile.map((card) => card.name),
+        game.hand.length,
+        game.myLife,
+        game.maximumHandSize(),
+      ],
+      [0, ['Dark Ritual'], 5, 37, 5],
+    );
+  }
+  {
+    const game = board(['Underworld Breach'], ['Brain Freeze'], undefined, [
+      "Lion's Eye Diamond",
+      "Thassa's Oracle",
+      'Force of Will',
+      'Forest',
+    ]);
+    game.hand.push(C.get('Intuition'));
+    game.pool.U = 3;
+    game.castInstantOrSorcery(game.hand[1]);
+    check(
+      "Intuition with Breach out: Lion's Eye Diamond to the graveyard (escaped later), the opponent gives us the least wanted card",
+      [
+        game.graveyard.some((card) => card.name === "Lion's Eye Diamond"),
+        game.hand.map((card) => card.name),
+      ],
+      [true, ['Brain Freeze', 'Force of Will']],
+    );
+  }
   return allPassed;
 }

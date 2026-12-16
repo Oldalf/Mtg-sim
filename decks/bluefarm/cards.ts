@@ -7,6 +7,11 @@ import {
 
 export const TYMNA = 'Tymna the Weaver';
 export const KRAUM = "Kraum, Ludevic's Opus";
+/** With Underworld Breach in hand or out, Intuition finds the loop's other pieces (game.ts: intuitionPile). */
+export const INTUITION = 'Intuition';
+/** Exiles what would go to our graveyard: never cast while the Breach line is live (candidates.ts). */
+export const NECRODOMINANCE = 'Necrodominance';
+export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 
 /** Tutors, aimed at the closer win line (game.ts: tutorTarget). */
 export const TUTORS = [
@@ -18,6 +23,7 @@ export const TUTORS = [
   'Enlightened Tutor',
   'Gamble',
   'Beseech the Mirror',
+  INTUITION,
 ];
 
 /** The counterspells: the backup of a win attempt. */
@@ -77,10 +83,17 @@ export const HOLD = new Set<string>([
   'Silence',
   'Borne Upon a Wind',
   "Sevinne's Reclamation",
-  'Intuition',
   'Mnemonic Betrayal',
   // the Breach line: cast only by its loop (engine/game/breach-loop.ts)
   ...BREACH_LOOP_PIECES,
 ]);
 
-C.registerKnown([...HOLD, ...ORACLE_COMBO_PIECES, TYMNA, KRAUM]);
+C.registerKnown([
+  ...HOLD,
+  ...ORACLE_COMBO_PIECES,
+  TYMNA,
+  KRAUM,
+  INTUITION,
+  NECRODOMINANCE,
+  WISHCLAW_TALISMAN,
+]);

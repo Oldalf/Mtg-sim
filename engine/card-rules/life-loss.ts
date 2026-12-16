@@ -5,6 +5,9 @@ import type { CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import { hasCreatureType } from '../cards/cards';
 
+/** Necrodominance: "Your maximum hand size is five." */
+export const NECRODOMINANCE_HAND_SIZE = 5;
+
 export const LIFE_LOSS: CardRules[] = [
   {
     names: ['Unholy Annex'],
@@ -38,6 +41,23 @@ export const LIFE_LOSS: CardRules[] = [
       game.say(
         `${lifePaid} life paid: ${lifePaid} cards to hand`,
         necropotence.card,
+      );
+    },
+  },
+  {
+    // Skip your draw step. At the beginning of your end step, pay any amount of life and draw that many cards (the
+    // deck's lifeToPayForNecropotence, up to a hand of five). Its hand size of five and its exile instead of our
+    // graveyard are GameCore's (maximumHandSize, isGraveyardReplacedByExile).
+    names: ['Necrodominance'],
+    skipsOurDrawStep: true,
+    onEndStep(game, necrodominance) {
+      const lifePaid = game.lifeToPayForNecropotence(NECRODOMINANCE_HAND_SIZE);
+      if (lifePaid <= 0) return;
+      game.loseLife(lifePaid);
+      game.draw(lifePaid);
+      game.say(
+        `${lifePaid} life paid: ${lifePaid} cards drawn`,
+        necrodominance.card,
       );
     },
   },

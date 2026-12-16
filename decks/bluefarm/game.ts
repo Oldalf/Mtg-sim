@@ -23,7 +23,8 @@ import {
 } from '../../engine/game/oracle-combo-deck';
 
 export class BlueFarmGame extends OracleComboDeckGame {
-  override colors = ['W', 'U', 'B', 'R'];
+  // (blue first: the any-colour mana, Lion's Eye Diamond's in the Breach loop, is blue)
+  override colors = ['U', 'B', 'R', 'W'];
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
 
@@ -67,6 +68,32 @@ export class BlueFarmGame extends OracleComboDeckGame {
     return candidates.length
       ? firstMax(candidates, (card) => this.cardValue(card))
       : super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** Intuition with Underworld Breach in hand or out (the only time candidates.ts casts it): the loop's missing pieces
+   *  first, so the two the opponent bins are escaped from the graveyard; the opponent gives us the card we value
+   *  least (not a loop piece when the pile holds another). */
+  override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const searched: CardDef[] = [];
+    const take = (card: CardDef) => {
+      searched.push(card);
+      this.takeCard(card, 'library');
+    };
+    for (const name of this.breachLoopPiecesMissing()) {
+      const piece = this.library.find((card) => card.name === name);
+      if (piece && searched.length < 3) take(piece);
+    }
+    while (searched.length < 3) {
+      const target = this.tutorTarget(() => true, false);
+      if (target === null) break;
+      take(target);
+    }
+    const toHand = searched.length
+      ? searched.reduce((least, card) =>
+          this.discardValue(card) < this.discardValue(least) ? card : least,
+        )
+      : null;
+    return { searched, toHand };
   }
 
   candidates(main2: boolean): Candidate[] {

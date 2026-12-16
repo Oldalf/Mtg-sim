@@ -241,6 +241,24 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    names: ['Intuition'],
+    resolve(game) {
+      // which three cards, and which one the opponent gives us, are choices (intuitionPile); the rest to the graveyard
+      const { searched, toHand } = game.searchLibrary(() =>
+        game.intuitionPile(),
+      );
+      game.shuffle();
+      game.say(
+        'Intuition finds',
+        searched.map((card) => card.name),
+        'the opponent gives us',
+        toHand?.name ?? 'nothing',
+      );
+      for (const card of searched) if (card !== toHand) game.toGraveyard(card);
+      if (toHand) game.putCard(toHand, 'hand');
+    },
+  },
+  {
     names: ['Gifts Ungiven'],
     resolve(game) {
       // which cards, and which two the opponent bins, are choices (giftsUngivenPile)

@@ -22,6 +22,10 @@ import {
   castWithBreachEscape,
 } from './alternative-casts';
 
+/** The rituals the loop casts from hand when it is short of mana (more mana out than in, and a spell for storm),
+ *  before Lion's Eye Diamond discards them. */
+const RITUALS_FOR_THE_LOOP = ['Dark Ritual', 'Cabal Ritual', 'Rite of Flame'];
+
 /** More rounds than any loop needs (each round is one Lion's Eye Diamond and one Brain Freeze). */
 const MOST_ROUNDS = 60;
 
@@ -63,6 +67,8 @@ export function playBreachLoop(
   millsUsFirst: boolean,
 ): boolean {
   const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
+  // (rituals first: their colour may be the one Breach's payment would use up)
+  while (castRitualFromHand(game));
   if (breachInHand && !game.castPerm(breachInHand)) return false;
   if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return true; // countered: the cards are spent
   game.breachLoopMillsUs = millsUsFirst;
@@ -74,6 +80,7 @@ export function playBreachLoop(
         return true;
       }
       if (castBrainFreeze(game)) continue;
+      if (castRitualFromHand(game)) continue;
       if (!makeManaWithDiamond(game)) break;
     }
   } finally {
@@ -105,6 +112,16 @@ function castBrainFreeze(game: OracleComboDeckGame): boolean {
     return game.castInstantOrSorcery(inHand);
   const inGraveyard = findIn(game.graveyard, BRAIN_FREEZE);
   return !!inGraveyard && castWithBreachEscape(game, inGraveyard);
+}
+
+/** A ritual from hand we can pay for (the loop is short of mana for Brain Freeze). */
+function castRitualFromHand(game: OracleComboDeckGame): boolean {
+  const ritual = game.hand.find(
+    (card) =>
+      RITUALS_FOR_THE_LOOP.includes(card.name) &&
+      game.canPay(game.effectiveCost(card), true),
+  );
+  return !!ritual && game.castInstantOrSorcery(ritual);
 }
 
 /** Lion's Eye Diamond: cast from hand or escaped, then sacrificed for three mana (our hand is discarded). */

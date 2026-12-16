@@ -192,6 +192,7 @@ import {
   rulesOfPermanent,
   isStaxPiece,
 } from '../card-rules/card-rules';
+import { NECRODOMINANCE_HAND_SIZE } from '../card-rules/life-loss';
 import {
   areSpellsWithoutManaCountered,
   isCastingOnlyFromHand,
@@ -975,6 +976,9 @@ export abstract class GameCore<S = unknown> {
     const beingCast = this.anotherPlayersCardBeingCast;
     // another player's spell leaves the stack for its owner's zone (a card of ours of the same name going to hand, a
     // tutor's, is not it; another going elsewhere first is the same card to every zone, as cards of a name are one)
+    // Necrodominance: "If a card or token would be put into your graveyard from anywhere, exile it instead."
+    if (toZone === 'graveyard' && this.isGraveyardReplacedByExile())
+      toZone = 'exile';
     if (beingCast?.card === card && toZone !== 'hand') {
       this.anotherPlayersCardBeingCast = null;
       this.cardsGoingToTheirOwner.push(beingCast);
@@ -1142,6 +1146,10 @@ export abstract class GameCore<S = unknown> {
   }
 
   toGraveyard(card: CardDef, _fromLibrary = false): void {
+    if (this.isGraveyardReplacedByExile()) {
+      this.putCard(card, 'exile'); // (it never reaches the graveyard: no graveyard triggers)
+      return;
+    }
     this.putCard(card, 'graveyard');
     this.onToGraveyard(card);
     rulesOf(card)?.onPutIntoOurGraveyard?.(this, card);
@@ -1349,13 +1357,14 @@ export abstract class GameCore<S = unknown> {
       (permanent) => rulesOf(permanent.card)?.skipsOurDrawStep === true,
     );
   }
-  /** Necropotence: how much life we pay at the end of our turn, a card for each (they come to hand at the end step).
-   *  By default up to a full hand of seven, keeping NECROPOTENCE_LIFE_FLOOR life; a deck can choose otherwise. */
-  lifeToPayForNecropotence(): number {
+  /** Necropotence and Necrodominance: how much life we pay at the end of our turn, a card for each. By default up to
+   *  a full hand (seven, five under Necrodominance), keeping NECROPOTENCE_LIFE_FLOOR life; a deck can choose
+   *  otherwise. */
+  lifeToPayForNecropotence(fullHand = FULL_HAND): number {
     return Math.max(
       0,
       Math.min(
-        FULL_HAND - this.hand.length,
+        fullHand - this.hand.length,
         this.myLife - NECROPOTENCE_LIFE_FLOOR,
         this.library.length,
       ),
@@ -3026,6 +3035,7 @@ export abstract class GameCore<S = unknown> {
   /** Our maximum hand size at cleanup: none, twenty (Twenty-Toed Toad) or seven. */
   maximumHandSize(): number {
     if (this.hasNoMaximumHandSize()) return Infinity;
+    if (this.isOnBattlefield('Necrodominance')) return NECRODOMINANCE_HAND_SIZE;
     return this.isOnBattlefield('Twenty-Toed Toad') ? 20 : 7;
   }
 
@@ -3301,6 +3311,31 @@ export abstract class GameCore<S = unknown> {
     }
     sortDesc(searched, (card) => this.cardValue(card));
     return { searched, toGraveyard: searched.slice(0, 2) };
+  }
+  /** Intuition: the three cards we search for (already taken from the library) and the one the opponent gives us (the
+   *  rest go to our graveyard). By default the cards tutorTarget wants, and the opponent gives us the one we value
+   *  least. */
+  intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const searched: CardDef[] = [];
+    for (let i = 0; i < 3; i++) {
+      const target = this.tutorTarget(
+        (card) => !searched.includes(card),
+        false,
+      );
+      if (target === null) break;
+      searched.push(target);
+      this.takeCard(target, 'library');
+    }
+    const toHand = searched.length
+      ? searched.reduce((least, card) =>
+          this.cardValue(card) < this.cardValue(least) ? card : least,
+        )
+      : null;
+    return { searched, toHand };
+  }
+  /** Does a card that would go to our graveyard go to exile instead (Necrodominance)? */
+  isGraveyardReplacedByExile(): boolean {
+    return this.isOnBattlefield('Necrodominance');
   }
   /** Rough value of a position when no kill is in sight (higher is better). */
   positionValue(): number {

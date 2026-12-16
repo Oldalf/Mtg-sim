@@ -1,5 +1,11 @@
 /** Everything Blue Farm's AI may do now, with a score each (higher first). */
-import { HOLD, TUTORS } from './cards';
+import {
+  HOLD,
+  INTUITION,
+  NECRODOMINANCE,
+  TUTORS,
+  WISHCLAW_TALISMAN,
+} from './cards';
 import type { BlueFarmGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
@@ -74,23 +80,22 @@ function addHandCardCandidate(
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
       : game.castPerm(card);
+  if (!isWorthCastingNow(game, card)) return;
+  if (card.name === WISHCLAW_TALISMAN) {
+    // cast and activated at once ({1} more): a tutor, then an opponent has it
+    add(tutorScore(game), cost.plus(new Cost(1)), false, () =>
+      game.wishclaw(card),
+    );
+    return;
+  }
   if (TUTORS.includes(card.name)) {
     if (card.name === 'Diabolic Intent' && !hasCreatureToSacrifice(game))
       return;
     if (card.name === 'Gamble' && game.hand.length < HAND_SIZE_FOR_GAMBLE)
       return;
-    const isPieceMissing =
-      game.breachLoopPiecesMissing().length > 0 ||
-      game.oracleLinePiecesMissing().length > 0;
-    add(
-      isPieceMissing ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE,
-      cost,
-      true,
-      cast,
-    );
+    add(tutorScore(game), cost, true, cast);
     return;
   }
-  if (!isWorthCastingNow(game, card)) return;
   if (card.isInstantOrSorcery) {
     add(INSTANT_OR_SORCERY_SCORE, cost, true, cast);
     return;
@@ -113,12 +118,25 @@ function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
       );
     case 'Wheel of Fortune':
       return game.hand.length <= HAND_SIZE_FOR_WHEEL;
+    case INTUITION:
+      // (only with Breach to escape the two cards binned: game.ts intuitionPile)
+      return game.hasBreach() && game.breachLoopPiecesMissing().length > 0;
+    case NECRODOMINANCE:
+      // (it exiles what would go to our graveyard: the Breach loop can't escape anything)
+      return !game.hasBreach();
     case 'Mox Diamond':
       // (it discards a land as it enters, or goes to the graveyard)
       return game.hand.some((other) => other.land !== null);
     default:
       return true;
   }
+}
+
+function tutorScore(game: BlueFarmGame): number {
+  const isPieceMissing =
+    game.breachLoopPiecesMissing().length > 0 ||
+    game.oracleLinePiecesMissing().length > 0;
+  return isPieceMissing ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE;
 }
 
 /** Diabolic Intent sacrifices the creature we want least: not a commander (they draw our cards). */

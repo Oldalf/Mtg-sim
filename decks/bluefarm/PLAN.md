@@ -31,12 +31,29 @@ Turbo first (rituals, fast mana, tutors, one-card wins), a midrange draw-engine 
 - Goldfish (3,000 games): win by turn 4 / 6 / 8 / 10: 6.9 / 25.1 / 44.5 / 60.9%. Pod race against goldfish (300): 56.3% by round 10, as goldfish.
 - Pod `sisay brigid etali bluefarm` (500 games, noise about 4 points): Sisay 39.2, Brigid 27.8, Etali 15.0, Blue Farm 17.6%; Blue Farm's average win turn 5.4, out first 9.2%, win attempts stopped 11.5%.
 
+## Part (e): Necropotence's kind of card, Intuition, the Breach loop's mana (2026-12-16, full power)
+
+Pontus asked whether Necropotence is a one-card win: it is a draw engine; the primer calls it a win card because the cards it draws hold a combo and the mana for it. So it stays the engine's draw engine (at our end step, life for a hand of seven, keeping 10 life) and the combo candidates turn the draws into a win.
+
+- Necrodominance: an engine rule (`life-loss.ts`): no draw step, life for cards at our end step up to a hand of five, hand size five, and a card bound for our graveyard is exiled instead (GameCore `isGraveyardReplacedByExile`). It kills the Breach loop (nothing to escape), so the deck casts it only without Breach in hand or out.
+- Intuition: an engine rule (`mana-spells-and-tutors.ts`, the hook `intuitionPile`). Blue Farm casts it only with Breach in hand or out: the loop's missing pieces go in the pile, the opponent gives us the card we want least, the binned pieces are escaped.
+- Wishclaw Talisman: cast and activated at once as a tutor (its move to an opponent is now in the game log, an engine fix).
+- The Breach loop (engine, shared with Kefka) casts Dark Ritual, Cabal Ritual and Rite of Flame from hand, before Breach and before Lion's Eye Diamond discards them. Kefka (2,000 goldfish): 89.3 -> 89.4% by turn 10, unchanged.
+- Found in a trace: Lion's Eye Diamond made white (the deck's first colour); the colours are now listed blue first.
+
+| (3,000 goldfish) | by turn 4 | 6 | 8 | 10 |
+|---|---|---|---|---|
+| parts (a)-(d) | 6.9% | 25.1% | 44.5% | 60.9% |
+| part (e) | 9.9% | 34.1% | 57.7% | 72.9% |
+
+Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.6, Brigid 27.9, Etali 14.2, Blue Farm 20.9% (was 17.6% on 500 games); Blue Farm's average win turn 5.2, stopped 14.2%.
+
 ## Not modelled (held, or played by type and cost)
 
-- Held: Rain of Filth, Culling the Weak, Silence, Borne Upon a Wind, Sevinne's Reclamation, Intuition, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune, Last Chance, Deflecting Swat, Snapback, Hexing Squelcher (the pod casts the counters and bounce as answers where answers.ts has them).
-- By type: Necrodominance, Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
+- Held: Rain of Filth, Culling the Weak, Silence, Borne Upon a Wind, Sevinne's Reclamation, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune, Last Chance, Deflecting Swat, Snapback, Hexing Squelcher (the pod casts the counters and bounce as answers where answers.ts has them).
+- By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open (task 10 parts e and f)
 
-- Necropotence / Necrodominance as the primer's one-card wins (pay most life with 2+ mana left, then the combo); Intuition's pile into the Breach loop; Culling the Weak and Rain of Filth as mana toward a win; Wishclaw's search.
+- Culling the Weak as a ritual: the engine's ritual list would change Edgar (it plays the card): ask Pontus. Rain of Filth late. Necropotence's all-in turn (pay most life with Borne Upon a Wind, Valley Floodcaller or Final Fortune to use the cards the same turn). Intuition without Breach (the primer's Sevinne's Reclamation pile).
 - The pod: protection cast before going off (Grand Abolisher, Voice of Victory, Silence, Samut), 5c re-scoped; task 6's pods with Blue Farm in Kinnan's seat at 2,000 games.
