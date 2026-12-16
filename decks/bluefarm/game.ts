@@ -14,7 +14,8 @@
 import { COUNTERSPELLS, VALUE } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef } from '../../engine/cards/cards';
-import { Candidate } from '../../engine/game/game-types';
+import { Candidate, Permanent } from '../../engine/game/game-types';
+import { firstMin } from '../../engine/util/lists';
 import { firstMax } from '../../engine/util/lists';
 import {
   LIBRARY_EXILERS,
@@ -94,6 +95,16 @@ export class BlueFarmGame extends OracleComboDeckGame {
         )
       : null;
     return { searched, toHand };
+  }
+
+  /** Culling the Weak and the like sacrifice the creature we want least, never a commander (they draw our cards). */
+  override creatureToSacrificeForSpell(_spell: CardDef): Permanent | null {
+    const creatures = this.creatures().filter(
+      (creature) => !this.isCommander(creature),
+    );
+    return creatures.length
+      ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
+      : null;
   }
 
   candidates(main2: boolean): Candidate[] {

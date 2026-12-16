@@ -18,7 +18,7 @@ Mardu Vampire tribal / aristocrats, bracket 2–3. It is William's deck, not Pon
 - **Opponents:** 3, at 40 life each, tracked separately. **Win: all three at 0.** Second measure: first opponent dead.
 - **Combat:** the engine's goldfish combat for creature decks (flyers connect, opponents block half of the other attackers, the biggest first; the crackback for a big swing; `combat_safety` 10). Edgar attacks with haste and first strike; his attack puts a +1/+1 counter on each Vampire.
 - **Single-target drains** ("target opponent loses ...") hit the opponent closest to dead.
-- **Not modelled:** removal in a goldfish game (no targets: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held; in a pod they are answers, see U3), Culling the Weak and Songs of the Damned (held), Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
+- **Not modelled:** removal in a goldfish game (no targets: Feed the Swarm, New Blood, Kindred Dominance, Saw in Half are held; in a pod they are answers, see U3), Songs of the Damned (held); Culling the Weak is the engine's ritual since 2026-12-16 (cast when its four black make a better play; 4,000 games by turn 10 68.9 -> 69.5%, within noise; baseline re-recorded), Pit Fighter's ability, Gas Guzzler's speed, Clavileño's Demon, Captivating Vampire's steal, Legion's Landing's land side making tokens, the first-strike and lifelink of single attackers, Forerunner's pump, Vampire Gourmand's unblockable.
 
 ## How the AI plays (the main rules in `game.ts`, `actions.ts`)
 

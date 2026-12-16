@@ -279,6 +279,7 @@ export const RITUALS = new Set([
   'Energy Tap',
   'Drain Power',
   'Rite of Flame',
+  'Culling the Weak',
 ]);
 
 /** Instant / sorcery draw and selection: value = rough "cards gained". */

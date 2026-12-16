@@ -16,6 +16,8 @@ import { playGoldfishOpponentsTurns } from './turn';
 
 /** A ritual that only adds a small play must add at least this much (the score of a decent play). */
 const RITUAL_EXTRA_PLAYS_SCORE = 40;
+/** A ritual with an additional cost: a creature sacrificed (GameCore.creatureToSacrificeForSpell). */
+const CULLING_THE_WEAK = 'Culling the Weak';
 
 /** What the plays we can pay for are worth together: the best one first, then the best we can still pay for, and so on
  *  (the payments are only tried, the game is restored). Returns the sum of their scores and how many there are. */
@@ -79,7 +81,13 @@ export function ritualCandidatesThatHelp(
       cardName !== 'Cabal Ritual' &&
       cardName !== 'Drain Power' &&
       cardName !== 'Energy Tap' &&
-      cardName !== 'Rite of Flame'
+      cardName !== 'Rite of Flame' &&
+      cardName !== CULLING_THE_WEAK
+    )
+      continue;
+    if (
+      cardName === CULLING_THE_WEAK &&
+      game.creatureToSacrificeForSpell(card) === null
     )
       continue;
     if (affordableBest === null) affordableBest = bestAffordable();
@@ -94,6 +102,7 @@ export function ritualCandidatesThatHelp(
     else if (cardName === 'Drain Power') game.pool.C += game.drainPowerMana();
     else if (cardName === 'Rite of Flame')
       game.pool.R += game.riteOfFlameMana();
+    else if (cardName === CULLING_THE_WEAK) game.pool.B += 4;
     else game.pool.C += game.energyTapTarget()?.card.manaValue ?? 0;
     const gain = bestAffordable();
     const playsWithRitual = severalPlays

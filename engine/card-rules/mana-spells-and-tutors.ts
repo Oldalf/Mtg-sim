@@ -68,6 +68,20 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    // As an additional cost, sacrifice a creature (GameCore.creatureToSacrificeForSpell): add {B}{B}{B}{B}. Cast as a
+    // ritual (engine/game/planner.ts ritualCandidatesThatHelp) when its mana makes a better play.
+    names: ['Culling the Weak'],
+    additionalCost: {
+      canPay: (game, spell) => game.creatureToSacrificeForSpell(spell) !== null,
+      pay(game, spell) {
+        game.sacrifice(game.creatureToSacrificeForSpell(spell)!);
+      },
+    },
+    resolve(game) {
+      game.pool.B += 4;
+    },
+  },
+  {
     names: ['Metamorphosis'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is red (Etali's), and its "creature spells only" is not tracked (Etali
     // casts it just before a creature spell). The creature sacrificed: GameCore.creatureToSacrificeForSpell.
