@@ -17,6 +17,8 @@ import {
   SQUEE,
   THE_ONE_RING,
   TINDER_WALL,
+  OPEN_THE_OMENPATHS,
+  METAMORPHOSIS,
   TUTORS,
   WHEEL_OF_FORTUNE,
 } from './cards';
@@ -393,7 +395,19 @@ function manaStepsInHand(game: EtaliGame): ManaStep[] {
         colour: 'R',
         use: () => game.castPerm(card),
       });
-    else if (SPIRIT_GUIDE_COLOUR[card.name])
+    else if (card.name === OPEN_THE_OMENPATHS)
+      steps.push({
+        card,
+        cost: game.effectiveCost(card),
+        isInstantOrSorcery: true,
+        mana: 4,
+        colour: 'R',
+        use: () => game.castInstantOrSorcery(card),
+      });
+    else if (card.name === METAMORPHOSIS) {
+      const step = metamorphosisStep(game, card);
+      if (step) steps.push(step);
+    } else if (SPIRIT_GUIDE_COLOUR[card.name])
       steps.push({
         card,
         cost: new Cost(),
@@ -404,6 +418,23 @@ function manaStepsInHand(game: EtaliGame): ManaStep[] {
       });
   }
   return steps;
+}
+
+/** Metamorphosis: the creature the engine sacrifices for it gives 1 plus its mana value, less the mana it would have
+ *  made itself (a dork). Null with no creature to sacrifice. */
+function metamorphosisStep(game: EtaliGame, card: CardDef): ManaStep | null {
+  const creature = game.creatureToSacrificeForSpell(card);
+  if (!creature) return null;
+  const manaItWouldMake =
+    !creature.tapped && game.manaSourceKind(creature) ? 1 : 0;
+  return {
+    card,
+    cost: game.effectiveCost(card),
+    isInstantOrSorcery: true,
+    mana: 1 + creature.card.manaValue - manaItWouldMake,
+    colour: 'R',
+    use: () => game.castInstantOrSorcery(card),
+  };
 }
 
 /** Lion's Eye Diamond in hand (cast for {0}) or on the battlefield: three red mana, the hand discarded. Not while

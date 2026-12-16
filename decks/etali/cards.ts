@@ -38,6 +38,8 @@ export const TUTORS = [
   ELDRITCH_EVOLUTION,
 ];
 export const TINDER_WALL = 'Tinder Wall';
+export const OPEN_THE_OMENPATHS = 'Open the Omenpaths';
+export const METAMORPHOSIS = 'Metamorphosis';
 export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
 export const WHEEL_OF_FORTUNE = 'Wheel of Fortune';
 export const THE_ONE_RING = 'The One Ring';
@@ -112,8 +114,9 @@ export const HOLD = new Set([
   "Lion's Eye Diamond",
   'Dualcaster Mage',
   'Underworld Breach',
-  'Metamorphosis',
-  'Open the Omenpaths',
+  // (cast only as mana toward Etali: candidates.ts manaStepsInHand)
+  METAMORPHOSIS,
+  OPEN_THE_OMENPATHS,
 ]);
 
 // (not the rocks and the held cards: the engine finds a rock by its text only when no deck claims the card)

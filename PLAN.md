@@ -35,7 +35,7 @@ The friends' decks (Helga, Ardyn, Teval, Thantis, DnD, Azula) are **pod-only**: 
 
 ## Order
 
-Kefka (2), then Brigid (3), one deck per prompt. Kinnan (4) waits: its player is choosing between Kinnan, the top cEDH Blue Farm list and a Magda deck (Pontus, 2026-12-13); a new deck goes in with `/add-deck`. Kefka and Brigid done 2026-12-13. 5b done 2026-12-16. Kinnan's player has chosen the commander, the list comes later (Pontus, 2026-12-16): 6 (the pods) now with the four decks we have, 5c and the Kinnan pods when the list is in. The first cEDH game night is in about a week (Pontus, 2026-12-13). Tasks 7 and 8 are separate from cEDH and can be done any time; 8 before any cut is chosen from a ranking.
+Kefka (2), then Brigid (3), one deck per prompt. Kinnan (4) waits: its player is choosing between Kinnan, the top cEDH Blue Farm list and a Magda deck (Pontus, 2026-12-13); a new deck goes in with `/add-deck`. Kefka and Brigid done 2026-12-13. 5b done 2026-12-16. Kinnan's player has chosen: a Blue Farm deck (Tymna and Kraum), replacing Kinnan; the list comes later (Pontus, 2026-12-16). It goes in with `/add-deck`, and 5c's stax list is redone from its list: 6 (the pods) now with the four decks we have, 5c and the Kinnan pods when the list is in. The first cEDH game night is in about a week (Pontus, 2026-12-13). Tasks 7 and 8 are separate from cEDH and can be done any time; 8 before any cut is chosen from a ranking.
 
 ## How to read this plan
 

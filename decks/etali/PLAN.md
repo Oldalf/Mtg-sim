@@ -158,9 +158,31 @@ Same seeds as C6b-9b (2) (3,000 games for the wins, 1,000 `--diag`). Before is t
 
 Above the noise (about 2.6 at turn 10): Etali never sacrificed to Eldritch Evolution or Diabolic Intent, Evolution only with a creature to find (goldfish seed 11), and the stolen tutors, mana and clones that are cast now. Per game: 8.60 opponents' cards exiled for us (5.65 before: clones and Displacer Kitten make more Etali triggers), 5.79 cast (3.45), 1.76 on the engine's lists (2.13). Pod `etali kefka kinnan sisay`, 200 games, before (`main` at 5f6d10f) / after: Etali 17.1 / 13.0% (average winning turn 5.79 / 4.54; out first 56.8 / 50.0%), Kefka 21.1 / 27.0%, Kinnan 6.5 / 11.0%, Sisay 54.3 / 48.0% (noise about 7). Kefka and Kinnan gain from their own cards' new rules (Grim Monolith's three mana, the clones, Displacer Kitten, Silence). In a pod Etali is mostly out first (to damage, 61%): it wins fast or not at all.
 
+## The fix pass after the first cEDH pod (2026-12-16, full power)
+
+Pontus asked whether Etali lags because of the deck or the sim. Traces found four sim gaps, now fixed:
+
+- Open the Omenpaths (+{R}{R}{G}{G}) and Metamorphosis (sacrifice a creature: {R} + its mana value) had no rules and were held: now engine rules (`engine/card-rules/mana-spells-and-tutors.ts`), cast only as mana toward Etali (`candidates.ts` manaStepsInHand).
+- Chrome Mox imprinted Omenpaths: the cards that make mana toward Etali (rituals, spirit guides, Tinder Wall, Omenpaths, Metamorphosis) are kept (discard value 80) while Etali waits in the command zone.
+- Snow-Covered Forest was played over Ancient Tomb: the land choice likes Ancient Tomb more (+3) while Etali waits (not City of Traitors: the next land sacrifices it). Seed 9 now casts Etali on turn 2.
+
+| (3,000 goldfish games) | Etali by turn 2 | 3 | 4 | 6 | win by turn 6 | 10 |
+|---|---|---|---|---|---|---|
+| before | 11.0% | 31.2% | 47.2% | 65.1% | 24.8% | 54.5% |
+| after | 12.9% | 34.1% | 48.3% | 68.1% | 25.9% | 54.5% |
+
+Pod (sisay brigid etali kefka, 2,000 games): Etali 14.8% before, 15.7% after; within noise. The wins are bound by assembling a loop after Etali lands (out by turn 4 in 48% of games, won by turn 4 in 10%), not by casting Etali.
+
+Real-world data (research, 2026-12-16): Etali is mid-tier in cEDH (edhtop16: 1.9% of the meta, 13.8% top-cut conversion; cedhstats: 11.9% Swiss win rate, only 41 entries). So the deck is weaker than Sisay or Kefka, and the sim has gaps on top (below).
+
 ## Open (Etali is done for now, Pontus 2026-12-12)
 
 - Stolen cards still not cast: Necropotence (replaces our draw step) and Sphinx of the Second Sun (an extra untap, upkeep and draw step). Removal skipped until it has an answer-table entry for its pod use: Abrupt Decay, Cyclonic Rift, Legolas's Quick Reflexes, Redirect Lightning, Sink into Stupor, Deflecting Swat.
 - Underworld Breach's escape: with Kefka's pass (task 3), then Etali can use it.
 - Grim Monolith's {4} untap is not modelled: it matters only with Power Artifact, Zirda or Rings of Brighthearth (none in these decks).
 - A stolen counterspell is never cast on an opponent's spell (no stack in our turn), and An Offer You Can't Refuse or Swan Song never counter a spell from our hand.
+- (2026-12-16) The gap between Etali landing and a win: trace games with Etali out by turn 4 and no win by turn 7, and count what is missing (Food Chain, Squee, mana for Squee, a tutor held or aimed wrong).
+- (2026-12-16) Pod: Etali's win attempts are stopped most often (27-32%, the others 5-12%); trace what answered them and whether protection or mana went unused. Etali's worst seat is seat 1 (about 11.7%), where real data has it best.
+- (2026-12-16) The mulligan: re-test the primer's strict rule in the pod (rejected on goldfish numbers only); seed 11 kept a one-lander.
+- (2026-12-16) A goldfish crash, "not in list: Arcane Signet" (seeds 635, 983, 2927 in batch runs, not under --trace) in counterOurOwnSpellsForValue -> castAndCounterOurOwnSpell.
+- (2026-12-16) Cursed Mirror and Chandra, Flameshaper copying Etali; Metamorphosis on Etali itself; Underworld Breach as a value engine (the research: not a win in Etali).

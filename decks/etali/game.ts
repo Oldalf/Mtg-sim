@@ -15,6 +15,11 @@ import {
   DESPERATE_RITUAL,
   ELDRITCH_EVOLUTION,
   ETALI,
+  RITUALS,
+  SPIRIT_GUIDE_COLOUR,
+  TINDER_WALL,
+  OPEN_THE_OMENPATHS,
+  METAMORPHOSIS,
   FOOD_CHAIN,
   GAMBLE,
   GEOSURGE,
@@ -62,6 +67,20 @@ const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
 const ETALI_COPIERS = [RIONYA, JAXIS];
 /** A loop piece's value when we choose a card to discard: above every other card. */
 const LOOP_PIECE_DISCARD_VALUE = 100;
+/** A card that adds mana toward Etali, while Etali waits in the command zone: kept over most cards (Chrome Mox's
+ *  imprint, a discard), below the rocks we'd cast. */
+const MANA_TOWARD_ETALI_DISCARD_VALUE = 80;
+/** How much more the land choice likes Ancient Tomb while Etali waits in the command zone (Etali needs seven mana
+ *  fast): above a land of a colour we don't need, below one we do. Not City of Traitors: the next land sacrifices it. */
+const ANCIENT_TOMB_BIAS = 3;
+/** The cards whose mana goes toward casting Etali (candidates.ts manaStepsInHand). */
+const MANA_TOWARD_ETALI = new Set([
+  ...RITUALS,
+  ...Object.keys(SPIRIT_GUIDE_COLOUR),
+  TINDER_WALL,
+  OPEN_THE_OMENPATHS,
+  METAMORPHOSIS,
+]);
 /** The Dualcaster loop's pieces. */
 const DUALCASTER_LINE = [DUALCASTER_MAGE, ...HASTY_CLONE_SPELLS];
 /** How much Eternal Witness wants Food Chain back, and a piece of the Dualcaster loop: above every other card. */
@@ -301,10 +320,26 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   /** A loop piece is the last card we discard (Jaxis's cost, the hand size at the end of the turn). */
+  override landBias(card: CardDef): number {
+    const isEtaliInCommandZone = this.command.some(
+      (commander) => commander.name === ETALI,
+    );
+    return isEtaliInCommandZone && card.name === 'Ancient Tomb'
+      ? ANCIENT_TOMB_BIAS
+      : 0;
+  }
+
   override discardValue(card: CardDef): number {
-    return LOOP_PIECES.includes(card.name)
-      ? LOOP_PIECE_DISCARD_VALUE
-      : super.discardValue(card);
+    if (LOOP_PIECES.includes(card.name)) return LOOP_PIECE_DISCARD_VALUE;
+    const isEtaliInCommandZone = this.command.some(
+      (commander) => commander.name === ETALI,
+    );
+    if (isEtaliInCommandZone && MANA_TOWARD_ETALI.has(card.name))
+      return Math.max(
+        MANA_TOWARD_ETALI_DISCARD_VALUE,
+        super.discardValue(card),
+      );
+    return super.discardValue(card);
   }
 
   /** Eternal Witness (and a copy of it) returns Food Chain first, then Dualcaster Mage or a clone spell (Squee is

@@ -58,6 +58,33 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    names: ['Open the Omenpaths'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana mode only, as {R}{R}{G}{G} (Etali's colours); its "creature or
+    // enchantment spells only" is not tracked (Etali casts it just before a creature spell); the +1/+0 mode is never
+    // chosen.
+    resolve(game) {
+      game.pool.R += 2;
+      game.pool.G += 2;
+    },
+  },
+  {
+    names: ['Metamorphosis'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is red (Etali's), and its "creature spells only" is not tracked (Etali
+    // casts it just before a creature spell). The creature sacrificed: GameCore.creatureToSacrificeForSpell.
+    additionalCost: {
+      isPaidAfterMana: true,
+      canPay: (game, spell) => game.creatureToSacrificeForSpell(spell) !== null,
+      pay(game, spell) {
+        const creature = game.creatureToSacrificeForSpell(spell)!;
+        game.manaValueSacrificedForSpell = creature.card.manaValue;
+        game.sacrifice(creature);
+      },
+    },
+    resolve(game) {
+      game.pool.R += 1 + game.manaValueSacrificedForSpell;
+    },
+  },
+  {
     names: ['Snap'],
     resolve(game) {
       game.untapLands(2);
