@@ -876,6 +876,21 @@ export abstract class GameCore<S = unknown> {
     }
   }
 
+  /** While true, the planner is trying payments inside a snapshot it will restore: a tapped source's side effect
+   *  (Deathrite Shaman exiling a land, Gilded Goose's Food) is skipped, since the snapshot can't undo it. */
+  isTestingPaymentsInSnapshot = false;
+
+  /** Runs the planner's test inside a snapshot with isTestingPaymentsInSnapshot set. */
+  whileTestingPaymentsInSnapshot<T>(test: () => T): T {
+    const wasTesting = this.isTestingPaymentsInSnapshot;
+    this.isTestingPaymentsInSnapshot = true;
+    try {
+      return test();
+    } finally {
+      this.isTestingPaymentsInSnapshot = wasTesting;
+    }
+  }
+
   /** Pays a cost (mana-payment.ts): taps sources into the pool and pays from it. Treasures and Eldrazi Spawn are
    *  spent last. commit = false only tests it (everything is undone). */
   pay(cost: Cost, isInstantOrSorcery = false, commit = true): boolean {
@@ -2813,7 +2828,9 @@ export abstract class GameCore<S = unknown> {
 
   ritualCandidates(candidates: Candidate[]): Candidate[] {
     return this.withoutExpendableMana(() =>
-      ritualCandidatesThatHelp(this, candidates),
+      this.whileTestingPaymentsInSnapshot(() =>
+        ritualCandidatesThatHelp(this, candidates),
+      ),
     );
   }
 
@@ -2868,7 +2885,7 @@ export abstract class GameCore<S = unknown> {
     candidates.push(...this.playableExileCandidates());
     candidates.push(...this.ritualCandidates(candidates));
     sortDesc(candidates, (candidate) => candidate.score);
-    moveRockFirst(this, candidates);
+    this.whileTestingPaymentsInSnapshot(() => moveRockFirst(this, candidates));
     return candidates;
   }
 

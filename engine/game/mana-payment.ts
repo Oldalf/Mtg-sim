@@ -649,7 +649,7 @@ export function payCost(
   isInstantOrSorcery: boolean,
   commit: boolean,
 ): boolean {
-  if (!commit || !game.mayHaveStaticEffects)
+  if (!commit || !game.mayHaveStaticEffects || game.isTestingPaymentsInSnapshot)
     return payExpendableManaLast(game, cost, isInstantOrSorcery, commit);
   // the sources whose mana ability does something more (Gilded Goose, Pristine Talisman): it happens once paid
   const untappedWithSideEffect = game.battlefield.filter((permanent) => {

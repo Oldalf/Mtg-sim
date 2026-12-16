@@ -351,7 +351,7 @@ function putIntoItsOwnersGraveyard(
 }
 
 /** Is the entry's card still in its owner's exile (ours, or an opponent's)? */
-function isInItsOwnersExile(
+export function isInItsOwnersExile(
   game: GameCore<unknown>,
   entry: PlayableExileEntry,
 ): boolean {

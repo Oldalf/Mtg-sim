@@ -12,6 +12,7 @@ import { SKIPPED_STOLEN_CARDS } from '../../engine/game/stolen-cards';
 import {
   canPlayFromExileNow,
   castAndCounterOurOwnSpell,
+  isInItsOwnersExile,
   type PlayableExileEntry,
 } from '../../engine/game/playable-exile';
 import { ANSWERS } from '../../engine/game/answers';
@@ -154,8 +155,9 @@ export function counterOurOwnSpellsForValue(
   for (const [counterspellName, canTarget] of Object.entries(
     COUNTERSPELLS_FOR_VALUE,
   )) {
+    // (an entry's card may have left exile some other way: only the ones still there)
     const entriesOfGroup = game.playableExile.filter(
-      (entry) => entry.group === group,
+      (entry) => entry.group === group && isInItsOwnersExile(game, entry),
     );
     const counterspell = entriesOfGroup.find(
       (entry) => entry.card.name === counterspellName,

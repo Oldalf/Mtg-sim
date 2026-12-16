@@ -330,6 +330,26 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    // a planner check pays for a ritual as a test inside a snapshot: Deathrite Shaman's land stays in the graveyard
+    const game = newGame(allDecks);
+    putOnBattlefield(game, 'Deathrite Shaman');
+    game.graveyard = [C.get('Scalding Tarn')];
+    game.hand = [C.get('Dark Ritual')];
+    const bigSpell = {
+      score: 100,
+      cost: new Cost(0, 0, 3),
+      isInstantOrSorcery: false,
+      action: () => true,
+    };
+    const rituals = game.ritualCandidates([bigSpell]);
+    check(
+      'a ritual checked by the planner leaves the graveyard and exile alone (Deathrite Shaman)',
+      [rituals.length, names(game.graveyard), names(game.exile)],
+      [1, ['Scalding Tarn'], []],
+    );
+  }
+
+  {
     const game = fiveColourGame();
     const tithe = putOnBattlefield(game, 'Smothering Tithe');
     rulesOf(tithe.card)!.onOpponentUpkeep!(game, tithe);
