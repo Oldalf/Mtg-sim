@@ -127,9 +127,7 @@ export class KinnanGame extends CreatureDeckGame {
     if (!this.loopWinPieceNames.length) return null;
     const backup = this.hand.filter((card) => {
       const answer = this.answer(card);
-      return (
-        answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
-      );
+      return answer?.kind === 'counter' && this.canCastAnswer(card);
     }).length;
     const castThisTurn =
       this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];

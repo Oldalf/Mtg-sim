@@ -234,7 +234,7 @@ function removeAttackersWithInstants(
           answer.instant &&
           Game.permOk(answer, attacker.permanent.card.types) &&
           attackingGame.podCanTarget(attacker.permanent, answer) &&
-          defender.canPay(defender.answerCost(card), true)
+          defender.canCastAnswer(card)
         );
       });
       if (!removalCard) continue;

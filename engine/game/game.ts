@@ -327,6 +327,17 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
     return this.arena?.permanentsAffectingOtherPlayers(this) ?? [];
   }
+  override otherPlayersStaxPermanents(): PermanentOfAnotherPlayer[] {
+    return this.arena?.staxPermanentsOfOtherPlayers(this) ?? [];
+  }
+  override podGiveExiledCard(
+    taker: GameCore<unknown>,
+    card: CardDef,
+    source: string,
+  ): void {
+    if (this.inArena())
+      this.arena!.giveExiledCard(this, taker as Game<unknown>, card, source);
+  }
   override podAnnounceDiscards(count: number): void {
     if (this.inArena() && count > 0) this.arena!.announceDiscards(this, count);
   }
@@ -578,6 +589,13 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   answerCost(card: CardDef): Cost {
     return costOfAnswer(this, card);
+  }
+  /** Can we cast this answer now: its cost paid, and no stax piece stopping it (a Vexing Bauble and Pact of Negation)? */
+  canCastAnswer(card: CardDef): boolean {
+    const cost = this.answerCost(card);
+    return (
+      this.isSpellAllowedByStax(card, cost, true) && this.canPay(cost, true)
+    );
   }
   /** Daze's other cost: an Island we control returns to hand (a tapped one first), or null. */
   islandToReturnForDaze(): Permanent | null {

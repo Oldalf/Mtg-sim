@@ -19,7 +19,8 @@ export function castWithEvoke(game: GameCore, card: CardDef): boolean {
   if (!evokeCost || !game.canCastSpells() || !game.hand.includes(card))
     return false;
   const cost = game.effectiveCost(card, Cost.parse(evokeCost));
-  if (!game.pay(cost)) return false;
+  if (!game.isSpellAllowedByStax(card, cost, true) || !game.pay(cost))
+    return false;
   game.takeCard(card, 'hand');
   countCreatureSpell(game);
   game.sayEvent('cast', 'evoke', card);
@@ -43,7 +44,8 @@ export function castWithEscape(game: GameCore, card: CardDef): boolean {
   const exiled = game.cardsToExileForEscape(card, escape.cardsToExile);
   if (!exiled) return false;
   const cost = game.effectiveCost(card, Cost.parse(escape.manaCost));
-  if (!game.pay(cost)) return false;
+  if (!game.isSpellAllowedByStax(card, cost, false) || !game.pay(cost))
+    return false;
   for (const exiledCard of exiled) {
     game.takeCard(exiledCard, 'graveyard');
     game.putCard(exiledCard, 'exile');
@@ -76,6 +78,11 @@ export function canEscapeWithBreach(game: GameCore, card: CardDef): boolean {
     game.graveyard.includes(card) &&
     game.graveyard.length > BREACH_CARDS_TO_EXILE &&
     game.canCastSpells() &&
+    game.isSpellAllowedByStax(
+      card,
+      game.effectiveCost(card, null, true),
+      false,
+    ) &&
     game.canPay(game.effectiveCost(card, null, true), card.isInstantOrSorcery)
   );
 }

@@ -445,9 +445,7 @@ export class EtaliGame extends CreatureDeckGame {
     if (!this.declaredLoop) return null;
     const backup = this.hand.filter((card) => {
       const answer = this.answer(card);
-      return (
-        answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
-      );
+      return answer?.kind === 'counter' && this.canCastAnswer(card);
     }).length;
     if (this.declaredLoop === 'dualcaster') {
       const cloneSpell = this.graveyard

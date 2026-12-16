@@ -630,6 +630,7 @@ export const PERMANENTS: CardRules[] = [
         return;
       }
       game.searchLibrary(() => {
+        if (game.opponentTakesFoundCard(creature)) return;
         game.takeCard(creature, 'library');
         game.shuffle();
         game.putCard(creature, 'hand');

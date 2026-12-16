@@ -69,6 +69,9 @@ export function seatPlayers(
     );
     for (const game of table.games)
       game.mayBeAffectedByOtherPlayers = mayBeAffectedByOtherPlayers;
+    // a deck's stax piece (Defense Grid, Drannith Magistrate): every player's costs, casts and searches look for them
+    const mayFaceStax = table.games.some((game) => game.mayFaceStax);
+    for (const game of table.games) game.mayFaceStax = mayFaceStax;
   }
   for (const game of table.games) game.setup();
   table.logOpeningHands();

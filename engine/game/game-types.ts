@@ -60,6 +60,8 @@ export class Permanent {
   }
   /** Counters of another kind (quest counters: Airbender Ascension); unset until it gets one. */
   otherCounters?: number;
+  /** Our turn on which Tax Collector's Tax mode was chosen: the opponents' spells cost {1} more until our next turn. */
+  taxesOpponentsOnTurn?: number;
   /** Loyalty counters of a planeswalker (GameCore.putOntoBattlefield gives it its starting loyalty); unset for
    *  other permanents, so a printed permanent stays the same. */
   loyalty?: number;
@@ -133,6 +135,8 @@ export class Permanent {
     permanent.usesThisTurn = this.usesThisTurn.slice();
     if (this.otherCounters !== undefined)
       permanent.otherCounters = this.otherCounters;
+    if (this.taxesOpponentsOnTurn !== undefined)
+      permanent.taxesOpponentsOnTurn = this.taxesOpponentsOnTurn;
     if (this.loyalty !== undefined) permanent.loyalty = this.loyalty;
     if (this.loyaltyAbilityTurn !== undefined)
       permanent.loyaltyAbilityTurn = this.loyaltyAbilityTurn;
@@ -449,6 +453,15 @@ export interface Arena {
   permanentsAffectingOtherPlayers(
     game: Game<unknown>,
   ): PermanentOfAnotherPlayer[];
+  /** The other living players' stax pieces (engine/card-rules/stax.ts), with their controllers' games. */
+  staxPermanentsOfOtherPlayers(game: Game<unknown>): PermanentOfAnotherPlayer[];
+  /** `taker` may play this card of ours, in our exile, for the rest of the game (Opposition Agent). */
+  giveExiledCard(
+    game: Game<unknown>,
+    taker: Game<unknown>,
+    card: CardDef,
+    source: string,
+  ): void;
   /** How much we'd rather attack opponent `slot` (the pod's threat rule, step 4). */
   prefer(game: Game<unknown>, slot: number): number;
   /** Must this creature of ours attack this combat if able ("attacks each combat if able", Thantis, goad)? */

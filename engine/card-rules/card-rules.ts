@@ -45,6 +45,7 @@ import { TOKENS_AND_LIFE_GAIN } from './tokens-and-life-gain';
 import { UNTIL_END_OF_TURN } from './until-end-of-turn';
 import { PROTECTION_CARDS } from './protection';
 import { OPPONENT_SPELL_TRIGGERS } from './opponent-spell-triggers';
+import { STAX } from './stax';
 import { MONARCH } from './monarch';
 import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
@@ -588,6 +589,20 @@ export interface CardRules {
   /** While it is on the battlefield, the opponents can't cast spells during our turn (Grand Abolisher, Voice of
    *  Victory, Jennifer Walters). Its controller's, never its owner's. */
   opponentsCantCastSpellsOnOurTurn?: boolean;
+  /** Stax (engine/card-rules/stax.ts), while it is on the battlefield: how much more (generic mana) this spell costs
+   *  `caster` (Defense Grid, Tax Collector). `controller` is the game of the player who controls it. */
+  spellTax?(
+    caster: GameCore,
+    permanent: Permanent,
+    controller: GameCore,
+    spell: CardDef,
+  ): number;
+  /** Stax: the opponents can't cast spells from anywhere but their hands (Drannith Magistrate). */
+  opponentsCastOnlyFromHand?: boolean;
+  /** Stax: every spell cast with no mana spent is countered, ours too (Vexing Bauble). */
+  countersSpellsCastWithoutMana?: boolean;
+  /** Stax: the opponents exile the cards they find in their libraries, and we may play them (Opposition Agent). */
+  takesOpponentsSearches?: boolean;
   /** It doesn't untap during our untap step (Mana Vault). */
   doesNotUntapInOurUntapStep?: boolean;
   /** "Skip your draw step" (Necropotence). */
@@ -646,6 +661,7 @@ for (const rules of [
   ...UNTIL_END_OF_TURN,
   ...PROTECTION_CARDS,
   ...OPPONENT_SPELL_TRIGGERS,
+  ...STAX,
   ...MONARCH,
   ...TOKEN_COPIES,
   ...PLANESWALKERS,
@@ -1015,6 +1031,19 @@ export function affectsOtherPlayers(card: CardDef): boolean {
       rules.onOtherPlayersLandTappedForMana !== undefined ||
       rules.onOtherPlayersCreatureEnters !== undefined ||
       rules.opponentsCantGainLife !== undefined)
+  );
+}
+
+/** Is it a stax piece (engine/card-rules/stax.ts): it taxes or restricts spells, or takes the opponents' searches? A
+ *  game looks for stax on the battlefields only when a deck at the table, or its own deck, has one (mayFaceStax). */
+export function isStaxPiece(card: CardDef): boolean {
+  const rules = rulesOf(card);
+  return (
+    rules !== undefined &&
+    (rules.spellTax !== undefined ||
+      rules.opponentsCastOnlyFromHand !== undefined ||
+      rules.countersSpellsCastWithoutMana !== undefined ||
+      rules.takesOpponentsSearches !== undefined)
   );
 }
 

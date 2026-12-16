@@ -56,6 +56,7 @@ export function fetchLand(
       kind === 'any'
         ? game.chooseAnyLandToFetch(candidates, toHand)
         : game.chooseLandToFetch(candidates, toHand);
+    if (game.opponentTakesFoundCard(pick)) return null;
     game.takeCardIfThere(pick, 'library');
     if (toHand) {
       game.shuffle();
@@ -102,6 +103,7 @@ export function fetchBasicsSharingALandType(
     let candidates = withEnoughOfType.length ? withEnoughOfType : basics;
     for (let i = 0; i < count && candidates.length; i++) {
       const pick = game.chooseLandToFetch(candidates, false);
+      if (game.opponentTakesFoundCard(pick)) return;
       game.takeCardIfThere(pick, 'library');
       game.putSearchedLand(pick, tapped || game.entersTapped(pick));
       candidates = game.library.filter(

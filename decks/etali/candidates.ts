@@ -345,7 +345,8 @@ function addRitualsThatLetUsCastEtali(
   candidates: Candidate[],
 ): void {
   const etali = game.command[0];
-  if (!etali) return;
+  // (not under an opponent's Drannith Magistrate: the mana would be spent for nothing)
+  if (!etali || !game.mayCastFromOutsideHand()) return;
   const etaliCost = game.commanderCost(etali, game.effectiveCost(etali));
   if (game.canPay(etaliCost)) return;
   const steps = manaStepsInHand(game).slice(0, MOST_MANA_CARDS_FOR_ETALI);

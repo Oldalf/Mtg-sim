@@ -34,6 +34,7 @@ export function castAndResolveInstantOrSorcery(
 ): boolean {
   const fromGraveyard = fromZone === 'graveyard' || fromZone === 'escape';
   const cost = game.effectiveCost(card, base, fromGraveyard);
+  if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
   const additionalCost = rulesOf(card)?.additionalCost;
   if (additionalCost) {
     // the additional cost (a discard) is paid only when the mana is there too
@@ -161,6 +162,8 @@ export function castFromExileForFree(
   card: CardDef,
   how: string,
 ): void {
+  // under stax (Drannith Magistrate, Vexing Bauble) it is not cast: it stays exiled
+  if (!game.isSpellAllowedByStax(card, new Cost(), false)) return;
   game.takeCard(card, 'exile');
   game.sayEvent('cast', 'cast', card, `(${how}, free)`);
   game.spellsCast += 1;
@@ -207,6 +210,7 @@ export function castPermanentSpell(
   if (fromCommand) cost = game.commanderCost(card, cost);
   if (game.xOfSpellBeingCast)
     cost = cost.plus(new Cost(game.xOfSpellBeingCast));
+  if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
   if (!game.pay(cost, false)) return false;
   if (fromCommand) {
     game.takeCard(card, 'command');
@@ -233,7 +237,8 @@ export function castPermanentSpell(
 }
 
 export function castWithFlashback(game: GameCore, card: CardDef): boolean {
-  if (!game.pay(game.effectiveCost(card, new Cost(1, 1), true), true))
+  const cost = game.effectiveCost(card, new Cost(1, 1), true);
+  if (!game.isSpellAllowedByStax(card, cost, false) || !game.pay(cost, true))
     return false;
   game.takeCard(card, 'graveyard');
   game.runBecameTappedTriggers();

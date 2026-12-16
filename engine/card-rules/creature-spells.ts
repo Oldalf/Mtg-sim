@@ -93,6 +93,7 @@ export const CREATURE_SPELLS: CardRules[] = [
       game.permanentChosenForSpell = null; // not the pick of the spell cast for free
       const found = game.searchLibrary(() => {
         const target = game.tutorTarget(() => true, false);
+        if (target && game.opponentTakesFoundCard(target)) return null;
         if (target) {
           game.takeCard(target, 'library');
           game.shuffle();
@@ -148,6 +149,7 @@ export const CREATURE_SPELLS: CardRules[] = [
         if (!cards.length) return;
         const chosen =
           game.tutorTarget((card) => cards.includes(card), false) ?? cards[0];
+        if (game.opponentTakesFoundCard(chosen)) return;
         game.takeCardIfThere(chosen, 'library');
         game.shuffle();
         game.enter(chosen, 'library');

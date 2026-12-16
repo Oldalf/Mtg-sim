@@ -54,6 +54,7 @@ export function putCardFromLibraryOntoBattlefield(
       return null;
     }
     const chosen = game.cardToPutOntoBattlefieldFromLibrary(candidates, source);
+    if (game.opponentTakesFoundCard(chosen)) return null;
     // (putLandFromLibrary takes the land out of the library and logs it itself)
     if (chosen.land !== null) game.putLandFromLibrary(chosen, source.name);
     else {
@@ -131,8 +132,10 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
       {
         name: 'search',
         manaCost: '{W}{U}{B}{R}{G}',
+        // (never into an opponent's Opposition Agent: it would take the legend)
         canActivate: (game, sisay) =>
-          legendsSisayCanFind(game, sisay).length > 0,
+          legendsSisayCanFind(game, sisay).length > 0 &&
+          !game.isSearchTakenByOpponent(),
         resolve(game, sisay) {
           const candidates = legendsSisayCanFind(game, sisay);
           putCardFromLibraryOntoBattlefield(
@@ -334,6 +337,7 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
           true,
         );
         if (found === null) return game.shuffle();
+        if (game.opponentTakesFoundCard(found)) return;
         if (found.land !== null) {
           game.putLandFromLibrary(found, spell.name);
           game.battlefield[game.battlefield.length - 1].tapped = true;

@@ -479,7 +479,7 @@ export class CodieGame extends Game<CodieGame> {
       .some(
         (card) =>
           afterTheLine.answer(card)?.kind === 'counter' &&
-          afterTheLine.canPay(afterTheLine.answerCost(card), true),
+          afterTheLine.canCastAnswer(card),
       );
     const protect = Object.keys(PROTECTIONS).find(
       (name) =>

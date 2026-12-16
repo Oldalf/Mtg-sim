@@ -10,7 +10,7 @@ An engine rule here means a shared one in `engine/` (the card-rules files, `card
 | Needs a rule | 2 | 2 |
 | Skipped | 34 | 59 |
 
-"Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too. Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
+"Works as is" includes bodies and harmless permanents with no rule: casting them is free, adds a cast for Birgi and Rionya, and a creature is Food Chain fodder. Statics that bind only opponents (Void Winnower, Drannith Magistrate) are in it too; since task 5b Drannith Magistrate, Tax Collector and Opposition Agent work on Etali's opponents in a pod too (engine/card-rules/stax.ts). Pod-only effects (an opponent's permanent as a target) are not modelled and are not counted as needing a rule.
 
 Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap (7), C clones, blink and bounce (7), D pod protection (6), E counter our own spell (2, plan step 5). B and C can be merged into one task, and so can D and E. Plan (3): cards whose cost the default chooser pays badly, so the plan must decide when to cast them (moved here in point (2), after the first real casts).
 
@@ -50,8 +50,8 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Aven Interrupter | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Endurance | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Witch Enchanter // Witch-Blessed Meadow | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
-| Drannith Magistrate | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
-| Tax Collector | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Drannith Magistrate | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya; its stax binds Etali's opponents (stax.ts) | generic enter |
+| Tax Collector | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya; its stax binds Etali's opponents (stax.ts) | generic enter |
 | Eladamri's Call | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
 | Enlightened Tutor | B S | tutor via tutorTarget | card-rules/tutors-onto-battlefield.ts |
 | Formidable Speaker | B Ki | discard a card, tutor a creature (tutorTarget) | card-rules/untappers.ts, tutors-onto-battlefield.ts |
@@ -91,7 +91,7 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Reanimate | Ke | returns a creature from our graveyard (life loss = its mana value) | card-rules/prepared.ts |
 | Orcish Bowmasters | Ke | engine rule for its text | card-rules/permanents.ts |
 | Snap | Ke | bounce a creature of ours, untap two lands (mana; Etali back in hand is a plan choice) | card-rules/mana-spells-and-tutors.ts |
-| Opposition Agent | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Opposition Agent | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya; takes Etali's opponents' searches (stax.ts) | generic enter |
 | Beseech the Mirror | Ke | tutor (Diabolic Intent needs a creature to sacrifice; Beseech's bargain casts the card free) | card-rules/creature-spells.ts |
 | Demonic Tutor | Ke S | tutor via tutorTarget (Gifts: opponents choose in a pod) | card-rules/mana-spells-and-tutors.ts |
 | Gamble | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |

@@ -343,6 +343,7 @@ function crackEvolvingWilds(
       game.library.find((card) => card.name === BASIC_OF[colour]) ??
       game.library.find((card) => card.land && card.land.basic) ??
       null;
+    if (found && game.opponentTakesFoundCard(found)) return null;
     if (found) {
       game.takeCard(found, 'library');
       game.shuffle();
@@ -386,6 +387,7 @@ function crackFetchLand(
     const candidates = game.library.filter(hasType);
     if (!candidates.length) return null;
     const land = game.chooseLandToFetch(candidates, false);
+    if (game.opponentTakesFoundCard(land)) return null;
     game.takeCard(land, 'library');
     game.shuffle();
     return land;

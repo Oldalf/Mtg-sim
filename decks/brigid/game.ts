@@ -214,9 +214,7 @@ export class BrigidGame extends CreatureDeckGame {
       this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
     const backup = this.hand.filter((card) => {
       const answer = this.answer(card);
-      return (
-        answer?.kind === 'counter' && this.canPay(this.answerCost(card), true)
-      );
+      return answer?.kind === 'counter' && this.canCastAnswer(card);
     }).length;
     const protect = Object.keys(PROTECTIONS).find((name) =>
       this.hand.some(

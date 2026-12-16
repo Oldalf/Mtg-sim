@@ -62,6 +62,7 @@ function permissionToCast(
   card: CardDef,
 ): { permanent: Permanent; typeName: string } | null {
   if (card.isInstantOrSorcery || card.land !== null) return null;
+  if (!game.mayCastFromOutsideHand()) return null;
   for (const typeName of TYPES_TO_USE_FIRST) {
     if (!card.types.has(typeName)) continue;
     const permanent = permissionToPlayFromGraveyard(game, typeName);

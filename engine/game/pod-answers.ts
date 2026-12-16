@@ -18,6 +18,7 @@ import {
 import type { Game } from './game';
 import type { GameCore } from './game-core';
 import { hasSplitSecond } from '../card-rules/card-rules';
+import { spellTaxOf } from './stax-effects';
 import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 
 const FORCE_OF_WILL = 'Force of Will';
@@ -42,29 +43,39 @@ function boardCounterAnswer(ability: BoardCounter): Answer {
   return { kind: 'counter', instant: true, spells: ability.spells };
 }
 
-/** What casting this answer costs now: its own cost, or nothing with Fierce Guardianship's, Force of Will's or
- *  Daze's other cost. */
+/** What casting this answer costs now: its own cost, or its other cost (alternativeCostOfAnswer). */
 export function costOfAnswer(game: Game<unknown>, card: CardDef): Cost {
+  const ownCost = ownCostOfAnswer(game, card);
+  return alternativeCostOfAnswer(game, card, ownCost) ?? ownCost;
+}
+
+function ownCostOfAnswer(game: Game<unknown>, card: CardDef): Cost {
   const answer = game.answer(card);
-  const cost = game.effectiveCost(
+  return game.effectiveCost(
     card,
     answer?.cost ? Cost.parse(answer.cost) : null,
   );
+}
+
+/** The other cost the answer is cast with now, or null for its own: Fierce Guardianship's with our commander out,
+ *  Force of Will's pitch or Daze's Island when its own can't be paid. No mana, but a stax tax (Defense Grid); and not
+ *  while a Vexing Bauble would counter a spell cast with no mana. */
+function alternativeCostOfAnswer(
+  game: Game<unknown>,
+  card: CardDef,
+  ownCost: Cost,
+): Cost | null {
+  if (![FIERCE_GUARDIANSHIP, FORCE_OF_WILL, DAZE].includes(card.name))
+    return null;
+  const taxOnly = new Cost(game.mayFaceStax ? spellTaxOf(game, card) : 0);
+  if (!game.isSpellAllowedByStax(card, taxOnly, true)) return null;
   if (card.name === FIERCE_GUARDIANSHIP && game.controlsCommander())
-    return new Cost();
-  if (
-    card.name === FORCE_OF_WILL &&
-    !game.canPay(cost, true) &&
-    game.forceOfWillPitch(card)
-  )
-    return new Cost();
-  if (
-    card.name === DAZE &&
-    !game.canPay(cost, true) &&
-    game.islandToReturnForDaze()
-  )
-    return new Cost();
-  return cost;
+    return taxOnly;
+  if (game.canPay(ownCost, true)) return null;
+  if (card.name === FORCE_OF_WILL && game.forceOfWillPitch(card))
+    return taxOnly;
+  if (card.name === DAZE && game.islandToReturnForDaze()) return taxOnly;
+  return null;
 }
 
 /** See Game.podCast. */
@@ -73,13 +84,17 @@ export function castAnswerFromHand(
   card: CardDef,
 ): boolean {
   const cost = game.answerCost(card);
-  if (!game.hand.includes(card) || !game.pay(cost, true)) return false;
-  if (card.name === FORCE_OF_WILL && cost.manaValue === 0) {
+  const usesAlternativeCost =
+    alternativeCostOfAnswer(game, card, ownCostOfAnswer(game, card)) !== null;
+  if (!game.hand.includes(card) || !game.isSpellAllowedByStax(card, cost, true))
+    return false;
+  if (!game.pay(cost, true)) return false;
+  if (card.name === FORCE_OF_WILL && usesAlternativeCost) {
     // the alternative cost: exile a blue card and pay 1 life
     game.moveCard(game.forceOfWillPitch(card)!, 'hand', 'exile');
     game.loseLife(1);
   }
-  if (card.name === DAZE && cost.manaValue === 0) {
+  if (card.name === DAZE && usesAlternativeCost) {
     // the alternative cost: return an Island to hand
     const island = game.islandToReturnForDaze()!;
     game.takeFromBattlefield(island);
@@ -475,7 +490,7 @@ export function spendCountersAgainst(
       return (
         answer?.kind === 'counter' &&
         answerHitsSpell(answer, target) &&
-        game.canPay(game.answerCost(otherCard), true)
+        game.canCastAnswer(otherCard)
       );
     });
     if (card && game.podCast(card)) used.push(card.name);

@@ -190,8 +190,16 @@ import {
   creatureCardToGraveyardTriggers,
   rulesOf,
   rulesOfPermanent,
+  isStaxPiece,
 } from '../card-rules/card-rules';
+import {
+  areSpellsWithoutManaCountered,
+  isCastingOnlyFromHand,
+  opponentTakingOurSearches,
+  spellTaxOf,
+} from './stax-effects';
 import { resolveLandSearch } from './land-search';
+import { isTutor } from './cedh-measures';
 import {
   abilityManaCostNow,
   activateAbility,
@@ -413,6 +421,9 @@ export abstract class GameCore<S = unknown> {
   /** A pod where a deck has a card that does something to the other players' creatures or lands (Gauntlet of Power,
    *  Lavaleaper; pod.ts sets it). Until then the power, haste and mana checks skip the other players' permanents. */
   mayBeAffectedByOtherPlayers = false;
+  /** Could a stax piece (engine/card-rules/stax.ts) be on our battlefield, or in a pod on another's? Set when our deck
+   *  has one (pod.ts: when a deck at the table has one). Until then the cost, cast and search checks skip them. */
+  mayFaceStax = false;
   /** Each opponent's life when our turn began (after our upkeep; Archfiend of Despair). */
   opponentLifeAtTurnStart: number[] = [];
   /** The creature spells we cast this turn (Radagast) and the life we gained (Ob Nixilis, the Ascended), counted from
@@ -479,6 +490,7 @@ export abstract class GameCore<S = unknown> {
     this.mayHaveStaticEffects = [...this.library, ...this.command].some(
       hasStaticEffect,
     );
+    this.mayFaceStax = [...this.library, ...this.command].some(isStaxPiece);
     const opponentCount = config.opponents as number;
     this.life = new Array(opponentCount).fill(config.opp_life);
     this.opponentLibrarySizes = new Array(opponentCount).fill(
@@ -662,13 +674,14 @@ export abstract class GameCore<S = unknown> {
     fromGraveyard = false,
   ): Cost {
     // Omniscience: spells from hand are free (an X spell then has X = 0, so it is cast with its X paid normally)
+    const tax = this.mayFaceStax ? spellTaxOf(this, card) : 0;
     if (
       base === null &&
       !fromGraveyard &&
       this.isOnBattlefield('Omniscience') &&
       this.hand.includes(card)
     )
-      return new Cost();
+      return new Cost(tax);
     const cost = base ?? card.cost;
     let reduction = 0;
     if (card.isInstantOrSorcery)
@@ -686,7 +699,7 @@ export abstract class GameCore<S = unknown> {
     if (card.name === 'Focus the Mind' && this.spellsCast > 0) reduction += 2;
     if (this.mayHaveStaticEffects)
       reduction += costReductionFromPermanents(this, card);
-    return cost.withGeneric(Math.max(0, cost.generic - reduction));
+    return cost.withGeneric(Math.max(0, cost.generic + tax - reduction));
   }
 
   // ================================================================ mana (mana-payment.ts)
@@ -1374,7 +1387,7 @@ export abstract class GameCore<S = unknown> {
     if (this.avoidsSearchingLibrary()) return;
     this.searchLibrary(() => {
       const otherCard = this.tutorTarget(allowed, toTop, spentCard, true);
-      if (otherCard === null) return;
+      if (otherCard === null || this.opponentTakesFoundCard(otherCard)) return;
       this.takeCard(otherCard, 'library');
       this.shuffle();
       if (toTop) this.putCardsOnTopOfLibrary([otherCard]);
@@ -1405,6 +1418,23 @@ export abstract class GameCore<S = unknown> {
   suspend(card: CardDef): boolean {
     return suspendCard(this, card);
   }
+
+  /** While an opponent controls Opposition Agent (engine/card-rules/stax.ts), a card we found in our library is
+   *  exiled instead, and that opponent may play it: true when it was taken (the search gets nothing). The card must
+   *  still be in our library. */
+  opponentTakesFoundCard(card: CardDef): boolean {
+    if (!this.mayFaceStax) return false;
+    const taker = opponentTakingOurSearches(this);
+    if (!taker) return false;
+    this.takeCard(card, 'library');
+    this.putCard(card, 'exile');
+    this.shuffle();
+    this.say(taker.permanent.card, 'takes the card we found:', card);
+    this.podGiveExiledCard(taker.controller, card, taker.permanent.card.name);
+    return true;
+  }
+  /** Another player (`taker`) may play this card of ours from our exile for the rest of the game (a pod: Game). */
+  podGiveExiledCard(_taker: GameCore, _card: CardDef, _source: string): void {}
 
   /** Set while one search of our library goes on (searchLibrary). */
   isSearchingLibrary = false;
@@ -1837,6 +1867,7 @@ export abstract class GameCore<S = unknown> {
       );
       if (!candidates.length) return;
       const chosen = this.cardToPutInGraveyard(candidates);
+      if (this.opponentTakesFoundCard(chosen)) return;
       this.takeCardIfThere(chosen, 'library');
       this.cardsFromLibraryToGraveyard([chosen]);
       this.shuffle();
@@ -3351,6 +3382,40 @@ export abstract class GameCore<S = unknown> {
   /** The other players' permanents that do something to our creatures or lands (a pod: Game asks the table). */
   otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
     return [];
+  }
+  /** The stax pieces that may touch our spells and searches (engine/game/stax-effects.ts), with their controllers'
+   *  games: ours, and in a pod the other players'. */
+  staxPermanents(): PermanentOfAnotherPlayer[] {
+    if (!this.mayFaceStax) return [];
+    const ours = this.battlefield
+      .filter((permanent) => isStaxPiece(permanent.card))
+      .map((permanent) => ({ controller: this as GameCore, permanent }));
+    return [...ours, ...this.otherPlayersStaxPermanents()];
+  }
+  /** The other players' stax pieces (a pod: Game asks the table). */
+  otherPlayersStaxPermanents(): PermanentOfAnotherPlayer[] {
+    return [];
+  }
+  /** May we cast spells from anywhere but our hand now (not while an opponent controls Drannith Magistrate)? */
+  mayCastFromOutsideHand(): boolean {
+    return !this.mayFaceStax || !isCastingOnlyFromHand(this);
+  }
+  /** Do the stax pieces let us cast this spell, costing this much, from this zone now? Not from outside our hand under
+   *  an opponent's Drannith Magistrate, nor with no mana spent while a Vexing Bauble would counter it, nor a tutor
+   *  while an opponent's Opposition Agent would take what it finds: the AI keeps the card instead. */
+  isSpellAllowedByStax(
+    card: CardDef,
+    cost: Cost,
+    isFromHand: boolean,
+  ): boolean {
+    if (!this.mayFaceStax) return true;
+    if (!isFromHand && isCastingOnlyFromHand(this)) return false;
+    if (isTutor(card) && this.isSearchTakenByOpponent()) return false;
+    return cost.manaValue > 0 || !areSpellsWithoutManaCountered(this);
+  }
+  /** Would an opponent's Opposition Agent take what we find in our library now? */
+  isSearchTakenByOpponent(): boolean {
+    return this.mayFaceStax && opponentTakingOurSearches(this) !== null;
   }
   /** At the beginning of our end step (before cleanup). */
   endStep(): void {

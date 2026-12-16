@@ -3,8 +3,12 @@
  * whether they counter a spell, make them sacrifice...). Each method hands the question to the pod rules.
  */
 import { Arena } from '../game/game-types';
-import { coloursOf } from '../cards/cards';
-import { affectsOtherPlayers } from '../card-rules/card-rules';
+import { CardDef, coloursOf } from '../cards/cards';
+import {
+  affectsOtherPlayers,
+  isStaxPiece,
+  PermanentOfAnotherPlayer,
+} from '../card-rules/card-rules';
 import { Game } from '../game/game';
 import { fightOpponent } from './pod-combat';
 import { answerWin, counterSpell, shouldGoForKill } from './pod-win-answers';
@@ -129,19 +133,25 @@ export function buildArena(table: PodTable): Arena {
             table.opponentsOf[opponent].indexOf(sacrificer),
           );
       }),
-    permanentsAffectingOtherPlayers: (game) => {
-      const affected = table.playerOrCopyOf(game);
-      return table.livingPlayers().flatMap((other) =>
-        other === affected
-          ? []
-          : table.games[other].battlefield
-              .filter((permanent) => affectsOtherPlayers(permanent.card))
-              .map((permanent) => ({
-                controller: table.games[other],
-                permanent,
-              })),
-      );
-    },
+    permanentsAffectingOtherPlayers: (game) =>
+      permanentsOfOtherPlayers(table, game, affectsOtherPlayers),
+    staxPermanentsOfOtherPlayers: (game) =>
+      permanentsOfOtherPlayers(table, game, isStaxPiece),
+    giveExiledCard: (game, taker, card, source) =>
+      table.runOffTurn(() => {
+        const takerPlayer = table.playerOf(taker);
+        const ownerSlot = table.opponentsOf[takerPlayer].indexOf(
+          table.playerOf(game),
+        );
+        taker.exileGroupAsPlayable([{ card, owner: ownerSlot }], {
+          playableBy: 'us',
+          cost: 'any type of mana',
+          // CHECK WHEN ANOTHER DECK PLAYS IT: the engine can't play another player's land yet (playable-exile.ts)
+          mayPlayLands: false,
+          duration: 'while it stays exiled',
+          source,
+        });
+      }),
     announceDiscards: (game, count) =>
       table.runOffTurn(() => {
         for (const opponent of table.livingOpponents(table.playerOf(game)))
@@ -291,4 +301,23 @@ function everyOpponentDiscardsAndDraws(
     `every other player discards its hand and draws ${cardsToDraw}`,
   );
   return cardsToDraw;
+}
+
+/** The other living players' permanents whose cards pass `isWanted`, with their controllers' games. */
+function permanentsOfOtherPlayers(
+  table: PodTable,
+  game: Game<unknown>,
+  isWanted: (card: CardDef) => boolean,
+): PermanentOfAnotherPlayer[] {
+  const us = table.playerOrCopyOf(game);
+  return table.livingPlayers().flatMap((other) =>
+    other === us
+      ? []
+      : table.games[other].battlefield
+          .filter((permanent) => isWanted(permanent.card))
+          .map((permanent) => ({
+            controller: table.games[other],
+            permanent,
+          })),
+  );
 }

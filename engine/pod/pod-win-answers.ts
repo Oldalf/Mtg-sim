@@ -163,7 +163,7 @@ function counterspellsAgainst(
     return (
       answer?.kind === 'counter' &&
       Game.spellOk(answer, spell) &&
-      defender.canPay(defender.answerCost(card), true)
+      defender.canCastAnswer(card)
     );
   });
 }

@@ -189,6 +189,8 @@ function castWithoutPaying(
   logText: string,
   source: string | null,
 ): void {
+  // under stax (Drannith Magistrate, Vexing Bauble) the copy is not cast
+  if (!game.isSpellAllowedByStax(card, new Cost(), false)) return;
   game.sayEvent(
     'cast',
     logText,

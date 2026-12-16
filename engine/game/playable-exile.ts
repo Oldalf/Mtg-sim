@@ -215,7 +215,11 @@ export function canPlayFromExileNow(
     return false;
   if (isAnotherPlayersCard && !canCastAnotherPlayersCard(card.name))
     return false;
-  return game.canPay(costToPlayFromExile(game, entry), card.isInstantOrSorcery);
+  const cost = costToPlayFromExile(game, entry);
+  return (
+    game.isSpellAllowedByStax(card, cost, false) &&
+    game.canPay(cost, card.isInstantOrSorcery)
+  );
 }
 
 /** The default choice of what to play from the playable exile and in what order: what we can play now, the card
