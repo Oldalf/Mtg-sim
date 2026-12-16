@@ -19,6 +19,7 @@ import { deck as etali } from './etali/index';
 import { deck as brigid } from './brigid/index';
 import { deck as kefka } from './kefka/index';
 import { deck as kinnan } from './kinnan/index';
+import { deck as bluefarm } from './bluefarm/index';
 import { deck as goldfish } from './goldfish/index';
 
 export const DECKS: Record<string, Deck> = {
@@ -40,5 +41,6 @@ export const DECKS: Record<string, Deck> = {
   brigid,
   kefka,
   kinnan,
+  bluefarm,
   goldfish,
 };

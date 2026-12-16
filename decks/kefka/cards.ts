@@ -3,23 +3,21 @@ import * as C from '../../engine/cards/cards';
 
 export const KEFKA = 'Kefka, Court Mage';
 export const THE_ONE_RING = 'The One Ring';
-export const THASSAS_ORACLE = "Thassa's Oracle";
-export const DEMONIC_CONSULTATION = 'Demonic Consultation';
-export const TAINTED_PACT = 'Tainted Pact';
-export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
-export const BRAIN_FREEZE = 'Brain Freeze';
-/** Win line 2's pieces (breach-loop.ts): Thassa's Oracle finishes it, or Brain Freeze mills the opponents. */
-export const BREACH_LOOP_PIECES = [
-  'Underworld Breach',
-  LIONS_EYE_DIAMOND,
+export {
   BRAIN_FREEZE,
-];
-/** Reanimate brings Thassa's Oracle back when it was binned or discarded. */
-export const REANIMATE = 'Reanimate';
-
-/** The two spells that exile the library, the cheaper first: then Thassa's Oracle wins. */
-export const LIBRARY_EXILERS = [DEMONIC_CONSULTATION, TAINTED_PACT];
-export const COMBO_PIECES = [THASSAS_ORACLE, ...LIBRARY_EXILERS];
+  BREACH_LOOP_PIECES,
+  DEMONIC_CONSULTATION,
+  LIBRARY_EXILERS,
+  LIONS_EYE_DIAMOND,
+  REANIMATE,
+  TAINTED_PACT,
+  THASSAS_ORACLE,
+  ORACLE_COMBO_PIECES as COMBO_PIECES,
+} from '../../engine/game/oracle-combo-deck';
+import {
+  BREACH_LOOP_PIECES,
+  ORACLE_COMBO_PIECES as COMBO_PIECES,
+} from '../../engine/game/oracle-combo-deck';
 
 /** Tutors, aimed at the missing piece of the combo (game.ts: tutorTarget). */
 export const TUTORS = [
@@ -92,7 +90,7 @@ export const HOLD = new Set<string>([
   'Mockingbird',
   'Phantasmal Image',
   'Imposter Mech',
-  // win line 2: cast only by its loop (breach-loop.ts)
+  // win line 2: cast only by its loop (engine/game/breach-loop.ts)
   ...BREACH_LOOP_PIECES,
 ]);
 

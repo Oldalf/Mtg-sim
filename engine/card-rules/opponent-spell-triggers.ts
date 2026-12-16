@@ -4,6 +4,7 @@
  * goldfish game has no opponents who cast spells.
  *   Esper Sentinel: each opponent's first noncreature spell each turn, a draw unless it pays {X} (X its power).
  *   Mystic Remora: each noncreature spell, a draw unless its caster pays {4}; cumulative upkeep {1}.
+ *   Kraum, Ludevic's Opus: each opponent's second spell each turn, a draw (no payment).
  */
 import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
@@ -74,6 +75,21 @@ export const OPPONENT_SPELL_TRIGGERS: CardRules[] = [
     onOpponentCasts(game, remora, spell, caster) {
       if (spell.isCreature) return;
       drawUnlessCasterPays(game, remora, spell, caster, 4);
+    },
+  },
+  {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the spells are counted from when Kraum is on the battlefield, not from the
+    // turn's start
+    names: ["Kraum, Ludevic's Opus"],
+    onOpponentCasts(game, kraum, spell, _caster, casterSlot) {
+      const spellOfOpponent = `spell of opponent ${casterSlot}`;
+      if (!kraum.useLimitedAbility(spellOfOpponent, 2)) return;
+      if (kraum.timesUsedThisTurn(spellOfOpponent) < 2) return;
+      game.say(
+        `${spell.name} was an opponent's second spell: we draw from`,
+        kraum.card,
+      );
+      game.draw(1);
     },
   },
 ];

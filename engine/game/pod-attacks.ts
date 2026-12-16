@@ -71,7 +71,10 @@ export function attackOpponentForReal(
   for (const row of fightResult.rows)
     if (row.attackerDies) game.dies(row.attacker.permanent);
   if (fightResult.kills)
-    game.damageOpponent(slot, Math.max(fightResult.damage, game.life[slot]));
+    game.dealCombatDamageToOpponent(
+      slot,
+      Math.max(fightResult.damage, game.life[slot]),
+    );
   else if (fightResult.damage > 0) game.combatHit(slot, fightResult.damage);
   if (fightResult.damage > 0)
     for (const row of fightResult.rows)

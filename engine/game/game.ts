@@ -440,7 +440,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
 
   /** Combat damage our creatures deal to opponent `slot` (a deck may replace it: The Mindskinner). */
   combatHit(slot: number, damage: number): void {
-    this.damageOpponent(slot, damage);
+    this.dealCombatDamageToOpponent(slot, damage);
   }
 
   /** The attackers worth sending at opponent `slot`, and what the attack would do. An attacker stays home if it

@@ -446,6 +446,8 @@ export abstract class GameCore<S = unknown> {
   hasNonlandPermanentLeftThisTurn = false;
   /** Our creatures that died since our turn began (Emeritus of Woe). */
   creaturesDiedThisTurn = 0;
+  /** The opponents our creatures dealt combat damage to this turn (Tymna the Weaver). */
+  opponentsDealtCombatDamageThisTurn: number[] = [];
   /** Did a creature enter under our control since the last upkeep (ours or an opponent's)? The upkeep dispatchers
    *  clear it (Ephara). */
   hasCreatureEnteredSinceLastUpkeep = false;
@@ -2320,6 +2322,13 @@ export abstract class GameCore<S = unknown> {
   // ================================================================ life and damage
   /** Opponent i is dealt n damage (the engine's drains come here too). Our permanents may add to it (Fated
    *  Firepower: extraDamageToAnOpponent); opponentLosesLife is life loss alone. Returns the life actually lost. */
+  /** Combat damage to opponent `slot`: damage, and the slot counted for this turn (Tymna the Weaver). */
+  dealCombatDamageToOpponent(slot: number, amount: number): void {
+    if (!this.opponentsDealtCombatDamageThisTurn.includes(slot))
+      this.opponentsDealtCombatDamageThisTurn.push(slot);
+    this.damageOpponent(slot, amount);
+  }
+
   damageOpponent(i: number, amount: number): number {
     if (amount > 0 && this.mayHaveStaticEffects)
       amount += extraDamageToAnOpponent(this);
@@ -2886,6 +2895,7 @@ export abstract class GameCore<S = unknown> {
     this.redManaKeptUntilEndOfTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.creaturesDiedThisTurn = 0;
+    this.opponentsDealtCombatDamageThisTurn = [];
     this.hasCreatedTokenThisTurn = false;
     this.foodsSacrificedThisTurn = 0;
     this.lifeLostPerCardToOpponentGraveyardThisTurn = 0;

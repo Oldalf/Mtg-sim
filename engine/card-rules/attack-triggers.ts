@@ -22,7 +22,25 @@ export const GLISSA_DRAW = 'draw a card and lose 1 life';
 export const GLISSA_DESTROY_ENCHANTMENT = 'destroy an enchantment';
 export const GLISSA_REMOVE_COUNTERS = 'remove counters';
 
+/** Tymna the Weaver's draw is taken while our life stays at least this high after paying (life matters to Ad Nauseam
+ *  and Necropotence). */
+const TYMNA_LIFE_KEPT = 10;
+
 export const ATTACK_TRIGGERS: CardRules[] = [
+  {
+    // "At the beginning of your postcombat main phase, you may pay X life, where X is the number of opponents that were
+    // dealt combat damage this turn. If you do, draw X cards." Taken right after combat damage, once a turn.
+    names: ['Tymna the Weaver'],
+    onOurCreaturesDealCombatDamage(game, tymna) {
+      const opponentsHit = game.opponentsDealtCombatDamageThisTurn.length;
+      if (opponentsHit === 0 || game.myLife - opponentsHit < TYMNA_LIFE_KEPT)
+        return;
+      if (!tymna.useLimitedAbility('draw')) return;
+      game.say(tymna.card, `pays ${opponentsHit} life to draw ${opponentsHit}`);
+      game.loseLife(opponentsHit);
+      game.draw(opponentsHit);
+    },
+  },
   {
     names: ['Shoreline Looter'],
     // (its evasion is the deck's)

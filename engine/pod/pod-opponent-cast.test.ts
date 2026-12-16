@@ -170,6 +170,27 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     );
   }
   {
+    // Kraum, Ludevic's Opus: each opponent's second spell of the turn draws (task 10)
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const gale = table.games[GALE];
+    putOnBattlefield(gale, "Kraum, Ludevic's Opus");
+    gale.library = new Array(10).fill(C.get('Island'));
+    const solRing = C.get('Sol Ring');
+    const handAfter = () => gale.hand.length;
+    const handBefore = handAfter();
+    meren.podAnnounceCast(solRing);
+    const afterFirst = handAfter() - handBefore;
+    meren.podAnnounceCast(solRing);
+    const afterSecond = handAfter() - handBefore;
+    meren.podAnnounceCast(solRing);
+    check(
+      "Kraum, Ludevic's Opus: no draw on the first spell, one on the second, none on the third",
+      [afterFirst, afterSecond, handAfter() - handBefore],
+      [0, 1, 1],
+    );
+  }
+  {
     // Mystic Remora's cumulative upkeep: paid in a pod while it can, sacrificed in a goldfish game
     const table = newTable(allDecks);
     const gale = table.games[GALE];

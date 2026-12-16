@@ -4,17 +4,9 @@ import type { KefkaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { REANIMATION_SPELLS, RITUALS } from '../../engine/cards/card-facts';
 import { Candidate } from '../../engine/game/game-types';
-import { devotionToBlue } from '../../engine/card-rules/library-combo';
 import { firstMin } from '../../engine/util/lists';
-import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
-import {
-  breachLoopThatWins,
-  hasBreachLoopPieces,
-  playBreachLoop,
-} from './breach-loop';
+import { oracleComboCandidates } from '../../engine/game/oracle-combo-deck';
 
-/** The combo and a win by Thassa's Oracle come before everything else. */
-const COMBO_SCORE = 100;
 /** A tutor while a piece of the combo is missing, and otherwise. */
 const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
 const TUTOR_SCORE = 35;
@@ -65,7 +57,7 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
       false,
       () => game.castPerm(commander, true),
     );
-  addComboCandidates(game, add);
+  candidates.push(...oracleComboCandidates(game));
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     // (the rituals are the engine's: cast only when they pay for a play)
@@ -83,76 +75,6 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
   addTheOneRingDraw(game, add);
   if (main2) addKefkaTransform(game, add);
   return candidates;
-}
-
-/** The combo: the spell that exiles the library, then Thassa's Oracle, with the mana for both. Thassa's Oracle alone
- *  when our devotion to blue (its own {U}{U} too) covers the library. */
-function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
-  addReanimatedOracleCombo(game, add);
-  addBreachLoop(game, add);
-  const oracle = game.oracleInHand();
-  if (!oracle) return;
-  const oracleCost = game.effectiveCost(oracle);
-  const devotionWithOracle = devotionToBlue(game) + oracle.cost.blue;
-  if (devotionWithOracle >= game.library.length)
-    add(COMBO_SCORE, oracleCost, false, () => {
-      game.oracleCameBy = 'cast';
-      return game.castPerm(oracle);
-    });
-  const exiler = game.libraryExilerInHand();
-  // (always as soon as it can, also in a pod: waiting for the opponents' hands to shrink won less, PLAN.md)
-  if (!exiler) return;
-  // (two spells: tried on a copy first, so a failed Oracle never leaves the library exiled)
-  add(
-    COMBO_SCORE,
-    game.effectiveCost(exiler).plus(oracleCost),
-    true,
-    () => {
-      if (!game.castInstantOrSorcery(exiler)) return false;
-      // (a forced discard while the exiler was cast may have taken it)
-      if (!game.hand.includes(oracle)) return false;
-      game.oracleCameBy = 'cast';
-      return game.castPerm(oracle);
-    },
-    undefined,
-    true,
-  );
-}
-
-/** Win line 2: Underworld Breach, Lion's Eye Diamond and Brain Freeze (breach-loop.ts). Offered whenever the pieces
- *  are there (the planner's copies, with a shuffled library, must see the same list); the action plays it only when a
- *  copy of the game wins with it, else it does nothing and returns false. */
-function addBreachLoop(game: KefkaGame, add: AddCandidate): void {
-  if (!hasBreachLoopPieces(game)) return;
-  const breachInHand = game.hand.find(
-    (card) => card.name === UNDERWORLD_BREACH,
-  );
-  const cost = breachInHand ? game.effectiveCost(breachInHand) : new Cost();
-  const playIfItWins = () => {
-    const loop = breachLoopThatWins(game);
-    return !!loop && playBreachLoop(game, loop.millsUsFirst);
-  };
-  add(COMBO_SCORE, cost, false, playIfItWins, undefined, true);
-}
-
-/** Thassa's Oracle binned or discarded: the exiler, then Reanimate brings it back (its enter trigger wins). */
-function addReanimatedOracleCombo(game: KefkaGame, add: AddCandidate): void {
-  const reanimate = game.reanimateForOracle();
-  const exiler = game.libraryExilerInHand();
-  if (!reanimate || !exiler) return;
-  const cost = game.effectiveCost(exiler).plus(game.effectiveCost(reanimate));
-  add(
-    COMBO_SCORE,
-    cost,
-    true,
-    () => {
-      if (!game.castInstantOrSorcery(exiler)) return false;
-      game.oracleCameBy = 'reanimate';
-      return game.castInstantOrSorcery(reanimate);
-    },
-    undefined,
-    true,
-  );
 }
 
 function addHandCardCandidate(

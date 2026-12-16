@@ -1,0 +1,132 @@
+/** Everything Blue Farm's AI may do now, with a score each (higher first). */
+import { HOLD, TUTORS } from './cards';
+import type { BlueFarmGame } from './game';
+import { CardDef, Cost } from '../../engine/cards/cards';
+import { RITUALS } from '../../engine/cards/card-facts';
+import { Candidate } from '../../engine/game/game-types';
+import { firstMin } from '../../engine/util/lists';
+import {
+  ORACLE_COMBO_PIECES,
+  oracleComboCandidates,
+} from '../../engine/game/oracle-combo-deck';
+
+const COMMANDER_SCORE = 95;
+/** A tutor while a piece of a win line is missing, and otherwise. */
+const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
+const TUTOR_SCORE = 35;
+const INSTANT_OR_SORCERY_SCORE = 30;
+/** Gamble discards a random card after it finds one: only from a hand this big (Gamble counted), so the card found
+ *  is lost one time in five at most. */
+const HAND_SIZE_FOR_GAMBLE = 5;
+/** Ad Nauseam with this much mana spare after its own cost (the primer: on 5 mana alone it rarely wins). */
+const MANA_SPARE_FOR_AD_NAUSEAM = 2;
+/** Wheel of Fortune refills a hand this small or smaller (Wheel counted): the primer casts it late, as a payoff. */
+const HAND_SIZE_FOR_WHEEL = 2;
+
+type AddCandidate = (
+  score: number,
+  cost: Cost,
+  isInstantOrSorcery: boolean,
+  action: () => boolean,
+  rockCard?: CardDef,
+) => void;
+
+export function buildCandidates(
+  game: BlueFarmGame,
+  _main2: boolean,
+): Candidate[] {
+  const candidates: Candidate[] = [];
+  const add: AddCandidate = (score, cost, isInstantOrSorcery, action, rock) =>
+    candidates.push({ score, cost, isInstantOrSorcery, action, rock });
+
+  for (const commander of game.command.slice())
+    add(
+      COMMANDER_SCORE,
+      game.commanderCost(commander, game.effectiveCost(commander)),
+      false,
+      () => game.castPerm(commander, true),
+    );
+  candidates.push(...oracleComboCandidates(game));
+  const seenNames = new Set<string>();
+  for (const card of game.hand.slice()) {
+    // (the rituals are the engine's: cast only when they pay for a play)
+    if (
+      seenNames.has(card.name) ||
+      card.land !== null ||
+      HOLD.has(card.name) ||
+      RITUALS.has(card.name) ||
+      ORACLE_COMBO_PIECES.includes(card.name)
+    )
+      continue;
+    seenNames.add(card.name);
+    addHandCardCandidate(game, card, add);
+  }
+  return candidates;
+}
+
+function addHandCardCandidate(
+  game: BlueFarmGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const cost = game.effectiveCost(card);
+  const cast = () =>
+    card.isInstantOrSorcery
+      ? game.castInstantOrSorcery(card)
+      : game.castPerm(card);
+  if (TUTORS.includes(card.name)) {
+    if (card.name === 'Diabolic Intent' && !hasCreatureToSacrifice(game))
+      return;
+    if (card.name === 'Gamble' && game.hand.length < HAND_SIZE_FOR_GAMBLE)
+      return;
+    const isPieceMissing =
+      game.breachLoopPiecesMissing().length > 0 ||
+      game.oracleLinePiecesMissing().length > 0;
+    add(
+      isPieceMissing ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE,
+      cost,
+      true,
+      cast,
+    );
+    return;
+  }
+  if (!isWorthCastingNow(game, card)) return;
+  if (card.isInstantOrSorcery) {
+    add(INSTANT_OR_SORCERY_SCORE, cost, true, cast);
+    return;
+  }
+  add(
+    game.battlefieldValue(card),
+    cost,
+    false,
+    cast,
+    card.rock ? card : undefined,
+  );
+}
+
+/** The primer's timing for the cards that waste themselves when cast early. */
+function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
+  switch (card.name) {
+    case 'Ad Nauseam':
+      return game.canPay(
+        game.effectiveCost(card).plus(new Cost(MANA_SPARE_FOR_AD_NAUSEAM)),
+      );
+    case 'Wheel of Fortune':
+      return game.hand.length <= HAND_SIZE_FOR_WHEEL;
+    case 'Mox Diamond':
+      // (it discards a land as it enters, or goes to the graveyard)
+      return game.hand.some((other) => other.land !== null);
+    default:
+      return true;
+  }
+}
+
+/** Diabolic Intent sacrifices the creature we want least: not a commander (they draw our cards). */
+function hasCreatureToSacrifice(game: BlueFarmGame): boolean {
+  const creatures = game.creatures();
+  if (!creatures.length) return false;
+  const leastWanted = firstMin(creatures, (creature) =>
+    game.battlefieldValue(creature.card),
+  );
+  return !game.isCommander(leastWanted);
+}

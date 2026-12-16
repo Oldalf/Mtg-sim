@@ -101,7 +101,7 @@ export function playGoldfishCombat(game: GameCore): void {
     const targetIndex = game.chooseTargetOpponent();
     if (targetIndex === null) break;
     const hit = Math.min(damage, game.life[targetIndex]);
-    game.damageOpponent(targetIndex, hit);
+    game.dealCombatDamageToOpponent(targetIndex, hit);
     damage -= hit;
   }
   game.onCombatDamage(connecting(all), total);
@@ -234,7 +234,7 @@ function playCombatWithBlockersPerOpponent(
   );
   const plan = planAttack(game, all, blockersPerOpponent);
   for (const [index, damage] of plan.damageByOpponent)
-    if (damage > 0) game.damageOpponent(index, damage);
+    if (damage > 0) game.dealCombatDamageToOpponent(index, damage);
   game.onCombatDamage(plan.connecting, plan.total);
   game.pendingCrackback += crackback(best, plan.total);
   game.sayEvent(

@@ -1,0 +1,86 @@
+/** Blue Farm's deck: card names and values. The rules of its cards are the engine's (engine/card-rules/). */
+import * as C from '../../engine/cards/cards';
+import {
+  BREACH_LOOP_PIECES,
+  ORACLE_COMBO_PIECES,
+} from '../../engine/game/oracle-combo-deck';
+
+export const TYMNA = 'Tymna the Weaver';
+export const KRAUM = "Kraum, Ludevic's Opus";
+
+/** Tutors, aimed at the closer win line (game.ts: tutorTarget). */
+export const TUTORS = [
+  'Demonic Tutor',
+  'Vampiric Tutor',
+  'Imperial Seal',
+  'Diabolic Intent',
+  'Mystical Tutor',
+  'Enlightened Tutor',
+  'Gamble',
+  'Beseech the Mirror',
+];
+
+/** The counterspells: the backup of a win attempt. */
+export const COUNTERSPELLS = [
+  'Force of Will',
+  'Fierce Guardianship',
+  'Pact of Negation',
+  'Force of Negation',
+  'Flusterstorm',
+  'Mental Misstep',
+  'Red Elemental Blast',
+  "An Offer You Can't Refuse",
+];
+
+/** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). */
+export const VALUE: Record<string, number> = {
+  [TYMNA]: 88,
+  [KRAUM]: 86,
+  'Sol Ring': 100,
+  'Mana Vault': 96,
+  'Chrome Mox': 90,
+  'Mox Diamond': 90,
+  'Mox Opal': 84,
+  'Mox Amber': 70,
+  'Arcane Signet': 84,
+  'Fellwar Stone': 70,
+  'Lotus Petal': 60,
+  'Rhystic Study': 84,
+  'Mystic Remora': 78,
+  'Esper Sentinel': 74,
+  'Smothering Tithe': 80,
+  Necropotence: 76,
+  'Birgi, God of Storytelling': 66,
+  'Lotho, Corrupt Shirriff': 66,
+  'Tataru Taru': 60,
+  'The Queen of Dale': 62,
+  'Ragavan, Nimble Pilferer': 60,
+};
+
+/** Cards never cast in a goldfish game: removal, protection and counterspells (the pod uses them as answers). */
+export const HOLD = new Set<string>([
+  ...COUNTERSPELLS,
+  'Deflecting Swat',
+  'Snapback',
+  'Chain of Vapor',
+  'Into the Flood Maw',
+  'Hexing Squelcher',
+  'Final Fortune',
+  'Last Chance',
+  'Mnemonic Betrayal',
+  'Flare of Duplication',
+  // copies: nothing to copy in a goldfish game
+  'Mockingbird',
+  // not modelled for this deck yet (PLAN.md task 10): late-game rituals, protection before a win, recursion, piles
+  'Rain of Filth',
+  'Culling the Weak',
+  'Silence',
+  'Borne Upon a Wind',
+  "Sevinne's Reclamation",
+  'Intuition',
+  'Mnemonic Betrayal',
+  // the Breach line: cast only by its loop (engine/game/breach-loop.ts)
+  ...BREACH_LOOP_PIECES,
+]);
+
+C.registerKnown([...HOLD, ...ORACLE_COMBO_PIECES, TYMNA, KRAUM]);
