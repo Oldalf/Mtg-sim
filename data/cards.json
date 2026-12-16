@@ -16296,5 +16296,177 @@
   "layout": "normal",
   "oracle_id": "c7a15ca4-085f-4d92-8387-c3711c04c8fa",
   "scryfall_id": "bb979a96-a57d-4fb5-8ebe-0bd398272abe"
+ },
+ "Sevinne's Reclamation": {
+  "name": "Sevinne's Reclamation",
+  "full_name": "Sevinne's Reclamation",
+  "mana_cost": "{2}{W}",
+  "type_line": "Sorcery",
+  "oracle": "Return target permanent card with mana value 3 or less from your graveyard to the battlefield. If this spell was cast from a graveyard, you may copy this spell and may choose a new target for the copy.\nFlashback {4}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Flashback"
+  ],
+  "layout": "normal",
+  "oracle_id": "1b9f9f5b-8712-4f00-90cb-1b7b9970eccc",
+  "scryfall_id": "8deab1ef-4219-4767-a3c4-b61250d0ebe0"
+ },
+ "Last Chance": {
+  "name": "Last Chance",
+  "full_name": "Last Chance",
+  "mana_cost": "{R}{R}",
+  "type_line": "Sorcery",
+  "oracle": "Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a",
+  "scryfall_id": "c0efb595-d407-4389-a99d-d97c4d6bdcd0"
+ },
+ "Intuition": {
+  "name": "Intuition",
+  "full_name": "Intuition",
+  "mana_cost": "{2}{U}",
+  "type_line": "Instant",
+  "oracle": "Search your library for three cards and reveal them. Target opponent chooses one. Put that card into your hand and the rest into your graveyard. Then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "3c9faba7-f2d3-4978-be94-020dc8003dc0",
+  "scryfall_id": "b13e73a5-067d-4dbd-9c98-34a0db6140de"
+ },
+ "Spire of Industry": {
+  "name": "Spire of Industry",
+  "full_name": "Spire of Industry",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Activate only if you control an artifact.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+  "scryfall_id": "279ab812-7f19-40e5-be14-ef52dea233f3"
+ },
+ "Rograkh, Son of Rohgahh": {
+  "name": "Rograkh, Son of Rohgahh",
+  "full_name": "Rograkh, Son of Rohgahh",
+  "mana_cost": "{0}",
+  "type_line": "Legendary Creature — Kobold Warrior",
+  "oracle": "First strike, menace, trample\nPartner (You can have two commanders if both have partner.)",
+  "power": "0",
+  "toughness": "1",
+  "keywords": [
+   "First strike",
+   "Partner",
+   "Trample",
+   "Menace"
+  ],
+  "layout": "normal",
+  "oracle_id": "584cee10-f18c-4633-95cc-f2e7a11841ac",
+  "scryfall_id": "a4fab67f-00c2-4125-9262-d21a29411797"
+ },
+ "Kraum, Ludevic's Opus": {
+  "name": "Kraum, Ludevic's Opus",
+  "full_name": "Kraum, Ludevic's Opus",
+  "mana_cost": "{3}{U}{R}",
+  "type_line": "Legendary Creature — Zombie Horror",
+  "oracle": "Flying, haste\nWhenever an opponent casts their second spell each turn, draw a card.\nPartner (You can have two commanders if both have partner.)",
+  "power": "4",
+  "toughness": "4",
+  "keywords": [
+   "Flying",
+   "Haste",
+   "Partner"
+  ],
+  "layout": "normal",
+  "oracle_id": "5f694f2d-9349-4988-b2b4-788136d4293e",
+  "scryfall_id": "557fcd17-6cb3-414a-b2b1-ea9ae32e5aec"
+ },
+ "Necrodominance": {
+  "name": "Necrodominance",
+  "full_name": "Necrodominance",
+  "mana_cost": "{B}{B}{B}",
+  "type_line": "Legendary Enchantment",
+  "oracle": "Skip your draw step.\nAt the beginning of your end step, you may pay any amount of life. If you do, draw that many cards.\nYour maximum hand size is five.\nIf a card or token would be put into your graveyard from anywhere, exile it instead.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "a10b3e35-8cc4-450e-9e30-0fce8df0fea4",
+  "scryfall_id": "ffc0109c-f939-4424-820e-d6e60cacd794"
+ },
+ "Mnemonic Betrayal": {
+  "name": "Mnemonic Betrayal",
+  "full_name": "Mnemonic Betrayal",
+  "mana_cost": "{1}{U}{B}",
+  "type_line": "Sorcery",
+  "oracle": "Exile all opponents' graveyards. You may cast spells from among those cards this turn, and mana of any type can be spent to cast them. At the beginning of the next end step, if any of those cards remain exiled, return them to their owners' graveyards.\nExile Mnemonic Betrayal.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "aa41e0e6-d04e-48d6-8450-02b972dd0bb1",
+  "scryfall_id": "a5cf45aa-ed34-4add-a2ec-fc11f8c15ffa"
+ },
+ "Gleaming Splendor": {
+  "name": "Gleaming Splendor",
+  "full_name": "Gleaming Splendor",
+  "mana_cost": "{1}{W}",
+  "type_line": "Enchantment",
+  "oracle": "Whenever an opponent draws their second card each turn, you create a Treasure token.\n{2}{W}: Two target players each draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Treasure"
+  ],
+  "layout": "normal",
+  "oracle_id": "c01aeaa5-1d3b-4493-9575-30175dcd780d",
+  "scryfall_id": "3b087bd4-bbb7-4963-bdb6-0a700ff19a04"
+ },
+ "Tymna the Weaver": {
+  "name": "Tymna the Weaver",
+  "full_name": "Tymna the Weaver",
+  "mana_cost": "{1}{W}{B}",
+  "type_line": "Legendary Creature — Human Cleric",
+  "oracle": "Lifelink\nAt the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.\nPartner (You can have two commanders if both have partner.)",
+  "power": "2",
+  "toughness": "2",
+  "keywords": [
+   "Lifelink",
+   "Partner"
+  ],
+  "layout": "normal",
+  "oracle_id": "d15642e4-e61c-4d29-af48-de837991245e",
+  "scryfall_id": "bc7cbe9b-324e-42b8-94e2-36e91cb32163"
+ },
+ "Snapback": {
+  "name": "Snapback",
+  "full_name": "Snapback",
+  "mana_cost": "{1}{U}",
+  "type_line": "Instant",
+  "oracle": "You may exile a blue card from your hand rather than pay this spell's mana cost.\nReturn target creature to its owner's hand.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e88de17c-086d-4e2a-b5b2-2f9f57ca7c0f",
+  "scryfall_id": "367d46d1-fa7a-403d-8949-b478a1f83f46"
+ },
+ "Flare of Duplication": {
+  "name": "Flare of Duplication",
+  "full_name": "Flare of Duplication",
+  "mana_cost": "{1}{R}{R}",
+  "type_line": "Instant",
+  "oracle": "You may sacrifice a nontoken red creature rather than pay this spell's mana cost.\nCopy target instant or sorcery spell. You may choose new targets for the copy.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "f586ecb8-310c-4f40-a766-6a7ca46a254d",
+  "scryfall_id": "497a10c6-131b-464e-95e4-e47708a24d48"
  }
 }
