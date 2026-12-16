@@ -109,6 +109,8 @@ function addComboCandidates(game: KefkaGame, add: AddCandidate): void {
     true,
     () => {
       if (!game.castInstantOrSorcery(exiler)) return false;
+      // (a forced discard while the exiler was cast may have taken it)
+      if (!game.hand.includes(oracle)) return false;
       game.oracleCameBy = 'cast';
       return game.castPerm(oracle);
     },

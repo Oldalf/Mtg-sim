@@ -12,6 +12,7 @@ import {
   COMBO_PIECES,
   COUNTERSPELLS,
   BRAIN_FREEZE,
+  KEFKA,
   BREACH_LOOP_PIECES,
   LIBRARY_EXILERS,
   REANIMATE,
@@ -20,11 +21,14 @@ import {
 } from './cards';
 import { buildCandidates } from './candidates';
 import { CardDef } from '../../engine/cards/cards';
-import { Candidate, WinAttempt } from '../../engine/game/game-types';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Answer } from '../../engine/game/answers';
 import { firstMax } from '../../engine/util/lists';
 import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
+
+/** A combo piece's value when we choose a card to discard: kept over any other card. */
+const COMBO_PIECE_DISCARD_VALUE = 500;
 
 /** The planner's score for each piece of the combo held: above a creature on the battlefield (6 a power). */
 const COMBO_PIECE_HELD_VALUE = 60;
@@ -109,13 +113,25 @@ export class KefkaGame extends CreatureDeckGame {
   }
 
   // ================================================================ choices
+  /** Kefka is not blinked (Displacer Kitten) when his "each player discards" would take a combo piece of ours: the
+   *  hand holds nothing else (Thassa's Oracle while Tainted Pact is cast). */
+  override blinkValue(permanent: Permanent): number {
+    const wouldDiscardAComboPiece =
+      this.hand.length > 0 &&
+      this.hand.every(
+        (card) => this.discardValue(card) >= COMBO_PIECE_DISCARD_VALUE,
+      );
+    if (permanent.card.name === KEFKA && wouldDiscardAComboPiece) return -1;
+    return super.blinkValue(permanent);
+  }
+
   /** The combo pieces (and Reanimate for a binned Oracle) are never discarded (Kefka makes us discard). */
   override discardValue(card: CardDef): number {
     const isKeptForTheCombo =
       (card.name === REANIMATE && !!this.reanimateForOracle()) ||
       BREACH_LOOP_PIECES.includes(card.name);
     return COMBO_PIECES.includes(card.name) || isKeptForTheCombo
-      ? 500
+      ? COMBO_PIECE_DISCARD_VALUE
       : COUNTERSPELLS.includes(card.name)
         ? 70
         : this.cardValue(card);

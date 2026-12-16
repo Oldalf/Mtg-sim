@@ -419,5 +419,15 @@ export function runKefkaTests(): boolean {
       [false, true, null, 0],
     );
   }
+  {
+    // (seed 1031: Tainted Pact's cast triggered Displacer Kitten, the blinked Kefka discarded our Oracle)
+    const game = board([KEFKA], [THASSAS_ORACLE]);
+    const kefka = game.findPermanent(KEFKA)!;
+    check(
+      'Kefka is not blinked when his discard would take a combo piece',
+      game.blinkValue(kefka),
+      -1,
+    );
+  }
   return allPassed;
 }
