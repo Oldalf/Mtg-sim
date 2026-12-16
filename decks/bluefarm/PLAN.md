@@ -48,12 +48,18 @@ Pontus asked whether Necropotence is a one-card win: it is a draw engine; the pr
 
 Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.6, Brigid 27.9, Etali 14.2, Blue Farm 20.9% (was 17.6% on 500 games); Blue Farm's average win turn 5.2, stopped 14.2%.
 
+## Part (f): Culling the Weak, protection, the pods (2026-12-16, full power)
+
+- Culling the Weak is the engine's ritual (Pontus approved Edgar moving; within noise); Blue Farm never sacrifices a commander to it.
+- In a pod each combo candidate also comes with Grand Abolisher, Voice of Victory or Silence cast first when the mana pays for both (`candidates.ts` withProtectionFirst). Hexing Squelcher is the engine's: our spells can't be countered.
+- Pod `sisay brigid etali bluefarm` (2,000): Blue Farm 20.8% (was 20.9%), its win attempts stopped 14.2 -> 12.2%. It loses on speed, not to answers.
+- The other pods (2,000 each): with Sisay, Kefka, Etali 19.6%; with Sisay, Brigid, Kefka 18.1%; with Brigid, Kefka, Etali 23.9%.
+
 ## Not modelled (held, or played by type and cost)
 
-- Held: Rain of Filth, Culling the Weak, Silence, Borne Upon a Wind, Sevinne's Reclamation, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune, Last Chance, Deflecting Swat, Snapback, Hexing Squelcher (the pod casts the counters and bounce as answers where answers.ts has them).
+- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune, Last Chance, Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open (task 10 parts e and f)
 
-- Culling the Weak as a ritual: the engine's ritual list would change Edgar (it plays the card): ask Pontus. Rain of Filth late. Necropotence's all-in turn (pay most life with Borne Upon a Wind, Valley Floodcaller or Final Fortune to use the cards the same turn). Intuition without Breach (the primer's Sevinne's Reclamation pile).
-- The pod: protection cast before going off (Grand Abolisher, Voice of Victory, Silence, Samut), 5c re-scoped; task 6's pods with Blue Farm in Kinnan's seat at 2,000 games.
+- Speed: goldfish 34% by turn 6 against Kefka's 46%. Next to look at: the mulligan (the primer mulligans to 4 for early action; the default keeps any 2-5 lands), Ad Nauseam's life floor (10), Necropotence's all-in turn. Rain of Filth late. Necropotence's all-in turn (pay most life with Borne Upon a Wind, Valley Floodcaller or Final Fortune to use the cards the same turn). Intuition without Breach (the primer's Sevinne's Reclamation pile).
