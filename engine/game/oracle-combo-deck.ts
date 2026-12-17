@@ -233,8 +233,17 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
   override podLose(name: string, how: string, answer?: Answer): void {
     const exiled = this.libraryExiledForOracle;
     if (exiled && name === exiled.exiler) {
-      for (const card of exiled.cards) this.takeCard(card, 'exile');
-      this.putCards(exiled.cards, 'library');
+      // (only the cards still in exile: one may have gone to the hand, or been played from exile since; copies of a
+      // card are one object, so each match uses up one card of the exile)
+      const exileLeft = this.exile.slice();
+      const stillExiled = exiled.cards.filter((card) => {
+        const index = exileLeft.indexOf(card);
+        if (index < 0) return false;
+        exileLeft.splice(index, 1);
+        return true;
+      });
+      for (const card of stillExiled) this.takeCard(card, 'exile');
+      this.putCards(stillExiled, 'library');
       this.libraryExiledForOracle = null;
       return;
     }

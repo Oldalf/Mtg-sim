@@ -420,6 +420,24 @@ export function runKefkaTests(): boolean {
     );
   }
   {
+    // a card of the exiled library left exile before the counter (pod seed 931 threw "not in list")
+    const game = board(
+      [],
+      [DEMONIC_CONSULTATION, THASSAS_ORACLE, 'Force of Will'],
+    );
+    const libraryBefore = game.library.map((card) => card.name);
+    game.develop();
+    const leftExile = game.libraryExiledForOracle!.cards[0];
+    game.takeCard(leftExile, 'exile');
+    game.putCard(leftExile, 'hand');
+    game.podLose(DEMONIC_CONSULTATION, 'countered');
+    check(
+      'A countered Consultation puts back only the cards still in exile',
+      game.library.map((card) => card.name),
+      libraryBefore.slice(1),
+    );
+  }
+  {
     // (seed 1031: Tainted Pact's cast triggered Displacer Kitten, the blinked Kefka discarded our Oracle)
     const game = board([KEFKA], [THASSAS_ORACLE]);
     const kefka = game.findPermanent(KEFKA)!;
