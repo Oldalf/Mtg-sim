@@ -460,6 +460,19 @@ export function loseCardOurWinStoppedAt(
     else game.podRemove(permanent, how);
     return;
   }
+  // a win attempt names the spells it cast this turn: one that is countered never resolved, so its permanent (in play
+  // since the deck played the win out before the others answered) goes to the graveyard, a commander to the command
+  // zone; its mana was spent as it was cast
+  if (permanent && game.isCommander(permanent)) {
+    removeOurPermanent(game, permanent, how);
+    return;
+  }
+  if (permanent) {
+    game.takeFromBattlefield(permanent);
+    game.putCard(permanent.card, 'graveyard');
+    game.onLeave(permanent);
+    return;
+  }
   const card = C.get(name);
   if (how === 'countered') game.tapMana(game.effectiveCost(card).manaValue);
   /** Takes the card with that name out of a zone. False if it is not there. */

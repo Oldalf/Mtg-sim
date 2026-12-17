@@ -238,6 +238,21 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    // the win was played out before the others answered: a countered Walking Ballista never resolved
+    const table = tableWithWinAttempt(allDecks, [], []);
+    const codie = table.games[CODIE_SEAT];
+    putOnBattlefield(codie, 'Walking Ballista');
+    codie.podLose('Walking Ballista', 'countered');
+    check(
+      "a win attempt's countered spell leaves the battlefield for the graveyard (Walking Ballista)",
+      [
+        codie.isOnBattlefield('Walking Ballista'),
+        codie.graveyard.map((card) => card.name),
+      ],
+      [false, ['Walking Ballista']],
+    );
+  }
   const wrong = checks
     .map(([label, actual, expected]) => [
       label,
