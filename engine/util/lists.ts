@@ -48,6 +48,13 @@ export function sortDesc<T>(items: T[], key: (x: T) => number): T[] {
   return items.sort((first, second) => keys.get(second)! - keys.get(first)!);
 }
 
+/** Sorts in place, lowest key first, each key worked out once. Equal keys keep their order. */
+export function sortAsc<T>(items: T[], key: (x: T) => number): T[] {
+  const keys = new Map<T, number>();
+  for (const x of items) keys.set(x, key(x));
+  return items.sort((first, second) => keys.get(first)! - keys.get(second)!);
+}
+
 /** The items of `before` that are not in `after`: the ones taken out (a card may appear twice: each is counted once). */
 export function itemsRemoved<T>(before: T[], after: T[]): T[] {
   const remaining = after.slice();

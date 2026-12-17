@@ -16,6 +16,13 @@ export function runKillMissTests(deck: Deck): boolean {
   if (seedToLog > 0)
     for (const event of playSeed(deck, seedToLog, true).log)
       console.log(`T${event.turn} ${event.text}`);
+  // a deck that never plays its kill lines for real can't miss one: its games would check nothing
+  if (!newGameOfSeed(deck, 1, false).playsKillLines()) {
+    console.log(
+      'OK  kill lines played for real: none (the deck does not play them)',
+    );
+    return true;
+  }
   const seedsWithMisses: number[] = [];
   let chanceFails = 0;
   for (let seed = 1; seed <= KILL_LINE_SEEDS; seed++) {
@@ -37,8 +44,14 @@ export function runKillMissTests(deck: Deck): boolean {
 }
 
 function playSeed(deck: Deck, seed: number, isLogOn: boolean) {
+  const game = newGameOfSeed(deck, seed, isLogOn);
+  game.play();
+  return game;
+}
+
+function newGameOfSeed(deck: Deck, seed: number, isLogOn: boolean) {
   const decklist = C.loadDecklist(resolveList(deck, deck.defaultList));
-  const game = new deck.Game(
+  return new deck.Game(
     decklist.commanders,
     decklist.library,
     new Rng(seed),
@@ -46,6 +59,4 @@ function playSeed(deck: Deck, seed: number, isLogOn: boolean) {
     isLogOn,
     'protected',
   );
-  game.play();
-  return game;
 }

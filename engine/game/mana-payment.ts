@@ -201,11 +201,36 @@ export function manaSourceKindOf(
 /** "Tap two untapped Foods: add one mana of any color" (The Cabbage Merchant). A payment taps one source at a time,
  *  so every second Food stands for itself and the Food before it: n Foods make n / 2 mana. */
 function isStandingForFoodPair(game: GameCore, food: Permanent): boolean {
-  return (
-    game.battlefield.some(
-      (permanent) => rulesOf(permanent.card)?.foodPairsTapForMana,
-    ) && game.foodsOnBattlefield().indexOf(food) % 2 === 1
+  const facts = boardFactsOfThisChoice(game);
+  facts.foodsStandingForAPair ??= foodsStandingForAPair(game);
+  return facts.foodsStandingForAPair.has(food);
+}
+
+/** The Foods that stand for a pair now (none without a card that lets Food pairs tap for mana). */
+function foodsStandingForAPair(game: GameCore): Set<Permanent> {
+  const hasFoodPairRule = game.battlefield.some(
+    (permanent) => rulesOf(permanent.card)?.foodPairsTapForMana,
   );
+  const foods = hasFoodPairRule ? game.foodsOnBattlefield() : [];
+  return new Set(foods.filter((_, index) => index % 2 === 1));
+}
+
+/** Facts about the battlefield that the mana-source checks need for each permanent. */
+interface BoardFacts {
+  game: GameCore;
+  foodsStandingForAPair: Set<Permanent> | null;
+  manaAbilityGranters: Permanent[] | null;
+}
+
+/** While a payment chooses its next source (it only reads the battlefield), these facts are worked out once, not once
+ *  per permanent: a token board of a hundred Foods made each choice scan the battlefield a hundred times. */
+let boardFactsWhileChoosing: BoardFacts | null = null;
+
+/** The facts of the choice under way, or fresh ones (worked out again at each call) outside a choice. */
+function boardFactsOfThisChoice(game: GameCore): BoardFacts {
+  return boardFactsWhileChoosing?.game === game
+    ? boardFactsWhileChoosing
+    : { game, foodsStandingForAPair: null, manaAbilityGranters: null };
 }
 
 /** What a source would make with a {G} in the pool to pay its mana ability (Selvala), else what it makes now. */
@@ -231,9 +256,12 @@ function grantedManaKind(
   creature: Permanent,
   ignoreSick: boolean,
 ): string | null {
-  for (const granter of game.battlefield) {
-    const grants = rulesOf(granter.card)?.grantsManaAbility;
-    if (!grants) continue;
+  const facts = boardFactsOfThisChoice(game);
+  facts.manaAbilityGranters ??= game.battlefield.filter(
+    (permanent) => rulesOf(permanent.card)?.grantsManaAbility,
+  );
+  for (const granter of facts.manaAbilityGranters) {
+    const grants = rulesOf(granter.card)!.grantsManaAbility!;
     const granted = grants(game, granter, creature);
     if (granted && (ignoreSick || granted.evenIfSick || !creature.sick))
       return granted.kind;
@@ -819,15 +847,12 @@ function payGreedily(
       if (!candidate.source.tapped) plannedTap = candidate;
     }
     const shortOrGeneric = short ?? 'N'; // (paid already: only planned sources are left to tap)
-    let source =
-      plannedTap?.source ??
-      pickSource(game, shortOrGeneric, isInstantOrSorcery) ??
-      filterSignetFeeder(game, shortOrGeneric, isInstantOrSorcery);
-    const greenFeeder =
-      source === null
-        ? feedingGreenSource(game, shortOrGeneric, isInstantOrSorcery)
-        : null;
-    if (greenFeeder !== null) source = greenFeeder;
+    const { source, greenFeeder } = chooseSourceToTap(
+      game,
+      plannedTap,
+      shortOrGeneric,
+      isInstantOrSorcery,
+    );
     if (source === null) return shortOrGeneric;
     // a planned flexible source makes the colour the search counted; a feeder makes {G}
     const colourToMake =
@@ -838,6 +863,35 @@ function payGreedily(
       made.push(manaAdded(poolBefore, game.pool));
     } else game.tap(source, colourToMake);
     tapped.push(source);
+  }
+}
+
+/** The next source a payment taps: the planned one, else the best for what we are short of, else one to feed a filter
+ *  Signet or a green-hungry source (greenFeeder). */
+function chooseSourceToTap(
+  game: GameCore,
+  plannedTap: PlannedTap | undefined,
+  short: string,
+  isInstantOrSorcery: boolean,
+): { source: Permanent | null; greenFeeder: Permanent | null } {
+  const outerFacts = boardFactsWhileChoosing;
+  boardFactsWhileChoosing = {
+    game,
+    foodsStandingForAPair: null,
+    manaAbilityGranters: null,
+  };
+  try {
+    const source =
+      plannedTap?.source ??
+      pickSource(game, short, isInstantOrSorcery) ??
+      filterSignetFeeder(game, short, isInstantOrSorcery);
+    const greenFeeder =
+      source === null
+        ? feedingGreenSource(game, short, isInstantOrSorcery)
+        : null;
+    return { source: greenFeeder ?? source, greenFeeder };
+  } finally {
+    boardFactsWhileChoosing = outerFacts;
   }
 }
 

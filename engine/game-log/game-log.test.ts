@@ -105,30 +105,6 @@ export function reportDifferences(
   return isGood;
 }
 
-/** Every zone change of a deck's goldfish games is recorded at the moment it happens. */
-export function runExactMoveTests(deck: Deck): boolean {
-  const decklist = C.loadDecklist(resolveList(deck, deck.defaultList));
-  const unrecordedMoves: string[] = [];
-  for (let seed = 1; seed <= GOLDFISH_SEEDS; seed++) {
-    const game = new deck.Game(
-      decklist.commanders,
-      decklist.library,
-      new Rng(seed),
-      { ...deck.config },
-      true,
-      'protected',
-    );
-    game.play();
-    unrecordedMoves.push(
-      ...game.unrecordedCardMoves.map((move) => `seed ${seed} ${move}`),
-    );
-  }
-  return reportUnrecordedMoves(
-    'card moves are recorded when they happen',
-    unrecordedMoves,
-  );
-}
-
 /** The same for pod games: every player's game. */
 export function runPodExactMoveTests(allDecks: Record<string, Deck>): boolean {
   const spec = podSpec(allDecks, POD_DECKS, POD_ROUNDS_CAP, {});
@@ -251,23 +227,6 @@ export function runPlayerCounterTests(allDecks: Record<string, Deck>): boolean {
     'player counters in the log and on the board',
     'counters wrong',
     wrong,
-  );
-}
-
-/** A game played again gives the same log (what replayGame in game-log-replay.ts relies on). */
-export function runReplayTests(deck: Deck): boolean {
-  const logOfGame = (seed: number) => {
-    const game = newLoggedGame(deck, seed);
-    game.play();
-    return JSON.stringify(game.log);
-  };
-  const differingSeeds: number[] = [];
-  for (let seed = 1; seed <= REPLAY_SEEDS; seed++)
-    if (logOfGame(seed) !== logOfGame(seed)) differingSeeds.push(seed);
-  return report(
-    'a game played again gives the same log',
-    differingSeeds,
-    REPLAY_SEEDS,
   );
 }
 
@@ -458,19 +417,43 @@ export function runTagTests(): boolean {
   return reportDifferences('game tags mean something', 'tags wrong', wrong);
 }
 
-/** A deck's goldfish games end the same with the log on and off. */
-export function runGoldfishLogTests(deck: Deck): boolean {
-  const differingSeeds: number[] = [];
-  for (let seed = 1; seed <= GOLDFISH_SEEDS; seed++)
-    if (
-      playGoldfishGame(deck, seed, true) !== playGoldfishGame(deck, seed, false)
-    )
-      differingSeeds.push(seed);
-  return report(
+/** Three checks of a deck's goldfish games, which share their logged games (each would play the same ones):
+ *  the games end the same with the log on and off; every zone change is recorded at the moment it happens; and a
+ *  game played again gives the same log (what replayGame in game-log-replay.ts relies on). */
+export function runGoldfishLogChecks(deck: Deck): boolean {
+  const seedsDifferentWithoutLog: number[] = [];
+  const unrecordedMoves: string[] = [];
+  const seedsDifferentWhenReplayed: number[] = [];
+  const logOfGame = (game: Game<unknown>) => JSON.stringify(game.log);
+  for (let seed = 1; seed <= GOLDFISH_SEEDS; seed++) {
+    const loggedGame = newLoggedGame(deck, seed);
+    const loggedResult = describeFinishedGame(loggedGame, loggedGame.play());
+    if (loggedResult !== playGoldfishGame(deck, seed, false))
+      seedsDifferentWithoutLog.push(seed);
+    unrecordedMoves.push(
+      ...loggedGame.unrecordedCardMoves.map((move) => `seed ${seed} ${move}`),
+    );
+    if (seed > REPLAY_SEEDS) continue;
+    const replayedGame = newLoggedGame(deck, seed);
+    replayedGame.play();
+    if (logOfGame(replayedGame) !== logOfGame(loggedGame))
+      seedsDifferentWhenReplayed.push(seed);
+  }
+  const isLogHarmless = report(
     'the log does not change a game',
-    differingSeeds,
+    seedsDifferentWithoutLog,
     GOLDFISH_SEEDS,
   );
+  const areMovesRecorded = reportUnrecordedMoves(
+    'card moves are recorded when they happen',
+    unrecordedMoves,
+  );
+  const isReplaySame = report(
+    'a game played again gives the same log',
+    seedsDifferentWhenReplayed,
+    REPLAY_SEEDS,
+  );
+  return isLogHarmless && areMovesRecorded && isReplaySame;
 }
 
 /** Pod games end the same with the log on and off. */

@@ -44,7 +44,7 @@ import { CardDef } from '../../engine/cards/cards';
 import type { TurnStep } from '../../engine/game/game-core';
 import { Candidate, Evasion, Permanent } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
-import { firstMax } from '../../engine/util/lists';
+import { firstMax, sortAsc } from '../../engine/util/lists';
 import { removeOwnPermanentWithSpell } from '../../engine/game/pod-answers';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { MULLIGAN } from './mulligan';
@@ -292,7 +292,8 @@ export class SamFrodoGame extends CreatureDeckGame {
             : permanent.card === FOOD
               ? 3
               : 4;
-    return out.sort((first, second) => rank(first) - rank(second));
+    // (each rank once: a creature's power looks over the whole battlefield)
+    return sortAsc(out, rank);
   }
 
   // ================================================================ mana

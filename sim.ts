@@ -32,9 +32,7 @@ import * as Runner from './engine/run/runner';
 import { regress } from './engine/tools/regress';
 import {
   runBoardTests,
-  runExactMoveTests,
-  runGoldfishLogTests,
-  runReplayTests,
+  runGoldfishLogChecks,
   runTagTests,
 } from './engine/game-log/game-log.test';
 import { runTokenTests } from './engine/game-log/game-log-tokens.test';
@@ -100,9 +98,7 @@ async function runSpecialCommand(
   listFiles: string[],
 ): Promise<boolean> {
   if (args.test) {
-    const isLogHarmless = runGoldfishLogTests(deck);
-    const areMovesRecorded = runExactMoveTests(deck);
-    const isReplaySame = runReplayTests(deck);
+    const areLogChecksGood = runGoldfishLogChecks(deck);
     const isBoardRight = runBoardTests(deck);
     const areTagsRight = runTagTests();
     const areTokensRight = runTokenTests();
@@ -115,12 +111,7 @@ async function runSpecialCommand(
     // a deck without tests of its own (the goldfish) only gets the log checks above
     const deckTestsPassed = deck.tests ? deck.tests() : true;
     const logTestsPassed =
-      isLogHarmless &&
-      areMovesRecorded &&
-      isReplaySame &&
-      isBoardRight &&
-      areTagsRight &&
-      areTokensRight;
+      areLogChecksGood && isBoardRight && areTagsRight && areTokensRight;
     process.exit(
       logTestsPassed && areKillLinesPlayable && deckTestsPassed ? 0 : 1,
     );
