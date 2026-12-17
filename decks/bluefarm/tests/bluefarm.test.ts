@@ -1,6 +1,7 @@
 /** Blue Farm's tests: one check per rule the deck writes or the engine wrote for it (npm run sim -- bluefarm --test). */
 import * as C from '../../../engine/cards/cards';
 import { creaturesDealtCombatDamageTriggers } from '../../../engine/card-rules/card-rules';
+import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
 import { Permanent } from '../../../engine/game/game-types';
 import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
@@ -65,6 +66,54 @@ export function runBlueFarmTests(): boolean {
     game.dealCombatDamageToOpponent(0, 2);
     creaturesDealtCombatDamageTriggers(game, [game.findPermanent(TYMNA)!]);
     check('Tymna: no draw that would take our life below 10', game.myLife, 10);
+  }
+
+  {
+    // goldfish combat with Tymna out: each attacker hits another opponent, so Tymna draws 2
+    const game = board([TYMNA, "Kraum, Ludevic's Opus"]);
+    const handBefore = game.hand.length;
+    playGoldfishCombat(game);
+    check(
+      'Tymna: goldfish attackers are spread over the opponents (Kraum 4, Tymna 2), Tymna draws 2',
+      [game.life, game.hand.length - handBefore],
+      [[36, 38, 40], 2],
+    );
+  }
+
+  {
+    // a pod with Tymna out: the second attacker goes at another opponent where it connects, so Tymna draws 2
+    const game = board([TYMNA, "Kraum, Ludevic's Opus"]);
+    const slotsAttacked: number[] = [];
+    game.arena = stubTable({
+      board: () => [],
+      prefer: () => 0,
+      forbiddenAttackSlots: () => [],
+      goaderSlots: () => [],
+      fight: (
+        _game: unknown,
+        slot: number,
+        fighters: { power: number }[],
+        isReal: boolean,
+      ) => {
+        if (isReal) slotsAttacked.push(slot);
+        return {
+          rows: fighters.map((fighter) => ({
+            attacker: fighter,
+            blocker: null,
+            attackerDies: false,
+          })),
+          damage: fighters.reduce((total, fighter) => total + fighter.power, 0),
+          kills: false,
+        };
+      },
+    });
+    const handBefore = game.hand.length;
+    playGoldfishCombat(game);
+    check(
+      'Tymna in a pod: the attackers go at two opponents, Tymna draws 2',
+      [new Set(slotsAttacked).size, game.hand.length - handBefore],
+      [2, 2],
+    );
   }
 
   // ---- the tutors (game.ts: tutorTarget)

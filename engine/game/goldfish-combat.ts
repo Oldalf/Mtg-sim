@@ -97,6 +97,8 @@ export function playGoldfishCombat(game: GameCore): void {
   );
   let damage = deal(all);
   const total = damage;
+  if (wantsEachOpponentHit(game))
+    damage -= spreadOverOpponents(game, connecting(all));
   while (damage > 0) {
     const targetIndex = game.chooseTargetOpponent();
     if (targetIndex === null) break;
@@ -114,6 +116,32 @@ export function playGoldfishCombat(game: GameCore): void {
         ? ` (${fog.card.name} stays home)`
         : `, crackback ${crackback(best, total)}`),
   );
+}
+
+/** Is a permanent of ours better off with each opponent dealt combat damage (Tymna the Weaver)? */
+export function wantsEachOpponentHit(game: GameCore): boolean {
+  return game.battlefield.some(
+    (permanent) => rulesOf(permanent.card)?.wantsEachOpponentHit,
+  );
+}
+
+/** Each connecting attacker, biggest first, hits another opponent, closest to dead first, while one is left unhit.
+ *  Returns the damage dealt; the rest goes the usual way. */
+function spreadOverOpponents(game: GameCore, connecting: Permanent[]): number {
+  const opponents = game.life
+    .map((_life, slot) => slot)
+    .filter((slot) => game.isOpponentAlive(slot))
+    .sort((first, second) => game.life[first] - game.life[second]);
+  const attackers = connecting
+    .filter((permanent) => game.power(permanent) > 0)
+    .sort((first, second) => game.power(second) - game.power(first));
+  let dealt = 0;
+  for (let i = 0; i < Math.min(opponents.length, attackers.length); i++) {
+    const hit = Math.min(game.power(attackers[i]), game.life[opponents[i]]);
+    game.dealCombatDamageToOpponent(opponents[i], hit);
+    dealt += hit;
+  }
+  return dealt;
 }
 
 /** The attackers sent at each opponent (by index) and what gets through its blockers. */

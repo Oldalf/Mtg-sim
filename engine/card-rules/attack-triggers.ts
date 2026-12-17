@@ -31,6 +31,7 @@ export const ATTACK_TRIGGERS: CardRules[] = [
     // "At the beginning of your postcombat main phase, you may pay X life, where X is the number of opponents that were
     // dealt combat damage this turn. If you do, draw X cards." Taken right after combat damage, once a turn.
     names: ['Tymna the Weaver'],
+    wantsEachOpponentHit: true,
     onOurCreaturesDealCombatDamage(game, tymna) {
       const opponentsHit = game.opponentsDealtCombatDamageThisTurn.length;
       if (opponentsHit === 0 || game.myLife - opponentsHit < TYMNA_LIFE_KEPT)

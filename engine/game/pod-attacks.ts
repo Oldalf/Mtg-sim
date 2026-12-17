@@ -8,6 +8,7 @@
 import type { Game } from './game';
 import { coloursOf } from '../cards/cards';
 import { addFirebendingMana } from './firebending';
+import { wantsEachOpponentHit } from './goldfish-combat';
 import {
   Fighter,
   FightResult,
@@ -48,6 +49,13 @@ export function describeFighter(
     legendary: permanent.card.types.has('legendary'),
     mustBeBlocked: game.hasOwnKeyword(permanent, 'must be blocked'),
   };
+}
+
+/** Attackers sent at one opponent, with the score of the plan (1000 or more: it kills), when there is one. */
+interface AttackGroup {
+  slot: number;
+  attackers: Permanent[];
+  score?: number;
 }
 
 /** See Game.strike. */
@@ -241,7 +249,7 @@ function allowedAttackers(
  *  opponent its controller would pick (the threat rule). */
 function addForcedAttackers(
   game: Game<unknown>,
-  groups: { slot: number; attackers: Permanent[] }[],
+  groups: AttackGroup[],
   pool: Permanent[],
   powerOf?: (permanent: Permanent) => number,
   toughnessOf?: (permanent: Permanent) => number,
@@ -330,7 +338,7 @@ export function attackInPod(
   }
   if (!best && !pool.some((creature) => game.mustAttack(creature))) return;
   // the creatures that weren't sent may attack other opponents (the guards stay home)
-  const groups: { slot: number; attackers: Permanent[] }[] = best ? [best] : [];
+  const groups: AttackGroup[] = best ? [best] : [];
   const plannedAttackers = best ? best.attackers : [];
   const keepsGuardsHome = best === null || best.score < 1000;
   let rest = pool.filter(
@@ -363,6 +371,8 @@ export function attackInPod(
     groups.push(next);
     rest = rest.filter((permanent) => !next!.attackers.includes(permanent));
   }
+  if (wantsEachOpponentHit(game))
+    spreadOverUnhitOpponents(game, groups, powerOf, toughnessOf);
   addForcedAttackers(game, groups, pool, powerOf, toughnessOf);
   if (!groups.length) return;
   game.attacked = true;
@@ -397,6 +407,54 @@ export function attackInPod(
     connected.filter((permanent) => game.battlefield.includes(permanent)),
     total,
   );
+}
+
+/** Tymna the Weaver out: an opponent no group attacks gets one attacker of a group of two or more, the smallest that
+ *  connects there, so more opponents are dealt combat damage. A group that kills keeps its attackers. */
+function spreadOverUnhitOpponents(
+  game: Game<unknown>,
+  groups: AttackGroup[],
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): void {
+  for (let slot = 0; slot < game.life.length; slot++) {
+    if (!game.isOpponentAlive(slot) || groups.some((x) => x.slot === slot))
+      continue;
+    const moved = findAttackerToMove(game, groups, slot, powerOf, toughnessOf);
+    if (!moved) continue;
+    moved.group.attackers = moved.group.attackers.filter(
+      (permanent) => permanent !== moved.attacker,
+    );
+    groups.push({ slot, attackers: [moved.attacker], score: moved.score });
+  }
+}
+
+/** The smallest attacker of a group of two or more (not a killing one) that connects with opponent `slot` alone. */
+function findAttackerToMove(
+  game: Game<unknown>,
+  groups: AttackGroup[],
+  slot: number,
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): { group: AttackGroup; attacker: Permanent; score: number } | null {
+  const power = powerOf ?? ((permanent: Permanent) => game.power(permanent));
+  for (const group of groups) {
+    if (group.attackers.length < 2 || (group.score ?? 0) >= 1000) continue;
+    const smallestFirst = group.attackers
+      .slice()
+      .sort((first, second) => power(first) - power(second));
+    for (const attacker of smallestFirst) {
+      const plan = game.planAttack(
+        slot,
+        allowedAttackers(game, [attacker], slot),
+        powerOf,
+        toughnessOf,
+      );
+      if (plan.attackers.length && plan.damage > 0)
+        return { group, attacker, score: plan.score };
+    }
+  }
+  return null;
 }
 
 /** See Game.podDefence. */

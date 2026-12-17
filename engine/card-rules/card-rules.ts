@@ -396,6 +396,9 @@ export interface CardRules {
     permanent: Permanent,
     creature: Permanent,
   ): void;
+  /** While it is on our battlefield, our attackers are spread so each opponent is dealt combat damage (Tymna the
+   *  Weaver draws one card per opponent hit). */
+  wantsEachOpponentHit?: boolean;
   /** One or more creatures of ours dealt combat damage to a player (once per combat), while it is on the battlefield
    *  (Midnight Pathlighter). */
   onOurCreaturesDealCombatDamage?(
