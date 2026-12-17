@@ -177,6 +177,7 @@ Real-world data (research, 2026-12-16): Etali is mid-tier in cEDH (edhtop16: 1.9
 
 ## Open (Etali is done for now, Pontus 2026-12-12)
 
+- Speed: task 4 in the main `PLAN.md` (Pontus 2026-12-17: 13-15% in the cEDH pod is too low for a turbo deck; investigate the AI first).
 - Stolen cards still not cast: Necropotence (replaces our draw step) and Sphinx of the Second Sun (an extra untap, upkeep and draw step). Removal skipped until it has an answer-table entry for its pod use: Abrupt Decay, Cyclonic Rift, Legolas's Quick Reflexes, Redirect Lightning, Sink into Stupor, Deflecting Swat.
 - Underworld Breach's escape: with Kefka's pass (task 3), then Etali can use it.
 - Grim Monolith's {4} untap is not modelled: it matters only with Power Artifact, Zirda or Rings of Brighthearth (none in these decks).
