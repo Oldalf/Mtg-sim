@@ -801,8 +801,18 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   /** The pieces of our combo (a cEDH deck): the others know the deck and counter them as they are cast (podWeight). */
   readonly podComboPieces: readonly string[] = [];
-  /** True while we cast the spell that starts our win (a deck sets it around that cast: the Breach loop). */
+  /** True while we cast the spell that starts our win (castAsTheStartOfOurWin). */
   isCastingTheStartOfOurWin = false;
+  /** Casts the spell that starts our win (Underworld Breach for its loop, the piece that completes an endless loop):
+   *  a pod counters it as it would the win. */
+  castAsTheStartOfOurWin(cast: () => boolean): boolean {
+    this.isCastingTheStartOfOurWin = true;
+    try {
+      return cast();
+    } finally {
+      this.isCastingTheStartOfOurWin = false;
+    }
+  }
   /** How much the others want to counter this spell of ours: mana value x 10, +30 for a commander, + the card's key
    *  bonus, + COMBO_PIECE_WEIGHT for a piece of our combo, + WIN_START_WEIGHT for the spell that starts our win. */
   podWeight(card: CardDef): number {

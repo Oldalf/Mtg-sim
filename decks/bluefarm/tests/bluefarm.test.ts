@@ -1,7 +1,8 @@
 /** Blue Farm's tests: one check per rule the deck writes or the engine wrote for it (npm run sim -- bluefarm --test). */
 import * as C from '../../../engine/cards/cards';
 import { creaturesDealtCombatDamageTriggers } from '../../../engine/card-rules/card-rules';
-import { Arena, Permanent } from '../../../engine/game/game-types';
+import { Permanent } from '../../../engine/game/game-types';
+import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { TYMNA } from '../cards';
@@ -32,18 +33,6 @@ function board(
 
 /** A stub pod table: this game is the real game of a pod, the win is allowed, and every other call of the table does
  *  nothing (calls are given by name to override). */
-function stubTable(calls: Record<string, unknown>): Arena {
-  const tableCalls: Record<string, unknown> = {
-    real: () => true,
-    go: () => true,
-    isTurnOf: () => true,
-    ...calls,
-  };
-  return new Proxy(tableCalls, {
-    get: (allCalls, name: string) => allCalls[name] ?? (() => undefined),
-  }) as unknown as Arena;
-}
-
 export function runBlueFarmTests(): boolean {
   let allPassed = true;
   const check = (label: string, got: unknown, expect: unknown) => {

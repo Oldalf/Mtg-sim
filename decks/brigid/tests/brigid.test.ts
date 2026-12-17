@@ -3,6 +3,7 @@ import { firstMainPhaseTriggers } from '../../../engine/card-rules/card-rules';
 import { UNTAP_BY_RETURNING } from '../../../engine/card-rules/untappers';
 import * as C from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
+import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { BrigidGame } from '../game';
@@ -478,6 +479,28 @@ export function runBrigidTests(): boolean {
       'Quirion Ranger returns the tapped Forest and untaps Brigid, once each turn',
       [first, second, brigid.tapped, game.battlefield.includes(tappedForest)],
       [true, false, true, false],
+    );
+  }
+  {
+    // a pod: the piece that completes the loop weighs as the start of the win (above counter_any 85), not as a piece
+    const mantleWeightSeen = (otherCreatureCount: number) => {
+      const { game } = comboBoard(bodies(otherCreatureCount));
+      game.hand = [C.get(UMBRAL_MANTLE)];
+      game.pool.G = 3;
+      let weightSeen = 0;
+      game.arena = stubTable({
+        counter: (_caster: unknown, spell: C.CardDef) => {
+          if (spell.name === UMBRAL_MANTLE) weightSeen = game.podWeight(spell);
+          return false;
+        },
+      });
+      game.develop();
+      return weightSeen;
+    };
+    check(
+      'A pod: Umbral Mantle that completes the loop weighs 180, one that does not 80',
+      [mantleWeightSeen(4), mantleWeightSeen(3)],
+      [180, 80],
     );
   }
   return allPassed;

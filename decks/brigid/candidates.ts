@@ -148,7 +148,8 @@ function addHandCardCandidate(
   add: AddCandidate,
 ): void {
   // the turn we go off: the protection first, if we can pay for both (the pieces cast now can't be countered)
-  const protectionInHand = completesLoop(game, card)
+  const isCompletingTheLoop = completesLoop(game, card);
+  const protectionInHand = isCompletingTheLoop
     ? protectionSpellInHand(game)
     : undefined;
   const protection =
@@ -161,9 +162,14 @@ function addHandCardCandidate(
       : undefined;
   const cast = () => {
     if (protection) game.castInstantOrSorcery(protection);
-    return card.isInstantOrSorcery
-      ? game.castInstantOrSorcery(card)
-      : game.castPerm(card);
+    const castCard = () =>
+      card.isInstantOrSorcery
+        ? game.castInstantOrSorcery(card)
+        : game.castPerm(card);
+    // the piece that completes the loop is the moment a table counters the win
+    return isCompletingTheLoop
+      ? game.castAsTheStartOfOurWin(castCard)
+      : castCard();
   };
   const cost = protection
     ? game.effectiveCost(card).plus(game.effectiveCost(protection))
