@@ -12,6 +12,10 @@
  * battlefield; for one turn Borne Upon a Wind, and the next sorcery after Quicken; Emergence Zone ({1}, {T}, sacrifice
  * it) for one turn. A deck with the window on also starts with Leyline of Anticipation from its opening hand on the
  * battlefield (its own text); Azula plays the Leyline without that for now, so her results stay as they were.
+ *
+ * A second window, in our own end step (`our_end_step: true`, playOurEndStep): after the end step's triggers, so the
+ * cards Necropotence brings can be used, with a win looked for there (the turbo decks' end-step win: Borne Upon a
+ * Wind, then Thassa's Oracle and the exiler).
  * `mayCastWithFlash` answers for one card (a deck casting in combat: Azula).
  */
 import * as C from '../cards/cards';
@@ -32,10 +36,11 @@ export function usesOpponentsEndStep(game: GameCore<unknown>): boolean {
   return game.config.opponents_end_step === true;
 }
 
-/** May we cast a sorcery now? Always on our own turn; on the opponents' turns only with flash. */
+/** May we cast a sorcery now? In our main phases always; on the opponents' turns and in our end step only with
+ *  flash. */
 export function canCastSorceriesNow(game: GameCore<unknown>): boolean {
   return (
-    !game.isInOpponentsTurn ||
+    !(game.isInOpponentsTurn || game.isInOurEndStep) ||
     game.sorceriesHaveFlashThisTurn ||
     game.nextSorceryHasFlash ||
     doPermanentsGiveSorceriesFlash(game)
@@ -217,6 +222,24 @@ export function playOpponentsEndStep(game: GameCore<unknown>): void {
   }
   game.isInOpponentsTurn = false;
   game.pool = emptyPool(); // mana made in the window is gone before our untap
+}
+
+/** Does this deck play the window in its own end step? */
+export function usesOurEndStep(game: GameCore<unknown>): boolean {
+  return game.config.our_end_step === true;
+}
+
+/** The window in our own end step, after its triggers (Necropotence's cards come then) and before the cleanup
+ *  discard: the deck's candidates at instant speed (it checks isInOurEndStep), and a win there, answered in a pod
+ *  as a main-phase win is (developWin). Not in the planner's rollouts. Returns true when the game is won. */
+export function playOurEndStep(game: GameCore<unknown>): boolean {
+  if (!usesOurEndStep(game) || game.inRollout || game.turn === 0) return false;
+  game.isInOurEndStep = true;
+  try {
+    return game.developWin(true);
+  } finally {
+    game.isInOurEndStep = false;
+  }
 }
 
 /** Leyline of Anticipation in the opening hand starts on the battlefield (with the window on). */

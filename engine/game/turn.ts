@@ -94,7 +94,9 @@ export function playTurn(game: GameCore): boolean {
   game.enterStep('end');
   if (game.inArena() && game.config.pod_defence !== false) game.podDefence();
   game.logCardMovesSoFar();
+  game.hasWonInOurEndStep = false;
   game.endTurn();
+  if (game.hasWonInOurEndStep) return true;
   game.endUntilEndOfTurnEffects();
   game.expirePlayableExileAtEndOfOurTurn();
   game.onOurTurnEnds();

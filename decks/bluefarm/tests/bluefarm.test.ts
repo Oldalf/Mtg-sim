@@ -2,6 +2,7 @@
 import * as C from '../../../engine/cards/cards';
 import { creaturesDealtCombatDamageTriggers } from '../../../engine/card-rules/card-rules';
 import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
+import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
 import { Permanent } from '../../../engine/game/game-types';
 import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
@@ -113,6 +114,87 @@ export function runBlueFarmTests(): boolean {
       'Tymna in a pod: the attackers go at two opponents, Tymna draws 2',
       [new Set(slotsAttacked).size, game.hand.length - handBefore],
       [2, 2],
+    );
+  }
+
+  {
+    // Ad Nauseam with 5 mana (7 needed in the main phase): held, then cast at the end of the opponents' turns
+    const sixLands = [
+      'Underground Sea',
+      'Underground Sea',
+      'Island',
+      'Island',
+      'Island',
+      'Island',
+    ];
+    const game = board([], ['Ad Nauseam', 'Arcane Signet'], sixLands);
+    game.develop();
+    const heldInHand = game.hand.map((card) => card.name).sort();
+    playOpponentsEndStep(game);
+    check(
+      "Ad Nauseam with 6 mana: Arcane Signet is not cast (it would leave 4), Ad Nauseam is cast at the end of the opponents' turns",
+      [heldInHand, game.hand.some((card) => card.name === 'Ad Nauseam')],
+      [['Ad Nauseam', 'Arcane Signet'], false],
+    );
+  }
+
+  {
+    // Necropotence's end-step win: its cards come in our end step, then Borne Upon a Wind, Thassa's Oracle and
+    // Demonic Consultation in that end step
+    const game = board(
+      ['Necropotence'],
+      ['Borne Upon a Wind'],
+      ['Underground Sea', 'Underground Sea', 'Island', 'Island', 'Island'],
+      [
+        'Forest',
+        "Thassa's Oracle",
+        'Demonic Consultation',
+        ...repeatName('Forest', 37),
+      ],
+    );
+    game.enterStep('end');
+    game.endTurn();
+    check(
+      "Necropotence's cards, then Borne Upon a Wind, Thassa's Oracle and Demonic Consultation win in our end step",
+      [game.hasWonInOurEndStep, game.wonTheGameBy],
+      [true, 'Oracle'],
+    );
+  }
+
+  {
+    // the same end-step win in a pod: answered as a main-phase win is (here the exiler is countered)
+    const game = board(
+      ['Necropotence'],
+      ['Borne Upon a Wind'],
+      ['Underground Sea', 'Underground Sea', 'Island', 'Island', 'Island'],
+      [
+        'Forest',
+        "Thassa's Oracle",
+        'Demonic Consultation',
+        ...repeatName('Forest', 37),
+      ],
+    );
+    const spellsAnswered: string[] = [];
+    game.arena = stubTable({
+      answerWin: (winner: BlueFarmGame) => {
+        const spell = winner.winAttempt()!.spells[0];
+        spellsAnswered.push(spell);
+        winner.podLose(spell, 'countered');
+        winner.podWinStopped();
+        return true;
+      },
+    });
+    game.enterStep('end');
+    game.endTurn();
+    check(
+      'A pod: the end-step win is answered (Demonic Consultation countered): no win, Oracle stays, a hand of 7',
+      [
+        spellsAnswered,
+        game.hasWonInOurEndStep,
+        game.isOnBattlefield("Thassa's Oracle"),
+        game.hand.length,
+      ],
+      [['Demonic Consultation'], false, true, 7],
     );
   }
 

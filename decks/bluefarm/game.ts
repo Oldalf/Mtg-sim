@@ -12,7 +12,12 @@
  * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md task 10 says what is done.
  */
 import { COUNTERSPELLS, VALUE } from './cards';
-import { buildCandidates } from './candidates';
+import {
+  buildCandidates,
+  buildOpponentsEndStepCandidates,
+  isEndStepWinInReach,
+  manaHeldForAdNauseam,
+} from './candidates';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
@@ -22,6 +27,9 @@ import {
   OracleComboDeckGame,
   THASSAS_ORACLE,
 } from '../../engine/game/oracle-combo-deck';
+
+/** Necropotence going for the end-step win keeps this much life. */
+const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
 
 export class BlueFarmGame extends OracleComboDeckGame {
   // (blue first: the any-colour mana, Lion's Eye Diamond's in the Breach loop, is blue)
@@ -105,6 +113,31 @@ export class BlueFarmGame extends OracleComboDeckGame {
     return creatures.length
       ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
       : null;
+  }
+
+  /** Necropotence and Necrodominance: with Borne Upon a Wind and the mana for the win open (the end-step win: the
+   *  cards come in our end step), most of our life, down to 10, for the best chance at Thassa's Oracle and an
+   *  exiler; else up to a full hand (life feeds Tymna's draws and Ad Nauseam). */
+  override lifeToPayForNecropotence(fullHand?: number): number {
+    const toFillTheHand = super.lifeToPayForNecropotence(fullHand);
+    if (!this.config.our_end_step || !isEndStepWinInReach(this))
+      return toFillTheHand;
+    return Math.max(
+      toFillTheHand,
+      Math.min(
+        this.myLife - LIFE_KEPT_FOR_THE_END_STEP_WIN,
+        this.library.length,
+      ),
+    );
+  }
+
+  override opponentsEndStepCandidates(): Candidate[] {
+    return buildOpponentsEndStepCandidates(this);
+  }
+
+  /** Mana kept untapped on our turn: the pod's hold for answers, plus Ad Nauseam's for the opponents' end step. */
+  override podReserve(): number {
+    return super.podReserve() + manaHeldForAdNauseam(this);
   }
 
   candidates(main2: boolean): Candidate[] {

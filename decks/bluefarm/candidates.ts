@@ -10,6 +10,7 @@ import {
 import type { BlueFarmGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
+import { BORNE_UPON_A_WIND } from '../../engine/game/instant-speed';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import {
@@ -29,6 +30,11 @@ const HAND_SIZE_FOR_GAMBLE = 5;
 const MANA_SPARE_FOR_AD_NAUSEAM = 2;
 /** Wheel of Fortune refills a hand this small or smaller (Wheel counted): the primer casts it late, as a payoff. */
 const HAND_SIZE_FOR_WHEEL = 2;
+const AD_NAUSEAM = 'Ad Nauseam';
+const AD_NAUSEAM_IN_END_STEP_SCORE = 90;
+const BORNE_FOR_THE_WIN_SCORE = 100;
+/** Thassa's Oracle and the cheapest exiler (Demonic Consultation): {U}{U} and {B}. */
+const END_STEP_WIN_MANA = 3;
 
 type AddCandidate = (
   score: number,
@@ -42,6 +48,7 @@ export function buildCandidates(
   game: BlueFarmGame,
   _main2: boolean,
 ): Candidate[] {
+  if (game.isInOurEndStep) return buildOurEndStepCandidates(game);
   const candidates: Candidate[] = [];
   const add: AddCandidate = (score, cost, isInstantOrSorcery, action, rock) =>
     candidates.push({ score, cost, isInstantOrSorcery, action, rock });
@@ -144,7 +151,7 @@ function addHandCardCandidate(
 /** The primer's timing for the cards that waste themselves when cast early. */
 function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
   switch (card.name) {
-    case 'Ad Nauseam':
+    case AD_NAUSEAM:
       return game.canPay(
         game.effectiveCost(card).plus(new Cost(MANA_SPARE_FOR_AD_NAUSEAM)),
       );
@@ -162,6 +169,70 @@ function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
     default:
       return true;
   }
+}
+
+/** What we cast at the end of the opponents' turns (the window before our untap: engine/game/instant-speed.ts):
+ *  Ad Nauseam, which there needs only its own cost, as we untap right after (the primer's turbo line). */
+export function buildOpponentsEndStepCandidates(
+  game: BlueFarmGame,
+): Candidate[] {
+  const adNauseam = game.hand.find((card) => card.name === AD_NAUSEAM);
+  if (!adNauseam) return [];
+  return [
+    {
+      score: AD_NAUSEAM_IN_END_STEP_SCORE,
+      cost: game.effectiveCost(adNauseam),
+      isInstantOrSorcery: true,
+      action: () => game.castInstantOrSorcery(adNauseam),
+    },
+  ];
+}
+
+/** Our own end step (engine/game/instant-speed.ts: playOurEndStep), after Necropotence's cards came: with
+ *  sorceries at flash speed (Borne Upon a Wind resolved), the win lines; else Borne Upon a Wind, when it and a win
+ *  line can both be paid for. */
+function buildOurEndStepCandidates(game: BlueFarmGame): Candidate[] {
+  const comboCandidates = oracleComboCandidates(game);
+  if (game.sorceriesHaveFlashThisTurn)
+    return [...comboCandidates, ...withProtectionFirst(game, comboCandidates)];
+  const borne = game.hand.find((card) => card.name === BORNE_UPON_A_WIND);
+  if (!borne) return [];
+  const borneCost = game.effectiveCost(borne);
+  const canPayBorneAndAWin = comboCandidates.some((combo) =>
+    game.canPay(combo.cost.plus(borneCost), true),
+  );
+  if (!canPayBorneAndAWin) return [];
+  return [
+    {
+      score: BORNE_FOR_THE_WIN_SCORE,
+      cost: borneCost,
+      isInstantOrSorcery: true,
+      action: () => game.castInstantOrSorcery(borne),
+    },
+  ];
+}
+
+/** Can Borne Upon a Wind and a win line both be paid for with what we have open (the end-step win after
+ *  Necropotence)? */
+export function isEndStepWinInReach(game: BlueFarmGame): boolean {
+  const borne = game.hand.find((card) => card.name === BORNE_UPON_A_WIND);
+  if (!borne) return false;
+  const borneCost = game.effectiveCost(borne);
+  return game.canPay(borneCost.plus(new Cost(END_STEP_WIN_MANA)), true);
+}
+
+/** The mana kept untapped on our turn for Ad Nauseam at the end of the opponents' turns: its cost, when it can't be
+ *  cast now with mana to spare, we have that much open and no win line can be paid for this turn. */
+export function manaHeldForAdNauseam(game: BlueFarmGame): number {
+  if (game.config.opponents_end_step !== true) return 0;
+  const adNauseam = game.hand.find((card) => card.name === AD_NAUSEAM);
+  if (!adNauseam || isWorthCastingNow(game, adNauseam)) return 0;
+  const manaValue = game.effectiveCost(adNauseam).manaValue;
+  if (game.openMana() < manaValue) return 0;
+  const canWinNow = oracleComboCandidates(game).some((combo) =>
+    game.canPay(combo.cost, combo.isInstantOrSorcery),
+  );
+  return canWinNow ? 0 : manaValue;
 }
 
 function tutorScore(game: BlueFarmGame): number {

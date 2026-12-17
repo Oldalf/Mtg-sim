@@ -124,6 +124,7 @@ import {
   triggerOnInstantOrSorceryCast,
 } from './casting';
 import {
+  playOurEndStep,
   putOpeningHandLeylineOntoBattlefield,
   resolveFlashSpell,
 } from './instant-speed';
@@ -390,6 +391,10 @@ export abstract class GameCore<S = unknown> {
    *  have flash this turn (Borne Upon a Wind, Emergence Zone), the next sorcery has flash (Quicken), and how many
    *  spells the windows cast in this game (for --diag). */
   isInOpponentsTurn = false;
+  /** True during the window in our own end step (engine/game/instant-speed.ts: playOurEndStep). */
+  isInOurEndStep = false;
+  /** The game was won in that window this turn. */
+  hasWonInOurEndStep = false;
   sorceriesHaveFlashThisTurn = false;
   nextSorceryHasFlash = false;
   opponentsEndStepCasts = 0;
@@ -3046,6 +3051,8 @@ export abstract class GameCore<S = unknown> {
     this.redManaKeptUntilEndOfTurn = 0;
     returnBlinkedCards(this);
     this.endStep();
+    this.hasWonInOurEndStep = playOurEndStep(this);
+    if (this.hasWonInOurEndStep) return;
     if (this.isCast >= 4 && this.isOnBattlefield('Case of the Ransacked Lab'))
       this.caseSolved = true;
     const maximumHandSize = this.maximumHandSize();
