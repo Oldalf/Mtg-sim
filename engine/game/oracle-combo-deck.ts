@@ -183,9 +183,32 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     );
   }
 
-  /** A pod: the others answer the win by countering the spell that brought Thassa's Oracle in (removing it in response
-   *  does nothing: the trigger is on the stack), or the last Brain Freeze of a mill. Our backup: the counterspells we
-   *  can still cast (none after Lion's Eye Diamond discarded our hand). */
+  /** The library exiler to cast in response to Thassa's Oracle's enter trigger (set by the combo as it brings Oracle
+   *  in): Oracle comes first with the library still there, so a counter on Oracle (or Reanimate) costs no library. */
+  exilerForOracleTrigger: CardDef | null = null;
+  /** The exiler cast in response to the trigger and the library it exiled: a counter on it puts the library back. */
+  libraryExiledForOracle: { exiler: string; cards: CardDef[] } | null = null;
+
+  override respondToOracleTrigger(): void {
+    const exiler = this.exilerForOracleTrigger;
+    this.exilerForOracleTrigger = null;
+    this.libraryExiledForOracle = null;
+    if (!exiler || !this.hand.includes(exiler)) return;
+    const libraryBefore = this.library.slice();
+    // (its mana was paid as Oracle was brought in: bringOracleInThenExile)
+    this.castInstantOrSorcery(exiler, false, new Cost());
+    // (countered as it was cast: the library stays and the trigger finds it)
+    if (this.library.length < libraryBefore.length)
+      this.libraryExiledForOracle = {
+        exiler: exiler.name,
+        cards: libraryBefore,
+      };
+  }
+
+  /** A pod: the others answer the win by countering the library exiler cast in response to Thassa's Oracle's trigger
+   *  (Oracle has resolved: removing it does nothing, the trigger is on the stack), else the spell that brought Oracle
+   *  in, or the last Brain Freeze of a mill. Our backup: the counterspells we can still cast (none after Lion's Eye
+   *  Diamond discarded our hand). */
   override winAttempt(): WinAttempt | null {
     if (this.hasMilledOpponentsOut)
       return {
@@ -194,16 +217,27 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
         backup: this.counterspellsWeCanCast().length,
       };
     if (this.wonTheGameBy !== 'Oracle') return null;
+    const spellThatWins =
+      this.libraryExiledForOracle?.exiler ??
+      (this.oracleCameBy === 'reanimate' ? REANIMATE : THASSAS_ORACLE);
     return {
-      spells: [this.oracleCameBy === 'reanimate' ? REANIMATE : THASSAS_ORACLE],
+      spells: [spellThatWins],
       perms: [],
       backup: this.counterspellsWeCanCast().length,
     };
   }
 
-  /** The win was stopped: a countered Oracle (or Reanimate) never entered. Our library is gone: we lose at our next
-   *  draw. */
+  /** The win was stopped. A countered exiler never exiled the library: it comes back (in order) and Oracle stays, its
+   *  trigger spent. A countered Oracle (or Reanimate) never entered; without the exiler cast in response our library is
+   *  gone: we lose at our next draw. */
   override podLose(name: string, how: string, answer?: Answer): void {
+    const exiled = this.libraryExiledForOracle;
+    if (exiled && name === exiled.exiler) {
+      for (const card of exiled.cards) this.takeCard(card, 'exile');
+      this.putCards(exiled.cards, 'library');
+      this.libraryExiledForOracle = null;
+      return;
+    }
     const oracle = this.findPermanent(THASSAS_ORACLE);
     if ((name === THASSAS_ORACLE || name === REANIMATE) && oracle) {
       this.podRemove(oracle, 'destroy');
@@ -215,6 +249,7 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
   override podWinStopped(): void {
     super.podWinStopped();
     this.hasMilledOpponentsOut = false;
+    this.libraryExiledForOracle = null;
   }
 
   /** How close the others think we are: both pieces in hand is a win next, one piece is a threat. */
@@ -269,14 +304,10 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
   const exiler = game.libraryExilerInHand();
   // (always as soon as it can, also in a pod: waiting for the opponents' hands to shrink won less, Kefka's PLAN.md)
   if (!exiler) return candidates;
-  // (two spells: tried on a copy first, so a failed Oracle never leaves the library exiled)
-  add(game.effectiveCost(exiler).plus(oracleCost), true, () => {
-    if (!game.castInstantOrSorcery(exiler)) return false;
-    // (a forced discard while the exiler was cast may have taken it)
-    if (!game.hand.includes(oracle)) return false;
-    game.oracleCameBy = 'cast';
-    return game.castPerm(oracle);
-  });
+  // (two spells: Oracle first, the exiler in response to its trigger; tried on a copy first)
+  add(game.effectiveCost(exiler).plus(oracleCost), true, () =>
+    bringOracleInThenExile(game, exiler, 'cast', () => game.castPerm(oracle)),
+  );
   return candidates;
 }
 
@@ -313,9 +344,27 @@ function addReanimatedOracleCombo(
   const exiler = game.libraryExilerInHand();
   if (!reanimate || !exiler) return;
   const cost = game.effectiveCost(exiler).plus(game.effectiveCost(reanimate));
-  add(cost, true, () => {
-    if (!game.castInstantOrSorcery(exiler)) return false;
-    game.oracleCameBy = 'reanimate';
-    return game.castInstantOrSorcery(reanimate);
-  });
+  add(cost, true, () =>
+    bringOracleInThenExile(game, exiler, 'reanimate', () =>
+      game.castInstantOrSorcery(reanimate),
+    ),
+  );
+}
+
+/** Brings Thassa's Oracle in (cast or Reanimate) with the exiler waiting to be cast in response to its trigger. The
+ *  exiler's mana is paid first, so paying for Oracle can't take the colour it needs. */
+function bringOracleInThenExile(
+  game: OracleComboDeckGame,
+  exiler: CardDef,
+  cameBy: 'cast' | 'reanimate',
+  bringOracleIn: () => boolean,
+): boolean {
+  if (!game.pay(game.effectiveCost(exiler), true)) return false;
+  game.oracleCameBy = cameBy;
+  game.exilerForOracleTrigger = exiler;
+  try {
+    return bringOracleIn();
+  } finally {
+    game.exilerForOracleTrigger = null;
+  }
 }

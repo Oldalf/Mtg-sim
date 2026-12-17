@@ -1249,6 +1249,10 @@ export abstract class GameCore<S = unknown> {
   /** How we won the game other than by the opponents' life, library or poison ('mill': Laboratory Maniac; 'Toad'),
    *  or null. areOpponentsBeaten reads it. */
   wonTheGameBy: string | null = null;
+  /** Thassa's Oracle's enter trigger is on the stack: a deck may cast a spell in response (the Oracle decks empty
+   *  their library now, so a counter on Oracle leaves it: oracle-combo-deck.ts). */
+  respondToOracleTrigger(): void {}
+
   /** We win the game ("you win the game"). */
   winTheGame(how: string): void {
     this.wonTheGameBy = how;

@@ -316,9 +316,9 @@ export function runKefkaTests(): boolean {
     game.graveyard.push(C.get(THASSAS_ORACLE));
     game.develop();
     check(
-      "Thassa's Oracle in the graveyard: Demonic Consultation, then Reanimate on the Oracle wins",
+      "Thassa's Oracle in the graveyard: Reanimate on it, Demonic Consultation in response to its trigger wins",
       [game.wonTheGameBy, game.winAttempt()?.spells],
-      ['Oracle', [REANIMATE]],
+      ['Oracle', [DEMONIC_CONSULTATION]],
     );
   }
   {
@@ -399,24 +399,24 @@ export function runKefkaTests(): boolean {
       [],
       [DEMONIC_CONSULTATION, THASSAS_ORACLE, 'Force of Will'],
     );
+    const libraryBefore = game.library.map((card) => card.name);
     game.develop();
     const attempt = game.winAttempt();
     check(
-      "winAttempt names Thassa's Oracle as the spell to counter, no permanent",
+      'Oracle first, Demonic Consultation in response to its trigger: winAttempt names Consultation, no permanent',
       [attempt?.spells, attempt?.perms],
-      [[THASSAS_ORACLE], []],
+      [[DEMONIC_CONSULTATION], []],
     );
-    game.podLose(THASSAS_ORACLE, 'countered');
+    game.podLose(DEMONIC_CONSULTATION, 'countered');
     game.podWinStopped();
     check(
-      'A countered Oracle goes to the graveyard, the win is off and the library stays empty',
+      'A countered Consultation never exiled the library: it comes back in order, Oracle stays, the win is off',
       [
         game.isOnBattlefield(THASSAS_ORACLE),
-        graveyardNames(game).includes(THASSAS_ORACLE),
         game.wonTheGameBy,
-        game.library.length,
+        game.library.map((card) => card.name),
       ],
-      [false, true, null, 0],
+      [true, null, libraryBefore],
     );
   }
   {

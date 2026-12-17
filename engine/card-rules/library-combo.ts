@@ -46,6 +46,7 @@ export const LIBRARY_COMBO: CardRules[] = [
     // The win is checked with the library as it is when the trigger resolves; if it does not win, we look at the top
     // X cards: the one we want most stays on top, the rest go to the bottom in a random order.
     onEnter(game) {
+      game.respondToOracleTrigger();
       const devotion = devotionToBlue(game);
       if (devotion >= game.library.length) {
         game.say(

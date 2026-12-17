@@ -30,6 +30,20 @@ function board(
   return game;
 }
 
+/** A stub pod table: this game is the real game of a pod, the win is allowed, and every other call of the table does
+ *  nothing (calls are given by name to override). */
+function stubTable(calls: Record<string, unknown>): Arena {
+  const tableCalls: Record<string, unknown> = {
+    real: () => true,
+    go: () => true,
+    isTurnOf: () => true,
+    ...calls,
+  };
+  return new Proxy(tableCalls, {
+    get: (allCalls, name: string) => allCalls[name] ?? (() => undefined),
+  }) as unknown as Arena;
+}
+
 export function runBlueFarmTests(): boolean {
   let allPassed = true;
   const check = (label: string, got: unknown, expect: unknown) => {
@@ -207,11 +221,7 @@ export function runBlueFarmTests(): boolean {
       ['Grand Abolisher', 'Demonic Consultation', "Thassa's Oracle"],
       ['Scrubland', 'Tundra', 'Underground Sea', 'Volcanic Island', 'Island'],
     );
-    game.arena = {
-      real: () => true,
-      counter: () => false,
-      announceCast: () => {},
-    } as unknown as Arena;
+    game.arena = stubTable({ counter: () => false });
     game.develop();
     check(
       "A pod: Grand Abolisher is cast before Demonic Consultation and Thassa's Oracle",
@@ -231,18 +241,12 @@ export function runBlueFarmTests(): boolean {
       C.get(cardName),
     );
     const weightsSeen: Record<string, number> = {};
-    // (the table's other calls do nothing here)
-    const tableCalls: Record<string, unknown> = {
-      real: () => true,
-      go: () => true,
+    game.arena = stubTable({
       counter: (_caster: unknown, spell: C.CardDef) => {
         weightsSeen[spell.name] ??= game.podWeight(spell);
         return false;
       },
-    };
-    game.arena = new Proxy(tableCalls, {
-      get: (calls, name: string) => calls[name] ?? (() => undefined),
-    }) as unknown as Arena;
+    });
     const breachWeightOutsideTheLoop = game.podWeight(
       C.get('Underworld Breach'),
     );
