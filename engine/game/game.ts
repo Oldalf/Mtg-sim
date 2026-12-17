@@ -74,6 +74,9 @@ import {
  *  others always counter at (counter_any, 85); a cheaper one is countered by a player who holds two counterspells
  *  and sees the caster as the biggest threat. */
 const COMBO_PIECE_WEIGHT = 50;
+/** The spell that starts our win (Underworld Breach cast for its loop): above counter_any (85), so the others counter it
+ *  whenever they can, as they would the win itself. */
+const WIN_START_WEIGHT = 100;
 
 export abstract class Game<S = unknown> extends GameCore<S> {
   /** Set in a pod game: real opponents with real blockers. */
@@ -798,10 +801,13 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   /** The pieces of our combo (a cEDH deck): the others know the deck and counter them as they are cast (podWeight). */
   readonly podComboPieces: readonly string[] = [];
+  /** True while we cast the spell that starts our win (a deck sets it around that cast: the Breach loop). */
+  isCastingTheStartOfOurWin = false;
   /** How much the others want to counter this spell of ours: mana value x 10, +30 for a commander, + the card's key
-   *  bonus, + COMBO_PIECE_WEIGHT for a piece of our combo. */
+   *  bonus, + COMBO_PIECE_WEIGHT for a piece of our combo, + WIN_START_WEIGHT for the spell that starts our win. */
   podWeight(card: CardDef): number {
     return (
+      (this.isCastingTheStartOfOurWin ? WIN_START_WEIGHT : 0) +
       10 * card.manaValue +
       (this.commanderNames.includes(card.name) ? 30 : 0) +
       (KEY_SPELLS[card.name] ?? 0) +

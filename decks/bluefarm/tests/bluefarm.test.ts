@@ -220,6 +220,40 @@ export function runBlueFarmTests(): boolean {
     );
   }
   {
+    // the Breach loop of the test above, in a pod: Breach is countered as the win itself would be
+    const game = board(
+      [],
+      ['Underworld Breach', 'Brain Freeze', 'Rite of Flame'],
+      ['Underground Sea', 'Mana Confluence', 'Mox Diamond'],
+      repeatName('Forest', 50),
+    );
+    game.graveyard = ["Lion's Eye Diamond", "Thassa's Oracle"].map((cardName) =>
+      C.get(cardName),
+    );
+    const weightsSeen: Record<string, number> = {};
+    // (the table's other calls do nothing here)
+    const tableCalls: Record<string, unknown> = {
+      real: () => true,
+      go: () => true,
+      counter: (_caster: unknown, spell: C.CardDef) => {
+        weightsSeen[spell.name] ??= game.podWeight(spell);
+        return false;
+      },
+    };
+    game.arena = new Proxy(tableCalls, {
+      get: (calls, name: string) => calls[name] ?? (() => undefined),
+    }) as unknown as Arena;
+    const breachWeightOutsideTheLoop = game.podWeight(
+      C.get('Underworld Breach'),
+    );
+    game.develop();
+    check(
+      'A pod: Breach cast for its loop weighs as the start of the win (above counter_any 85), not as a piece (70)',
+      [weightsSeen['Underworld Breach'], breachWeightOutsideTheLoop],
+      [170, 70],
+    );
+  }
+  {
     const game = board(['Hexing Squelcher']);
     check(
       "Hexing Squelcher: our spells can't be countered",

@@ -60,6 +60,19 @@ export function breachLoopThatWins(
   return null;
 }
 
+/** Breach cast for the loop starts the win: a pod counters it as it would the win (Game.isCastingTheStartOfOurWin). */
+function castBreachToStartTheWin(
+  game: OracleComboDeckGame,
+  breach: CardDef,
+): boolean {
+  game.isCastingTheStartOfOurWin = true;
+  try {
+    return game.castPerm(breach);
+  } finally {
+    game.isCastingTheStartOfOurWin = false;
+  }
+}
+
 /** Plays the loop: Breach, then rounds of Brain Freeze and Lion's Eye Diamond until we win or run out. False when
  *  Breach can't be cast (or a pod counters it). */
 export function playBreachLoop(
@@ -69,7 +82,8 @@ export function playBreachLoop(
   const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
   // (rituals first: their colour may be the one Breach's payment would use up)
   while (castRitualFromHand(game));
-  if (breachInHand && !game.castPerm(breachInHand)) return false;
+  if (breachInHand && !castBreachToStartTheWin(game, breachInHand))
+    return false;
   if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return true; // countered: the cards are spent
   game.breachLoopMillsUs = millsUsFirst;
   try {
