@@ -62,4 +62,4 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 
 ## Open
 
-- Speed: goldfish 34% by turn 6 against Kefka's 46%. Next to look at: the mulligan (the primer mulligans to 4 for early action; the default keeps any 2-5 lands), Ad Nauseam's life floor (10), Rain of Filth late, Necropotence's all-in turn (pay most life with Borne Upon a Wind, Valley Floodcaller or Final Fortune to use the cards the same turn). Intuition without Breach (the primer's Sevinne's Reclamation pile).
+- Speed: task 3 in the main `PLAN.md` (goldfish 34% by turn 6 against Kefka's 46%).
