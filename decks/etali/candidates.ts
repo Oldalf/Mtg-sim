@@ -120,11 +120,29 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
         game.battlefieldValue(card),
         cost,
         false,
-        () => pay(() => game.castPerm(card)),
+        () =>
+          pay(() =>
+            completesTheFoodChainLoop(game, card)
+              ? game.castAsTheStartOfOurWin(() => game.castPerm(card))
+              : game.castPerm(card),
+          ),
         card.rock ? card : undefined,
       );
   }
   return candidates;
+}
+
+/** Is this Food Chain with Etali and Squee within reach? It completes the loop: the moment a table counters the
+ *  win. */
+function completesTheFoodChainLoop(game: EtaliGame, card: CardDef): boolean {
+  if (card.name !== FOOD_CHAIN) return false;
+  const isEtaliAvailable =
+    game.isOnBattlefield(ETALI) ||
+    game.command.some((commander) => commander.name === ETALI);
+  const isSqueeInReach =
+    game.isOnBattlefield(SQUEE) ||
+    [...game.graveyard, ...game.hand].some((other) => other.name === SQUEE);
+  return isEtaliAvailable && isSqueeInReach;
 }
 
 /** The cards the loop over the hand leaves alone: Birgi (addBirgiOrHarnfel), the answers held, the rituals (cast

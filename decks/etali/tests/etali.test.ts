@@ -13,6 +13,7 @@ import {
   rulesOf,
 } from '../../../engine/card-rules/card-rules';
 import { Permanent } from '../../../engine/game/game-types';
+import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { EtaliGame } from '../game';
@@ -734,6 +735,33 @@ export function runEtaliTests(): boolean {
       'An answered loop: the opponents are back, no win declared',
       [game.areOpponentsBeaten(), game.winAttempt()],
       [false, null],
+    );
+  }
+  {
+    // a pod: Food Chain with Etali out and Squee in reach completes the loop and weighs as the start of the win
+    const foodChainWeightSeen = (graveyardNames: string[]) => {
+      const game = board(
+        [ETALI],
+        [FOOD_CHAIN],
+        graveyardNames,
+        repeatName('Forest', 3),
+        undefined,
+        [],
+      );
+      let weightSeen = 0;
+      game.arena = stubTable({
+        counter: (_caster: unknown, spell: C.CardDef) => {
+          if (spell.name === FOOD_CHAIN) weightSeen = game.podWeight(spell);
+          return false;
+        },
+      });
+      game.develop();
+      return weightSeen;
+    };
+    check(
+      'A pod: Food Chain with Squee in the graveyard weighs 180, without Squee 80',
+      [foodChainWeightSeen([SQUEE]), foodChainWeightSeen([])],
+      [180, 80],
     );
   }
   {

@@ -459,7 +459,9 @@ export class EtaliGame extends CreatureDeckGame {
     const squee = inHand ?? this.graveyard.find((card) => card.name === SQUEE);
     if (!squee) return false;
     if (this.canPay(this.effectiveCost(squee), false))
-      return inHand ? this.castPerm(squee) : this.castPermFromGraveyard(squee);
+      return this.castAsTheStartOfOurWin(() =>
+        inHand ? this.castPerm(squee) : this.castPermFromGraveyard(squee),
+      );
     const fodder = creaturesToExileForSquee(this);
     if (!fodder) return false;
     for (const creature of fodder) {
