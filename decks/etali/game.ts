@@ -439,6 +439,41 @@ export class EtaliGame extends CreatureDeckGame {
     return true;
   }
 
+  /** Etali itself on the battlefield and Food Chain there too, so Etali can be exiled for mana and cast again; or
+   *  null. */
+  etaliToRecastWithFoodChain(): Permanent | null {
+    if (!this.isOnBattlefield(FOOD_CHAIN)) return null;
+    return this.battlefield.find(isEtaliItself) ?? null;
+  }
+
+  /** The mana Etali needs beyond Food Chain's (its mana value plus one) to be cast again from the command zone with
+   *  its tax, after Food Chain exiled it. */
+  manaToRecastEtaliBeyondFoodChain(etali: CardDef): Cost {
+    const cost = this.commanderCost(etali, this.effectiveCost(etali));
+    const foodChainMana = etali.manaValue + 1;
+    return new Cost(Math.max(0, cost.manaValue - foodChainMana));
+  }
+
+  /** Food Chain without Squee (the pilot's line): exile Etali for red creature mana, and cast it again from the
+   *  command zone, the rest of the cost and its tax paid with other mana. Another enter trigger: it digs every
+   *  library for Squee and free spells. Food Chain's mana goes in the pool just before the cast, which spends it
+   *  all: Etali costs more than it. */
+  recastEtaliWithFoodChain(): boolean {
+    const etali = this.etaliToRecastWithFoodChain();
+    if (!etali) return false;
+    const foodChainMana = etali.card.manaValue + 1;
+    this.pool.R += foodChainMana;
+    const cost = this.commanderCost(etali.card, this.effectiveCost(etali.card));
+    const canCast = this.canPay(cost, false);
+    this.pool.R -= foodChainMana;
+    if (!canCast) return false;
+    this.say('Food Chain: exile', etali.card, 'for creature mana');
+    this.takeFromBattlefield(etali);
+    this.putCard(etali.card, 'command');
+    this.pool.R += foodChainMana;
+    return this.castPerm(etali.card, true);
+  }
+
   private declareLoop(loop: 'food chain' | 'dualcaster', line: string): void {
     this.podPre = [
       this.life.slice(),

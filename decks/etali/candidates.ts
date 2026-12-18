@@ -42,6 +42,8 @@ import { costToPlayFromExile } from '../../engine/game/playable-exile';
 const LOOP_SCORE = 200;
 /** Etali is the plan: cast it before anything else it can pay for. */
 const COMMANDER_SCORE = 95;
+/** Food Chain exiles Etali and it is cast again: like casting Etali, before anything else it can pay for. */
+const RECAST_ETALI_WITH_FOOD_CHAIN_SCORE = COMMANDER_SCORE;
 /** The most mana cards of the hand used together to cast Etali (each subset is tried on the mana state). */
 const MOST_MANA_CARDS_FOR_ETALI = 5;
 /** Jeska's Will with Etali out: red mana for each card in an opponent's hand, and the top three cards to play. */
@@ -83,6 +85,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const loop = main2 ? null : dualcasterLoop(game);
   if (loop)
     add(LOOP_SCORE, loop.cost, true, () => game.goForTheDualcasterLoop());
+  addRecastEtaliWithFoodChain(game, main2, add);
   addCloneSpellOnEternalWitness(game, add);
   addCloneSpellOnEtali(game, add);
   for (const commander of game.command.slice())
@@ -212,6 +215,23 @@ function isWorthFastMana(card: CardDef): boolean {
 
 /** The One Ring: tap it to draw (one more card each time), until the burden's life loss at each upkeep would grow
  *  past MOST_BURDEN_COUNTERS. */
+/** Food Chain exiles Etali and Etali is cast again: another trigger. Etali attacks first: only once it can't attack
+ *  this turn (just cast) or after combat. */
+function addRecastEtaliWithFoodChain(
+  game: EtaliGame,
+  main2: boolean,
+  add: AddCandidate,
+): void {
+  const etali = game.etaliToRecastWithFoodChain();
+  if (!etali || (!main2 && !etali.sick)) return;
+  add(
+    RECAST_ETALI_WITH_FOOD_CHAIN_SCORE,
+    game.manaToRecastEtaliBeyondFoodChain(etali.card),
+    false,
+    () => game.recastEtaliWithFoodChain(),
+  );
+}
+
 function addTheOneRingDraw(game: EtaliGame, add: AddCandidate): void {
   const ring = game.findPermanent(THE_ONE_RING);
   if (ring && !ring.tapped && (ring.otherCounters ?? 0) < MOST_BURDEN_COUNTERS)
