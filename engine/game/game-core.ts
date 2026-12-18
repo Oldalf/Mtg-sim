@@ -276,6 +276,8 @@ export type TurnStep = 'upkeep' | 'draw' | 'main1' | 'combat' | 'main2' | 'end';
 /** Necropotence pays life for cards up to a hand of seven (the cleanup discards more), and keeps this much life. */
 const FULL_HAND = 7;
 const NECROPOTENCE_LIFE_FLOOR = 10;
+/** Paying life for mana stops here (Treasonous Ogre), as Necropotence does. */
+const LIFE_TO_KEEP_WHEN_PAYING_LIFE_FOR_MANA = 10;
 /** What the game log calls each zone (Archidekt's names). */
 const LOG_ZONE: Record<CardListZone, CardZone> = {
   library: 'library',
@@ -1813,6 +1815,22 @@ export abstract class GameCore<S = unknown> {
       lands.find((permanent) => permanent.tapped) ??
       lands[0]
     );
+  }
+  /** The Forest a cost makes us sacrifice (Orcish Lumberjack), or null for none: a tapped one, a basic first. */
+  forestToSacrifice(): Permanent | null {
+    const forests = this.landsOnBattlefield().filter(
+      (permanent) => permanent.land!.forest,
+    );
+    return (
+      forests.find((permanent) => permanent.tapped && permanent.land!.basic) ??
+      forests.find((permanent) => permanent.tapped) ??
+      forests[0] ??
+      null
+    );
+  }
+  /** The life we keep when we pay life for mana (Treasonous Ogre). */
+  lifeToKeepWhenPayingLifeForMana(): number {
+    return LIFE_TO_KEEP_WHEN_PAYING_LIFE_FOR_MANA;
   }
   /** The top cards of our library into our graveyard. */
   millOurselves(count: number): CardDef[] {

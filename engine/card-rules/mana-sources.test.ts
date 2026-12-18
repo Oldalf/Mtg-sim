@@ -489,6 +489,37 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  {
+    const game = fiveColourGame();
+    const lumberjack = putOnBattlefield(game, 'Orcish Lumberjack');
+    putOnBattlefield(game, 'Taiga');
+    const activated = game.activateAbility(lumberjack, 'mana');
+    check(
+      'Orcish Lumberjack: the untapped Forest makes its mana, then is sacrificed for 3 more',
+      [
+        activated,
+        battlefieldNames(game),
+        names(game.graveyard),
+        pays(game, '{3}{R}'),
+      ],
+      [true, ['Orcish Lumberjack'], ['Taiga'], true],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const ogre = putOnBattlefield(game, 'Treasonous Ogre');
+    ogre.sick = true;
+    game.myLife = 19;
+    const activated = game.activateAbility(ogre, 'mana 3');
+    const tooMuch = game.activateAbility(ogre, 'mana 1');
+    check(
+      'Treasonous Ogre: 9 life for {R}{R}{R} while summoning sick, never below 10 life',
+      [activated, tooMuch, game.myLife, game.pool.R],
+      [true, false, 10, 3],
+    );
+  }
+
   const wrong = checks
     .map(([label, actual, expected]): [string, string, string] => [
       label,

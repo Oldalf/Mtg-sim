@@ -14,10 +14,15 @@ import type { CardDef } from '../cards/cards';
 import { FOOD, TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { ManaPool, Permanent } from '../game/game-types';
-import type { CardRules } from './card-rules';
+import type { ActivatedAbility, CardRules } from './card-rules';
 import { isOurSecondSpellThisTurn } from './cast-triggers';
 
 const COLOUR_ORDER = ['W', 'U', 'B', 'R', 'G'] as const;
+/** Orcish Lumberjack's mana for one Forest. */
+const LUMBERJACK_MANA = 3;
+/** Treasonous Ogre: the life paid for each {R}, and the most {R} one activation of ours makes (one ability each). */
+const TREASONOUS_OGRE_LIFE_PER_RED = 3;
+const MOST_RED_FROM_TREASONOUS_OGRE = 5;
 
 /** The kind of a source that makes one mana of any of these colours: one colour, or "W/U" style, or null for none. */
 function oneManaOfColours(colours: Set<string>): string | null {
@@ -414,7 +419,64 @@ export const MANA_SOURCES: CardRules[] = [
       game.createTokens(FOOD);
     },
   },
+  {
+    // {T}, sacrifice a Forest: three mana in any combination of {R} and/or {G}. Tried like a ritual (planner.ts):
+    // used only when its mana lets us cast something better.
+    names: ['Orcish Lumberjack'],
+    activatedAbilities: [
+      {
+        name: 'mana',
+        tapsIt: true,
+        canActivate: (game) => game.forestToSacrifice() !== null,
+        manaMade: (game) => lumberjackMana(game),
+        resolve(game, lumberjack) {
+          const forest = game.forestToSacrifice();
+          if (!forest) return;
+          // an untapped Forest makes its mana first (a mana ability, activated while we pay)
+          if (!forest.tapped) game.tap(forest, 'N');
+          game.sacrifice(forest);
+          const mana = lumberjackMana(game);
+          for (const colour of ['R', 'G'] as const)
+            game.pool[colour] += mana[colour] ?? 0;
+          game.say(lumberjack.card, 'sacrifices', forest.card, 'for 3 mana');
+        },
+      },
+    ],
+  },
+  {
+    // Pay 3 life: {R}, as often as we like, down to lifeToKeepWhenPayingLifeForMana. One ability per number of {R}
+    // (1 to 5), so the planner, which tries each like a ritual, can find the amount a play needs.
+    names: ['Treasonous Ogre'],
+    activatedAbilities: Array.from(
+      { length: MOST_RED_FROM_TREASONOUS_OGRE },
+      (_, index) => treasonousOgreAbility(index + 1),
+    ),
+  },
 ];
+
+/** Orcish Lumberjack's three mana, each {R} or {G}: the colour the deck picks for "any colour" if it is one of those,
+ *  else {R}. */
+function lumberjackMana(game: GameCore): Partial<ManaPool> {
+  const picked = game.colourOfAnyColourMana();
+  const colour = picked === 'G' ? 'G' : 'R';
+  return { [colour]: LUMBERJACK_MANA };
+}
+
+/** Treasonous Ogre paying 3 life `redMana` times for that much {R}. */
+function treasonousOgreAbility(redMana: number): ActivatedAbility {
+  const life = TREASONOUS_OGRE_LIFE_PER_RED * redMana;
+  return {
+    name: `mana ${redMana}`,
+    canActivate: (game) =>
+      game.myLife - life >= game.lifeToKeepWhenPayingLifeForMana(),
+    manaMade: () => ({ R: redMana }),
+    resolve(game, ogre) {
+      game.loseLife(life);
+      game.pool.R += redMana;
+      game.say(ogre.card, `: pay ${life} life for ${redMana} {R}`);
+    },
+  };
+}
 
 /** Lotho's trigger: we lose 1 life and get a Treasure. */
 function makeLothoTreasure(game: GameCore): void {
