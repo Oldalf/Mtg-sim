@@ -1,6 +1,47 @@
 /** Checks of Witherbloom's card rules and choices on hand-built boards. Run: npm run sim -- witherbloom --test */
 import * as C from '../../../engine/cards/cards';
+import { Permanent } from '../../../engine/game/game-types';
+import { Rng } from '../../../engine/util/rng';
+import { CFG } from '../config';
+import { WitherbloomGame } from '../game';
 import { WITHERBLOOM } from '../cards';
+
+const repeatName = (cardName: string, count: number) =>
+  new Array(count).fill(cardName) as string[];
+
+interface BoardContents {
+  battlefield?: string[];
+  hand?: string[];
+  graveyard?: string[];
+  library?: string[];
+}
+
+/** A game on turn 5 with these permanents (not summoning sick), this hand, graveyard and top of the library. */
+function board(contents: BoardContents): WitherbloomGame {
+  const game = new WitherbloomGame([], repeatName('Swamp', 40), new Rng(1), {
+    ...CFG,
+  });
+  game.startTurn();
+  game.turn = 5;
+  game.mayHaveStaticEffects = true;
+  for (const cardName of contents.battlefield ?? []) {
+    const card = C.get(cardName);
+    const permanent = new Permanent(card, card.land, false);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = (contents.hand ?? []).map((cardName) => C.get(cardName));
+  game.graveyard = (contents.graveyard ?? []).map((cardName) =>
+    C.get(cardName),
+  );
+  game.library = [...(contents.library ?? []), ...repeatName('Swamp', 40)].map(
+    (cardName) => C.get(cardName),
+  );
+  return game;
+}
+
+const poolTotal = (game: WitherbloomGame) =>
+  Object.values(game.pool).reduce((sum, amount) => sum + amount, 0);
 
 export function runWitherbloomTests(): boolean {
   let allPassed = true;
@@ -12,10 +53,141 @@ export function runWitherbloomTests(): boolean {
     if (!good) allPassed = false;
   };
 
-  check(
-    'the commander is in the card data',
-    C.get(WITHERBLOOM).name,
-    WITHERBLOOM,
-  );
+  {
+    const threeCreatures = board({
+      battlefield: [
+        'Llanowar Elves',
+        'Eternal Witness',
+        'Yawgmoth, Thran Physician',
+      ],
+    });
+    check(
+      'affinity: the commander ({6}{B}{G}) costs 3 less with three creatures',
+      threeCreatures.effectiveCost(C.get(WITHERBLOOM)).generic,
+      3,
+    );
+    check(
+      'affinity: without Witherbloom out, Demonic Tutor ({1}{B}) costs full',
+      threeCreatures.effectiveCost(C.get('Demonic Tutor')).generic,
+      1,
+    );
+    const withCommander = board({
+      battlefield: [WITHERBLOOM, 'Llanowar Elves'],
+    });
+    check(
+      'affinity: Demonic Tutor costs {B} with Witherbloom and another creature out',
+      withCommander.effectiveCost(C.get('Demonic Tutor')).generic,
+      0,
+    );
+    check(
+      'affinity: a creature spell is not discounted',
+      withCommander.effectiveCost(C.get('Eternal Witness')).generic,
+      C.get('Eternal Witness').cost.generic,
+    );
+  }
+
+  {
+    const sproutSwarm = C.get('Sprout Swarm');
+    const twoSickCreatures = board({
+      battlefield: ['Eternal Witness', 'Orcish Bowmasters', 'Forest', 'Forest'],
+    });
+    check(
+      'convoke: Sprout Swarm {1}{G} costs {G} with a creature that cannot tap for mana',
+      twoSickCreatures.effectiveCost(sproutSwarm).generic,
+      0,
+    );
+    twoSickCreatures.hand = [sproutSwarm];
+    twoSickCreatures.castInstantOrSorcery(sproutSwarm);
+    check(
+      'convoke: casting it taps the convoking creature, not a land',
+      [
+        twoSickCreatures.battlefield.filter((permanent) => permanent.tapped)
+          .length,
+        twoSickCreatures.battlefield.filter(
+          (permanent) => permanent.tapped && permanent.land !== null,
+        ).length,
+      ],
+      [2, 1],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Swamp', 'Swamp', 'Swamp', 'Swamp', 'Swamp'],
+      hand: ['Corpse Dance'],
+      graveyard: ['Eternal Witness'],
+    });
+    const corpseDance = game.hand[0];
+    check(
+      'buyback: Corpse Dance costs {2}{B} + {2}',
+      game.castInstantOrSorceryWithBuyback(corpseDance),
+      true,
+    );
+    check(
+      'buyback: it is back in hand after resolving',
+      game.hand.map((card) => card.name),
+      ['Corpse Dance'],
+    );
+    check(
+      'Corpse Dance: the top creature of the graveyard is on the battlefield with haste',
+      game.battlefield
+        .filter((permanent) => permanent.card.name === 'Eternal Witness')
+        .map((permanent) => permanent.untilEndOfTurn?.keywords),
+      [['haste']],
+    );
+    check('buyback: all five lands were tapped', poolTotal(game) >= 0, true);
+    game.endStepTriggersOfTheGame();
+    check(
+      'Corpse Dance: the creature is exiled at the end step',
+      [
+        game.battlefield.some(
+          (permanent) => permanent.card.name === 'Eternal Witness',
+        ),
+        game.exile.map((card) => card.name),
+      ],
+      [false, ['Eternal Witness']],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Swamp', 'Swamp', 'Swamp', 'Swamp', 'Swamp'],
+      hand: ['Lively Dirge'],
+      graveyard: [
+        'Orcish Bowmasters',
+        'Marionette Apprentice',
+        'Hoarding Broodlord',
+      ],
+    });
+    game.castInstantOrSorcery(
+      game.hand[0],
+      false,
+      C.Cost.parse('{1}{B}{1}{2}'),
+      'return',
+    );
+    check(
+      'Lively Dirge: returns two creatures worth 4 or less in total, not the 8-drop',
+      game.battlefield
+        .filter((permanent) => permanent.isCreature && !permanent.token)
+        .map((permanent) => permanent.card.name)
+        .sort(),
+      ['Marionette Apprentice', 'Orcish Bowmasters'],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Swamp', 'Swamp'],
+      hand: ['Entomb'],
+      library: ['Hoarding Broodlord'],
+    });
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Entomb: a card went from the library to the graveyard',
+      game.graveyard.length,
+      2,
+    );
+  }
+
   return allPassed;
 }

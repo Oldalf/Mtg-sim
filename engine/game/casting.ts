@@ -33,7 +33,18 @@ export function castAndResolveInstantOrSorcery(
   triggerOptions: Record<string, unknown>,
 ): boolean {
   const fromGraveyard = fromZone === 'graveyard' || fromZone === 'escape';
-  const cost = game.effectiveCost(card, base, fromGraveyard);
+  // buyback is part of the cost, so affinity and convoke take mana off it too
+  const buybackCost = game.isCastingWithBuyback ? buybackCostOf(card) : null;
+  const baseWithBuyback = buybackCost
+    ? (base ?? card.cost).plus(buybackCost)
+    : base;
+  const costWithoutConvoke = game.effectiveCost(
+    card,
+    baseWithBuyback,
+    fromGraveyard,
+    false,
+  );
+  const cost = game.effectiveCost(card, baseWithBuyback, fromGraveyard);
   if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
   const additionalCost = rulesOf(card)?.additionalCost;
   if (additionalCost) {
@@ -50,6 +61,7 @@ export function castAndResolveInstantOrSorcery(
       ? game.withoutExpendableMana(() => game.pay(cost, true))
       : game.pay(cost, true);
   if (!isManaPaid) return false;
+  game.tapConvokedCreatures(card, costWithoutConvoke, cost);
   // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
   const modeWithX =
     mode ?? (game.xOfSpellBeingCast ? `x=${game.xOfSpellBeingCast}` : null);
@@ -88,6 +100,10 @@ export function castAndResolveInstantOrSorcery(
     game.instantOrSorceryBeingCast = null;
   }
   if (card.keywords.has('epic')) startEpic(game, card);
+  if (buybackCost) {
+    game.putCard(card, 'hand');
+    return true;
+  }
   if (fromZone === 'hand' && card.keywords.has('rebound')) {
     // rebound: exiled as it resolves, cast again for free at our next upkeep
     game.putCard(card, 'exile');
@@ -101,6 +117,12 @@ export function castAndResolveInstantOrSorcery(
     );
   shuffleBackIntoLibrary(game, card);
   return true;
+}
+
+/** The buyback cost printed on the card ("Buyback {2}"), or null. */
+export function buybackCostOf(card: CardDef): Cost | null {
+  const match = /Buyback ((?:\{[^}]+\})+)/.exec(card.oracle ?? '');
+  return match ? Cost.parse(match[1]) : null;
 }
 
 /** Storm (rule 702.40, Brain Freeze): a copy for each spell cast before it this turn. Each copy resolves on its own
@@ -206,12 +228,17 @@ export function castPermanentSpell(
   base: Cost | null = null,
 ): boolean {
   const fromCommand = fromZone === 'command';
+  let costWithoutConvoke = game.effectiveCost(card, base, false, false);
   let cost = game.effectiveCost(card, base);
-  if (fromCommand) cost = game.commanderCost(card, cost);
+  if (fromCommand) {
+    costWithoutConvoke = game.commanderCost(card, costWithoutConvoke);
+    cost = game.commanderCost(card, cost);
+  }
   if (game.xOfSpellBeingCast)
     cost = cost.plus(new Cost(game.xOfSpellBeingCast));
   if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
   if (!game.pay(cost, false)) return false;
+  game.tapConvokedCreatures(card, costWithoutConvoke, cost);
   if (fromCommand) {
     game.takeCard(card, 'command');
     game.commandCasts.push(card.name);

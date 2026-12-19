@@ -12,6 +12,13 @@ import type { CardRules } from './card-rules';
 
 export const COST_AND_MANA: CardRules[] = [
   {
+    // its own affinity is Facts.AFFINITY_FOR_CREATURES (GameCore.effectiveCost)
+    names: ['Witherbloom, the Balancer'],
+    costReduction(game, _permanent, spell) {
+      return spell.isInstantOrSorcery ? game.creatures().length : 0;
+    },
+  },
+  {
     names: ['Ozai, the Phoenix King'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: only between steps: the pool is still emptied as a turn begins and after the
     // window at the end of a goldfish opponent's turn; its flying and indestructible with six unspent mana aren't

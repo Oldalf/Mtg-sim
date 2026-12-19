@@ -691,6 +691,7 @@ export abstract class GameCore<S = unknown> {
     card: CardDef,
     base: Cost | null = null,
     fromGraveyard = false,
+    withConvoke = true,
   ): Cost {
     // Omniscience: spells from hand are free (an X spell then has X = 0, so it is cast with its X paid normally)
     const tax = this.mayFaceStax ? spellTaxOf(this, card) : 0;
@@ -705,6 +706,8 @@ export abstract class GameCore<S = unknown> {
     let reduction = 0;
     if (card.isInstantOrSorcery)
       reduction += this.instantOrSorceryCostReduction();
+    if (Facts.AFFINITY_FOR_CREATURES.has(card.name))
+      reduction += this.creatures().length;
     if (!card.isCreature)
       for (const permanent of this.battlefield)
         if (Facts.REDUCE_NONCREATURE.has(permanent.card.name)) reduction++;
@@ -718,7 +721,35 @@ export abstract class GameCore<S = unknown> {
     if (card.name === 'Focus the Mind' && this.spellsCast > 0) reduction += 2;
     if (this.mayHaveStaticEffects)
       reduction += costReductionFromPermanents(this, card);
-    return cost.withGeneric(Math.max(0, cost.generic + tax - reduction));
+    const generic = Math.max(0, cost.generic + tax - reduction);
+    const convoked = withConvoke
+      ? Math.min(generic, this.convokersFor(card).length)
+      : 0;
+    return cost.withGeneric(generic - convoked);
+  }
+
+  /** Convoke (rule 702.51): the creatures that could pay {1} each of this spell's cost now. A creature that can tap
+   *  for mana counts as mana instead (the same {1}), so only the others are listed: a summoning-sick mana creature
+   *  is one of them. CHECK WHEN ANOTHER DECK PLAYS IT: a convoking creature pays for one mana of its colour, not
+   *  only generic mana (not modelled: colour pips are paid with mana), and Lethal Scheme's connive is not either. */
+  convokersFor(card: CardDef): Permanent[] {
+    if (!card.keywords.has('convoke')) return [];
+    return this.creatures().filter(
+      (creature) =>
+        !creature.tapped && this.manaSourceKind(creature, false) === null,
+    );
+  }
+
+  /** Taps the creatures that paid for part of the spell's cost (convoke): as many as effectiveCost took off the
+   *  generic mana. Called once the rest of the cost is paid. */
+  tapConvokedCreatures(
+    card: CardDef,
+    costWithoutConvoke: Cost,
+    costWithConvoke: Cost,
+  ): void {
+    const convokedCount = costWithoutConvoke.generic - costWithConvoke.generic;
+    for (const creature of this.convokersFor(card).slice(0, convokedCount))
+      creature.tapped = true;
   }
 
   /** The card's mana cost, or a cost it may be cast for instead that is cheaper now: free after World War Hulk's
@@ -2719,6 +2750,21 @@ export abstract class GameCore<S = unknown> {
   onCastInstantOrSorcery(fromGraveyard: boolean): void {
     this.instantsAndSorceriesCastThisTurn += 1;
     triggerOnInstantOrSorceryCast(this, fromGraveyard);
+  }
+
+  /** Is the instant or sorcery being cast paid with its buyback cost (rule 702.27)? It returns to hand as it resolves. */
+  isCastingWithBuyback = false;
+  /** Casts an instant or sorcery with buyback paid: back in hand after it resolves (not when countered). */
+  castInstantOrSorceryWithBuyback(
+    card: CardDef,
+    mode: string | null = null,
+  ): boolean {
+    this.isCastingWithBuyback = true;
+    try {
+      return this.castInstantOrSorcery(card, false, null, mode);
+    } finally {
+      this.isCastingWithBuyback = false;
+    }
   }
 
   /** The X paid for the spell being cast (castPermWithX, castInstantOrSorceryWithX), 0 otherwise: its rule reads it

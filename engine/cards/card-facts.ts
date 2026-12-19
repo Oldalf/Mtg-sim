@@ -219,6 +219,8 @@ export const REDUCE_INSTANT_SORCERY_COST = new Set([
   'Archmage of Runes',
 ]);
 export const REDUCE_NONCREATURE = new Set(['Geist of Saint Thalia']);
+/** Affinity for creatures: costs {1} less for each creature we control (generic mana only). */
+export const AFFINITY_FOR_CREATURES = new Set(['Witherbloom, the Balancer']);
 export const REDUCE_BLUE = new Set([
   'Nightscape Familiar',
   'Sapphire Medallion',
@@ -404,6 +406,7 @@ export const KNOWN = new Set<string>([
   ...Object.keys(ROCKS),
   ...REDUCE_INSTANT_SORCERY_COST,
   ...REDUCE_NONCREATURE,
+  ...AFFINITY_FOR_CREATURES,
   ...REDUCE_BLUE,
   ...REDUCE_FROM_GRAVEYARD_BY_2,
   ...COUNTERS,
