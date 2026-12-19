@@ -1333,6 +1333,21 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(candidates, (creature) => this.battlefieldValue(creature.card))
       : null;
   }
+  /** The creature Cursed Mirror becomes a copy of as it enters, or null to stay a rock. Default: our creature whose
+   *  enter trigger is worth the most (blinkValue). */
+  creatureForCursedMirrorToCopy(mirror: Permanent): Permanent | null {
+    return bestCreatureToBlink(
+      this,
+      (creature) => creature !== mirror && !!rulesOf(creature.card)?.onEnter,
+    );
+  }
+  /** Chandra, Flameshaper's +2: which of the exiled cards we may play this turn. Default: the one cardValue likes
+   *  most. */
+  cardToPlayOfExiled(cards: CardDef[]): CardDef | null {
+    return cards.length
+      ? firstMax(cards, (card) => this.cardValue(card))
+      : null;
+  }
   /** The other creature of ours this one becomes a copy of (Aurora Shifter's {E}{E}), or null not to. Default: the
    *  nonlegendary one we value most on the battlefield, if it is worth more than the source. */
   creatureToBecomeACopyOf(source: Permanent): Permanent | null {
