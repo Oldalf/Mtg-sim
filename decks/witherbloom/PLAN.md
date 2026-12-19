@@ -18,7 +18,7 @@ Warren Soultrader turns each sacrifice into a Treasure; a drain (Sephiroth: neut
 - **squirrels:** Chatterfang + Soultrader.
 - **dance:** Witherbloom out, Corpse Dance in hand, a creature in the graveyard; with four creatures a round of Corpse Dance with buyback costs one mana (affinity), and the Treasure pays it.
 - **swarm:** the same with Sprout Swarm (convoke, buyback) and a Saproling.
-The primer's other lines (Hoarding Broodlord's tutor loop, the Demonic Tutor / Beseech one-card line, Razaketh as the tutor engine) are not played as lines: the engine rules exist, the AI does not plan with them yet.
+Razaketh is a tutor (2026-12-19): while the best line lacks a card still in the library, it sacrifices a creature that is no loop piece (`LOOP_CREATURES`) and finds it, keeping our life at 8 or more. Searches want Razaketh and Hoarding Broodlord while the line lacks two cards or a spell (so Chord of Calling finds them); Broodlord's find is the missing piece and is played from exile. No loop piece is sacrificed by any effect (Disciple of Freyalise, Culling the Weak). Not played as lines yet: Broodlord's repeatable loop (it starts with Saw in Half, item 4) and the Demonic Tutor / Beseech one-card line (also needs Saw in Half).
 
 ## Simulation rules (agreed 2026-12-19, proposed, Pontus to confirm)
 
@@ -32,9 +32,9 @@ Win by turn 6 / 7 / 8 / 10: 6.1 / 12.2 / 17.9 / 26.7%. First opponent dead by tu
 
 Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - The last piece is missing, most often the drain (only Sephiroth and Marionette Apprentice): tutors take Soultrader first, Tainted Pact and Noxious Revival are not used to finish a line.
-- Razaketh resolved with Witherbloom out and never used as a tutor (seed 18, Sprout Swarm in hand later).
+- Razaketh resolved with Witherbloom out and never used as a tutor (seed 18; fixed, it wins on turn 8 now).
 - Rituals cast with nothing to spend on (seeds 2, 5, 20).
-- Disciple of Freyalise sacrificed Warren Soultrader (seed 2); a lost piece is not brought back (Corpse Dance, Noxious Revival in hand).
+- Disciple of Freyalise sacrificed Warren Soultrader (seed 2; fixed); a lost piece is not brought back (Corpse Dance, Noxious Revival in hand).
 - Chrome Mox imprints a tutor (Green Sun's Zenith) or Lethal Scheme.
 - Hands stuck with black spells (Necropotence, Dauthi Voidwalker, Sheoldred) on green-heavy mana (seeds 11, 15): check the colour choice of lands and fetches.
 - Opposition Agent and Collector Ouphe are dead cards in a goldfish game (held by design).
@@ -42,6 +42,7 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 ## Open
 
 - A mulligan rule (`--hands`).
-- Plays the AI misses: Entomb and Corpse Dance as a combined line, Razaketh as a tutor engine (the strongest line in the primer), the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
+- After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it.
+- Plays the AI misses: Entomb and Corpse Dance as a combined line, Razaketh + Sprout Swarm (endless fodder) as one declared line, a drain in hand cast with the squirrels or swarm loop's Treasures, the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
 - Remaining unwritten rules: the list under "Not modelled".
 - Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.

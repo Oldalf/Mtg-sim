@@ -7,9 +7,10 @@ import {
   GREEN_SUNS_ZENITH,
   HOLD,
   NATURES_RHYTHM,
+  RAZAKETH,
 } from './cards';
 import type { WitherbloomGame } from './game';
-import { goForTheWin, winningLine } from './loops';
+import { goForTheWin, missingLoopPieces, winningLine } from './loops';
 import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 
@@ -37,6 +38,11 @@ const TUTORS_TO_HAND = new Set([
   'Beseech the Queen',
 ]);
 const TUTOR_SCORE = 66;
+/** Razaketh's search costs no mana: before the casts, so the mana is left for the card it finds. */
+const RAZAKETH_TUTOR_SCORE = 90;
+/** Razaketh searches only while our life stays at least this after paying (Soultrader and Marionette need life). */
+const LIFE_KEPT_AFTER_RAZAKETH = 8;
+const RAZAKETH_LIFE_COST = 2;
 const ENTOMB_SCORE = 64;
 
 export function buildCandidates(
@@ -56,6 +62,7 @@ export function buildCandidates(
     );
   if (!game.inRollout && winningLine(game))
     add(WIN_SCORE, new Cost(), false, () => goForTheWin(game));
+  addRazakethTutor(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
@@ -96,6 +103,24 @@ function addHandCardCandidate(
     () => game.castPerm(card),
     card.rock ? card : undefined,
   );
+}
+
+/** Razaketh: pay 2 life and sacrifice a creature that is no loop piece for a piece of the best line still in the
+ *  library. */
+function addRazakethTutor(game: WitherbloomGame, add: AddCandidate): void {
+  const razaketh = game.findPermanent(RAZAKETH);
+  if (!razaketh || winningLine(game)) return;
+  if (game.myLife - RAZAKETH_LIFE_COST < LIFE_KEPT_AFTER_RAZAKETH) return;
+  const isInLibrary = (name: string) =>
+    game.library.some((card) => card.name === name);
+  if (!missingLoopPieces(game).some(isInLibrary)) return;
+  const fodder = game.creatureToSacrificeFor(razaketh);
+  if (!fodder) return;
+  add(RAZAKETH_TUTOR_SCORE, new Cost(), false, () => {
+    if (!game.activateAbility(razaketh, 'tutor', [fodder])) return false;
+    game.razakethTutors++;
+    return true;
+  });
 }
 
 /** Beseech the Queen's {2/B} three times: three black, or the generic mana affinity makes cheaper, if that costs less. */

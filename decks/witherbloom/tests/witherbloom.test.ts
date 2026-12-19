@@ -6,6 +6,7 @@ import { CFG } from '../config';
 import { WitherbloomGame } from '../game';
 import { WITHERBLOOM } from '../cards';
 import { winningLine } from '../loops';
+import { buildCandidates } from '../candidates';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -324,6 +325,107 @@ export function runWitherbloomTests(): boolean {
       'loop: three creatures leave a round costing two: no win',
       winningLine(tooExpensive),
       null,
+    );
+  }
+
+  {
+    const razakethScore = 90;
+    const razakethCandidate = (game: WitherbloomGame) =>
+      buildCandidates(game, false).find(
+        (candidate) => candidate.score === razakethScore,
+      );
+    const missingDrain = board({
+      battlefield: [
+        'Razaketh, the Foulblooded',
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        'Llanowar Elves',
+      ],
+      library: ['Sephiroth, Fabled SOLDIER'],
+    });
+    const tutor = razakethCandidate(missingDrain);
+    tutor?.action();
+    check(
+      'Razaketh: finds the missing drain',
+      missingDrain.hand.map((card) => card.name),
+      ['Sephiroth, Fabled SOLDIER'],
+    );
+    check(
+      'Razaketh: sacrifices the mana creature, not a loop piece',
+      missingDrain.creatures().map((creature) => creature.card.name),
+      [
+        'Razaketh, the Foulblooded',
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+      ],
+    );
+    const onlyLoopPieces = board({
+      battlefield: [
+        'Razaketh, the Foulblooded',
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+      ],
+      library: ['Sephiroth, Fabled SOLDIER'],
+    });
+    check(
+      'Razaketh: no fodder but loop pieces, no search',
+      razakethCandidate(onlyLoopPieces) === undefined,
+      true,
+    );
+    const lineComplete = board({
+      battlefield: [
+        'Razaketh, the Foulblooded',
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        'Sephiroth, Fabled SOLDIER',
+        'Llanowar Elves',
+      ],
+    });
+    check(
+      'Razaketh: the line is complete, no search',
+      razakethCandidate(lineComplete) === undefined,
+      true,
+    );
+    const disciple = board({
+      battlefield: ['Warren Soultrader'],
+    });
+    check(
+      'fodder: Disciple of Freyalise finds no creature but Soultrader',
+      disciple.creatureToSacrificeFor(disciple.creatures()[0]) === null &&
+        disciple.creatureToSacrificeForSpell(C.get('Culling the Weak')) ===
+          null,
+      true,
+    );
+    const lacksTwo = board({ library: ['Razaketh, the Foulblooded'] });
+    check(
+      'search: Razaketh is wanted while the line lacks two cards',
+      lacksTwo.searchBonus(C.get('Razaketh, the Foulblooded')) > 0,
+      true,
+    );
+  }
+
+  {
+    const broodlord = board({
+      battlefield: [
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        ...repeatName('Swamp', 11),
+      ],
+      hand: ['Hoarding Broodlord'],
+      library: ['Sephiroth, Fabled SOLDIER'],
+    });
+    broodlord.castPerm(broodlord.hand[0]);
+    check(
+      'Broodlord: exiles the missing drain to play',
+      broodlord.playableExile.map((entry) => entry.card.name),
+      ['Sephiroth, Fabled SOLDIER'],
+    );
+    const fromExile = broodlord.playableExileCandidates();
+    fromExile[0]?.action();
+    check(
+      'Broodlord: the exiled drain is cast',
+      broodlord.isOnBattlefield('Sephiroth, Fabled SOLDIER'),
+      true,
     );
   }
 

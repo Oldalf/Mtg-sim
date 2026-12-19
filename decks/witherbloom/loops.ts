@@ -16,6 +16,7 @@ import {
   CHATTERFANG,
   CORPSE_DANCE,
   MARIONETTE_APPRENTICE,
+  RAZAKETH,
   SEPHIROTH,
   SPROUT_SWARM,
   WARREN_SOULTRADER,
@@ -40,6 +41,24 @@ function isOut(game: WitherbloomGame, name: string): boolean {
 function isInHand(game: WitherbloomGame, name: string): boolean {
   return game.hand.some((card) => card.name === name);
 }
+
+/** In hand, or exiled for us to play (Hoarding Broodlord's find). */
+function isFound(game: WitherbloomGame, name: string): boolean {
+  return (
+    isInHand(game, name) ||
+    game.playableExile.some((entry) => entry.card.name === name)
+  );
+}
+
+/** The creatures the loops need: never sacrificed as fodder. */
+export const LOOP_CREATURES = new Set([
+  WARREN_SOULTRADER,
+  SEPHIROTH,
+  MARIONETTE_APPRENTICE,
+  CHATTERFANG,
+  WITHERBLOOM,
+  RAZAKETH,
+]);
 
 function biggestOpponentLife(game: WitherbloomGame): number {
   let biggest = 0;
@@ -91,7 +110,7 @@ export function winningLine(game: WitherbloomGame): LoopLine | null {
 /** The cards the best line still needs (by name, most useful first): what a search should find. */
 export function missingLoopPieces(game: WitherbloomGame): string[] {
   const missing = (names: string[]) =>
-    names.filter((name) => !isOut(game, name) && !isInHand(game, name));
+    names.filter((name) => !isOut(game, name) && !isFound(game, name));
   const drainMissing = drainOnBattlefield(game) ? [] : [SEPHIROTH];
   const lines: string[][] = [
     [WARREN_SOULTRADER, ...drainMissing, CHATTERFANG],

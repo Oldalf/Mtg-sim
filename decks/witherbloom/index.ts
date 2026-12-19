@@ -3,7 +3,7 @@
 import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
 import { DiagRow } from '../../engine/run/runner';
-import { percentOf } from '../../engine/tools/diag-metrics';
+import { averageOf, percentOf } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { WitherbloomGame } from './game';
 import { runWitherbloomTests } from './tests/witherbloom.test';
@@ -36,5 +36,26 @@ export const deck = {
       unit: '%' as const,
       measure: (rows: DiagRow[]) => percentOf(rows, (row) => row[line] === 1),
     })),
+    {
+      label: 'Razaketh searched (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(rows, (row) => (row.razakethTutors as number) > 0),
+    },
+    {
+      label: 'Won after Razaketh searched (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(
+          rows,
+          (row) => row.win !== null && (row.razakethTutors as number) > 0,
+        ),
+    },
+    {
+      label: 'Razaketh searches (average a game)',
+      unit: 'n' as const,
+      measure: (rows: DiagRow[]) =>
+        averageOf(rows, (row) => row.razakethTutors as number),
+    },
   ],
 };

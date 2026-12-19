@@ -10,16 +10,34 @@
  * The rules of the cards are the engine's (engine/card-rules/). The win, combat and values come from the engine's
  * CreatureDeckGame.
  */
-import { ETERNAL_WITNESS, VALUE, WITHERBLOOM } from './cards';
+import {
+  ETERNAL_WITNESS,
+  HOARDING_BROODLORD,
+  RAZAKETH,
+  VALUE,
+  WITHERBLOOM,
+} from './cards';
 import { WIN_SCORE, buildCandidates } from './candidates';
-import { LoopLine, drainOnBattlefield, missingLoopPieces } from './loops';
+import {
+  LOOP_CREATURES,
+  LoopLine,
+  drainOnBattlefield,
+  missingLoopPieces,
+} from './loops';
+import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
-import { firstMax } from '../../engine/util/lists';
+import { firstMax, firstMin } from '../../engine/util/lists';
 
 /** How much a search wants a card the best line still needs: the first one most. */
 const MISSING_PIECE_BONUS = 100;
+/** How much a search wants a tutor creature (Razaketh, Hoarding Broodlord) while the line lacks two cards or a spell a
+ *  creature search can't find: below any missing creature piece. */
+const TUTOR_CREATURE_BONUS: Record<string, number> = {
+  [RAZAKETH]: 50,
+  [HOARDING_BROODLORD]: 45,
+};
 
 export class WitherbloomGame extends CreatureDeckGame {
   override colors = ['B', 'G'];
@@ -29,9 +47,36 @@ export class WitherbloomGame extends CreatureDeckGame {
   // ================================================================ what to find
   /** How much we want this card from a search, on top of its value: a piece the best line still needs. */
   searchBonus(card: CardDef): number {
-    const index = missingLoopPieces(this).indexOf(card.name);
-    return index < 0 ? 0 : MISSING_PIECE_BONUS - index;
+    const missing = missingLoopPieces(this);
+    const index = missing.indexOf(card.name);
+    if (index >= 0) return MISSING_PIECE_BONUS - index;
+    const needsATutor =
+      missing.length >= 2 || missing.some((name) => !C.get(name).isCreature);
+    return needsATutor ? (TUTOR_CREATURE_BONUS[card.name] ?? 0) : 0;
   }
+
+  // ================================================================ what to sacrifice
+  /** Razaketh, Disciple of Freyalise, Culling the Weak...: never a loop piece; the creature worth least. */
+  private fodderCreature(except: Permanent | null): Permanent | null {
+    const fodder = this.creatures().filter(
+      (creature) =>
+        creature !== except && !LOOP_CREATURES.has(creature.card.name),
+    );
+    return fodder.length
+      ? firstMin(fodder, (creature) => this.battlefieldValue(creature.card))
+      : null;
+  }
+
+  override creatureToSacrificeFor(source: Permanent): Permanent | null {
+    return this.fodderCreature(source);
+  }
+
+  override creatureToSacrificeForSpell(_spell: CardDef): Permanent | null {
+    return this.fodderCreature(null);
+  }
+
+  /** How many times Razaketh searched this game. */
+  razakethTutors = 0;
 
   private searchValue(card: CardDef): number {
     return this.battlefieldValue(card) + this.searchBonus(card);
@@ -133,6 +178,7 @@ export class WitherbloomGame extends CreatureDeckGame {
       squirrels: this.loopLine === 'squirrels' ? 1 : 0,
       dance: this.loopLine === 'dance' ? 1 : 0,
       swarm: this.loopLine === 'swarm' ? 1 : 0,
+      razakethTutors: this.razakethTutors,
     };
   }
 

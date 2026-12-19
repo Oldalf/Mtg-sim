@@ -14,6 +14,8 @@ export const CHORD_OF_CALLING = 'Chord of Calling';
 export const GREEN_SUNS_ZENITH = "Green Sun's Zenith";
 export const NATURES_RHYTHM = "Nature's Rhythm";
 export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
+export const RAZAKETH = 'Razaketh, the Foulblooded';
+export const HOARDING_BROODLORD = 'Hoarding Broodlord';
 
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana first, then
  *  the engines and the pieces of the loops. */
