@@ -31,7 +31,7 @@ export const deck = {
       measure: (rows: DiagRow[]) =>
         percentOf(rows, (row) => row.win !== null && row.loop === 0),
     },
-    ...(['squirrels', 'dance', 'swarm'] as const).map((line) => ({
+    ...(['squirrels', 'dance', 'swarm', 'razaketh'] as const).map((line) => ({
       label: `Won with the ${line} loop (% of games)`,
       unit: '%' as const,
       measure: (rows: DiagRow[]) => percentOf(rows, (row) => row[line] === 1),

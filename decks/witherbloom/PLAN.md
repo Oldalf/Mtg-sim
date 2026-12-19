@@ -18,7 +18,7 @@ Warren Soultrader turns each sacrifice into a Treasure; a drain (Sephiroth: neut
 - **squirrels:** Chatterfang + Soultrader.
 - **dance:** Witherbloom out, Corpse Dance in hand, a creature in the graveyard; with four creatures a round of Corpse Dance with buyback costs one mana (affinity), and the Treasure pays it.
 - **swarm:** the same with Sprout Swarm (convoke, buyback) and a Saproling.
-Razaketh is a tutor (2026-12-19): while the best line lacks a card still in the library, it sacrifices a creature that is no loop piece (`LOOP_CREATURES`) and finds it, keeping our life at 8 or more. Searches want Razaketh and Hoarding Broodlord while the line lacks two cards or a spell (so Chord of Calling finds them); Broodlord's find is the missing piece and is played from exile. No loop piece is sacrificed by any effect (Disciple of Freyalise, Culling the Weak). Not played as lines yet: Broodlord's repeatable loop (it starts with Saw in Half, item 4) and the Demonic Tutor / Beseech one-card line (also needs Saw in Half).
+Razaketh is a tutor (2026-12-19): while the best line lacks a card still in the library, it sacrifices a creature that is no loop piece (`LOOP_CREATURES`) and finds it, keeping our life at 8 or more. Searches want Razaketh and Hoarding Broodlord while the line lacks two cards or a spell (so Chord of Calling finds them); Broodlord's find is the missing piece and is played from exile. No loop piece is sacrificed by any effect (Disciple of Freyalise, Culling the Weak). Declared too (2026-12-19): with Soultrader and a Treasure engine out (Chatterfang, or Witherbloom + Sprout Swarm), a drain in hand is cast with Treasures (1 life each), or Razaketh finds it (2 life); Razaketh + Witherbloom + Sprout Swarm find and cast Soultrader first (line `razaketh`). Not played as lines yet: Broodlord's repeatable loop (it starts with Saw in Half, item 4) and the Demonic Tutor / Beseech one-card line (also needs Saw in Half).
 
 ## Simulation rules (agreed 2026-12-19, proposed, Pontus to confirm)
 
@@ -42,7 +42,7 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 ## Open
 
 - A mulligan rule (`--hands`).
-- After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it.
-- Plays the AI misses: Entomb and Corpse Dance as a combined line, Razaketh + Sprout Swarm (endless fodder) as one declared line, a drain in hand cast with the squirrels or swarm loop's Treasures, the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
+- After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it. With the drain-from-Treasures and Razaketh lines: 6.6/13.6/20.4/30.9% (the `razaketh` line wins 1.2% of games).
+- Plays the AI misses: Entomb and Corpse Dance as a combined line, the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
 - Remaining unwritten rules: the list under "Not modelled".
 - Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.

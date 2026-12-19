@@ -338,7 +338,6 @@ export function runWitherbloomTests(): boolean {
       battlefield: [
         'Razaketh, the Foulblooded',
         'Warren Soultrader',
-        'Chatterfang, Squirrel General',
         'Llanowar Elves',
       ],
       library: ['Sephiroth, Fabled SOLDIER'],
@@ -353,11 +352,7 @@ export function runWitherbloomTests(): boolean {
     check(
       'Razaketh: sacrifices the mana creature, not a loop piece',
       missingDrain.creatures().map((creature) => creature.card.name),
-      [
-        'Razaketh, the Foulblooded',
-        'Warren Soultrader',
-        'Chatterfang, Squirrel General',
-      ],
+      ['Razaketh, the Foulblooded', 'Warren Soultrader'],
     );
     const onlyLoopPieces = board({
       battlefield: [
@@ -426,6 +421,67 @@ export function runWitherbloomTests(): boolean {
       'Broodlord: the exiled drain is cast',
       broodlord.isOnBattlefield('Sephiroth, Fabled SOLDIER'),
       true,
+    );
+  }
+
+  {
+    const drainInHand = board({
+      battlefield: ['Warren Soultrader', 'Chatterfang, Squirrel General'],
+      hand: ['Sephiroth, Fabled SOLDIER'],
+    });
+    check(
+      'loop: Squirrels make the Treasures to cast Sephiroth from hand',
+      winningLine(drainInHand),
+      'squirrels',
+    );
+    const lowLife = board({
+      battlefield: ['Warren Soultrader', 'Chatterfang, Squirrel General'],
+      hand: ['Sephiroth, Fabled SOLDIER'],
+    });
+    lowLife.myLife = 3;
+    check(
+      'loop: 3 life does not pay three Treasures for Sephiroth',
+      winningLine(lowLife),
+      null,
+    );
+    const razakethFindsDrain = board({
+      battlefield: [
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        'Razaketh, the Foulblooded',
+      ],
+      library: ['Sephiroth, Fabled SOLDIER'],
+    });
+    check(
+      'loop: Razaketh sacrifices a Squirrel to find Sephiroth',
+      winningLine(razakethFindsDrain),
+      'razaketh',
+    );
+    const swarmFeedsRazaketh = board({
+      battlefield: [
+        WITHERBLOOM,
+        'Razaketh, the Foulblooded',
+        'Llanowar Elves',
+        'Elvish Mystic',
+        'Swamp',
+        'Swamp',
+        'Swamp',
+      ],
+      hand: ['Sprout Swarm'],
+      library: ['Warren Soultrader', 'Sephiroth, Fabled SOLDIER'],
+    });
+    check(
+      'loop: Razaketh + Witherbloom + Sprout Swarm find Soultrader and Sephiroth',
+      winningLine(swarmFeedsRazaketh),
+      'razaketh',
+    );
+    swarmFeedsRazaketh.library = swarmFeedsRazaketh.library.filter(
+      (card) => card.name !== 'Warren Soultrader',
+    );
+    check(
+      'loop: no Soultrader to find, no win',
+      winningLine(swarmFeedsRazaketh),
+      null,
     );
   }
 

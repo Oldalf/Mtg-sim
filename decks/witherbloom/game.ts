@@ -123,6 +123,8 @@ export class WitherbloomGame extends CreatureDeckGame {
   loopLine: LoopLine | null = null;
   /** The loop's pieces at the last win attempt: what the opponents may answer (winAttempt). */
   loopWinPieceNames: string[] = [];
+  /** The cards the last win attempt cast during the loop (a drain or Soultrader not out before). */
+  loopSpellsCastDuringWin: string[] = [];
   /** The spells we cast this turn (their names), and the turn they are of. */
   spellNamesCastThisTurn: string[] = [];
   spellNamesTurn = 0;
@@ -147,8 +149,10 @@ export class WitherbloomGame extends CreatureDeckGame {
     const castThisTurn =
       this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
     return {
-      spells: this.loopWinPieceNames.filter((name) =>
-        castThisTurn.includes(name),
+      spells: this.loopWinPieceNames.filter(
+        (name) =>
+          castThisTurn.includes(name) ||
+          this.loopSpellsCastDuringWin.includes(name),
       ),
       perms: this.loopWinPieceNames,
       abilities: this.loopWinPieceNames.slice(0, 1),
@@ -178,6 +182,7 @@ export class WitherbloomGame extends CreatureDeckGame {
       squirrels: this.loopLine === 'squirrels' ? 1 : 0,
       dance: this.loopLine === 'dance' ? 1 : 0,
       swarm: this.loopLine === 'swarm' ? 1 : 0,
+      razaketh: this.loopLine === 'razaketh' ? 1 : 0,
       razakethTutors: this.razakethTutors,
     };
   }
