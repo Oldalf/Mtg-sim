@@ -7,7 +7,8 @@
 /**
  * mana: W / U / B / R / G (one colour) / A (either of the deck's colours) / C / F (filter: pay 1,
  *       get U+B) / FGU (filter: pay 1, get G+U) / UB, GU (both colours) / "" (none)
- * etb:  untapped | tapped | catacomb (needs an Island/Swamp) | hollow (needs 2 basics)
+ * etb:  untapped | tapped | catacomb (needs an Island/Swamp) | hollow (needs 2 basics) | shock (untapped for 2 life:
+ *       GameCore.paysLifeForUntappedLand)
  */
 export interface LandInfo {
   mana: string;

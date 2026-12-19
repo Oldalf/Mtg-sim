@@ -24,8 +24,17 @@ export function landEnterTrigger(
   isGone: boolean,
 ): void {
   if (land.land?.scry && !isGone) game.scry(1);
+  if (land.land?.etb === 'shock' && !land.tapped && !isGone) {
+    game.loseLife(SHOCK_LAND_LIFE);
+    game.say(
+      `  ${land.card.name}: pay ${SHOCK_LAND_LIFE} life, it enters untapped`,
+    );
+  }
   if (startsYourEngines(land.card) && !isGone) startYourEngines(game);
 }
+
+/** The life a shock land (Stomping Ground) takes to enter untapped. */
+const SHOCK_LAND_LIFE = 2;
 
 const BASIC_OF: Record<string, string> = {
   W: 'Plains',
@@ -57,6 +66,7 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   const landInfo = (card.land ?? card.mdfcLand)!;
   const etbRule = landInfo.etb ?? 'untapped';
   if (etbRule === 'tapped') return true;
+  if (etbRule === 'shock') return !game.paysLifeForUntappedLand(card);
   const flag = (land: LandInfo | null, landType: string) =>
     !!(land && (land as unknown as Record<string, boolean>)[landType]);
   const lands = game.landsOnBattlefield();
@@ -197,7 +207,7 @@ function landEntersTapped(game: GameCore, land: CardDef): boolean {
 }
 
 /** Would a land that enters untapped let us cast a spell we want this turn? (Then a tapped land is bad.) */
-function needsManaThisTurn(game: GameCore): boolean {
+export function needsManaThisTurn(game: GameCore): boolean {
   const manaAvailable =
     game.battlefield.filter(
       (permanent) => !permanent.tapped && game.manaSourceKind(permanent),
@@ -394,7 +404,12 @@ function crackFetchLand(
   });
   game.onLandEnter(new Permanent(fetch, fetchInfo), true);
   if (found) {
-    const permanent = new Permanent(found, found.land, false);
+    // (a fetched shock land still asks for its 2 life)
+    const permanent = new Permanent(
+      found,
+      found.land,
+      found.land?.etb === 'shock' && game.entersTapped(found),
+    );
     permanent.sick = false;
     game.putOntoBattlefield(permanent);
     game.onLandEnter(permanent, false);

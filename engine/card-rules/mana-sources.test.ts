@@ -242,6 +242,40 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    const tapped = fiveColourGame();
+    tapped.hand = [C.get('Stomping Ground')];
+    tapped.playLand();
+    const untapped = fiveColourGame();
+    untapped.hand = [C.get('Stomping Ground')];
+    untapped.paysLifeForUntappedLand = () => true;
+    untapped.playLand();
+    check(
+      'Stomping Ground: tapped when its mana is not wanted; untapped for 2 life when the deck pays',
+      [
+        [tapped.battlefield[0]?.tapped, tapped.myLife],
+        [untapped.battlefield[0]?.tapped, untapped.myLife],
+      ],
+      [
+        [true, 40],
+        [false, 38],
+      ],
+    );
+  }
+
+  {
+    const game = fiveColourGame();
+    const vein = putOnBattlefield(game, 'Crystal Vein');
+    const ability = rulesOf(vein.card)!.activatedAbilities![0];
+    const made = ability.manaMade!(game, vein);
+    game.activateAbility(vein, ability.name);
+    check(
+      'Crystal Vein: {T}, sacrifice it for {C}{C}',
+      [made, game.pool.C, names(game.graveyard)],
+      [{ C: 2 }, 2, ['Crystal Vein']],
+    );
+  }
+
+  {
     const game = fiveColourGame();
     const amber = putOnBattlefield(game, 'Mox Amber');
     const alone = game.manaSourceKind(amber);

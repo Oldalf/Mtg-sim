@@ -220,6 +220,7 @@ import {
 import {
   entersTappedByItsText,
   landEnterTrigger,
+  needsManaThisTurn,
   playBestLand,
 } from './land-play';
 import {
@@ -262,6 +263,8 @@ interface Snap {
   spent: number;
 }
 /** The steps of a turn the engine tells apart (untap has no step: nothing happens in it; cleanup is part of endTurn). */
+/** A shock land's 2 life is paid only above this much life. */
+const LEAST_LIFE_TO_PAY_FOR_SHOCK_LAND = 5;
 /** A creature card in a graveyard: ours (slot null) or opponent `slot`'s (a pod). */
 export interface GraveyardCreatureCard {
   card: CardDef;
@@ -2920,6 +2923,13 @@ export abstract class GameCore<S = unknown> {
    *  more basic lands). Evaluate it before the land is on the battlefield; a land in hand doesn't count itself. */
   entersTapped(card: CardDef): boolean {
     return entersTappedByItsText(this, card);
+  }
+  /** A shock land (Stomping Ground): do we pay 2 life for it to enter untapped? Default: when its mana lets us cast
+   *  a spell we want this turn, with life to spare. */
+  paysLifeForUntappedLand(_card: CardDef): boolean {
+    return (
+      this.myLife > LEAST_LIFE_TO_PAY_FOR_SHOCK_LAND && needsManaThisTurn(this)
+    );
   }
 
   /** Plays the best lands from hand, as many as our land drops allow. */

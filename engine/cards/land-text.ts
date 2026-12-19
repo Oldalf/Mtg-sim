@@ -48,9 +48,12 @@ function manaKind(oracle: string, typeLine: string): string {
   return 'C';
 }
 
-/** "tapped" or "untapped", or "reveal:forest,plains" for snarls: "As this land enters, you may reveal a Forest or Plains
- *  card from your hand. If you don't, it enters tapped". */
+/** "tapped" or "untapped", "shock" for "As this land enters, you may pay 2 life. If you don't, it enters tapped", or
+ *  "reveal:forest,plains" for snarls: "As this land enters, you may reveal a Forest or Plains card from your hand. If
+ *  you don't, it enters tapped". */
 function entersTappedRule(oracle: string): string {
+  if (/you may pay 2 life\. if you don't, it enters tapped/i.test(oracle))
+    return 'shock';
   const reveal = /you may reveal an? (\w+) or (\w+) card from your hand/i.exec(
     oracle,
   );

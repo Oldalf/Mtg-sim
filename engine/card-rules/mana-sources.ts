@@ -420,6 +420,22 @@ export const MANA_SOURCES: CardRules[] = [
     },
   },
   {
+    // {T}, sacrifice it: {C}{C} (its plain {T}: {C} comes from its land text). Tried like a ritual (planner.ts).
+    names: ['Crystal Vein'],
+    activatedAbilities: [
+      {
+        name: 'sacrifice for mana',
+        tapsIt: true,
+        manaMade: () => ({ C: 2 }),
+        resolve(game, vein) {
+          game.sacrifice(vein);
+          game.pool.C += 2;
+          game.say(vein.card, 'is sacrificed for {C}{C}');
+        },
+      },
+    ],
+  },
+  {
     // {T}, sacrifice a Forest: three mana in any combination of {R} and/or {G}. Tried like a ritual (planner.ts):
     // used only when its mana lets us cast something better.
     names: ['Orcish Lumberjack'],
