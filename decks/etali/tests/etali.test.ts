@@ -721,14 +721,9 @@ export function runEtaliTests(): boolean {
       [true, true, 'food chain'],
     );
     check(
-      'The loop names what can be answered: Etali, Food Chain and Squee',
+      'The loop can be answered only by removing Food Chain (Etali and Squee are cast again)',
       game.winAttempt(),
-      {
-        spells: [ETALI],
-        perms: [FOOD_CHAIN, SQUEE],
-        abilities: [FOOD_CHAIN],
-        backup: 0,
-      },
+      { spells: [], perms: [FOOD_CHAIN], abilities: [], backup: 0 },
     );
     game.podWinStopped();
     check(

@@ -524,8 +524,9 @@ export class EtaliGame extends CreatureDeckGame {
     return true;
   }
 
-  /** A pod: the others answer the Food Chain loop by countering Etali or removing Food Chain or Squee, and the
-   *  Dualcaster loop by countering the clone spell or Dualcaster Mage, or removing Dualcaster Mage before its trigger
+  /** A pod: the others answer the Food Chain loop only by removing Food Chain (Squee's endless creature mana is made
+   *  first: a countered Etali is cast again from the command zone, a removed Squee again from the graveyard, exile or
+   *  hand, and a countered activation is followed by the next), and the Dualcaster loop by countering the clone spell or Dualcaster Mage, or removing Dualcaster Mage before its trigger
    *  copies the spell (the copy loses its target). */
   override winAttempt(): WinAttempt | null {
     if (!this.declaredLoop) return null;
@@ -544,12 +545,7 @@ export class EtaliGame extends CreatureDeckGame {
         backup,
       };
     }
-    return {
-      spells: [ETALI],
-      perms: [FOOD_CHAIN, SQUEE],
-      abilities: [FOOD_CHAIN],
-      backup,
-    };
+    return { spells: [], perms: [FOOD_CHAIN], abilities: [], backup };
   }
 
   override podWinStopped(): void {
