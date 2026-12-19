@@ -47,15 +47,20 @@ export abstract class CreatureDeckGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ the win
-  /** config.win_dead opponents dead, or (when the deck sets config.win_damage) that much damage dealt in total. */
+  /** config.win_dead opponents dead (no life, no library or 10 poison), or (when the deck sets config.win_damage) that much damage dealt in total. */
   hasWon(): boolean {
     return this.isWinningPosition(this.life, this.damageDealt);
   }
 
   private isWinningPosition(life: number[], damageDealt: number): boolean {
     return (
-      life.filter((lifeLeft) => lifeLeft <= 0).length >=
-        (this.config.win_dead as number) || damageDealt >= this.winDamage()
+      life.filter(
+        (lifeLeft, slot) =>
+          lifeLeft <= 0 ||
+          this.opponentLibrarySizes[slot] <= 0 ||
+          this.poison[slot] >= 10,
+      ).length >= (this.config.win_dead as number) ||
+      damageDealt >= this.winDamage()
     );
   }
 

@@ -1,16 +1,30 @@
 /**
  * Hasty token copies of a creature of ours that leave at the next end step: the red clone spells
- * (dualcaster-and-clone-spells.ts), Jaxis, the Troublemaker and Rionya, Fire Dancer. A copy of a legendary creature
+ * (dualcaster-and-clone-spells.ts), Jaxis, the Troublemaker, Rionya, Fire Dancer and Chandra, Flameshaper's +1. A copy of a legendary creature
  * enters (its enter trigger runs: a copy of Etali exiles and casts again) and the legend rule puts it away at once; we
  * keep the original. The engine has no general legend rule, so these cards apply it to their own copies.
  */
 import { CardDef, makeTokenCopy } from '../cards/cards';
+import type { Answer } from '../game/answers';
+import { playThisTurnTerms } from '../game/playable-exile';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import { rulesOf } from './card-rules';
 import type { CardRules } from './card-rules';
 
 export const JAXIS = 'Jaxis, the Troublemaker';
 export const RIONYA = 'Rionya, Fire Dancer';
+export const CHANDRA_FLAMESHAPER = 'Chandra, Flameshaper';
+
+const CARDS_EXILED_BY_CHANDRA = 3;
+
+/** Chandra, Flameshaper's -4: 8 damage divided among creatures and planeswalkers (a pod only). */
+const EIGHT_DAMAGE_DIVIDED: Answer = {
+  kind: 'removal',
+  instant: false,
+  hits: ['creature', 'planeswalker'],
+  how: 'destroy',
+};
 
 /** Makes `count` hasty token copies of the target, which leave at the next end step (the source's atNextEndStep runs
  *  removeHastyCopies). Returns how many were put away at once by the legend rule (all or none). */
@@ -89,6 +103,61 @@ export const HASTY_TOKEN_COPIERS: CardRules[] = [
         target,
         1 + game.instantsAndSorceriesCastThisTurn,
       );
+    },
+    atNextEndStep(game, copy) {
+      removeHastyCopies(game, copy);
+    },
+  },
+  {
+    names: [CHANDRA_FLAMESHAPER],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the -4 destroys up to two of the opponents' creatures or planeswalkers (8
+    // damage divided), and the other players don't attack her.
+    startingLoyalty: 6,
+    activatedAbilities: [
+      {
+        // add {R}{R}{R}; exile the top three cards, and we may play one of them this turn
+        name: '+2',
+        loyalty: 2,
+        resolve(game, chandra) {
+          game.pool.R += 3;
+          game.say(chandra.card, '+2: adds {R}{R}{R}');
+          const exiled = game.takeTopCardsOfLibrary(CARDS_EXILED_BY_CHANDRA);
+          const chosen = game.cardToPlayOfExiled(exiled);
+          // (cards of a name are one object: take out the chosen one by its place)
+          if (chosen) exiled.splice(exiled.indexOf(chosen), 1);
+          game.putCards(exiled, 'exile');
+          if (chosen)
+            game.exileAsPlayable(
+              [chosen],
+              playThisTurnTerms(chandra.card.name),
+            );
+        },
+      },
+      {
+        // a hasty token copy of a creature of ours, sacrificed at the next end step
+        name: '+1',
+        loyalty: 1,
+        canActivate: (game, chandra) =>
+          game.creatureToMakeTokenCopyOf(chandra) !== null,
+        resolve(game, chandra) {
+          const target = game.creatureToMakeTokenCopyOf(chandra)!;
+          makeHastyCopiesUntilEndStep(game, chandra.card, target);
+        },
+      },
+      {
+        name: '-4',
+        loyalty: -4,
+        resolve(game, chandra) {
+          game.podSnipeUpTo(EIGHT_DAMAGE_DIVIDED, chandra.card.name, 2, 0);
+        },
+      },
+    ],
+    // a copy whose enter trigger runs (any time), or a hasty attacker before combat; else the mana and a card
+    chooseLoyaltyAbility(game, chandra) {
+      const target = game.creatureToMakeTokenCopyOf(chandra);
+      const isCopyWorthIt =
+        !!target && (!!rulesOf(target.card)?.onEnter || game.step === 'main1');
+      return isCopyWorthIt ? '+1' : '+2';
     },
     atNextEndStep(game, copy) {
       removeHastyCopies(game, copy);

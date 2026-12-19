@@ -375,6 +375,13 @@ export class EtaliGame extends CreatureDeckGame {
       : super.creatureToMakeTokenCopyOf(source);
   }
 
+  /** Cursed Mirror copies Etali (another enter trigger), else the engine's pick. */
+  override creatureForCursedMirrorToCopy(mirror: Permanent): Permanent | null {
+    return (
+      this.findPermanent(ETALI) ?? super.creatureForCursedMirrorToCopy(mirror)
+    );
+  }
+
   /** The Food Chain line's pieces we hold neither on the battlefield nor in hand. */
   private missingFoodChainPieces(): ((card: CardDef) => boolean)[] {
     return COMBO_PIECES.filter((name) => !this.hasPiece(name)).map(
@@ -409,6 +416,8 @@ export class EtaliGame extends CreatureDeckGame {
   /** Food Chain, Squee and Etali: Etali enters endlessly, each time exiling a card from every library, until none
    *  has a card left. The opponents are out (a library exiled to nothing loses at the next draw, as with a mill). */
   goForTheLoop(): boolean {
+    // (the opponents already out: nothing left to win, and declaring it again would never end)
+    if (!this.life.some((_, slot) => this.isOpponentAlive(slot))) return false;
     if (!hasFoodChainSqueeLoop(this)) return false;
     if (!this.isOnBattlefield(SQUEE) && !this.castSqueeForTheLoop())
       return false;

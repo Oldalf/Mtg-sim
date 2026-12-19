@@ -1,5 +1,5 @@
 /**
- * Copy effects: Aurora Shifter becomes a copy of another creature (Permanent.copyOf, GameCore.becomeCopy), Slick
+ * Copy effects: Cursed Mirror and Aurora Shifter become copies of a creature (Permanent.copyOf, GameCore.becomeCopy), Slick
  * Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
  * another creature (Permanent.textBoxOf, GameCore.exchangeTextBoxes).
  */
@@ -38,7 +38,34 @@ function enterAsACopy(game: GameCore, clone: Permanent): void {
   }
 }
 
+export const CURSED_MIRROR = 'Cursed Mirror';
+
 export const COPIES: CardRules[] = [
+  {
+    // As it enters it may become a copy of a creature until end of turn, with haste: the copied card's enter trigger
+    // runs for it, and a copy of a legendary creature of ours goes at once (the legend rule: we keep the original).
+    // Its {T}: Add {R} is in the ROCKS table.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only creatures of ours with an enter trigger are copied; a nonlegendary copy
+    // gets the trigger but is not a creature (it doesn't attack) and still taps for {R}; it is itself again at the
+    // end step.
+    names: [CURSED_MIRROR],
+    onEnter(game, mirror) {
+      const original = game.creatureForCursedMirrorToCopy(mirror);
+      if (!original) return;
+      game.becomeCopy(mirror, original.card);
+      rulesOf(original.card)?.onEnter?.(game, mirror);
+      if (original.card.types.has('legendary')) {
+        game.say('  the legend rule: the copy of', original.card, 'goes');
+        game.dies(mirror);
+        return;
+      }
+      game.atBeginningOfNextEndStep(mirror.card, mirror.card);
+    },
+    atNextEndStep(game, mirrorCard) {
+      for (const permanent of game.battlefield)
+        if (permanent.card === mirrorCard) permanent.copyOf = null;
+    },
+  },
   {
     // CHECK WHEN ANOTHER DECK PLAYS IT: only the copied card's enter trigger is used, and only for a creature of ours
     // (never an opponent's, nor a nonland permanent: Clever Impersonator copies creatures only); the copy keeps its

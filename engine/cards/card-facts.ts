@@ -195,6 +195,8 @@ export const ROCKS: Record<string, string> = {
   "Commander's Sphere": 'A',
   'Chromatic Lantern': 'A',
   'Pristine Talisman': 'C',
+  // {T}: Add {R} (its copy effect: card-rules/copies.ts)
+  'Cursed Mirror': 'R',
   // {T}: {C}{C}{C}, it doesn't untap (its rule, card-rules/mana-sources.ts): in this table so the engine does not read
   // its text as one {C}
   'Grim Monolith': 'C3',
