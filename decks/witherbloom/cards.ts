@@ -2,6 +2,18 @@
 import * as C from '../../engine/cards/cards';
 
 export const WITHERBLOOM = 'Witherbloom, the Balancer';
+export const WARREN_SOULTRADER = 'Warren Soultrader';
+export const CHATTERFANG = 'Chatterfang, Squirrel General';
+export const SEPHIROTH = 'Sephiroth, Fabled SOLDIER';
+export const MARIONETTE_APPRENTICE = 'Marionette Apprentice';
+export const ETERNAL_WITNESS = 'Eternal Witness';
+export const CORPSE_DANCE = 'Corpse Dance';
+export const SPROUT_SWARM = 'Sprout Swarm';
+export const ENTOMB = 'Entomb';
+export const CHORD_OF_CALLING = 'Chord of Calling';
+export const GREEN_SUNS_ZENITH = "Green Sun's Zenith";
+export const NATURES_RHYTHM = "Nature's Rhythm";
+export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana first, then
  *  the engines and the pieces of the loops. */
@@ -23,11 +35,11 @@ export const VALUE: Record<string, number> = {
   'Shang-Chi, Master of Kung Fu': 74,
   'The Cabbage Merchant': 70,
   'Orcish Bowmasters': 70,
-  'Warren Soultrader': 80,
-  'Chatterfang, Squirrel General': 80,
+  [WARREN_SOULTRADER]: 92,
+  [CHATTERFANG]: 90,
   'Yawgmoth, Thran Physician': 76,
-  'Marionette Apprentice': 74,
-  'Sephiroth, Fabled SOLDIER': 74,
+  [MARIONETTE_APPRENTICE]: 86,
+  [SEPHIROTH]: 88,
   'Razaketh, the Foulblooded': 76,
   'Hoarding Broodlord': 76,
   'Eternal Witness': 60,
@@ -36,9 +48,17 @@ export const VALUE: Record<string, number> = {
   'Lurking Predators': 50,
 };
 
-/** Cards never cast in a goldfish game: removal, protection and stax (no targets, and they would cost mana for
- *  nothing). Rules for the loop cards come with the loops. */
+/** Cards never cast in a goldfish game: the loops' spells (the win looks for them in hand), removal, protection and
+ *  stax (no targets), and the spells whose rules are not written yet. */
 export const HOLD = new Set<string>([
+  CORPSE_DANCE,
+  SPROUT_SWARM,
+  'Crop Rotation',
+  "Yawgmoth's Will",
+  'Life',
+  "Praetor's Grasp",
+  'Last March of the Ents',
+  'Stinging Study',
   'Abrupt Decay',
   'Deadly Rollick',
   'Dismember',

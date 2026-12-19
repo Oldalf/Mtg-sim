@@ -5,6 +5,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { WitherbloomGame } from '../game';
 import { WITHERBLOOM } from '../cards';
+import { winningLine } from '../loops';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -186,6 +187,143 @@ export function runWitherbloomTests(): boolean {
       'Entomb: a card went from the library to the graveyard',
       game.graveyard.length,
       2,
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Sephiroth, Fabled SOLDIER', 'Eternal Witness'],
+    });
+    const witness = game.findPermanent('Eternal Witness')!;
+    game.sacrifice(witness);
+    check(
+      'Sephiroth: a creature dying drains an opponent for 1 and gains 1',
+      [game.life.reduce((sum, life) => sum + life, 0), game.myLife],
+      [119, 41],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Yawgmoth, Thran Physician', 'Eternal Witness'],
+      library: ['Entomb'],
+    });
+    const yawgmoth = game.findPermanent('Yawgmoth, Thran Physician')!;
+    game.activateAbility(yawgmoth, 'draw');
+    check(
+      'Yawgmoth: pay 1 life, sacrifice another creature, draw a card',
+      [game.myLife, game.hand.map((card) => card.name)],
+      [39, ['Entomb']],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Razaketh, the Foulblooded', 'Eternal Witness'],
+      library: ['Demonic Tutor'],
+    });
+    const razaketh = game.findPermanent('Razaketh, the Foulblooded')!;
+    game.activateAbility(razaketh, 'tutor');
+    check(
+      'Razaketh: pay 2 life, sacrifice another creature, search for a card',
+      [game.myLife, game.hand.length],
+      [38, 1],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Forest', 'Forest', 'Forest', 'Forest', 'Forest'],
+      hand: ['Sprout Swarm'],
+    });
+    game.castInstantOrSorceryWithBuyback(game.hand[0]);
+    check(
+      'Sprout Swarm with buyback: a Saproling, and the card back in hand',
+      [
+        game.battlefield
+          .filter((permanent) => permanent.isCreature)
+          .map((permanent) => permanent.card.name),
+        game.hand.map((card) => card.name),
+      ],
+      [['Saproling'], ['Sprout Swarm']],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Swamp', 'Swamp', 'Swamp', 'Swamp'],
+      hand: ['Beseech the Queen'],
+      library: ['Hoarding Broodlord', 'Warren Soultrader'],
+    });
+    game.castInstantOrSorcery(game.hand[0], false, new C.Cost(0, 0, 3));
+    check(
+      'Beseech the Queen: finds a card with mana value at most the lands (Soultrader 3, not the 8-drop)',
+      game.hand.map((card) => card.name),
+      ['Warren Soultrader'],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: ['Swamp', 'Swamp'],
+      library: ['Hoarding Broodlord', 'Entomb'],
+    });
+    game.enter(C.get('Hoarding Broodlord'));
+    check(
+      'Hoarding Broodlord: a card is exiled that we may play',
+      game.entriesPlayableFromExile().length,
+      1,
+    );
+  }
+
+  {
+    const squirrels = board({
+      battlefield: [
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        'Sephiroth, Fabled SOLDIER',
+      ],
+    });
+    check(
+      'loop: Chatterfang + Soultrader + Sephiroth win',
+      winningLine(squirrels),
+      'squirrels',
+    );
+    const noDrain = board({
+      battlefield: ['Warren Soultrader', 'Chatterfang, Squirrel General'],
+    });
+    check('loop: no drain, no win', winningLine(noDrain), null);
+    const dance = board({
+      battlefield: [
+        WITHERBLOOM,
+        'Warren Soultrader',
+        'Sephiroth, Fabled SOLDIER',
+        'Llanowar Elves',
+        'Swamp',
+      ],
+      hand: ['Corpse Dance'],
+      graveyard: ['Eternal Witness'],
+    });
+    check(
+      'loop: Corpse Dance with four creatures out costs one mana: win',
+      winningLine(dance),
+      'dance',
+    );
+    const tooExpensive = board({
+      battlefield: [
+        WITHERBLOOM,
+        'Warren Soultrader',
+        'Sephiroth, Fabled SOLDIER',
+        'Swamp',
+        'Swamp',
+      ],
+      hand: ['Corpse Dance'],
+      graveyard: ['Eternal Witness'],
+    });
+    check(
+      'loop: three creatures leave a round costing two: no win',
+      winningLine(tooExpensive),
+      null,
     );
   }
 

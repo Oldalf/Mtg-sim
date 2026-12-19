@@ -134,3 +134,6 @@ export const SHARD = new CardDef('Shard', {
   type_line: 'Token Enchantment — Shard',
   token: true,
 } as CardData);
+
+/** A 1/1 green Saproling (Sprout Swarm). */
+export const SAPROLING = makeToken('Saproling', 1, 1, 'green');

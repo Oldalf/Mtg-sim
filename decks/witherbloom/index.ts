@@ -11,6 +11,7 @@ export const deck = {
   dir: path.join(ROOT, 'decks', 'witherbloom'),
   defaultList: 'decklist.txt',
   tests: runWitherbloomTests,
+  regress: { lists: ['decklist.txt'] },
   config: CFG,
   settingDescriptions: SETTING_DESCRIPTIONS,
   // a pod: every other player must be dead

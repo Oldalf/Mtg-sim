@@ -733,10 +733,23 @@ export abstract class GameCore<S = unknown> {
    *  is one of them. CHECK WHEN ANOTHER DECK PLAYS IT: a convoking creature pays for one mana of its colour, not
    *  only generic mana (not modelled: colour pips are paid with mana), and Lethal Scheme's connive is not either. */
   convokersFor(card: CardDef): Permanent[] {
-    if (!card.keywords.has('convoke')) return [];
+    if (!card.keywords.has('convoke') && !this.isConvokedFromBroodlord(card))
+      return [];
     return this.creatures().filter(
       (creature) =>
         !creature.tapped && this.manaSourceKind(creature, false) === null,
+    );
+  }
+
+  /** "Spells you cast from exile have convoke" (Hoarding Broodlord on our battlefield): a card we may play from the
+   *  playable exile because of it. */
+  private isConvokedFromBroodlord(card: CardDef): boolean {
+    if (!this.playableExile.length) return false; // (effectiveCost is hot)
+    return (
+      this.isOnBattlefield('Hoarding Broodlord') &&
+      this.entriesPlayableFromExile().some(
+        (entry) => entry.card === card && entry.source === 'Hoarding Broodlord',
+      )
     );
   }
 

@@ -3,22 +3,140 @@
  *
  * Files:
  *   cards.ts       card names, values, the cards held back
- *   game.ts        this file: WitherbloomGame
+ *   game.ts        this file: WitherbloomGame and its choices (what to search for, what to entomb, the win attempt)
  *   candidates.ts  everything the AI may do now, with a score each
+ *   loops.ts       the win: three infinite lines of Warren Soultrader and a drain
  *
  * The rules of the cards are the engine's (engine/card-rules/). The win, combat and values come from the engine's
  * CreatureDeckGame.
  */
-import { VALUE } from './cards';
-import { buildCandidates } from './candidates';
-import { Candidate } from '../../engine/game/game-types';
+import { ETERNAL_WITNESS, VALUE, WITHERBLOOM } from './cards';
+import { WIN_SCORE, buildCandidates } from './candidates';
+import { LoopLine, drainOnBattlefield, missingLoopPieces } from './loops';
+import { CardDef } from '../../engine/cards/cards';
+import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
+import { firstMax } from '../../engine/util/lists';
+
+/** How much a search wants a card the best line still needs: the first one most. */
+const MISSING_PIECE_BONUS = 100;
 
 export class WitherbloomGame extends CreatureDeckGame {
   override colors = ['B', 'G'];
   readonly values = VALUE;
+  override readonly podComboPieces: string[] = [];
+
+  // ================================================================ what to find
+  /** How much we want this card from a search, on top of its value: a piece the best line still needs. */
+  searchBonus(card: CardDef): number {
+    const index = missingLoopPieces(this).indexOf(card.name);
+    return index < 0 ? 0 : MISSING_PIECE_BONUS - index;
+  }
+
+  private searchValue(card: CardDef): number {
+    return this.battlefieldValue(card) + this.searchBonus(card);
+  }
+
+  /** Chord of Calling, Green Sun's Zenith, Finale of Devastation, Nature's Rhythm: the missing piece, else the
+   *  creature worth most. */
+  override cardToPutOntoBattlefieldFromLibrary(
+    candidates: CardDef[],
+    _source: CardDef,
+  ): CardDef {
+    return firstMax(candidates, (card) => this.searchValue(card));
+  }
+
+  /** Demonic Tutor, Vampiric Tutor, Beseech the Queen, Razaketh: the missing piece, if the search may find it. */
+  override tutorTarget(
+    allowed: (card: CardDef) => boolean,
+    toTop: boolean,
+    spent: string | null = null,
+    rampOk = false,
+  ): CardDef | null {
+    const wanted = this.library.filter(
+      (card) => allowed(card) && this.searchBonus(card) > 0,
+    );
+    return wanted.length
+      ? firstMax(wanted, (card) => this.searchBonus(card))
+      : super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** Entomb and Lively Dirge: a creature for Corpse Dance to bring back and Soultrader to sacrifice (Eternal Witness
+   *  gets Entomb back), else a piece of the win. */
+  override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
+    const witness = candidates.find((card) => card.name === ETERNAL_WITNESS);
+    if (witness) return witness;
+    const creatures = candidates.filter((card) => card.isCreature);
+    return creatures.length
+      ? firstMax(creatures, (card) => -card.manaValue)
+      : super.cardToPutInGraveyard(candidates);
+  }
+
+  // ================================================================ the win and the pod
+  /** Did a loop win the game (not combat)? */
+  wonWithLoop = false;
+  loopLine: LoopLine | null = null;
+  /** The loop's pieces at the last win attempt: what the opponents may answer (winAttempt). */
+  loopWinPieceNames: string[] = [];
+  /** The spells we cast this turn (their names), and the turn they are of. */
+  spellNamesCastThisTurn: string[] = [];
+  spellNamesTurn = 0;
+
+  override weCastSpell(card: CardDef): void {
+    if (this.spellNamesTurn !== this.turn) {
+      this.spellNamesTurn = this.turn;
+      this.spellNamesCastThisTurn = [];
+    }
+    this.spellNamesCastThisTurn.push(card.name);
+    super.weCastSpell(card);
+  }
+
+  /** The win needs Soultrader, the drain and Chatterfang or Witherbloom (removal answers them; a counterspell meets
+   *  those cast this turn) and Soultrader's ability (an ability counter). Our backup: the counterspells in hand. */
+  override winAttempt(): WinAttempt | null {
+    if (!this.loopWinPieceNames.length) return null;
+    const backup = this.hand.filter((card) => {
+      const answer = this.answer(card);
+      return answer?.kind === 'counter' && this.canCastAnswer(card);
+    }).length;
+    const castThisTurn =
+      this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
+    return {
+      spells: this.loopWinPieceNames.filter((name) =>
+        castThisTurn.includes(name),
+      ),
+      perms: this.loopWinPieceNames,
+      abilities: this.loopWinPieceNames.slice(0, 1),
+      backup,
+    };
+  }
+
+  /** The others' view of how close we are: the creatures on the board, a drain out, Soultrader out, the commander. */
+  override podClose(): number {
+    let close = super.podClose();
+    if (this.isOnBattlefield('Warren Soultrader')) close += 0.2;
+    if (drainOnBattlefield(this)) close += 0.2;
+    if (this.isOnBattlefield(WITHERBLOOM)) close += 0.1;
+    return Math.min(1, close);
+  }
+
+  /** The win is tried before the planner compares plays: its look-ahead games skip it. */
+  override plan(options: number[], main2: boolean): number {
+    const candidates = this.orderedCandidates(main2);
+    const win = options.find((i) => candidates[i].score === WIN_SCORE);
+    return win ?? super.plan(options, main2);
+  }
+
+  override diag(): Record<string, number | null> {
+    return { loop: this.wonWithLoop ? 1 : 0 };
+  }
 
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
+  }
+
+  /** The commander on the battlefield, if it is out. */
+  commanderPermanent(): Permanent | null {
+    return this.findPermanent(WITHERBLOOM);
   }
 }

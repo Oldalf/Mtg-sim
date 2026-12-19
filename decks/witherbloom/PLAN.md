@@ -1,0 +1,38 @@
+# Witherbloom (Witherbloom, the Balancer): deck plan
+
+Golgari midrange, cEDH (bracket 5), Pontus's own deck (list: Archidekt 28866589 "Witherboom", 2026-12-06; the primer behind it: Moxfield "Witherbloom Midrange; Deliverance", a Breach the Bay 2 winner). The full source notes are in `witherbloom-primer.md`. Run it with `npm run sim -- witherbloom`.
+
+## Files
+
+- `index.ts`, `config.ts`: registration (`regress` on `decklist.txt`), the settings (`max_turn` 10).
+- `cards.ts`: card names, `VALUE`, `HOLD` (never cast in a goldfish game, and spells whose rules are not written yet).
+- `game.ts`: `WitherbloomGame`: what a search looks for (the cards the best line still needs), what Entomb and Lively Dirge put into the graveyard, the pod's win attempt.
+- `candidates.ts`: what the AI may do now (commander, hand cards, X searches with convoke and affinity, tutors, Entomb for Corpse Dance).
+- `loops.ts`: the win: three infinite lines, declared when their pieces are out.
+- `tests/witherbloom.test.ts`: one check per rule.
+- Engine rules written for it: affinity for creatures (`Facts.AFFINITY_FOR_CREATURES`, the commander's own and for our spells: `cost-and-mana.ts`), convoke (`GameCore.convokersFor`), buyback (`castInstantOrSorceryWithBuyback`), `engine/card-rules/graveyard-spells.ts` (Corpse Dance, Entomb, Lively Dirge) and `sacrifice-engines.ts` (Yawgmoth, Razaketh, Sephiroth, Sprout Swarm, Hoarding Broodlord, Beseech the Queen).
+
+## How the deck wins (primer, 2026-12-19; Pontus has not corrected it yet)
+
+Warren Soultrader turns each sacrifice into a Treasure; a drain (Sephiroth: neutral on life, or Marionette Apprentice: two per life) kills the table.
+- **squirrels:** Chatterfang + Soultrader.
+- **dance:** Witherbloom out, Corpse Dance in hand, a creature in the graveyard; with four creatures a round of Corpse Dance with buyback costs one mana (affinity), and the Treasure pays it.
+- **swarm:** the same with Sprout Swarm (convoke, buyback) and a Saproling.
+The primer's other lines (Hoarding Broodlord's tutor loop, the Demonic Tutor / Beseech one-card line, Razaketh as the tutor engine) are not played as lines: the engine rules exist, the AI does not plan with them yet.
+
+## Simulation rules (agreed 2026-12-19, proposed, Pontus to confirm)
+
+- 3 goldfish opponents at 40 life; win when all are dead by turn 10. Second number: the first opponent dead.
+- A line is declared when its pieces are out (no step-by-step play); damage goes through `damageOpponent`.
+- **Not modelled:** Yawgmoth's -1/-1 counter and proliferate, Sephiroth's enter/attack sacrifice and flip, Lethal Scheme's connive, convoke paying coloured pips (generic only), Lively Dirge's mode choice (the deck must pass the mode and cost), Saw in Half, Life // Death, Yawgmoth's Will, Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators (rules exist, untested here), Allosaurus Shepherd, the stax pieces (held), the one-card Demonic Tutor line. Beseech the Queen's {2/B} costs are read as {6}: the deck offers {B}{B}{B} when cheaper.
+
+## First results (2026-12-19, 3,000 games, decklist.txt)
+
+Win by turn 6 / 7 / 8 / 10: 6.1 / 12.2 / 17.9 / 26.7%. First opponent dead by turn 10: 73.1%. Many wins are still creature damage, not loops: the loops need `diagMetrics` to say how many.
+
+## Open
+
+- A `diagMetrics` entry for the share of wins by line, and a mulligan rule (`--hands`).
+- Plays the AI misses: Entomb and Corpse Dance as a combined line, Razaketh as a tutor engine (the strongest line in the primer), the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
+- Remaining unwritten rules: the list under "Not modelled".
+- Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.

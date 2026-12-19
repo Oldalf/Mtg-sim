@@ -1,7 +1,16 @@
 /** Everything Witherbloom's AI may do now, with a score each (higher first). */
-import { HOLD } from './cards';
+import {
+  CHORD_OF_CALLING,
+  CORPSE_DANCE,
+  ENTOMB,
+  FINALE_OF_DEVASTATION,
+  GREEN_SUNS_ZENITH,
+  HOLD,
+  NATURES_RHYTHM,
+} from './cards';
 import type { WitherbloomGame } from './game';
-import { Cost, CardDef } from '../../engine/cards/cards';
+import { goForTheWin, winningLine } from './loops';
+import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 
 type AddCandidate = (
@@ -11,6 +20,24 @@ type AddCandidate = (
   action: () => boolean,
   rock?: CardDef,
 ) => void;
+
+/** The win comes before everything else. */
+export const WIN_SCORE = 99;
+/** Searches with X that put a creature onto the battlefield: whether they find green ones only, and the score. */
+const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
+  [CHORD_OF_CALLING]: { isGreenOnly: false, score: 76 },
+  [GREEN_SUNS_ZENITH]: { isGreenOnly: true, score: 72 },
+  [NATURES_RHYTHM]: { isGreenOnly: false, score: 70 },
+  [FINALE_OF_DEVASTATION]: { isGreenOnly: false, score: 68 },
+};
+/** Tutors to hand or top: cast when the best line still lacks a card. */
+const TUTORS_TO_HAND = new Set([
+  'Demonic Tutor',
+  'Vampiric Tutor',
+  'Beseech the Queen',
+]);
+const TUTOR_SCORE = 66;
+const ENTOMB_SCORE = 64;
 
 export function buildCandidates(
   game: WitherbloomGame,
@@ -27,23 +54,96 @@ export function buildCandidates(
       false,
       () => game.castPerm(commander, true),
     );
+  if (!game.inRollout && winningLine(game))
+    add(WIN_SCORE, new Cost(), false, () => goForTheWin(game));
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
       continue;
     seenNames.add(card.name);
-    const cost = game.effectiveCost(card);
-    if (card.isInstantOrSorcery) {
-      add(30, cost, true, () => game.castInstantOrSorcery(card));
-      continue;
-    }
-    add(
-      game.battlefieldValue(card),
-      cost,
-      false,
-      () => game.castPerm(card),
-      card.rock ? card : undefined,
-    );
+    addHandCardCandidate(game, card, add);
   }
   return candidates;
+}
+
+function addHandCardCandidate(
+  game: WitherbloomGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const cost = game.effectiveCost(card);
+  const cast = () => game.castInstantOrSorcery(card);
+  if (card.name in X_SEARCHES) {
+    addXSearch(game, card, add);
+    return;
+  }
+  if (TUTORS_TO_HAND.has(card.name)) {
+    add(TUTOR_SCORE, tutorCost(game, card), true, cast);
+    return;
+  }
+  if (card.name === ENTOMB) {
+    if (isEntombUseful(game)) add(ENTOMB_SCORE, cost, true, cast);
+    return;
+  }
+  if (card.isInstantOrSorcery) {
+    add(30, cost, true, cast);
+    return;
+  }
+  add(
+    game.battlefieldValue(card),
+    cost,
+    false,
+    () => game.castPerm(card),
+    card.rock ? card : undefined,
+  );
+}
+
+/** Beseech the Queen's {2/B} three times: three black, or the generic mana affinity makes cheaper, if that costs less. */
+function tutorCost(game: WitherbloomGame, card: CardDef): Cost {
+  const cost = game.effectiveCost(card);
+  if (card.name !== 'Beseech the Queen') return cost;
+  const blackOnly = game.effectiveCost(card, new Cost(0, 0, 3));
+  return blackOnly.manaValue < cost.manaValue ? blackOnly : cost;
+}
+
+/** Entomb finds a creature for Corpse Dance: only with Corpse Dance in hand and no creature in the graveyard. */
+function isEntombUseful(game: WitherbloomGame): boolean {
+  return (
+    game.hand.some((card) => card.name === CORPSE_DANCE) &&
+    !game.graveyard.some((card) => card.isCreature)
+  );
+}
+
+/** The cost of an X spell with this X: affinity and convoke apply to the whole of it. */
+function costWithX(game: WitherbloomGame, card: CardDef, x: number): Cost {
+  return game.effectiveCost(card, card.cost.plus(new Cost(x)));
+}
+
+/** Chord of Calling, Green Sun's Zenith, Nature's Rhythm, Finale: X is the mana value of the creature we want (a piece
+ *  of the best line), among those we can pay for. */
+function addXSearch(
+  game: WitherbloomGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const { isGreenOnly, score } = X_SEARCHES[card.name];
+  let largestX = 0;
+  while (
+    largestX < 20 &&
+    game.canPay(costWithX(game, card, largestX + 1), true)
+  )
+    largestX++;
+  const findable = game.library.filter(
+    (candidate) =>
+      candidate.isCreature &&
+      candidate.manaValue <= largestX &&
+      game.searchBonus(candidate) > 0 &&
+      (!isGreenOnly || coloursOf(candidate).includes('G')),
+  );
+  if (!findable.length) return;
+  const target = game.cardToPutOntoBattlefieldFromLibrary(findable, card);
+  const x = target.manaValue;
+  add(score, costWithX(game, card, x), true, () =>
+    game.castInstantOrSorceryWithX(card, x),
+  );
 }

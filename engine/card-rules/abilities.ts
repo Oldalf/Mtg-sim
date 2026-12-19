@@ -119,7 +119,7 @@ function sacrificeCreature(
 }
 
 /** "Sacrifice another creature: <effect>" (Yahenni, Pitiless Pontiff). */
-function sacrificeAnotherCreature(
+export function sacrificeAnotherCreature(
   name: string,
   manaCost: string | undefined,
   effect: (game: GameCore, source: Permanent) => void,

@@ -32,6 +32,7 @@ import { DAMAGE_SPELLS } from './damage-spells';
 import { DOUBLERS } from './doublers';
 import { COST_AND_MANA } from './cost-and-mana';
 import { GRAVEYARD_SPELLS } from './graveyard-spells';
+import { SACRIFICE_ENGINES } from './sacrifice-engines';
 import { LIFE_LOSS } from './life-loss';
 import { BIG_CREATURES } from './big-creatures';
 import { BLINK_AND_DUNGEONS } from './blink-and-dungeons';
@@ -665,6 +666,7 @@ for (const rules of [
   ...LANDFALL,
   ...GRAVEYARD_CREATURES,
   ...GRAVEYARD_SPELLS,
+  ...SACRIFICE_ENGINES,
   ...DAMAGE_SPELLS,
   ...SELF_MILL,
   ...DOUBLERS,
