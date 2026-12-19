@@ -48,6 +48,12 @@ export const deck = {
         percentOf(rows, (row) => row.dualcaster === 1),
     },
     {
+      label: 'The Breach and Wheel loop dug to the win (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(rows, (row) => row.breachLoop === 1),
+    },
+    {
       label:
         'A clone spell copied Eternal Witness for a loop piece (% of games)',
       unit: '%' as const,

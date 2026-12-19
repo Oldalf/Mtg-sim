@@ -16,6 +16,8 @@ import {
   ELDRITCH_EVOLUTION,
   ETALI,
   ETALI_COPY_MAKERS,
+  JESKAS_WILL,
+  WHEEL_OF_FORTUNE,
   RITUALS,
   SPIRIT_GUIDE_COLOUR,
   TINDER_WALL,
@@ -43,6 +45,12 @@ import {
   orderEntriesToPlayFromExile,
 } from './worth-casting';
 import { MULLIGAN, SLOWEST_LINE_KEPT } from './mulligan';
+import {
+  hasManaPieceForTheLoop,
+  isKeptByTheBreachLoop,
+  isInHandOrGraveyard,
+} from './breach-wheel-loop';
+import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
 import {
   LinePlay,
   OPENING_HAND_LINES,
@@ -436,6 +444,9 @@ export class EtaliGame extends CreatureDeckGame {
     );
   }
 
+  /** Set while the Breach loop casts Gamble for Wheel of Fortune (breach-wheel-loop.ts): the card the tutor finds. */
+  cardTheTutorFinds: string | null = null;
+
   /** A tutor fetches a piece of the win line that lacks the fewest (Food Chain and Squee on a tie), else what we
    *  want most. Not Dualcaster Mage when it may be cast free from the top: with no copy spell on the stack it is
    *  only a 2/2 then. */
@@ -445,9 +456,16 @@ export class EtaliGame extends CreatureDeckGame {
     spent: string | null = null,
     rampOk = false,
   ): CardDef | null {
+    const asked = this.cardTheTutorFinds
+      ? this.library.find(
+          (card) => card.name === this.cardTheTutorFinds && allowed(card),
+        )
+      : undefined;
+    if (asked) return asked;
     const lines = [
       this.missingFoodChainPieces(),
       this.missingDualcasterPieces(),
+      this.missingBreachWheelPieces(),
     ]
       .filter((missing) => missing.length)
       .sort((first, second) => first.length - second.length);
@@ -587,6 +605,40 @@ export class EtaliGame extends CreatureDeckGame {
     return missing;
   }
 
+  /** The primer's Win 4 pieces we lack (breach-wheel-loop.ts): Underworld Breach not in hand or out, Wheel of
+   *  Fortune in neither hand nor graveyard, and Jeska's Will when there is no mana piece for the loop. */
+  private missingBreachWheelPieces(): ((card: CardDef) => boolean)[] {
+    const missing: string[] = [];
+    if (!this.hasPiece(UNDERWORLD_BREACH)) missing.push(UNDERWORLD_BREACH);
+    if (!isInHandOrGraveyard(this, WHEEL_OF_FORTUNE))
+      missing.push(WHEEL_OF_FORTUNE);
+    if (!hasManaPieceForTheLoop(this)) missing.push(JESKAS_WILL);
+    return missing.map((name) => (card: CardDef) => card.name === name);
+  }
+
+  /** Set by the Breach loop while Lion's Eye Diamond makes its mana (breach-wheel-loop.ts). */
+  colourForAnyColourMana: 'R' | 'G' | null = null;
+
+  override colourOfAnyColourMana(): 'W' | 'U' | 'B' | 'R' | 'G' {
+    return this.colourForAnyColourMana ?? super.colourOfAnyColourMana();
+  }
+
+  /** Underworld Breach's escape exiles the least wanted cards, never a loop's piece (breach-wheel-loop.ts). */
+  override cardsToExileForEscape(
+    card: CardDef,
+    count: number,
+  ): CardDef[] | null {
+    const others = this.graveyard.filter(
+      (otherCard) =>
+        otherCard !== card && !isKeptByTheBreachLoop(this, otherCard),
+    );
+    if (others.length < count) return null;
+    return others
+      .slice()
+      .sort((first, second) => this.cardValue(first) - this.cardValue(second))
+      .slice(0, count);
+  }
+
   /** Is this combo piece on the battlefield or in hand (we need no tutor for it)? */
   private hasPiece(name: string): boolean {
     return (
@@ -618,19 +670,29 @@ export class EtaliGame extends CreatureDeckGame {
   goForTheDualcasterLoop(): boolean {
     const loop = dualcasterLoop(this);
     if (!loop || !this.pay(loop.cost, true)) return false;
-    const { cloneSpell, dualcaster } = loop;
-    this.takeCard(cloneSpell, 'hand');
+    this.playDualcasterLoop(loop.cloneSpell, 'hand', loop.dualcaster, 'hand');
+    return true;
+  }
+
+  /** The Dualcaster loop with its pieces paid for: the clone spell cast, Dualcaster Mage flashed in (from hand, or
+   *  escaped from the graveyard: breach-wheel-loop.ts), its copy onto itself, and the loop declared. */
+  playDualcasterLoop(
+    cloneSpell: CardDef,
+    cloneSpellZone: 'hand' | 'graveyard',
+    dualcaster: CardDef,
+    dualcasterZone: 'hand' | 'graveyard',
+  ): void {
+    this.takeCard(cloneSpell, cloneSpellZone);
     this.sayEvent('cast', 'cast', cloneSpell);
-    this.takeCard(dualcaster, 'hand');
+    this.takeCard(dualcaster, dualcasterZone);
     this.sayEvent('cast', 'cast', dualcaster, '(flash)');
-    this.enter(dualcaster, 'hand');
+    this.enter(dualcaster, dualcasterZone);
     this.say('  Dualcaster Mage copies', cloneSpell, 'onto itself');
     this.putCard(cloneSpell, 'graveyard');
     this.declareLoop(
       'dualcaster',
       'Dualcaster Mage copies the clone spell onto itself again and again: endless hasty 2/2s attack',
     );
-    return true;
   }
 
   /** Etali itself on the battlefield and Food Chain there too, so Etali can be exiled for mana and cast again; or
@@ -734,6 +796,9 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   // ================================================================ --diag
+  /** The Breach and Wheel loop was played and dug to a declared loop (breach-wheel-loop.ts). */
+  hasPlayedBreachWheelLoop = false;
+
   /** The turn Etali was first cast from the command zone, or null. */
   etaliCastTurn: number | null = null;
 
@@ -752,6 +817,7 @@ export class EtaliGame extends CreatureDeckGame {
       witnessCopied: this.witnessCopiedForLoopPiece ? 1 : 0,
       loop: this.declaredLoop === 'food chain' ? 1 : 0,
       dualcaster: this.declaredLoop === 'dualcaster' ? 1 : 0,
+      breachLoop: this.hasPlayedBreachWheelLoop ? 1 : 0,
       opponentCardsExiled: this.anotherPlayersCardsExiledForUs,
       opponentCardsCast: this.anotherPlayersCardsCast,
       opponentCardsNotCastableYet: this.anotherPlayersCardsWeCantCastYet,

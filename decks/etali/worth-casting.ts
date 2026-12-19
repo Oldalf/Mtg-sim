@@ -9,6 +9,8 @@ import { CardDef } from '../../engine/cards/cards';
 import { PROTECTION_CARDS } from '../../engine/card-rules/protection';
 import { isTutor } from '../../engine/game/cedh-measures';
 import { SKIPPED_STOLEN_CARDS } from '../../engine/game/stolen-cards';
+import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
+import { hasBreachWheelPieces } from './breach-wheel-loop';
 import {
   canPlayFromExileNow,
   castAndCounterOurOwnSpell,
@@ -85,6 +87,12 @@ export function isWorthPlayingFromExile(
   entry: PlayableExileEntry,
 ): boolean {
   const card = entry.card;
+  // the primer: a flipped Breach with Wheel of Fortune and Jeska's Will (or Lion's Eye Diamond) at hand starts the
+  // storm (breach-wheel-loop.ts)
+  if (card.name === UNDERWORLD_BREACH)
+    return (
+      hasBreachWheelPieces(game) && !game.isOnBattlefield(UNDERWORLD_BREACH)
+    );
   if (SKIPPED_STOLEN_CARDS.has(card.name)) return false;
   if (card.name === ELDRITCH_EVOLUTION)
     return isEvolutionWorthCasting(game, card);

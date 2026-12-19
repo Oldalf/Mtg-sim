@@ -38,6 +38,12 @@ import {
 } from '../../engine/game/activated-abilities';
 import { costToPlayFromExile } from '../../engine/game/playable-exile';
 import { playOn } from './etali-line';
+import {
+  breachWheelLoopWins,
+  hasBreachWheelPieces,
+  playBreachWheelLoop,
+} from './breach-wheel-loop';
+import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
 
 /** The loop wins the game: the top score. */
 const LOOP_SCORE = 200;
@@ -91,6 +97,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   const loop = main2 ? null : dualcasterLoop(game);
   if (loop)
     add(LOOP_SCORE, loop.cost, true, () => game.goForTheDualcasterLoop());
+  addBreachWheelLoop(game, main2, add);
   addRecastEtaliWithFoodChain(game, main2, add);
   addCloneSpellOnEternalWitness(game, add);
   addCloneSpellOnEtali(game, add);
@@ -590,4 +597,23 @@ function makeEtaliPayable(
     game.battlefield.splice(diamondIndex, 0, diamond);
   game.restore(snapshot);
   return isPayable;
+}
+
+/** The primer's Win 4 (breach-wheel-loop.ts): Underworld Breach, Wheel of Fortune and Jeska's Will dig to another
+ *  loop. Offered when the pieces are there; the action plays it only when a copy of the game wins with it. */
+function addBreachWheelLoop(
+  game: EtaliGame,
+  main2: boolean,
+  add: AddCandidate,
+): void {
+  if (!hasBreachWheelPieces(game)) return;
+  const breachInHand = game.hand.find(
+    (card) => card.name === UNDERWORLD_BREACH,
+  );
+  const cost = breachInHand ? game.effectiveCost(breachInHand) : new Cost();
+  add(LOOP_SCORE, cost, false, () => {
+    if (!breachWheelLoopWins(game, !main2)) return false;
+    game.hasPlayedBreachWheelLoop = playBreachWheelLoop(game, !main2);
+    return game.hasPlayedBreachWheelLoop;
+  });
 }

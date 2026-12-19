@@ -17,6 +17,10 @@ import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { EtaliGame } from '../game';
+import {
+  hasBreachWheelPieces,
+  playBreachWheelLoop,
+} from '../breach-wheel-loop';
 import { buildCandidates, buildPlayableExileCandidates } from '../candidates';
 import { MULLIGAN } from '../mulligan';
 import {
@@ -707,6 +711,45 @@ export function runEtaliTests(): boolean {
         tutorTarget([ETALI], [RIONYA]),
       ],
       [RIONYA, SQUEE, SQUEE, SQUEE, SQUEE],
+    );
+  }
+
+  // ---------------------------------------------------------------- the Breach and Wheel loop (breach-wheel-loop.ts)
+  {
+    const breachBoard = (graveyard: string[], library: string[]) => {
+      const fuel = repeatName('Lightning Bolt', 9);
+      const game = board(
+        [],
+        ['Underworld Breach'],
+        graveyard.concat(fuel),
+        repeatName('Mountain', 8).concat(repeatName('Forest', 2)),
+        library.concat(repeatName('Forest', 40)),
+      );
+      game.step = 'main1';
+      return game;
+    };
+    // (Jeska's Will exiles the top three, then the Wheel draws seven)
+    const digToFoodChain = repeatName('Mountain', 5).concat(
+      'Food Chain',
+      'Squee, the Immortal',
+    );
+    const withJeska = breachBoard(
+      ['Wheel of Fortune', "Jeska's Will"],
+      digToFoodChain,
+    );
+    const withGamble = breachBoard(
+      ['Gamble', "Lion's Eye Diamond"],
+      ['Wheel of Fortune'].concat(digToFoodChain),
+    );
+    const withoutManaPiece = breachBoard(['Wheel of Fortune'], digToFoodChain);
+    check(
+      "Breach, Wheel of Fortune and Jeska escaped dig to Food Chain and Squee (the loop declared); Gamble escaped finds the Wheel (Lion\'s Eye Diamond the mana piece); no Jeska or Diamond: no loop",
+      [
+        playBreachWheelLoop(withJeska, true) && withJeska.declaredLoop,
+        playBreachWheelLoop(withGamble, true) && withGamble.declaredLoop,
+        hasBreachWheelPieces(withoutManaPiece),
+      ],
+      ['food chain', 'food chain', false],
     );
   }
 
