@@ -2,6 +2,8 @@
  *  See PLAN.md. */
 import * as path from 'path';
 import { ROOT } from '../../engine/cards/cards';
+import { DiagRow } from '../../engine/run/runner';
+import { percentOf } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { WitherbloomGame } from './game';
 import { runWitherbloomTests } from './tests/witherbloom.test';
@@ -22,4 +24,17 @@ export const deck = {
     ['First opponent dead', '1st dead'],
   ] as [[string, string], [string, string]],
   compareTurns: [5, 6, 8, 10],
+  diagMetrics: [
+    {
+      label: 'Won by combat or burn, no loop (% of games)',
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) =>
+        percentOf(rows, (row) => row.win !== null && row.loop === 0),
+    },
+    ...(['squirrels', 'dance', 'swarm'] as const).map((line) => ({
+      label: `Won with the ${line} loop (% of games)`,
+      unit: '%' as const,
+      measure: (rows: DiagRow[]) => percentOf(rows, (row) => row[line] === 1),
+    })),
+  ],
 };

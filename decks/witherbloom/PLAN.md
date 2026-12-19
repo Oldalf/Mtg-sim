@@ -28,11 +28,20 @@ The primer's other lines (Hoarding Broodlord's tutor loop, the Demonic Tutor / B
 
 ## First results (2026-12-19, 3,000 games, decklist.txt)
 
-Win by turn 6 / 7 / 8 / 10: 6.1 / 12.2 / 17.9 / 26.7%. First opponent dead by turn 10: 73.1%. Many wins are still creature damage, not loops: the loops need `diagMetrics` to say how many.
+Win by turn 6 / 7 / 8 / 10: 6.1 / 12.2 / 17.9 / 26.7%. First opponent dead by turn 10: 73.1%. Wins by line (% of games, `--diag`): squirrels 22.5, swarm 3.6, dance 0.8, no loop 0.1. So nearly every win is a loop, and Chatterfang + Soultrader carries the deck; the first dead opponent is mostly creature damage.
+
+Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
+- The last piece is missing, most often the drain (only Sephiroth and Marionette Apprentice): tutors take Soultrader first, Tainted Pact and Noxious Revival are not used to finish a line.
+- Razaketh resolved with Witherbloom out and never used as a tutor (seed 18, Sprout Swarm in hand later).
+- Rituals cast with nothing to spend on (seeds 2, 5, 20).
+- Disciple of Freyalise sacrificed Warren Soultrader (seed 2); a lost piece is not brought back (Corpse Dance, Noxious Revival in hand).
+- Chrome Mox imprints a tutor (Green Sun's Zenith) or Lethal Scheme.
+- Hands stuck with black spells (Necropotence, Dauthi Voidwalker, Sheoldred) on green-heavy mana (seeds 11, 15): check the colour choice of lands and fetches.
+- Opposition Agent and Collector Ouphe are dead cards in a goldfish game (held by design).
 
 ## Open
 
-- A `diagMetrics` entry for the share of wins by line, and a mulligan rule (`--hands`).
+- A mulligan rule (`--hands`).
 - Plays the AI misses: Entomb and Corpse Dance as a combined line, Razaketh as a tutor engine (the strongest line in the primer), the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
 - Remaining unwritten rules: the list under "Not modelled".
 - Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.

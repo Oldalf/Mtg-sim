@@ -128,7 +128,12 @@ export class WitherbloomGame extends CreatureDeckGame {
   }
 
   override diag(): Record<string, number | null> {
-    return { loop: this.wonWithLoop ? 1 : 0 };
+    return {
+      loop: this.wonWithLoop ? 1 : 0,
+      squirrels: this.loopLine === 'squirrels' ? 1 : 0,
+      dance: this.loopLine === 'dance' ? 1 : 0,
+      swarm: this.loopLine === 'swarm' ? 1 : 0,
+    };
   }
 
   candidates(main2: boolean): Candidate[] {
