@@ -485,5 +485,28 @@ export function runWitherbloomTests(): boolean {
     );
   }
 
+  {
+    const pact = board({
+      battlefield: [
+        'Warren Soultrader',
+        'Chatterfang, Squirrel General',
+        'Swamp',
+        'Swamp',
+      ],
+      hand: ['Tainted Pact', 'Swamp'],
+      library: ['Llanowar Elves', 'Sephiroth, Fabled SOLDIER', 'Sol Ring'],
+    });
+    pact.castInstantOrSorcery(pact.hand[0]);
+    check(
+      'Tainted Pact: exiles the cards above the missing drain and keeps it',
+      [
+        pact.hand.map((card) => card.name),
+        pact.exile.map((card) => card.name),
+        pact.library[0].name,
+      ],
+      [['Swamp', 'Sephiroth, Fabled SOLDIER'], ['Llanowar Elves'], 'Sol Ring'],
+    );
+  }
+
   return allPassed;
 }

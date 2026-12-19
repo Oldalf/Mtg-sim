@@ -17,6 +17,20 @@ import { KefkaGame } from '../game';
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
 
+/** A library with no name twice: Tainted Pact stops when a name repeats (the deck is singleton). */
+const SINGLETON_LIBRARY = [
+  'Forest',
+  'Island',
+  'Swamp',
+  'Mountain',
+  'Plains',
+  'Wastes',
+  'Command Tower',
+  'Sol Ring',
+  'Lotus Petal',
+  'Arcane Signet',
+];
+
 function board(
   battlefieldNames: string[] = [],
   hand: string[] = [],
@@ -146,12 +160,12 @@ export function runKefkaTests(): boolean {
 
   // ---- Thassa's Oracle, Demonic Consultation, Tainted Pact
   for (const exiler of [DEMONIC_CONSULTATION, TAINTED_PACT]) {
-    const game = board([], [exiler], undefined, repeatName('Forest', 30));
+    const game = board([], [exiler], undefined, SINGLETON_LIBRARY);
     game.castInstantOrSorcery(C.get(exiler));
     check(
       `${exiler}: the whole library is exiled`,
       [game.library.length, game.exile.length],
-      [0, 30],
+      [0, SINGLETON_LIBRARY.length],
     );
   }
   {
@@ -223,7 +237,12 @@ export function runKefkaTests(): boolean {
     );
   }
   {
-    const game = board([], [TAINTED_PACT, THASSAS_ORACLE]);
+    const game = board(
+      [],
+      [TAINTED_PACT, THASSAS_ORACLE],
+      undefined,
+      SINGLETON_LIBRARY,
+    );
     game.develop();
     check(
       "The AI wins with Tainted Pact and Thassa's Oracle too",

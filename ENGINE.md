@@ -88,7 +88,7 @@ The hooks (`CardRules` in `card-rules.ts`): `resolve` (an instant or sorcery res
 
 **The rules a card rule follows** (Pontus, 2026-11-25 and 26):
 
-- The card says what may be taken, the deck chooses within it: a rule calls a `GameCore` choice method wherever the card asks its controller to choose (`chooseLandToFetch`, `creatureToSacrificeFor`, `cardToPutInGraveyard`, `chosenCreatureType`, `chooseMode`...); the default is a sensible rule, a deck overrides it.
+- The card says what may be taken, the deck chooses within it: a rule calls a `GameCore` choice method wherever the card asks its controller to choose (`chooseLandToFetch`, `creatureToSacrificeFor`, `cardToPutInGraveyard`, `keepsCardFromTaintedPact`, `chosenCreatureType`, `chooseMode`...); the default is a sensible rule, a deck overrides it.
 - Each permanent triggers on its own: rules look at permanents, not names, so token copies trigger too. Stolen cards keep their engine rules.
 - A deck keeps its trigger order through `orderSimultaneousTriggers` or by calling a dispatcher at its own place (the order of simultaneous triggers is the controller's choice).
 - A goldfish game has stand-ins, a pod the real thing (Breach the Multiverse: a 5/5 stand-in from each goldfish opponent, a real card in a pod).

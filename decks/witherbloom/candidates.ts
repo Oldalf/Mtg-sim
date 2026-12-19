@@ -13,6 +13,7 @@ import type { WitherbloomGame } from './game';
 import { goForTheWin, missingLoopPieces, winningLine } from './loops';
 import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
+import { RITUALS } from '../../engine/cards/card-facts';
 
 type AddCandidate = (
   score: number,
@@ -38,6 +39,8 @@ const TUTORS_TO_HAND = new Set([
   'Beseech the Queen',
 ]);
 const TUTOR_SCORE = 66;
+/** Cast only while a missing piece is in the library: it exiles every card above the one it keeps. */
+const TAINTED_PACT = 'Tainted Pact';
 /** Razaketh's search costs no mana: before the casts, so the mana is left for the card it finds. */
 const RAZAKETH_TUTOR_SCORE = 90;
 /** Razaketh searches only while our life stays at least this after paying (Soultrader and Marionette need life). */
@@ -84,6 +87,11 @@ function addHandCardCandidate(
     addXSearch(game, card, add);
     return;
   }
+  if (card.name === TAINTED_PACT) {
+    if (missingLoopPieces(game).some((name) => isInLibrary(game, name)))
+      add(TUTOR_SCORE, cost, true, cast);
+    return;
+  }
   if (TUTORS_TO_HAND.has(card.name)) {
     add(TUTOR_SCORE, tutorCost(game, card), true, cast);
     return;
@@ -92,6 +100,8 @@ function addHandCardCandidate(
     if (isEntombUseful(game)) add(ENTOMB_SCORE, cost, true, cast);
     return;
   }
+  // the engine adds a ritual only when it pays for a play (GameCore.ritualCandidates)
+  if (RITUALS.has(card.name)) return;
   if (card.isInstantOrSorcery) {
     add(30, cost, true, cast);
     return;
@@ -105,15 +115,17 @@ function addHandCardCandidate(
   );
 }
 
+function isInLibrary(game: WitherbloomGame, name: string): boolean {
+  return game.library.some((card) => card.name === name);
+}
+
 /** Razaketh: pay 2 life and sacrifice a creature that is no loop piece for a piece of the best line still in the
  *  library. */
 function addRazakethTutor(game: WitherbloomGame, add: AddCandidate): void {
   const razaketh = game.findPermanent(RAZAKETH);
   if (!razaketh || winningLine(game)) return;
   if (game.myLife - RAZAKETH_LIFE_COST < LIFE_KEPT_AFTER_RAZAKETH) return;
-  const isInLibrary = (name: string) =>
-    game.library.some((card) => card.name === name);
-  if (!missingLoopPieces(game).some(isInLibrary)) return;
+  if (!missingLoopPieces(game).some((name) => isInLibrary(game, name))) return;
   const fodder = game.creatureToSacrificeFor(razaketh);
   if (!fodder) return;
   add(RAZAKETH_TUTOR_SCORE, new Cost(), false, () => {

@@ -4,8 +4,8 @@
  * find the pieces. Win line 2: Underworld Breach (escape for the graveyard) and Brain Freeze (storm, mill three).
  *
  * The AI always names a card that is not in the library with Demonic Consultation (it names the spell itself), so the
- * top six are exiled and no card is ever found: the whole library goes. Tainted Pact in a singleton deck never sees a
- * repeated name, and the AI never keeps a card: it exiles everything too.
+ * top six are exiled and no card is ever found: the whole library goes. Tainted Pact exiles until the deck keeps a
+ * card (GameCore.keepsCardFromTaintedPact; the Oracle decks keep none, so the whole library goes) or a name repeats.
  */
 import type { GameCore } from '../game/game-core';
 import type { CardRules } from './card-rules';
@@ -21,6 +21,27 @@ export function devotionToBlue(game: GameCore): number {
 /** Exiles the whole library (the cards go to exile, in order). */
 export function exileLibrary(game: GameCore): void {
   game.putCards(game.takeTopCardsOfLibrary(game.library.length), 'exile');
+}
+
+/** Tainted Pact: exile the top card; we may put it into our hand unless its name was exiled this way before; repeat
+ *  until a card is kept or a name repeats. */
+function resolveTaintedPact(game: GameCore): void {
+  const namesExiled = new Set<string>();
+  for (let i = 0; i < game.library.length; i++) {
+    const card = game.library[i];
+    if (namesExiled.has(card.name)) {
+      game.putCards(game.takeTopCardsOfLibrary(i + 1), 'exile');
+      return;
+    }
+    namesExiled.add(card.name);
+    if (!game.keepsCardFromTaintedPact(card)) continue;
+    game.putCards(game.takeTopCardsOfLibrary(i), 'exile');
+    game.takeCard(card, 'library');
+    game.putCard(card, 'hand');
+    game.say(`Tainted Pact: ${i} cards exiled, keeps`, card);
+    return;
+  }
+  exileLibrary(game);
 }
 
 export const LIBRARY_COMBO: CardRules[] = [
@@ -78,7 +99,7 @@ export const LIBRARY_COMBO: CardRules[] = [
   {
     names: ['Tainted Pact'],
     resolve(game) {
-      exileLibrary(game);
+      resolveTaintedPact(game);
     },
   },
   {

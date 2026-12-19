@@ -3343,6 +3343,11 @@ export abstract class GameCore<S = unknown> {
       ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
       : null;
   }
+  /** Tainted Pact: do we put this exiled card into our hand (and stop)? Default no: the Oracle decks exile the whole
+   *  library (library-combo.ts). */
+  keepsCardFromTaintedPact(_card: CardDef): boolean {
+    return false;
+  }
   instantOrSorceryDevValue(_card: CardDef, _fromGraveyard = false): number {
     return 0;
   }

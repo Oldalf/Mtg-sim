@@ -225,11 +225,18 @@ export function missingLoopPieces(game: WitherbloomGame): string[] {
     [WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, SPROUT_SWARM],
     [WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, CORPSE_DANCE],
   ];
-  // the line with the fewest cards still to find (a card in hand is not out yet, but is found)
-  let best = lines[0];
-  for (const line of lines)
-    if (missing(line).length < missing(best).length) best = line;
-  return missing(best);
+  // the line with the fewest cards still to find (a card in hand is not out yet, but is found); a line with every card
+  // found that does not win now (no creature in the graveyard, a round too dear) needs another line's piece
+  let best: string[] = [];
+  for (const line of lines) {
+    const stillMissing = missing(line);
+    if (
+      stillMissing.length &&
+      (!best.length || stillMissing.length < best.length)
+    )
+      best = stillMissing;
+  }
+  return best;
 }
 
 /** Plays the win: the opponents lose all their life. False when there is no win now. */

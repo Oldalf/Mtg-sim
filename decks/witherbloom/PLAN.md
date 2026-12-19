@@ -33,16 +33,18 @@ Win by turn 6 / 7 / 8 / 10: 6.1 / 12.2 / 17.9 / 26.7%. First opponent dead by tu
 Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - The last piece is missing, most often the drain (only Sephiroth and Marionette Apprentice): tutors take Soultrader first, Tainted Pact and Noxious Revival are not used to finish a line.
 - Razaketh resolved with Witherbloom out and never used as a tutor (seed 18; fixed, it wins on turn 8 now).
-- Rituals cast with nothing to spend on (seeds 2, 5, 20).
+- Rituals cast with nothing to spend on (seeds 2, 5, 20; fixed: the engine's helpful-ritual test only).
 - Disciple of Freyalise sacrificed Warren Soultrader (seed 2; fixed); a lost piece is not brought back (Corpse Dance, Noxious Revival in hand).
-- Chrome Mox imprints a tutor (Green Sun's Zenith) or Lethal Scheme.
-- Hands stuck with black spells (Necropotence, Dauthi Voidwalker, Sheoldred) on green-heavy mana (seeds 11, 15): check the colour choice of lands and fetches.
+- Chrome Mox imprints a tutor (Green Sun's Zenith) or Lethal Scheme (fixed: `discardValue` keeps searches and loop pieces, gives up held cards first).
+- Hands stuck with black spells (seeds 11, 15): too few lands or black sources, not a choice the AI gets wrong.
+- Tainted Pact exiled the whole library (the engine's rule was Kefka's Oracle line; fixed: it keeps the first missing piece, `keepsCardFromTaintedPact`, and is cast only while one is in the library).
+- A line with every card found that cannot win (no creature in the graveyard, a round too dear) hid the other lines' missing pieces, so Chord of Calling never found Chatterfang (fixed).
 - Opposition Agent and Collector Ouphe are dead cards in a goldfish game (held by design).
 
 ## Open
 
 - A mulligan rule (`--hands`).
-- After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it. With the drain-from-Treasures and Razaketh lines: 6.6/13.6/20.4/30.9% (the `razaketh` line wins 1.2% of games).
-- Plays the AI misses: Entomb and Corpse Dance as a combined line, the Hoarding Broodlord loop, holding rituals until they are used (the engine casts them with nothing to spend on).
+- After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it. With the drain-from-Treasures and Razaketh lines: 6.6/13.6/20.4/30.9% (the `razaketh` line wins 1.2% of games). After the misplay fixes (item 3): 9.0/17.6/26.6/40.4%; by line squirrels 29.6, swarm 6.4, razaketh 3.2, dance 1.2; first opponent dead by T10 84.2%.
+- Plays the AI misses: Entomb and Corpse Dance as a combined line, the Hoarding Broodlord loop. A loop piece lost to the graveyard is not brought back (Corpse Dance for the turn, Noxious Revival).
 - Remaining unwritten rules: the list under "Not modelled".
 - Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.

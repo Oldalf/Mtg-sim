@@ -17,6 +17,20 @@ export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 export const RAZAKETH = 'Razaketh, the Foulblooded';
 export const HOARDING_BROODLORD = 'Hoarding Broodlord';
 
+/** The searches: the last cards to imprint on Chrome Mox or discard (they find the loop's pieces). */
+export const SEARCH_SPELLS = new Set([
+  'Demonic Tutor',
+  'Vampiric Tutor',
+  'Beseech the Queen',
+  'Tainted Pact',
+  CHORD_OF_CALLING,
+  GREEN_SUNS_ZENITH,
+  NATURES_RHYTHM,
+  FINALE_OF_DEVASTATION,
+  ENTOMB,
+  'Lively Dirge',
+]);
+
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana first, then
  *  the engines and the pieces of the loops. */
 export const VALUE: Record<string, number> = {

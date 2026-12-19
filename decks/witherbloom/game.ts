@@ -11,9 +11,13 @@
  * CreatureDeckGame.
  */
 import {
+  CORPSE_DANCE,
   ETERNAL_WITNESS,
   HOARDING_BROODLORD,
+  HOLD,
   RAZAKETH,
+  SEARCH_SPELLS,
+  SPROUT_SWARM,
   VALUE,
   WITHERBLOOM,
 } from './cards';
@@ -34,6 +38,8 @@ import { firstMax, firstMin } from '../../engine/util/lists';
 const MISSING_PIECE_BONUS = 100;
 /** How much a search wants a tutor creature (Razaketh, Hoarding Broodlord) while the line lacks two cards or a spell a
  *  creature search can't find: below any missing creature piece. */
+/** How much more a search or a missing piece is worth keeping in hand than its value says. */
+const KEEP_BONUS = 100;
 const TUTOR_CREATURE_BONUS: Record<string, number> = {
   [RAZAKETH]: 50,
   [HOARDING_BROODLORD]: 45,
@@ -53,6 +59,24 @@ export class WitherbloomGame extends CreatureDeckGame {
     const needsATutor =
       missing.length >= 2 || missing.some((name) => !C.get(name).isCreature);
     return needsATutor ? (TUTOR_CREATURE_BONUS[card.name] ?? 0) : 0;
+  }
+
+  /** Tainted Pact keeps the first piece the best line still needs. */
+  override keepsCardFromTaintedPact(card: CardDef): boolean {
+    return this.searchBonus(card) > 0;
+  }
+
+  // ================================================================ what to discard
+  /** Chrome Mox's imprint and discards: the cards held in a goldfish game first, the searches and the loop's pieces
+   *  last. */
+  override discardValue(card: CardDef): number {
+    const keepsTheLine =
+      SEARCH_SPELLS.has(card.name) ||
+      card.name === CORPSE_DANCE ||
+      card.name === SPROUT_SWARM ||
+      this.searchBonus(card) > 0;
+    if (keepsTheLine) return super.discardValue(card) + KEEP_BONUS;
+    return HOLD.has(card.name) ? 0 : super.discardValue(card);
   }
 
   // ================================================================ what to sacrifice
