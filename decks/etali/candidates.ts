@@ -37,11 +37,14 @@ import {
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
 import { costToPlayFromExile } from '../../engine/game/playable-exile';
+import { playOn } from './etali-line';
 
 /** The loop wins the game: the top score. */
 const LOOP_SCORE = 200;
 /** Etali is the plan: cast it before anything else it can pay for. */
 const COMMANDER_SCORE = 95;
+/** The rest of this turn's plan toward Etali (game.ts orderedCandidates puts it first). */
+export const ETALI_PLAN_SCORE = COMMANDER_SCORE + 2;
 /** Food Chain exiles Etali and it is cast again: like casting Etali, before anything else it can pay for. */
 const RECAST_ETALI_WITH_FOOD_CHAIN_SCORE = COMMANDER_SCORE;
 /** The most mana cards of the hand used together to cast Etali (each subset is tried on the mana state). */
@@ -98,6 +101,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
       false,
       () => game.castPerm(commander, true),
     );
+  addEtaliPlan(game, candidates);
   addRitualsThatLetUsCastEtali(game, candidates);
   addSqueeFromGraveyard(game, add);
   addJeskasWillWithEtaliOut(game, add);
@@ -388,13 +392,39 @@ function addSqueeFromGraveyard(game: EtaliGame, add: AddCandidate): void {
 
 /** A card of ours that adds mana toward Etali this turn: what using it costs (none for a Spirit Guide), the mana it
  *  adds, and how to use it for real. */
-interface ManaStep {
+export interface ManaStep {
   card: CardDef;
   cost: Cost;
   isInstantOrSorcery: boolean;
   mana: number;
   colour: 'R' | 'G';
   use: () => boolean;
+}
+
+/** The rest of this turn's plan toward Etali (game.ts playLand, etali-line.ts): its plays, then Etali if the plan
+ *  casts it now. Before everything else but the loop: the plan was traced for this turn. */
+function addEtaliPlan(game: EtaliGame, candidates: Candidate[]): void {
+  const plan = game.etaliPlan;
+  if (!plan || (!plan.plays.length && !plan.castsEtaliNow)) return;
+  if (plan.castsEtaliNow && !game.command.some((card) => card.name === ETALI))
+    return;
+  candidates.push({
+    score: ETALI_PLAN_SCORE,
+    cost: new Cost(),
+    isInstantOrSorcery: false,
+    isPaidInItsAction: true,
+    action: () => {
+      // (a new plan object: the game's copies share the old one)
+      game.etaliPlan = plan.castsEtaliNow ? null : { ...plan, plays: [] };
+      for (const play of plan.plays) if (!playOn(game, play)) return false;
+      if (!plan.castsEtaliNow) return true;
+      game.playLandDropAfterPlan();
+      return game.castPerm(
+        game.command.find((card) => card.name === ETALI)!,
+        true,
+      );
+    },
+  });
 }
 
 /** A candidate that uses the fewest mana cards of the hand that make Etali payable (rituals, Tinder Wall, the Spirit
@@ -431,7 +461,7 @@ function addRitualsThatLetUsCastEtali(
 
 /** The hand's cards that add mana toward Etali, as steps: the rituals, Tinder Wall (cast for {G}, sacrificed for
  *  {R}{R} at once) and the Spirit Guides (exiled from the hand). */
-function manaStepsInHand(game: EtaliGame): ManaStep[] {
+export function manaStepsInHand(game: EtaliGame): ManaStep[] {
   const steps: ManaStep[] = [];
   for (const card of game.hand) {
     if (RITUALS.has(card.name))
@@ -496,7 +526,7 @@ function metamorphosisStep(game: EtaliGame, card: CardDef): ManaStep | null {
 
 /** Lion's Eye Diamond in hand (cast for {0}) or on the battlefield: three red mana, the hand discarded. Not while
  *  the hand holds Food Chain, the card that wins. */
-function lionsEyeDiamondStep(game: EtaliGame): ManaStep | null {
+export function lionsEyeDiamondStep(game: EtaliGame): ManaStep | null {
   if (game.hand.some((card) => card.name === FOOD_CHAIN)) return null;
   const inHand = game.hand.find((card) => card.name === LIONS_EYE_DIAMOND);
   const onBattlefield = game.findPermanent(LIONS_EYE_DIAMOND);

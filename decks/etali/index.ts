@@ -6,12 +6,16 @@ import { averageOf, percentOf } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { EtaliGame } from './game';
 import { runEtaliTests } from './tests/etali.test';
+import { runEtaliLineTests } from './tests/etali-line.test';
 
 export const deck = {
   name: 'etali',
   dir: path.join(ROOT, 'decks', 'etali'),
   defaultList: 'decklist.txt',
-  tests: runEtaliTests,
+  tests: () => {
+    const deckTestsPass = runEtaliTests();
+    return runEtaliLineTests() && deckTestsPass;
+  },
   config: CFG,
   settingDescriptions: SETTING_DESCRIPTIONS,
   // a pod: every other player must be dead

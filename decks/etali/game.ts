@@ -31,13 +31,24 @@ import {
   SQUEE,
   VALUE,
 } from './cards';
-import { buildCandidates, buildPlayableExileCandidates } from './candidates';
+import {
+  ETALI_PLAN_SCORE,
+  buildCandidates,
+  buildPlayableExileCandidates,
+} from './candidates';
 import {
   counterOurOwnSpellsForValue,
   isWorthPlayingFromExile,
   orderEntriesToPlayFromExile,
 } from './worth-casting';
 import { MULLIGAN } from './mulligan';
+import {
+  LinePlay,
+  hasEtaliLineNextTurn,
+  lineThatCastsEtaliNow,
+  planTowardEtaliNextTurn,
+  playOn,
+} from './etali-line';
 import * as path from 'path';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { CardDef, Cost, ROOT } from '../../engine/cards/cards';
@@ -65,6 +76,11 @@ const RECRUITER_MAX_POWER = 2;
 const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
 /** The creatures that copy Etali each turn (Rionya: at each combat; Jaxis: {R}, a discard). */
 const ETALI_COPIERS = [RIONYA, JAXIS];
+/** The last turn whose plays are planned for next turn's Etali (the primer aims at turn 1 or 2; a turn 4 Etali is
+ *  still worth keeping mana for). */
+const LAST_TURN_TO_PLAN_FOR_NEXT_TURN = 3;
+/** The card a line to Etali chose for Chrome Mox's imprint or Mox Diamond's discard: below every other card. */
+const CHOSEN_BY_THE_LINE_DISCARD_VALUE = -1000;
 /** A loop piece's value when we choose a card to discard: above every other card. */
 const LOOP_PIECE_DISCARD_VALUE = 100;
 /** A card that adds mana toward Etali, while Etali waits in the command zone: kept over most cards (Chrome Mox's
@@ -156,6 +172,78 @@ export class EtaliGame extends CreatureDeckGame {
 
   override mulliganRule(): MulliganRule | null {
     return this.config.smart_mulligan ? MULLIGAN : null;
+  }
+
+  // ================================================================ the line to Etali (etali-line.ts)
+  /** Set while a line plays a shock land: pay its 2 life (true) or let it enter tapped (false). */
+  shockLandPaysLife: boolean | null = null;
+  /** Set while a line casts Chrome Mox or Mox Diamond: the card it imprints or discards. */
+  cardToImprintOrDiscard: string | null = null;
+  /** This turn's plan toward Etali (found as the land is played): the plays not yet made, and whether it casts Etali
+   *  this turn (else it sets up next turn's line, which the rest of the turn keeps: orderedCandidates). */
+  etaliPlan: {
+    plays: LinePlay[];
+    castsEtaliNow: boolean;
+    drawsALand?: boolean; // a plan for next turn that counts on its draw being a land
+  } | null = null;
+
+  override paysLifeForUntappedLand(card: CardDef): boolean {
+    return this.shockLandPaysLife ?? super.paysLifeForUntappedLand(card);
+  }
+
+  /** The land drop starts the turn: first we look for a line that casts Etali now, else (early) for this turn's plays
+   *  that let the next turn cast it. The plan's land is played now, the rest is a candidate (candidates.ts). */
+  override playLand(): void {
+    this.etaliPlan = this.inRollout ? null : this.findEtaliPlan();
+    const plan = this.etaliPlan;
+    if (plan?.plays[0]?.kind === 'land') {
+      // (a new plan object: the game's copies share the old one)
+      this.etaliPlan = { ...plan, plays: plan.plays.slice(1) };
+      playOn(this, plan.plays[0]);
+      return;
+    }
+    // (a plan without a land: the land drop waits until the plan is played, and a plan for next turn keeps it)
+    if (!this.etaliPlan) super.playLand();
+  }
+
+  /** The land drop after a plan to cast Etali now that used none (its plays don't spend a land). */
+  playLandDropAfterPlan(): void {
+    super.playLand();
+  }
+
+  private findEtaliPlan(): EtaliGame['etaliPlan'] {
+    if (!this.command.some((card) => card.name === ETALI)) return null;
+    const lineNow = lineThatCastsEtaliNow(this);
+    if (lineNow) return { plays: lineNow, castsEtaliNow: true };
+    if (this.turn > LAST_TURN_TO_PLAN_FOR_NEXT_TURN) return null;
+    const setup = planTowardEtaliNextTurn(this);
+    if (setup) return { plays: setup, castsEtaliNow: false };
+    const setupForLandDraw = planTowardEtaliNextTurn(this, true);
+    return setupForLandDraw
+      ? { plays: setupForLandDraw, castsEtaliNow: false, drawsALand: true }
+      : null;
+  }
+
+  /** While a plan sets up next turn's Etali, the turn's other plays are kept only if next turn still has its line
+   *  (each is tried on a copy). */
+  override orderedCandidates(main2: boolean): Candidate[] {
+    const candidates = super.orderedCandidates(main2);
+    const plan = this.etaliPlan;
+    if (!plan) return candidates;
+    // the plan alone while it has plays to make: it was traced for this turn (a rock moved first could imprint a card
+    // it needs, and the planner's rollouts would weigh it against the plays it already beat)
+    const planCandidate = candidates.find(
+      (candidate) => candidate.score === ETALI_PLAN_SCORE,
+    );
+    if (planCandidate) return [planCandidate];
+    if (plan.castsEtaliNow || this.inRollout) return candidates;
+    return candidates.filter((candidate, index) => {
+      if (candidate.score <= 0) return true;
+      const copy = this.copyForSearch();
+      copy.etaliPlan = null;
+      if (copy.orderedCandidates(main2)[index].action() === false) return true;
+      return hasEtaliLineNextTurn(copy, plan.drawsALand);
+    });
   }
 
   // ================================================================ fast mana kept for Etali
@@ -330,6 +418,8 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   override discardValue(card: CardDef): number {
+    if (card.name === this.cardToImprintOrDiscard)
+      return CHOSEN_BY_THE_LINE_DISCARD_VALUE;
     if (LOOP_PIECES.includes(card.name)) return LOOP_PIECE_DISCARD_VALUE;
     const isEtaliInCommandZone = this.command.some(
       (commander) => commander.name === ETALI,
