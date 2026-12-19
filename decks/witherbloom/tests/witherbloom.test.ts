@@ -548,5 +548,70 @@ export function runWitherbloomTests(): boolean {
     check('Broodlord loop: no drain left, no loop', winningLine(noDrain), null);
   }
 
+  {
+    const fourCreatures = [
+      WITHERBLOOM,
+      'Llanowar Elves',
+      'Elvish Mystic',
+      'Fyndhorn Elves',
+    ];
+    const linePieces = [
+      'Eternal Witness',
+      'Warren Soultrader',
+      'Sephiroth, Fabled SOLDIER',
+      'Dark Ritual',
+      'Cabal Ritual',
+      'Lively Dirge',
+      'Saw in Half',
+    ];
+    const spellLineBoard = (hand: string[], swamps: number) =>
+      board({
+        battlefield: [...fourCreatures, ...repeatName('Swamp', swamps)],
+        hand,
+        library: linePieces,
+      });
+    check(
+      'Entomb line: Corpse Dance, Entomb and five black mana win',
+      winningLine(spellLineBoard(['Corpse Dance', 'Entomb'], 5)),
+      'entomb',
+    );
+    check(
+      'Entomb line: four black mana are not enough',
+      winningLine(spellLineBoard(['Corpse Dance', 'Entomb'], 4)),
+      null,
+    );
+    check(
+      'Dirge line: Lively Dirge, Corpse Dance and three black mana win',
+      winningLine(spellLineBoard(['Lively Dirge', 'Corpse Dance'], 3)),
+      'dirge',
+    );
+    check(
+      'Tutor line: Demonic Tutor and six black mana win',
+      winningLine(spellLineBoard(['Demonic Tutor'], 6)),
+      'tutor',
+    );
+    check(
+      'Tutor line: five black mana are not enough',
+      winningLine(spellLineBoard(['Demonic Tutor'], 5)),
+      null,
+    );
+    const noWitherbloom = board({
+      battlefield: [
+        'Llanowar Elves',
+        'Elvish Mystic',
+        'Fyndhorn Elves',
+        'Birds of Paradise',
+        ...repeatName('Swamp', 6),
+      ],
+      hand: ['Demonic Tutor'],
+      library: linePieces,
+    });
+    check(
+      'Tutor line: no Witherbloom, no line',
+      winningLine(noWitherbloom),
+      null,
+    );
+  }
+
   return allPassed;
 }

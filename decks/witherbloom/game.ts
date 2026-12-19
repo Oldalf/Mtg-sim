@@ -25,11 +25,11 @@ import {
 import { WIN_SCORE, buildCandidates } from './candidates';
 import {
   LOOP_CREATURES,
-  LoopLine,
   broodlordLoop,
   drainOnBattlefield,
   missingLoopPieces,
 } from './loops';
+import { LoopLine } from './pieces';
 import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
@@ -228,6 +228,9 @@ export class WitherbloomGame extends CreatureDeckGame {
       swarm: this.loopLine === 'swarm' ? 1 : 0,
       razaketh: this.loopLine === 'razaketh' ? 1 : 0,
       broodlord: this.loopLine === 'broodlord' ? 1 : 0,
+      entomb: this.loopLine === 'entomb' ? 1 : 0,
+      dirge: this.loopLine === 'dirge' ? 1 : 0,
+      tutor: this.loopLine === 'tutor' ? 1 : 0,
       razakethTutors: this.razakethTutors,
     };
   }

@@ -26,34 +26,26 @@ import {
   WITHERBLOOM,
 } from './cards';
 import type { WitherbloomGame } from './game';
+import {
+  LoopLine,
+  WinPlan,
+  biggestOpponentLife,
+  isFound,
+  isInHand,
+  isInLibrary,
+  isOut,
+  isStillReachable,
+} from './pieces';
+import { spellLine } from './spell-lines';
 import * as C from '../../engine/cards/cards';
 import { Cost } from '../../engine/cards/cards';
 import { buybackCostOf } from '../../engine/game/casting';
-
-export type LoopLine =
-  'squirrels' | 'dance' | 'swarm' | 'razaketh' | 'broodlord';
 
 /** A Treasure pays for one mana, so a round of the dance or swarm may cost that much. */
 const MANA_A_TREASURE_PAYS = 1;
 
 /** Marionette Apprentice's drain for each life paid (the creature, then the Treasure). */
 const MARIONETTE_DRAINS_PER_LIFE = 2;
-
-function isOut(game: WitherbloomGame, name: string): boolean {
-  return game.isOnBattlefield(name);
-}
-
-function isInHand(game: WitherbloomGame, name: string): boolean {
-  return game.hand.some((card) => card.name === name);
-}
-
-/** In hand, or exiled for us to play (Hoarding Broodlord's find). */
-function isFound(game: WitherbloomGame, name: string): boolean {
-  return (
-    isInHand(game, name) ||
-    game.playableExile.some((entry) => entry.card.name === name)
-  );
-}
 
 /** The creatures the loops need: never sacrificed as fodder. */
 export const LOOP_CREATURES = new Set([
@@ -64,13 +56,6 @@ export const LOOP_CREATURES = new Set([
   WITHERBLOOM,
   RAZAKETH,
 ]);
-
-function biggestOpponentLife(game: WitherbloomGame): number {
-  let biggest = 0;
-  for (let i = 0; i < game.life.length; i++)
-    if (game.isOpponentAlive(i)) biggest = Math.max(biggest, game.life[i]);
-  return biggest;
-}
 
 /** The drain that is out and works now, or null. */
 export function drainOnBattlefield(game: WitherbloomGame): string | null {
@@ -95,22 +80,9 @@ function isRoundSelfPaying(game: WitherbloomGame, spellName: string): boolean {
   return cost.manaValue <= MANA_A_TREASURE_PAYS && game.canPay(cost, true);
 }
 
-/** A win we can play now: the line, the drain, what is cast or searched for during it and the life it costs. */
-export interface WinPlan {
-  line: LoopLine;
-  drain: string;
-  /** The cards cast during the win (a drain or Soultrader from hand or found): a counterspell meets them. */
-  castDuringWin: string[];
-  lifeCost: number;
-}
-
 /** Soultrader asks 1 life for each Treasure; Razaketh 2 life for each search. */
 const LIFE_A_TREASURE_COSTS = 1;
 const LIFE_A_RAZAKETH_SEARCH_COSTS = 2;
-
-function isInLibrary(game: WitherbloomGame, name: string): boolean {
-  return game.library.some((card) => card.name === name);
-}
 
 /** With Soultrader out, a loop that makes a Treasure for each life and needs no mana itself: Chatterfang's Squirrels,
  *  or Witherbloom's Sprout Swarm (once four creatures make a round cost {G}, the new Saproling convokes it). */
@@ -200,11 +172,6 @@ const CREATURES_FOR_THE_BROODLORD_LOOP = 4;
 /** The life the loop spends before Sephiroth makes it neutral (Soultrader's Treasures). */
 const LIFE_FOR_THE_BROODLORD_LOOP = 5;
 
-/** Out, in hand, exiled for us to play, or still in the library (a Broodlord entry may find it). */
-function isStillReachable(game: WitherbloomGame, name: string): boolean {
-  return isOut(game, name) || isFound(game, name) || isInLibrary(game, name);
-}
-
 /** Saw in Half ready for Broodlord: exiled by it (convoke pays the {B}), in hand and paid for, or, while a search is
  *  still to come (Broodlord's own), in the library. */
 function isSawInHalfReady(
@@ -256,9 +223,9 @@ export function broodlordLoop(
   };
 }
 
-/** The win we can play now, or null. */
+/** The win we can play now, or null: a line of Soultrader, the Broodlord loop, or a line of spells (spell-lines.ts). */
 export function winPlan(game: WitherbloomGame): WinPlan | null {
-  return soultraderLine(game) ?? broodlordLoop(game);
+  return soultraderLine(game) ?? broodlordLoop(game) ?? spellLine(game);
 }
 
 /** A line of Soultrader and a drain (found by Razaketh with Witherbloom's Saprolings when Soultrader is not out). */
@@ -312,6 +279,32 @@ export function missingLoopPieces(game: WitherbloomGame): string[] {
   return best;
 }
 
+/** The lines of spells (spell-lines.ts): Witherbloom makes their spells cheap; the rest is found during the line. */
+const SPELL_LINES: LoopLine[] = ['entomb', 'dirge', 'tutor'];
+
+/** The permanents the win needs (removal answers them; a counterspell meets those cast this turn). */
+function winPieceNames(game: WitherbloomGame, plan: WinPlan): string[] {
+  if (plan.line === 'broodlord') return [HOARDING_BROODLORD, WITHERBLOOM];
+  if (SPELL_LINES.includes(plan.line)) return [WITHERBLOOM];
+  return [
+    WARREN_SOULTRADER,
+    plan.drain,
+    ...(isOut(game, CHATTERFANG) ? [CHATTERFANG] : [WITHERBLOOM]),
+    ...(plan.line === 'razaketh' ? [RAZAKETH] : []),
+  ];
+}
+
+function winMessage(plan: WinPlan): string {
+  if (plan.line === 'broodlord')
+    return `the broodlord loop: ${SAW_IN_HALF} on ${HOARDING_BROODLORD}, ${CORPSE_DANCE} returns it for a search each round, ${plan.drain} drains the table`;
+  const cast = plan.castDuringWin.length
+    ? ` (cast during it: ${plan.castDuringWin.join(', ')})`
+    : '';
+  if (SPELL_LINES.includes(plan.line))
+    return `the ${plan.line} line: ${WITHERBLOOM} makes each spell cost {B}, ${WARREN_SOULTRADER} and ${plan.drain} are found and drain the table${cast}`;
+  return `the ${plan.line} loop: ${WARREN_SOULTRADER} makes a Treasure for each sacrifice, ${plan.drain} drains the table${cast}`;
+}
+
 /** Plays the win: the opponents lose all their life. False when there is no win now. */
 export function goForTheWin(game: WitherbloomGame): boolean {
   // the planner's look-ahead games skip it: the real game tries it first (the top score)
@@ -319,29 +312,14 @@ export function goForTheWin(game: WitherbloomGame): boolean {
   if (plan === null) return false;
   game.wonWithLoop = true;
   game.loopLine = plan.line;
-  game.loopWinPieceNames =
-    plan.line === 'broodlord'
-      ? [HOARDING_BROODLORD, WITHERBLOOM]
-      : [
-          WARREN_SOULTRADER,
-          plan.drain,
-          ...(isOut(game, CHATTERFANG) ? [CHATTERFANG] : [WITHERBLOOM]),
-          ...(plan.line === 'razaketh' ? [RAZAKETH] : []),
-        ];
+  game.loopWinPieceNames = winPieceNames(game, plan);
   game.loopSpellsCastDuringWin = plan.castDuringWin;
   game.podPre = [
     game.life.slice(),
     game.opponentLibrarySizes.slice(),
     game.poison.slice(),
   ];
-  game.sayHighlight(
-    plan.line === 'broodlord'
-      ? `the broodlord loop: ${SAW_IN_HALF} on ${HOARDING_BROODLORD}, ${CORPSE_DANCE} returns it for a search each round, ${plan.drain} drains the table`
-      : `the ${plan.line} loop: ${WARREN_SOULTRADER} makes a Treasure for each sacrifice, ${plan.drain} drains the table` +
-          (plan.castDuringWin.length
-            ? ` (cast during it: ${plan.castDuringWin.join(', ')})`
-            : ''),
-  );
+  game.sayHighlight(winMessage(plan));
   game.loseLife(plan.lifeCost);
   game.withCardDealingDamage(WARREN_SOULTRADER, () => {
     for (let i = 0; i < game.life.length; i++)
