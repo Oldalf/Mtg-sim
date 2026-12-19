@@ -16468,5 +16468,418 @@
   "layout": "normal",
   "oracle_id": "f586ecb8-310c-4f40-a766-6a7ca46a254d",
   "scryfall_id": "497a10c6-131b-464e-95e4-e47708a24d48"
+ },
+ "Lively Dirge": {
+  "name": "Lively Dirge",
+  "full_name": "Lively Dirge",
+  "mana_cost": "{1}{B}",
+  "type_line": "Sorcery",
+  "oracle": "Spree (Choose one or more additional costs.)\n+ {1} — Search your library for a card, put it into your graveyard, then shuffle.\n+ {2} — Return up to two creature cards with total mana value 4 or less from your graveyard to the battlefield.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Spree"
+  ],
+  "layout": "normal",
+  "oracle_id": "0b23d9aa-d4ed-4ccf-8810-4a4d11d6fb9c",
+  "scryfall_id": "0c35a0d3-12f7-46f3-a6b3-02a490d45ca0"
+ },
+ "Stinging Study": {
+  "name": "Stinging Study",
+  "full_name": "Stinging Study",
+  "mana_cost": "{4}{B}",
+  "type_line": "Instant",
+  "oracle": "You draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "115bc79e-a109-42d7-ac58-2ee8dc0a959f",
+  "scryfall_id": "b8840226-1693-44bc-a067-e50198c5e17e"
+ },
+ "Razaketh, the Foulblooded": {
+  "name": "Razaketh, the Foulblooded",
+  "full_name": "Razaketh, the Foulblooded",
+  "mana_cost": "{5}{B}{B}{B}",
+  "type_line": "Legendary Creature — Demon",
+  "oracle": "Flying, trample\nPay 2 life, Sacrifice another creature: Search your library for a card, put that card into your hand, then shuffle.",
+  "power": "8",
+  "toughness": "8",
+  "keywords": [
+   "Flying",
+   "Trample"
+  ],
+  "layout": "normal",
+  "oracle_id": "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75",
+  "scryfall_id": "d6bb956d-0df6-4910-9320-55f2c5674d98"
+ },
+ "Culling Ritual": {
+  "name": "Culling Ritual",
+  "full_name": "Culling Ritual",
+  "mana_cost": "{2}{B}{G}",
+  "type_line": "Sorcery",
+  "oracle": "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4",
+  "scryfall_id": "abaad8c5-763d-4276-9b19-623cd19f59b9"
+ },
+ "Hoarding Broodlord": {
+  "name": "Hoarding Broodlord",
+  "full_name": "Hoarding Broodlord",
+  "mana_cost": "{5}{B}{B}{B}",
+  "type_line": "Creature — Dragon",
+  "oracle": "Convoke\nFlying\nWhen this creature enters, search your library for a card, exile it face down, then shuffle. For as long as that card remains exiled, you may play it.\nSpells you cast from exile have convoke.",
+  "power": "7",
+  "toughness": "6",
+  "keywords": [
+   "Flying",
+   "Convoke"
+  ],
+  "layout": "normal",
+  "oracle_id": "18e856b5-aab7-4802-8cec-1d44dd95d9f7",
+  "scryfall_id": "386ce3c9-869d-461c-a3de-c8add3786f73"
+ },
+ "Elves of Deep Shadow": {
+  "name": "Elves of Deep Shadow",
+  "full_name": "Elves of Deep Shadow",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Elf Druid",
+  "oracle": "{T}: Add {B}. This creature deals 1 damage to you.",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "20347559-95a9-4689-bb79-c5bb3809b719",
+  "scryfall_id": "6040ba5e-7042-4095-9000-89bcb8ce1ea6"
+ },
+ "Entomb": {
+  "name": "Entomb",
+  "full_name": "Entomb",
+  "mana_cost": "{B}",
+  "type_line": "Instant",
+  "oracle": "Search your library for a card, put that card into your graveyard, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "299fc083-0834-4064-8344-f895aff68867",
+  "scryfall_id": "3caa9c55-5e3b-436b-84a9-b7ccebf63799"
+ },
+ "Imp's Mischief": {
+  "name": "Imp's Mischief",
+  "full_name": "Imp's Mischief",
+  "mana_cost": "{1}{B}",
+  "type_line": "Instant",
+  "oracle": "Change the target of target spell with a single target. You lose life equal to that spell's mana value.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "30ec73ad-c7a1-4527-8dc6-44bdd65b9ba6",
+  "scryfall_id": "0eb0e8e7-266f-441e-b1cd-12b8ec3f7d71"
+ },
+ "Yawgmoth's Will": {
+  "name": "Yawgmoth's Will",
+  "full_name": "Yawgmoth's Will",
+  "mana_cost": "{2}{B}",
+  "type_line": "Sorcery",
+  "oracle": "Until end of turn, you may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere this turn, exile that card instead.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "322f0459-f394-44f0-977b-55fd0cbe0712",
+  "scryfall_id": "337239c7-73c4-4e2d-9160-ed26927dea1d"
+ },
+ "Sheoldred, the Apocalypse": {
+  "name": "Sheoldred, the Apocalypse",
+  "full_name": "Sheoldred, the Apocalypse",
+  "mana_cost": "{2}{B}{B}",
+  "type_line": "Legendary Creature — Phyrexian Praetor",
+  "oracle": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+  "power": "4",
+  "toughness": "5",
+  "keywords": [
+   "Deathtouch"
+  ],
+  "layout": "normal",
+  "oracle_id": "34f34409-326d-4994-a0ea-1a69aa278f03",
+  "scryfall_id": "d67be074-cdd4-41d9-ac89-0a0456c4e4b2"
+ },
+ "Last March of the Ents": {
+  "name": "Last March of the Ents",
+  "full_name": "Last March of the Ents",
+  "mana_cost": "{6}{G}{G}",
+  "type_line": "Sorcery",
+  "oracle": "This spell can't be countered.\nDraw cards equal to the greatest toughness among creatures you control, then put any number of creature cards from your hand onto the battlefield.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "3999cd64-ff5c-4e2c-8aa6-d14f9f8a2b4c",
+  "scryfall_id": "7f1b99e0-ffb7-4f98-8ee5-4357bb79dd2e"
+ },
+ "Krosan Grip": {
+  "name": "Krosan Grip",
+  "full_name": "Krosan Grip",
+  "mana_cost": "{2}{G}",
+  "type_line": "Instant",
+  "oracle": "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nDestroy target artifact or enchantment.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Split second"
+  ],
+  "layout": "normal",
+  "oracle_id": "3e39224c-72ce-4ecc-aa17-12c071ea1f3e",
+  "scryfall_id": "d3571dee-7b90-4c0c-abc7-59b515ffa129"
+ },
+ "Corpse Dance": {
+  "name": "Corpse Dance",
+  "full_name": "Corpse Dance",
+  "mana_cost": "{2}{B}",
+  "type_line": "Instant",
+  "oracle": "Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.)\nReturn the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Buyback"
+  ],
+  "layout": "normal",
+  "oracle_id": "59b02ca7-e7bd-4820-ac32-87ea1a8c64c0",
+  "scryfall_id": "aaed9b00-f6a1-4023-b9b9-22d904fe5271"
+ },
+ "Arasta of the Endless Web": {
+  "name": "Arasta of the Endless Web",
+  "full_name": "Arasta of the Endless Web",
+  "mana_cost": "{2}{G}{G}",
+  "type_line": "Legendary Enchantment Creature — Spider",
+  "oracle": "Reach\nWhenever an opponent casts an instant or sorcery spell, create a 1/2 green Spider creature token with reach.",
+  "power": "3",
+  "toughness": "5",
+  "keywords": [
+   "Reach"
+  ],
+  "layout": "normal",
+  "oracle_id": "695eea46-1535-48c5-bbb6-0b8379e77bfc",
+  "scryfall_id": "95a87b4e-f0ea-457c-9517-4acf313c4ca6"
+ },
+ "Praetor's Grasp": {
+  "name": "Praetor's Grasp",
+  "full_name": "Praetor's Grasp",
+  "mana_cost": "{1}{B}{B}",
+  "type_line": "Sorcery",
+  "oracle": "Search target opponent's library for a card and exile it face down. Then that player shuffles. You may play that card for as long as it remains exiled.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6d56aeb1-0a50-46b6-abdb-cd6575a98dc3",
+  "scryfall_id": "9588be49-d9b5-4491-a5a0-10bcadc9f8b3"
+ },
+ "Sephiroth, Fabled SOLDIER": {
+  "name": "Sephiroth, Fabled SOLDIER",
+  "full_name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
+  "mana_cost": "{2}{B}",
+  "type_line": "Legendary Creature — Human Avatar Soldier",
+  "oracle": "Whenever Sephiroth enters or attacks, you may sacrifice another creature. If you do, draw a card.\nWhenever another creature dies, target opponent loses 1 life and you gain 1 life. If this is the fourth time this ability has resolved this turn, transform Sephiroth.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [
+   "Flying",
+   "Transform",
+   "Super Nova"
+  ],
+  "layout": "transform",
+  "oracle_id": "70113003-be5e-406a-9aec-cb480468c36d",
+  "scryfall_id": "85eaf5e7-77dc-4842-a70c-ce4ac7f724df",
+  "back": {
+   "name": "Sephiroth, One-Winged Angel",
+   "mana_cost": "",
+   "type_line": "Legendary Creature — Angel Nightmare Avatar",
+   "oracle": "Flying\nSuper Nova — As this creature transforms into Sephiroth, One-Winged Angel, you get an emblem with \"Whenever a creature dies, target opponent loses 1 life and you gain 1 life.\"\nWhenever Sephiroth attacks, you may sacrifice any number of other creatures. If you do, draw that many cards."
+  }
+ },
+ "Underground Mortuary": {
+  "name": "Underground Mortuary",
+  "full_name": "Underground Mortuary",
+  "mana_cost": "",
+  "type_line": "Land — Swamp Forest",
+  "oracle": "({T}: Add {B} or {G}.)\nThis land enters tapped.\nWhen this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Surveil"
+  ],
+  "layout": "normal",
+  "oracle_id": "840119bf-e60f-4ff7-9c9b-d420d09df545",
+  "scryfall_id": "f6ca59cd-8779-4a84-a54b-e863b79c61f0"
+ },
+ "Sprout Swarm": {
+  "name": "Sprout Swarm",
+  "full_name": "Sprout Swarm",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nBuyback {3} (You may pay an additional {3} as you cast this spell. If you do, put this card into your hand as it resolves.)\nCreate a 1/1 green Saproling creature token.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Buyback",
+   "Convoke"
+  ],
+  "layout": "normal",
+  "oracle_id": "8b33d890-7d67-44a8-a253-e2b171d7ca9d",
+  "scryfall_id": "0b915355-4e98-44df-81bd-961a3d3c86b8"
+ },
+ "Nurturing Peatland": {
+  "name": "Nurturing Peatland",
+  "full_name": "Nurturing Peatland",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life: Add {B} or {G}.\n{1}, {T}, Sacrifice this land: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "8ed932ff-986c-4592-ad70-53b3fac80d69",
+  "scryfall_id": "2744ac83-a79f-4042-8720-688b5adda382"
+ },
+ "Overgrown Tomb": {
+  "name": "Overgrown Tomb",
+  "full_name": "Overgrown Tomb",
+  "mana_cost": "",
+  "type_line": "Land — Swamp Forest",
+  "oracle": "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "975ec9a3-6f20-4177-8211-82526e092538",
+  "scryfall_id": "ad7e18e2-c033-4b6c-86e8-d0e5cc824cfd"
+ },
+ "Yawgmoth, Thran Physician": {
+  "name": "Yawgmoth, Thran Physician",
+  "full_name": "Yawgmoth, Thran Physician",
+  "mana_cost": "{2}{B}{B}",
+  "type_line": "Legendary Creature — Human Cleric",
+  "oracle": "Protection from Humans\nPay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.\n{B}{B}, Discard a card: Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+  "power": "2",
+  "toughness": "4",
+  "keywords": [
+   "Protection",
+   "Proliferate"
+  ],
+  "layout": "normal",
+  "oracle_id": "a1e232c0-dc38-47be-a5a0-f68bc1d86a29",
+  "scryfall_id": "b5a79f5d-d0df-4799-ac3a-84305e3af0c9"
+ },
+ "Sylvan Safekeeper": {
+  "name": "Sylvan Safekeeper",
+  "full_name": "Sylvan Safekeeper",
+  "mana_cost": "{G}",
+  "type_line": "Creature — Human Wizard",
+  "oracle": "Sacrifice a land: Target creature you control gains shroud until end of turn. (It can't be the target of spells or abilities.)",
+  "power": "1",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "bddf8f4a-3149-4dd6-a9e5-7747e7e45a1c",
+  "scryfall_id": "83036e21-21ea-4324-aa07-11757f80c417"
+ },
+ "Lethal Scheme": {
+  "name": "Lethal Scheme",
+  "full_name": "Lethal Scheme",
+  "mana_cost": "{2}{B}{B}",
+  "type_line": "Instant",
+  "oracle": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nDestroy target creature or planeswalker. Each creature that convoked this spell connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Connive",
+   "Convoke"
+  ],
+  "layout": "normal",
+  "oracle_id": "c4660b3c-a234-4a3e-83e7-e2fa9d556685",
+  "scryfall_id": "b2d9c467-6e56-401c-ade1-95dad7e4e766"
+ },
+ "Beseech the Queen": {
+  "name": "Beseech the Queen",
+  "full_name": "Beseech the Queen",
+  "mana_cost": "{2/B}{2/B}{2/B}",
+  "type_line": "Sorcery",
+  "oracle": "({2/B} can be paid with any two mana or with {B}. This card's mana value is 6.)\nSearch your library for a card with mana value less than or equal to the number of lands you control, reveal it, put it into your hand, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "cf94cafc-527e-4b27-8a28-7807435aaccf",
+  "scryfall_id": "f7d6a020-8843-4a97-9d00-86f3928e8acd"
+ },
+ "Life": {
+  "name": "Life",
+  "full_name": "Life // Death",
+  "mana_cost": "{G}",
+  "type_line": "Sorcery",
+  "oracle": "All lands you control become 1/1 creatures until end of turn. They're still lands.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "split",
+  "oracle_id": "d476f4b3-db63-4756-ab76-4b35f63c2825",
+  "scryfall_id": "e16d52ca-f8de-4852-9bff-9d208e5f678f",
+  "back": {
+   "name": "Death",
+   "mana_cost": "{1}{B}",
+   "type_line": "Sorcery",
+   "oracle": "Return target creature card from your graveyard to the battlefield. You lose life equal to its mana value."
+  }
+ },
+ "Braids, Arisen Nightmare": {
+  "name": "Braids, Arisen Nightmare",
+  "full_name": "Braids, Arisen Nightmare",
+  "mana_cost": "{1}{B}{B}",
+  "type_line": "Legendary Creature — Nightmare",
+  "oracle": "At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If you do, each opponent may sacrifice a permanent of their choice that shares a card type with it. For each opponent who doesn't, that player loses 2 life and you draw a card.",
+  "power": "3",
+  "toughness": "3",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57",
+  "scryfall_id": "f96223d0-04c4-40c2-87a9-0c6bc74adddb"
+ },
+ "Dauthi Voidwalker": {
+  "name": "Dauthi Voidwalker",
+  "full_name": "Dauthi Voidwalker",
+  "mana_cost": "{B}{B}",
+  "type_line": "Creature — Dauthi Rogue",
+  "oracle": "Shadow (This creature can block or be blocked by only creatures with shadow.)\nIf a card would be put into an opponent's graveyard from anywhere, instead exile it with a void counter on it.\n{T}, Sacrifice this creature: Choose an exiled card an opponent owns with a void counter on it. You may play it this turn without paying its mana cost.",
+  "power": "3",
+  "toughness": "2",
+  "keywords": [
+   "Shadow"
+  ],
+  "layout": "normal",
+  "oracle_id": "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786",
+  "scryfall_id": "3573b9a2-7911-475c-8ae7-25bd0dbb7159"
+ },
+ "Witherbloom, the Balancer": {
+  "name": "Witherbloom, the Balancer",
+  "full_name": "Witherbloom, the Balancer",
+  "mana_cost": "{6}{B}{G}",
+  "type_line": "Legendary Creature — Elder Dragon",
+  "oracle": "Affinity for creatures (This spell costs {1} less to cast for each creature you control.)\nFlying, deathtouch\nInstant and sorcery spells you cast have affinity for creatures.",
+  "power": "5",
+  "toughness": "5",
+  "keywords": [
+   "Deathtouch",
+   "Flying",
+   "Affinity"
+  ],
+  "layout": "normal",
+  "oracle_id": "fbb04a21-e513-4317-aac8-fa6df91c3438",
+  "scryfall_id": "ed7b2361-97c6-49e2-bf0b-4770f4ffe2f0"
  }
 }
