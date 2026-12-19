@@ -94,6 +94,28 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
+  // a win that took the opponents' life in the winner's game before the others answer (podPre, as Etali's loops):
+  // the real players lose that life only if the win stands
+  const lifeAfterDeclaredWin = (galeHand: string[]) => {
+    const table = tableWithWinAttempt(allDecks, [], galeHand);
+    const codie = table.games[CODIE_SEAT];
+    codie.podPre = [
+      codie.life.slice(),
+      codie.opponentLibrarySizes.slice(),
+      codie.poison.slice(),
+    ];
+    codie.life = codie.life.map(() => 0);
+    codie.arena!.answerWin(codie);
+    table.applyChangesFrom(CODIE_SEAT);
+    return table.games[GALE_SEAT].myLife;
+  };
+  check(
+    "a declared win stopped by Gale's Counterspell: Gale keeps its life",
+    lifeAfterDeclaredWin(['Counterspell']),
+    40,
+  );
+  check('... and with no answer the win takes it', lifeAfterDeclaredWin([]), 0);
+
   // cards we cast (a stolen Silence is cast the same way): the state is the caster's, set before the win attempt
   const castBeforeTheWin = (spellName: string, galeHand: string[]) => {
     const table = tableWithWinAttempt(allDecks, [], galeHand);

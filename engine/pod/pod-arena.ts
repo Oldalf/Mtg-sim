@@ -96,7 +96,7 @@ export function buildArena(table: PodTable): Arena {
         counterTargetingPlayer(table, game, slot, sourceName, lifeLoss),
       );
     },
-    answerWin: (game) => table.runOffTurn(() => answerWin(table, game)),
+    answerWin: (game) => answerWinBeforeItsEffects(table, game),
     counter: (game, spell) =>
       table.runOffTurn(() => counterSpell(table, game, spell)),
     takeInitiative: (game) => table.takeInitiative(table.playerOf(game)),
@@ -276,6 +276,32 @@ export function buildArena(table: PodTable): Arena {
 }
 
 /** Windfall: each opponent discards its hand and draws as many cards as the biggest hand had (at least ours). */
+/**
+ * A deck declared its win and already took the opponents' life (or library, or poison) in its own game: the table
+ * would apply that to the real players before they answer, so the win would kill them even when it is stopped. The
+ * opponents' arrays go back to how they were before the win (podPre) while the others answer, and the win's effects
+ * are added back on top only if it stands.
+ */
+function answerWinBeforeItsEffects(table: PodTable, game: Game): boolean {
+  const beforeWin = game.podPre;
+  if (!beforeWin) return table.runOffTurn(() => answerWin(table, game));
+  const afterWin = [game.life, game.opponentLibrarySizes, game.poison];
+  [game.life, game.opponentLibrarySizes, game.poison] = beforeWin.map(
+    (values) => values.slice(),
+  );
+  const isStopped = table.runOffTurn(() => answerWin(table, game));
+  if (!isStopped) {
+    // (on top of what the answers changed meanwhile)
+    const current = [game.life, game.opponentLibrarySizes, game.poison];
+    current.forEach((values, kind) =>
+      values.forEach((_, slot) => {
+        values[slot] += afterWin[kind][slot] - beforeWin[kind][slot];
+      }),
+    );
+  }
+  return isStopped;
+}
+
 function everyOpponentDiscardsAndDraws(
   table: PodTable,
   game: Game<unknown>,
