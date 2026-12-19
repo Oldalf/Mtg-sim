@@ -43,7 +43,7 @@ import {
   TREASURE,
 } from '../cards/tokens';
 import { Rng } from '../util/rng';
-import { MulliganRule } from './mulligan';
+import { MulliganRule, keepsHand } from './mulligan';
 import {
   beginNextTurn,
   developUntilTheWinStands,
@@ -3054,6 +3054,16 @@ export abstract class GameCore<S = unknown> {
   /** The deck's mulligan rule (engine/game/mulligan.ts), or null for the default: keep 2 to 5 lands. */
   mulliganRule(): MulliganRule | null {
     return null;
+  }
+
+  /** Keep the 7 cards in hand on this mulligan attempt? Default: the deck's rule (mulligan.ts). A deck hook. */
+  keepsOpeningHand(rule: MulliganRule, attempt: number): boolean {
+    return keepsHand(rule, attempt, this.hand);
+  }
+
+  /** The card a kept hand puts on the bottom (a London mulligan). Default: the least valued. A deck hook. */
+  cardToBottomOfOpeningHand(): C.CardDef {
+    return firstMin(this.hand, (card) => this.cardValue(card));
   }
 
   /** Draws the opening hand with its mulligans (turn.ts). */

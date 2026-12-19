@@ -3,6 +3,15 @@
  * 2 to 5 lands"). How rules work: engine/game/mulligan.ts.
  */
 import { MulliganRule } from '../../engine/game/mulligan';
+import type { OpeningHandLine } from './etali-line';
+
+/** The primer's mulligan (setting primer_mulligan=1, game.ts): the slowest line to Etali (etali-line.ts) that each
+ *  attempt keeps; the last entry is used for later attempts. A 5-card hand is always kept (alwaysKeep below). */
+export const SLOWEST_LINE_KEPT: OpeningHandLine[] = [
+  'turn 2',
+  'turn 2',
+  'turn 2 drawing a land',
+];
 
 /** The mana each card adds on turn 2, the turn the primer casts Etali (7 mana): a rock or dork cast on turn 1, a
  *  ritual's net gain, the extra mana of a land that makes two. Lands count one each (two by turn 2). */
@@ -30,7 +39,7 @@ const MANA_ON_TURN_TWO: Record<string, number> = {
   "Jeska's Will": 4,
 };
 
-/** The primer (Pontus's friend): keep only hands that cast Etali on turn 1 or 2. */
+/** The rule before the primer's mulligan (primer_mulligan=0): count the hand's mana for turn 2. */
 export const MULLIGAN: MulliganRule = {
   manaOnTurn: { turn: 2, cards: MANA_ON_TURN_TWO },
   tags: {

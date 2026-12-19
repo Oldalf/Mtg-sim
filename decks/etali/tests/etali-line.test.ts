@@ -9,7 +9,9 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import {
   LinePlay,
+  OpeningHandLine,
   canPayForEtaliNow,
+  etaliLineOfOpeningHand,
   lineThatCastsEtaliNow,
   planTowardEtaliNextTurn,
   playOn,
@@ -123,6 +125,58 @@ export function runEtaliLineTests(): boolean {
       "Turn 1 plan with Chrome Mox: it imprints Lightning Bolt, Treasonous Ogre stays for next turn's line",
       moxPlay && moxPlay.kind === 'cast' ? moxPlay.choice : null,
       'Lightning Bolt',
+    );
+  }
+
+  // the primer's sample opening hands (filled to 7 with copy spells): how soon each casts Etali
+  const copySpells = ['Twinflame', 'Heat Shimmer', 'Molten Duplication'];
+  const sampleHands: [string, string[], OpeningHandLine][] = [
+    [
+      'Keep: Ancient Tomb, Mana Vault, Simian Spirit Guide, Seething Song',
+      ['Ancient Tomb', 'Mana Vault', 'Simian Spirit Guide', 'Seething Song'],
+      'turn 1',
+    ],
+    [
+      'Keep: Taiga, Ancient Tomb, Mana Vault, Desperate Ritual',
+      ['Taiga', 'Ancient Tomb', 'Mana Vault', 'Desperate Ritual'],
+      'turn 2',
+    ],
+    [
+      'Keep: Forest, Mountain, Sol Ring, Treasonous Ogre',
+      ['Forest', 'Mountain', 'Sol Ring', 'Treasonous Ogre'],
+      'turn 2',
+    ],
+    [
+      'Mulligan: two lands, Arcane Signet, Talisman of Impulse, copy spells',
+      ['Copperline Gorge', 'Karplusan Forest', 'Arcane Signet'].concat(
+        'Talisman of Impulse',
+        copySpells.slice(0, 2),
+      ),
+      'none',
+    ],
+    [
+      'Mulligan: Rite of Flame, Seething Song, three lands, copy spells',
+      ['Rite of Flame', 'Seething Song', 'Mountain', 'Taiga', 'Forest'].concat(
+        copySpells.slice(0, 2),
+      ),
+      'none',
+    ],
+  ];
+  for (const [label, hand, expected] of sampleHands) {
+    const game = new EtaliGame(
+      [ETALI],
+      new Array(60).fill('Forest') as string[],
+      new Rng(1),
+      { ...CFG },
+    );
+    const fullHand = hand.concat(copySpells).slice(0, 7);
+    check(
+      `Opening hand, ${label}`,
+      etaliLineOfOpeningHand(
+        game,
+        fullHand.map((cardName) => C.get(cardName)),
+      ),
+      expected,
     );
   }
   return allPassed;

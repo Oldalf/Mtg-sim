@@ -41,9 +41,11 @@ import {
   isWorthPlayingFromExile,
   orderEntriesToPlayFromExile,
 } from './worth-casting';
-import { MULLIGAN } from './mulligan';
+import { MULLIGAN, SLOWEST_LINE_KEPT } from './mulligan';
 import {
   LinePlay,
+  OPENING_HAND_LINES,
+  etaliLineOfOpeningHand,
   hasEtaliLineNextTurn,
   lineThatCastsEtaliNow,
   planTowardEtaliNextTurn,
@@ -172,6 +174,42 @@ export class EtaliGame extends CreatureDeckGame {
 
   override mulliganRule(): MulliganRule | null {
     return this.config.smart_mulligan ? MULLIGAN : null;
+  }
+
+  private usesPrimerMulligan(): boolean {
+    return !!this.config.smart_mulligan && !!this.config.primer_mulligan;
+  }
+
+  /** The primer's mulligan: keep a hand whose line casts Etali soon enough. */
+  override keepsOpeningHand(rule: MulliganRule, attempt: number): boolean {
+    if (!this.usesPrimerMulligan())
+      return super.keepsOpeningHand(rule, attempt);
+    const slowestKept =
+      SLOWEST_LINE_KEPT[Math.min(attempt, SLOWEST_LINE_KEPT.length - 1)];
+    return (
+      OPENING_HAND_LINES.indexOf(etaliLineOfOpeningHand(this, this.hand)) <=
+      OPENING_HAND_LINES.indexOf(slowestKept)
+    );
+  }
+
+  /** Bottoms the card whose loss slows the line least (the least valued among those). */
+  override cardToBottomOfOpeningHand(): CardDef {
+    if (!this.usesPrimerMulligan()) return super.cardToBottomOfOpeningHand();
+    const slownessWithout = this.hand.map((_card, index) =>
+      OPENING_HAND_LINES.indexOf(
+        etaliLineOfOpeningHand(
+          this,
+          this.hand.filter((_other, otherIndex) => otherIndex !== index),
+        ),
+      ),
+    );
+    const leastSlowness = Math.min(...slownessWithout);
+    return firstMin(
+      this.hand.filter(
+        (_card, index) => slownessWithout[index] === leastSlowness,
+      ),
+      (card) => this.cardValue(card),
+    );
   }
 
   // ================================================================ the line to Etali (etali-line.ts)

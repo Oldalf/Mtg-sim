@@ -9,6 +9,7 @@
  * - lineThatCastsEtaliNow: the plays after which Etali can be paid for this turn.
  * - planTowardEtaliNextTurn: this turn's plays (no one-shot mana spent) after which next turn has such a line, with
  *   the next land drop but no draw (the cards we hold now). game.ts plays it and keeps it for the rest of the turn.
+ * - etaliLineOfOpeningHand: the mulligan (game.ts keeps a hand by how soon it casts Etali).
  */
 import * as C from '../../engine/cards/cards';
 import { CardDef, coloursOf } from '../../engine/cards/cards';
@@ -116,6 +117,31 @@ export function planTowardEtaliNextTurn(
   };
   search(game.copyForSearch(), []);
   return best;
+}
+
+/** How soon an opening hand casts Etali, best first: on turn 1, on turn 2 (turn 1 planned for it), or on turn 2 if
+ *  the turn-2 draw is a land. No other draw is counted. */
+export const OPENING_HAND_LINES = [
+  'turn 1',
+  'turn 2',
+  'turn 2 drawing a land',
+  'none',
+] as const;
+export type OpeningHandLine = (typeof OPENING_HAND_LINES)[number];
+
+/** The line these cards would have as our opening hand (the mulligan, before turn 1). */
+export function etaliLineOfOpeningHand(
+  game: EtaliGame,
+  hand: CardDef[],
+): OpeningHandLine {
+  const firstTurn = game.copyAtNextTurn();
+  firstTurn.hand = [...hand];
+  firstTurn.step = 'main1';
+  if (lineThatCastsEtaliNow(firstTurn) !== null) return 'turn 1';
+  if (planTowardEtaliNextTurn(firstTurn) !== null) return 'turn 2';
+  if (planTowardEtaliNextTurn(firstTurn, true) !== null)
+    return 'turn 2 drawing a land';
+  return 'none';
 }
 
 /** Plays one play of a line on this game. False if it can't be played (the line is out of date). */

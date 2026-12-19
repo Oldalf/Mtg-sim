@@ -6,10 +6,9 @@
  */
 import type { GameCore, TurnStep } from './game-core';
 import { emptyPool, endCombatForOurCreatures } from './game-types';
-import { DEFAULT_MULLIGAN, keepsHand } from './mulligan';
+import { DEFAULT_MULLIGAN } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
-import { firstMin } from '../util/lists';
 import {
   beginningOfCombatTriggers,
   rulesOf,
@@ -30,13 +29,12 @@ export function drawOpeningHand(game: GameCore): void {
     game.shuffle();
     for (const card of game.takeTopCardsOfLibrary(7))
       game.putCard(card, 'hand');
-    if (size <= (rule.alwaysKeep ?? 5) || keepsHand(rule, attempt, game.hand)) {
-      for (let i = 0; i < 7 - size; i++) {
-        const card = firstMin(game.hand, (otherCard) =>
-          game.cardValue(otherCard),
-        );
-        game.moveCard(card, 'hand', 'library');
-      }
+    if (
+      size <= (rule.alwaysKeep ?? 5) ||
+      game.keepsOpeningHand(rule, attempt)
+    ) {
+      for (let i = 0; i < 7 - size; i++)
+        game.moveCard(game.cardToBottomOfOpeningHand(), 'hand', 'library');
       return;
     }
   }
