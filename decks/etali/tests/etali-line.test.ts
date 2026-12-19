@@ -128,6 +128,26 @@ export function runEtaliLineTests(): boolean {
     );
   }
 
+  {
+    // a top-of-library tutor while Etali's flips are cast: Dualcaster Mage only if no other trigger is coming
+    const game = earlyBoard(3, ['Mountain', ETALI], ['Twinflame']);
+    game.library = ['Dualcaster Mage', 'Food Chain', 'Squee, the Immortal']
+      .concat(new Array(20).fill('Forest'))
+      .map((cardName) => C.get(cardName));
+    const anyCard = () => true;
+    check(
+      'Top tutor, no flip left to cast: Dualcaster Mage (Twinflame in hand)',
+      game.tutorTarget(anyCard, true)?.name,
+      'Dualcaster Mage',
+    );
+    game.flipsStillToPlay = [[C.get('Heat Shimmer')]];
+    check(
+      'Top tutor, a copy of Etali still to come: not Dualcaster Mage (cast free it is a 2/2)',
+      game.tutorTarget(anyCard, true)?.name,
+      'Food Chain',
+    );
+  }
+
   // the primer's sample opening hands (filled to 7 with copy spells): how soon each casts Etali
   const copySpells = ['Twinflame', 'Heat Shimmer', 'Molten Duplication'];
   const sampleHands: [string, string[], OpeningHandLine][] = [

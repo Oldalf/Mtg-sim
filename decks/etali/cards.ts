@@ -21,6 +21,15 @@ export const LOOP_PIECES = [
   DUALCASTER_MAGE,
   ...HASTY_CLONE_SPELLS,
 ];
+/** The flips that, cast, make a copy of Etali: another enter trigger, which flips again (game.ts tutorTarget). */
+export const ETALI_COPY_MAKERS = new Set([
+  ...HASTY_CLONE_SPELLS,
+  'Cursed Mirror',
+  'Phantasmal Image',
+  'Clever Impersonator',
+  'Flesh Duplicate',
+  'Gigantoplasm',
+]);
 export const IMPERIAL_RECRUITER = 'Imperial Recruiter';
 export const HELLKITE_COURSER = 'Hellkite Courser';
 export const ELDRITCH_EVOLUTION = 'Eldritch Evolution';

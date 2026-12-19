@@ -15,6 +15,7 @@ import {
   DESPERATE_RITUAL,
   ELDRITCH_EVOLUTION,
   ETALI,
+  ETALI_COPY_MAKERS,
   RITUALS,
   SPIRIT_GUIDE_COLOUR,
   TINDER_WALL,
@@ -127,11 +128,6 @@ export class EtaliGame extends CreatureDeckGame {
     entries: readonly PlayableExileEntry[],
   ): PlayableExileEntry[] {
     return orderEntriesToPlayFromExile(this, entries);
-  }
-  /** Etali's group: An Offer You Can't Refuse or Swan Song first counters a spell of it we would skip anyway. */
-  override playPlayableExileGroupNow(group: number): void {
-    counterOurOwnSpellsForValue(this, group);
-    super.playPlayableExileGroupNow(group);
   }
   /** Checked again as each card is cast: the cards cast before it may have changed what it is worth. */
   override playFromPlayableExile(entry: PlayableExileEntry): boolean {
@@ -400,8 +396,49 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   // ================================================================ tutors
+  /** The flips still to be cast in each group being played now (a copy of Etali flips again, inside the group).
+   *  Replaced, never changed in place: game copies share it. */
+  flipsStillToPlay: CardDef[][] = [];
+
+  /** Etali's group: An Offer You Can't Refuse or Swan Song first counters a spell of it we would skip anyway. Then
+   *  the engine's playPlayableExileGroupNow, keeping track of the flips still to cast. */
+  override playPlayableExileGroupNow(group: number): void {
+    counterOurOwnSpellsForValue(this, group);
+    const chosen = this.chooseEntriesToPlayFromExile(
+      this.playableExile.filter((entry) => entry.group === group),
+    );
+    const level = this.flipsStillToPlay.length;
+    this.flipsStillToPlay = [
+      ...this.flipsStillToPlay,
+      chosen.map((entry) => entry.card),
+    ];
+    chosen.forEach((entry, index) => {
+      this.flipsStillToPlay = this.flipsStillToPlay.map((cards, otherLevel) =>
+        otherLevel === level
+          ? chosen.slice(index + 1).map((other) => other.card)
+          : cards,
+      );
+      this.playFromPlayableExile(entry);
+    });
+    this.flipsStillToPlay = this.flipsStillToPlay.slice(0, level);
+    this.endPlayableExileGroup(group);
+  }
+
+  /** A card a tutor puts on top now is flipped by another Etali trigger and cast free: a flip still to be cast makes
+   *  a copy of Etali (the primer: "Vampiric Tutor off a flip with another trigger waiting? Put Food Chain on top"). */
+  private mayTopCardBeCastFree(toTop: boolean): boolean {
+    return (
+      toTop &&
+      this.etaliToCopy() !== null &&
+      this.flipsStillToPlay.some((cards) =>
+        cards.some((card) => ETALI_COPY_MAKERS.has(card.name)),
+      )
+    );
+  }
+
   /** A tutor fetches a piece of the win line that lacks the fewest (Food Chain and Squee on a tie), else what we
-   *  want most. */
+   *  want most. Not Dualcaster Mage when it may be cast free from the top: with no copy spell on the stack it is
+   *  only a 2/2 then. */
   override tutorTarget(
     allowed: (card: CardDef) => boolean,
     toTop: boolean,
@@ -414,12 +451,15 @@ export class EtaliGame extends CreatureDeckGame {
     ]
       .filter((missing) => missing.length)
       .sort((first, second) => first.length - second.length);
-    const etaliCopier = this.etaliCopierToTutor(lines, allowed);
+    const etaliCopier = this.etaliCopierToTutor(lines, allowed, toTop);
     if (etaliCopier) return etaliCopier;
+    const isAllowedPiece = (card: CardDef) =>
+      allowed(card) &&
+      !(card.name === DUALCASTER_MAGE && this.mayTopCardBeCastFree(toTop));
     for (const missing of lines)
       for (const isPiece of missing) {
         const piece = this.library.find(
-          (card) => isPiece(card) && allowed(card),
+          (card) => isPiece(card) && isAllowedPiece(card),
         );
         if (piece) return piece;
       }
@@ -427,10 +467,12 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   /** The primer's Worldly Tutor line: with Etali out and no loop one piece short, Rionya (or else Jaxis) for an Etali
-   *  copy each turn, unless we already hold one. Null otherwise. */
+   *  copy each turn, unless we already hold one. Only when it is cast before this turn's combat: paid for now, or
+   *  cast free from the top. Null otherwise. */
   private etaliCopierToTutor(
     linesMissingPieces: ((card: CardDef) => boolean)[][],
     allowed: (card: CardDef) => boolean,
+    toTop: boolean,
   ): CardDef | null {
     if (!this.config.tutor_etali_copiers || !this.isOnBattlefield(ETALI))
       return null;
@@ -440,9 +482,19 @@ export class EtaliGame extends CreatureDeckGame {
       const copier = this.library.find(
         (card) => card.name === name && allowed(card),
       );
-      if (copier) return copier;
+      if (copier && this.isCopierCastBeforeCombat(copier, toTop)) return copier;
     }
     return null;
+  }
+
+  private isCopierCastBeforeCombat(copier: CardDef, toTop: boolean): boolean {
+    if (this.mayTopCardBeCastFree(toTop)) return true;
+    return (
+      !toTop &&
+      !this.isInOpponentsTurn &&
+      this.step === 'main1' &&
+      this.canPay(this.effectiveCost(copier))
+    );
   }
 
   /** A loop piece is the last card we discard (Jaxis's cost, the hand size at the end of the turn). */

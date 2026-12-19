@@ -687,8 +687,10 @@ export function runEtaliTests(): boolean {
       battlefield: string[],
       hand: string[],
       setting = 1,
+      lands?: string[],
     ) => {
-      const game = board(battlefield, hand);
+      const game = board(battlefield, hand, [], lands);
+      game.step = 'main1';
       game.config.tutor_etali_copiers = setting;
       game.library = [SQUEE, RIONYA, JAXIS, 'Forest'].map((name) =>
         C.get(name),
@@ -696,14 +698,15 @@ export function runEtaliTests(): boolean {
       return game.tutorTarget(() => true, false)?.name;
     };
     check(
-      'Tutors with Etali out: Rionya when no loop is one piece short; Squee when Food Chain is in hand; a loop piece with the setting off; a loop piece when Rionya is already in hand',
+      'Tutors with Etali out: Rionya when no loop is one piece short and it can be cast now; a loop piece when it cannot; Squee when Food Chain is in hand; a loop piece with the setting off; a loop piece when Rionya is already in hand',
       [
         tutorTarget([ETALI], []),
+        tutorTarget([ETALI], [], 1, []),
         tutorTarget([ETALI], [FOOD_CHAIN]),
         tutorTarget([ETALI], [], 0),
         tutorTarget([ETALI], [RIONYA]),
       ],
-      [RIONYA, SQUEE, SQUEE, SQUEE],
+      [RIONYA, SQUEE, SQUEE, SQUEE, SQUEE],
     );
   }
 
