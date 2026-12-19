@@ -23,6 +23,7 @@ import { runCommonCardTests } from '../engine/game/common-cards.test';
 import { runMergedCardTests } from '../engine/card-rules/merged-cards.test';
 import { runActivatedAbilityCardTests } from '../engine/card-rules/activated-ability-cards.test';
 import { runUntilEndOfTurnTests } from '../engine/card-rules/until-end-of-turn.test';
+import { runAlternativeCostTests } from '../engine/card-rules/alternative-costs.test';
 import { runMonarchTests } from '../engine/card-rules/monarch.test';
 import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.test';
 import { runPlaneswalkerTests } from '../engine/card-rules/planeswalkers.test';
@@ -111,6 +112,7 @@ export async function runPodCommand(
     const areMergedCardsRight = runMergedCardTests(decks);
     const areAbilityCardsRight = runActivatedAbilityCardTests(decks);
     const areUntilEndOfTurnEffectsRight = runUntilEndOfTurnTests(decks);
+    const areAlternativeCostsRight = runAlternativeCostTests(decks);
     const isMonarchRight = runMonarchTests(decks);
     const areDelayedTriggersRight = runDelayedTriggerTests(decks);
     const arePlaneswalkersRight = runPlaneswalkerTests(decks);
@@ -130,6 +132,7 @@ export async function runPodCommand(
     process.exit(
       podTestsPassed &&
         arePodCardsRight &&
+        areAlternativeCostsRight &&
         isLogHarmless &&
         areMovesRecorded &&
         areCountersLogged &&

@@ -187,6 +187,7 @@ import {
   otherPlayersCreatureEntersTriggers,
   isOurLifeGainStoppedByOtherPlayers,
   creaturesDealtCombatDamageTriggers,
+  cheapestAlternativeCostFromPermanents,
   creatureCardLeavesGraveyardTriggers,
   creatureCardToGraveyardTriggers,
   rulesOf,
@@ -276,6 +277,9 @@ export type TurnStep = 'upkeep' | 'draw' | 'main1' | 'combat' | 'main2' | 'end';
 /** Necropotence pays life for cards up to a hand of seven (the cleanup discards more), and keeps this much life. */
 const FULL_HAND = 7;
 const NECROPOTENCE_LIFE_FLOOR = 10;
+/** Is the card red or green (World War Hulk's free creature spell)? */
+const isRedOrGreen = (card: CardDef) =>
+  C.coloursOf(card).some((colour) => colour === 'R' || colour === 'G');
 /** Paying life for mana stops here (Treasonous Ogre), as Necropotence does. */
 const LIFE_TO_KEEP_WHEN_PAYING_LIFE_FOR_MANA = 10;
 /** What the game log calls each zone (Archidekt's names). */
@@ -439,6 +443,11 @@ export abstract class GameCore<S = unknown> {
   creatureSpellsCastThisTurn = 0;
   /** The instant and sorcery spells we cast this turn (Rionya, Fire Dancer). */
   instantsAndSorceriesCastThisTurn = 0;
+  /** World War Hulk's chapter I: the next red or green creature spell we cast this turn is free (effectiveCost);
+   *  casting one ends it (weCastSpellSpending), and so does the end of the turn. */
+  isNextRedOrGreenCreatureSpellFree = false;
+  /** A Dinosaur of ours dealt combat damage to a player this turn (Hunting Velociraptor's prowl). */
+  hasDinosaurDealtCombatDamageThisTurn = false;
   /** The red mana in the pool that is not lost as steps end, until the end of the turn (Birgi's: moveToStep keeps up
    *  to this much red). */
   redManaKeptUntilEndOfTurn = 0;
@@ -692,7 +701,7 @@ export abstract class GameCore<S = unknown> {
       this.hand.includes(card)
     )
       return new Cost(tax);
-    const cost = base ?? card.cost;
+    const cost = base ?? this.cheapestCostToCast(card);
     let reduction = 0;
     if (card.isInstantOrSorcery)
       reduction += this.instantOrSorceryCostReduction();
@@ -710,6 +719,22 @@ export abstract class GameCore<S = unknown> {
     if (this.mayHaveStaticEffects)
       reduction += costReductionFromPermanents(this, card);
     return cost.withGeneric(Math.max(0, cost.generic + tax - reduction));
+  }
+
+  /** The card's mana cost, or a cost it may be cast for instead that is cheaper now: free after World War Hulk's
+   *  chapter I, an alternative cost from our permanents (prowl). Additional costs (the commander tax) still apply. */
+  private cheapestCostToCast(card: CardDef): Cost {
+    if (
+      this.isNextRedOrGreenCreatureSpellFree &&
+      card.isCreature &&
+      isRedOrGreen(card)
+    )
+      return new Cost();
+    if (!this.mayHaveStaticEffects) return card.cost;
+    const alternative = cheapestAlternativeCostFromPermanents(this, card);
+    return alternative && alternative.manaValue < card.cost.manaValue
+      ? alternative
+      : card.cost;
   }
 
   // ================================================================ mana (mana-payment.ts)
@@ -2673,6 +2698,7 @@ export abstract class GameCore<S = unknown> {
     this.clearUsesThisTurn();
     this.creatureSpellsCastThisTurn = 0;
     this.instantsAndSorceriesCastThisTurn = 0;
+    this.endThisTurnsCostEffects();
     this.redManaKeptUntilEndOfTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.opponentLifeAtTurnStart = this.life.slice();
@@ -2945,6 +2971,7 @@ export abstract class GameCore<S = unknown> {
     this.opponentLifeAtTurnStart = this.life.slice();
     this.creatureSpellsCastThisTurn = 0;
     this.instantsAndSorceriesCastThisTurn = 0;
+    this.endThisTurnsCostEffects();
     this.redManaKeptUntilEndOfTurn = 0;
     this.lifeGainedThisTurn = 0;
     this.creaturesDiedThisTurn = 0;
@@ -2955,6 +2982,11 @@ export abstract class GameCore<S = unknown> {
     this.hasSpeedRisenThisTurn = false;
     this.cardsDrawnThisTurn = 0;
     this.isDamageToUsPreventedUntilOurTurn = false;
+  }
+  /** The cost effects that last this turn end (World War Hulk's free creature spell, the prowl condition). */
+  private endThisTurnsCostEffects(): void {
+    this.isNextRedOrGreenCreatureSpellFree = false;
+    this.hasDinosaurDealtCombatDamageThisTurn = false;
   }
   /** "Until your next turn, prevent all damage that would be dealt to you" (Morningtide's Light): startTurn ends it;
    *  a pod's combat reads it (Game.fogPrevent). */
@@ -3687,6 +3719,8 @@ export abstract class GameCore<S = unknown> {
   manaSpentOnSpellBeingCast: number | null = null;
   /** weCastSpell for an instant or sorcery we paid this much mana for. */
   weCastSpellSpending(card: CardDef, manaSpent: number): void {
+    if (card.isCreature && isRedOrGreen(card))
+      this.isNextRedOrGreenCreatureSpellFree = false;
     this.manaSpentOnSpellBeingCast = manaSpent;
     this.onSpellCast(card);
     try {

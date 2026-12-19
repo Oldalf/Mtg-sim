@@ -12,7 +12,7 @@
  */
 import { CARD_RULES } from '../cards/cards';
 import { FOOD } from '../cards/tokens';
-import type { CardDef } from '../cards/cards';
+import type { CardDef, Cost } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { ManaPool, Permanent, Zone } from '../game/game-types';
 import {
@@ -76,6 +76,7 @@ import { MOONFOLK } from './moonfolk';
 import { CREATURE_SPELLS } from './creature-spells';
 import { BLACK_MANA } from './black-mana';
 import { MANA_SOURCES } from './mana-sources';
+import { ALTERNATIVE_COSTS } from './alternative-costs';
 import { MANA_CREATURE_RULES } from './mana-creatures';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { UNTAPPERS } from './untappers';
@@ -427,6 +428,13 @@ export interface CardRules {
   ): void;
   /** While it is on the battlefield: how much less (generic mana) this spell of ours costs. */
   costReduction?(game: GameCore, permanent: Permanent, spell: CardDef): number;
+  /** While it is on the battlefield: a cost this spell of ours may be cast for instead of its mana cost (Hunting
+   *  Velociraptor's prowl), or null. GameCore.effectiveCost takes the cheaper. */
+  alternativeCost?(
+    game: GameCore,
+    permanent: Permanent,
+    spell: CardDef,
+  ): Cost | null;
   /** We tapped this land of ours for mana, while it is on the battlefield (it adds its extra mana to the pool). */
   onLandTappedForMana?(
     game: GameCore,
@@ -696,6 +704,7 @@ for (const rules of [
   ...CREATURE_SPELLS,
   ...BLACK_MANA,
   ...MANA_SOURCES,
+  ...ALTERNATIVE_COSTS,
   ...MANA_CREATURE_RULES,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...UNTAPPERS,
@@ -1169,6 +1178,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.keywordsItGivesTo !== undefined ||
       rules.givesOurCreaturesKeywordsFromGraveyard !== undefined ||
       rules.costReduction !== undefined ||
+      rules.alternativeCost !== undefined ||
       rules.reducesAbilityCostOf !== undefined ||
       rules.onLandTappedForMana !== undefined ||
       rules.onTappedForMana !== undefined ||
@@ -1361,6 +1371,24 @@ export function costReductionFromPermanents(
     reduction +=
       rulesOf(permanent.card)?.costReduction?.(game, permanent, spell) ?? 0;
   return reduction;
+}
+
+/** The cheapest alternative cost our permanents give this spell now (alternativeCost), or null for none. */
+export function cheapestAlternativeCostFromPermanents(
+  game: GameCore,
+  spell: CardDef,
+): Cost | null {
+  let cheapest: Cost | null = null;
+  for (const permanent of game.battlefield) {
+    const cost = rulesOf(permanent.card)?.alternativeCost?.(
+      game,
+      permanent,
+      spell,
+    );
+    if (cost && (!cheapest || cost.manaValue < cheapest.manaValue))
+      cheapest = cost;
+  }
+  return cheapest;
 }
 
 /** The triggers of our permanents for a land of ours tapped for mana (Crypt Ghast). GameCore.tap runs them. */
