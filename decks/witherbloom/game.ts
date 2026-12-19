@@ -16,6 +16,7 @@ import {
   HOARDING_BROODLORD,
   HOLD,
   RAZAKETH,
+  SAW_IN_HALF,
   SEARCH_SPELLS,
   SPROUT_SWARM,
   VALUE,
@@ -25,6 +26,7 @@ import { WIN_SCORE, buildCandidates } from './candidates';
 import {
   LOOP_CREATURES,
   LoopLine,
+  broodlordLoop,
   drainOnBattlefield,
   missingLoopPieces,
 } from './loops';
@@ -38,6 +40,8 @@ import { firstMax, firstMin } from '../../engine/util/lists';
 const MISSING_PIECE_BONUS = 100;
 /** How much a search wants a tutor creature (Razaketh, Hoarding Broodlord) while the line lacks two cards or a spell a
  *  creature search can't find: below any missing creature piece. */
+/** How much a search wants Hoarding Broodlord when it would win as it enters: above any missing piece. */
+const BROODLORD_WINS_BONUS = 150;
 /** How much more a search or a missing piece is worth keeping in hand than its value says. */
 const KEEP_BONUS = 100;
 const TUTOR_CREATURE_BONUS: Record<string, number> = {
@@ -53,6 +57,11 @@ export class WitherbloomGame extends CreatureDeckGame {
   // ================================================================ what to find
   /** How much we want this card from a search, on top of its value: a piece the best line still needs. */
   searchBonus(card: CardDef): number {
+    if (
+      card.name === HOARDING_BROODLORD &&
+      broodlordLoop(this, { broodlordMayEnter: true })
+    )
+      return BROODLORD_WINS_BONUS;
     const missing = missingLoopPieces(this);
     const index = missing.indexOf(card.name);
     if (index >= 0) return MISSING_PIECE_BONUS - index;
@@ -122,6 +131,17 @@ export class WitherbloomGame extends CreatureDeckGame {
     spent: string | null = null,
     rampOk = false,
   ): CardDef | null {
+    // Broodlord's search (or any) finds Saw in Half when that starts the Broodlord loop
+    const sawInHalf = this.library.find(
+      (card) => card.name === SAW_IN_HALF && allowed(card),
+    );
+    if (
+      sawInHalf &&
+      !toTop &&
+      !broodlordLoop(this) &&
+      broodlordLoop(this, { sawMayBeFound: true })
+    )
+      return sawInHalf;
     const wanted = this.library.filter(
       (card) => allowed(card) && this.searchBonus(card) > 0,
     );
@@ -207,6 +227,7 @@ export class WitherbloomGame extends CreatureDeckGame {
       dance: this.loopLine === 'dance' ? 1 : 0,
       swarm: this.loopLine === 'swarm' ? 1 : 0,
       razaketh: this.loopLine === 'razaketh' ? 1 : 0,
+      broodlord: this.loopLine === 'broodlord' ? 1 : 0,
       razakethTutors: this.razakethTutors,
     };
   }

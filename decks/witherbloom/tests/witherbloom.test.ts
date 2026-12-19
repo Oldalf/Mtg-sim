@@ -508,5 +508,45 @@ export function runWitherbloomTests(): boolean {
     );
   }
 
+  {
+    const loopPieces = [
+      'Saw in Half',
+      'Corpse Dance',
+      'Entomb',
+      'Warren Soultrader',
+      'Culling the Weak',
+      'Sephiroth, Fabled SOLDIER',
+    ];
+    const broodlordBoard = (library: string[]) =>
+      board({
+        battlefield: [
+          WITHERBLOOM,
+          'Llanowar Elves',
+          'Elvish Mystic',
+          ...repeatName('Swamp', 8),
+        ],
+        hand: ['Hoarding Broodlord'],
+        library,
+      });
+    const ready = broodlordBoard(loopPieces);
+    check(
+      'Broodlord loop: Chord of Calling wants Broodlord most',
+      ready.searchBonus(C.get('Hoarding Broodlord')) >
+        ready.searchBonus(C.get('Warren Soultrader')),
+      true,
+    );
+    ready.castPerm(ready.hand[0]);
+    check(
+      'Broodlord loop: Broodlord exiles Saw in Half, and the loop wins',
+      [ready.playableExile.map((entry) => entry.card.name), winningLine(ready)],
+      [['Saw in Half'], 'broodlord'],
+    );
+    const noDrain = broodlordBoard(
+      loopPieces.filter((name) => name !== 'Sephiroth, Fabled SOLDIER'),
+    );
+    noDrain.castPerm(noDrain.hand[0]);
+    check('Broodlord loop: no drain left, no loop', winningLine(noDrain), null);
+  }
+
   return allPassed;
 }

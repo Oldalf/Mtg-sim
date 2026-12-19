@@ -15,8 +15,11 @@
 import {
   CHATTERFANG,
   CORPSE_DANCE,
+  ENTOMB,
+  HOARDING_BROODLORD,
   MARIONETTE_APPRENTICE,
   RAZAKETH,
+  SAW_IN_HALF,
   SEPHIROTH,
   SPROUT_SWARM,
   WARREN_SOULTRADER,
@@ -27,7 +30,8 @@ import * as C from '../../engine/cards/cards';
 import { Cost } from '../../engine/cards/cards';
 import { buybackCostOf } from '../../engine/game/casting';
 
-export type LoopLine = 'squirrels' | 'dance' | 'swarm' | 'razaketh';
+export type LoopLine =
+  'squirrels' | 'dance' | 'swarm' | 'razaketh' | 'broodlord';
 
 /** A Treasure pays for one mana, so a round of the dance or swarm may cost that much. */
 const MANA_A_TREASURE_PAYS = 1;
@@ -188,8 +192,77 @@ function razakethFindsSoultrader(game: WitherbloomGame): WinPlan | null {
   };
 }
 
+/** The rituals that pay for the first Corpse Dance cast from hand in the Broodlord loop. */
+const LOOP_RITUALS = ['Culling the Weak', 'Dark Ritual', 'Cabal Ritual'];
+/** The creatures the Broodlord loop needs out: Witherbloom, Broodlord and two more (affinity makes Saw in Half and
+ *  Corpse Dance cost {B}, which the convoke of Broodlord's copies pays). */
+const CREATURES_FOR_THE_BROODLORD_LOOP = 4;
+/** The life the loop spends before Sephiroth makes it neutral (Soultrader's Treasures). */
+const LIFE_FOR_THE_BROODLORD_LOOP = 5;
+
+/** Out, in hand, exiled for us to play, or still in the library (a Broodlord entry may find it). */
+function isStillReachable(game: WitherbloomGame, name: string): boolean {
+  return isOut(game, name) || isFound(game, name) || isInLibrary(game, name);
+}
+
+/** Saw in Half ready for Broodlord: exiled by it (convoke pays the {B}), in hand and paid for, or, while a search is
+ *  still to come (Broodlord's own), in the library. */
+function isSawInHalfReady(
+  game: WitherbloomGame,
+  searchToCome: boolean,
+): boolean {
+  if (game.playableExile.some((entry) => entry.card.name === SAW_IN_HALF))
+    return true;
+  const inHand = game.hand.find((card) => card.name === SAW_IN_HALF);
+  if (inHand && game.canPay(game.effectiveCost(inHand), true)) return true;
+  return searchToCome && isInLibrary(game, SAW_IN_HALF);
+}
+
+/**
+ * The primer's Broodlord loop (line 5): Saw in Half on Hoarding Broodlord makes two copies, each search finds a piece
+ * (Corpse Dance, a ritual, Entomb for Soultrader), Corpse Dance with buyback returns Broodlord for another search, and
+ * once Soultrader turns Broodlord into a Treasure each round, every card can be found: the drain ends it.
+ * `broodlordMayEnter`: Broodlord is not out yet; would it win as it enters (what Chord of Calling should find)?
+ * `sawMayBeFound`: a search to come may find Saw in Half (Broodlord's own as it enters).
+ */
+export function broodlordLoop(
+  game: WitherbloomGame,
+  options: { broodlordMayEnter?: boolean; sawMayBeFound?: boolean } = {},
+): WinPlan | null {
+  const { broodlordMayEnter = false, sawMayBeFound = false } = options;
+  if (!isOut(game, WITHERBLOOM) || game.myLife < LIFE_FOR_THE_BROODLORD_LOOP)
+    return null;
+  const broodlordOut = isOut(game, HOARDING_BROODLORD);
+  if (!broodlordOut && !broodlordMayEnter) return null;
+  const creatures = game.creatures().length + (broodlordOut ? 0 : 1);
+  if (creatures < CREATURES_FOR_THE_BROODLORD_LOOP) return null;
+  if (!isSawInHalfReady(game, sawMayBeFound || !broodlordOut)) return null;
+  if (!isStillReachable(game, CORPSE_DANCE)) return null;
+  if (!LOOP_RITUALS.some((name) => isStillReachable(game, name))) return null;
+  const soultraderReady =
+    isOut(game, WARREN_SOULTRADER) ||
+    isFound(game, WARREN_SOULTRADER) ||
+    (isInLibrary(game, WARREN_SOULTRADER) && isStillReachable(game, ENTOMB));
+  if (!soultraderReady) return null;
+  const drain = [SEPHIROTH, MARIONETTE_APPRENTICE].find((name) =>
+    isStillReachable(game, name),
+  );
+  if (!drain) return null;
+  return {
+    line: 'broodlord',
+    drain,
+    castDuringWin: [SAW_IN_HALF, CORPSE_DANCE],
+    lifeCost: 0,
+  };
+}
+
 /** The win we can play now, or null. */
 export function winPlan(game: WitherbloomGame): WinPlan | null {
+  return soultraderLine(game) ?? broodlordLoop(game);
+}
+
+/** A line of Soultrader and a drain (found by Razaketh with Witherbloom's Saprolings when Soultrader is not out). */
+function soultraderLine(game: WitherbloomGame): WinPlan | null {
   if (!isOut(game, WARREN_SOULTRADER)) return razakethFindsSoultrader(game);
   const drainOut = drainOnBattlefield(game);
   if (drainOut) {
@@ -246,12 +319,15 @@ export function goForTheWin(game: WitherbloomGame): boolean {
   if (plan === null) return false;
   game.wonWithLoop = true;
   game.loopLine = plan.line;
-  game.loopWinPieceNames = [
-    WARREN_SOULTRADER,
-    plan.drain,
-    ...(isOut(game, CHATTERFANG) ? [CHATTERFANG] : [WITHERBLOOM]),
-    ...(plan.line === 'razaketh' ? [RAZAKETH] : []),
-  ];
+  game.loopWinPieceNames =
+    plan.line === 'broodlord'
+      ? [HOARDING_BROODLORD, WITHERBLOOM]
+      : [
+          WARREN_SOULTRADER,
+          plan.drain,
+          ...(isOut(game, CHATTERFANG) ? [CHATTERFANG] : [WITHERBLOOM]),
+          ...(plan.line === 'razaketh' ? [RAZAKETH] : []),
+        ];
   game.loopSpellsCastDuringWin = plan.castDuringWin;
   game.podPre = [
     game.life.slice(),
@@ -259,10 +335,12 @@ export function goForTheWin(game: WitherbloomGame): boolean {
     game.poison.slice(),
   ];
   game.sayHighlight(
-    `the ${plan.line} loop: ${WARREN_SOULTRADER} makes a Treasure for each sacrifice, ${plan.drain} drains the table` +
-      (plan.castDuringWin.length
-        ? ` (cast during it: ${plan.castDuringWin.join(', ')})`
-        : ''),
+    plan.line === 'broodlord'
+      ? `the broodlord loop: ${SAW_IN_HALF} on ${HOARDING_BROODLORD}, ${CORPSE_DANCE} returns it for a search each round, ${plan.drain} drains the table`
+      : `the ${plan.line} loop: ${WARREN_SOULTRADER} makes a Treasure for each sacrifice, ${plan.drain} drains the table` +
+          (plan.castDuringWin.length
+            ? ` (cast during it: ${plan.castDuringWin.join(', ')})`
+            : ''),
   );
   game.loseLife(plan.lifeCost);
   game.withCardDealingDamage(WARREN_SOULTRADER, () => {

@@ -16,6 +16,7 @@ export const NATURES_RHYTHM = "Nature's Rhythm";
 export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 export const RAZAKETH = 'Razaketh, the Foulblooded';
 export const HOARDING_BROODLORD = 'Hoarding Broodlord';
+export const SAW_IN_HALF = 'Saw in Half';
 
 /** The searches: the last cards to imprint on Chrome Mox or discard (they find the loop's pieces). */
 export const SEARCH_SPELLS = new Set([
