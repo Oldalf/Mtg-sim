@@ -1,8 +1,10 @@
 /**
  * Hasty token copies of a creature of ours that leave at the next end step: the red clone spells
- * (dualcaster-and-clone-spells.ts), Jaxis, the Troublemaker, Rionya, Fire Dancer and Chandra, Flameshaper's +1. A copy of a legendary creature
- * enters (its enter trigger runs: a copy of Etali exiles and casts again) and the legend rule puts it away at once; we
- * keep the original. The engine has no general legend rule, so these cards apply it to their own copies.
+ * (dualcaster-and-clone-spells.ts), Jaxis, the Troublemaker, Rionya, Fire Dancer and Chandra, Flameshaper's +1. A copy
+ * of a legendary creature enters (its enter trigger runs: a copy of Etali exiles and casts again) and the legend rule
+ * puts it away at once; we keep the original. The engine has no general legend rule, so these cards apply it to their
+ * own copies. A transformed creature's copy should be of its back face; the engine copies the front (a deck doesn't
+ * choose such a copy: Etali's etaliToCopy).
  */
 import { CardDef, makeTokenCopy } from '../cards/cards';
 import type { Answer } from '../game/answers';

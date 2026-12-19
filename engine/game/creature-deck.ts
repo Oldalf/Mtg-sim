@@ -47,7 +47,8 @@ export abstract class CreatureDeckGame extends GameWithoutKillSearch {
   }
 
   // ================================================================ the win
-  /** config.win_dead opponents dead (no life, no library or 10 poison), or (when the deck sets config.win_damage) that much damage dealt in total. */
+  /** config.win_dead opponents dead (no life, no library or 10 poison), or (when the deck sets config.win_damage)
+   *  that much damage dealt in total. */
   hasWon(): boolean {
     return this.isWinningPosition(this.life, this.damageDealt);
   }

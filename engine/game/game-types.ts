@@ -91,6 +91,9 @@ export class Permanent {
   graveyardPlays?: { turn: number; types: string[] };
   /** It attacks this combat (declareAttacking; moveToStep ends it as combat ends). Unset until it attacks. */
   isAttacking?: boolean;
+  /** A pod: the opponent (by slot) it dealt combat damage to in its last combat (pod-attacks.ts). Unset in a goldfish
+   *  game, whose combat pools the damage. */
+  opponentHitInCombat?: number;
   /** The cards exiled with it that it casts copies of (Arcane Bombardment); unset until it exiles one. */
   cardsExiledWithIt?: CardDef[];
   /** We may cast a copy of the spell on its back (prepared.ts: Emeritus of Woe // Demonic Tutor). */

@@ -1,6 +1,6 @@
 /**
- * Copy effects: Cursed Mirror and Aurora Shifter become copies of a creature (Permanent.copyOf, GameCore.becomeCopy), Slick
- * Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
+ * Copy effects: Cursed Mirror and Aurora Shifter become copies of a creature (Permanent.copyOf, GameCore.becomeCopy),
+ * Slick Imitator copies a spell we cast (spell-copies.ts copySpell), Deadpool, Trading Card exchanges text boxes with
  * another creature (Permanent.textBoxOf, GameCore.exchangeTextBoxes).
  */
 import { rulesOf, rulesOfPermanent } from './card-rules';

@@ -59,6 +59,9 @@ const JAXIS_COPIES_ETALI_SCORE = 78;
 /** A clone spell on Eternal Witness: its copy returns Food Chain or Dualcaster Mage from the graveyard. Above a clone
  *  spell on Etali: the loop piece wins the game. */
 const CLONE_WITNESS_SCORE = 77;
+/** Etali transforms before combat: an 11/11 trample whose hit gives that many poison counters (an opponent out).
+ *  After the plays that make more Etali triggers. */
+const TRANSFORM_ETALI_SCORE = 70;
 /** Harnfel digs two cards for one discarded: the last thing done, with the mana left over. */
 const HARNFEL_DIG_SCORE = 25;
 /** Harnfel stops digging when the library is down to this many cards (Etali exiles ours too). */
@@ -100,6 +103,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
   addJeskasWillWithEtaliOut(game, add);
   addTheOneRingDraw(game, add);
   addJaxisCopiesEtali(game, add);
+  addTransformEtali(game, main2, add);
   addBirgiOrHarnfel(game, add);
   addHarnfelDig(game, add);
   const seenNames = new Set<string>();
@@ -243,13 +247,28 @@ function addTheOneRingDraw(game: EtaliGame, add: AddCandidate): void {
 /** Jaxis copies Etali: only when the card it discards is not a loop piece (game.discardValue keeps those). */
 function addJaxisCopiesEtali(game: EtaliGame, add: AddCandidate): void {
   const jaxis = game.findPermanent(JAXIS);
-  const etali = game.findPermanent(ETALI);
+  const etali = game.etaliToCopy();
   if (!jaxis || !etali) return;
   const ability = abilityOfPermanent(game, jaxis, 'copy');
   if (!ability || !canActivateAbility(game, jaxis, ability, [etali])) return;
   if (game.hand.every((card) => LOOP_PIECES.includes(card.name))) return;
   add(JAXIS_COPIES_ETALI_SCORE, Cost.parse('{R}'), false, () =>
     game.activateAbility(jaxis, 'copy', [etali]),
+  );
+}
+
+/** Etali transforms into Etali, Primal Sickness (as a sorcery): before combat, when it can attack this turn. */
+function addTransformEtali(
+  game: EtaliGame,
+  main2: boolean,
+  add: AddCandidate,
+): void {
+  const etali = game.findPermanent(ETALI);
+  if (main2 || !etali || !game.canAttack(etali)) return;
+  const ability = abilityOfPermanent(game, etali, 'transform');
+  if (!ability || !canActivateAbility(game, etali, ability, [])) return;
+  add(TRANSFORM_ETALI_SCORE, Cost.parse(ability.manaCost!), false, () =>
+    game.activateAbility(etali, 'transform'),
   );
 }
 
@@ -275,7 +294,7 @@ function addJeskasWillWithEtaliOut(game: EtaliGame, add: AddCandidate): void {
 /** With Etali out, a clone spell copies it: the hasty copy's enter trigger casts more free spells, and it attacks.
  *  Not while Dualcaster Mage is in hand: the clone spell is kept for the loop. */
 function addCloneSpellOnEtali(game: EtaliGame, add: AddCandidate): void {
-  const etali = game.findPermanent(ETALI);
+  const etali = game.etaliToCopy();
   if (!etali || game.hand.some((card) => card.name === DUALCASTER_MAGE)) return;
   const cloneSpell = cloneSpellToCast(game);
   if (cloneSpell)

@@ -397,6 +397,8 @@ export function attackInPod(
     if (!all.length || !game.isOpponentAlive(group.slot)) return;
     const strikeResult = game.strike(group.slot, all, powerOf, toughnessOf);
     connected.push(...strikeResult.connected);
+    for (const attacker of strikeResult.connected)
+      attacker.opponentHitInCombat = group.slot;
     total += strikeResult.damage;
     game.sayEvent(
       'attack',

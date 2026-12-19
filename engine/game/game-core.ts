@@ -2186,6 +2186,12 @@ export abstract class GameCore<S = unknown> {
         this.turn,
     );
   }
+  /** Opponent `slot` gets `count` poison counters; at 10 they are out. */
+  giveOpponentPoison(slot: number, count: number): void {
+    this.poison[slot] += count;
+    if (this.poison[slot] >= 10 && this.firstOpponentDeadTurn === null)
+      this.firstOpponentDeadTurn = this.turn;
+  }
   /** Opponent `slot` mills `count` cards. One milled out counts as out now (they lose at their next draw). A pod's
    *  Game mills the real library too. */
   millOpponent(slot: number, count: number): void {
@@ -2577,6 +2583,11 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** The opponent to focus single-target damage on: the one closest to dead. */
+  /** The opponent this creature of ours dealt combat damage to (Etali, Primal Sickness's poison): in a pod the one it
+   *  attacked, in a goldfish game (pooled damage) the one we hit first. */
+  opponentDealtCombatDamageBy(creature: Permanent): number | null {
+    return creature.opponentHitInCombat ?? this.chooseTargetOpponent();
+  }
   chooseTargetOpponent(): number | null {
     let best: number | null = null;
     for (let i = 0; i < this.life.length; i++)

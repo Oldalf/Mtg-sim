@@ -367,9 +367,16 @@ export class EtaliGame extends CreatureDeckGame {
     return null;
   }
 
-  /** The creature Jaxis and Rionya copy: Etali (another enter trigger), else the engine's pick. */
-  override creatureToMakeTokenCopyOf(source: Permanent): Permanent | null {
+  /** Etali, to be copied for another enter trigger; null when it is not out, or transformed (a copy of Etali, Primal
+   *  Sickness has no enter trigger, and the legend rule puts it away). */
+  etaliToCopy(): Permanent | null {
     const etali = this.findPermanent(ETALI);
+    return etali && !etali.transformed ? etali : null;
+  }
+
+  /** The creature Jaxis, Rionya and Chandra copy: Etali (another enter trigger), else the engine's pick. */
+  override creatureToMakeTokenCopyOf(source: Permanent): Permanent | null {
+    const etali = this.etaliToCopy();
     return etali && etali !== source
       ? etali
       : super.creatureToMakeTokenCopyOf(source);
@@ -377,9 +384,7 @@ export class EtaliGame extends CreatureDeckGame {
 
   /** Cursed Mirror copies Etali (another enter trigger), else the engine's pick. */
   override creatureForCursedMirrorToCopy(mirror: Permanent): Permanent | null {
-    return (
-      this.findPermanent(ETALI) ?? super.creatureForCursedMirrorToCopy(mirror)
-    );
+    return this.etaliToCopy() ?? super.creatureForCursedMirrorToCopy(mirror);
   }
 
   /** The Food Chain line's pieces we hold neither on the battlefield nor in hand. */

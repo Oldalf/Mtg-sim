@@ -1,5 +1,6 @@
 /**
- * Checks of the cards that copy Etali (task 4 of step 13): Chandra, Flameshaper's +1 and +2, and Cursed Mirror.
+ * Checks of the cards that copy Etali (task 4 of step 13): Chandra, Flameshaper's +1 and +2, and Cursed Mirror; and
+ * Etali's back face, Etali, Primal Sickness.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -99,6 +100,27 @@ export function runCopiesOfEtaliTests(allDecks: Record<string, Deck>): boolean {
       'Cursed Mirror with no creature: a rock for {R}',
       game.manaSourceKind(mirror),
       'R',
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const etali = putOnBattlefield(game, ETALI);
+    game.mayHaveStaticEffects = true;
+    game.pool.G = 10;
+    const hasTransformed = game.activateAbility(etali, 'transform');
+    game.onCombatDamage([etali], game.power(etali));
+    check(
+      'Etali transforms for {9}{G/P}: an 11/11 indestructible, and its combat damage gives one opponent 11 poison counters',
+      [
+        hasTransformed,
+        game.pool.G,
+        game.power(etali),
+        game.hasOwnKeyword(etali, 'indestructible'),
+        game.poison.filter((counters) => counters === 11).length,
+        game.isOpponentAlive(game.poison.indexOf(11)),
+      ],
+      [true, 0, 11, true, 1, false],
     );
   }
 

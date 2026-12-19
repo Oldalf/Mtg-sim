@@ -26,6 +26,8 @@ import type { CardRules } from './card-rules';
 
 export const ETALI = 'Etali, Primal Conqueror';
 export const FOOD_CHAIN = 'Food Chain';
+/** Etali, Primal Sickness (the back face) is an 11/11; the front face's 7/7 card stays the permanent's card. */
+const PRIMAL_SICKNESS_POWER = 11;
 export const SQUEE = 'Squee, the Immortal';
 
 /** Etali's trigger: the exiled nonland cards may be cast now, without paying their mana costs. */
@@ -108,8 +110,38 @@ export const ETALI_AND_FOOD_CHAIN: CardRules[] = [
   {
     names: [ETALI],
     // CHECK WHEN ANOTHER DECK PLAYS IT: a goldfish game needs the deck to name its opponents' decklists
-    // (goldfishOpponentDecklistFiles), else the opponents lose a card each and give nothing. The flipped face (Etali,
-    // Primal Sickness) is not modelled.
+    // (goldfishOpponentDecklistFiles), else the opponents lose a card each and give nothing. Transformed (Etali,
+    // Primal Sickness: an 11/11 with trample and indestructible), its combat damage to a player is that many poison
+    // counters too: in a goldfish game (pooled damage) they go to the opponent we hit first, and in both its power
+    // counts, not what got past a blocker. "Activate only as a sorcery" is left to the deck. Indestructible is a
+    // keyword only: the pod's removal doesn't read it yet.
+    activatedAbilities: [
+      {
+        name: 'transform',
+        manaCost: '{9}{G/P}',
+        canActivate: (_game, etali) => !etali.transformed,
+        resolve(game, etali) {
+          etali.transformed = true;
+          game.say(etali.card, 'transforms into Etali, Primal Sickness');
+        },
+      },
+    ],
+    powerAndToughnessBonus: (_game, etali, creature) =>
+      creature === etali && etali.transformed
+        ? PRIMAL_SICKNESS_POWER - etali.card.power
+        : 0,
+    keywordsItGivesTo: (_game, etali, creature) =>
+      creature === etali && etali.transformed ? ['indestructible'] : [],
+    onCombatDamageToPlayer(game, etali) {
+      if (!etali.transformed) return;
+      const slot = game.opponentDealtCombatDamageBy(etali);
+      if (slot === null) return;
+      const poison = game.power(etali);
+      game.giveOpponentPoison(slot, poison);
+      game.say(
+        `  Etali, Primal Sickness: ${game.opponentName(slot)} gets ${poison} poison counters (${game.poison[slot]})`,
+      );
+    },
     onEnter(game) {
       const exiled = exileEveryPlayersNonlandCard(game);
       if (!exiled.length) return;
