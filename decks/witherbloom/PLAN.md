@@ -41,10 +41,16 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - A line with every card found that cannot win (no creature in the graveyard, a round too dear) hid the other lines' missing pieces, so Chord of Calling never found Chatterfang (fixed).
 - Opposition Agent and Collector Ouphe are dead cards in a goldfish game (held by design).
 
+## Mulligan, 16,000 games and the pod (2026-12-20)
+
+- Mulligan (`mulligan.ts`): first 7 needs three mana sources (lands, mana creatures, rocks) and a search or loop piece; the free mulligan's 7 three sources or 2-5 lands; then two sources. 8,000 games: win by T5/T6/T10 9.3/20.5/57.5% against 8.5/19.6/57.4% for "keep 2-5 lands" (within noise). `--hands`: a search or loop piece in the 7 wins 0.67 turns sooner; Chord of Calling and Hoarding Broodlord help most.
+- 16,000 games: win by T5/T6/T7/T8/T10 9.4/20.4/31.5/41.6/57.3%, average 7.29; first opponent dead by T10 86.0%.
+- Pod (2,000 games, eco): witherbloom/brigid/etali/bluefarm 21.9/28.9/23.0/26.1% (Witherbloom's average win turn 7.71, 0.17 win attempts a game, 10.1% stopped); Sisay in the same seat: sisay/brigid/etali/bluefarm 37.8/24.3/17.1/20.6%. The pod games end in round 6 on average, and Witherbloom wins by turn 6 in a fifth of its goldfish games: it is the slowest deck of that table.
+
 ## Open
 
-- A mulligan rule (`--hands`).
+- Holding Demonic Tutor, Beseech and Entomb for the lines of spells; Life // Death and Yawgmoth's Will; tests for Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators.
 - After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it. With the drain-from-Treasures and Razaketh lines: 6.6/13.6/20.4/30.9% (the `razaketh` line wins 1.2% of games). After the misplay fixes (item 3): 9.0/17.6/26.6/40.4%; by line squirrels 29.6, swarm 6.4, razaketh 3.2, dance 1.2; first opponent dead by T10 84.2%. With the Broodlord loop: 19.3/31.6/42.6/57.4% (with the lines of spells 19.5/31.9/42.9/57.7%); by line broodlord 39.2, squirrels 12.4, swarm 3.1, razaketh 1.7, dance 1.0; first opponent dead by T10 86.5%.
 - Plays the AI misses: Entomb and Corpse Dance as a combined line, the Hoarding Broodlord loop. A loop piece lost to the graveyard is not brought back (Corpse Dance for the turn, Noxious Revival).
 - Remaining unwritten rules: the list under "Not modelled".
-- Pod layer (`winAttempt` is written, `POD_DECKS` is not changed), the pod numbers, and Pontus's confirmation of the simulation rules.
+- Pontus's confirmation of the simulation rules.

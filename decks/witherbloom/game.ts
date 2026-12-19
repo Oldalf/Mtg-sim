@@ -30,6 +30,8 @@ import {
   missingLoopPieces,
 } from './loops';
 import { LoopLine } from './pieces';
+import { MULLIGAN } from './mulligan';
+import { MulliganRule } from '../../engine/game/mulligan';
 import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
@@ -218,6 +220,10 @@ export class WitherbloomGame extends CreatureDeckGame {
     const candidates = this.orderedCandidates(main2);
     const win = options.find((i) => candidates[i].score === WIN_SCORE);
     return win ?? super.plan(options, main2);
+  }
+
+  override mulliganRule(): MulliganRule | null {
+    return this.config.smart_mulligan ? MULLIGAN : null;
   }
 
   override diag(): Record<string, number | null> {

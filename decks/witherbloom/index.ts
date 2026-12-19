@@ -6,7 +6,13 @@ import { DiagRow } from '../../engine/run/runner';
 import { averageOf, percentOf } from '../../engine/tools/diag-metrics';
 import { CFG, SETTING_DESCRIPTIONS } from './config';
 import { WitherbloomGame } from './game';
+import { FAST_MANA, LOOP_PIECES, MANA_CREATURES, SEARCHES } from './mulligan';
+import { CardDef, landMakes } from '../../engine/cards/cards';
 import { runWitherbloomTests } from './tests/witherbloom.test';
+
+/** How many cards of the hand are in the list. */
+const countIn = (hand: CardDef[], names: string[]) =>
+  hand.filter((card) => names.includes(card.name)).length;
 
 export const deck = {
   name: 'witherbloom',
@@ -24,6 +30,36 @@ export const deck = {
     ['First opponent dead', '1st dead'],
   ] as [[string, string], [string, string]],
   compareTurns: [5, 6, 8, 10],
+  handFeatures: [
+    {
+      label: 'a mana creature',
+      matches: (hand: CardDef[]) => countIn(hand, MANA_CREATURES) >= 1,
+    },
+    {
+      label: 'two or more fast mana (creatures, rocks)',
+      matches: (hand: CardDef[]) => countIn(hand, FAST_MANA) >= 2,
+    },
+    {
+      label: 'a search',
+      matches: (hand: CardDef[]) => countIn(hand, SEARCHES) >= 1,
+    },
+    {
+      label: 'a loop piece',
+      matches: (hand: CardDef[]) => countIn(hand, LOOP_PIECES) >= 1,
+    },
+    {
+      label: 'a search or a loop piece',
+      matches: (hand: CardDef[]) =>
+        countIn(hand, [...SEARCHES, ...LOOP_PIECES]) >= 1,
+    },
+    {
+      label: 'a black and a green source',
+      matches: (hand: CardDef[]) =>
+        ['B', 'G'].every((colour) =>
+          hand.some((card) => landMakes(card, colour)),
+        ),
+    },
+  ],
   diagMetrics: [
     {
       label: 'Won by combat or burn, no loop (% of games)',
