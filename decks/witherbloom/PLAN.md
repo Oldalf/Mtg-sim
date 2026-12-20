@@ -46,6 +46,8 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - Mulligan (`mulligan.ts`): first 7 needs three mana sources (lands, mana creatures, rocks) and a search or loop piece; the free mulligan's 7 three sources or 2-5 lands; then two sources. 8,000 games: win by T5/T6/T10 9.3/20.5/57.5% against 8.5/19.6/57.4% for "keep 2-5 lands" (within noise). `--hands`: a search or loop piece in the 7 wins 0.67 turns sooner; Chord of Calling and Hoarding Broodlord help most.
 - 16,000 games: win by T5/T6/T7/T8/T10 9.4/20.4/31.5/41.6/57.3%, average 7.29; first opponent dead by T10 86.0%.
 - Pod (2,000 games, eco): witherbloom/brigid/etali/bluefarm 21.9/28.9/23.0/26.1% (Witherbloom's average win turn 7.71, 0.17 win attempts a game, 10.1% stopped); Sisay in the same seat: sisay/brigid/etali/bluefarm 37.8/24.3/17.1/20.6%. The pod games end in round 6 on average, and Witherbloom wins by turn 6 in a fifth of its goldfish games: it is the slowest deck of that table.
+- Protection (2026-12-20): the win attempt names Veil of Summer when it can be paid; the engine shields a piece from removal with Legolas's Quick Reflexes, Sylvan Safekeeper (a land sacrificed) and Imp's Mischief (2 life), and Allosaurus Shepherd makes green spells uncounterable. Pod: 21.9 -> 22.2%, attempts stopped 10.1 -> 8.9% (noise): few attempts are stopped at all.
+- Interaction: Abrupt Decay, Dismember, Krosan Grip, Lethal Scheme and Boseiju's channel are not in the engine's answer table (`engine/game/answers.ts`), so they never answer anything in a pod (answers used 0.01 a game).
 
 ## Open
 

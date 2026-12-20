@@ -30,6 +30,10 @@ const DAZE = 'Daze';
 const GIVER_OF_RUNES = 'Giver of Runes';
 const SKRELV = 'Skrelv, Defector Mite';
 const LEGOLAS_QUICK_REFLEXES = "Legolas's Quick Reflexes";
+const SYLVAN_SAFEKEEPER = 'Sylvan Safekeeper';
+const IMPS_MISCHIEF = "Imp's Mischief";
+/** Imp's Mischief costs life equal to the redirected spell's mana value: the removal's is not known here, most cost 2. */
+const REDIRECTED_REMOVAL_MANA_VALUE = 2;
 
 /** An answer we cast (or a counter ability we used) against a win attempt. */
 export interface AnswerUsed {
@@ -282,6 +286,8 @@ export function shieldFromRemoval(
   return (
     useProtectionGiver(game, permanent) ??
     castLegolasQuickReflexes(game, permanent) ??
+    useSylvanSafekeeper(game) ??
+    castImpsMischief(game) ??
     useStormtamer(game, permanent)
   );
 }
@@ -326,6 +332,32 @@ function castLegolasQuickReflexes(
   game.weCastSpellSpending(reflexes, reflexes.manaValue);
   permanent.tapped = false;
   return LEGOLAS_QUICK_REFLEXES;
+}
+
+/** Sylvan Safekeeper (sacrifice a land: our creature gains shroud) sacrifices the land we miss least. */
+function useSylvanSafekeeper(game: Game<unknown>): string | null {
+  if (!game.isOnBattlefield(SYLVAN_SAFEKEEPER)) return null;
+  const land = game.chooseLandToSacrifice();
+  if (!land) return null;
+  game.sacrifice(land);
+  return SYLVAN_SAFEKEEPER;
+}
+
+/** Imp's Mischief changes the removal's target to one of the removal's owner's creatures (the spell is wasted on us);
+ *  we lose life equal to its mana value. */
+function castImpsMischief(game: Game<unknown>): string | null {
+  const mischief = game.hand.find((card) => card.name === IMPS_MISCHIEF);
+  if (
+    !mischief ||
+    game.myLife <= REDIRECTED_REMOVAL_MANA_VALUE ||
+    !game.canPay(game.effectiveCost(mischief), true)
+  )
+    return null;
+  game.pay(game.effectiveCost(mischief), true);
+  game.moveCard(mischief, 'hand', 'graveyard');
+  game.weCastSpellSpending(mischief, mischief.manaValue);
+  game.loseLife(REDIRECTED_REMOVAL_MANA_VALUE);
+  return IMPS_MISCHIEF;
 }
 
 /** See Game.podShieldPlayer: Siren Stormtamer counters an opponent's spell or ability that targets us, if we want to

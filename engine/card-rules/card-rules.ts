@@ -10,7 +10,7 @@
  * and runs the hook a moment in the game asks for. A card with no rules here may still be handled by an engine topic
  * file (blink, reanimation, land search...) or by its deck.
  */
-import { CARD_RULES } from '../cards/cards';
+import { CARD_RULES, coloursOf } from '../cards/cards';
 import { FOOD } from '../cards/tokens';
 import type { CardDef, Cost } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
@@ -177,6 +177,8 @@ export interface CardRules {
   hasUnpayableWard?: boolean;
   /** While it is on the battlefield: our creature spells can't be countered (Rhythm of the Wild). */
   makesOurCreatureSpellsUncounterable?: boolean;
+  /** Green spells we cast can't be countered (Allosaurus Shepherd). */
+  makesOurGreenSpellsUncounterable?: boolean;
   /** While it is on the battlefield: our spells can't be countered (Hexing Squelcher). */
   makesOurSpellsUncounterable?: boolean;
   /** While it is on the battlefield: our instant and sorcery spells have split second (Samut, Tyrant of Naktamun). */
@@ -1613,7 +1615,10 @@ export function isOurSpellUncounterable(
     const rules = rulesOf(permanent.card);
     return (
       rules?.makesOurSpellsUncounterable === true ||
-      (spell.isCreature && rules?.makesOurCreatureSpellsUncounterable === true)
+      (spell.isCreature &&
+        rules?.makesOurCreatureSpellsUncounterable === true) ||
+      (coloursOf(spell).includes('G') &&
+        rules?.makesOurGreenSpellsUncounterable === true)
     );
   });
 }

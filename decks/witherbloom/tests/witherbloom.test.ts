@@ -7,6 +7,7 @@ import { WitherbloomGame } from '../game';
 import { WITHERBLOOM } from '../cards';
 import { winningLine } from '../loops';
 import { buildCandidates } from '../candidates';
+import { isOurSpellUncounterable } from '../../../engine/card-rules/card-rules';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -610,6 +611,41 @@ export function runWitherbloomTests(): boolean {
       'Tutor line: no Witherbloom, no line',
       winningLine(noWitherbloom),
       null,
+    );
+  }
+
+  {
+    const safekeeper = board({
+      battlefield: ['Sylvan Safekeeper', 'Warren Soultrader', 'Swamp'],
+    });
+    const shieldedBySafekeeper = safekeeper.podShield(
+      safekeeper.findPermanent('Warren Soultrader')!,
+    );
+    check(
+      'Sylvan Safekeeper: sacrifices a land, the piece gains shroud',
+      [shieldedBySafekeeper, safekeeper.landsOnBattlefield().length],
+      ['Sylvan Safekeeper', 0],
+    );
+    const mischief = board({
+      battlefield: ['Warren Soultrader', 'Swamp', 'Swamp'],
+      hand: ["Imp's Mischief"],
+    });
+    const shieldedByMischief = mischief.podShield(
+      mischief.findPermanent('Warren Soultrader')!,
+    );
+    check(
+      "Imp's Mischief: redirects the removal, we lose 2 life",
+      [shieldedByMischief, mischief.myLife, mischief.hand.length],
+      ["Imp's Mischief", 38, 0],
+    );
+    const shepherd = board({ battlefield: ['Allosaurus Shepherd'] });
+    check(
+      'Allosaurus Shepherd: green spells cannot be countered, black ones can',
+      [
+        isOurSpellUncounterable(shepherd, C.get('Sprout Swarm')),
+        isOurSpellUncounterable(shepherd, C.get('Corpse Dance')),
+      ],
+      [true, false],
     );
   }
 

@@ -35,6 +35,7 @@ import { MulliganRule } from '../../engine/game/mulligan';
 import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
+import { PROTECTIONS } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { firstMax, firstMin } from '../../engine/util/lists';
 
@@ -184,8 +185,9 @@ export class WitherbloomGame extends CreatureDeckGame {
     super.weCastSpell(card);
   }
 
-  /** The win needs Soultrader, the drain and Chatterfang or Witherbloom (removal answers them; a counterspell meets
-   *  those cast this turn) and Soultrader's ability (an ability counter). Our backup: the counterspells in hand. */
+  /** The win needs its pieces (removal answers them; a counterspell meets those cast this turn and the spells cast
+   *  during the loop) and the first piece's ability (an ability counter). Our backup: the counterspells in hand;
+   *  Veil of Summer protects it. */
   override winAttempt(): WinAttempt | null {
     if (!this.loopWinPieceNames.length) return null;
     const backup = this.hand.filter((card) => {
@@ -203,7 +205,19 @@ export class WitherbloomGame extends CreatureDeckGame {
       perms: this.loopWinPieceNames,
       abilities: this.loopWinPieceNames.slice(0, 1),
       backup,
+      protect: this.protectionSpellWeCanCast(),
     };
+  }
+
+  /** Veil of Summer in hand and paid for: cast before the win, blue and black answers can't stop it. (Legolas's Quick
+   *  Reflexes, Imp's Mischief and Sylvan Safekeeper shield a piece from removal: the engine's podShield.) */
+  private protectionSpellWeCanCast(): string | undefined {
+    return Object.keys(PROTECTIONS).find((name) =>
+      this.hand.some(
+        (card) =>
+          card.name === name && this.canPay(this.effectiveCost(card), true),
+      ),
+    );
   }
 
   /** The others' view of how close we are: the creatures on the board, a drain out, Soultrader out, the commander. */

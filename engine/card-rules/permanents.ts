@@ -517,6 +517,11 @@ export const PERMANENTS: CardRules[] = [
     makesOurSpellsUncounterable: true,
   },
   {
+    // CHECK WHEN ANOTHER DECK PLAYS IT: its {5}{G}{G} ability (Elves become 5/5 Dinosaurs) is not modelled
+    names: ['Allosaurus Shepherd'],
+    makesOurGreenSpellsUncounterable: true,
+  },
+  {
     names: ['Samut, Tyrant of Naktamun'],
     givesOurInstantsAndSorceriesSplitSecond: true,
   },
