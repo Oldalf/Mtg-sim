@@ -73,12 +73,17 @@ function permissionToCast(
 
 /** The land cards in our graveyard we may play now (a land drop is still needed). */
 export function landsPlayableFromGraveyard(game: GameCore): CardDef[] {
-  if (!permissionToPlayFromGraveyard(game, 'land')) return [];
+  if (
+    !game.mayPlayFromGraveyardThisTurn &&
+    !permissionToPlayFromGraveyard(game, 'land')
+  )
+    return [];
   return game.graveyard.filter((card) => card.land !== null);
 }
 
-/** A land from our graveyard is being played: its permission is used. */
+/** A land from our graveyard is being played: its permission is used (Yawgmoth's Will's has no limit). */
 export function useLandPermission(game: GameCore): void {
+  if (game.mayPlayFromGraveyardThisTurn) return;
   const permanent = permissionToPlayFromGraveyard(game, 'land');
   if (permanent) usePermission(game, permanent, 'land');
 }
@@ -88,6 +93,19 @@ export function permanentCardsCastableFromGraveyard(game: GameCore): CardDef[] {
   const seenNames = new Set<string>();
   return game.graveyard.filter((card) => {
     if (seenNames.has(card.name) || !permissionToCast(game, card)) return false;
+    seenNames.add(card.name);
+    return true;
+  });
+}
+
+/** Yawgmoth's Will: the nonland cards in our graveyard we may cast now (one of each name, cost aside; not a split
+ *  card's other half). Cast them with castInstantOrSorcery(card, true) or castPermFromGraveyard. */
+export function cardsCastableFromGraveyardThisTurn(game: GameCore): CardDef[] {
+  if (!game.mayPlayFromGraveyardThisTurn || !game.mayCastFromOutsideHand())
+    return [];
+  const seenNames = new Set<string>();
+  return game.graveyard.filter((card) => {
+    if (card.land !== null || seenNames.has(card.name)) return false;
     seenNames.add(card.name);
     return true;
   });

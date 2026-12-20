@@ -96,7 +96,9 @@ export class WitherbloomGame extends CreatureDeckGame {
   private fodderCreature(except: Permanent | null): Permanent | null {
     const fodder = this.creatures().filter(
       (creature) =>
-        creature !== except && !LOOP_CREATURES.has(creature.card.name),
+        creature !== except &&
+        creature.land === null &&
+        !LOOP_CREATURES.has(creature.card.name),
     );
     return fodder.length
       ? firstMin(fodder, (creature) => this.battlefieldValue(creature.card))

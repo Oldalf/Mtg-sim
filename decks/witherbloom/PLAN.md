@@ -24,7 +24,7 @@ Razaketh is a tutor (2026-12-19): while the best line lacks a card still in the 
 
 - 3 goldfish opponents at 40 life; win when all are dead by turn 10. Second number: the first opponent dead.
 - A line is declared when its pieces are out (no step-by-step play); damage goes through `damageOpponent`.
-- **Not modelled:** Yawgmoth's -1/-1 counter and proliferate, Sephiroth's enter/attack sacrifice and flip, Lethal Scheme's connive, convoke paying coloured pips (generic only), Lively Dirge's mode choice (the deck must pass the mode and cost), Saw in Half outside the Broodlord loop (the engine's rule exists), Life // Death, Yawgmoth's Will, Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators (rules exist, untested here), Allosaurus Shepherd, the stax pieces (held), the one-card Demonic Tutor line. Beseech the Queen's {2/B} costs are read as {6}: the deck offers {B}{B}{B} when cheaper.
+- **Not modelled:** Yawgmoth's -1/-1 counter and proliferate, Sephiroth's enter/attack sacrifice and flip, Lethal Scheme's connive, convoke paying coloured pips (generic only), Lively Dirge's mode choice (the deck must pass the mode and cost), Saw in Half outside the Broodlord loop (the engine's rule exists), Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators (rules exist, untested here), Allosaurus Shepherd, the stax pieces (held), the one-card Demonic Tutor line, rituals cast again under Yawgmoth's Will (the engine's ritual check reads the hand only), the win lines using Corpse Dance or Entomb from the graveyard under Will. Beseech the Queen's {2/B} costs are read as {6}: the deck offers {B}{B}{B} when cheaper.
 
 ## First results (2026-12-19, 3,000 games, decklist.txt)
 
@@ -51,8 +51,9 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 
 ## Open
 
-- Holding Demonic Tutor, Beseech and Entomb for the lines of spells; Life // Death and Yawgmoth's Will; tests for Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators.
+- Holding Demonic Tutor, Beseech and Entomb for the lines of spells; tests for Braids, Sheoldred, Arasta, Springheart Nantuko, Lurking Predators.
 - After Razaketh as a tutor (3,000 games): win by T6/T7/T8/T10 6.1/13.0/19.7/30.5% (was 5.7/12.2/17.9/27.0); Razaketh searched in 5.8% of games, 4.2% won after it. With the drain-from-Treasures and Razaketh lines: 6.6/13.6/20.4/30.9% (the `razaketh` line wins 1.2% of games). After the misplay fixes (item 3): 9.0/17.6/26.6/40.4%; by line squirrels 29.6, swarm 6.4, razaketh 3.2, dance 1.2; first opponent dead by T10 84.2%. With the Broodlord loop: 19.3/31.6/42.6/57.4% (with the lines of spells 19.5/31.9/42.9/57.7%); by line broodlord 39.2, squirrels 12.4, swarm 3.1, razaketh 1.7, dance 1.0; first opponent dead by T10 86.5%.
 - Plays the AI misses: Entomb and Corpse Dance as a combined line, the Hoarding Broodlord loop. A loop piece lost to the graveyard is not brought back (Corpse Dance for the turn, Noxious Revival).
 - Remaining unwritten rules: the list under "Not modelled".
 - Pontus's confirmation of the simulation rules.
+- 2026-12-20: Life // Death and Yawgmoth's Will (engine rules; `recursion.ts`). Life when its lands bring a card into reach (affinity, Cradle, Badgermole Cub); Death for a creature worth 50+ or a missing piece, keeping 12 life; Will with two searches or good creatures in the graveyard and 2 mana left. Goldfish 3,000: T6/T8/T10 21.3/42.6/58.4% -> 21.3/42.7/58.3% (no change); 1,000 logged games: Death cast in 17%, Life 5%, Will 1%.

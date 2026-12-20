@@ -530,19 +530,43 @@ export function get(name: string): CardDef {
 const FRONT_OF_BACK_FACE = new Map<CardDef, CardDef>();
 const BACK_FACE_OF_FRONT = new Map<CardDef, CardDef>();
 
-/** A modal double-faced card's back face when it is not a land (Birgi's Harnfel, Horn of Bounty): a card of its own,
- *  cast instead of the front (GameCore.castBackFace). Null for any other card. Off the battlefield it is the front
- *  again (frontOfBackFace). */
+/** A modal double-faced card's back face when it is not a land (Birgi's Harnfel, Horn of Bounty), or a split card's
+ *  other half when it is an instant or sorcery cast from hand (Death of Life // Death; not a Room, not aftermath): a
+ *  card of its own, cast instead of the front (GameCore.castBackFace). Null for any other card. Off the battlefield
+ *  it is the front again (frontOfBackFace). */
 export function backFaceOf(card: CardDef): CardDef | null {
   const known = BACK_FACE_OF_FRONT.get(card);
   if (known) return known;
   const cardData = cardDatabase()[card.name];
   const back = cardData?.back;
-  if (cardData?.layout !== 'modal_dfc' || !back || card.mdfcLand) return null;
+  if (
+    !back ||
+    !(isModalBackFace(card, cardData) || isSplitHalf(cardData.layout, back))
+  )
+    return null;
   const backFace = new CardDef(back.name, { ...back });
   BACK_FACE_OF_FRONT.set(card, backFace);
   FRONT_OF_BACK_FACE.set(backFace, card);
   return backFace;
+}
+
+function isModalBackFace(
+  card: CardDef,
+  cardData: { layout?: string },
+): boolean {
+  return cardData.layout === 'modal_dfc' && !card.mdfcLand;
+}
+
+/** The second half of a split card, cast from hand like the first (not aftermath, which is cast from the graveyard). */
+function isSplitHalf(
+  layout: string | undefined,
+  back: { type_line?: string; oracle?: string },
+): boolean {
+  return (
+    layout === 'split' &&
+    /Instant|Sorcery/.test(back.type_line ?? '') &&
+    !/Aftermath/.test(back.oracle ?? '')
+  );
 }
 
 /** The front face of a back face made by backFaceOf, or null for any other card. */

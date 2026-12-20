@@ -21,6 +21,21 @@ export const LANDS_AS_CREATURES: CardRules[] = [
     },
   },
   {
+    // only the lands we control as it resolves: each is marked (UntilEndOfTurn.isCreature), so Gaea's Cradle,
+    // affinity, convoke and Badgermole Cub count it; one that entered this turn can't tap for mana
+    names: ['Life'],
+    resolve(game) {
+      for (const permanent of game.battlefield)
+        if (permanent.land !== null)
+          game.giveUntilEndOfTurn(permanent, {
+            power: 1,
+            toughness: 1,
+            isCreature: true,
+          });
+      game.say('our lands are 1/1 creatures this turn');
+    },
+  },
+  {
     names: ["Nature's Revolt"],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the lands' 2/2 bodies are read by Aesi's own combat only
     makesAllLandsCreatures: true,

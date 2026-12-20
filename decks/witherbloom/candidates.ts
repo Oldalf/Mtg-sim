@@ -15,13 +15,14 @@ import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import { RITUALS } from '../../engine/cards/card-facts';
 
-type AddCandidate = (
-  score: number,
-  cost: Cost,
-  isInstantOrSorcery: boolean,
-  action: () => boolean,
-  rock?: CardDef,
-) => void;
+import {
+  AddCandidate,
+  LIFE,
+  YAWGMOTHS_WILL,
+  addGraveyardCards,
+  addLifeOrDeath,
+  addYawgmothsWill,
+} from './recursion';
 
 /** The win comes before everything else. */
 export const WIN_SCORE = 99;
@@ -73,16 +74,30 @@ export function buildCandidates(
     seenNames.add(card.name);
     addHandCardCandidate(game, card, add);
   }
+  addGraveyardCards(game, (card, cast) =>
+    addHandCardCandidate(game, card, add, cast),
+  );
   return candidates;
 }
 
+/** A card in hand, or in the graveyard under Yawgmoth's Will (`castFromGraveyard`). */
 function addHandCardCandidate(
   game: WitherbloomGame,
   card: CardDef,
   add: AddCandidate,
+  castFromGraveyard?: () => boolean,
 ): void {
-  const cost = game.effectiveCost(card);
-  const cast = () => game.castInstantOrSorcery(card);
+  const fromGraveyard = castFromGraveyard !== undefined;
+  const cost = game.effectiveCost(card, null, fromGraveyard);
+  const cast = castFromGraveyard ?? (() => game.castInstantOrSorcery(card));
+  if (card.name === LIFE) {
+    addLifeOrDeath(game, card, add);
+    return;
+  }
+  if (card.name === YAWGMOTHS_WILL) {
+    addYawgmothsWill(game, card, add);
+    return;
+  }
   if (card.name in X_SEARCHES) {
     addXSearch(game, card, add);
     return;
@@ -110,7 +125,7 @@ function addHandCardCandidate(
     game.battlefieldValue(card),
     cost,
     false,
-    () => game.castPerm(card),
+    castFromGraveyard ?? (() => game.castPerm(card)),
     card.rock ? card : undefined,
   );
 }

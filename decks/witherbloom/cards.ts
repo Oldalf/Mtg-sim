@@ -71,8 +71,6 @@ export const HOLD = new Set<string>([
   CORPSE_DANCE,
   SPROUT_SWARM,
   'Crop Rotation',
-  "Yawgmoth's Will",
-  'Life',
   "Praetor's Grasp",
   'Last March of the Ents',
   'Stinging Study',
@@ -93,4 +91,5 @@ export const HOLD = new Set<string>([
   'Noxious Revival',
 ]);
 
-C.registerKnown([...Object.keys(VALUE), ...HOLD]);
+// Life // Death and Yawgmoth's Will have engine rules (recursion.ts plays them)
+C.registerKnown([...Object.keys(VALUE), ...HOLD, 'Life', "Yawgmoth's Will"]);

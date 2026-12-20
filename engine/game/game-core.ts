@@ -1799,7 +1799,8 @@ export abstract class GameCore<S = unknown> {
   /** A creature card is a creature, except a Theros god while our devotion is below what it needs ("As long as your
    *  devotion to blue is less than five, Thassa isn't a creature"). */
   isCreatureNow(permanent: Permanent): boolean {
-    if (permanent.isEarthbent) return true;
+    if (permanent.isEarthbent || permanent.untilEndOfTurn?.isCreature)
+      return true;
     if (!permanent.card.isCreature) return false;
     const needed = C.devotionToBeCreature(permanent.card);
     if (needed === null) return true;
@@ -1842,6 +1843,7 @@ export abstract class GameCore<S = unknown> {
       firebending: 0,
     });
     given.power += gift.power ?? 0;
+    if (gift.isCreature) given.isCreature = true;
     given.toughness += gift.toughness ?? 0;
     given.firebending += gift.firebending ?? 0;
     for (const keyword of gift.keywords ?? [])
@@ -1851,7 +1853,11 @@ export abstract class GameCore<S = unknown> {
   /** The cleanup step of a turn (ours, or in a pod another player's): the until-end-of-turn effects end. */
   endUntilEndOfTurnEffects(): void {
     for (const permanent of this.battlefield) permanent.untilEndOfTurn = null;
+    this.mayPlayFromGraveyardThisTurn = false;
   }
+  /** Yawgmoth's Will resolved this turn: we may play lands and cast spells from our graveyard, and cards that would
+   *  go to our graveyard are exiled instead (graveyard-casting.ts). */
+  mayPlayFromGraveyardThisTurn = false;
 
   /** Does this permanent have the keyword itself: printed, given until end of turn, or given to it by a permanent of
    *  ours (Ardyn's Demons)? (What our cards give all our creatures is ourCreaturesHave.) */
@@ -2833,13 +2839,17 @@ export abstract class GameCore<S = unknown> {
     permanentSpellCastTriggers(this, card, manaSpent);
     return true;
   }
-  /** Casts a modal double-faced card from hand as its back face (C.backFaceOf: Harnfel, Horn of Bounty). */
+  /** Casts a card from hand as its back face (C.backFaceOf: Harnfel, Horn of Bounty; a split card's other half,
+   *  Death). */
   castBackFace(card: CardDef): boolean {
     const backFace = C.backFaceOf(card);
     const index = this.hand.indexOf(card);
     if (!backFace || index < 0) return false;
     this.turnCardInHand(index, backFace);
-    if (this.castPerm(backFace)) return true;
+    const isCast = backFace.isInstantOrSorcery
+      ? this.castInstantOrSorcery(backFace)
+      : this.castPerm(backFace);
+    if (isCast) return true;
     this.turnCardInHand(index, card);
     return false;
   }
@@ -3521,9 +3531,12 @@ export abstract class GameCore<S = unknown> {
       : null;
     return { searched, toHand };
   }
-  /** Does a card that would go to our graveyard go to exile instead (Necrodominance)? */
+  /** Does a card that would go to our graveyard go to exile instead (Necrodominance, Yawgmoth's Will)? */
   isGraveyardReplacedByExile(): boolean {
-    return this.isOnBattlefield('Necrodominance');
+    return (
+      this.mayPlayFromGraveyardThisTurn ||
+      this.isOnBattlefield('Necrodominance')
+    );
   }
   /** Rough value of a position when no kill is in sight (higher is better). */
   positionValue(): number {

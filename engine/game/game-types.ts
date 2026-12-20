@@ -16,6 +16,8 @@ export interface UntilEndOfTurn {
   keywords: string[];
   /** Firebending N it gained (Sozin's Comet), on top of its printed firebending. */
   firebending: number;
+  /** It is a creature until end of turn (Life's lands); unset otherwise. */
+  isCreature?: boolean;
 }
 
 /** Can't it be blocked this turn (Rogue's Passage: GameCore.giveUntilEndOfTurn's 'unblockable')? */
@@ -121,7 +123,11 @@ export class Permanent {
   }
 
   get isCreature(): boolean {
-    return this.card.isCreature || this.isEarthbent === true;
+    return (
+      this.card.isCreature ||
+      this.isEarthbent === true ||
+      this.untilEndOfTurn?.isCreature === true
+    );
   }
 
   /** Does another player own it (it goes to them when it leaves the battlefield)? */

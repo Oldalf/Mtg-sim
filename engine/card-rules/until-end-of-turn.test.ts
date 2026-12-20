@@ -1,6 +1,6 @@
 /**
  * Checks of the until-end-of-turn effects (U1b step 5a): Craterhoof Behemoth, Become the Avalanche, Pyrewood
- * Gearhulk, Zopandrel, Goreclaw's attack and Sozin's Comet. Each effect is on the creatures there when it happens, and
+ * Gearhulk, Zopandrel, Goreclaw's attack and Sozin's Comet; Life // Death and Yawgmoth's Will. Each effect is on the creatures there when it happens, and
  * cleanup ends it.
  * Run: npm run pod -- --test
  */
@@ -9,6 +9,10 @@ import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { addFirebendingMana } from '../game/firebending';
+import {
+  cardsCastableFromGraveyardThisTurn,
+  landsPlayableFromGraveyard,
+} from '../game/graveyard-casting';
 
 function newGame(allDecks: Record<string, Deck>) {
   const deck = allDecks.goldfish;
@@ -29,6 +33,21 @@ function putOnBattlefield(game: TestGame, cardName: string): Permanent {
   permanent.sick = false;
   game.putOntoBattlefield(permanent);
   return permanent;
+}
+
+function putLandOnBattlefield(game: TestGame, cardName: string): Permanent {
+  const card = C.get(cardName);
+  const permanent = new Permanent(card, card.land);
+  permanent.sick = false;
+  game.putOntoBattlefield(permanent);
+  return permanent;
+}
+
+/** Puts the card in hand and casts it. */
+function castFromHand(game: TestGame, cardName: string): boolean {
+  const card = C.get(cardName);
+  game.hand.push(card);
+  return game.castInstantOrSorcery(card);
 }
 
 const powerAndToughness = (game: TestGame, permanent: Permanent) => [
@@ -141,6 +160,90 @@ export function runUntilEndOfTurnTests(
       "Sozin's Comet: firebending 5 for the creatures there, not one that came later",
       game.pool.R,
       5,
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    const forest = putLandOnBattlefield(game, 'Forest');
+    putLandOnBattlefield(game, 'Forest');
+    const cradle = putLandOnBattlefield(game, "Gaea's Cradle");
+    const newSwamp = putLandOnBattlefield(game, 'Swamp');
+    newSwamp.sick = true;
+    const isCast = castFromHand(game, 'Life');
+    const landCreatures = game.creatures().length;
+    const cradleMana = game.manaSourceKind(cradle);
+    const newSwampMana = game.manaSourceKind(newSwamp);
+    const forestBody = powerAndToughness(game, forest);
+    game.endUntilEndOfTurnEffects();
+    check(
+      "Life: our 4 lands are 1/1 creatures (Gaea's Cradle counts them, the one that entered this turn can't tap), until cleanup",
+      [
+        isCast,
+        landCreatures,
+        cradleMana,
+        newSwampMana,
+        forestBody,
+        game.creatures().length,
+      ],
+      [true, 4, '+GGGG', null, [1, 1], 0],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    for (let i = 0; i < 2; i++) putLandOnBattlefield(game, 'Swamp');
+    game.graveyard.push(C.get('Craterhoof Behemoth'));
+    const lifeAndDeath = C.get('Life');
+    game.hand.push(lifeAndDeath);
+    const isCast = game.castBackFace(lifeAndDeath);
+    check(
+      'Death: returns the creature card, we lose its mana value in life, and Life // Death goes to the graveyard',
+      [
+        isCast,
+        game.isOnBattlefield('Craterhoof Behemoth'),
+        game.myLife,
+        game.graveyard.map((card) => card.name),
+      ],
+      [true, true, 32, ['Life']],
+    );
+  }
+
+  {
+    const game = newGame(allDecks);
+    for (let i = 0; i < 4; i++) putLandOnBattlefield(game, 'Swamp');
+    const ritual = C.get('Dark Ritual');
+    game.graveyard.push(ritual, C.get('Forest'));
+    const isCast = castFromHand(game, "Yawgmoth's Will");
+    const castable = cardsCastableFromGraveyardThisTurn(game).map(
+      (card) => card.name,
+    );
+    const playableLands = landsPlayableFromGraveyard(game).map(
+      (card) => card.name,
+    );
+    const isRitualCast = game.castInstantOrSorcery(ritual, true);
+    const exiled = game.exile.map((card) => card.name);
+    game.endUntilEndOfTurnEffects();
+    check(
+      "Yawgmoth's Will: spells and lands from the graveyard this turn, cards going there are exiled (Will too), until cleanup",
+      [
+        isCast,
+        castable,
+        playableLands,
+        isRitualCast,
+        exiled,
+        game.isGraveyardReplacedByExile(),
+        cardsCastableFromGraveyardThisTurn(game).length,
+      ],
+      [
+        true,
+        ['Dark Ritual'],
+        ['Forest'],
+        true,
+        ["Yawgmoth's Will", 'Dark Ritual'],
+        false,
+        0,
+      ],
     );
   }
 

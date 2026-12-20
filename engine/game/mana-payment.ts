@@ -135,8 +135,8 @@ export function manaSourceKindOf(
     if (
       permanent.sick &&
       !ignoreSick &&
-      game.areOurLandsCreatures() &&
-      !game.doOurLandsHaveHaste()
+      ((game.areOurLandsCreatures() && !game.doOurLandsHaveHaste()) ||
+        permanent.untilEndOfTurn?.isCreature)
     )
       return null;
     // Energybending: every land is also an Island and a Swamp, so it taps for either colour

@@ -649,5 +649,74 @@ export function runWitherbloomTests(): boolean {
     );
   }
 
+  {
+    const lifeScore = 80;
+    const witherbloom = C.get('Witherbloom, the Balancer');
+    const lifeCandidate = (game: WitherbloomGame) =>
+      buildCandidates(game, false).find(
+        (candidate) => candidate.score === lifeScore,
+      );
+    const fiveLands = board({
+      battlefield: [...repeatName('Forest', 4), 'Swamp'],
+      hand: ['Life'],
+    });
+    fiveLands.command = [witherbloom];
+    const witherbloomCost = () =>
+      fiveLands.commanderCost(
+        witherbloom,
+        fiveLands.effectiveCost(witherbloom),
+      );
+    const couldCastBefore = fiveLands.canPay(witherbloomCost());
+    const isLifeCast = lifeCandidate(fiveLands)?.action();
+    const twoLands = board({
+      battlefield: ['Forest', 'Swamp'],
+      hand: ['Life'],
+    });
+    twoLands.command = [witherbloom];
+    check(
+      'Life: cast when its lands bring Witherbloom into reach (affinity), not with two lands',
+      [
+        couldCastBefore,
+        isLifeCast,
+        fiveLands.canPay(witherbloomCost()),
+        lifeCandidate(twoLands) === undefined,
+      ],
+      [false, true, true, true],
+    );
+
+    const death = board({
+      battlefield: ['Swamp', 'Swamp'],
+      hand: ['Life'],
+      graveyard: ['Eternal Witness'],
+    });
+    buildCandidates(death, false)
+      .find((candidate) => candidate.score !== lifeScore)
+      ?.action();
+    check(
+      'Death: returns Eternal Witness for 3 life',
+      [death.isOnBattlefield('Eternal Witness'), death.myLife],
+      [true, 37],
+    );
+
+    const will = board({
+      battlefield: [...repeatName('Swamp', 5), 'Forest'],
+      hand: ["Yawgmoth's Will"],
+      graveyard: ['Demonic Tutor', 'Eternal Witness'],
+    });
+    const willScore = 70;
+    const isWillCast = buildCandidates(will, false)
+      .find((candidate) => candidate.score === willScore)
+      ?.action();
+    const tutorScore = 66;
+    const isTutorCast = buildCandidates(will, false)
+      .find((candidate) => candidate.score === tutorScore)
+      ?.action();
+    check(
+      "Yawgmoth's Will: cast with a tutor and a creature in the graveyard, then Demonic Tutor is cast from there and exiled",
+      [isWillCast, isTutorCast, will.exile.map((card) => card.name)],
+      [true, true, ["Yawgmoth's Will", 'Demonic Tutor']],
+    );
+  }
+
   return allPassed;
 }
