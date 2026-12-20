@@ -25,9 +25,7 @@ import {
   METAMORPHOSIS,
   FOOD_CHAIN,
   GAMBLE,
-  GEOSURGE,
   HELLKITE_COURSER,
-  IMPERIAL_RECRUITER,
   LOOP_PIECES,
   MANAMORPHOSE,
   RITE_OF_FLAME,
@@ -81,8 +79,6 @@ import { firstMin } from '../../engine/util/lists';
 /** The decks of Pontus's cEDH pod: in a goldfish game each opponent plays one of them (a different one each), so
  *  Etali's trigger exiles and casts real cards. */
 const POD_DECKS_OF_GOLDFISH_OPPONENTS = ['brigid', 'kefka', 'kinnan', 'sisay'];
-/** The largest power a creature may have for Imperial Recruiter to find it. */
-const RECRUITER_MAX_POWER = 2;
 /** The combo pieces a tutor fetches first (Food Chain wins games), the one the deck lacks. */
 const COMBO_PIECES = [FOOD_CHAIN, SQUEE];
 /** The creatures that copy Etali each turn (Rionya: at each combat; Jaxis: {R}, a discard). */
@@ -324,44 +320,6 @@ export class EtaliGame extends CreatureDeckGame {
   }
 
   // ================================================================ the deck's own cards
-  /** Hellkite Courser put Etali onto the battlefield: it returns to the command zone at the end step. */
-  isEtaliBorrowedFromCommandZone = false;
-
-  override onEnter(
-    permanent: Permanent,
-    from: Parameters<CreatureDeckGame['onEnter']>[1],
-  ): void {
-    super.onEnter(permanent, from);
-    if (permanent.card.name === IMPERIAL_RECRUITER)
-      this.doTutor(
-        (card) => card.isCreature && card.power <= RECRUITER_MAX_POWER,
-        false,
-      );
-    if (permanent.card.name === HELLKITE_COURSER) this.borrowEtali();
-  }
-
-  /** Hellkite Courser: Etali enters from the command zone (no cast, so no commander tax), with haste; its enter
-   *  trigger runs again. */
-  private borrowEtali(): void {
-    const etali = this.command.find((card) => card.name === ETALI);
-    if (!etali) return;
-    this.takeCard(etali, 'command');
-    this.say('Hellkite Courser puts', etali, 'onto the battlefield');
-    const borrowed = this.enter(etali, 'command');
-    borrowed.sick = false;
-    this.isEtaliBorrowedFromCommandZone = true;
-  }
-
-  override endStep(): void {
-    super.endStep();
-    if (!this.isEtaliBorrowedFromCommandZone) return;
-    this.isEtaliBorrowedFromCommandZone = false;
-    const etali = this.findPermanent(ETALI);
-    if (!etali) return;
-    this.takeFromBattlefield(etali);
-    this.putCard(etali.card, 'command');
-  }
-
   override resolveOther(
     card: CardDef,
     _fromGraveyard: boolean,
@@ -379,10 +337,6 @@ export class EtaliGame extends CreatureDeckGame {
         this.pool.R += 2 + ritesInGraveyard;
         return;
       }
-      case GEOSURGE:
-        // seven red mana for artifact and creature spells only: the deck casts it to cast Etali, so plain {R}
-        this.pool.R += 7;
-        return;
       case MANAMORPHOSE:
         this.pool.R += 2;
         this.draw(1);

@@ -942,7 +942,7 @@ export function runEtaliTests(): boolean {
       [!!etali, etali?.sick, game.commandCasts.length - commandCastsBefore],
       [true, false, 0],
     );
-    game.endStep();
+    game.endStepTriggersOfTheGame();
     check(
       'Hellkite Courser: Etali returns to the command zone at the end step',
       [game.isOnBattlefield(ETALI), game.command.map((card) => card.name)],

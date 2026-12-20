@@ -82,6 +82,7 @@ import { ALTERNATIVE_COSTS } from './alternative-costs';
 import { MANA_CREATURE_RULES } from './mana-creatures';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { UNTAPPERS } from './untappers';
+import { TUTOR_AND_VALUE_CREATURES } from './tutor-and-value-creatures';
 import { BRIGID_COMBO } from './brigid-combo';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
@@ -721,6 +722,7 @@ for (const rules of [
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
   ...LIBRARY_COMBO,
+  ...TUTOR_AND_VALUE_CREATURES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
