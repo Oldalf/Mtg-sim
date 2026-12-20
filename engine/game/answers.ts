@@ -186,6 +186,10 @@ export const ANSWERS: Record<string, Answer> = {
   'Lethal Scheme': kill(['creature', 'planeswalker']),
   'Anguished Unmaking': kill(NONLAND, 'exile', true, 1, { pay: 3 }),
   Snap: kill(['creature'], 'bounce'),
+  // (an enchantment: its enter trigger exiles the target until it leaves, so it works at sorcery speed)
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the exile is for good here (it ends if the enchantment is removed), and its channel
+  // ({1}{W}, discard: exile at instant speed, back at the next end step) is not an answer here
+  'Touch the Spirit Realm': kill(['creature', 'artifact'], 'exile', false),
   'Kill! Maim! Burn!': kill(['creature', 'artifact']),
   "Isildur's Fateful Strike": kill(['creature']),
   'Untimely Malfunction': kill(['artifact']),

@@ -85,6 +85,7 @@ import { LIBRARY_DIGS } from './library-digs';
 import { UNTAPPERS } from './untappers';
 import { GRAVEYARD_RETURNS } from './graveyard-returns';
 import { SYMMETRIC_DRAWS } from './symmetric-draws';
+import { TUTOR_AND_VALUE_CREATURES } from './tutor-and-value-creatures';
 import { BRIGID_COMBO } from './brigid-combo';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
@@ -727,6 +728,7 @@ for (const rules of [
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
   ...LIBRARY_COMBO,
+  ...TUTOR_AND_VALUE_CREATURES,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);

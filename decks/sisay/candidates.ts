@@ -61,6 +61,10 @@ const CROP_ROTATION = 'Crop Rotation';
 const SPEAKER_FOR_SOULTRADER_SCORE = 93;
 /** A legend that lets Sisay find more: above most creatures, below her search. */
 const SISAY_REACH_SCORE = 85;
+/** Wan Shi Tong's X: at least 2 (it draws half X), at most what the mana could ever want. */
+const WAN_SHI_TONG = 'Wan Shi Tong, Librarian';
+const WAN_SHI_TONG_MINIMUM_X = 2;
+const WAN_SHI_TONG_MAXIMUM_X = 6;
 /** The loops come before everything else. */
 export const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
@@ -104,6 +108,10 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       continue;
     }
     if (!mayCastPermanent(game, card)) continue;
+    if (card.name === WAN_SHI_TONG) {
+      addWanShiTongCandidate(game, card, add);
+      continue;
+    }
     add(
       permanentScore(game, card),
       game.effectiveCost(card),
@@ -113,6 +121,24 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     );
   }
   return candidates;
+}
+
+/** Wan Shi Tong is cast with the largest X we can pay, at least the X that draws a card. */
+function addWanShiTongCandidate(
+  game: SisayGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  let xValue = 0;
+  while (
+    xValue < WAN_SHI_TONG_MAXIMUM_X &&
+    game.canPay(card.cost.withGeneric(xValue + 1))
+  )
+    xValue++;
+  if (xValue < WAN_SHI_TONG_MINIMUM_X) return;
+  add(permanentScore(game, card), card.cost.withGeneric(xValue), false, () =>
+    game.castPermWithX(card, xValue),
+  );
 }
 
 /** How much we want to cast this permanent now: its value on the battlefield; Formidable Speaker comes early when it
