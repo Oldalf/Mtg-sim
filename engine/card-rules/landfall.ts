@@ -1,7 +1,7 @@
 /**
  * Landfall ("whenever a land enters under your control") and the permanents that give extra land drops.
  */
-import { BEAST, FOOD, TREASURE } from '../cards/tokens';
+import { BEAST, FOOD, GREEN_INSECT, TREASURE } from '../cards/tokens';
 import type { CardRules } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
@@ -24,6 +24,14 @@ function druidClassLevelUp(level: number, manaCost: string): ActivatedAbility {
 }
 
 export const LANDFALL: CardRules[] = [
+  {
+    // landfall: a 1/1 green Insect (bestowed, it may copy the creature it enchants for {1}{G} instead)
+    names: ['Springheart Nantuko'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it is always cast as a creature (bestow is not modelled).
+    onLandfall(game) {
+      game.createTokens(GREEN_INSECT);
+    },
+  },
   {
     names: ['Tatyova, Benthic Druid'],
     onLandfall(game) {

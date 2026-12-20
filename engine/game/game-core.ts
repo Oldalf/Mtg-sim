@@ -2023,6 +2023,13 @@ export abstract class GameCore<S = unknown> {
   cardToPutInGraveyard(candidates: CardDef[]): CardDef {
     return firstMax(candidates, (card) => this.battlefieldValue(card));
   }
+  /** Which card of our graveyard Noxious Revival puts on top of our library: the one we most want on the
+   *  battlefield, or null for none (a deck may want a spell back). */
+  cardToPutOnTopFromGraveyard(): CardDef | null {
+    return this.graveyard.length
+      ? firstMax(this.graveyard, (card) => this.battlefieldValue(card))
+      : null;
+  }
   /** Cards we leave in the library so we don't draw from an empty one (a "look at the top X" counts only the rest). */
   libraryCardsToKeep(): number {
     return 0;
@@ -3672,10 +3679,10 @@ export abstract class GameCore<S = unknown> {
   upkeep(): void {
     upkeepOfCommonCards(this);
   }
-  /** At the beginning of another player's upkeep (for "each upkeep" triggers). Goldfish opponents take their turns
+  /** At the beginning of opponent `slot`'s upkeep (for "each upkeep" triggers). Goldfish opponents take their turns
    *  between ours; a pod calls this for real turns. */
-  opponentUpkeep(): void {
-    opponentUpkeepTriggers(this);
+  opponentUpkeep(slot = 0): void {
+    opponentUpkeepTriggers(this, slot);
   }
   /** At the end step of another player's turn: what we do at instant speed there (sacrifice outlets, "once each turn"
    *  abilities that are fresh again). Goldfish opponents take their turns between ours; a pod calls this for real turns. */
@@ -3895,6 +3902,10 @@ export abstract class GameCore<S = unknown> {
   /** A creature card from opponent `slot`'s graveyard onto our battlefield (in a pod Game takes it from there). */
   stealCardFromGraveyard(_slot: number, card: CardDef): Permanent | null {
     return this.enterFromAnotherGraveyard(card);
+  }
+  /** How many creatures opponent `slot` has: none in a goldfish game, the real board in a pod (Game). */
+  opponentCreatureCount(_slot: number): number {
+    return 0;
   }
   /** The total power of opponent `slot`'s creatures: none in a goldfish game, the real board in a pod (Game). */
   opponentCreaturePower(_slot: number): number {

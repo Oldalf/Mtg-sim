@@ -108,7 +108,7 @@ function playTurn(table: PodTable, player: number): PodGame | null {
     for (const [other, otherGame] of table.games.entries())
       if (other !== player && table.isAlive[other]) {
         otherGame.startOfOtherPlayersTurn();
-        otherGame.opponentUpkeep();
+        otherGame.opponentUpkeep(table.opponentsOf[other].indexOf(player));
       }
   });
   table.prepareTurn(player);

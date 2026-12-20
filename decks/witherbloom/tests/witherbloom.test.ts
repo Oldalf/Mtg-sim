@@ -7,7 +7,10 @@ import { WitherbloomGame } from '../game';
 import { WITHERBLOOM } from '../cards';
 import { winningLine } from '../loops';
 import { buildCandidates } from '../candidates';
-import { isOurSpellUncounterable } from '../../../engine/card-rules/card-rules';
+import {
+  isOurSpellUncounterable,
+  rulesOf,
+} from '../../../engine/card-rules/card-rules';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -756,6 +759,100 @@ export function runWitherbloomTests(): boolean {
         ritualUnderWill.exile.map((card) => card.name),
       ],
       [true, 3, ['Dark Ritual']],
+    );
+  }
+
+  {
+    const sheoldred = board({
+      battlefield: ['Sheoldred, the Apocalypse'],
+    });
+    sheoldred.draw(1);
+    sheoldred.opponentUpkeep(1);
+    check(
+      'Sheoldred, the Apocalypse: we draw, gain 2; an opponent draws, loses 2',
+      [sheoldred.myLife, sheoldred.life],
+      [42, [40, 38, 40]],
+    );
+
+    const braidsGame = board({ battlefield: ['Braids, Arisen Nightmare'] });
+    braidsGame.createTokens(C.get('Llanowar Elves'));
+    const token = braidsGame.creatures().find((creature) => creature.token)!;
+    const braids = braidsGame.findPermanent('Braids, Arisen Nightmare')!;
+    rulesOf(braids.card)!.onEndStep!(braidsGame, braids);
+    check(
+      'Braids: sacrifices a token, each goldfish opponent (no creatures) loses 2 and we draw for each',
+      [
+        braidsGame.battlefield.includes(token),
+        braidsGame.life,
+        braidsGame.hand.length,
+      ],
+      [false, [38, 38, 38], 3],
+    );
+    const noToken = board({ battlefield: ['Braids, Arisen Nightmare'] });
+    const lonelyBraids = noToken.findPermanent('Braids, Arisen Nightmare')!;
+    rulesOf(lonelyBraids.card)!.onEndStep!(noToken, lonelyBraids);
+    check(
+      'Braids: no token, no sacrifice',
+      [noToken.isOnBattlefield('Braids, Arisen Nightmare'), noToken.life],
+      [true, [40, 40, 40]],
+    );
+
+    const arastaGame = board({
+      battlefield: ['Arasta of the Endless Web', 'Lurking Predators'],
+      library: ['Eternal Witness'],
+    });
+    for (const name of ['Arasta of the Endless Web', 'Lurking Predators']) {
+      const permanent = arastaGame.findPermanent(name)!;
+      rulesOf(permanent.card)!.onOpponentCasts!(
+        arastaGame,
+        permanent,
+        C.get('Swords to Plowshares'),
+        arastaGame,
+        0,
+      );
+    }
+    check(
+      "Arasta and Lurking Predators: an opponent's instant makes a Spider and puts the top creature onto the battlefield",
+      [
+        arastaGame.creatures().filter((creature) => creature.token).length,
+        arastaGame.isOnBattlefield('Eternal Witness'),
+      ],
+      [1, true],
+    );
+
+    const nantukoGame = board({
+      battlefield: ['Springheart Nantuko', 'Forest'],
+    });
+    const nantuko = nantukoGame.findPermanent('Springheart Nantuko')!;
+    rulesOf(nantuko.card)!.onLandfall!(
+      nantukoGame,
+      nantuko,
+      nantukoGame.findPermanent('Forest')!,
+    );
+    check(
+      'Springheart Nantuko: landfall makes a 1/1 Insect',
+      nantukoGame.creatures().filter((creature) => creature.token).length,
+      1,
+    );
+  }
+
+  {
+    const revival = board({
+      battlefield: [
+        'Chatterfang, Squirrel General',
+        'Sephiroth, Fabled SOLDIER',
+        'Forest',
+      ],
+      hand: ['Noxious Revival'],
+      graveyard: ['Eternal Witness', 'Warren Soultrader'],
+    });
+    const isRevivalCast = buildCandidates(revival, false)
+      .find((candidate) => candidate.score === 62)
+      ?.action();
+    check(
+      'Noxious Revival: puts the lost Warren Soultrader on top of the library',
+      [isRevivalCast, revival.library[0].name],
+      [true, 'Warren Soultrader'],
     );
   }
 

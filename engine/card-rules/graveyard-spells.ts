@@ -1,6 +1,6 @@
 /**
  * Spells that fill the graveyard and bring creatures back from it fast: Entomb, Lively Dirge and Corpse Dance (cEDH
- * reanimator and Witherbloom lines), Death (Life // Death) and Yawgmoth's Will. Which card a tutor puts into the graveyard is the deck's choice (cardToPutInGraveyard),
+ * reanimator and Witherbloom lines), Death (Life // Death), Yawgmoth's Will and Noxious Revival. Which card a tutor puts into the graveyard is the deck's choice (cardToPutInGraveyard),
  * and so is the Dirge's mode (the log mode 'search', 'return' or 'both').
  */
 import type { CardDef } from '../cards/cards';
@@ -40,6 +40,18 @@ function returnCreaturesWithinBudget(game: GameCore): void {
 }
 
 export const GRAVEYARD_SPELLS: CardRules[] = [
+  {
+    // put target card from a graveyard on top of its owner's library: the card is the deck's choice
+    names: ['Noxious Revival'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only our own graveyard is a target.
+    resolve(game) {
+      const card = game.cardToPutOnTopFromGraveyard();
+      if (!card) return;
+      game.takeCard(card, 'graveyard');
+      game.putCardsOnTopOfLibrary([card]);
+      game.say('put on top of the library', card);
+    },
+  },
   {
     // Life // Death's other half (C.backFaceOf). The deck decides whether the life is worth it.
     names: ['Death'],

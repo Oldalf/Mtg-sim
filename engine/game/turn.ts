@@ -47,9 +47,12 @@ export function playGoldfishOpponentsTurns(game: GameCore): void {
   const opponentsAlive = game.countOpponentsAlive();
   const busyOpponents =
     game.turn >= 3 ? ((game.config.busy_opponents as number) ?? 0) : 0;
+  const livingSlots = game.life
+    .map((_life, slot) => slot)
+    .filter((slot) => game.isOpponentAlive(slot));
   for (let i = 0; i < opponentsAlive && !game.died; i++) {
     game.startOfOtherPlayersTurn();
-    game.opponentUpkeep();
+    game.opponentUpkeep(livingSlots[i]);
     if (i < busyOpponents) goldfishOpponentSpellTriggers(game);
     game.otherPlayersEndStep();
     game.opponentEndStep();

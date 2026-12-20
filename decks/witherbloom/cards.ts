@@ -88,8 +88,15 @@ export const HOLD = new Set<string>([
   'Collector Ouphe',
   'Dauthi Voidwalker',
   'Opposition Agent',
-  'Noxious Revival',
 ]);
 
-// Life // Death and Yawgmoth's Will have engine rules (recursion.ts plays them)
-C.registerKnown([...Object.keys(VALUE), ...HOLD, 'Life', "Yawgmoth's Will"]);
+// these have engine rules (recursion.ts plays Life // Death and Yawgmoth's Will)
+C.registerKnown([
+  ...Object.keys(VALUE),
+  ...HOLD,
+  'Life',
+  "Yawgmoth's Will",
+  'Braids, Arisen Nightmare',
+  'Sheoldred, the Apocalypse',
+  'Noxious Revival',
+]);

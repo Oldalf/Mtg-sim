@@ -285,6 +285,15 @@ export function missingLoopPieces(game: WitherbloomGame): string[] {
   return best;
 }
 
+/** The first card the best line still needs that is in our graveyard (lost there), or null. */
+export function lostLoopPiece(game: WitherbloomGame): C.CardDef | null {
+  for (const name of missingLoopPieces(game)) {
+    const card = game.graveyard.find((candidate) => candidate.name === name);
+    if (card) return card;
+  }
+  return null;
+}
+
 /** The lines of spells (spell-lines.ts): Witherbloom makes their spells cheap; the rest is found during the line. */
 const SPELL_LINES: LoopLine[] = ['entomb', 'dirge', 'tutor'];
 

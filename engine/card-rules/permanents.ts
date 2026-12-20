@@ -9,6 +9,7 @@ import {
   HUMAN_SOLDIER,
   LIFELINK_VAMPIRE,
   ORC_ARMY,
+  REACH_SPIDER,
   ZOMBIE,
 } from '../cards/tokens';
 import { SHRIEKMAW } from '../game/answers';
@@ -175,6 +176,18 @@ export const PERMANENTS: CardRules[] = [
     onUpkeep(game) {
       const creature = game.bestCreatureInGraveyard();
       if (creature) game.reanimate(creature);
+    },
+  },
+  {
+    // whenever we draw a card, we gain 2 life; whenever an opponent draws a card, they lose 2 life
+    names: ['Sheoldred, the Apocalypse'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only each opponent's draw step is counted (at its upkeep), like Smothering
+    // Tithe.
+    onWeDrawCard(game) {
+      game.gainLife(2);
+    },
+    onOpponentUpkeep(game, _permanent, slot) {
+      game.opponentLosesLife(slot, 2);
     },
   },
   {
@@ -544,6 +557,13 @@ export const PERMANENTS: CardRules[] = [
     onOpponentCasts(game, queen, spell, _caster, casterSlot) {
       if (isFirstNoncreatureSpellThisTurn(queen, spell, casterSlot))
         recruitForTheQueen(game, queen);
+    },
+  },
+  {
+    // whenever an opponent casts an instant or sorcery spell, a 1/2 green Spider with reach
+    names: ['Arasta of the Endless Web'],
+    onOpponentCasts(game, _permanent, spell) {
+      if (spell.isInstantOrSorcery) game.createTokens(REACH_SPIDER);
     },
   },
   {

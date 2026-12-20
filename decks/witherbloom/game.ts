@@ -27,6 +27,7 @@ import {
   LOOP_CREATURES,
   broodlordLoop,
   drainOnBattlefield,
+  lostLoopPiece,
   missingLoopPieces,
 } from './loops';
 import { LoopLine } from './pieces';
@@ -164,6 +165,11 @@ export class WitherbloomGame extends CreatureDeckGame {
     return creatures.length
       ? firstMax(creatures, (card) => -card.manaValue)
       : super.cardToPutInGraveyard(candidates);
+  }
+
+  /** Noxious Revival: the first card of the best line still missing that is in our graveyard. */
+  override cardToPutOnTopFromGraveyard(): CardDef | null {
+    return lostLoopPiece(this);
   }
 
   // ================================================================ the win and the pod

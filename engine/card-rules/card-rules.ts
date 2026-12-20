@@ -189,7 +189,7 @@ export interface CardRules {
    *  casts their second spell", "an opponent casts their first noncreature spell" (Lotho, The Queen of Dale). */
   onGoldfishOpponentCastsTwoSpells?(game: GameCore, permanent: Permanent): void;
   /** At the beginning of each opponent's upkeep, while it is on the battlefield. */
-  onOpponentUpkeep?(game: GameCore, permanent: Permanent): void;
+  onOpponentUpkeep?(game: GameCore, permanent: Permanent, slot: number): void;
   /** Its own leave trigger ("when this leaves the battlefield": it is already off the battlefield). */
   onLeaves?(game: GameCore, permanent: Permanent): void;
   /** Another permanent of ours left the battlefield (died, blinked, removed), while this one is on the battlefield. */
@@ -810,14 +810,14 @@ export function upkeepOfCommonCards(
 
 /** The triggers of our permanents at an opponent's upkeep. Then a new "since the last upkeep" begins (Ephara).
  *  GameCore.opponentUpkeep runs them. */
-export function opponentUpkeepTriggers(game: GameCore): void {
+export function opponentUpkeepTriggers(game: GameCore, slot: number): void {
   for (const permanent of game.orderSimultaneousTriggers(
     game.battlefield.slice(),
   )) {
     const rules = rulesOf(permanent.card);
     if (rules?.onOpponentUpkeep)
       runTrigger(game, permanent, () =>
-        rules.onOpponentUpkeep!(game, permanent),
+        rules.onOpponentUpkeep!(game, permanent, slot),
       );
   }
   game.hasCreatureEnteredSinceLastUpkeep = false;

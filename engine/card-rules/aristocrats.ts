@@ -8,10 +8,34 @@ import { ELDRAZI_SPAWN, LIFELINK_VAMPIRE, TREASURE } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { TRIGGER } from '../game/game-types';
-import { firstMax } from '../util/lists';
+import { firstMax, firstMin } from '../util/lists';
 import type { CardRules } from './card-rules';
 
 export const ARISTOCRATS: CardRules[] = [
+  {
+    // at the beginning of our end step we may sacrifice a permanent; each opponent may sacrifice one that shares a
+    // type, and each who doesn't loses 2 life and we draw a card
+    names: ['Braids, Arisen Nightmare'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only a creature token is sacrificed, and an opponent with a creature always
+    // sacrifices one.
+    onEndStep(game, braids) {
+      const token = cheapestCreatureToken(game);
+      if (!token) return;
+      const opponentsWithoutCreatures = livingOpponentSlots(game).filter(
+        (slot) => game.opponentCreatureCount(slot) === 0,
+      );
+      if (!opponentsWithoutCreatures.length) return;
+      game.sacrifice(token);
+      for (const slot of livingOpponentSlots(game)) {
+        if (game.opponentCreatureCount(slot) > 0) {
+          game.opponentSacrificesCreature(slot, braids.card.name);
+          continue;
+        }
+        game.opponentLosesLife(slot, 2);
+        game.draw(1, braids.card.name);
+      }
+    },
+  },
   {
     names: ['Morbid Opportunist'],
     onOurPermanentDies(game, permanent, dead) {
@@ -342,4 +366,16 @@ function isAnotherCreature(permanent: Permanent, dead: Permanent): boolean {
 /** "Draw a card; this ability triggers only once each turn" (Morbid Opportunist). */
 function drawOnceEachTurn(game: GameCore, permanent: Permanent): void {
   if (permanent.useLimitedAbility(TRIGGER)) game.draw(1, permanent.card.name);
+}
+
+/** Our creature token with the lowest power, or null. */
+function cheapestCreatureToken(game: GameCore): Permanent | null {
+  const tokens = game.creatures().filter((creature) => creature.token);
+  return tokens.length ? firstMin(tokens, (token) => game.power(token)) : null;
+}
+
+function livingOpponentSlots(game: GameCore): number[] {
+  return game.life
+    .map((_life, slot) => slot)
+    .filter((slot) => game.isOpponentAlive(slot));
 }

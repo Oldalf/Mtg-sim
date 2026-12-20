@@ -24,6 +24,10 @@ export const FLYING_FAERIE = makeToken('Faerie', 1, 1, 'blue', ['flying']);
 export const FLYING_ILLUSION = makeToken('Illusion', 1, 1, 'blue', ['flying']);
 /** Kykar's 1/1 white Spirit with flying. */
 export const FLYING_SPIRIT = makeToken('Spirit', 1, 1, 'white', ['flying']);
+/** Springheart Nantuko's 1/1 green Insect. */
+export const GREEN_INSECT = makeToken('Insect', 1, 1, 'green');
+/** Arasta of the Endless Web's 1/2 green Spider with reach. */
+export const REACH_SPIDER = makeToken('Spider', 1, 2, 'green', ['reach']);
 /** Grist, the Hunger Tide's Insect. */
 export const GRIST_INSECT = makeToken('Insect', 1, 1, 'black green');
 /** Woe Strider's Goat. */

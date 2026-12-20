@@ -233,6 +233,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       0,
     );
   }
+  override opponentCreatureCount(slot: number): number {
+    return this.inArena() ? this.arena!.board(this, slot).length : 0;
+  }
   override cardsInOpponentHand(slot: number): number {
     return this.inArena() ? this.arena!.handSize(this, slot) : 0;
   }

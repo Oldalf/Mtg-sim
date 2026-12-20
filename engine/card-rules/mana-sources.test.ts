@@ -386,7 +386,7 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   {
     const game = fiveColourGame();
     const tithe = putOnBattlefield(game, 'Smothering Tithe');
-    rulesOf(tithe.card)!.onOpponentUpkeep!(game, tithe);
+    rulesOf(tithe.card)!.onOpponentUpkeep!(game, tithe, 0);
     check(
       "Smothering Tithe: a Treasure at each opponent's draw (they never pay)",
       game.battlefield.filter((permanent) => permanent.card === TREASURE)

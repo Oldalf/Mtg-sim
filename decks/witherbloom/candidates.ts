@@ -10,7 +10,12 @@ import {
   RAZAKETH,
 } from './cards';
 import type { WitherbloomGame } from './game';
-import { goForTheWin, missingLoopPieces, winningLine } from './loops';
+import {
+  goForTheWin,
+  lostLoopPiece,
+  missingLoopPieces,
+  winningLine,
+} from './loops';
 import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import { RITUALS } from '../../engine/cards/card-facts';
@@ -48,6 +53,9 @@ const RAZAKETH_TUTOR_SCORE = 90;
 const LIFE_KEPT_AFTER_RAZAKETH = 8;
 const RAZAKETH_LIFE_COST = 2;
 const ENTOMB_SCORE = 64;
+/** Noxious Revival puts a lost loop piece on top of the library (drawn next turn). */
+const NOXIOUS_REVIVAL = 'Noxious Revival';
+const NOXIOUS_REVIVAL_SCORE = 62;
 
 export function buildCandidates(
   game: WitherbloomGame,
@@ -109,6 +117,10 @@ function addHandCardCandidate(
   }
   if (TUTORS_TO_HAND.has(card.name)) {
     add(TUTOR_SCORE, tutorCost(game, card), true, cast);
+    return;
+  }
+  if (card.name === NOXIOUS_REVIVAL) {
+    if (lostLoopPiece(game)) add(NOXIOUS_REVIVAL_SCORE, cost, true, cast);
     return;
   }
   if (card.name === ENTOMB) {
