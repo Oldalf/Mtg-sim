@@ -82,6 +82,8 @@ import { ALTERNATIVE_COSTS } from './alternative-costs';
 import { MANA_CREATURE_RULES } from './mana-creatures';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { UNTAPPERS } from './untappers';
+import { GRAVEYARD_RETURNS } from './graveyard-returns';
+import { SYMMETRIC_DRAWS } from './symmetric-draws';
 import { BRIGID_COMBO } from './brigid-combo';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
@@ -718,6 +720,8 @@ for (const rules of [
   ...MANA_CREATURE_RULES,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...UNTAPPERS,
+  ...GRAVEYARD_RETURNS,
+  ...SYMMETRIC_DRAWS,
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
   ...LIBRARY_COMBO,
