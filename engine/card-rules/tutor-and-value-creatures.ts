@@ -10,9 +10,14 @@ import type { CardRules } from './card-rules';
 const RECRUITER_MAXIMUM_POWER = 2;
 /** Geosurge's mana. */
 const GEOSURGE_RED_MANA = 7;
-/** The unique vowels (A, E, I, O, U, Y) on the name sticker _____ Goblin gets. The sticker is chosen from the
- *  deck's sticker sheets, which we don't know: three is a modest guess (Pontus to confirm). */
-const NAME_STICKER_UNIQUE_VOWELS = 3;
+/** _____ Goblin's red mana the way MTGO's "Name Sticker" Goblin plays it (Pontus, 2026-12-21): a d20 on entry, 1-6
+ *  gives 4, 7-14 gives 5, 15-20 gives 6 (cEDH sticker sheets give 4 to 6 unique vowels). */
+function rollNameStickerRedMana(game: GameCore): number {
+  const roll = game.rng.below(20) + 1;
+  if (roll <= 6) return 4;
+  if (roll <= 14) return 5;
+  return 6;
+}
 
 /** Cream of the Crop: look at the top `lookAt` cards, the one we value most goes on top, the rest to the bottom. */
 function arrangeTopOfLibrary(game: GameCore, lookAt: number): void {
@@ -77,10 +82,8 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
   },
   {
     names: ['_____ Goblin'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "you may put a name sticker on it" is always taken, with a fixed number of
-    // unique vowels (NAME_STICKER_UNIQUE_VOWELS).
     onEnter(game) {
-      game.pool.R += NAME_STICKER_UNIQUE_VOWELS;
+      game.pool.R += rollNameStickerRedMana(game);
     },
   },
   {

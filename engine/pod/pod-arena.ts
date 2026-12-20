@@ -142,7 +142,7 @@ export function buildArena(table: PodTable): Arena {
     staxPermanentsOfOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, isStaxPiece),
     opponentLibraries: (game) => {
-      const player = table.playerOf(game);
+      const player = table.playerOrCopyOf(game);
       return table.opponentsOf[player].flatMap((opponent, slot) =>
         table.isAlive[opponent]
           ? [

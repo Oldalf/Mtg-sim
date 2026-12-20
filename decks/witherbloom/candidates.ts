@@ -100,7 +100,7 @@ export function buildCandidates(
  *  Voidwalker always (it exiles the opponents' graveyards), Praetor's Grasp when it finds a card to take, Collector
  *  Ouphe when no mana source of ours is an artifact (it would stop ours too). */
 function isCastOnlyInAPod(game: WitherbloomGame, card: CardDef): boolean {
-  if (!game.inArena()) return false;
+  if (!game.isPodGame()) return false;
   if (card.name === DAUTHI_VOIDWALKER) return true;
   if (card.name === PRAETORS_GRASP)
     return game.cardToTakeFromOpponentsLibrary() !== null;

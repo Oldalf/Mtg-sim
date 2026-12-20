@@ -297,7 +297,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return this.inArena() ? this.arena!.takeFromExile(this, slot, card) : null;
   }
   override opponentLibraries(): OpponentLibrary[] {
-    return this.inArena() ? this.arena!.opponentLibraries(this) : [];
+    return this.isPodGame() ? this.arena!.opponentLibraries(this) : [];
   }
   override takeFromOpponentsLibrary(
     slot: number,
@@ -896,7 +896,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return most;
   }
   override mostLandsAmongOpponents(): number {
-    if (!this.inArena()) return super.mostLandsAmongOpponents();
+    if (!this.isPodGame()) return super.mostLandsAmongOpponents();
     let most = 0;
     for (let slot = 0; slot < this.life.length; slot++)
       if (this.isOpponentAlive(slot))

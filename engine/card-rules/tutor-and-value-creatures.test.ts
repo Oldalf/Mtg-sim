@@ -73,9 +73,9 @@ export function runTutorAndValueCreatureTests(
     const game = newGame(allDecks);
     game.enter(C.get('_____ Goblin'), 'hand');
     check(
-      '_____ Goblin: enters and adds {R} for each unique vowel on its name sticker (three assumed)',
-      game.pool.R,
-      3,
+      '_____ Goblin: enters and adds 4 to 6 red mana (a d20, as on MTGO)',
+      game.pool.R >= 4 && game.pool.R <= 6,
+      true,
     );
   }
   {
