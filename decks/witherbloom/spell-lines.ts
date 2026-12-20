@@ -129,6 +129,8 @@ function tutorLine(game: WitherbloomGame, drain: string): WinPlan | null {
 export function spellLine(game: WitherbloomGame): WinPlan | null {
   if (!isOut(game, WITHERBLOOM) || game.myLife < LIFE_FOR_THE_LINES)
     return null;
+  // each line puts its cards into the graveyard to use them again: Yawgmoth's Will exiles them
+  if (game.isGraveyardReplacedByExile()) return null;
   if (game.creatures().length < CREATURES_FOR_THE_LINES) return null;
   if (!isSoultraderReachable(game)) return null;
   const drain = reachableDrain(game);

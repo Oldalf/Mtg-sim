@@ -12,6 +12,7 @@ import type { GameCore } from './game-core';
 import { Candidate, ManaPool, Permanent } from './game-types';
 import { abilityManaCostNow, canActivateAbility } from './activated-abilities';
 import { playOpponentsEndStep } from './instant-speed';
+import { cardsCastableFromGraveyardThisTurn } from './graveyard-casting';
 import { playGoldfishOpponentsTurns } from './turn';
 
 /** A ritual that only adds a small play must add at least this much (the score of a decent play). */
@@ -58,6 +59,19 @@ function bestAffordableScore(game: GameCore, candidates: Candidate[]): number {
   );
 }
 
+/** The cards in hand, then those Yawgmoth's Will lets us cast from our graveyard (one of each name). */
+function ritualsWeMayCast(
+  game: GameCore,
+): { card: CardDef; fromGraveyard: boolean }[] {
+  return [
+    ...game.hand.map((card) => ({ card, fromGraveyard: false })),
+    ...cardsCastableFromGraveyardThisTurn(game).map((card) => ({
+      card,
+      fromGraveyard: true,
+    })),
+  ];
+}
+
 /** Use a ritual only if it lets us cast something good we otherwise can't (see GameCore.ritualCandidates). A deck that
  *  asks for it (ritualsEnableSeveralPlays) also uses one that lets us make one more play, even a smaller one: two
  *  creatures instead of one. That ritual goes first, before the plays it pays for. Our permanents' mana abilities
@@ -73,7 +87,7 @@ export function ritualCandidatesThatHelp(
   const playsWithoutRitual = severalPlays
     ? affordablePlays(game, candidates)
     : null;
-  for (const card of game.hand) {
+  for (const { card, fromGraveyard } of ritualsWeMayCast(game)) {
     const cardName = card.name;
     if (
       cardName !== 'Dark Ritual' &&
@@ -92,13 +106,15 @@ export function ritualCandidatesThatHelp(
       continue;
     if (affordableBest === null) affordableBest = bestAffordable();
     const snapshot = game.takeSnapshot();
-    if (!game.pay(game.effectiveCost(card), true)) {
+    const cost = game.effectiveCost(card, null, fromGraveyard);
+    if (!game.pay(cost, true)) {
       game.restore(snapshot);
       continue;
     }
     if (cardName === 'Dark Ritual') game.pool.B += 3;
     else if (cardName === 'High Tide') game.highTidesThisTurn += 1;
-    else if (cardName === 'Cabal Ritual') game.pool.B += game.cabalMana();
+    else if (cardName === 'Cabal Ritual')
+      game.pool.B += game.cabalMana(fromGraveyard ? 1 : 0);
     else if (cardName === 'Drain Power') game.pool.C += game.drainPowerMana();
     else if (cardName === 'Rite of Flame')
       game.pool.R += game.riteOfFlameMana();
@@ -119,9 +135,9 @@ export function ritualCandidatesThatHelp(
     if (makesBigPlay || makesMorePlays)
       out.push({
         score: makesMorePlays ? Math.max(gain, affordableBest!) + 1 : gain - 1,
-        cost: game.effectiveCost(card),
+        cost,
         isInstantOrSorcery: true,
-        action: () => game.castRitual(card),
+        action: () => game.castRitual(card, fromGraveyard),
       });
   }
   out.push(...manaAbilityCandidatesThatHelp(game, candidates));

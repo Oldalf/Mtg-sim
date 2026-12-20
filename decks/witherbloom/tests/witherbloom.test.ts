@@ -716,6 +716,47 @@ export function runWitherbloomTests(): boolean {
       [isWillCast, isTutorCast, will.exile.map((card) => card.name)],
       [true, true, ["Yawgmoth's Will", 'Demonic Tutor']],
     );
+
+    const danceUnderWill = board({
+      battlefield: [
+        WITHERBLOOM,
+        'Warren Soultrader',
+        'Sephiroth, Fabled SOLDIER',
+        'Llanowar Elves',
+        'Swamp',
+      ],
+      hand: ['Corpse Dance'],
+      graveyard: ['Eternal Witness'],
+    });
+    danceUnderWill.mayPlayFromGraveyardThisTurn = true;
+    check(
+      "Yawgmoth's Will: the dance exiles its creatures, no win",
+      winningLine(danceUnderWill),
+      null,
+    );
+
+    const ritualUnderWill = board({
+      battlefield: ['Swamp'],
+      graveyard: ['Dark Ritual'],
+    });
+    ritualUnderWill.mayPlayFromGraveyardThisTurn = true;
+    const threeDrop = {
+      score: 70,
+      cost: new C.Cost(3),
+      isInstantOrSorcery: false,
+      action: () => true,
+    };
+    const ritual = ritualUnderWill.ritualCandidates([threeDrop])[0];
+    const isRitualCast = ritual?.action() ?? false;
+    check(
+      "Yawgmoth's Will: Dark Ritual cast from the graveyard pays for a three-drop, then exiled",
+      [
+        isRitualCast,
+        ritualUnderWill.pool.B,
+        ritualUnderWill.exile.map((card) => card.name),
+      ],
+      [true, 3, ['Dark Ritual']],
+    );
   }
 
   return allPassed;

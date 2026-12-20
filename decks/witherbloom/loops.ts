@@ -130,6 +130,7 @@ function lineWithPiecesOut(game: WitherbloomGame): LoopLine | null {
   if (isOut(game, CHATTERFANG)) return 'squirrels';
   if (!isOut(game, WITHERBLOOM)) return null;
   if (
+    !game.isGraveyardReplacedByExile() &&
     isInHand(game, CORPSE_DANCE) &&
     game.graveyard.some((card) => card.isCreature) &&
     isRoundSelfPaying(game, CORPSE_DANCE)
@@ -199,6 +200,7 @@ export function broodlordLoop(
   const { broodlordMayEnter = false, sawMayBeFound = false } = options;
   if (!isOut(game, WITHERBLOOM) || game.myLife < LIFE_FOR_THE_BROODLORD_LOOP)
     return null;
+  if (game.isGraveyardReplacedByExile()) return null;
   const broodlordOut = isOut(game, HOARDING_BROODLORD);
   if (!broodlordOut && !broodlordMayEnter) return null;
   const creatures = game.creatures().length + (broodlordOut ? 0 : 1);
@@ -223,7 +225,9 @@ export function broodlordLoop(
   };
 }
 
-/** The win we can play now, or null: a line of Soultrader, the Broodlord loop, or a line of spells (spell-lines.ts). */
+/** The win we can play now, or null: a line of Soultrader, the Broodlord loop, or a line of spells (spell-lines.ts).
+ *  While cards going to our graveyard are exiled (Yawgmoth's Will), only the lines of tokens and buyback work: the
+ *  dance, the Broodlord loop and the lines of spells need their cards back from the graveyard. */
 export function winPlan(game: WitherbloomGame): WinPlan | null {
   return soultraderLine(game) ?? broodlordLoop(game) ?? spellLine(game);
 }
@@ -263,8 +267,10 @@ export function missingLoopPieces(game: WitherbloomGame): string[] {
   const lines: string[][] = [
     [WARREN_SOULTRADER, ...drainMissing, CHATTERFANG],
     [WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, SPROUT_SWARM],
-    [WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, CORPSE_DANCE],
   ];
+  // the dance needs the creatures it sacrifices back in the graveyard (Yawgmoth's Will exiles them)
+  if (!game.isGraveyardReplacedByExile())
+    lines.push([WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, CORPSE_DANCE]);
   // the line with the fewest cards still to find (a card in hand is not out yet, but is found); a line with every card
   // found that does not win now (no creature in the graveyard, a round too dear) needs another line's piece
   let best: string[] = [];

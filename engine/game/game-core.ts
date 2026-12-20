@@ -2992,9 +2992,10 @@ export abstract class GameCore<S = unknown> {
     );
   }
 
-  /** Cabal Ritual: {B}{B}{B}, or five with threshold (seven or more cards in the graveyard). */
-  cabalMana(): number {
-    return this.graveyard.length >= 7 ? 5 : 3;
+  /** Cabal Ritual: {B}{B}{B}, or five with threshold (seven or more cards in the graveyard). `cardsLeaving`: cards
+   *  about to leave the graveyard (Cabal Ritual itself, cast from there). */
+  cabalMana(cardsLeaving = 0): number {
+    return this.graveyard.length - cardsLeaving >= 7 ? 5 : 3;
   }
 
   /** Rite of Flame: {R}{R}, and {R} more for each Rite of Flame in our graveyard. */
@@ -3034,8 +3035,8 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** How a ritual from ritualCandidates is cast (a deck may add its cast triggers). */
-  castRitual(card: CardDef): boolean {
-    return this.castInstantOrSorcery(card);
+  castRitual(card: CardDef, fromGraveyard = false): boolean {
+    return this.castInstantOrSorcery(card, fromGraveyard);
   }
 
   orderedCandidates(main2: boolean): Candidate[] {

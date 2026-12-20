@@ -29,16 +29,17 @@ const LIFE_KEPT_AFTER_DEATH = 12;
 const DEATH_MIN_VALUE = 50;
 const MISSING_PIECE_DEATH_SCORE = 75;
 /** Will is cast when the graveyard holds at least this many cards worth casting again, and this much mana is left
- *  after it. */
+ *  after it: {B} with a ritual there to cast first (it pays for the rest). */
 const WILL_MIN_CARDS = 2;
 const WILL_MANA_LEFT = 2;
+const WILL_MANA_LEFT_WITH_A_RITUAL = new Cost(0, 0, 1);
 const WILL_SCORE = 70;
-/** Graveyard cards Will makes worth casting: searches, and creatures worth this much. */
+/** Graveyard cards Will makes worth casting: searches to hand or top (not Entomb: Will exiles what it finds), and
+ *  creatures worth this much. */
 const WILL_SEARCHES = new Set([
   'Demonic Tutor',
   'Vampiric Tutor',
   'Beseech the Queen',
-  'Entomb',
 ]);
 const WILL_CREATURE_MIN_VALUE = 50;
 
@@ -136,12 +137,16 @@ export function addYawgmothsWill(
   if (new Set(worthCasting.map((each) => each.name)).size < WILL_MIN_CARDS)
     return;
   const cost = game.effectiveCost(card);
-  if (!game.canPay(cost.plus(new Cost(WILL_MANA_LEFT)))) return;
+  const manaLeft = worthCasting.some((each) => RITUALS.has(each.name))
+    ? WILL_MANA_LEFT_WITH_A_RITUAL
+    : new Cost(WILL_MANA_LEFT);
+  if (!game.canPay(cost.plus(manaLeft))) return;
   add(WILL_SCORE, cost, true, () => game.castInstantOrSorcery(card));
 }
 
+/** Searches, rituals (the engine casts them from the graveyard when their mana pays for a play) and good creatures. */
 function isWorthCastingAgain(game: WitherbloomGame, card: CardDef): boolean {
-  if (WILL_SEARCHES.has(card.name)) return true;
+  if (WILL_SEARCHES.has(card.name) || RITUALS.has(card.name)) return true;
   if (card.name === CORPSE_DANCE) return false;
   return (
     card.isCreature &&
@@ -157,7 +162,7 @@ export function addGraveyardCards(
   addCard: (card: CardDef, cast: () => boolean) => void,
 ): void {
   for (const card of cardsCastableFromGraveyardThisTurn(game)) {
-    if (!isWorthCastingAgain(game, card)) continue;
+    if (RITUALS.has(card.name) || !isWorthCastingAgain(game, card)) continue;
     addCard(card, () =>
       card.isInstantOrSorcery
         ? game.castInstantOrSorcery(card, true)

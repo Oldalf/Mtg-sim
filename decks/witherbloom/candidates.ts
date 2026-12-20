@@ -158,9 +158,11 @@ function tutorCost(game: WitherbloomGame, card: CardDef): Cost {
   return blackOnly.manaValue < cost.manaValue ? blackOnly : cost;
 }
 
-/** Entomb finds a creature for Corpse Dance: only with Corpse Dance in hand and no creature in the graveyard. */
+/** Entomb finds a creature for Corpse Dance: only with Corpse Dance in hand and no creature in the graveyard (and not
+ *  under Yawgmoth's Will, which exiles it). */
 function isEntombUseful(game: WitherbloomGame): boolean {
   return (
+    !game.isGraveyardReplacedByExile() &&
     game.hand.some((card) => card.name === CORPSE_DANCE) &&
     !game.graveyard.some((card) => card.isCreature)
   );
