@@ -83,6 +83,7 @@ import { MANA_CREATURE_RULES } from './mana-creatures';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { UNTAPPERS } from './untappers';
 import { BRIGID_COMBO } from './brigid-combo';
+import { VALUE_SPELLS } from './value-spells';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
 
 /** An activated ability of a permanent (rule 602), or a planeswalker's loyalty ability (rule 606). The rule says what
@@ -721,6 +722,7 @@ for (const rules of [
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
   ...LIBRARY_COMBO,
+  ...VALUE_SPELLS,
 ])
   for (const name of rules.names) {
     if (RULES_BY_NAME.has(name)) throw new Error(`two rules for ${name}`);
