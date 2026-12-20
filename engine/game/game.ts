@@ -609,10 +609,10 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     );
     return islands.find((island) => island.tapped) ?? islands[0] ?? null;
   }
-  /** Force of Will's other cost: a blue card from hand to exile (the least wanted), or null. */
-  forceOfWillPitch(forceOfWill: CardDef): CardDef | null {
+  /** Force of Will's and Snapback's other cost: a blue card from hand to exile (the least wanted), or null. */
+  blueCardToPitch(pitchSpell: CardDef): CardDef | null {
     const blueCards = this.hand.filter(
-      (card) => card !== forceOfWill && card.isBlue,
+      (card) => card !== pitchSpell && card.isBlue,
     );
     return blueCards.length
       ? blueCards.reduce((least, card) =>
@@ -711,13 +711,10 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** An opponent aims a spell at this permanent of ours: do we counter it? Kira, Great Glass-Spinner (the first time each
    *  creature is targeted each turn), Soratami Rainshaper ({3} and a land back to hand: shroud), Siren Stormtamer ({U},
    *  sacrifice it). `answer` is the removal, when there is one. Returns the card that did it. */
-  podShield(
-    permanent: Permanent,
-    _answer: Answer | null = null,
-  ): string | null {
+  podShield(permanent: Permanent, answer: Answer | null = null): string | null {
     if (rulesOf(permanent.card)?.hasUnpayableWard)
       return `${permanent.card.name}'s ward`;
-    return shieldFromRemoval(this, permanent);
+    return shieldFromRemoval(this, permanent, answer);
   }
   /** An opponent's spell or ability `sourceName` targets us and would take `lifeLoss` life: do we counter it (Siren
    *  Stormtamer)? Returns the card that did it. */

@@ -198,6 +198,7 @@ import { NECRODOMINANCE_HAND_SIZE } from '../card-rules/life-loss';
 import {
   areSpellsWithoutManaCountered,
   isCastingOnlyFromHand,
+  isOurGraveyardExiledByOpponent,
   opponentTakingOurSearches,
   spellTaxOf,
 } from './stax-effects';
@@ -444,6 +445,8 @@ export abstract class GameCore<S = unknown> {
   /** The creature spells we cast this turn (Radagast) and the life we gained (Ob Nixilis, the Ascended), counted from
    *  after our upkeep. The life count starts again with each other player's turn too (startOfOtherPlayersTurn). */
   creatureSpellsCastThisTurn = 0;
+  /** The creature spell being cast with Cavern of Souls' mana: it can't be countered (spell-only-mana.ts). */
+  spellCastWithCavernOfSouls: CardDef | null = null;
   /** The instant and sorcery spells we cast this turn (Rionya, Fire Dancer). */
   instantsAndSorceriesCastThisTurn = 0;
   /** World War Hulk's chapter I: the next red or green creature spell we cast this turn is free (effectiveCost);
@@ -2306,6 +2309,13 @@ export abstract class GameCore<S = unknown> {
   controlsCommander(): boolean {
     return this.battlefield.some((permanent) => this.isCommander(permanent));
   }
+  /** Our first commander's first creature type (Cavern of Souls names it when the deck names none), or null. */
+  commandersCreatureType(): string | null {
+    const commander = this.commanderNames[0];
+    if (!commander) return null;
+    const typeLine = C.cardDatabase()[commander]?.type_line ?? '';
+    return typeLine.split('— ')[1]?.split(' ')[0] ?? null;
+  }
   /** Damage to each opponent (Syr Konrad). A deck with its own model of the opponents routes it there (Gale). */
   dealDamageToEachOpponent(amount: number): void {
     this.drainEach(amount);
@@ -3539,11 +3549,13 @@ export abstract class GameCore<S = unknown> {
       : null;
     return { searched, toHand };
   }
-  /** Does a card that would go to our graveyard go to exile instead (Necrodominance, Yawgmoth's Will)? */
+  /** Does a card that would go to our graveyard go to exile instead (Necrodominance, Yawgmoth's Will, an
+   *  opponent's Dauthi Voidwalker)? */
   isGraveyardReplacedByExile(): boolean {
     return (
       this.mayPlayFromGraveyardThisTurn ||
-      this.isOnBattlefield('Necrodominance')
+      this.isOnBattlefield('Necrodominance') ||
+      (this.mayFaceStax && isOurGraveyardExiledByOpponent(this))
     );
   }
   /** Rough value of a position when no kill is in sight (higher is better). */

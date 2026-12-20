@@ -32,6 +32,11 @@ const SKRELV = 'Skrelv, Defector Mite';
 const LEGOLAS_QUICK_REFLEXES = "Legolas's Quick Reflexes";
 const SYLVAN_SAFEKEEPER = 'Sylvan Safekeeper';
 const IMPS_MISCHIEF = "Imp's Mischief";
+const SNAPBACK = 'Snapback';
+const DEFLECTING_SWAT = 'Deflecting Swat';
+const REDIRECT_LIGHTNING = 'Redirect Lightning';
+/** Redirect Lightning's additional cost: 5 life, or {2} when the life can't be spared. */
+const REDIRECT_LIGHTNING_LIFE = 5;
 /** Imp's Mischief costs life equal to the redirected spell's mana value: the removal's is not known here, most cost 2. */
 const REDIRECTED_REMOVAL_MANA_VALUE = 2;
 
@@ -65,21 +70,24 @@ function ownCostOfAnswer(game: Game<unknown>, card: CardDef): Cost {
 }
 
 /** The other cost the answer is cast with now, or null for its own: Fierce Guardianship's with our commander out,
- *  Force of Will's pitch or Daze's Island when its own can't be paid. No mana, but a stax tax (Defense Grid); and not
+ *  Force of Will's or Snapback's pitch or Daze's Island when its own can't be paid. No mana, but a stax tax (Defense Grid); and not
  *  while a Vexing Bauble would counter a spell cast with no mana. */
 function alternativeCostOfAnswer(
   game: Game<unknown>,
   card: CardDef,
   ownCost: Cost,
 ): Cost | null {
-  if (![FIERCE_GUARDIANSHIP, FORCE_OF_WILL, DAZE].includes(card.name))
+  if (![FIERCE_GUARDIANSHIP, FORCE_OF_WILL, SNAPBACK, DAZE].includes(card.name))
     return null;
   const taxOnly = new Cost(game.mayFaceStax ? spellTaxOf(game, card) : 0);
   if (!game.isSpellAllowedByStax(card, taxOnly, true)) return null;
   if (card.name === FIERCE_GUARDIANSHIP && game.controlsCommander())
     return taxOnly;
   if (game.canPay(ownCost, true)) return null;
-  if (card.name === FORCE_OF_WILL && game.forceOfWillPitch(card))
+  if (
+    (card.name === FORCE_OF_WILL || card.name === SNAPBACK) &&
+    game.blueCardToPitch(card)
+  )
     return taxOnly;
   if (card.name === DAZE && game.islandToReturnForDaze()) return taxOnly;
   return null;
@@ -96,10 +104,13 @@ export function castAnswerFromHand(
   if (!game.hand.includes(card) || !game.isSpellAllowedByStax(card, cost, true))
     return false;
   if (!game.pay(cost, true)) return false;
-  if (card.name === FORCE_OF_WILL && usesAlternativeCost) {
-    // the alternative cost: exile a blue card and pay 1 life
-    game.moveCard(game.forceOfWillPitch(card)!, 'hand', 'exile');
-    game.loseLife(1);
+  if (
+    (card.name === FORCE_OF_WILL || card.name === SNAPBACK) &&
+    usesAlternativeCost
+  ) {
+    // the alternative cost: exile a blue card (Force of Will: and pay 1 life)
+    game.moveCard(game.blueCardToPitch(card)!, 'hand', 'exile');
+    if (card.name === FORCE_OF_WILL) game.loseLife(1);
   }
   if (card.name === DAZE && usesAlternativeCost) {
     // the alternative cost: return an Island to hand
@@ -259,9 +270,11 @@ export function useCounterAbility(
 export function shieldFromRemoval(
   game: Game<unknown>,
   permanent: Permanent,
+  removal: Answer | null,
 ): string | null {
-  if (!permanent.card.isCreature || game.config.pod_legal === false)
-    return null;
+  if (game.config.pod_legal === false) return null;
+  // the shields below protect creatures only; a changed target protects any permanent
+  if (!permanent.card.isCreature) return castTargetChanger(game, removal);
   if (
     game.isOnBattlefield('Kira, Great Glass-Spinner') &&
     !game.podShielded.has(permanent)
@@ -288,6 +301,7 @@ export function shieldFromRemoval(
     castLegolasQuickReflexes(game, permanent) ??
     useSylvanSafekeeper(game) ??
     castImpsMischief(game) ??
+    castTargetChanger(game, removal) ??
     useStormtamer(game, permanent)
   );
 }
@@ -358,6 +372,51 @@ function castImpsMischief(game: Game<unknown>): string | null {
   game.weCastSpellSpending(mischief, mischief.manaValue);
   game.loseLife(REDIRECTED_REMOVAL_MANA_VALUE);
   return IMPS_MISCHIEF;
+}
+
+/** Deflecting Swat (free with our commander out, else {2}{R}) or Redirect Lightning ({R} and 5 life, or {2}{R};
+ *  only for a spell with a single target) changes the removal's target: it is wasted.
+ *  CHECK WHEN ANOTHER DECK PLAYS IT: the new target is never one of the remover's permanents, and neither card
+ *  changes the target of a counterspell aimed at our win (their other use in cEDH). */
+function castTargetChanger(
+  game: Game<unknown>,
+  removal: Answer | null,
+): string | null {
+  const swat = game.hand.find((card) => card.name === DEFLECTING_SWAT);
+  if (swat) {
+    const cost = game.controlsCommander()
+      ? new Cost(0)
+      : game.effectiveCost(swat);
+    if (castTargetChangerFor(game, swat, cost)) return DEFLECTING_SWAT;
+  }
+  const redirect = game.hand.find((card) => card.name === REDIRECT_LIGHTNING);
+  if (!redirect || (removal?.count ?? 1) > 1) return null;
+  const canPayLife =
+    game.myLife - REDIRECT_LIGHTNING_LIFE >=
+    game.lifeToKeepWhenPayingLifeForMana();
+  const ownCost = game.effectiveCost(redirect);
+  if (canPayLife && castTargetChangerFor(game, redirect, ownCost)) {
+    game.loseLife(REDIRECT_LIGHTNING_LIFE);
+    return REDIRECT_LIGHTNING;
+  }
+  const costWithMana = Cost.parse('{2}{R}');
+  return castTargetChangerFor(game, redirect, costWithMana)
+    ? REDIRECT_LIGHTNING
+    : null;
+}
+
+/** Pays this cost for the target changer and casts it. False if the cost or a stax piece stops it. */
+function castTargetChangerFor(
+  game: Game<unknown>,
+  card: CardDef,
+  cost: Cost,
+): boolean {
+  if (!game.isSpellAllowedByStax(card, cost, true) || !game.canPay(cost, true))
+    return false;
+  game.pay(cost, true);
+  game.moveCard(card, 'hand', 'graveyard');
+  game.weCastSpellSpending(card, cost.manaValue);
+  return true;
 }
 
 /** See Game.podShieldPlayer: Siren Stormtamer counters an opponent's spell or ability that targets us, if we want to

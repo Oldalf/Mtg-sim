@@ -5,7 +5,7 @@
  * in the pool for another spell. The mana is one colour: the rule's (Master of Dark Rites: {B}), else the one the
  * spell needs most. A rule may add a cost to the tap (Master of Dark Rites sacrifices another creature).
  */
-import { Cost } from '../cards/cards';
+import { Cost, hasCreatureType } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import { multiplierFromPermanents, rulesOf } from '../card-rules/card-rules';
 import type { GameCore } from './game-core';
@@ -108,4 +108,30 @@ export function castWithSpellOnlyMana(game: GameCore, spell: CardDef): boolean {
   game.pool[colour] += manaMade;
   game.say(found.source.card, `taps for ${manaMade}`);
   return game.castPerm(spell);
+}
+
+const CAVERN_OF_SOULS = 'Cavern of Souls';
+
+/** Cavern of Souls: an untapped one taps first for a creature spell of the type we named (the deck's
+ *  chosenCreatureType, else our commander's), one mana of the colour the spell needs most, and the spell can't be
+ *  countered (isOurSpellUncounterable). Returns whether it was tapped.
+ *  CHECK WHEN ANOTHER DECK PLAYS IT: its coloured mana is still spent on any spell otherwise (the land reads as
+ *  any colour). */
+export function tapCavernOfSoulsFor(game: GameCore, spell: CardDef): boolean {
+  game.spellCastWithCavernOfSouls = null;
+  if (!spell.isCreature || game.effectiveCost(spell).manaValue === 0)
+    return false;
+  const cavern = game.battlefield.find(
+    (permanent) => permanent.card.name === CAVERN_OF_SOULS && !permanent.tapped,
+  );
+  if (!cavern) return false;
+  const creatureType =
+    game.chosenCreatureType(cavern.card) ?? game.commandersCreatureType();
+  if (creatureType === null || !hasCreatureType(spell, creatureType))
+    return false;
+  cavern.tapped = true;
+  game.pool[colourSpellNeedsMost(spell)] += 1;
+  game.spellCastWithCavernOfSouls = spell;
+  game.say(cavern.card, `taps for ${spell.name}: it can't be countered`);
+  return true;
 }

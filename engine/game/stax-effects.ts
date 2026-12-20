@@ -54,3 +54,21 @@ export function opponentTakingOurSearches(
       ) ?? null
   );
 }
+
+/** Are activated abilities of artifacts stopped now (Collector Ouphe, anyone's)? */
+export function areArtifactAbilitiesStopped(game: GameCore): boolean {
+  return game
+    .staxPermanents()
+    .some(({ permanent }) => rulesOf(permanent.card)?.stopsArtifactAbilities);
+}
+
+/** Does an opponent's permanent exile the cards that would go to our graveyard (Dauthi Voidwalker)? */
+export function isOurGraveyardExiledByOpponent(game: GameCore): boolean {
+  return game
+    .staxPermanents()
+    .some(
+      ({ controller, permanent }) =>
+        controller !== game &&
+        rulesOf(permanent.card)?.exilesOpponentsCardsGoingToGraveyard === true,
+    );
+}

@@ -18,6 +18,7 @@ import {
   EXILES_ITSELF,
 } from './spell-copies';
 import { startEpic } from './epic';
+import { tapCavernOfSoulsFor } from './spell-only-mana';
 
 /** Where an instant or sorcery is cast from: hand, graveyard (flashback and the like: exiled after), the graveyard with
  *  escape (Underworld Breach: back to the graveyard after) or the playable exile. */
@@ -237,6 +238,7 @@ export function castPermanentSpell(
   if (game.xOfSpellBeingCast)
     cost = cost.plus(new Cost(game.xOfSpellBeingCast));
   if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
+  if (game.canPay(cost, false)) tapCavernOfSoulsFor(game, card);
   if (!game.pay(cost, false)) return false;
   game.tapConvokedCreatures(card, costWithoutConvoke, cost);
   if (fromCommand) {

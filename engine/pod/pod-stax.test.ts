@@ -1,7 +1,9 @@
 /**
  * Checks of the stax pieces (engine/card-rules/stax.ts) on a hand-built table: Defense Grid's {3} off its caster's
  * turn (Force of Will's pitch too), Tax Collector's {1} until its controller's next turn, Drannith Magistrate's
- * hand-only casting, Vexing Bauble's lock on spells cast with no mana, and Opposition Agent taking a found card.
+ * hand-only casting, Vexing Bauble's lock on spells cast with no mana, Opposition Agent taking a found card,
+ * Collector Ouphe stopping artifact mana (anyone's) and Dauthi Voidwalker exiling the opponents' cards bound for the
+ * graveyard.
  * Run: npm run pod -- --test
  */
 import { rulesOf } from '../card-rules/card-rules';
@@ -156,6 +158,36 @@ export function runStaxTests(allDecks: Record<string, Deck>): boolean {
         gale.playableExile.find((each) => each.card === forest)?.mayPlayLands,
       ],
       [true, false, false],
+    );
+  }
+  {
+    const table = newTable(allDecks);
+    const [meren, gale] = [table.games[MEREN], table.games[GALE]];
+    const merenSolRing = putOnBattlefield(meren, 'Sol Ring');
+    const galeSolRing = putOnBattlefield(gale, 'Sol Ring');
+    const kindBefore = meren.manaSourceKind(merenSolRing);
+    putOnBattlefield(gale, 'Collector Ouphe');
+    check(
+      "Collector Ouphe: no one's Sol Ring taps for mana, its controller's included",
+      [
+        kindBefore !== null,
+        meren.manaSourceKind(merenSolRing),
+        gale.manaSourceKind(galeSolRing),
+      ],
+      [true, null, null],
+    );
+  }
+  {
+    const table = newTable(allDecks);
+    const [meren, gale] = [table.games[MEREN], table.games[GALE]];
+    putOnBattlefield(gale, 'Dauthi Voidwalker');
+    const brainstorm = C.get('Brainstorm');
+    meren.putCard(brainstorm, 'graveyard');
+    gale.putCard(brainstorm, 'graveyard');
+    check(
+      "Dauthi Voidwalker: Meren's card is exiled, Gale's own goes to the graveyard",
+      [meren.exile.length, meren.graveyard.length, gale.graveyard.length],
+      [1, 0, 1],
     );
   }
 

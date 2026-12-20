@@ -37,6 +37,7 @@ import { runUntapperTests } from '../engine/card-rules/untappers.test';
 import { runCedhMeasureTests } from '../engine/game/cedh-measures.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
+import { runAnswerCardTests } from '../engine/pod/pod-answer-cards.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
 import { runStaxTests } from '../engine/pod/pod-stax.test';
@@ -103,6 +104,7 @@ export async function runPodCommand(
     const areOpponentCastTriggersRight = runOpponentCastTests(decks);
     const areStaxPiecesRight = runStaxTests(decks);
     const areBlinkAnswersRight = runBlinkAnswerTests(decks);
+    const areAnswerCardsRight = runAnswerCardTests(decks);
     const isEdgarRemovalRight = runEdgarRemovalTests(decks);
     const isSearchManaRight = runSearchManaTests();
     const isBlinkRight = runBlinkTests(decks);
@@ -145,6 +147,7 @@ export async function runPodCommand(
         areOpponentCastTriggersRight &&
         areStaxPiecesRight &&
         areBlinkAnswersRight &&
+        areAnswerCardsRight &&
         isEdgarRemovalRight &&
         isSearchManaRight &&
         isBlinkRight &&

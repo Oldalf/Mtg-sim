@@ -6,6 +6,8 @@
  *   Drannith Magistrate: the opponents cast spells only from their hands (no commander, escape or exile casts).
  *   Vexing Bauble: a spell cast with no mana spent is countered, anyone's.
  *   Opposition Agent: the opponents exile the cards they find in their libraries, and we may play them.
+ *   Collector Ouphe: activated abilities of artifacts can't be activated, anyone's (their mana abilities).
+ *   Dauthi Voidwalker: a card that would go to an opponent's graveyard is exiled instead.
  */
 import type { CardRules } from './card-rules';
 
@@ -47,5 +49,17 @@ export const STAX: CardRules[] = [
     // by the tutors, land searches and fetch lands (GameCore.opponentTakesFoundCard); Gifts Ungiven and the rarer
     // search cards are not. The found lands are exiled but not played (pod-arena.ts giveExiledCard).
     takesOpponentsSearches: true,
+  },
+  {
+    names: ['Collector Ouphe'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only the artifacts' mana abilities are stopped (mana-payment.ts); their
+    // other activated abilities (Lion's Eye Diamond, Walking Ballista, a declared combo's artifact) still work.
+    stopsArtifactAbilities: true,
+  },
+  {
+    names: ['Dauthi Voidwalker'],
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the void counters and its sacrifice (play one of those cards free) are not
+    // modelled, and a declared graveyard loop (Underworld Breach) is not stopped by the exile.
+    exilesOpponentsCardsGoingToGraveyard: true,
   },
 ];

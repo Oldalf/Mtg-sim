@@ -38,7 +38,7 @@ export class ArdynGame extends CreatureDeckGame {
   override colors = ['B'];
   readonly values = VALUE;
 
-  /** Roaming Throne, Urza's Incubator and Herald's Horn name Demon. */
+  /** Roaming Throne, Urza's Incubator, Herald's Horn and Cavern of Souls name Demon. */
   override chosenCreatureType(_card: CardDef): string | null {
     return 'Demon';
   }

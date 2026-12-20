@@ -29,6 +29,9 @@ import {
   addYawgmothsWill,
 } from './recursion';
 
+const DAUTHI_VOIDWALKER = 'Dauthi Voidwalker';
+const COLLECTOR_OUPHE = 'Collector Ouphe';
+
 /** The win comes before everything else. */
 export const WIN_SCORE = 99;
 /** Searches with X that put a creature onto the battlefield: whether they find green ones only, and the score. */
@@ -77,7 +80,11 @@ export function buildCandidates(
   addRazakethTutor(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
-    if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
+    if (
+      seenNames.has(card.name) ||
+      card.land !== null ||
+      (HOLD.has(card.name) && !isStaxToCastInAPod(game, card))
+    )
       continue;
     seenNames.add(card.name);
     addHandCardCandidate(game, card, add);
@@ -86,6 +93,21 @@ export function buildCandidates(
     addHandCardCandidate(game, card, add, cast),
   );
   return candidates;
+}
+
+/** A stax creature cast in a pod only (a goldfish game has no one it stops): Dauthi Voidwalker always (it exiles the
+ *  opponents' graveyards), Collector Ouphe when no mana source of ours is an artifact (it would stop ours too). */
+function isStaxToCastInAPod(game: WitherbloomGame, card: CardDef): boolean {
+  if (!game.inArena()) return false;
+  if (card.name === DAUTHI_VOIDWALKER) return true;
+  return (
+    card.name === COLLECTOR_OUPHE &&
+    !game.battlefield.some(
+      (permanent) =>
+        permanent.card.types.has('artifact') &&
+        game.manaSourceKind(permanent, true) !== null,
+    )
+  );
 }
 
 /** A card in hand, or in the graveyard under Yawgmoth's Will (`castFromGraveyard`). */

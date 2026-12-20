@@ -66,7 +66,8 @@ export const VALUE: Record<string, number> = {
 };
 
 /** Cards never cast in a goldfish game: the loops' spells (the win looks for them in hand), removal, protection and
- *  stax (no targets), and the spells whose rules are not written yet. */
+ *  stax (no targets; a pod casts Dauthi Voidwalker and Collector Ouphe: candidates.ts), and the spells whose rules
+ *  are not written yet. */
 export const HOLD = new Set<string>([
   CORPSE_DANCE,
   SPROUT_SWARM,

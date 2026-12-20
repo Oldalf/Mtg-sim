@@ -620,6 +620,10 @@ export interface CardRules {
   countersSpellsCastWithoutMana?: boolean;
   /** Stax: the opponents exile the cards they find in their libraries, and we may play them (Opposition Agent). */
   takesOpponentsSearches?: boolean;
+  /** Stax: activated abilities of artifacts can't be activated, anyone's (Collector Ouphe). */
+  stopsArtifactAbilities?: boolean;
+  /** Stax: a card that would go to an opponent's graveyard is exiled instead (Dauthi Voidwalker). */
+  exilesOpponentsCardsGoingToGraveyard?: boolean;
   /** It doesn't untap during our untap step (Mana Vault). */
   doesNotUntapInOurUntapStep?: boolean;
   /** "Skip your draw step" (Necropotence). */
@@ -1063,7 +1067,9 @@ export function isStaxPiece(card: CardDef): boolean {
     (rules.spellTax !== undefined ||
       rules.opponentsCastOnlyFromHand !== undefined ||
       rules.countersSpellsCastWithoutMana !== undefined ||
-      rules.takesOpponentsSearches !== undefined)
+      rules.takesOpponentsSearches !== undefined ||
+      rules.stopsArtifactAbilities !== undefined ||
+      rules.exilesOpponentsCardsGoingToGraveyard !== undefined)
   );
 }
 
@@ -1605,12 +1611,13 @@ export function attackDefenderTrigger(
     );
 }
 
-/** Does a permanent of ours stop this spell of ours from being countered: any spell (Hexing Squelcher), or a
- *  creature spell (Rhythm of the Wild)? */
+/** Is this spell of ours uncounterable: cast with Cavern of Souls' mana, or a permanent of ours says so for any
+ *  spell (Hexing Squelcher) or a creature spell (Rhythm of the Wild)? */
 export function isOurSpellUncounterable(
   game: GameCore,
   spell: CardDef,
 ): boolean {
+  if (game.spellCastWithCavernOfSouls === spell) return true;
   return game.battlefield.some((permanent) => {
     const rules = rulesOf(permanent.card);
     return (

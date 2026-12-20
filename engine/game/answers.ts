@@ -137,6 +137,15 @@ export const ANSWERS: Record<string, Answer> = {
   }),
   'Into the Flood Maw': kill(['creature'], 'bounce'),
   'Chain of Vapor': kill(NONLAND, 'bounce'),
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the overload ({6}{U}: each nonland permanent we don't control) is not cast
+  'Cyclonic Rift': kill(NONLAND, 'bounce'),
+  // (free by pitching a blue card: Game.answerCost)
+  Snapback: kill(['creature'], 'bounce'),
+  // the +3/-3 mode three times: toughness 9 or less dies, indestructible or not
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the blink mode (exile a nonland permanent, it returns tapped) and the Scions
+  'Eldrazi Confluence': kill(['creature'], 'destroy', true, 1, {
+    maxToughness: 9,
+  }),
   "Archdruid's Charm": kill(['artifact', 'enchantment'], 'exile'),
   'Force of Vigor': kill(['artifact', 'enchantment'], 'destroy', true, 2),
   "Nature's Claim": kill(['artifact', 'enchantment']),

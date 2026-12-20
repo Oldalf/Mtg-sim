@@ -14,6 +14,7 @@ import { ELDRAZI_SPAWN, FOOD, TREASURE } from '../cards/tokens';
 import type { GameCore } from './game-core';
 import { MANA_ABILITY, ManaPool, Permanent } from './game-types';
 import { isSourceOfClass } from './search-mana';
+import { areArtifactAbilitiesStopped } from './stax-effects';
 import { rulesOf } from '../card-rules/card-rules';
 import {
   couldOtherOrderHelp,
@@ -124,6 +125,13 @@ export function manaSourceKindOf(
       game.ourCreaturesHave('haste'))
   )
     ignoreSick = true;
+  // Collector Ouphe: an artifact's mana ability can't be activated (Treasures and rocks)
+  if (
+    permanent.card.types.has('artifact') &&
+    game.mayFaceStax &&
+    areArtifactAbilitiesStopped(game)
+  )
+    return null;
   if (permanent.card === TREASURE)
     return game.isKeepingExpendableManaBack ? null : 'A';
   if (permanent.card === ELDRAZI_SPAWN)
