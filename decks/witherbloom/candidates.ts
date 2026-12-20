@@ -31,6 +31,7 @@ import {
 
 const DAUTHI_VOIDWALKER = 'Dauthi Voidwalker';
 const COLLECTOR_OUPHE = 'Collector Ouphe';
+const PRAETORS_GRASP = "Praetor's Grasp";
 
 /** The win comes before everything else. */
 export const WIN_SCORE = 99;
@@ -83,7 +84,7 @@ export function buildCandidates(
     if (
       seenNames.has(card.name) ||
       card.land !== null ||
-      (HOLD.has(card.name) && !isStaxToCastInAPod(game, card))
+      (HOLD.has(card.name) && !isCastOnlyInAPod(game, card))
     )
       continue;
     seenNames.add(card.name);
@@ -95,11 +96,14 @@ export function buildCandidates(
   return candidates;
 }
 
-/** A stax creature cast in a pod only (a goldfish game has no one it stops): Dauthi Voidwalker always (it exiles the
- *  opponents' graveyards), Collector Ouphe when no mana source of ours is an artifact (it would stop ours too). */
-function isStaxToCastInAPod(game: WitherbloomGame, card: CardDef): boolean {
+/** A held card cast in a pod only (a goldfish game has no one it stops and no library to take from): Dauthi
+ *  Voidwalker always (it exiles the opponents' graveyards), Praetor's Grasp when it finds a card to take, Collector
+ *  Ouphe when no mana source of ours is an artifact (it would stop ours too). */
+function isCastOnlyInAPod(game: WitherbloomGame, card: CardDef): boolean {
   if (!game.inArena()) return false;
   if (card.name === DAUTHI_VOIDWALKER) return true;
+  if (card.name === PRAETORS_GRASP)
+    return game.cardToTakeFromOpponentsLibrary() !== null;
   return (
     card.name === COLLECTOR_OUPHE &&
     !game.battlefield.some(
@@ -135,6 +139,10 @@ function addHandCardCandidate(
   if (card.name === TAINTED_PACT) {
     if (missingLoopPieces(game).some((name) => isInLibrary(game, name)))
       add(TUTOR_SCORE, cost, true, cast);
+    return;
+  }
+  if (card.name === PRAETORS_GRASP) {
+    add(TUTOR_SCORE, cost, true, cast);
     return;
   }
   if (TUTORS_TO_HAND.has(card.name)) {

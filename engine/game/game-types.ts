@@ -7,6 +7,15 @@ import type { GameCore } from './game-core';
 import type { PermanentOfAnotherPlayer } from '../card-rules/card-rules';
 import type { Config } from '../../shared/run-types';
 
+/** An opponent's library as a card that searches it sees it (Praetor's Grasp): opponent `slot`, its combo pieces
+ *  (podComboPieces) and how dangerous it looks (Game.threat). */
+export interface OpponentLibrary {
+  slot: number;
+  cards: readonly CardDef[];
+  comboPieces: readonly string[];
+  threat: number;
+}
+
 export type { Config };
 
 /** What a permanent has until end of turn ("gets +2/+2 and gains menace until end of turn"). */
@@ -464,6 +473,16 @@ export interface Arena {
   ): PermanentOfAnotherPlayer[];
   /** The other living players' stax pieces (engine/card-rules/stax.ts), with their controllers' games. */
   staxPermanentsOfOtherPlayers(game: Game<unknown>): PermanentOfAnotherPlayer[];
+  /** The other living players' libraries, with their combo pieces and threat (Praetor's Grasp's choice). */
+  opponentLibraries(game: Game<unknown>): OpponentLibrary[];
+  /** We take this card from opponent `slot`'s library into its exile, and may play it while it stays there; that
+   *  player shuffles (Praetor's Grasp). */
+  takeFromLibrary(
+    game: Game<unknown>,
+    slot: number,
+    card: CardDef,
+    source: string,
+  ): void;
   /** `taker` may play this card of ours, in our exile, for the rest of the game (Opposition Agent). */
   giveExiledCard(
     game: Game<unknown>,

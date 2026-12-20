@@ -374,10 +374,34 @@ function castImpsMischief(game: Game<unknown>): string | null {
   return IMPS_MISCHIEF;
 }
 
+/** Could Deflecting Swat and Redirect Lightning in hand turn every one of these answers to our win? Only if all are
+ *  counterspells, one target changer each: otherwise one still stops the win and they would be spent for nothing. */
+export function canTurnEveryCounterspell(
+  game: Game<unknown>,
+  answers: Answer[],
+): boolean {
+  const targetChangers = game.hand.filter(
+    (card) => card.name === DEFLECTING_SWAT || card.name === REDIRECT_LIGHTNING,
+  ).length;
+  return (
+    answers.length <= targetChangers &&
+    answers.every((answer) => answer.kind === 'counter')
+  );
+}
+
+/** See Game.podTurnCounterspell: the counterspell's new target is the Swat or Redirect Lightning itself, which is
+ *  gone when the counterspell resolves, so it does nothing. */
+export function turnCounterspellAimedAtOurWin(
+  game: Game<unknown>,
+  counterspell: Answer,
+): string | null {
+  return castTargetChanger(game, counterspell);
+}
+
 /** Deflecting Swat (free with our commander out, else {2}{R}) or Redirect Lightning ({R} and 5 life, or {2}{R};
- *  only for a spell with a single target) changes the removal's target: it is wasted.
- *  CHECK WHEN ANOTHER DECK PLAYS IT: the new target is never one of the remover's permanents, and neither card
- *  changes the target of a counterspell aimed at our win (their other use in cEDH). */
+ *  only for a spell with a single target) changes the target of a removal or a counterspell aimed at us: it is
+ *  wasted.
+ *  CHECK WHEN ANOTHER DECK PLAYS IT: the new target is never one of the answerer's permanents. */
 function castTargetChanger(
   game: Game<unknown>,
   removal: Answer | null,

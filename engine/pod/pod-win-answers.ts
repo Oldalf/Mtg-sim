@@ -106,9 +106,29 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       [counterable[index].card, counteredBack[index]],
     );
   const countered = new Set(counterable.slice(0, counteredBack.length));
-  const standing = unshielded.filter(
+  const notCountered = unshielded.filter(
     (usedAnswer) => !countered.has(usedAnswer),
   );
+  const mayTurn =
+    notCountered.length > 0 &&
+    notCountered.every((usedAnswer) => !usedAnswer.isAbility) &&
+    game.podCanTurnEveryCounterspell(
+      notCountered.map((usedAnswer) => usedAnswer.answer),
+    );
+  const standing: typeof notCountered = [];
+  for (const usedAnswer of notCountered) {
+    const turnedBy = mayTurn
+      ? game.podTurnCounterspell(usedAnswer.answer)
+      : null;
+    if (turnedBy)
+      table.sayAs(
+        player,
+        `turns ${table.playerName(usedAnswer.owner)}'s ${usedAnswer.card} away with ${turnedBy}`,
+        'answer',
+        [usedAnswer.card, turnedBy],
+      );
+    else standing.push(usedAnswer);
+  }
   if (!standing.length) return false;
 
   table.stats.stopped[player]++;

@@ -37,6 +37,11 @@ export class BlueFarmGame extends OracleComboDeckGame {
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
 
+  /** Cavern of Souls names Human, the type most of our creatures have (seven, Tymna among them; Pontus 2026-12-20). */
+  override chosenCreatureType(_card: CardDef): string | null {
+    return 'Human';
+  }
+
   /** The pieces the Thassa's Oracle line misses: the Oracle, the exiler. */
   oracleLinePiecesMissing(): string[] {
     return [

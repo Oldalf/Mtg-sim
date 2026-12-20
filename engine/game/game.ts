@@ -42,6 +42,8 @@ import {
   removalTargets,
   removeOurPermanent,
   shieldFromRemoval,
+  turnCounterspellAimedAtOurWin,
+  canTurnEveryCounterspell,
   shieldPlayerFromTargeting,
   spendCountersAgainst,
   useCounterAbility,
@@ -64,6 +66,7 @@ import {
   Evasion,
   Fighter,
   KillSearcher,
+  OpponentLibrary,
   Permanent,
   Target,
   WinAttempt,
@@ -292,6 +295,16 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     card: CardDef,
   ): GameCore<unknown> | null {
     return this.inArena() ? this.arena!.takeFromExile(this, slot, card) : null;
+  }
+  override opponentLibraries(): OpponentLibrary[] {
+    return this.inArena() ? this.arena!.opponentLibraries(this) : [];
+  }
+  override takeFromOpponentsLibrary(
+    slot: number,
+    card: CardDef,
+    source: string,
+  ): void {
+    if (this.inArena()) this.arena!.takeFromLibrary(this, slot, card, source);
   }
   override greatestManaValueInExile(): number {
     return this.inArena()
@@ -794,6 +807,15 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       ];
       this.podPre = null;
     }
+  }
+  /** An opponent's counterspell is aimed at a spell of our win: Deflecting Swat or Redirect Lightning in hand turns
+   *  it (pod-answers.ts). Returns the card cast, or null. */
+  podTurnCounterspell(counterspell: Answer): string | null {
+    return turnCounterspellAimedAtOurWin(this, counterspell);
+  }
+  /** Could our Deflecting Swats and Redirect Lightnings turn every one of these answers? (pod-answers.ts) */
+  podCanTurnEveryCounterspell(answers: Answer[]): boolean {
+    return canTurnEveryCounterspell(this, answers);
   }
   /** Our answers were answered back (we went for the win with backup): n counterspells in hand are spent. */
   podBurnCounters(against: string[]): string[] {

@@ -75,6 +75,7 @@ import {
   KillStep,
   LogBoardView,
   ManaPool,
+  OpponentLibrary,
   Permanent,
   UntilEndOfTurn,
   Zone,
@@ -3959,6 +3960,38 @@ export abstract class GameCore<S = unknown> {
   /** How many cards opponent `slot`'s library has: a goldfish opponent's is a stand-in count. */
   opponentLibrarySize(slot: number): number {
     return this.opponentLibrarySizes[slot] ?? 0;
+  }
+  /** The other living players' libraries (a pod only; a goldfish opponent's library is not kept). */
+  opponentLibraries(): OpponentLibrary[] {
+    return [];
+  }
+  /** Takes this card from opponent `slot`'s library, to play it while it stays exiled (a pod only: Game). */
+  takeFromOpponentsLibrary(
+    _slot: number,
+    _card: CardDef,
+    _source: string,
+  ): void {}
+  /** The card Praetor's Grasp takes, or null for none: a card that works with us (opponentsCardThatWorksWithUs),
+   *  else a combo piece of the most dangerous opponent that still has one in its library (Pontus 2026-12-20). */
+  cardToTakeFromOpponentsLibrary(): { slot: number; card: CardDef } | null {
+    const libraries = this.opponentLibraries();
+    for (const library of libraries) {
+      const card = this.opponentsCardThatWorksWithUs(library.cards);
+      if (card) return { slot: library.slot, card };
+    }
+    const byThreat = libraries
+      .slice()
+      .sort((first, second) => second.threat - first.threat);
+    for (const library of byThreat)
+      for (const piece of library.comboPieces) {
+        const card = library.cards.find((each) => each.name === piece);
+        if (card) return { slot: library.slot, card };
+      }
+    return null;
+  }
+  /** A card in an opponent's library that works with us, for Praetor's Grasp to take (the deck's choice), or null. */
+  opponentsCardThatWorksWithUs(_cards: readonly CardDef[]): CardDef | null {
+    return null;
   }
   /** The greatest mana value among cards in exile: ours, and in a pod every player's (Ulamog, the Defiler). */
   greatestManaValueInExile(): number {

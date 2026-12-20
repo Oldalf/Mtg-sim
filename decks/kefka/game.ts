@@ -33,6 +33,12 @@ export class KefkaGame extends OracleComboDeckGame {
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
 
+  /** Cavern of Souls names Wizard, the type most of our creatures have (six: Kefka and Thassa's Oracle among them;
+   *  Pontus 2026-12-20). */
+  override chosenCreatureType(_card: CardDef): string | null {
+    return 'Wizard';
+  }
+
   // ================================================================ choices
   /** Kefka is not blinked (Displacer Kitten) when his "each player discards" would take a combo piece of ours: the
    *  hand holds nothing else (Thassa's Oracle while Tainted Pact is cast). */

@@ -2,9 +2,10 @@
  * Checks of the cEDH answer cards of PLAN task 6 on a hand-built table: Deflecting Swat and Redirect Lightning change
  * a removal's target (it is wasted), Snapback is cast by pitching a blue card, Cyclonic Rift bounces a permanent and
  * Eldrazi Confluence kills a creature of toughness 9 or less, Cavern of Souls makes a creature spell of the type named
- * (our commander's) uncounterable. Run: npm run pod -- --test
+ * uncounterable, Swat turns a counterspell aimed at our win when it is the only answer standing, and Praetor's Grasp
+ * takes an opponent's combo piece. Run: npm run pod -- --test
  */
-import { isOurSpellUncounterable } from '../card-rules/card-rules';
+import { isOurSpellUncounterable, rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import { Game } from '../game/game';
@@ -182,6 +183,54 @@ export function runAnswerCardTests(allDecks: Record<string, Deck>): boolean {
         isOurSpellUncounterable(sisay, elves),
       ],
       ['Human', false, true, true, true, false],
+    );
+  }
+  {
+    const table = newTable(allDecks, ['Deflecting Swat'], []);
+    const sisay = table.games[SISAY];
+    putOnBattlefield(sisay, sisay.commanderNames[0]);
+    const counterspell = ANSWERS['Force of Will'];
+    const removal = ANSWERS['Swords to Plowshares'];
+    check(
+      'Deflecting Swat turns a lone counterspell, not a counterspell with removal also standing',
+      [
+        sisay.podCanTurnEveryCounterspell([counterspell]),
+        sisay.podCanTurnEveryCounterspell([counterspell, removal]),
+        sisay.podCanTurnEveryCounterspell([counterspell, counterspell]),
+        sisay.podTurnCounterspell(counterspell),
+      ],
+      [true, false, false, 'Deflecting Swat'],
+    );
+  }
+  {
+    const spec = podSpec(
+      allDecks,
+      ['witherbloom', 'sisay', 'gale', 'meren'],
+      17,
+      {},
+    );
+    const table = seatPlayers(allDecks, spec, 1, false);
+    const [witherbloom, sisay] = [table.games[0], table.games[1]];
+    const chatterfang = C.get('Chatterfang, Squirrel General');
+    sisay.library = [
+      chatterfang,
+      ...sisay.library.filter((card) => card !== chatterfang),
+    ];
+    table.startTurnLog(0);
+    table.refreshView(0);
+    const grasp = C.get("Praetor's Grasp");
+    rulesOf(grasp)!.resolve!(witherbloom, grasp, {
+      fromGraveyard: false,
+      mode: null,
+    });
+    check(
+      "Praetor's Grasp: Sisay's Chatterfang leaves its library for its exile, playable by Witherbloom",
+      [
+        sisay.library.includes(chatterfang),
+        sisay.exile.includes(chatterfang),
+        witherbloom.playableExile.some((entry) => entry.card === chatterfang),
+      ],
+      [false, true, true],
     );
   }
 

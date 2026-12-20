@@ -58,6 +58,14 @@ export class WitherbloomGame extends CreatureDeckGame {
   readonly values = VALUE;
   override readonly podComboPieces: string[] = [];
 
+  /** Praetor's Grasp takes a loop piece we still miss from an opponent's library (Pontus 2026-12-20). */
+  override opponentsCardThatWorksWithUs(
+    cards: readonly CardDef[],
+  ): CardDef | null {
+    const missing = missingLoopPieces(this);
+    return cards.find((card) => missing.includes(card.name)) ?? null;
+  }
+
   // ================================================================ what to find
   /** How much we want this card from a search, on top of its value: a piece the best line still needs. */
   searchBonus(card: CardDef): number {

@@ -251,7 +251,16 @@ export function answerWinWithGoldfishAnswers(game: Game<unknown>): boolean {
   );
   for (let i = 0; i < counteredBack.length; i++)
     game.say(`we counter ${used[i].card} with ${counteredBack[i]}`);
-  const standing = used.slice(counteredBack.length);
+  const notCountered = used.slice(counteredBack.length);
+  const mayTurn =
+    notCountered.length > 0 &&
+    game.podCanTurnEveryCounterspell(notCountered.map((use) => use.answer));
+  const standing: GoldfishAnswerUsed[] = [];
+  for (const use of notCountered) {
+    const turnedBy = mayTurn ? game.podTurnCounterspell(use.answer) : null;
+    if (turnedBy) game.say(`we turn ${use.card} away with ${turnedBy}`);
+    else standing.push(use);
+  }
   if (!standing.length) return false;
   const stopper = standing[0];
   game.goldfishWinsStopped += 1;

@@ -137,6 +137,37 @@ export function buildArena(table: PodTable): Arena {
       permanentsOfOtherPlayers(table, game, affectsOtherPlayers),
     staxPermanentsOfOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, isStaxPiece),
+    opponentLibraries: (game) => {
+      const player = table.playerOf(game);
+      return table.opponentsOf[player].flatMap((opponent, slot) =>
+        table.isAlive[opponent]
+          ? [
+              {
+                slot,
+                cards: table.games[opponent].library,
+                comboPieces: table.games[opponent].podComboPieces,
+                threat: table.games[opponent].threat(),
+              },
+            ]
+          : [],
+      );
+    },
+    takeFromLibrary: (game, slot, card, source) =>
+      table.runOffTurn(() => {
+        const owner =
+          table.games[table.opponentsOf[table.playerOf(game)][slot]];
+        owner.takeCard(card, 'library');
+        owner.putCard(card, 'exile');
+        owner.shuffle();
+        game.exileGroupAsPlayable([{ card, owner: slot }], {
+          playableBy: 'us',
+          cost: 'normal',
+          // CHECK WHEN ANOTHER DECK PLAYS IT: the engine can't play another player's land yet (playable-exile.ts)
+          mayPlayLands: false,
+          duration: 'while it stays exiled',
+          source,
+        });
+      }),
     giveExiledCard: (game, taker, card, source) =>
       table.runOffTurn(() => {
         const takerPlayer = table.playerOf(taker);

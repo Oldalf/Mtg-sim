@@ -1,5 +1,5 @@
 /**
- * Rituals, untap spells and tutors. Which card a tutor fetches is the deck's choice (tutorTarget, through doTutor);
+ * Rituals, untap spells and tutors (Praetor's Grasp: from an opponent's library). Which card a tutor fetches is the deck's choice (tutorTarget, through doTutor);
  * which lands an untap spell untaps is the engine's (GameCore.untapLands).
  */
 import * as Facts from '../cards/card-facts';
@@ -16,6 +16,21 @@ const TURNABOUT_ARTIFACTS = 'untap all artifacts';
 const TURNABOUT_CREATURES = 'untap all creatures';
 
 export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
+  {
+    // takes an opponent's card (cardToTakeFromOpponentsLibrary); a goldfish game keeps no opponent library, so it
+    // finds nothing there
+    names: ["Praetor's Grasp"],
+    resolve(game) {
+      const choice = game.cardToTakeFromOpponentsLibrary();
+      if (!choice) return;
+      game.say("Praetor's Grasp takes an opponent's card:", choice.card);
+      game.takeFromOpponentsLibrary(
+        choice.slot,
+        choice.card,
+        "Praetor's Grasp",
+      );
+    },
+  },
   {
     names: ["Dina's Guidance"],
     // into the graveyard when the deck casts it with the mode 'graveyard', else into hand
