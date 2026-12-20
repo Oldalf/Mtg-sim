@@ -163,6 +163,18 @@ export const ANSWERS: Record<string, Answer> = {
   "Assassin's Trophy": kill(NONLAND, 'destroy', true, 1, { gives: 'land' }),
   'Chaos Warp': kill(NONLAND, 'destroy'), // (shuffled away; the top card it may give back is not modelled)
   'Deadly Rollick': kill(['creature'], 'exile'),
+  // (it can't be countered: not modelled, a winner's counterspell may still meet it)
+  'Abrupt Decay': kill(NONLAND, 'destroy', true, 1, { maxManaValue: 3 }),
+  // (-5/-5; the two {B/P} are paid with 4 life)
+  Dismember: kill(['creature'], 'destroy', true, 1, {
+    maxToughness: 5,
+    cost: '{1}',
+    pay: 4,
+  }),
+  // (split second: the engine reads its keyword, so it can't be countered back)
+  'Krosan Grip': kill(['artifact', 'enchantment']),
+  // (convoke and its connive are not modelled: paid with mana)
+  'Lethal Scheme': kill(['creature', 'planeswalker']),
   'Anguished Unmaking': kill(NONLAND, 'exile', true, 1, { pay: 3 }),
   Snap: kill(['creature'], 'bounce'),
   'Kill! Maim! Burn!': kill(['creature', 'artifact']),

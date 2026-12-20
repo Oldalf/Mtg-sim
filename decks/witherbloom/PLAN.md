@@ -47,7 +47,7 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - 16,000 games: win by T5/T6/T7/T8/T10 9.4/20.4/31.5/41.6/57.3%, average 7.29; first opponent dead by T10 86.0%.
 - Pod (2,000 games, eco): witherbloom/brigid/etali/bluefarm 21.9/28.9/23.0/26.1% (Witherbloom's average win turn 7.71, 0.17 win attempts a game, 10.1% stopped); Sisay in the same seat: sisay/brigid/etali/bluefarm 37.8/24.3/17.1/20.6%. The pod games end in round 6 on average, and Witherbloom wins by turn 6 in a fifth of its goldfish games: it is the slowest deck of that table.
 - Protection (2026-12-20): the win attempt names Veil of Summer when it can be paid; the engine shields a piece from removal with Legolas's Quick Reflexes, Sylvan Safekeeper (a land sacrificed) and Imp's Mischief (2 life), and Allosaurus Shepherd makes green spells uncounterable. Pod: 21.9 -> 22.2%, attempts stopped 10.1 -> 8.9% (noise): few attempts are stopped at all.
-- Interaction: Abrupt Decay, Dismember, Krosan Grip, Lethal Scheme and Boseiju's channel are not in the engine's answer table (`engine/game/answers.ts`), so they never answer anything in a pod (answers used 0.01 a game).
+- Interaction (2026-12-20): Abrupt Decay, Dismember (4 life), Krosan Grip and Lethal Scheme (paid with mana, no convoke) are in the engine's answer table now; Boseiju's channel stays a goldfish-only answer (a pod never holds a land as an answer). Pod: witherbloom/brigid/etali/bluefarm 22.2/28.6/22.7/26.3 -> 20.9/27.8/23.0/28.2% (noise); Witherbloom's answers used 0.01 -> 0.04, removal cast 0.09 -> 0.21 a game, Brigid's attempts stopped 7.4 -> 12.0%: it slows Brigid and Etali, and Blue Farm gains. Sisay's pod (Sisay plays Abrupt Decay, Dismember) within noise.
 
 ## Open
 
