@@ -24,6 +24,10 @@ import {
   canActivateAbility,
 } from '../../engine/game/activated-abilities';
 import { UNTAP_BY_RETURNING } from '../../engine/card-rules/untappers';
+import {
+  INVASION_OF_IKORIA,
+  isNonHuman,
+} from '../../engine/card-rules/library-digs';
 
 /** Adds one thing the AI may do: its score, what it costs, whether it is an instant or sorcery, and how to do it. */
 type AddCandidate = (
@@ -35,10 +39,15 @@ type AddCandidate = (
 ) => void;
 
 /** Searches with X that put a creature onto the battlefield, and whether they find green ones only. */
-const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
+const X_SEARCHES: Record<
+  string,
+  { isGreenOnly: boolean; score: number; isPermanent?: boolean }
+> = {
   "Green Sun's Zenith": { isGreenOnly: true, score: 72 },
   "Nature's Rhythm": { isGreenOnly: false, score: 72 },
   'Chord of Calling': { isGreenOnly: false, score: 72 },
+  // a battle (a permanent spell) that finds a non-Human creature
+  [INVASION_OF_IKORIA]: { isGreenOnly: false, score: 72, isPermanent: true },
 };
 const TUTOR_SCORE = 70;
 /** Tutors for a card we want now; the others wait (a cast tutor with nothing to find is a wasted card). */
@@ -212,11 +221,12 @@ function addHandCardCandidate(
 /** Green Sun's Zenith, Nature's Rhythm, Chord of Calling: X is the mana value of the creature we want, among those
  *  we can pay for. */
 function addXSearch(game: BrigidGame, card: CardDef, add: AddCandidate): void {
-  const { isGreenOnly, score } = X_SEARCHES[card.name];
+  const { isGreenOnly, score, isPermanent } = X_SEARCHES[card.name];
   const cost = game.effectiveCost(card);
   const largestX = largestPayableX(game, cost);
   const canFind = (candidate: CardDef) =>
     candidate.isCreature &&
+    (!isPermanent || isNonHuman(candidate)) &&
     candidate.manaValue > 0 &&
     (!isGreenOnly || coloursOf(candidate).includes('G'));
   // a missing piece it could find for more mana: wait for that mana rather than fetch something smaller now
@@ -235,8 +245,10 @@ function addXSearch(game: BrigidGame, card: CardDef, add: AddCandidate): void {
   if (!findable.length) return;
   const target = game.cardToPutOntoBattlefieldFromLibrary(findable, card);
   const x = target.manaValue;
-  add(score, cost.withGeneric(cost.generic + x), true, () =>
-    game.castInstantOrSorceryWithX(card, x),
+  add(score, cost.withGeneric(cost.generic + x), !isPermanent, () =>
+    isPermanent
+      ? game.castPermWithX(card, x)
+      : game.castInstantOrSorceryWithX(card, x),
   );
 }
 

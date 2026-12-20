@@ -895,6 +895,14 @@ export abstract class Game<S = unknown> extends GameCore<S> {
         most = Math.max(most, this.arena!.handSize(this, slot));
     return most;
   }
+  override mostLandsAmongOpponents(): number {
+    if (!this.inArena()) return super.mostLandsAmongOpponents();
+    let most = 0;
+    for (let slot = 0; slot < this.life.length; slot++)
+      if (this.isOpponentAlive(slot))
+        most = Math.max(most, this.arena!.landCount(this, slot));
+    return most;
+  }
   override opponentsTappedLands(): number {
     if (!this.inArena()) return super.opponentsTappedLands();
     let total = 0;

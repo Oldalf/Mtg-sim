@@ -377,6 +377,8 @@ export interface Arena {
   board(game: Game<unknown>, slot: number): number[];
   /** How many cards opponent `slot` holds (Jeska's Will). */
   handSize(game: Game<unknown>, slot: number): number;
+  /** How many lands opponent `slot` controls (Weathered Wayfarer). */
+  landCount(game: Game<unknown>, slot: number): number;
   /** How many tapped lands opponent `slot` controls (Mana Geyser). */
   tappedLands(game: Game<unknown>, slot: number): number;
   /** Each opponent sacrifices its least valuable creature (nontoken only: Accursed Marauder; of those with the

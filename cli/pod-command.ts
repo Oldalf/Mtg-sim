@@ -41,6 +41,7 @@ import { runAnswerCardTests } from '../engine/pod/pod-answer-cards.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
 import { runStaxTests } from '../engine/pod/pod-stax.test';
+import { runLibraryDigTests } from '../engine/card-rules/library-digs.test';
 import {
   runPodExactMoveTests,
   runPodLogTests,
@@ -103,6 +104,7 @@ export async function runPodCommand(
     const areForcedAttacksRight = runForcedAttackTests(decks);
     const areOpponentCastTriggersRight = runOpponentCastTests(decks);
     const areStaxPiecesRight = runStaxTests(decks);
+    const areLibraryDigsRight = runLibraryDigTests(decks);
     const areBlinkAnswersRight = runBlinkAnswerTests(decks);
     const areAnswerCardsRight = runAnswerCardTests(decks);
     const isEdgarRemovalRight = runEdgarRemovalTests(decks);
@@ -146,6 +148,7 @@ export async function runPodCommand(
         areForcedAttacksRight &&
         areOpponentCastTriggersRight &&
         areStaxPiecesRight &&
+        areLibraryDigsRight &&
         areBlinkAnswersRight &&
         areAnswerCardsRight &&
         isEdgarRemovalRight &&

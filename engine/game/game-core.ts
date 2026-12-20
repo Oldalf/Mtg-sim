@@ -2196,6 +2196,10 @@ export abstract class GameCore<S = unknown> {
   mostCardsInAnOpponentsHand(): number {
     return this.countOpponentsAlive() > 0 ? this.goldfishOpponentHandSize() : 0;
   }
+  /** The most lands an opponent controls (Weathered Wayfarer). A goldfish game: the opponents play none. */
+  mostLandsAmongOpponents(): number {
+    return 0;
+  }
   /** The tapped lands the opponents control in all (Mana Geyser). A goldfish game: config opp_tapped_lands, else
    *  config opp_tapped_per_turn a turn (0 without them). */
   opponentsTappedLands(): number {

@@ -61,6 +61,10 @@ export function buildArena(table: PodTable): Arena {
     handSize: (game, slot) =>
       table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]].hand
         .length,
+    landCount: (game, slot) =>
+      table.games[
+        table.opponentsOf[table.playerOrCopyOf(game)][slot]
+      ].landsOnBattlefield().length,
     tappedLands: (game, slot) =>
       table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]]
         .landsOnBattlefield()
