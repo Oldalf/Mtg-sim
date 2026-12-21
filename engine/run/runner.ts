@@ -19,6 +19,8 @@ import {
 import { describeKillTurns } from '../game-log/game-log-run';
 import { formatGameLog } from '../game-log/game-log-text';
 import { Rng } from '../util/rng';
+import { rulesOf } from '../card-rules/card-rules';
+import { ANSWERS } from '../game/answers';
 import {
   RunControl,
   runJobsInWorkers,
@@ -156,10 +158,15 @@ export function checkList(file: string): void {
     console.log(`!! ${file}: no card data for: ${decklist.missing.join(', ')}`);
     process.exit(1);
   }
-  if (decklist.generic.length)
+  // (decklist.generic is the cards outside C.KNOWN, which also decides rock detection: the engine's card rules and
+  // answer table are left out here, so the note can serve as the audit of what has no rules)
+  const generic = decklist.generic.filter(
+    (name) => !rulesOf(C.get(name)) && !(name in ANSWERS),
+  );
+  if (generic.length)
     console.log(
       `Note (${path.basename(file)}): these cards have no special rules in the simulator and are played ` +
-        `generically: ${decklist.generic.join(', ')}`,
+        `generically: ${generic.join(', ')}`,
     );
   if (total !== 100)
     console.log(
