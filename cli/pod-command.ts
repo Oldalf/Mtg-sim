@@ -9,6 +9,7 @@ import { buildPodReport, printPod } from '../engine/pod/pod-report';
 import { runPodTests } from '../engine/pod/pod.test';
 import { runProtectionTests } from '../engine/pod/pod-protection.test';
 import { runStolenRemovalTests } from '../engine/pod/pod-stolen-removal.test';
+import { runMnemonicBetrayalTests } from '../engine/pod/pod-mnemonic-betrayal.test';
 import { runEldraziTests } from '../engine/pod/pod-eldrazi.test';
 import { runControlExchangeTests } from '../engine/pod/pod-exchange.test';
 import { runPodCardTests } from '../engine/pod/pod-cards.test';
@@ -142,11 +143,13 @@ export async function runPodCommand(
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
     const isStolenRemovalRight = runStolenRemovalTests(decks);
+    const isMnemonicBetrayalRight = runMnemonicBetrayalTests(decks);
     const arePodCardsRight = runPodCardTests(decks);
     process.exit(
       podTestsPassed &&
         arePodCardsRight &&
         areExtraTurnSpellsRight &&
+        isMnemonicBetrayalRight &&
         areAlternativeCostsRight &&
         areCopiesOfEtaliRight &&
         isLogHarmless &&

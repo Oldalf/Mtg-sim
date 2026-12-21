@@ -54,6 +54,7 @@ import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
 import { DISCARD_DRAWS } from './discard-draws';
 import { EXTRA_TURN_SPELL_RULES } from './extra-turn-spells';
+import { MNEMONIC_BETRAYAL_RULES } from './mnemonic-betrayal';
 import { LIBRARY_COMBO } from './library-combo';
 import { SPEED } from './speed';
 import { DRAW_TRIGGERS } from './draw-triggers';
@@ -730,6 +731,7 @@ for (const rules of [
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
   ...EXTRA_TURN_SPELL_RULES,
+  ...MNEMONIC_BETRAYAL_RULES,
   ...LIBRARY_COMBO,
   ...TUTOR_AND_VALUE_CREATURES,
   ...VALUE_SPELLS,

@@ -938,6 +938,15 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       return super.exileCreatureCardsFromOpponentGraveyard(slot, sourceName);
     return this.arena!.exileCreaturesFromGraveyard(this, slot, sourceName);
   }
+  override exileOpponentGraveyard(slot: number, sourceName: string): CardDef[] {
+    return this.inArena()
+      ? this.arena!.exileGraveyard(this, slot, sourceName)
+      : [];
+  }
+  override returnCardToOpponentGraveyard(slot: number, card: CardDef): void {
+    if (this.inArena())
+      this.arena!.returnExiledCardToGraveyard(this, slot, card);
+  }
   /** In a pod the real cards, the ones we value most first; an opponent with none gives nothing. */
   override stealCreatureCards(
     perOpponent: number,

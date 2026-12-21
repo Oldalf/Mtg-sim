@@ -637,6 +637,40 @@ export function exileCreaturesFromGraveyard(
   return creatureCards.length;
 }
 
+/** Opponent `slot` of a player exiles its whole graveyard (Mnemonic Betrayal). Returns the cards, now in its exile. */
+export function exileGraveyard(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  sourceName: string,
+): CardDef[] {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  const cards = opponentGame.graveyard.slice();
+  for (const card of cards) opponentGame.moveCard(card, 'graveyard', 'exile');
+  table.sayAs(
+    table.playerOf(game),
+    `${sourceName}: exiles ${table.playerName(opponent)}'s graveyard (${cards.length} cards)`,
+    'note',
+    [sourceName],
+  );
+  return cards;
+}
+
+/** A card of opponent `slot` goes back from its exile to its graveyard, if it is still exiled (Mnemonic Betrayal's
+ *  end step). */
+export function returnExiledCardToGraveyard(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  card: CardDef,
+): void {
+  const opponentGame =
+    table.games[table.opponentsOf[table.playerOf(game)][slot]];
+  if (opponentGame.exile.includes(card))
+    opponentGame.moveCard(card, 'exile', 'graveyard');
+}
+
 /** Every permanent of this colour returns to its owner's hand, ours too (Wash Out). Returns how many each player
  *  lost: [us, then the opponents in slot order]. */
 export function bounceEveryPermanentOfColour(

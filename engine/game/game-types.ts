@@ -567,6 +567,18 @@ export interface Arena {
     slot: number,
     sourceName: string,
   ): number;
+  /** Opponent `slot` exiles its whole graveyard (Mnemonic Betrayal). Returns the cards, now in its exile. */
+  exileGraveyard(
+    game: Game<unknown>,
+    slot: number,
+    sourceName: string,
+  ): CardDef[];
+  /** A card of opponent `slot` goes back from its exile to its graveyard, if it is still there. */
+  returnExiledCardToGraveyard(
+    game: Game<unknown>,
+    slot: number,
+    card: CardDef,
+  ): void;
   /** How many permanents of this colour opponent `slot` controls (Wash Out's choice of colour). */
   countPermanentsOfColour(
     game: Game<unknown>,

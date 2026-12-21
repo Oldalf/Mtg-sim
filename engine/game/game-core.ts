@@ -2276,6 +2276,13 @@ export abstract class GameCore<S = unknown> {
   ): number {
     return this.creatureCardsInOpponentGraveyard(slot);
   }
+  /** Opponent `slot` exiles its whole graveyard and the cards are returned (Mnemonic Betrayal). A goldfish opponent
+   *  keeps no graveyard: none. */
+  exileOpponentGraveyard(_slot: number, _sourceName: string): CardDef[] {
+    return [];
+  }
+  /** Opponent `slot`'s card goes back from its exile to its graveyard, if it is still there (a pod only). */
+  returnCardToOpponentGraveyard(_slot: number, _card: CardDef): void {}
   /** The graveyard a card exiles the creature cards of (Crypt Incursion): ours (slot null), or an opponent's when it
    *  has more (that also hurts a graveyard deck). */
   graveyardWithMostCreatureCards(): {

@@ -26,6 +26,8 @@ import {
   creatureCardsOfGraveyard,
   millOpponent,
   exileCreaturesFromGraveyard,
+  exileGraveyard,
+  returnExiledCardToGraveyard,
   takeCreatureCardFromGraveyard,
   fightBestCreature,
   makeOneOpponentDiscard,
@@ -289,6 +291,12 @@ export function buildArena(table: PodTable): Arena {
     exileCreaturesFromGraveyard: (game, slot, sourceName) =>
       table.runOffTurn(() =>
         exileCreaturesFromGraveyard(table, game, slot, sourceName),
+      ),
+    exileGraveyard: (game, slot, sourceName) =>
+      table.runOffTurn(() => exileGraveyard(table, game, slot, sourceName)),
+    returnExiledCardToGraveyard: (game, slot, card) =>
+      table.runOffTurn(() =>
+        returnExiledCardToGraveyard(table, game, slot, card),
       ),
     countPermanentsOfColour: (game, slot, colour) =>
       table.games[

@@ -10,6 +10,7 @@ import { DEFAULT_MULLIGAN } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
 import { castExtraTurnSpellIfItWins } from './extra-turns';
+import { castMnemonicBetrayalIfWorthIt } from '../card-rules/mnemonic-betrayal';
 import {
   beginningOfCombatTriggers,
   rulesOf,
@@ -80,6 +81,7 @@ export function playTurn(game: GameCore): boolean {
   game.enterStep('main1');
   game.useLoyaltyAbilities();
   game.playLand();
+  castMnemonicBetrayalIfWorthIt(game);
   if (game.developWin()) return true;
   game.useLoyaltyAbilities(); // a planeswalker cast in this main phase
   game.logCardMovesSoFar();
