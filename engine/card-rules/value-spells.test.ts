@@ -83,6 +83,29 @@ export function runValueSpellTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    // in a pod the opponents' small nonland permanents die too and pay {B} each
+    const table = newTable(allDecks);
+    const meren = table.games[MEREN];
+    const gale = table.games[GALE];
+    putOnBattlefield(meren, 'Sol Ring');
+    putOnBattlefield(gale, 'Llanowar Elves');
+    putOnBattlefield(gale, 'Forest');
+    putOnBattlefield(gale, 'Eternal Witness');
+    meren.resolve(C.get('Culling Ritual'), false, null);
+    check(
+      "Culling Ritual in a pod: an opponent's Elves die too and pay {B} (Sol Ring and Elves: 2); its land and Eternal Witness stay",
+      [
+        meren.isOnBattlefield('Sol Ring'),
+        gale.isOnBattlefield('Llanowar Elves'),
+        gale.isOnBattlefield('Forest'),
+        gale.isOnBattlefield('Eternal Witness'),
+        meren.pool.B,
+      ],
+      [false, false, true, true, 2],
+    );
+  }
+
+  {
     // a sorcery the opponent cast: copied unless it pays {2}
     const copiedDraws = (isPaying: boolean) => {
       const table = newTable(allDecks);

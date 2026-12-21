@@ -449,6 +449,8 @@ export interface Arena {
   opponentControls(game: Game<unknown>, cardName: string): boolean;
   /** Destroys the opponents' tapped creatures (Ob Nixilis, the Ascended). Returns how many. */
   destroyTappedCreatures(game: Game<unknown>): number;
+  /** Destroys every opponent's nonland permanent with at most this mana value (Culling Ritual). Returns how many. */
+  destroySmallPermanents(game: Game<unknown>, maximumManaValue: number): number;
   /** Opponent `slot` manifests up to `count` cards from its hand. Returns how many. */
   manifestFromHand(game: Game<unknown>, slot: number, count: number): number;
   /** Opponent `slot` exiles the top `count` cards of its library. */
