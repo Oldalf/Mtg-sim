@@ -72,6 +72,18 @@ export function runLibraryDigTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    const game = newGame(allDecks);
+    const recruiter = putOnBattlefield(game, 'Duskwatch Recruiter');
+    game.upkeepTriggersOfTheGame();
+    game.opponentUpkeep();
+    check(
+      'Duskwatch Recruiter: stays the Recruiter through upkeeps (no transform, so the dig stays)',
+      recruiter.transformed,
+      false,
+    );
+  }
+
+  {
     const game = newGameWithTopCards(allDecks, [
       'Lightning Bolt',
       'Counterspell',

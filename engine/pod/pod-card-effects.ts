@@ -332,6 +332,27 @@ export function destroyTappedCreatures(
   return destroyed;
 }
 
+/** Every opponent's nonland permanent with at most this mana value is destroyed (Culling Ritual). Returns how many. */
+export function destroySmallPermanents(
+  table: PodTable,
+  game: Game<unknown>,
+  maximumManaValue: number,
+): number {
+  let destroyed = 0;
+  for (const opponent of table.livingOpponents(table.playerOf(game))) {
+    const opponentGame = table.games[opponent];
+    for (const permanent of opponentGame.battlefield.filter(
+      (candidate) =>
+        candidate.card.land === null &&
+        candidate.card.manaValue <= maximumManaValue,
+    )) {
+      opponentGame.podRemove(permanent, 'destroy');
+      destroyed += 1;
+    }
+  }
+  return destroyed;
+}
+
 /** Opponent `slot` puts up to `count` cards from its hand onto the battlefield face down as 2/2 creatures (the ones
  *  it wants least). Returns how many. */
 export function manifestFromHand(

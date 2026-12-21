@@ -319,6 +319,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podDestroyTappedCreatures(): number {
     return this.inArena() ? this.arena!.destroyTappedCreatures(this) : 0;
   }
+  override podDestroySmallPermanents(maximumManaValue: number): number {
+    return this.inArena()
+      ? this.arena!.destroySmallPermanents(this, maximumManaValue)
+      : 0;
+  }
   override podDamagePermanents(
     count: number,
     damage: number,

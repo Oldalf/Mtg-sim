@@ -58,8 +58,7 @@ export const VALUE_SPELLS: CardRules[] = [
     },
   },
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the opponents' permanents are not destroyed (a pod has no hook for it, so
-    // nor do they give mana), and the mana is always {B} (Witherbloom's colour; the {G} choice is never made).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is always {B} (Witherbloom's colour; the {G} choice is never made).
     names: ['Culling Ritual'],
     resolve(game) {
       const small = game.battlefield.filter(
@@ -68,7 +67,11 @@ export const VALUE_SPELLS: CardRules[] = [
           permanent.card.manaValue <= CULLING_RITUAL_MAXIMUM_MANA_VALUE,
       );
       for (const permanent of small) game.dies(permanent);
-      game.pool.B += small.length;
+      // In a pod the opponents' small permanents die too and pay mana as well.
+      const opponentsDestroyed = game.podDestroySmallPermanents(
+        CULLING_RITUAL_MAXIMUM_MANA_VALUE,
+      );
+      game.pool.B += small.length + opponentsDestroyed;
     },
   },
   {

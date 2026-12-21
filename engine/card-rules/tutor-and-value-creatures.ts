@@ -3,8 +3,12 @@
  * Crop, Hellkite Courser, Geosurge, _____ Goblin and Wan Shi Tong, Librarian. Which card a search takes and which
  * card stays on top is the deck's choice (tutorTarget through doTutor, cardValue).
  */
+import { Cost } from '../cards/cards';
+import type { CardDef } from '../cards/cards';
+import type { Answer } from '../game/answers';
 import type { GameCore } from '../game/game-core';
 import type { CardRules } from './card-rules';
+import { returnBestCardToHand } from './permanents';
 
 /** Imperial Recruiter finds a creature with power at most this. */
 const RECRUITER_MAXIMUM_POWER = 2;
@@ -30,6 +34,23 @@ function arrangeTopOfLibrary(game: GameCore, lookAt: number): void {
   for (const card of looked) if (card !== best) game.putCard(card, 'library');
   game.putCardsOnTopOfLibrary([best]);
 }
+
+/** Channel: pays the cost and discards the card from hand (a discard: "whenever you discard" triggers see it). */
+function payChannelCost(game: GameCore, card: CardDef, cost: string): void {
+  game.pay(Cost.parse(cost));
+  game.takeCard(card, 'hand');
+  game.toGraveyard(card);
+  game.podAnnounceDiscards(1);
+  game.discardedCardTriggers(card);
+}
+
+/** Colossal Skyturtle's second channel ability bounces a creature: only a pod has one of an opponent's to hit. */
+const BOUNCE_ONE_CREATURE: Answer = {
+  kind: 'removal',
+  instant: true,
+  hits: ['creature'],
+  how: 'bounce',
+};
 
 export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
   {
@@ -79,6 +100,30 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
     resolve(game) {
       game.pool.R += GEOSURGE_RED_MANA;
     },
+  },
+  {
+    // The channel abilities are rules only: no deck's AI activates them yet (Sisay plays the card as a creature).
+    names: ['Colossal Skyturtle'],
+    handAbilities: [
+      {
+        name: 'return from graveyard',
+        canActivate: (game) =>
+          game.graveyard.length > 0 && game.canPay(Cost.parse('{2}{G}')),
+        resolve(game, card) {
+          payChannelCost(game, card, '{2}{G}');
+          returnBestCardToHand(game);
+        },
+      },
+      {
+        name: 'bounce a creature',
+        canActivate: (game) =>
+          game.inArena() && game.canPay(Cost.parse('{1}{U}')),
+        resolve(game, card) {
+          payChannelCost(game, card, '{1}{U}');
+          game.podSnipeUpTo(BOUNCE_ONE_CREATURE, card.name, 1, 0);
+        },
+      },
+    ],
   },
   {
     names: ['_____ Goblin'],

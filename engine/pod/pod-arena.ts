@@ -35,6 +35,7 @@ import {
   exchangeForStormdrake,
   goadBestCreature,
   makeDefenderSacrifice,
+  destroySmallPermanents,
   destroyTappedCreatures,
   damagePermanents,
   manifestFromHand,
@@ -221,6 +222,10 @@ export function buildArena(table: PodTable): Arena {
         ),
     destroyTappedCreatures: (game) =>
       table.runOffTurn(() => destroyTappedCreatures(table, game)),
+    destroySmallPermanents: (game, maximumManaValue) =>
+      table.runOffTurn(() =>
+        destroySmallPermanents(table, game, maximumManaValue),
+      ),
     manifestFromHand: (game, slot, count) =>
       table.runOffTurn(() => manifestFromHand(table, game, slot, count)),
     exileTopCards: (game, slot, count) =>

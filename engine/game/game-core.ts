@@ -4069,6 +4069,10 @@ export abstract class GameCore<S = unknown> {
   podDestroyTappedCreatures(): number {
     return 0;
   }
+  /** Destroys every opponent's nonland permanent with at most this mana value (a pod only). Returns how many. */
+  podDestroySmallPermanents(_maximumManaValue: number): number {
+    return 0;
+  }
   /** Which card Rishkar's Expertise casts for free: by default the one we value most. */
   spellToCastForFree(choices: CardDef[]): CardDef {
     return firstMax(choices, (card) =>
