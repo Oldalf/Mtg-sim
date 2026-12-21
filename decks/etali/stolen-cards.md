@@ -68,7 +68,7 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Village Bell-Ringer | B | untap effects (Brigid's combo pieces): harmless, may untap our dorks | card-rules/brigid-combo.ts |
 | Wirewood Symbiote | B | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Harmonic Prodigy | Ke | 1/3 prowess; Shaman/Wizard doubling does nothing for Etali | game/trigger-doublers.ts |
-| Mockingbird | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
+| Mockingbird | Ke | copies our creature with the best enter trigger (mana value up to X + 1), else a body | card-rules/copies.ts |
 | Faerie Mastermind | Ke | body or harmless permanent: Food Chain fodder, a cast for Birgi/Rionya | generic enter |
 | Rhystic Study | Ke S | draws when an opponent casts (pod) | game/opponent-cast-triggers.ts |
 | Thassa's Oracle | Ke | tutor / library look; Oracle wins only with a tiny library | card-rules/library-combo.ts |
@@ -186,7 +186,7 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Clever Impersonator | Ki | same as Phantasmal Image (creatures of ours only) | card-rules/copies.ts |
 | Flesh Duplicate | Ki | same as Phantasmal Image (vanishing not modelled) | card-rules/copies.ts |
 | Gigantoplasm | Ki | same as Phantasmal Image ({X} not modelled) | card-rules/copies.ts |
-| Imposter Mech | Ke S | 3/1 Vehicle body: it copies an opponent's creature only (pod only, not modelled) | generic enter |
+| Imposter Mech | Ke S | copies an opponent's creature with an enter trigger (pod only) | card-rules/copies.ts |
 | Chain of Vapor | Ke | a pod only: bounces an opponent's nonland permanent (the copy chain is not modelled); not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
 | Swords to Plowshares | B | a pod only: exiles the creature the pod picks among the opponents (bestRemovalTarget); not cast in a goldfish game (only our targets) | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
 | Pyroblast | Ke | a pod only: destroys an opponent's blue permanent; not cast in a goldfish game | game/playable-exile.ts (STOLEN_REMOVAL_CAST_IN_A_POD) |
