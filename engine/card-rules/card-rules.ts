@@ -260,6 +260,15 @@ export interface CardRules {
     dead: Permanent,
     ownerSlot: number,
   ): void;
+  /** While it is on the battlefield: opponent `drawerSlot` drew its `drawNumber`th card of this turn (Smothering
+   *  Tithe; "their second card each turn": Faerie Mastermind, Gleaming Splendor). A goldfish opponent's draws are the
+   *  ones our cards make (GameCore.opponentDraws). */
+  onOpponentDrawsCard?(
+    game: GameCore,
+    permanent: Permanent,
+    drawerSlot: number,
+    drawNumber: number,
+  ): void;
   /** A pod, while it is on the battlefield: opponent `searcherSlot` searched its library (Ob Nixilis, Unshackled). */
   onOpponentSearchesLibrary?(
     game: GameCore,
@@ -1587,6 +1596,21 @@ export function opponentSearchTriggers(
     if (rules?.onOpponentSearchesLibrary)
       runTrigger(game, permanent, () =>
         rules.onOpponentSearchesLibrary!(game, permanent, searcherSlot),
+      );
+  }
+}
+
+/** The triggers of our permanents for an opponent drawing a card. GameCore.onOpponentDrawsCard runs them. */
+export function opponentDrawTriggers(
+  game: GameCore,
+  drawerSlot: number,
+  drawNumber: number,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onOpponentDrawsCard)
+      runTrigger(game, permanent, () =>
+        rules.onOpponentDrawsCard!(game, permanent, drawerSlot, drawNumber),
       );
   }
 }

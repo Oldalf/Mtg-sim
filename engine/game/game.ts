@@ -332,6 +332,19 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   override eachOpponentDraws(count: number): void {
     if (this.inArena()) this.arena!.eachDraws(this, count);
+    else if (!this.isPodGame()) super.eachOpponentDraws(count);
+  }
+  override podAnnounceCardDrawn(): void {
+    if (this.inArena()) this.arena!.announceCardDrawn(this);
+  }
+  override opponentCardsDrawnThisTurn(slot: number): number {
+    return this.isPodGame()
+      ? this.arena!.cardsDrawnThisTurnBy(this, slot)
+      : super.opponentCardsDrawnThisTurn(slot);
+  }
+  override opponentDraws(slot: number, count: number): void {
+    if (this.inArena()) this.arena!.opponentDraws(this, slot, count);
+    else if (!this.isPodGame()) super.opponentDraws(slot, count);
   }
   override podAnnounceCast(card: CardDef): void {
     if (this.inArena()) this.arena!.announceCast(this, card);
@@ -395,7 +408,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** Is this a pod game, the real one or a planner's copy of it? Candidates and card values that differ in a pod ask
    *  this, not inArena: a planner copy must list the same candidates in the same order as the real game. Effects on
    *  the other players happen only in the real game (inArena). */
-  isPodGame(): boolean {
+  override isPodGame(): boolean {
     return this.arena !== null;
   }
   /** How this attacker gets past blockers: flying (its card or a keyword from our cards), only legendary blockers

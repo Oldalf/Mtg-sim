@@ -100,6 +100,9 @@ export class PodTable {
 
   /** The player whose turn it is (-1 between turns). */
   currentPlayer = -1;
+  /** The cards each player has drawn in the current turn, whoever's turn it is ("their second card each turn":
+   *  Faerie Mastermind, Gleaming Splendor). pod.ts sets them to 0 as each turn starts. */
+  cardsDrawnThisTurn: number[] = [];
   /** Whose turn the log lines belong to: the current player, or between turns the player whose turn just ended. */
   private turnPlayerInLog = -1;
   /** How many lines of the current player's own log are already in the pod log. */

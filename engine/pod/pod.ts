@@ -31,7 +31,7 @@ import { affectsOtherPlayers } from '../card-rules/card-rules';
 import { useRemovalAfterTurn } from './pod-interaction';
 import {
   playOpponentsEndStep,
-  usesOpponentsEndStep,
+  playsInOpponentsEndStep,
 } from '../game/instant-speed';
 import { PodTable } from './pod-table';
 import { PodGame, PodJob, PodJobResult, PodSpec } from '../../shared/pod-types';
@@ -111,6 +111,7 @@ function playTurn(table: PodTable, player: number): PodGame | null {
     return null;
   }
 
+  table.cardsDrawnThisTurn = table.games.map(() => 0);
   // "each upkeep" triggers of the other decks (e.g. Ophiomancer)
   table.runOffTurn(() => {
     for (const [other, otherGame] of table.games.entries())
@@ -167,7 +168,10 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   const nextPlayer = table.opponentsOf[player].find(
     (other) => table.isAlive[other],
   );
-  if (nextPlayer !== undefined && usesOpponentsEndStep(table.games[nextPlayer]))
+  if (
+    nextPlayer !== undefined &&
+    playsInOpponentsEndStep(table.games[nextPlayer])
+  )
     table.runOffTurn(() => playOpponentsEndStep(table.games[nextPlayer]));
   // this turn's cleanup ends the until-end-of-turn effects on the others' permanents too
   for (const [other, otherGame] of table.games.entries())

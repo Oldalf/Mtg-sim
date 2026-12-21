@@ -292,6 +292,26 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         exileCreaturesFromGraveyard(table, game, slot, sourceName),
       ),
+    announceCardDrawn: (game) =>
+      table.runOffTurn(() => {
+        const drawer = table.playerOf(game);
+        table.cardsDrawnThisTurn[drawer] =
+          (table.cardsDrawnThisTurn[drawer] ?? 0) + 1;
+        const drawNumber = table.cardsDrawnThisTurn[drawer];
+        for (const opponent of table.livingOpponents(drawer))
+          table.games[opponent].onOpponentDrawsCard(
+            table.opponentsOf[opponent].indexOf(drawer),
+            drawNumber,
+          );
+      }),
+    cardsDrawnThisTurnBy: (game, slot) =>
+      table.cardsDrawnThisTurn[
+        table.opponentsOf[table.playerOrCopyOf(game)][slot]
+      ] ?? 0,
+    opponentDraws: (game, slot, count) =>
+      table.runOffTurn(() =>
+        table.games[table.opponentsOf[table.playerOf(game)][slot]].draw(count),
+      ),
     exileGraveyard: (game, slot, sourceName) =>
       table.runOffTurn(() => exileGraveyard(table, game, slot, sourceName)),
     returnExiledCardToGraveyard: (game, slot, card) =>

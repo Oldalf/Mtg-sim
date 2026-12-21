@@ -184,6 +184,7 @@ import {
   otherPlayersEndStepTriggers,
   landDropsFromPermanents,
   opponentSearchTriggers,
+  opponentDrawTriggers,
   fightOrBecomeBlockedTriggers,
   opponentDiscardTriggers,
   otherPlayersCreatureEntersTriggers,
@@ -1307,6 +1308,29 @@ export abstract class GameCore<S = unknown> {
     this.cardsDrawnThisTurn += 1;
     this.hasDrawnInThisDrawStep = true;
     triggersOnCardDrawn(this);
+    this.podAnnounceCardDrawn();
+  }
+  /** We drew a card: a pod tells the other players (Game). */
+  podAnnounceCardDrawn(): void {}
+  /** The cards each goldfish opponent has drawn in the current turn: none on our turn; in the window on the
+   *  opponents' turns (playOpponentsEndStep) the last opponent's draw step has given it one. */
+  goldfishOpponentCardsDrawnThisTurn: number[] = [];
+  /** Opponent `slot` drew its `drawNumber`th card of this turn (Smothering Tithe, Faerie Mastermind). */
+  onOpponentDrawsCard(slot: number, drawNumber: number): void {
+    opponentDrawTriggers(this, slot, drawNumber);
+  }
+  /** How many cards opponent `slot` has drawn in the current turn. */
+  opponentCardsDrawnThisTurn(slot: number): number {
+    return this.goldfishOpponentCardsDrawnThisTurn[slot] ?? 0;
+  }
+  /** Opponent `slot` draws cards (Gleaming Splendor's target): a goldfish opponent's draws are counted for our
+   *  triggers; a pod's are real (Game). */
+  opponentDraws(slot: number, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const drawNumber = this.opponentCardsDrawnThisTurn(slot) + 1;
+      this.goldfishOpponentCardsDrawnThisTurn[slot] = drawNumber;
+      this.onOpponentDrawsCard(slot, drawNumber);
+    }
   }
   /** A draw from an empty library (rule 704.5b): we lose, unless a permanent replaces the draw (Laboratory Maniac and
    *  Jace win, Ormos takes counters, Living Conundrum skips it); with several, emptyLibraryReplacementToApply picks. */
@@ -3134,6 +3158,7 @@ export abstract class GameCore<S = unknown> {
     this.lifeLostPerCardToOpponentGraveyardThisTurn = 0;
     this.hasSpeedRisenThisTurn = false;
     this.cardsDrawnThisTurn = 0;
+    this.goldfishOpponentCardsDrawnThisTurn = this.life.map(() => 0);
     this.isDamageToUsPreventedUntilOurTurn = false;
   }
   /** The cost effects that last this turn end (World War Hulk's free creature spell, the prowl condition). */
@@ -3504,7 +3529,11 @@ export abstract class GameCore<S = unknown> {
     return x;
   }
   /** Each opponent draws `count` (Folio of Fancies): only in a pod (Game). */
-  eachOpponentDraws(_count: number): void {}
+  /** Each opponent draws cards (Faerie Mastermind, Folio of Fancies): see opponentDraws. */
+  eachOpponentDraws(count: number): void {
+    for (let slot = 0; slot < this.life.length; slot++)
+      if (this.isOpponentAlive(slot)) this.opponentDraws(slot, count);
+  }
   /** Casts a spell with delve (Treasure Cruise): `delveCount` cards from our graveyard are exiled and each pays {1}
    *  of its generic cost. False (and nothing exiled) when the rest can't be paid. */
   castWithDelve(card: CardDef, delveCount: number): boolean {
@@ -3823,6 +3852,10 @@ export abstract class GameCore<S = unknown> {
   // A goldfish game has no other players, so these do nothing. Game (game.ts) overrides them with the pod rules.
   /** Are we the real game of a player in a pod (not a planner copy, not a goldfish game)? */
   inArena(): boolean {
+    return false;
+  }
+  /** Is this a pod game, the real one or a planner's copy of it (Game)? */
+  isPodGame(): boolean {
     return false;
   }
   /** We found a kill without counter backup: go for it now? (a pod's policy may say wait) */

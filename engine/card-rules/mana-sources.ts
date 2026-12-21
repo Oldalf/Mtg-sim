@@ -357,11 +357,14 @@ export const MANA_SOURCES: CardRules[] = [
   },
   // ---------------------------------------------------------------- Treasures
   {
-    // whenever an opponent draws a card, a Treasure unless that player pays {2}: they never pay (Pontus, 2026-12-06);
-    // each opponent's draw step is counted at its upkeep
+    // whenever an opponent draws a card, a Treasure unless that player pays {2}: they never pay (Pontus, 2026-12-06).
+    // A pod counts every real draw; a goldfish opponent's draw step is counted at its upkeep, and its other draws
+    // are the ones our cards make (GameCore.opponentDraws).
     names: ['Smothering Tithe'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: an opponent's other draws are not counted, and in a pod no one pays.
     onOpponentUpkeep(game) {
+      if (!game.isPodGame()) game.createTokens(TREASURE);
+    },
+    onOpponentDrawsCard(game) {
       game.createTokens(TREASURE);
     },
   },

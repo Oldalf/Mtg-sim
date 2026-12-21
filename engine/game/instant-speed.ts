@@ -200,12 +200,47 @@ export function resolveFlashSpell(
   return false;
 }
 
+/** The abilities activated with the mana the window leaves (it would be gone at our untap), cheapest first:
+ *  Gleaming Splendor's Treasures can pay for Faerie Mastermind (symmetric-draws.ts). */
+const DRAW_ABILITIES_FOR_MANA_LEFT: [string, string][] = [
+  ['Gleaming Splendor', 'two players draw'],
+  ['Faerie Mastermind', 'each player draws'],
+];
+
+function hasDrawAbilityForManaLeft(game: GameCore<unknown>): boolean {
+  return game.battlefield.some((permanent) =>
+    DRAW_ABILITIES_FOR_MANA_LEFT.some(
+      ([cardName]) => permanent.card.name === cardName,
+    ),
+  );
+}
+
+/** Does anything of this deck happen in the window (its own candidates, or the draw abilities)? */
+export function playsInOpponentsEndStep(game: GameCore<unknown>): boolean {
+  return usesOpponentsEndStep(game) || hasDrawAbilityForManaLeft(game);
+}
+
+function activateDrawAbilitiesWithManaLeft(game: GameCore<unknown>): void {
+  for (const [cardName, abilityName] of DRAW_ABILITIES_FOR_MANA_LEFT)
+    for (const permanent of game.battlefield.slice())
+      if (permanent.card.name === cardName)
+        game.activateAbility(permanent, abilityName);
+}
+
 /** The window: cast what the deck wants at instant speed with the mana left from our turn, best first. */
 export function playOpponentsEndStep(game: GameCore<unknown>): void {
-  if (!usesOpponentsEndStep(game) || game.turn === 0) return;
+  if (!playsInOpponentsEndStep(game) || game.turn === 0) return;
   game.isInOpponentsTurn = true;
+  // a goldfish game: the window is the last opponent's end step, after its draw step
+  const living = game.life
+    .map((_life, slot) => slot)
+    .filter((slot) => game.isOpponentAlive(slot));
+  game.goldfishOpponentCardsDrawnThisTurn = game.life.map((_life, slot) =>
+    slot === living[living.length - 1] ? 1 : 0,
+  );
   game.say("end of the opponents' turns: instant speed");
-  for (let step = 0; step < 20; step++) {
+  // (a deck without the window of its own only uses the draw abilities)
+  for (let step = 0; step < 20 && usesOpponentsEndStep(game); step++) {
     const affordable = game
       .opponentsEndStepCandidates()
       .filter(
@@ -220,6 +255,7 @@ export function playOpponentsEndStep(game: GameCore<unknown>): void {
     if (best.action() === false) break;
     game.opponentsEndStepCasts += 1;
   }
+  activateDrawAbilitiesWithManaLeft(game);
   game.isInOpponentsTurn = false;
   game.pool = emptyPool(); // mana made in the window is gone before our untap
 }

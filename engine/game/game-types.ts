@@ -567,6 +567,13 @@ export interface Arena {
     slot: number,
     sourceName: string,
   ): number;
+  /** The player of `game` drew a card: count it for this turn and tell the others (Smothering Tithe, Faerie
+   *  Mastermind). */
+  announceCardDrawn(game: Game<unknown>): void;
+  /** How many cards opponent `slot` has drawn in the current turn. */
+  cardsDrawnThisTurnBy(game: Game<unknown>, slot: number): number;
+  /** Opponent `slot` draws cards (Gleaming Splendor's target). */
+  opponentDraws(game: Game<unknown>, slot: number, count: number): void;
   /** Opponent `slot` exiles its whole graveyard (Mnemonic Betrayal). Returns the cards, now in its exile. */
   exileGraveyard(
     game: Game<unknown>,
