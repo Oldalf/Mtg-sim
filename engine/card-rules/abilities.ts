@@ -312,19 +312,27 @@ export const ABILITIES: CardRules[] = [
     ],
   },
   {
+    // (manaMade: the planner sacrifices for the mana when it pays for a better play, as for a ritual; the creature
+    // is the deck's creatureToSacrificeFor)
     names: ["Ashnod's Altar"],
     activatedAbilities: [
-      sacrificeCreature('mana', undefined, (game) => {
-        game.pool.C += 2;
-      }),
+      {
+        ...sacrificeCreature('mana', undefined, (game) => {
+          game.pool.C += 2;
+        }),
+        manaMade: () => ({ C: 2 }),
+      },
     ],
   },
   {
     names: ['Phyrexian Altar'],
     activatedAbilities: [
-      sacrificeCreature('mana', undefined, (game) => {
-        game.pool[game.colourOfAnyColourMana()] += 1;
-      }),
+      {
+        ...sacrificeCreature('mana', undefined, (game) => {
+          game.pool[game.colourOfAnyColourMana()] += 1;
+        }),
+        manaMade: (game) => ({ [game.colourOfAnyColourMana()]: 1 }),
+      },
     ],
   },
   {

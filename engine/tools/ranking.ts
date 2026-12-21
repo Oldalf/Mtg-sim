@@ -93,7 +93,10 @@ export function printRankReport(report: RankReport): void {
     `(no kill by turn ${maxTurn} counts as turn ${maxTurn + 1}).  Noise is roughly +/-0.08 turns and +/-3 points.`,
   );
   console.log(
-    'This shows correlation, not proof: test a low-ranked card with a cut test before cutting it.\n',
+    'This shows correlation, not proof: test a low-ranked card with a cut test before cutting it.\n' +
+      'A card is compared with the cards drawn instead of it, not with a land: one as good as a land ranks below 0\n' +
+      '(lands rank above 0). It cannot see what a goldfish game cannot (interaction, answers), nor a card that wins\n' +
+      'only with others later than turn 4.\n',
   );
   const printRow = (row: RankRow) =>
     console.log(

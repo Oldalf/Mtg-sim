@@ -112,6 +112,7 @@ The engine handles all five colours, creatures (power / toughness, counters, tok
 - **Win possible (any):** the first turn on which the AI finds a line that kills all 3 opponents (life, decking or poison).
 - **Win with counter backup:** the same, but you also have a counterspell in hand and the mana to cast it after the combo.
 - In a comparison, differences smaller than the printed noise level (about ±2.6 points at 3,000 games) are likely luck.
+- **`--rank`** compares the games where a card was seen by turn 4 with the games where it was not, so with the cards drawn instead of it, not with a land. A card worth about a land ranks below 0 (lands rank above 0 in most decks). It cannot see what goldfish games lack (removal, blockers, answers: Edgar's Altars are worth a Swamp in a goldfish game, `--cut`), nor a card that wins only with others after turn 4 (Gale's Bubbling Muck, cast only in kill lines, ranks near 0). Check a low card with `--cut` (against a land) before cutting it.
 
 ## Assumptions
 

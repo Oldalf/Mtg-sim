@@ -86,6 +86,39 @@ export function runEdgarTests(): boolean {
     [3, 5],
   );
 
+  // ---- the Altars' mana
+  game = board(
+    ["Ashnod's Altar"],
+    ['Bloodline Keeper'],
+    [],
+    ['Swamp', 'Swamp'],
+  );
+  game.createTokens(TOKENS.vampire);
+  game.develop();
+  check(
+    "Ashnod's Altar: a Vampire token is sacrificed for the {C}{C} that casts Bloodline Keeper",
+    [
+      game.isOnBattlefield('Bloodline Keeper'),
+      tokensOf(game, TOKENS.vampire).length,
+    ],
+    [true, 0],
+  );
+  game = board(
+    ["Ashnod's Altar", 'Legion Lieutenant'],
+    ['Bloodline Keeper'],
+    [],
+    ['Swamp', 'Swamp'],
+  );
+  game.develop();
+  check(
+    "Ashnod's Altar: no creature card is sacrificed for its mana",
+    [
+      game.isOnBattlefield('Bloodline Keeper'),
+      game.isOnBattlefield('Legion Lieutenant'),
+    ],
+    [false, true],
+  );
+
   // ---- Edgar
   game = board([], ['Legion Lieutenant', 'Sol Ring']);
   game.command = [C.get(EDGAR)];

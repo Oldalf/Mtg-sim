@@ -34,7 +34,7 @@ import {
   MASTER_OF_DARK_RITES,
 } from './cards';
 import { buildCandidates } from './candidates';
-import { findOutlets, spareFodder } from './actions';
+import { findOutlets, sacrificeCost, spareFodder } from './actions';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { Answer } from '../../engine/game/answers';
@@ -55,6 +55,10 @@ const INDESTRUCTIBLE_ABILITIES: Record<string, string> = {
   [YAHENNI]: 'indestructible',
   [PITILESS_PONTIFF]: 'deathtouch and indestructible',
 };
+
+const ALTARS = ["Ashnod's Altar", 'Phyrexian Altar'];
+/** The sacrificeCost of the dearest creature an Altar takes for mana: a token of power 1 at most (actions.ts). */
+const MOST_WE_SACRIFICE_FOR_ALTAR_MANA = 16;
 
 export class EdgarGame extends CreatureDeckGame {
   readonly values = VALUE;
@@ -202,8 +206,17 @@ export class EdgarGame extends CreatureDeckGame {
     return 'Vampire';
   }
   /** Eldrazi Monument and Master of Dark Rites eat the creature we can spare most (never Master itself; for the
-   *  Master's mana, no mana source: the rest of the spell may need it). */
+   *  Master's mana, no mana source: the rest of the spell may need it). The Altars' mana (the planner's, to pay for a
+   *  better play) takes only a cheap token, never a creature card. */
   override creatureToSacrificeFor(source: Permanent): Permanent | null {
+    if (ALTARS.includes(source.card.name))
+      return (
+        spareFodder(this, [source], true).find(
+          (spare) =>
+            spare.card.isCreature &&
+            sacrificeCost(this, spare) <= MOST_WE_SACRIFICE_FOR_ALTAR_MANA,
+        ) ?? null
+      );
     if (
       source.card.name !== ELDRAZI_MONUMENT &&
       source.card.name !== MASTER_OF_DARK_RITES

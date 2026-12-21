@@ -57,15 +57,12 @@ function canSacrificeInto(
   );
 }
 
-/** Does sacrificing into this outlet give something besides the death triggers? */
+/** Does sacrificing into this outlet give something besides the death triggers? (Not the Altars: their mana is
+ *  lost unless it pays for a play, which the planner does with it: their manaMade, engine/card-rules/abilities.ts.) */
 function outletGivesValue(outlet: Outlet): boolean {
-  return [
-    EVERETH,
-    'Vampiric Rites',
-    'Baron Bertram Graywater',
-    "Ashnod's Altar",
-    'Phyrexian Altar',
-  ].includes(outlet.permanent.card.name);
+  return [EVERETH, 'Vampiric Rites', 'Baron Bertram Graywater'].includes(
+    outlet.permanent.card.name,
+  );
 }
 
 /** Sacrifice into the outlet: its ability pays, sacrifices and does what the outlet does. */

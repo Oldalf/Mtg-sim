@@ -13,7 +13,10 @@ import { rankTable } from './rank-tables';
       the card was seen by turn 4 (no win by turn {{ report().maxTurn }} counts
       as turn {{ report().maxTurn + 1 }}). Noise is about ±0.08 turns and ±3
       points. This shows correlation, not proof: test a low-ranked card with a
-      cut test before cutting it.
+      cut test before cutting it. A card is compared with the cards drawn
+      instead of it, not with a land: one as good as a land ranks below 0 (lands
+      rank above 0). It cannot see what a goldfish game cannot (interaction,
+      answers), nor a card that wins only with others later than turn 4.
     </p>
     <app-results-table
       labelHeading="Card"
