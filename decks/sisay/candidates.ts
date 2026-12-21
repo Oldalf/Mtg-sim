@@ -65,6 +65,8 @@ const SISAY_REACH_SCORE = 85;
 const WAN_SHI_TONG = 'Wan Shi Tong, Librarian';
 const WAN_SHI_TONG_MINIMUM_X = 2;
 const WAN_SHI_TONG_MAXIMUM_X = 6;
+/** Wan Shi Tong in a pod's end step, when no opponent searched: below Sisay's search and the tutors. */
+const WAN_SHI_TONG_END_STEP_SCORE = 10;
 /** The loops come before everything else. */
 export const LOOP_SCORE = 99;
 /** Sisay's own search, in the end step window: above every tutor. */
@@ -109,7 +111,9 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     }
     if (!mayCastPermanent(game, card)) continue;
     if (card.name === WAN_SHI_TONG) {
-      addWanShiTongCandidate(game, card, add);
+      // In a pod it is held for an opponent's search (castWanShiTongInResponseToSearch) or the end step.
+      if (!game.isPodGame())
+        addWanShiTongCandidate(game, card, add, permanentScore(game, card));
       continue;
     }
     add(
@@ -128,17 +132,34 @@ function addWanShiTongCandidate(
   game: SisayGame,
   card: CardDef,
   add: AddCandidate,
+  score: number,
 ): void {
+  const xValue = largestWanShiTongX(game, card);
+  if (xValue < WAN_SHI_TONG_MINIMUM_X) return;
+  add(score, card.cost.withGeneric(xValue), false, () =>
+    game.castPermWithX(card, xValue),
+  );
+}
+
+function largestWanShiTongX(game: SisayGame, card: CardDef): number {
   let xValue = 0;
   while (
     xValue < WAN_SHI_TONG_MAXIMUM_X &&
     game.canPay(card.cost.withGeneric(xValue + 1))
   )
     xValue++;
+  return xValue;
+}
+
+/** A pod: an opponent is searching its library, so Wan Shi Tong (flash) comes in now, in response, and its trigger
+ *  draws for that search. */
+export function castWanShiTongInResponseToSearch(game: SisayGame): void {
+  if (game.inRollout) return;
+  const card = game.hand.find((handCard) => handCard.name === WAN_SHI_TONG);
+  if (!card) return;
+  const xValue = largestWanShiTongX(game, card);
   if (xValue < WAN_SHI_TONG_MINIMUM_X) return;
-  add(permanentScore(game, card), card.cost.withGeneric(xValue), false, () =>
-    game.castPermWithX(card, xValue),
-  );
+  game.castPermWithX(card, xValue);
 }
 
 /** How much we want to cast this permanent now: its value on the battlefield; Formidable Speaker comes early when it
@@ -194,6 +215,8 @@ export function buildEndStepCandidates(game: SisayGame): Candidate[] {
         game.castInstantOrSorcery(card),
       );
     else if (card.name === CHORD_OF_CALLING) addXSearch(game, card, add);
+    else if (card.name === WAN_SHI_TONG && game.isPodGame())
+      addWanShiTongCandidate(game, card, add, WAN_SHI_TONG_END_STEP_SCORE);
   }
   return candidates;
 }

@@ -1170,5 +1170,22 @@ export function runSisayTests(): boolean {
     );
   }
 
+  {
+    // A pod: Wan Shi Tong is cast in response to an opponent's search (its own trigger then draws for it).
+    const game = board(
+      ['Island', 'Island', 'Island', 'Island'],
+      ['Wan Shi Tong, Librarian'],
+    );
+    game.onOpponentSearchesLibrary(0);
+    const wanShiTong = game.battlefield.find(
+      (permanent) => permanent.card.name === 'Wan Shi Tong, Librarian',
+    );
+    check(
+      'Wan Shi Tong: an opponent searches, it is cast with X=2 in response (two counters, then a third from the search; draws two)',
+      [wanShiTong?.counters ?? 0, game.hand.length],
+      [3, 2],
+    );
+  }
+
   return allPassed;
 }

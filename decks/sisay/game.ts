@@ -45,6 +45,7 @@ const SAMUT = "Samut, Hazoret's Champion";
 import {
   LOOP_SCORE,
   buildCandidates,
+  castWanShiTongInResponseToSearch,
   buildEndStepCandidates,
 } from './candidates';
 import {
@@ -659,5 +660,10 @@ export class SisayGame extends CreatureDeckGame {
 
   override opponentsEndStepCandidates(): Candidate[] {
     return buildEndStepCandidates(this);
+  }
+
+  override onOpponentSearchesLibrary(searcherSlot: number): void {
+    castWanShiTongInResponseToSearch(this);
+    super.onOpponentSearchesLibrary(searcherSlot);
   }
 }
