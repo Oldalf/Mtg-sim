@@ -48,6 +48,7 @@ function joinPod(
   game.arena = {
     real: () => true,
     announceCast: () => {},
+    announceCardDrawn: () => {},
     counter: () => false,
     board: () => opponentBoard,
     snipe: (

@@ -64,13 +64,13 @@ export function creatureForImposterMechToCopy(game: GameCore): CardDef | null {
     : null;
 }
 
-/** Mockingbird may enter as a copy of a creature with mana value at most the mana spent to cast it ({X}{U}: X + 1):
+/** Mockingbird may enter as a copy of a creature with mana value at most the mana spent to cast it (0 cast free):
  *  the one the combo chose (GameCore.mockingbirdCopyTarget), else our creature with the best enter trigger. */
 function creatureForMockingbirdToCopy(
   game: GameCore,
   bird: Permanent,
 ): Permanent | null {
-  const manaSpent = game.xOfSpellBeingCast + 1;
+  const manaSpent = game.manaSpentOnPermanentSpell;
   const chosen = game.mockingbirdCopyTarget;
   if (chosen && game.battlefield.includes(chosen)) return chosen;
   // (a clone is no copy target: its enter rule would copy again, endlessly)

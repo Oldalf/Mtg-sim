@@ -546,7 +546,9 @@ export function runEtaliTests(): boolean {
       listed.filter(
         (cardName) =>
           !pod.some((card) => card.name === cardName) &&
-          cardName !== 'Dryad Arbor',
+          cardName !== 'Dryad Arbor' &&
+          // (Etali's own: Blue Farm's Mnemonic Betrayal can steal it)
+          cardName !== 'Geosurge',
       ),
       [],
     );

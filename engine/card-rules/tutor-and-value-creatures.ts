@@ -95,8 +95,9 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
   },
   {
     names: ['Geosurge'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is for artifact and creature spells only; here it is plain {R} (Etali
-    // casts it to cast Etali).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is for artifact and creature spells only; here it is plain {R}. Right
+    // for Etali, who casts it only to cast Etali ({5}{R}{R}); another player's Geosurge is never cast
+    // (SKIPPED_STOLEN_CARDS).
     resolve(game) {
       game.pool.R += GEOSURGE_RED_MANA;
     },

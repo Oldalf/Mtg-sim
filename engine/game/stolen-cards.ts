@@ -28,6 +28,9 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Brain Freeze',
   'Redirect Lightning',
   'Underworld Breach',
+  // its mana is for artifact and creature spells only, which the engine's pool can't hold apart (only Etali's own
+  // Geosurge is cast, to cast Etali)
+  'Geosurge',
   'Fierce Guardianship',
   'Sink into Stupor',
   'Toxic Deluge',

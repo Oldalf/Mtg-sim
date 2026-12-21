@@ -261,7 +261,12 @@ export function castPermanentSpell(
     game.putCard(card, fromCommand ? 'command' : 'graveyard');
     return true;
   }
-  game.enter(card, fromZone === 'command' ? 'hand' : fromZone);
+  game.manaSpentOnPermanentSpell = cost.manaValue;
+  try {
+    game.enter(card, fromZone === 'command' ? 'hand' : fromZone);
+  } finally {
+    game.manaSpentOnPermanentSpell = 0;
+  }
   return true;
 }
 
