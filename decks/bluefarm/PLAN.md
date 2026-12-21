@@ -58,6 +58,7 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 ## Not modelled (held, or played by type and cost)
 
 - Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
+- Left: Gleaming Splendor and Faerie Mastermind as a win line, not mana held for them (Pontus 2026-12-21): once their activations are mana-neutral or better (ability cost reductions, Smothering Tithe's Treasures on each opponent's draw), activate them in a loop to draw the opponents out. Today they are only activated with mana left in an opponent's end step.
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open
