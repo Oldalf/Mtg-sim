@@ -57,7 +57,7 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 
 ## Not modelled (held, or played by type and cost)
 
-- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune, Last Chance, Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
+- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Mnemonic Betrayal, Flare of Duplication, Mockingbird, Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open

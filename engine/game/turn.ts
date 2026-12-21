@@ -9,6 +9,7 @@ import { emptyPool, endCombatForOurCreatures } from './game-types';
 import { DEFAULT_MULLIGAN } from './mulligan';
 import { formatList } from './log-format';
 import { playOpponentsEndStep } from './instant-speed';
+import { castExtraTurnSpellIfItWins } from './extra-turns';
 import {
   beginningOfCombatTriggers,
   rulesOf,
@@ -63,8 +64,12 @@ export function playGoldfishOpponentsTurns(game: GameCore): void {
 
 /** One full turn of ours (see GameCore.takeTurn). Returns true when the game ended in it (a win, or we lost). */
 export function playTurn(game: GameCore): boolean {
+  game.extraTurnSource = game.pendingExtraTurns.shift() ?? null;
+  if (game.extraTurnSource !== null) game.extraTurnsTaken++;
   game.startTurn();
   game.sayEvent('turn-start');
+  if (game.extraTurnSource !== null)
+    game.say(`an extra turn (${game.extraTurnSource})`);
   game.enterStep('upkeep');
   game.upkeep();
   game.upkeepTriggersOfTheGame();
@@ -84,7 +89,7 @@ export function playTurn(game: GameCore): boolean {
   game.logCardMovesSoFar();
   if (game.areOpponentsBeaten()) {
     game.recordFirstWin();
-    game.protectedKillTurn = game.turn;
+    game.protectedKillTurn = game.turnForResults();
     game.sayEvent('win', 'Opponents beaten in combat');
     return true;
   }
@@ -92,7 +97,16 @@ export function playTurn(game: GameCore): boolean {
   game.enterStep('main2');
   if (game.developWin(true)) return true;
   game.useLoyaltyAbilities();
+  castExtraTurnSpellIfItWins(game, false);
   game.enterStep('end');
+  if (game.extraTurnSource !== null) {
+    // Final Fortune, Last Chance: "at the beginning of that turn's end step, you lose the game"
+    game.died = true;
+    game.sayHighlight(
+      `the extra turn's end step: we lose (${game.extraTurnSource})`,
+    );
+    return true;
+  }
   if (game.inArena() && game.config.pod_defence !== false) game.podDefence();
   game.logCardMovesSoFar();
   game.hasWonInOurEndStep = false;
@@ -101,10 +115,13 @@ export function playTurn(game: GameCore): boolean {
   game.endUntilEndOfTurnEffects();
   game.expirePlayableExileAtEndOfOurTurn();
   game.onOurTurnEnds();
-  if (!game.inArena()) playOpponentsEndStep(game);
+  // an extra turn comes next: no opponent's turn before it
+  const isExtraTurnNext = game.pendingExtraTurns.length > 0;
+  if (!game.inArena() && !isExtraTurnNext) playOpponentsEndStep(game);
   if (
     !game.inArena() &&
-    game.turn < (game.config.max_turn as number) &&
+    !isExtraTurnNext &&
+    game.turnForResults() < (game.config.max_turn as number) &&
     !game.areOpponentsBeaten()
   )
     playGoldfishOpponentsTurns(game);

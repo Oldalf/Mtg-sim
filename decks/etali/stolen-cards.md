@@ -223,7 +223,7 @@ Batches for "needs a rule": A tutors and draw (11), B mana, treasures and untap 
 | Miscast | Ke | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
 | Pact of Negation | Ke Ki S | counterspell: nothing to counter (a Pact would also cost us {3}{U}{U} next upkeep) |
 | Mystic Remora | Ke S | cumulative upkeep we would not pay: draws only in a pod, once |
-| Final Fortune | Ke | extra turn, then we lose the game |
+| Final Fortune | Ke | extra turn, then we lose the game: cast only when the extra turn wins (engine/game/extra-turns.ts) |
 | Brain Freeze | Ke | mills a target player: no value for us |
 | Redirect Lightning | Ke S | removal, bounce or redirect: no target but our own in a goldfish game; in a pod it needs an entry in the answer table (answers.ts) first |
 | Underworld Breach | Ke | escape is not modelled (it would also exile our graveyard at the end step) |

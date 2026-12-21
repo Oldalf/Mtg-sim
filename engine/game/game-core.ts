@@ -129,6 +129,7 @@ import {
   putOpeningHandLeylineOntoBattlefield,
   resolveFlashSpell,
 } from './instant-speed';
+import { castExtraTurnSpellIfItWins } from './extra-turns';
 import {
   clueSacrificed,
   drawWhenCreatureDies,
@@ -429,8 +430,15 @@ export abstract class GameCore<S = unknown> {
   damageDealt = 0;
   /** The turn the first opponent died (null = none yet). */
   firstOpponentDeadTurn: number | null = null;
-  /** We lost: our life reached 0. */
+  /** We lost: our life reached 0, or an extra turn's end step came (Final Fortune). */
   died = false;
+  /** The extra turns to take after this one, by the spell that gave each (engine/game/extra-turns.ts): every one
+   *  loses the game at its end step. */
+  pendingExtraTurns: string[] = [];
+  /** This turn is an extra turn from this spell (we lose at its end step), or null. */
+  extraTurnSource: string | null = null;
+  /** Extra turns taken so far: a win in one counts for the turn it follows (turnForResults). */
+  extraTurnsTaken = 0;
   /** Could a card with a static effect (Doubling Season, Nyxbloom Ancient, Multani, Wonder...) be on our battlefield
    *  or in our graveyard? Set when the deck has one, or one enters or changes control to us; it never goes back.
    *  Until then the power, token, counter, mana and flying checks skip the card-rules loops (they run very often). */
@@ -3241,11 +3249,22 @@ export abstract class GameCore<S = unknown> {
     this.endStep();
     this.hasWonInOurEndStep = playOurEndStep(this);
     if (this.hasWonInOurEndStep) return;
+    castExtraTurnSpellIfItWins(this, true);
     if (this.isCast >= 4 && this.isOnBattlefield('Case of the Ransacked Lab'))
       this.caseSolved = true;
+    this.discardToMaximumHandSize();
+  }
+
+  /** The cleanup's discard down to our maximum hand size. */
+  discardToMaximumHandSize(): void {
     const maximumHandSize = this.maximumHandSize();
     if (this.hand.length > maximumHandSize)
       this.discard(this.hand.length - maximumHandSize);
+  }
+
+  /** The turn number the results count: an extra turn counts as the turn it follows. */
+  turnForResults(): number {
+    return this.turn - this.extraTurnsTaken;
   }
 
   /** Our maximum hand size at cleanup: none, twenty (Twenty-Toed Toad) or seven. */
@@ -3331,7 +3350,8 @@ export abstract class GameCore<S = unknown> {
   play(): [number | null, number | null] {
     this.setup();
     const maxTurn = this.config.max_turn as number;
-    while (this.turn < maxTurn) if (this.takeTurn()) break;
+    while (this.turnForResults() < maxTurn || this.pendingExtraTurns.length)
+      if (this.takeTurn()) break;
     this.logCardMovesSoFar();
     return [this.unprotectedKillTurn, this.protectedKillTurn];
   }
@@ -4390,7 +4410,7 @@ export abstract class GameCore<S = unknown> {
    *  cEDH measures see the moment (Game.onFirstWin). A deck that sets the kill turn itself calls this instead. */
   recordFirstWin(): void {
     if (this.unprotectedKillTurn !== null) return;
-    this.unprotectedKillTurn = this.turn;
+    this.unprotectedKillTurn = this.turnForResults();
     this.onFirstWin();
   }
   /** Hooks for the cEDH measures (Game, engine/game/cedh-measures.ts): the first win, the end of our turn before the

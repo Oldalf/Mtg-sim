@@ -53,6 +53,7 @@ import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
 import { DISCARD_DRAWS } from './discard-draws';
+import { EXTRA_TURN_SPELL_RULES } from './extra-turn-spells';
 import { LIBRARY_COMBO } from './library-combo';
 import { SPEED } from './speed';
 import { DRAW_TRIGGERS } from './draw-triggers';
@@ -728,6 +729,7 @@ for (const rules of [
   ...SYMMETRIC_DRAWS,
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
+  ...EXTRA_TURN_SPELL_RULES,
   ...LIBRARY_COMBO,
   ...TUTOR_AND_VALUE_CREATURES,
   ...VALUE_SPELLS,

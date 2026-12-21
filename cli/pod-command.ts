@@ -30,6 +30,7 @@ import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.te
 import { runPlaneswalkerTests } from '../engine/card-rules/planeswalkers.test';
 import { runBlackManaTests } from '../engine/card-rules/black-mana.test';
 import { runTutorAndValueCreatureTests } from '../engine/card-rules/tutor-and-value-creatures.test';
+import { runExtraTurnSpellTests } from '../engine/card-rules/extra-turn-spells.test';
 import { runSpiritReturnTests } from '../engine/card-rules/spirit-returns.test';
 import { runCodieCardTests } from '../engine/card-rules/codie-cards.test';
 import { runManaSourceTests } from '../engine/card-rules/mana-sources.test';
@@ -127,6 +128,7 @@ export async function runPodCommand(
     const arePlaneswalkersRight = runPlaneswalkerTests(decks);
     const areBlackManaCardsRight = runBlackManaTests(decks);
     const areTutorAndValueCreaturesRight = runTutorAndValueCreatureTests(decks);
+    const areExtraTurnSpellsRight = runExtraTurnSpellTests(decks);
     const areCardDrawCardsRight = runCardDrawTests(decks);
     const doSpiritsReturnRight = runSpiritReturnTests(decks);
     const areCodieCardsRight = runCodieCardTests(decks);
@@ -144,6 +146,7 @@ export async function runPodCommand(
     process.exit(
       podTestsPassed &&
         arePodCardsRight &&
+        areExtraTurnSpellsRight &&
         areAlternativeCostsRight &&
         areCopiesOfEtaliRight &&
         isLogHarmless &&

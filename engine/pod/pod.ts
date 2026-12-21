@@ -85,6 +85,14 @@ export function playRounds(table: PodTable, spec: PodSpec): PodGame {
       if (!table.isAlive[player]) continue;
       const finishedGame = playTurn(table, player);
       if (finishedGame) return finishedGame;
+      // extra turns (Final Fortune) come right after, in the same round
+      while (
+        table.isAlive[player] &&
+        table.games[player].pendingExtraTurns.length
+      ) {
+        const finishedInExtraTurn = playTurn(table, player);
+        if (finishedInExtraTurn) return finishedInExtraTurn;
+      }
     }
   }
   table.logRemainingCardMoves();

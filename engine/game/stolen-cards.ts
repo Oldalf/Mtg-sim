@@ -25,7 +25,6 @@ export const SKIPPED_STOLEN_CARDS: ReadonlySet<string> = new Set([
   'Miscast',
   'Pact of Negation',
   'Mystic Remora',
-  'Final Fortune',
   'Brain Freeze',
   'Redirect Lightning',
   'Underworld Breach',

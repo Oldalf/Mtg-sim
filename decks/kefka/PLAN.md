@@ -43,7 +43,7 @@ Commander first (score 95), then the combo (100), tutors for a missing piece (85
 ## Not modelled (played generically, or never cast)
 
 - Played generically (as a permanent or spell with no effect beyond its type and cost, so a body, a rock by its text, or nothing): Badlands and the other dual lands (read from their text), Cavern of Souls (no uncounterable Kefka), Defense Grid, Opposition Agent (a 3/2 body), Displacer Kitten (no blink), Grim Monolith, Mystic Remora and Rhystic Study (the engine's pod triggers), Professional Face-Breaker, Talisman of Creativity, The One Ring (no protection), Faerie Mastermind, Ragavan, Valley Floodcaller, Wishclaw Talisman.
-- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze outside win line 2's loop, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune, and the interaction (counterspells, removal, protection), which the pod uses as answers.
+- Never cast (`HOLD`): Underworld Breach, Lion's Eye Diamond, Brain Freeze outside win line 2's loop, Mockingbird, Phantasmal Image, Imposter Mech (copies with nothing to copy), Final Fortune (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), and the interaction (counterspells, removal, protection), which the pod uses as answers.
 - Left for the fixing-up pass: win line 3 (Vivi damage with the Breach loop), Lion's Eye Diamond as plain fast mana, copying or blinking Thassa's Oracle (Kitten, Mockingbird, Image, Mech), stax (Opposition Agent, Defense Grid), Cavern of Souls for Kefka, Kefka's {8} sacrifice, the politics.
 - Scryfall's keyword list gives the front face of Kefka Flying; only the back face has it.
 

@@ -24,6 +24,7 @@ import { COUNTERS } from '../cards/card-facts';
 import type { GameCore } from './game-core';
 import type { Candidate, CardOfAnotherPlayer } from './game-types';
 import { ANSWERS } from './answers';
+import { EXTRA_TURN_SPELLS } from '../card-rules/extra-turn-spells';
 import { playLandCard } from './land-play';
 import {
   canCastAnotherPlayersCard,
@@ -434,6 +435,8 @@ export function playableExileCandidates(game: GameCore<unknown>): Candidate[] {
   );
   const candidates: Candidate[] = [];
   for (const entry of entries) {
+    // cast only when the extra turn wins (extra-turns.ts)
+    if (EXTRA_TURN_SPELLS.has(entry.card.name)) continue;
     const score = game.scoreToPlayFromExile(entry);
     if (score <= 0) continue;
     candidates.push({
