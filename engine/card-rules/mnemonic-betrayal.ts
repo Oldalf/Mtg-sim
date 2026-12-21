@@ -5,11 +5,12 @@
  * Betrayal." (EXILES_ITSELF.)
  *
  * A pod only: a goldfish opponent keeps no graveyard. The cards go on our playable exile and are cast like any other
- * player's card there (stolen-cards.ts, the deck's scoreToPlayFromExile). The AI casts it in main 1 when the
- * graveyards hold enough spells we could cast and 2 mana is left over (castMnemonicBetrayalIfWorthIt).
+ * player's card there (stolen-cards.ts, the deck's scoreToPlayFromExile). The AI casts it in main 1 for a value piece
+ * or to take an opponent's Breach loop fuel (castMnemonicBetrayalIfWorthIt).
  */
 import type { CardDef } from '../cards/cards';
-import { COUNTERS } from '../cards/card-facts';
+import { COUNTERS, TUTORS } from '../cards/card-facts';
+import { UNDERWORLD_BREACH } from '../game/alternative-casts';
 import type { GameCore } from '../game/game-core';
 import { ANSWERS } from '../game/answers';
 import { canCastAnotherPlayersCard } from '../game/stolen-cards';
@@ -20,10 +21,29 @@ import {
 import type { CardRules } from './card-rules';
 
 export const MNEMONIC_BETRAYAL = 'Mnemonic Betrayal';
-/** Cast only when the graveyards hold this many spells we could cast with the mana left after it... */
-const SPELLS_WORTH_STEALING = 3;
-/** ...and this much mana is left after it: with less the deck passes on the cheap ones (seen in pod logs). */
-const MANA_LEFT_AFTER_BETRAYAL = 2;
+/** The spells worth a Betrayal: tutors, wheels and big draws a cEDH graveyard holds (with the engine's TUTORS)... */
+const VALUE_SPELLS = new Set([
+  'Demonic Tutor',
+  'Vampiric Tutor',
+  'Imperial Seal',
+  'Mystical Tutor',
+  'Enlightened Tutor',
+  'Worldly Tutor',
+  'Gamble',
+  'Diabolic Intent',
+  'Intuition',
+  "Lim-D�l's Vault",
+  "Jeska's Will",
+  'Wheel of Fortune',
+  'Windfall',
+  'Timetwister',
+]);
+/** ...and the permanents we value at least this much on the battlefield (Blue Farm: Sol Ring, the Moxen, Rhystic
+ *  Study, Smothering Tithe). */
+const VALUE_PERMANENT_MINIMUM = 80;
+/** The Underworld Breach loop's pieces we can cast from an opponent's graveyard, so they are gone when Breach comes
+ *  (Brain Freeze can't be cast from another player's cards here: stolen-cards.ts). */
+const BREACH_FUEL_WE_CAN_TAKE = ["Lion's Eye Diamond", "Thassa's Oracle"];
 
 const BETRAYAL_TERMS: Omit<PlayableExileTerms, 'owner'> = {
   playableBy: 'us',
@@ -62,30 +82,54 @@ function livingOpponentSlots(game: GameCore): number[] {
     .filter((slot) => game.isOpponentAlive(slot));
 }
 
-/** Main 1 of the real pod game: cast Mnemonic Betrayal from hand when the opponents' graveyards hold enough spells
- *  we could cast with the mana left after it. (Not in the planner's copies: they can't see other players' cards.) */
+/** Main 1 of the real pod game: cast Mnemonic Betrayal from hand for a value piece we can cast after it, or to take
+ *  the Breach loop's fuel from an opponent who still has Underworld Breach to come. Not for a few cheap spells: the
+ *  deck then passes on most of them (seen in pod logs). (Not in the planner's copies: they can't see other players'
+ *  cards.) */
 export function castMnemonicBetrayalIfWorthIt(game: GameCore): void {
   if (!game.inArena() || !game.canCastSpells()) return;
   const betrayal = game.hand.find((card) => card.name === MNEMONIC_BETRAYAL);
   if (!betrayal) return;
   const cost = game.effectiveCost(betrayal);
-  if (
-    !game.canPay(
-      cost.withGeneric(cost.generic + MANA_LEFT_AFTER_BETRAYAL),
-      true,
-    )
-  )
-    return;
   // (the stolen spells cost mana of any type: generic on top of Betrayal's cost)
-  const spellsWeCouldCast = livingOpponentSlots(game)
-    .flatMap((slot) => game.cardsOfOpponentGraveyard(slot))
-    .filter(
-      (card) =>
-        isSpellWeMayCast(card) &&
-        game.canPay(cost.withGeneric(cost.generic + card.manaValue), true),
-    ).length;
-  if (spellsWeCouldCast < SPELLS_WORTH_STEALING) return;
-  game.castInstantOrSorcery(betrayal);
+  const canCastAfterBetrayal = (card: CardDef) =>
+    isSpellWeMayCast(card) &&
+    game.canPay(cost.withGeneric(cost.generic + card.manaValue), true);
+  const isWorthIt = livingOpponentSlots(game).some((slot) =>
+    game
+      .cardsOfOpponentGraveyard(slot)
+      .some(
+        (card) =>
+          canCastAfterBetrayal(card) &&
+          (isValuePiece(game, card) ||
+            (BREACH_FUEL_WE_CAN_TAKE.includes(card.name) &&
+              hasBreachToCome(game, slot))),
+      ),
+  );
+  if (isWorthIt) game.castInstantOrSorcery(betrayal);
+}
+
+function isValuePiece(game: GameCore, card: CardDef): boolean {
+  if (card.isInstantOrSorcery)
+    return VALUE_SPELLS.has(card.name) || TUTORS.has(card.name);
+  return game.battlefieldValue(card) >= VALUE_PERMANENT_MINIMUM;
+}
+
+/** Does opponent `slot` play the Underworld Breach loop, with Breach not yet in its graveyard? */
+function hasBreachToCome(game: GameCore, slot: number): boolean {
+  const playsBreach = game
+    .opponentLibraries()
+    .some(
+      (library) =>
+        library.slot === slot &&
+        library.comboPieces.includes(UNDERWORLD_BREACH),
+    );
+  return (
+    playsBreach &&
+    !game
+      .cardsOfOpponentGraveyard(slot)
+      .some((card) => card.name === UNDERWORLD_BREACH)
+  );
 }
 
 /** Can the engine cast this card of another player for us from the playable exile (canPlayFromExileNow)? */

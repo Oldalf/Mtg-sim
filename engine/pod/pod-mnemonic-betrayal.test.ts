@@ -66,7 +66,7 @@ export function runMnemonicBetrayalTests(
     const opponent = table.games[1];
     castMnemonicBetrayalIfWorthIt(blueFarm);
     check(
-      'Mnemonic Betrayal: three spells to steal, cast; the graveyard goes to its owner exile and onto our playable exile; it exiles itself',
+      'Mnemonic Betrayal: cast for Sol Ring; the graveyard goes to its owner exile and onto our playable exile; it exiles itself',
       [
         names(opponent.graveyard),
         names(opponent.exile),
@@ -96,13 +96,40 @@ export function runMnemonicBetrayalTests(
     );
   }
   {
-    const table = tableWithGraveyard(allDecks, ['Sol Ring', 'Force of Will']);
+    const table = tableWithGraveyard(allDecks, [
+      'Lightning Bolt',
+      'Gitaxian Probe',
+      'Fellwar Stone',
+      'Force of Will',
+    ]);
     const blueFarm = table.games[BLUE_FARM_SEAT];
     castMnemonicBetrayalIfWorthIt(blueFarm);
     check(
-      'Mnemonic Betrayal: not cast for one spell (a counterspell does not count)',
+      'Mnemonic Betrayal: not cast for cheap spells with no value piece among them',
       names(blueFarm.hand),
       [BETRAYAL],
+    );
+  }
+  {
+    const table = tableWithGraveyard(allDecks, ['Demonic Tutor']);
+    const blueFarm = table.games[BLUE_FARM_SEAT];
+    castMnemonicBetrayalIfWorthIt(blueFarm);
+    check('Mnemonic Betrayal: cast for a tutor', names(blueFarm.hand), []);
+  }
+  {
+    // (the first opponent is Kefka's deck: it plays the Breach loop)
+    const table = tableWithGraveyard(allDecks, ["Lion's Eye Diamond"]);
+    const blueFarm = table.games[BLUE_FARM_SEAT];
+    castMnemonicBetrayalIfWorthIt(blueFarm);
+    const breachGone = tableWithGraveyard(allDecks, [
+      "Lion's Eye Diamond",
+      'Underworld Breach',
+    ]).games[BLUE_FARM_SEAT];
+    castMnemonicBetrayalIfWorthIt(breachGone);
+    check(
+      "Mnemonic Betrayal: cast to take Lion's Eye Diamond from a Breach deck, not once its Breach is in the graveyard",
+      [names(blueFarm.hand), names(breachGone.hand)],
+      [[], [BETRAYAL]],
     );
   }
 
