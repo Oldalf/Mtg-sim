@@ -13,6 +13,7 @@ import { CreatureDeckGame } from './creature-deck';
 import { Answer } from './answers';
 import { UNDERWORLD_BREACH } from './alternative-casts';
 import { devotionToBlue } from '../card-rules/library-combo';
+import { MOCKINGBIRD } from '../card-rules/copies';
 import {
   breachLoopThatWins,
   hasBreachLoopPieces,
@@ -54,7 +55,7 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
   ];
   /** How the winning Thassa's Oracle entered: cast from hand, Reanimate, or escaped with Underworld Breach. A pod
    *  counters that spell (winAttempt). */
-  oracleCameBy: 'cast' | 'reanimate' | 'escape' = 'cast';
+  oracleCameBy: 'cast' | 'reanimate' | 'escape' | 'mockingbird' = 'cast';
   /** The Breach loop is being played and goes for Thassa's Oracle (breach-loop.ts): Brain Freeze mills us first. */
   breachLoopMillsUs = false;
   /** The Breach loop milled the opponents out (a pod counters Brain Freeze then). */
@@ -219,7 +220,11 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     if (this.wonTheGameBy !== 'Oracle') return null;
     const spellThatWins =
       this.libraryExiledForOracle?.exiler ??
-      (this.oracleCameBy === 'reanimate' ? REANIMATE : THASSAS_ORACLE);
+      (this.oracleCameBy === 'reanimate'
+        ? REANIMATE
+        : this.oracleCameBy === 'mockingbird'
+          ? MOCKINGBIRD
+          : THASSAS_ORACLE);
     return {
       spells: [spellThatWins],
       perms: [],
@@ -295,6 +300,7 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
       isPaidInItsAction: true,
     });
   addReanimatedOracleCombo(game, add);
+  addMockingbirdOracleCombo(game, add);
   addBreachLoop(game, add);
   const oracle = game.oracleInHand();
   if (!oracle) return candidates;
@@ -360,12 +366,35 @@ function addReanimatedOracleCombo(
   );
 }
 
+/** Thassa's Oracle on the battlefield (its trigger spent): Mockingbird with X = 1 enters as a copy of it, and the
+ *  copy's enter trigger wins with the exiler cast in response. */
+function addMockingbirdOracleCombo(
+  game: OracleComboDeckGame,
+  add: AddComboCandidate,
+): void {
+  const oracle = game.findPermanent(THASSAS_ORACLE);
+  const mockingbird = game.hand.find((card) => card.name === MOCKINGBIRD);
+  const exiler = game.libraryExilerInHand();
+  if (!oracle || !mockingbird || !exiler) return;
+  const x = oracle.card.manaValue - 1;
+  const mockingbirdCost = game.effectiveCost(mockingbird);
+  const cost = game
+    .effectiveCost(exiler)
+    .plus(mockingbirdCost.withGeneric(mockingbirdCost.generic + x));
+  add(cost, true, () =>
+    bringOracleInThenExile(game, exiler, 'mockingbird', () => {
+      game.mockingbirdCopyTarget = oracle;
+      return game.castPermWithX(mockingbird, x);
+    }),
+  );
+}
+
 /** Brings Thassa's Oracle in (cast or Reanimate) with the exiler waiting to be cast in response to its trigger. The
  *  exiler's mana is paid first, so paying for Oracle can't take the colour it needs. */
 function bringOracleInThenExile(
   game: OracleComboDeckGame,
   exiler: CardDef,
-  cameBy: 'cast' | 'reanimate',
+  cameBy: 'cast' | 'reanimate' | 'mockingbird',
   bringOracleIn: () => boolean,
 ): boolean {
   if (!game.pay(game.effectiveCost(exiler), true)) return false;

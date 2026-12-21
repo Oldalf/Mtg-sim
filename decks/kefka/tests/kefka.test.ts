@@ -60,6 +60,7 @@ function board(
 function podWithDiscards(game: KefkaGame, discardedNames: string[]): void {
   game.inArena = () => true;
   game.podAnnounceDiscards = () => {};
+  game.podAnnounceCardDrawn = () => {};
   game.opponentDiscards = (slot: number): CardDef[] =>
     slot < discardedNames.length ? [C.get(discardedNames[slot])] : [];
 }
@@ -365,6 +366,19 @@ export function runKefkaTests(): boolean {
       "Kefka's discards never take a combo piece",
       game.hand.map((card) => card.name),
       [THASSAS_ORACLE],
+    );
+  }
+
+  {
+    const game = board(
+      [THASSAS_ORACLE],
+      ['Mockingbird', 'Demonic Consultation'],
+    );
+    game.develop();
+    check(
+      "Thassa's Oracle on the battlefield: Mockingbird (X = 1) copies it, Demonic Consultation in response to the copy's trigger wins; a pod counters Demonic Consultation",
+      [game.wonTheGameBy, game.oracleCameBy, game.winAttempt()?.spells],
+      ['Oracle', 'mockingbird', ['Demonic Consultation']],
     );
   }
 

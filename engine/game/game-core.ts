@@ -2879,6 +2879,8 @@ export abstract class GameCore<S = unknown> {
   /** The X paid for the spell being cast (castPermWithX, castInstantOrSorceryWithX), 0 otherwise: its rule reads it
    *  (Farmer Cotton, Fated Firepower, Blue Sun's Zenith). */
   xOfSpellBeingCast = 0;
+  /** The creature Mockingbird is cast to copy (the Thassa's Oracle combo sets it), or null for its own choice. */
+  mockingbirdCopyTarget: Permanent | null = null;
   /** Casts a permanent spell with {X} in its cost, X paid with the rest of the cost. */
   castPermWithX(card: CardDef, x: number, fromCommand = false): boolean {
     this.xOfSpellBeingCast = x;

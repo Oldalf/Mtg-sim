@@ -39,6 +39,27 @@ function enterAsACopy(game: GameCore, clone: Permanent): void {
 }
 
 export const CURSED_MIRROR = 'Cursed Mirror';
+export const MOCKINGBIRD = 'Mockingbird';
+
+/** Mockingbird may enter as a copy of a creature with mana value at most the mana spent to cast it ({X}{U}: X + 1):
+ *  the one the combo chose (GameCore.mockingbirdCopyTarget), else our creature with the best enter trigger. */
+function creatureForMockingbirdToCopy(
+  game: GameCore,
+  bird: Permanent,
+): Permanent | null {
+  const manaSpent = game.xOfSpellBeingCast + 1;
+  const chosen = game.mockingbirdCopyTarget;
+  if (chosen && game.battlefield.includes(chosen)) return chosen;
+  return bestCreatureToBlink(game, (creature) => {
+    const enterRule = rulesOf(creature.card)?.onEnter;
+    return (
+      creature !== bird &&
+      game.effectiveCard(creature).manaValue <= manaSpent &&
+      !!enterRule &&
+      enterRule !== enterAsACopy
+    );
+  });
+}
 
 export const COPIES: CardRules[] = [
   {
@@ -78,6 +99,25 @@ export const COPIES: CardRules[] = [
       'Gigantoplasm',
     ],
     onEnter: enterAsACopy,
+  },
+  {
+    // Flying; it may enter as a copy of a creature with mana value at most the mana spent on it. A copy of a
+    // legendary creature goes to the legend rule before its enter trigger resolves (Thassa's Oracle's devotion then
+    // counts the original only).
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only creatures of ours with an enter trigger are copied, and only the enter
+    // trigger is used.
+    names: [MOCKINGBIRD],
+    onEnter(game, bird) {
+      const original = creatureForMockingbirdToCopy(game, bird);
+      game.mockingbirdCopyTarget = null;
+      if (!original) return;
+      game.becomeCopy(bird, original.card);
+      if (original.card.types.has('legendary')) {
+        game.say('  the legend rule: the copy of', original.card, 'goes');
+        game.dies(bird);
+      }
+      rulesOf(original.card)!.onEnter!(game, bird);
+    },
   },
   {
     // as he enters, he may exchange text boxes with another creature of ours (the deck's choice); the upkeep loss and
