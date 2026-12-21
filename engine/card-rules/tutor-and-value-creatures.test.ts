@@ -1,12 +1,13 @@
 /**
  * Checks of the tutor and value cards of PLAN task 7 (Etali, Sisay): Imperial Recruiter, Cream of the Crop, Hellkite
- * Courser, Geosurge, _____ Goblin, Wan Shi Tong and Touch the Spirit Realm (as an answer in a pod).
+ * Courser, Geosurge, _____ Goblin, Wan Shi Tong and Touch the Spirit Realm (as an answer in a pod) and Colossal Skyturtle's channel.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import { Deck } from '../run/runner';
 import { newGame, putOnBattlefield } from './merged-cards.test';
+import { podSpec, seatPlayers } from '../pod/pod';
 import { opponentSearchTriggers } from './card-rules';
 
 const COMMANDER = 'Etali, Primal Conqueror';
@@ -95,6 +96,47 @@ export function runTutorAndValueCreatureTests(
       'Wan Shi Tong, Librarian: an opponent searching its library gives it a counter and draws a card',
       [onBattlefield?.counters, game.hand.length],
       [5, 3],
+    );
+  }
+  {
+    const game = newGame(allDecks);
+    for (const landName of ['Forest', 'Forest', 'Forest'])
+      putOnBattlefield(game, landName);
+    const skyturtle = C.get('Colossal Skyturtle');
+    game.hand = [skyturtle];
+    game.graveyard = [C.get('Sol Ring')];
+    const isChannelled = game.activateFromHand(
+      skyturtle,
+      'return from graveyard',
+    );
+    check(
+      'Colossal Skyturtle channel {2}{G}: discarded, pays three mana and returns the graveyard card to hand',
+      [
+        isChannelled,
+        game.hand.map((card) => card.name),
+        game.graveyard.map((card) => card.name),
+      ],
+      [true, ['Sol Ring'], ['Colossal Skyturtle']],
+    );
+  }
+  {
+    const spec = podSpec(allDecks, ['sisay', 'gale', 'meren', 'aesi'], 17, {});
+    const table = seatPlayers(allDecks, spec, 1, false);
+    const sisay = table.games[0];
+    const gale = table.games[1];
+    sisay.battlefield = [];
+    putOnBattlefield(sisay, 'Island');
+    putOnBattlefield(sisay, 'Island');
+    putOnBattlefield(gale, 'Apex Altisaur');
+    const skyturtle = C.get('Colossal Skyturtle');
+    sisay.hand = [skyturtle];
+    table.startTurnLog(0);
+    table.refreshView(0);
+    const isChannelled = sisay.activateFromHand(skyturtle, 'bounce a creature');
+    check(
+      "Colossal Skyturtle channel {1}{U} in a pod: bounces an opponent's creature to its hand",
+      [isChannelled, gale.isOnBattlefield('Apex Altisaur')],
+      [true, false],
     );
   }
   {

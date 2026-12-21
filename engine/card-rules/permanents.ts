@@ -696,7 +696,7 @@ export const PERMANENTS: CardRules[] = [
 ];
 
 /** Eternal Witness: the card in our graveyard we want most goes to our hand. */
-function returnBestCardToHand(
+export function returnBestCardToHand(
   game: GameCore,
   isAllowed: (card: CardDef) => boolean = () => true,
 ): void {

@@ -88,8 +88,9 @@ function putNonHumanCreatureOntoBattlefield(
 
 export const LIBRARY_DIGS: CardRules[] = [
   {
-    // CHECK WHEN ANOTHER DECK PLAYS IT: "at the beginning of each upkeep, if no spells were cast last turn, transform
-    // this creature" (Krallenhorde Howler) is not modelled; the day/night count is not kept.
+    // Never transforms into Krallenhorde Howler ("at the beginning of each upkeep, if no spells were cast last
+    // turn"): a real table casts spells every turn, and a goldfish opponent's silent turn would flip it at once
+    // and lose the dig that Brigid's combo needs. The engine keeps no count of spells per turn for this.
     names: ['Duskwatch Recruiter'],
     activatedAbilities: [
       {
