@@ -23,7 +23,7 @@ const HOVER_DELAY_MS = 120;
   },
 })
 export class CardZoom {
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  protected readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private zoomedCard: HTMLElement | undefined;
   private showTimer: ReturnType<typeof setTimeout> | undefined;
   private lastPointerType = 'mouse';
@@ -62,17 +62,23 @@ export class CardZoom {
     this.zoomedCard = undefined;
   }
 
-  private show(): void {
-    if (this.zoomedCard) return;
+  /** What the pop-up shows: a copy of the card. */
+  protected zoomedContent(): HTMLElement {
     const zoomedCard = this.host.cloneNode(true) as HTMLElement;
     zoomedCard.removeAttribute('tabindex');
-    zoomedCard.setAttribute('aria-hidden', 'true');
-    zoomedCard.setAttribute('popover', 'manual');
     zoomedCard.classList.remove('is-tapped');
     zoomedCard.querySelectorAll('img').forEach((image) => {
       image.loading = 'eager';
       image.removeAttribute('title');
     });
+    return zoomedCard;
+  }
+
+  private show(): void {
+    if (this.zoomedCard) return;
+    const zoomedCard = this.zoomedContent();
+    zoomedCard.setAttribute('aria-hidden', 'true');
+    zoomedCard.setAttribute('popover', 'manual');
     const height = ZOOMED_CARD_WIDTH * CARD_ASPECT;
     const { left, top } = placeZoomedCard(
       this.host.getBoundingClientRect(),

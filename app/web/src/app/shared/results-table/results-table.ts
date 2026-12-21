@@ -1,5 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
+import { CardNameZoom } from '../card-zoom/card-name-zoom';
 
 /** A column of numbers: its heading and its unit (the same shape as a measure of DiagReport). */
 export interface ResultColumn {
@@ -32,7 +33,7 @@ interface ShownRow {
  */
 @Component({
   selector: 'app-results-table',
-  imports: [MatTableModule],
+  imports: [MatTableModule, CardNameZoom],
   templateUrl: './results-table.html',
   styleUrl: './results-table.scss',
 })
@@ -42,6 +43,8 @@ export class ResultsTable {
   /** The heading of the label column. */
   readonly labelHeading = input('');
   readonly compareToFirst = input(false);
+  /** The labels are card names: hovering one shows the card's image. */
+  readonly labelsAreCards = input(false, { transform: booleanAttribute });
   /** Differences up to this many points (of a % column) count as noise. */
   readonly noisePoints = input(0);
 

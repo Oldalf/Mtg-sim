@@ -17,6 +17,7 @@ import { rankTable } from './rank-tables';
     </p>
     <app-results-table
       labelHeading="Card"
+      labelsAreCards
       [columns]="judged().columns"
       [rows]="judged().rows"
     />
@@ -29,6 +30,7 @@ import { rankTable } from './rank-tables';
       </p>
       <app-results-table
         labelHeading="Card"
+        labelsAreCards
         [columns]="notJudged().columns"
         [rows]="notJudged().rows"
       />

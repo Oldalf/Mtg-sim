@@ -28,3 +28,9 @@ th.number {
   min-width: 72px;
   max-width: 160px;
 }
+
+.card-name {
+  cursor: default;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
