@@ -6,6 +6,10 @@ import { REANIMATION_SPELLS, RITUALS } from '../../engine/cards/card-facts';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import { oracleComboCandidates } from '../../engine/game/oracle-combo-deck';
+import {
+  creatureForImposterMechToCopy,
+  IMPOSTER_MECH,
+} from '../../engine/card-rules/copies';
 
 /** A tutor while a piece of the combo is missing, and otherwise. */
 const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
@@ -58,6 +62,7 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
       () => game.castPerm(commander, true),
     );
   candidates.push(...oracleComboCandidates(game));
+  addImposterMechCandidate(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     // (the rituals are the engine's: cast only when they pay for a play)
@@ -75,6 +80,16 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
   addTheOneRingDraw(game, add);
   if (main2) addKefkaTransform(game, add);
   return candidates;
+}
+
+/** A pod: Imposter Mech copies an opponent's creature for its enter trigger, scored as we value that creature. */
+function addImposterMechCandidate(game: KefkaGame, add: AddCandidate): void {
+  const mech = game.hand.find((card) => card.name === IMPOSTER_MECH);
+  const original = mech && creatureForImposterMechToCopy(game);
+  if (!original) return;
+  add(game.battlefieldValue(original), game.effectiveCost(mech), false, () =>
+    game.castPerm(mech),
+  );
 }
 
 function addHandCardCandidate(

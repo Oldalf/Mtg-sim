@@ -140,7 +140,7 @@ export const SILENCE_PERMANENTS = [
 export const SILENCE_SPELLS = ['Silence', 'Veil of Summer'];
 
 /** Cards never cast in a goldfish game: counterspells, removal and protection (the pod uses them as answers),
- *  Imposter Mech (it can only copy an opponent's creature), and Deadpool (cast only for the draw-out). */
+ *  Imposter Mech (it only copies an opponent's creature: a pod casts it, candidates.ts), and Deadpool (cast only for the draw-out). */
 export const HOLD = new Set<string>([
   'Flusterstorm',
   'Force of Negation',

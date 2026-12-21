@@ -258,8 +258,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
   }
+  /** (a planner copy asks too: its candidates must match the real game's) */
   override podHasRemovalTarget(answer: Answer): boolean {
-    return this.inArena() && this.arena!.hasRemovalTarget(this, answer);
+    return this.isPodGame() && this.arena!.hasRemovalTarget(this, answer);
   }
   override podSnipe(answer: Answer, sourceName: string): void {
     if (this.inArena()) this.arena!.snipe(this, answer, sourceName);
@@ -362,6 +363,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   override otherPlayersPermanentsAffectingUs(): PermanentOfAnotherPlayer[] {
     return this.arena?.permanentsAffectingOtherPlayers(this) ?? [];
+  }
+  override opponentsCreatures(): PermanentOfAnotherPlayer[] {
+    return this.arena?.creaturesOfOtherPlayers(this) ?? [];
   }
   override otherPlayersStaxPermanents(): PermanentOfAnotherPlayer[] {
     return this.arena?.staxPermanentsOfOtherPlayers(this) ?? [];

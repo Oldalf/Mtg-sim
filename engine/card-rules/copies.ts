@@ -8,6 +8,8 @@ import type { CardRules } from './card-rules';
 import { bestCreatureToBlink } from '../game/blink';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
+import type { CardDef } from '../cards/cards';
+import { firstMax } from '../util/lists';
 import { copySpell } from '../game/spell-copies';
 
 export const DEADPOOL = 'Deadpool, Trading Card';
@@ -40,6 +42,27 @@ function enterAsACopy(game: GameCore, clone: Permanent): void {
 
 export const CURSED_MIRROR = 'Cursed Mirror';
 export const MOCKINGBIRD = 'Mockingbird';
+const ENTER_AS_A_COPY = [
+  'Phantasmal Image',
+  'Clever Impersonator',
+  'Flesh Duplicate',
+  'Gigantoplasm',
+];
+export const IMPOSTER_MECH = 'Imposter Mech';
+/** Creatures that copy as they enter: a copy of one would copy again (nothing to copy as itself). */
+const CLONES = [...ENTER_AS_A_COPY, MOCKINGBIRD];
+
+/** The opponent's creature Imposter Mech copies: of those with an enter trigger (all the copy does here), the one we
+ *  value most on the battlefield; null for none. A clone's copy rule would have nothing to copy. */
+export function creatureForImposterMechToCopy(game: GameCore): CardDef | null {
+  const cards = game
+    .opponentsCreatures()
+    .map((other) => other.permanent.copyOf ?? other.permanent.card)
+    .filter((card) => !!rulesOf(card)?.onEnter && !CLONES.includes(card.name));
+  return cards.length
+    ? firstMax(cards, (card) => game.battlefieldValue(card))
+    : null;
+}
 
 /** Mockingbird may enter as a copy of a creature with mana value at most the mana spent to cast it ({X}{U}: X + 1):
  *  the one the combo chose (GameCore.mockingbirdCopyTarget), else our creature with the best enter trigger. */
@@ -50,15 +73,15 @@ function creatureForMockingbirdToCopy(
   const manaSpent = game.xOfSpellBeingCast + 1;
   const chosen = game.mockingbirdCopyTarget;
   if (chosen && game.battlefield.includes(chosen)) return chosen;
-  return bestCreatureToBlink(game, (creature) => {
-    const enterRule = rulesOf(creature.card)?.onEnter;
-    return (
+  // (a clone is no copy target: its enter rule would copy again, endlessly)
+  return bestCreatureToBlink(
+    game,
+    (creature) =>
       creature !== bird &&
+      !CLONES.includes(creature.card.name) &&
       game.effectiveCard(creature).manaValue <= manaSpent &&
-      !!enterRule &&
-      enterRule !== enterAsACopy
-    );
-  });
+      !!rulesOf(creature.card)?.onEnter,
+  );
 }
 
 export const COPIES: CardRules[] = [
@@ -92,12 +115,7 @@ export const COPIES: CardRules[] = [
     // (never an opponent's, nor a nonland permanent: Clever Impersonator copies creatures only); the copy keeps its
     // own printed power and toughness, and the Illusion sacrifice, vanishing 3 and Gigantoplasm's {X} are not
     // modelled. A copy of a legendary creature is put away at once by the legend rule.
-    names: [
-      'Phantasmal Image',
-      'Clever Impersonator',
-      'Flesh Duplicate',
-      'Gigantoplasm',
-    ],
+    names: ENTER_AS_A_COPY,
     onEnter: enterAsACopy,
   },
   {
@@ -117,6 +135,19 @@ export const COPIES: CardRules[] = [
         game.dies(bird);
       }
       rulesOf(original.card)!.onEnter!(game, bird);
+    },
+  },
+  {
+    // It may enter as a copy of a creature an opponent controls, except it's a Vehicle artifact with crew 3 that loses
+    // its other card types: the copied card's enter trigger runs for us.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: it is never a creature here (crew is not modelled), and the copy's other
+    // abilities count only where the engine asks GameCore.effectiveCard (as for Aurora Shifter).
+    names: [IMPOSTER_MECH],
+    onEnter(game, mech) {
+      const original = creatureForImposterMechToCopy(game);
+      if (!original) return;
+      game.becomeCopy(mech, original);
+      rulesOf(original)?.onEnter?.(game, mech);
     },
   },
   {

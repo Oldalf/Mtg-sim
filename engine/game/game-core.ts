@@ -3721,6 +3721,10 @@ export abstract class GameCore<S = unknown> {
       .map((permanent) => ({ controller: this as GameCore, permanent }));
     return [...ours, ...this.otherPlayersStaxPermanents()];
   }
+  /** The other players' creatures (a pod: Game asks the table; none in a goldfish game). */
+  opponentsCreatures(): PermanentOfAnotherPlayer[] {
+    return [];
+  }
   /** The other players' stax pieces (a pod: Game asks the table). */
   otherPlayersStaxPermanents(): PermanentOfAnotherPlayer[] {
     return [];

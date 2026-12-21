@@ -1,5 +1,9 @@
 /** Everything Sisay's AI may do now, with a score each (higher first). */
 import {
+  creatureForImposterMechToCopy,
+  IMPOSTER_MECH,
+} from '../../engine/card-rules/copies';
+import {
   CHORD_OF_CALLING,
   CHROME_MOX,
   COMBO_PIECES,
@@ -90,6 +94,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     );
   addLoopCandidate(game, add);
   addSisaySearch(game, add);
+  addImposterMechCandidate(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || card.land !== null || HOLD.has(card.name))
@@ -136,6 +141,16 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
 }
 
 /** Wan Shi Tong is cast with the largest X we can pay, at least the X that draws a card. */
+/** A pod: Imposter Mech copies an opponent's creature for its enter trigger, scored as we value that creature. */
+function addImposterMechCandidate(game: SisayGame, add: AddCandidate): void {
+  const mech = game.hand.find((card) => card.name === IMPOSTER_MECH);
+  const original = mech && creatureForImposterMechToCopy(game);
+  if (!original) return;
+  add(game.battlefieldValue(original), game.effectiveCost(mech), false, () =>
+    game.castPerm(mech),
+  );
+}
+
 function addWanShiTongCandidate(
   game: SisayGame,
   card: CardDef,

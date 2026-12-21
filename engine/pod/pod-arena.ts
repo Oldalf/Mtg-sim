@@ -89,8 +89,12 @@ export function buildArena(table: PodTable): Arena {
         snipeBestTarget(table, game, answer, sourceName, minimumValue),
       ),
     hasRemovalTarget: (game, answer, minimumValue = 0) =>
-      bestRemovalTarget(table, table.playerOf(game), answer, minimumValue) !==
-      null,
+      bestRemovalTarget(
+        table,
+        table.playerOrCopyOf(game),
+        answer,
+        minimumValue,
+      ) !== null,
     bounceAllCreatures: (game, sourceName) =>
       table.runOffTurn(() =>
         bounceEveryOpponentsCreatures(table, game, sourceName),
@@ -142,6 +146,8 @@ export function buildArena(table: PodTable): Arena {
       }),
     permanentsAffectingOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, affectsOtherPlayers),
+    creaturesOfOtherPlayers: (game) =>
+      permanentsOfOtherPlayers(table, game, (card) => card.isCreature),
     staxPermanentsOfOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, isStaxPiece),
     opponentLibraries: (game) => {

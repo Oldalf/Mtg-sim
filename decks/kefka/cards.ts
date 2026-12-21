@@ -86,7 +86,8 @@ export const HOLD = new Set<string>([
   'Hexing Squelcher',
   'Orcish Bowmasters',
   'Final Fortune',
-  // copies: nothing to copy in a goldfish game (an opponent's creature, a Wizard of ours)
+  // copies: Mockingbird only copies Thassa's Oracle (oracle-combo-deck.ts), Imposter Mech an opponent's creature in a
+  // pod (candidates.ts); Phantasmal Image has nothing to copy
   'Mockingbird',
   'Phantasmal Image',
   'Imposter Mech',

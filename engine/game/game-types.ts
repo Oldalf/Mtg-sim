@@ -475,6 +475,8 @@ export interface Arena {
   permanentsAffectingOtherPlayers(
     game: Game<unknown>,
   ): PermanentOfAnotherPlayer[];
+  /** The other living players' creatures, with their controllers' games (a planner copy sees the real table). */
+  creaturesOfOtherPlayers(game: Game<unknown>): PermanentOfAnotherPlayer[];
   /** The other living players' stax pieces (engine/card-rules/stax.ts), with their controllers' games. */
   staxPermanentsOfOtherPlayers(game: Game<unknown>): PermanentOfAnotherPlayer[];
   /** The other living players' libraries, with their combo pieces and threat (Praetor's Grasp's choice). */
