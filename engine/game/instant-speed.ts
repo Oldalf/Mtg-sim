@@ -21,6 +21,7 @@
 import * as C from '../cards/cards';
 import { CardDef, Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
+import { HORIZON_LANDS } from '../card-rules/abilities';
 import type { GameCore } from './game-core';
 import { Permanent, emptyPool } from './game-types';
 
@@ -201,17 +202,22 @@ export function resolveFlashSpell(
 }
 
 /** The abilities activated with the mana the window leaves (it would be gone at our untap), cheapest first:
- *  Gleaming Splendor's Treasures can pay for Faerie Mastermind (symmetric-draws.ts). */
+ *  Gleaming Splendor's Treasures can pay for Faerie Mastermind (symmetric-draws.ts); then the horizon lands, with lands
+ *  to spare. */
 const DRAW_ABILITIES_FOR_MANA_LEFT: [string, string][] = [
   ['Gleaming Splendor', 'two players draw'],
   ['Faerie Mastermind', 'each player draws'],
 ];
 
+/** A horizon land is cracked for a card only while we keep this many lands besides it. */
+const LANDS_KEPT_BESIDES_A_HORIZON_LAND = 6;
+
 function hasDrawAbilityForManaLeft(game: GameCore<unknown>): boolean {
-  return game.battlefield.some((permanent) =>
-    DRAW_ABILITIES_FOR_MANA_LEFT.some(
-      ([cardName]) => permanent.card.name === cardName,
-    ),
+  return game.battlefield.some(
+    (permanent) =>
+      DRAW_ABILITIES_FOR_MANA_LEFT.some(
+        ([cardName]) => permanent.card.name === cardName,
+      ) || HORIZON_LANDS.includes(permanent.card.name),
   );
 }
 
@@ -225,6 +231,16 @@ function activateDrawAbilitiesWithManaLeft(game: GameCore<unknown>): void {
     for (const permanent of game.battlefield.slice())
       if (permanent.card.name === cardName)
         game.activateAbility(permanent, abilityName);
+  for (const permanent of game.battlefield.slice()) {
+    const landCount = game.battlefield.filter(
+      (other) => other.land !== null,
+    ).length;
+    if (
+      HORIZON_LANDS.includes(permanent.card.name) &&
+      landCount - 1 >= LANDS_KEPT_BESIDES_A_HORIZON_LAND
+    )
+      game.activateAbility(permanent, 'draw');
+  }
 }
 
 /** The window: cast what the deck wants at instant speed with the mana left from our turn, best first. */

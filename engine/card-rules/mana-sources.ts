@@ -96,9 +96,14 @@ export const MANA_SOURCES: CardRules[] = [
   },
   {
     // {T}: {C}, or {T}: {U} or {R} and 1 damage to us. The engine can't tell which a payment uses, so it is {U} or {R}
-    // with the damage every time (a payment of generic mana with it costs the life too).
-    // (its mana is in card-facts.ts, ROCKS)
-    names: ['Talisman of Creativity'],
+    // with the damage every time (a payment of generic mana with it costs the life too). Elves of Deep Shadow: {T}: {B}
+    // and 1 damage to us.
+    // (their mana is in card-facts.ts, ROCKS and MANA_CREATURES)
+    names: [
+      'Talisman of Creativity',
+      'Talisman of Impulse',
+      'Elves of Deep Shadow',
+    ],
     onTappedForMana(game) {
       game.loseLife(1);
     },

@@ -191,6 +191,16 @@ const DESTROY_ARTIFACT_OR_ENCHANTMENT: Answer = {
 /** A pod: only a target its owner values at least this much (a mana rock or an engine, not a token). */
 const FUNGUS_TARGET_MINIMUM_VALUE = 40;
 
+export const HORIZON_LANDS = [
+  'Horizon Canopy',
+  'Nurturing Peatland',
+  'Waterlogged Grove',
+  'Silent Clearing',
+  'Fiery Islet',
+  'Sunbaked Canyon',
+  'Horizon of Progress',
+];
+
 export const ABILITIES: CardRules[] = [
   {
     names: [FOOD.name],
@@ -215,6 +225,23 @@ export const ABILITIES: CardRules[] = [
         manaCost: '{2}',
         resolve(game, clue) {
           game.sacrifice(clue);
+          game.draw(1);
+        },
+      },
+    ],
+  },
+  {
+    // the horizon lands: {1}, {T}, sacrifice this land: draw a card (their mana and its 1 life: land-text.ts; the
+    // engine cracks one in the opponents' end step with lands to spare: instant-speed.ts)
+    names: HORIZON_LANDS,
+    activatedAbilities: [
+      {
+        name: 'draw',
+        manaCost: '{1}',
+        tapsIt: true,
+        resolve(game, land) {
+          game.say('sacrifice', land.card, 'to draw');
+          game.sacrifice(land);
           game.draw(1);
         },
       },

@@ -139,11 +139,12 @@ export function manaSourceKindOf(
   if (permanent.card === FOOD && isStandingForFoodPair(game, permanent))
     return 'A';
   if (permanent.land !== null) {
-    // a land that is a creature (Nature's Revolt...) can't tap the turn it entered, unless it has haste
+    // a land that is a creature (Dryad Arbor, Nature's Revolt...) can't tap the turn it entered, unless it has haste
     if (
       permanent.sick &&
       !ignoreSick &&
-      ((game.areOurLandsCreatures() && !game.doOurLandsHaveHaste()) ||
+      (permanent.card.isCreature ||
+        (game.areOurLandsCreatures() && !game.doOurLandsHaveHaste()) ||
         permanent.untilEndOfTurn?.isCreature)
     )
       return null;

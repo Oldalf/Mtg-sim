@@ -159,6 +159,10 @@ export const LANDS: Record<string, LandInfo> = {
   },
   // CHECK WHEN ANOTHER DECK PLAYS IT: in a pod the opponent we target gets a 1/1 Spirit for each tap.
   'Forbidden Orchard': { mana: 'A' },
+  // {T}: {C} (its text would read as any colour: that costs {1} more, a filter the payment can't model).
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the {1}, {T} colour filter, the enter trigger (phase out a creature) and {4}: put
+  // it onto the battlefield from hand are not modelled.
+  'Talon Gates of Madara': { mana: 'C' },
   // enters tapped unless it is our first, second or third turn; any colour for 1 life, {C} for free
   'Starting Town': {
     mana: 'A',
@@ -201,8 +205,9 @@ export const ROCKS: Record<string, string> = {
   // {T}: {C}{C}{C}, it doesn't untap (its rule, card-rules/mana-sources.ts): in this table so the engine does not read
   // its text as one {C}
   'Grim Monolith': 'C3',
-  // {T}: {U} or {R} and 1 damage to us (its rule, card-rules/mana-sources.ts)
+  // {T}: {U} or {R} (or {R} or {G}) and 1 damage to us (their rule, card-rules/mana-sources.ts)
   'Talisman of Creativity': 'U/R',
+  'Talisman of Impulse': 'R/G',
   // {1}, {T}: Add {W}{U}: one mana more, of either colour
   'Azorius Signet': 'W/U',
   'Midnight Clock': 'U',
@@ -258,6 +263,8 @@ export const MANA_CREATURES: Record<string, string> = {
   'Noble Hierarch': 'G/W/U',
   'Ignoble Hierarch': 'B/R/G',
   "Avacyn's Pilgrim": 'W',
+  // and 1 damage to us (its rule, card-rules/mana-sources.ts)
+  'Elves of Deep Shadow': 'B',
   // CHECK WHEN ANOTHER DECK PLAYS IT: its mana of any colour for legendary spells is not modelled ({C} only).
   'Delighted Halfling': 'C',
 };

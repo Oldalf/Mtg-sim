@@ -101,11 +101,16 @@ function entersTappedCondition(oracle: string): string | null {
   return null;
 }
 
-/** The colours that cost 1 life when the land taps for them ("GU"), or null if it is not a pain land. */
+/** The colours that cost 1 life when the land taps for them ("GU"), or null if it is not a pain land: "deals 1 damage
+ *  to you" after the mana, or "Pay 1 life" in its cost (the horizon lands, Spire of Industry). */
 function painLandColours(oracle: string): string | null {
   const pain =
     /\{T\}: Add ((?:\{[WUBRG]\}(?:,? or |, )?)+)\.[^.{]*deals 1 damage to you/i.exec(
       oracle,
-    );
-  return pain ? (pain[1].match(/[WUBRG]/g) ?? []).join('') : null;
+    ) ??
+    /\{T\}, Pay 1 life: Add ((?:\{[WUBRG]\}(?:,? or |, )?)+)\./i.exec(oracle);
+  if (pain) return (pain[1].match(/[WUBRG]/g) ?? []).join('');
+  if (/\{T\}, Pay 1 life: Add one mana of any color/i.test(oracle))
+    return 'WUBRG';
+  return null;
 }
