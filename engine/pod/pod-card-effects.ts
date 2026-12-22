@@ -353,6 +353,60 @@ export function destroySmallPermanents(
   return destroyed;
 }
 
+/** Show and Tell: each living opponent may put an artifact, creature, enchantment or land card from its hand onto the
+ *  battlefield. Its own deck chooses (permanentCardToPutFromHand: the card it values most on the battlefield). */
+export function eachOpponentPutsPermanentFromHand(
+  table: PodTable,
+  game: Game<unknown>,
+  sourceName: string,
+): number {
+  let count = 0;
+  for (const opponent of table.livingOpponents(table.playerOf(game))) {
+    const opponentGame = table.games[opponent];
+    const choices = opponentGame.hand.filter(
+      (card) =>
+        card.land !== null ||
+        card.isCreature ||
+        card.types.has('artifact') ||
+        card.types.has('enchantment'),
+    );
+    const chosen = choices.length
+      ? opponentGame.permanentCardToPutFromHand(choices)
+      : null;
+    if (!chosen) continue;
+    opponentGame.takeCard(chosen, 'hand');
+    opponentGame.enter(chosen, 'hand');
+    table.sayAs(
+      opponent,
+      `puts ${chosen.name} onto the battlefield (${sourceName})`,
+      'note',
+      [chosen.name],
+    );
+    count++;
+  }
+  return count;
+}
+
+/** Exhume: each living opponent puts the creature card it wants most from its graveyard onto the battlefield. */
+export function eachOpponentReanimates(
+  table: PodTable,
+  game: Game<unknown>,
+  sourceName: string,
+): number {
+  let count = 0;
+  for (const opponent of table.livingOpponents(table.playerOf(game))) {
+    const opponentGame = table.games[opponent];
+    const creature = opponentGame.bestCreatureInGraveyard();
+    if (!creature) continue;
+    opponentGame.reanimate(creature);
+    table.sayAs(opponent, `returns ${creature.name} (${sourceName})`, 'note', [
+      creature.name,
+    ]);
+    count++;
+  }
+  return count;
+}
+
 /** Opponent `slot` puts up to `count` cards from its hand onto the battlefield face down as 2/2 creatures (the ones
  *  it wants least). Returns how many. */
 export function manifestFromHand(

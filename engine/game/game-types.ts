@@ -454,6 +454,14 @@ export interface Arena {
   destroyTappedCreatures(game: Game<unknown>): number;
   /** Destroys every opponent's nonland permanent with at most this mana value (Culling Ritual). Returns how many. */
   destroySmallPermanents(game: Game<unknown>, maximumManaValue: number): number;
+  /** Each living opponent may put a permanent card (artifact, creature, enchantment or land) from its hand onto the
+   *  battlefield (Show and Tell); its own deck chooses which. Returns how many did. */
+  eachOpponentPutsPermanentFromHand(
+    game: Game<unknown>,
+    sourceName: string,
+  ): number;
+  /** Each living opponent puts a creature card from its graveyard onto the battlefield (Exhume). Returns how many. */
+  eachOpponentReanimates(game: Game<unknown>, sourceName: string): number;
   /** Opponent `slot` manifests up to `count` cards from its hand. Returns how many. */
   manifestFromHand(game: Game<unknown>, slot: number, count: number): number;
   /** Opponent `slot` exiles the top `count` cards of its library. */

@@ -590,6 +590,22 @@ export function hasCreatureType(card: CardDef, creatureType: string): boolean {
   return typeLine.includes(creatureType);
 }
 
+/** The creature types on the card's type line ("Legendary Creature — Human Wizard": Human, Wizard); a token copy
+ *  reads its own type line like hasCreatureType. */
+export function creatureTypesOf(card: CardDef): string[] {
+  const typeLine = card.isToken
+    ? card.name
+    : (COPY_TYPE_LINES.get(card) ?? cardDatabase()[card.name]?.type_line ?? '');
+  const subtypes = card.isToken ? typeLine : (typeLine.split('—')[1] ?? '');
+  return subtypes.split(/[\s/]+/).filter((word) => word.length > 0);
+}
+
+/** Do two creatures share a creature type? */
+export function sharesCreatureType(first: CardDef, second: CardDef): boolean {
+  const secondTypes = creatureTypesOf(second);
+  return creatureTypesOf(first).some((type) => secondTypes.includes(type));
+}
+
 /** Does the card say it attacks each combat if able ("This creature attacks...", "Ruric Thar attacks...")? */
 export function attacksEachCombat(card: CardDef): boolean {
   return card.oracle.split('\n').some((line) => {

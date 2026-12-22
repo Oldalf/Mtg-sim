@@ -378,6 +378,8 @@ export interface ReanimationSpell {
   minusOneCounter?: boolean;
   /** Reanimate: we lose life equal to its mana value. */
   loseLifeEqualToManaValue?: boolean;
+  /** Exhume: each other player puts a creature card from its graveyard onto the battlefield too. */
+  eachPlayer?: boolean;
   /** An Aura (Animate Dead, Necromancy): it reanimates when it enters, as a permanent. */
   isAura?: boolean;
 }
@@ -388,7 +390,7 @@ export const REANIMATION_SPELLS: Record<string, ReanimationSpell> = {
   Victimize: { count: 2, tapped: true }, // its sacrifice is in its card rule (creature-spells.ts)
   Reanimate: { count: 1, loseLifeEqualToManaValue: true },
   'Dread Return': { count: 1 },
-  Exhume: { count: 1 },
+  Exhume: { count: 1, eachPlayer: true },
   'Animate Dead': { count: 1, isAura: true },
   Necromancy: { count: 1, isAura: true },
   // CHECK WHEN ANOTHER DECK PLAYS IT: the +1/+1, the creature staying tapped (it doesn't untap unless we pay {1}{B}

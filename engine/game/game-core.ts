@@ -1830,6 +1830,51 @@ export abstract class GameCore<S = unknown> {
     return creature;
   }
 
+  /** Polymorph: reveals cards until a creature card and takes it out; the other cards revealed are shuffled into the
+   *  library (all of it is shuffled). Null if there is no creature card. */
+  revealUntilCreatureAndShuffleIn(): CardDef | null {
+    const index = this.library.findIndex((card) => card.isCreature);
+    const revealed = this.takeTopCardsOfLibrary(
+      index < 0 ? this.library.length : index,
+    );
+    const creature = index < 0 ? null : this.takeTopCardsOfLibrary(1)[0];
+    this.putCards(revealed, 'library');
+    this.shuffle();
+    return creature;
+  }
+
+  /** Doomsday's pile: the (up to five) cards to keep from `candidates` (our library and graveyard), the card to be
+   *  on top first. Anything not returned, or not a candidate, is ignored; a short pile is filled up in the default
+   *  order. Default: the five we value most, the most valuable on top. */
+  doomsdayPile(candidates: CardDef[]): CardDef[] {
+    return candidates
+      .slice()
+      .sort((first, second) => this.cardValue(second) - this.cardValue(first))
+      .slice(0, 5);
+  }
+
+  /** The creature of ours Polymorph (or Proteus Staff) targets, or null for none. Default: the creature we value
+   *  least on the battlefield (a cheap one), not a commander. */
+  creatureToPolymorph(): Permanent | null {
+    const creatures = this.creatures();
+    const others = creatures.filter(
+      (creature) => !this.commanderNames.includes(creature.card.name),
+    );
+    const candidates = others.length ? others : creatures;
+    return candidates.length
+      ? firstMin(candidates, (creature) => this.battlefieldValue(creature.card))
+      : null;
+  }
+
+  /** Which of the two top cards Scion of Halaster puts into the graveyard (the other stays on top, then we draw it).
+   *  Default: the one we'd rather discard. */
+  cardToPutInGraveyardWithScion(topTwoCards: [CardDef, CardDef]): CardDef {
+    const [topCard, secondCard] = topTwoCards;
+    return this.discardValue(topCard) < this.discardValue(secondCard)
+      ? topCard
+      : secondCard;
+  }
+
   /** Put a creature card from our graveyard onto the battlefield. */
   reanimate(
     card: CardDef,
@@ -2185,9 +2230,37 @@ export abstract class GameCore<S = unknown> {
   runBecameTappedTriggers(): void {
     while (this.tappedForManaWaiting.length) {
       const permanent = this.tappedForManaWaiting.shift()!;
-      if (this.battlefield.includes(permanent))
-        rulesOfPermanent(permanent)?.onBecomesTapped?.(this, permanent);
+      if (this.battlefield.includes(permanent)) this.becameTapped(permanent);
     }
+  }
+  /** A permanent of ours became tapped (an attack, a {T} cost, Springleaf Drum's cost, mana): its own "becomes
+   *  tapped" trigger, then our Backgrounds' for a commander creature (Haunted One). Every way of tapping calls it. */
+  becameTapped(permanent: Permanent): void {
+    rulesOfPermanent(permanent)?.onBecomesTapped?.(this, permanent);
+    if (!this.isCommanderCreature(permanent)) return;
+    for (const other of this.battlefield.slice())
+      rulesOfPermanent(other)?.onOurCommanderBecomesTapped?.(
+        this,
+        other,
+        permanent,
+      );
+  }
+  /** Does tapping this permanent run a trigger (becameTapped)? A mana payment then waits to run it. */
+  hasBecomesTappedTrigger(permanent: Permanent): boolean {
+    if (rulesOfPermanent(permanent)?.onBecomesTapped) return true;
+    return (
+      this.isCommanderCreature(permanent) &&
+      this.battlefield.some(
+        (other) => rulesOfPermanent(other)?.onOurCommanderBecomesTapped,
+      )
+    );
+  }
+  /** Is it a creature that is one of our commanders? */
+  isCommanderCreature(permanent: Permanent): boolean {
+    return (
+      this.isCreatureNow(permanent) &&
+      this.commanderNames.includes(permanent.card.name)
+    );
   }
   /** The land of ours that earthbend makes a creature (Badgermole Cub), or null for none. Default: the untapped
    *  land that makes the most mana, not already a creature. */
@@ -3782,6 +3855,7 @@ export abstract class GameCore<S = unknown> {
     deathTriggerOfCommonCard(this, permanent);
     if (permanent.card.isCreature) drawWhenCreatureDies(this, permanent);
     this.returnWithPersist(permanent);
+    this.returnWithUndying(permanent);
   }
   /** Extra power / toughness from static effects (e.g. +1/+1 per creature card in the graveyard). */
   powerBonus(permanent: Permanent): number {
@@ -4232,6 +4306,16 @@ export abstract class GameCore<S = unknown> {
   podDestroySmallPermanents(_maximumManaValue: number): number {
     return 0;
   }
+  /** Each opponent may put a permanent card from its hand onto the battlefield (a pod only: Show and Tell). Returns how
+   *  many did. A goldfish opponent has no hand. */
+  podEachOpponentPutsPermanentFromHand(_sourceName: string): number {
+    return 0;
+  }
+  /** Each opponent puts a creature card from its graveyard onto the battlefield (a pod only: Exhume). Returns how many.
+   *  A goldfish opponent has no graveyard. */
+  podEachOpponentReanimates(_sourceName: string): number {
+    return 0;
+  }
   /** Which card Rishkar's Expertise casts for free: by default the one we value most. */
   spellToCastForFree(choices: CardDef[]): CardDef {
     return firstMax(choices, (card) =>
@@ -4349,6 +4433,18 @@ export abstract class GameCore<S = unknown> {
       return;
     const returned = this.reanimate(permanent.card);
     this.addCounters(returned, -1);
+  }
+  /** Undying (printed, or given until end of turn: Haunted One): a creature that died with no +1/+1 counter on it
+   *  comes back with one. */
+  returnWithUndying(permanent: Permanent): void {
+    if (
+      permanent.token ||
+      !this.hasOwnKeyword(permanent, 'undying') ||
+      permanent.counters > 0 ||
+      !this.graveyard.includes(permanent.card)
+    )
+      return;
+    this.addCounters(this.reanimate(permanent.card), 1);
   }
   /** The permanent card a card lets us put from hand onto the battlefield (Kodama of the East Tree), or null. Default:
    *  the nonland card we want most on the battlefield, else a land. */

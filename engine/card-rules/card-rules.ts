@@ -63,6 +63,8 @@ import { COPIES } from './copies';
 import { AURAS_AND_EQUIPMENT } from './auras-and-equipment';
 import { ALTERNATE_WINS } from './alternate-wins';
 import { CAST_TRIGGERS } from './cast-triggers';
+import { CHEAT_INTO_PLAY } from './cheat-into-play';
+import { DOOMSDAY } from './doomsday';
 import { FREE_CASTS } from './free-casts';
 import { ETALI_AND_FOOD_CHAIN } from './etali-and-food-chain';
 import { DUALCASTER_AND_CLONE_SPELLS } from './dualcaster-and-clone-spells';
@@ -607,6 +609,13 @@ export interface CardRules {
    *  goldfish game, and when a committed payment tapped it for mana: then once the card paid for has left our hand
    *  (GameCore.runBecameTappedTriggers), so a loot can't discard it. */
   onBecomesTapped?(game: GameCore, permanent: Permanent): void;
+  /** A Background: one of our commander creatures became tapped (Haunted One's trigger, given to our commanders).
+   *  `commander` is the one that became tapped. GameCore.becameTapped runs it. */
+  onOurCommanderBecomesTapped?(
+    game: GameCore,
+    permanent: Permanent,
+    commander: Permanent,
+  ): void;
   /** On the battlefield: another nonland permanent of ours was tapped for mana and made `produced` (by mana type);
    *  the extra mana it adds (Kinnan, Badgermole Cub). GameCore.tap runs it. */
   onOurPermanentTappedForMana?(
@@ -727,6 +736,8 @@ for (const rules of [
   ...COPIES,
   ...ALTERNATE_WINS,
   ...CAST_TRIGGERS,
+  ...CHEAT_INTO_PLAY,
+  ...DOOMSDAY,
   ...FREE_CASTS,
   ...ETALI_AND_FOOD_CHAIN,
   ...DUALCASTER_AND_CLONE_SPELLS,
@@ -1242,6 +1253,7 @@ export function hasStaticEffect(card: CardDef): boolean {
       rules.onLandTappedForMana !== undefined ||
       rules.onTappedForMana !== undefined ||
       rules.onBecomesTapped !== undefined ||
+      rules.onOurCommanderBecomesTapped !== undefined ||
       rules.onOurPermanentTappedForMana !== undefined ||
       rules.grantsManaAbility !== undefined ||
       rules.opponentLifeLossMultiplier !== undefined ||

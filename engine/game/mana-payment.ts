@@ -692,17 +692,18 @@ export function payCost(
   const untappedWithSideEffect = game.battlefield.filter((permanent) => {
     const rules = rulesOf(permanent.card);
     return (
-      !permanent.tapped && (rules?.onTappedForMana || rules?.onBecomesTapped)
+      !permanent.tapped &&
+      (rules?.onTappedForMana || game.hasBecomesTappedTrigger(permanent))
     );
   });
   if (!payExpendableManaLast(game, cost, isInstantOrSorcery, true))
     return false;
   for (const source of untappedWithSideEffect) {
     if (!source.tapped) continue;
-    const rules = rulesOf(source.card)!;
-    rules.onTappedForMana?.(game, source);
+    rulesOf(source.card)!.onTappedForMana?.(game, source);
     // (Gran-Gran's loot waits until the card paid for has left our hand)
-    if (rules.onBecomesTapped) game.tappedForManaWaiting.push(source);
+    if (game.hasBecomesTappedTrigger(source))
+      game.tappedForManaWaiting.push(source);
   }
   return true;
 }

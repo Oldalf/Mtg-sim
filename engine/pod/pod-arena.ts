@@ -41,6 +41,8 @@ import {
   destroyTappedCreatures,
   damagePermanents,
   manifestFromHand,
+  eachOpponentPutsPermanentFromHand,
+  eachOpponentReanimates,
   exileTopCards,
   exileUntilNonland,
   isInExileOf,
@@ -234,6 +236,12 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         destroySmallPermanents(table, game, maximumManaValue),
       ),
+    eachOpponentPutsPermanentFromHand: (game, sourceName) =>
+      table.runOffTurn(() =>
+        eachOpponentPutsPermanentFromHand(table, game, sourceName),
+      ),
+    eachOpponentReanimates: (game, sourceName) =>
+      table.runOffTurn(() => eachOpponentReanimates(table, game, sourceName)),
     manifestFromHand: (game, slot, count) =>
       table.runOffTurn(() => manifestFromHand(table, game, slot, count)),
     exileTopCards: (game, slot, count) =>

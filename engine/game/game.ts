@@ -374,6 +374,16 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       ? this.arena!.destroySmallPermanents(this, maximumManaValue)
       : 0;
   }
+  override podEachOpponentPutsPermanentFromHand(sourceName: string): number {
+    return this.inArena()
+      ? this.arena!.eachOpponentPutsPermanentFromHand(this, sourceName)
+      : 0;
+  }
+  override podEachOpponentReanimates(sourceName: string): number {
+    return this.inArena()
+      ? this.arena!.eachOpponentReanimates(this, sourceName)
+      : 0;
+  }
   override podDamagePermanents(
     count: number,
     damage: number,

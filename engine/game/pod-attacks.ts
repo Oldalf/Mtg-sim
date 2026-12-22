@@ -381,8 +381,10 @@ export function attackInPod(
     if (
       !game.hasOwnKeyword(permanent, 'vigilance') &&
       !game.ourCreaturesHave('vigilance')
-    )
+    ) {
       permanent.tapped = true;
+      game.becameTapped(permanent);
+    }
   addFirebendingMana(game, sent);
   declareAttacking(sent);
   const joined = game.onAttack(sent);

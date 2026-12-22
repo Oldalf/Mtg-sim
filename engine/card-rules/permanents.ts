@@ -225,25 +225,48 @@ export const PERMANENTS: CardRules[] = [
   },
   {
     names: ['Scion of Halaster'],
-    // Our commander creatures have: the first draw each turn looks at the top two, any number go to the graveyard.
-    // The one we want less goes to the graveyard, the other back on top.
+    // Our commander creatures have: the first draw each turn looks at the top two cards, one goes to the graveyard and
+    // the other stays on top (then we draw it). Which one goes is the deck's choice (cardToPutInGraveyardWithScion:
+    // a Doomsday pile keeps its order). With one card left it goes to the graveyard (and the draw finds nothing).
     beforeFirstDrawEachTurn(game) {
-      const hasCommanderCreatureOut = game.battlefield.some(
-        (permanent) =>
-          permanent.card.isCreature &&
-          game.commanderNames.includes(permanent.card.name),
-      );
-      if (!hasCommanderCreatureOut || game.library.length < 2) return;
+      if (
+        !game.library.length ||
+        !game.battlefield.some((permanent) =>
+          game.isCommanderCreature(permanent),
+        )
+      )
+        return;
       const [topCard, secondCard] = game.library;
-      const worse =
-        game.discardValue(topCard) < game.discardValue(secondCard)
+      const binned =
+        secondCard === undefined
           ? topCard
-          : secondCard;
-      const keep = worse === topCard ? secondCard : topCard;
+          : game.cardToPutInGraveyardWithScion([topCard, secondCard]);
+      const kept = binned === topCard ? secondCard : topCard;
       game.takeTopCardsOfLibrary(2);
-      game.putCardsOnTopOfLibrary([keep]);
-      game.toGraveyard(worse);
-      game.say(`Scion: ${worse.name} -> graveyard`);
+      if (kept) game.putCardsOnTopOfLibrary([kept]);
+      game.toGraveyard(binned, true);
+      game.say(`Scion: ${binned.name} -> graveyard`);
+    },
+  },
+  {
+    // Commander creatures we own: "whenever this creature becomes tapped, it and other creatures we control that share
+    // a creature type with it each get +2/+0 and gain undying until end of turn". GameCore.becameTapped runs it for an
+    // attack, a {T} cost, Springleaf Drum's cost (call game.becameTapped(creature) when a cost taps one) and mana.
+    names: ['Haunted One'],
+    onOurCommanderBecomesTapped(game, _background, commander) {
+      for (const creature of game.creatures())
+        if (
+          creature === commander ||
+          C.sharesCreatureType(creature.card, commander.card)
+        ) {
+          game.giveUntilEndOfTurn(creature, {
+            power: 2,
+            keywords: ['undying'],
+          });
+        }
+      game.say(
+        `Haunted One: ${commander.card.name}'s types get +2/+0 and undying`,
+      );
     },
   },
   {
