@@ -35,6 +35,10 @@ const TARGET_VALUE = 1000;
 const BACKUP_TARGET_VALUE = 900;
 const TARGET_DISCARD_VALUE = 0;
 const BACKUP_DISCARD_VALUE = 5;
+/** What the planner's position score gives for each step of the plan (one held combo piece is 60). */
+const GRISELBRAND_OUT_VALUE = 150;
+const GRISELBRAND_BINNED_VALUE = 70;
+const REANIMATION_SPELL_WITH_BINNED_TARGET_VALUE = 50;
 
 export class GaleScionReanimatorGame extends CedhGaleGame {
   override readonly keepRule: MulliganRule = SCION_REANIMATOR_MULLIGAN;
@@ -94,6 +98,22 @@ export class GaleScionReanimatorGame extends CedhGaleGame {
     return targets.length
       ? firstMax(targets, (card) => this.reanimationValue(card))
       : null;
+  }
+
+  // ================================================================ the planner's score
+  /** The shared score, plus the plan's progress: Griselbrand out, or binned with a reanimation spell to bring it back
+   *  (without this the planner prefers Gale over a one-mana Entomb). */
+  override positionValue(): number {
+    let value = super.positionValue();
+    if (this.isOnBattlefield(GRISELBRAND)) return value + GRISELBRAND_OUT_VALUE;
+    if (!this.graveyard.some((card) => card.name === GRISELBRAND)) return value;
+    value += GRISELBRAND_BINNED_VALUE;
+    const hasReanimationSpell = this.hand.some((card) =>
+      REANIMATION_SPELL_NAMES.includes(card.name),
+    );
+    return hasReanimationSpell
+      ? value + REANIMATION_SPELL_WITH_BINNED_TARGET_VALUE
+      : value;
   }
 
   // ================================================================ Griselbrand's draw

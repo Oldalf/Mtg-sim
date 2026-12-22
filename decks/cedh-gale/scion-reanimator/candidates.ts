@@ -11,11 +11,20 @@ import {
   LOOTING_FILLERS,
   PERSIST,
   REANIMATION_SPELL_NAMES,
+  TUTORS_FOR_ANY_CARD,
 } from './cards';
+import {
+  COMBO_SCORE,
+  THASSAS_ORACLE,
+} from '../../../engine/game/oracle-combo-deck';
+import { GRISELBRAND_LIFE_COST } from '../../../engine/card-rules/black-creatures';
+import { LABORATORY_MANIAC } from '../shared/cards';
 import type { GaleScionReanimatorGame } from './game';
 
 /** Below the win line (100), above every shared hand candidate (a tutor for a missing piece is 85). */
 const GRISELBRAND_DRAW_SCORE = 95;
+/** A tutor that can take Thassa's Oracle comes before another draw: it ends up in the next seven. */
+const TUTOR_BEFORE_DRAW_SCORE = 96;
 const FILLER_SCORE = 88;
 const CAREFUL_STUDY_WITH_GRISELBRAND_IN_HAND_SCORE = 90;
 const CAREFUL_STUDY_SCORE = 60;
@@ -45,6 +54,8 @@ export function buildReanimatorCandidates(
     !isOpponentsEndStep || mayCastWithFlash(game, card);
   return [
     ...griselbrandDrawCandidates(game),
+    ...tutorForOracleBeforeDrawCandidates(game, isCastNow),
+    ...maniacWithGriselbrandCandidates(game),
     ...reanimationCandidates(game, isCastNow),
     ...fillerCandidates(game, isCastNow),
   ];
@@ -87,6 +98,49 @@ function griselbrandDrawCandidates(game: GaleScionReanimatorGame): Candidate[] {
       isInstantOrSorcery: true,
       isPaidInItsAction: true,
       action: () => drawWithGriselbrandAsOftenAsChosen(game, griselbrand) > 0,
+    },
+  ];
+}
+
+/** With Griselbrand out and Oracle still missing: a tutor that finds any card, cast first (to the top or the hand),
+ *  so the next draw of seven holds it. */
+function tutorForOracleBeforeDrawCandidates(
+  game: GaleScionReanimatorGame,
+  isCastNow: (card: CardDef) => boolean,
+): Candidate[] {
+  if (!game.isOnBattlefield(GRISELBRAND) || !game.isGriselbrandDrawWanted())
+    return [];
+  const isOracleFound =
+    game.hasOracle() || game.library[0]?.name === THASSAS_ORACLE;
+  if (isOracleFound) return [];
+  return distinctInHand(game, TUTORS_FOR_ANY_CARD, isCastNow).map((card) =>
+    castCandidate(game, card, TUTOR_BEFORE_DRAW_SCORE),
+  );
+}
+
+/** The win without Thassa's Oracle: Laboratory Maniac, a library exiler, then Griselbrand's draw from the empty
+ *  library (the engine turns that draw into the win). */
+function maniacWithGriselbrandCandidates(
+  game: GaleScionReanimatorGame,
+): Candidate[] {
+  const griselbrand = game.findPermanent(GRISELBRAND);
+  const maniac = game.hand.find((card) => card.name === LABORATORY_MANIAC);
+  const exiler = game.libraryExilerInHand();
+  const canDraw = game.myLife > GRISELBRAND_LIFE_COST;
+  if (!griselbrand || !maniac || !exiler || !canDraw) return [];
+  if (!game.isWinAllowedNow()) return [];
+  return [
+    {
+      score: COMBO_SCORE,
+      cost: game.effectiveCost(maniac).plus(game.effectiveCost(exiler)),
+      isInstantOrSorcery: false,
+      isPaidInItsAction: true,
+      action: () =>
+        game.castPermanent(maniac) &&
+        // (a countered Maniac must not be followed by the exiler: we would lose to our own draw)
+        game.isOnBattlefield(LABORATORY_MANIAC) &&
+        game.castInstantOrSorcery(exiler) &&
+        game.activateAbility(griselbrand, 'draw seven'),
     },
   ];
 }

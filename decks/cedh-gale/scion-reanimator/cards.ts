@@ -8,7 +8,7 @@ export const EXHUME = 'Exhume';
 export const PERSIST = 'Persist';
 
 /** Cards that put a creature card from the library into the graveyard (cast while Griselbrand is not there). */
-export const GRAVEYARD_FILLERS = ['Entomb', 'Buried Alive'];
+export const GRAVEYARD_FILLERS = ['Entomb', 'Buried Alive', 'Final Parting'];
 /** Cards that bin Griselbrand from the hand or library at random: cast when nothing better is there. */
 export const LOOTING_FILLERS = ['Careful Study'];
 /** The reanimation spells that put Griselbrand back, the Auras included. Exhume gives every opponent a creature. */
@@ -21,6 +21,13 @@ export const REANIMATION_SPELL_NAMES = [
   'Shallow Grave',
   EXHUME,
   PERSIST,
+];
+
+/** Tutors that can take Thassa's Oracle (Mystical Tutor and Muddle the Mixture only find instants and sorceries). */
+export const TUTORS_FOR_ANY_CARD = [
+  'Demonic Tutor',
+  'Vampiric Tutor',
+  'Imperial Seal',
 ];
 
 /** The reanimation spells to tutor for, best first (the others are drawn). */
