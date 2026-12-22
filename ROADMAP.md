@@ -122,7 +122,7 @@ The split to aim for:
 
 Steps, one at a time, each leaving results IDENTICAL (`--regress check`):
 
-1. Write down every line the decks have today and what they have in common. No code.
+1. Write down every line the decks have today and what they have in common. No code. Done 2026-12-22: `COMBO_LINES.md`.
 2. Move the simplest ones first (Etali's Food Chain, Brigid's untappers).
 3. Add "missing piece" and "how close" on top, and replace Sisay's `soultrader-line.ts` with it. This changes how Sisay plays, so it is measured, not IDENTICAL.
 4. Sisay's board search (`loops.ts` tries what the board can do instead of naming combos) moves last, if another deck needs it.
