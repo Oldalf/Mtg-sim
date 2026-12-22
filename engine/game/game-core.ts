@@ -1613,7 +1613,7 @@ export abstract class GameCore<S = unknown> {
    *  left our hand, as for a permanent tapped for mana. */
   tapAsCost(permanent: Permanent): void {
     permanent.tapped = true;
-    if (rulesOfPermanent(permanent)?.onBecomesTapped)
+    if (this.hasBecomesTappedTrigger(permanent))
       this.tappedForManaWaiting.push(permanent);
   }
 

@@ -7,6 +7,7 @@ import * as C from '../cards/cards';
 import { resolveReanimationSpell } from '../game/reanimation';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from '../pod/pod';
+import { Cost } from '../cards/cards';
 import { rulesOf } from './card-rules';
 import { newGame, putOnBattlefield } from './merged-cards.test';
 
@@ -91,6 +92,22 @@ export function runCheatIntoPlayTests(allDecks: Record<string, Deck>): boolean {
         names(game.library).includes('Baral, Chief of Compliance'),
       ],
       [true, true, true],
+    );
+  }
+  {
+    // Springleaf Drum's cost taps a summoning-sick Gale: that also runs Haunted One's trigger
+    const game = newGame(allDecks);
+    game.commanderNames = [GALE];
+    putOnBattlefield(game, 'Haunted One');
+    putOnBattlefield(game, 'Springleaf Drum');
+    const gale = putOnBattlefield(game, GALE);
+    gale.sick = true;
+    game.pay(Cost.parse('{U}'));
+    game.runBecameTappedTriggers();
+    check(
+      'Haunted One: Springleaf Drum tapping Gale for its cost gives Gale undying',
+      [gale.tapped, game.hasOwnKeyword(gale, 'undying')],
+      [true, true],
     );
   }
   {
