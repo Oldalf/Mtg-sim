@@ -389,6 +389,20 @@ export const DRAW_SPELLS: CardRules[] = [
     },
   },
   {
+    // Proliferate X times: each opponent that has poison counters gets X more, and so does each of our permanents with
+    // +1/+1 counters (X is the cast's X). CHECK WHEN ANOTHER DECK PLAYS IT: other counters (loyalty, charge) and
+    // opponents' counters in a pod aren't proliferated.
+    names: ['Expansion Algorithm'],
+    resolve(game, _spell, howCast) {
+      const times = xValueOf(howCast);
+      for (let slot = 0; slot < game.poison.length; slot++)
+        if (game.poison[slot] > 0 && game.life[slot] > 0)
+          game.giveOpponentPoison(slot, times);
+      for (const permanent of game.battlefield)
+        if (permanent.counters > 0) game.addCounters(permanent, times);
+    },
+  },
+  {
     names: ['Pull from Tomorrow'],
     resolve(game, _spell, howCast) {
       game.draw(xValueOf(howCast));

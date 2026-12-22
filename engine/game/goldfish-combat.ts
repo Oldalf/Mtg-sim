@@ -86,7 +86,7 @@ export function playGoldfishCombat(game: GameCore): void {
   game.attacked = true;
   for (const otherPermanent of best) {
     otherPermanent.tapped = true;
-    rulesOf(otherPermanent.card)?.onBecomesTapped?.(game, otherPermanent);
+    game.becameTapped(otherPermanent);
   }
   addFirebendingMana(game, best);
   declareAttacking(best);
@@ -251,7 +251,7 @@ function playCombatWithBlockersPerOpponent(
   game.attacked = true;
   for (const attacker of best) {
     attacker.tapped = true;
-    rulesOf(attacker.card)?.onBecomesTapped?.(game, attacker);
+    game.becameTapped(attacker);
   }
   addFirebendingMana(game, best);
   declareAttacking(best);

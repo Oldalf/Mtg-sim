@@ -116,8 +116,7 @@ export function activateAbility(
   }
   if (ability.isExhaust) permanent.hasUsedExhaustAbility = true;
   game.runBecameTappedTriggers();
-  if (ability.tapsIt)
-    rulesOfPermanent(permanent)?.onBecomesTapped?.(game, permanent);
+  if (ability.tapsIt) game.becameTapped(permanent);
   if (ability.loyalty !== undefined) {
     permanent.loyaltyAbilityTurn = game.turn;
     permanent.loyalty = (permanent.loyalty ?? 0) + ability.loyalty;

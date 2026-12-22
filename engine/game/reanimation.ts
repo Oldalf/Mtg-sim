@@ -13,7 +13,7 @@ export function resolveReanimationSpell(
 ): boolean {
   const spellInfo = REANIMATION_SPELLS[spell.name];
   if (!spellInfo || spellInfo.isAura) return false;
-  reanimateFromGraveyard(game, spellInfo);
+  reanimateFromGraveyard(game, spellInfo, spell.name);
   return true;
 }
 
@@ -21,12 +21,13 @@ export function resolveReanimationSpell(
  *  the creature leaves is not modelled). */
 export function reanimateAsAuraEnters(game: GameCore, aura: CardDef): void {
   const spellInfo = REANIMATION_SPELLS[aura.name];
-  if (spellInfo?.isAura) reanimateFromGraveyard(game, spellInfo);
+  if (spellInfo?.isAura) reanimateFromGraveyard(game, spellInfo, aura.name);
 }
 
 function reanimateFromGraveyard(
   game: GameCore,
   spellInfo: ReanimationSpell,
+  spellName: string,
 ): void {
   const isAllowed = (card: CardDef) =>
     (spellInfo.maxManaValue === undefined ||
@@ -44,6 +45,7 @@ function reanimateFromGraveyard(
     game.reanimateFromOtherGraveyards();
     return;
   }
+  if (spellInfo.eachPlayer) game.podEachOpponentReanimates(spellName);
   for (let i = 0; i < spellInfo.count; i++) {
     const creature = game.bestCreatureInGraveyard(isAllowed);
     if (!creature) continue;
