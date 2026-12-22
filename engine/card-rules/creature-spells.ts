@@ -169,8 +169,11 @@ export const CREATURE_SPELLS: CardRules[] = [
         power: Math.ceil(game.power(target) / 2),
         toughness: Math.ceil(game.toughness(target) / 2),
       });
-      game.dies(target);
-      game.createTokens(copy, 2);
+      // (the spell is still on the stack: the copies' enter triggers wait until it is in the graveyard)
+      game.afterSpellResolves.push(() => {
+        game.dies(target);
+        game.createTokens(copy, 2);
+      });
     },
   },
 ];

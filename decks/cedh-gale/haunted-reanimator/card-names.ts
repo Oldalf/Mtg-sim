@@ -1,0 +1,37 @@
+/** Card names of the Haunted One deck: the Wizard engine, the reanimator part and the Archaeomancer loop. */
+export const HAUNTED_ONE = 'Haunted One';
+export const SPELLSEEKER = 'Spellseeker';
+export const ARCHAEOMANCER = 'Archaeomancer';
+export const SAW_IN_HALF = 'Saw in Half';
+export const CULLING_THE_WEAK = 'Culling the Weak';
+export const BRAIN_FREEZE = 'Brain Freeze';
+export const ENTOMB = 'Entomb';
+export const SPRINGLEAF_DRUM = 'Springleaf Drum';
+export const BARAL = 'Baral, Chief of Compliance';
+export const SCHOLAR_OF_THE_AGES = 'Scholar of the Ages';
+export const GRISELBRAND = 'Griselbrand';
+
+/** Spells that bring a creature back from the graveyard (the deck picks which creature: reanimationValue). */
+export const REANIMATION_SPELLS = ['Reanimate', 'Animate Dead', 'Persist'];
+
+/** Creatures worth reanimating, best first: they find or return spells when they enter. */
+export const REANIMATION_TARGETS = [
+  SCHOLAR_OF_THE_AGES,
+  SPELLSEEKER,
+  ARCHAEOMANCER,
+  GRISELBRAND,
+];
+
+export const HAUNTED_ONE_KNOWN_CARDS = [
+  HAUNTED_ONE,
+  SPELLSEEKER,
+  ARCHAEOMANCER,
+  SAW_IN_HALF,
+  CULLING_THE_WEAK,
+  ENTOMB,
+  SPRINGLEAF_DRUM,
+  BARAL,
+  SCHOLAR_OF_THE_AGES,
+  GRISELBRAND,
+  ...REANIMATION_SPELLS,
+];

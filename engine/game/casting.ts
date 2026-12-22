@@ -103,6 +103,7 @@ export function castAndResolveInstantOrSorcery(
   if (card.keywords.has('epic')) startEpic(game, card);
   if (buybackCost) {
     game.putCard(card, 'hand');
+    game.runAfterSpellResolves();
     return true;
   }
   if (fromZone === 'hand' && card.keywords.has('rebound')) {
@@ -117,6 +118,7 @@ export function castAndResolveInstantOrSorcery(
         : 'graveyard',
     );
   shuffleBackIntoLibrary(game, card);
+  game.runAfterSpellResolves();
   return true;
 }
 

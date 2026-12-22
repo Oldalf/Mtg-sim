@@ -1,0 +1,157 @@
+/** Tests of the Haunted One deck's lines (npm run sim -- gale-haunted-reanimator --test). */
+import * as C from '../../../../engine/cards/cards';
+import { Permanent } from '../../../../engine/game/game-types';
+import { Rng } from '../../../../engine/util/rng';
+import { GALE_CONFIG } from '../../shared/config';
+import { GALE } from '../../shared/cards';
+import { playArchaeomancerLoop } from '../archaeomancer-loop';
+import { GaleHauntedReanimatorGame } from '../game';
+
+const LANDS = ['Underground Sea', 'Island', 'Swamp', 'Watery Grave'];
+
+function board(
+  hand: string[],
+  battlefield: string[] = [],
+  graveyard: string[] = [],
+  library: string[] = [],
+): GaleHauntedReanimatorGame {
+  const libraryCards = [...library, ...new Array(40).fill('Island')];
+  const game = new GaleHauntedReanimatorGame([GALE], libraryCards, new Rng(1), {
+    ...GALE_CONFIG,
+  });
+  game.startTurn();
+  game.turn = 6;
+  game.mayHaveStaticEffects = true;
+  for (const name of [...LANDS, ...battlefield]) {
+    const card = C.get(name);
+    const permanent = new Permanent(card, card.land);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = hand.map((name) => C.get(name));
+  game.graveyard = graveyard.map((name) => C.get(name));
+  game.opponentLibrarySizes = [30, 30, 30];
+  return game;
+}
+
+export function runHauntedReanimatorTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+
+  {
+    const game = board(
+      ['Entomb', 'Demonic Consultation', 'Reanimate'],
+      [],
+      [],
+      ["Thassa's Oracle"],
+    );
+    game.myLife = 40;
+    game.castInstantOrSorcery(game.hand.find((c) => c.name === 'Entomb')!);
+    check(
+      "Entomb puts Thassa's Oracle in the graveyard when Reanimate is in hand",
+      game.graveyard.some((card) => card.name === "Thassa's Oracle"),
+      true,
+    );
+    const lines = game.candidates(false).filter((line) => line.score === 100);
+    check(
+      'then Consultation + Reanimate is a win line',
+      lines.length > 0,
+      true,
+    );
+    lines[0]?.action();
+    check('and it wins', game.hasWon(), true);
+  }
+  {
+    const game = board(
+      ['Entomb', 'Reanimate'],
+      [],
+      [],
+      ["Thassa's Oracle", 'Scholar of the Ages'],
+    );
+    game.myLife = 40;
+    check(
+      'Entomb with no exiler: the candidate is offered (a creature to reanimate comes first)',
+      game.candidates(false).some((line) => line.score === 72),
+      true,
+    );
+  }
+  {
+    const game = board(
+      ['Reanimate'],
+      [],
+      ['Scholar of the Ages', 'Ponder', 'Saw in Half'],
+    );
+    game.myLife = 40;
+    const candidate = game.candidates(false).find((line) => line.score === 66);
+    candidate?.action();
+    check(
+      'Reanimate brings back Scholar of the Ages, which returns two spells',
+      [
+        game.isOnBattlefield('Scholar of the Ages'),
+        game.hand.map((card) => card.name).sort(),
+      ],
+      [true, ['Ponder', 'Saw in Half']],
+    );
+  }
+  {
+    const game = board(
+      ['Saw in Half'],
+      [GALE, 'Haunted One', 'Springleaf Drum', 'Spellseeker'],
+      [],
+      ['Demonic Consultation', 'Dark Ritual', 'Entomb', 'Cabal Ritual'],
+    );
+    game.battlefield.find((p) => p.card.name === GALE)!.sick = false;
+    game.myLife = 40;
+    const candidate = game.candidates(false).find((line) => line.score === 58);
+    check(
+      'Saw in Half on a Spellseeker is offered with Gale and the Drum',
+      !!candidate,
+      true,
+    );
+    candidate?.action();
+    const spellseekers = game.battlefield.filter(
+      (p) => p.card.name === 'Spellseeker',
+    );
+    check(
+      'Saw in Half on an undying Spellseeker: the card returns and the two tokens enter (3 on the battlefield)',
+      spellseekers.length,
+      3,
+    );
+    check('and three tutors found cards', game.hand.length, 3);
+  }
+  {
+    const game = board(
+      ['Saw in Half', 'Culling the Weak', 'Brain Freeze'],
+      ['Archaeomancer', 'Baral, Chief of Compliance', 'Sol Ring'],
+      [],
+    );
+    game.myLife = 40;
+    game.opponentLibrarySizes = [60, 60, 60];
+    const worked = playArchaeomancerLoop(game);
+    check(
+      'the Archaeomancer loop mills every opponent with Brain Freeze',
+      [worked, game.hasWon()],
+      [true, true],
+    );
+  }
+  {
+    const game = board(
+      ['Culling the Weak'],
+      ['Archaeomancer', 'Archaeomancer'],
+    );
+    game.battlefield.filter((p) => p.card.name === 'Archaeomancer')[1].token =
+      true;
+    check(
+      'Culling the Weak sacrifices the token copy, not the Archaeomancer card',
+      game.creatureToSacrificeForSpell(C.get('Culling the Weak'))?.token,
+      true,
+    );
+  }
+  return allPassed;
+}
