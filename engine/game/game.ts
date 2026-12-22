@@ -644,9 +644,13 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     const castThisTurn = this.spellNamesCastThisTurn();
     return {
       ...win,
-      spells: win.perms.filter(
-        (name) => castThisTurn.includes(name) || win.spells.includes(name),
-      ),
+      // the pieces cast this turn, and every spell cast during the win (Saw in Half is not a piece that stays out)
+      spells: [
+        ...win.perms.filter(
+          (name) => castThisTurn.includes(name) || win.spells.includes(name),
+        ),
+        ...win.spells.filter((name) => !win.perms.includes(name)),
+      ],
       backup: this.counterspellsWeCanCast().length,
     };
   }

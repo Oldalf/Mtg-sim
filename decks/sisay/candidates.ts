@@ -60,6 +60,7 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
   [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
 };
 const CROP_ROTATION = 'Crop Rotation';
+const COLOSSAL_SKYTURTLE = 'Colossal Skyturtle';
 /** Just below Sisay herself and the loops. */
 const SPEAKER_FOR_SOULTRADER_SCORE = 93;
 /** A legend that lets Sisay find more: above most creatures, below her search. */
@@ -115,6 +116,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       );
       continue;
     }
+    if (card.name === COLOSSAL_SKYTURTLE) addSkyturtleChannel(game, card, add);
     if (!mayCastPermanent(game, card)) continue;
     if (card.name === WAN_SHI_TONG) {
       // In a pod it is held for an opponent's search (castWanShiTongInResponseToSearch) or the end step.
@@ -137,6 +139,22 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
     );
   }
   return candidates;
+}
+
+/** Colossal Skyturtle's channel ({2}{G}, discard it): our best graveyard card back to hand, when that card is worth
+ *  more than casting the Turtle. */
+function addSkyturtleChannel(
+  game: SisayGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const best = game.cardToReturnToHand(game.graveyard);
+  if (!best) return;
+  const returnValue = game.returnToHandValue(best);
+  if (returnValue <= permanentScore(game, card)) return;
+  add(returnValue, Cost.parse('{2}{G}'), false, () =>
+    game.activateFromHand(card, 'return from graveyard'),
+  );
 }
 
 /** Wan Shi Tong is cast with the largest X we can pay, at least the X that draws a card. */
