@@ -191,12 +191,15 @@ function filesChangedSinceMain() {
     .filter(Boolean);
 }
 
-/** Is the file part of the shared simulator, or under decks/ but in no deck's folder? */
+/** Is the file part of the shared simulator, or code under decks/ in no deck's folder (decks/index.ts, code
+ *  that several nested decks share)? */
 function isSharedSimulatorFile(file) {
   if (SHARED_SIMULATOR_PATHS.some((shared) => file.startsWith(shared)))
     return true;
-  const [topFolder, deckFolder, fileInDeck] = file.split('/');
-  return topFolder === 'decks' && fileInDeck === undefined && deckFolder !== '';
+  const isInADeckFolder = Object.values(DECK_FOLDERS).some((folder) =>
+    file.startsWith(folder),
+  );
+  return file.startsWith('decks/') && !isInADeckFolder && file.endsWith('.ts');
 }
 
 /** The simulations the change needs: the decks whose regress check and --test it needs, the pod run, and the
@@ -214,7 +217,7 @@ function chooseSimulationChecks(changedFiles) {
   const isDeckChanged = (deck) =>
     changedFiles.some(
       (file) =>
-        file.startsWith(`decks/${deck}/`) ||
+        file.startsWith(DECK_FOLDERS[deck]) ||
         file === `regress_baseline/${deck}.json`,
     );
   const isAnyDeckChanged = DECKS_WITH_TESTS.some(isDeckChanged);
@@ -340,8 +343,11 @@ if (build.exitCode !== 0) {
   console.log('\nVERIFY BAD (the build failed)');
   process.exit(1);
 }
-const { withBaseline: DECKS_WITH_BASELINE, all: DECKS_WITH_TESTS } =
-  listDecks();
+const {
+  withBaseline: DECKS_WITH_BASELINE,
+  all: DECKS_WITH_TESTS,
+  folders: DECK_FOLDERS,
+} = listDecks();
 
 const changedFiles = filesChangedSinceMain();
 const {

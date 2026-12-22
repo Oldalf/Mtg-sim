@@ -1,0 +1,49 @@
+Gale, Griselbrand Polymorph v2 (Dimir cEDH, Background: Scion of Halaster)
+
+Plan: cheat Griselbrand into play (pay 7 life twice, draw 14), then win with Thassa's Oracle
++ Demonic Consultation or Tainted Pact. Gale is a value engine, not the win. 4 basics only
+(Island, Snow-Covered Island, Swamp, Snow-Covered Swamp), so Tainted Pact never stops early.
+Creatures: Griselbrand, Baral, Oracle, Wizards of Thay, Valley Floodcaller, Spellseeker.
+
+Two ways to get Griselbrand out (hybrid on purpose):
+A. Polymorph / Show and Tell: stack Griselbrand on top (Vampiric, Imperial Seal, Personal
+   Tutor), Polymorph Baral/Floodcaller. Saw in Half on your own creature makes two tokens
+   (extra targets); Culling the Weak sacs one for BBBB (mana back).
+B. Entomb (B) then Reanimate (B) / Animate Dead (2) / Necromancy (3, flash). Cheap, and
+   it dodges the creature-on-top problem. Entomb must be in the graveyard before Gale triggers.
+
+Counter-proofing Polymorph (the main fix):
+- Wizards of Thay (4): sorceries have flash and cost 1 less. Cast Polymorph or Show and Tell
+  at the end of an opponent's turn, after they tapped out; Polymorph costs 3.
+- Valley Floodcaller (3, flash): noncreature spells have flash, same trick.
+- Free backup on the stack: Force of Will, Force of Negation, Fierce Guardianship, Pact of
+  Negation, Daze, Swan Song, Mana Drain.
+- Gale rebuy: with Gale out, an instant from hand (Brainstorm, Gush, Vampiric Tutor, a
+  counter) lets you recast Polymorph from the graveyard once, exiling it. Two tries a turn.
+
+Win lines (mana):
+1. Baral + Vampiric Tutor + Polymorph: Baral 2, Vampiric 1, Polymorph 3 = 6, then Oracle
+   UU + Consultation B = 3 more. Entomb + Reanimate: 2 mana, 8 life, then Consultation + Oracle 3.
+2. Tainted Pact (2) + Oracle (2) after Griselbrand draws: fine, snow basics give 4 unique names.
+3. Show and Tell (3) with Griselbrand in hand (Demonic Tutor, Intuition, Gifts).
+
+Gale value lines (play Gale only when the table is slow or you are holding up mana):
+- Dark Ritual cast earlier sits in the graveyard; Gitaxian Probe (free) from hand then recasts it: net +3 mana, a card.
+- Gush (free, returns 2 Islands) or Brainstorm, then Gitaxian Probe/Ponder/Preordain/Windfall/
+  Intuition/Gifts from the graveyard (sorcery/other type): rebuy a tutor or cantrip.
+- Instant from hand then Polymorph/Reanimate/Animate Dead from the graveyard.
+- Cast Vampiric Tutor early; later Gitaxian Probe (or Ponder) from hand recasts it from the graveyard: a second tutor.
+
+Turn 1-3: Mox/Petal/Sol Ring/Ritual into Baral or Floodcaller, Vampiric on top, hold Force
+backup. Play Thay or Floodcaller if you expect counters, go off at their end step.
+
+Mulligan: keep Baral/Floodcaller or Entomb, a tutor, a cheat spell, 2+ mana sources.
+Mulligan Griselbrand with nothing castable, or 5+ lands.
+
+Weak spots: Polymorph reveals the next creature (Thay, Spellseeker, Oracle) if the top is
+not stacked. Few creatures to protect; Griselbrand dies to removal with draws on the stack
+(Snap, Pact, Rift). Fewer lands (20) rely on Moxen and fetches for snow basics.
+Hybrid verdict: keep both routes; Entomb/Reanimate is the faster path, Polymorph is the
+resilient instant-speed one.
+
+Test first: median turn of A vs B routes; Thay and Floodcaller in or out; 20 vs 24 lands.

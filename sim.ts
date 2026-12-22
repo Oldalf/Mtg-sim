@@ -48,6 +48,8 @@ import { runPodCommand } from './cli/pod-command';
 import { runLogsCommand } from './cli/logs-command';
 import { runAppCommand } from './app/server/app-command';
 import { addMissingCards } from './engine/cards/scryfall';
+import * as path from 'path';
+import { ROOT } from './engine/cards/cards';
 import { DECKS } from './decks/index';
 
 async function main(): Promise<void> {
@@ -86,6 +88,13 @@ function listDecks(): void {
         .filter((deck) => deck.regress)
         .map((deck) => deck.name),
       all: decks.map((deck) => deck.name),
+      // each deck's folder, so verify can tell which deck a changed file belongs to (folders may be nested)
+      folders: Object.fromEntries(
+        decks.map((deck) => [
+          deck.name,
+          path.relative(ROOT, deck.dir).replace(/\\/g, '/') + '/',
+        ]),
+      ),
     }),
   );
 }
