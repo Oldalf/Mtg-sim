@@ -1343,6 +1343,11 @@ export abstract class GameCore<S = unknown> {
     }
     if (!this.firstDrawDone) replacementsOfFirstDraw(this);
     this.firstDrawDone = true;
+    // (Scion of Halaster may have put the last card into the graveyard)
+    if (!this.library.length) {
+      this.drawFromEmptyLibrary();
+      return;
+    }
     this.putCard(this.takeTopCardsOfLibrary(1)[0], 'hand');
     this.cardsDrawnThisTurn += 1;
     this.hasDrawnInThisDrawStep = true;
@@ -1851,6 +1856,12 @@ export abstract class GameCore<S = unknown> {
       .slice()
       .sort((first, second) => this.cardValue(second) - this.cardValue(first))
       .slice(0, 5);
+  }
+
+  /** Hullbreaker Horror's trigger: the permanent of ours it returns to our hand (a deck's loop casts it again), or
+   *  null to return an opponent's (a pod). Default: none. */
+  ownPermanentToReturnWithHullbreaker(): Permanent | null {
+    return null;
   }
 
   /** The creature of ours Polymorph (or Proteus Staff) targets, or null for none. Default: the creature we value

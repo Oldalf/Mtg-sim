@@ -120,9 +120,16 @@ export const CAST_TRIGGERS: CardRules[] = [
   },
   {
     names: ['Hullbreaker Horror'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: returning a spell, or a permanent of ours to cast again, isn't modelled.
+    // CHECK WHEN ANOTHER DECK PLAYS IT: returning a spell isn't modelled.
     onWeCastSpell(game, permanent) {
-      // a spell: return an opponent's best nonland permanent to its owner's hand (a pod only)
+      // a spell: a permanent of ours the deck wants to cast again (its loop), else return an opponent's best nonland
+      // permanent to its owner's hand (a pod only)
+      const ownPermanent = game.ownPermanentToReturnWithHullbreaker();
+      if (ownPermanent && game.takeFromBattlefieldIfThere(ownPermanent)) {
+        game.putCard(ownPermanent.card, 'hand');
+        game.say(permanent.card, `returns ${ownPermanent.card.name} to hand`);
+        return;
+      }
       game.podSnipe(BOUNCE_NONLAND_PERMANENT, permanent.card.name);
     },
   },

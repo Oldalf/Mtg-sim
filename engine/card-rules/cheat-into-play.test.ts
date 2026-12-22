@@ -161,6 +161,18 @@ export function runCheatIntoPlayTests(allDecks: Record<string, Deck>): boolean {
   }
   {
     const game = newGame(allDecks);
+    putOnBattlefield(game, 'Hullbreaker Horror');
+    const ring = putOnBattlefield(game, 'Sol Ring');
+    game.ownPermanentToReturnWithHullbreaker = () => ring;
+    game.weCastSpell(C.get('Lotus Petal'));
+    check(
+      "Hullbreaker Horror: a spell cast returns the permanent of ours the deck picks (a loop's Sol Ring) to hand",
+      [game.isOnBattlefield('Sol Ring'), names(game.hand)],
+      [false, ['Sol Ring']],
+    );
+  }
+  {
+    const game = newGame(allDecks);
     const archaeomancer = putOnBattlefield(game, 'Archaeomancer');
     game.graveyard = ['Dark Ritual', 'Brainstorm'].map(C.get);
     game.permanentChosenForSpell = archaeomancer;
