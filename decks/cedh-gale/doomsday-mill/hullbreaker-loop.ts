@@ -15,7 +15,6 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import type { GaleDoomsdayMillGame } from './game';
-import { isWinAllowedNow } from './win-timing';
 
 export const HULLBREAKER_HORROR = 'Hullbreaker Horror';
 const LOOP_ROCKS = ['Sol Ring', 'Mana Vault'];
@@ -55,7 +54,7 @@ export function hullbreakerLoopCandidates(
     !hullbreaker ||
     !hasBrainFreeze ||
     !LOOP_ROCKS.every((name) => isLoopPieceReachable(game, name)) ||
-    !isWinAllowedNow(game)
+    !game.isWinAllowedNow()
   )
     return [];
   return [

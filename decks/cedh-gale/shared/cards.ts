@@ -38,7 +38,18 @@ export const DRAW_SPELLS = [
   "Night's Whisper",
   'Frantic Search',
   'Gush',
+  'Prologue to Phyresis',
 ];
+
+/** Draw engines and what one on the battlefield adds to the planner's position value. The engine counts a
+ *  noncreature card the same in hand and on the battlefield, so without this the planner never casts one (it
+ *  preferred Gale and Archmage Emeritus over Rhystic Study). */
+export const DRAW_ENGINE_BONUS: Record<string, number> = {
+  'Rhystic Study': 60,
+  Necropotence: 60,
+  'The One Ring': 50,
+  'Mystic Remora': 30,
+};
 
 /** The counterspells: the backup of a win attempt, never discarded, never cast in a goldfish game. */
 export const COUNTERSPELLS = [

@@ -33,12 +33,7 @@ export function poisonCandidates(game: GaleOracleAlgorithmGame): Candidate[] {
   const algorithm = game.hand.find((card) => card.name === EXPANSION_ALGORITHM);
   const x = xToPoisonEveryOpponent(game);
   if (!algorithm || x === null) return [];
-  const isHeldForProtection =
-    game.isPodGame() &&
-    !game.areOpponentsLockedOutOfSpells() &&
-    game.counterspellsWeCanCast().length === 0 &&
-    game.turn < (game.config.go_unprotected_turn as number);
-  if (isHeldForProtection) return [];
+  if (!game.isWinAllowedNow()) return [];
   const base = Cost.parse('{U}{U}').withGeneric(x);
   const cost = game.effectiveCost(algorithm, base);
   return [

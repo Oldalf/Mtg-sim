@@ -176,11 +176,7 @@ function archaeomancerLoopCandidates(
     .plus(game.effectiveCost(culling))
     .plus(C.get(BRAIN_FREEZE).cost);
   if (!game.canPay(cost, true)) return [];
-  if (game.isPodGame()) {
-    const isProtected = game.counterspellsWeCanCast().length > 0;
-    const isLate = game.turn >= (game.config.go_unprotected_turn as number);
-    if (!isProtected && !isLate) return [];
-  }
+  if (!game.isWinAllowedNow()) return [];
   return [
     {
       score: LOOP_SCORE,

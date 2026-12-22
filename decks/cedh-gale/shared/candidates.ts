@@ -48,12 +48,9 @@ export function buildGaleCandidates(
  *  from go_unprotected_turn on, or with two library exilers in hand, it goes without. */
 function protectedWinLines(game: CedhGaleGame): Candidate[] {
   const lines = [...oracleComboCandidates(game), ...maniacLines(game)];
-  if (!game.isPodGame() || game.areOpponentsLockedOutOfSpells()) return lines;
-  const isProtected = game.counterspellsWeCanCast().length > 0;
   const hasSecondExiler =
     game.hand.filter((card) => LIBRARY_EXILERS.includes(card.name)).length >= 2;
-  const isLate = game.turn >= (game.config.go_unprotected_turn as number);
-  return isProtected || hasSecondExiler || isLate ? lines : [];
+  return game.isWinAllowedNow() || hasSecondExiler ? lines : [];
 }
 
 /** Laboratory Maniac, a library exiler, then any draw: the draw from the empty library wins. */

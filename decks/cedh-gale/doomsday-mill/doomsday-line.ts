@@ -21,7 +21,6 @@ import {
   planDoomsdayPile,
 } from './doomsday-pile';
 import type { GaleDoomsdayMillGame } from './game';
-import { isWinAllowedNow } from './win-timing';
 
 /** Life Doomsday leaves us above this: the finish pays 2 life for Gitaxian Probe and Night's Whisper. */
 const LIFE_NEEDED_AFTER_DOOMSDAY = 4;
@@ -101,7 +100,7 @@ function castDoomsday(game: GaleDoomsdayMillGame, plan: PilePlan): boolean {
 /** Main phase: Doomsday and the finish (this turn when the pile wins now and we can pay for all of it), and the
  *  finish alone when the pile is already in the library. */
 export function doomsdayCandidates(game: GaleDoomsdayMillGame): Candidate[] {
-  if (!isWinAllowedNow(game)) return [];
+  if (!game.isWinAllowedNow()) return [];
   if (game.isDoomsdayPileInLibrary())
     return [
       {
@@ -160,7 +159,7 @@ function oracleOf(game: GaleDoomsdayMillGame) {
 export function doomsdayEndStepCandidates(
   game: GaleDoomsdayMillGame,
 ): Candidate[] {
-  if (game.isDoomsdayPileInLibrary() || !isWinAllowedNow(game)) return [];
+  if (game.isDoomsdayPileInLibrary() || !game.isWinAllowedNow()) return [];
   const plan = doomsdayPlanFor(game);
   const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
   if (!plan?.winsNextTurn || !doomsday || !mayCastWithFlash(game, doomsday))

@@ -23,6 +23,7 @@ import {
   BASE_HOLD,
   BASE_VALUE,
   COUNTERSPELLS,
+  DRAW_ENGINE_BONUS,
   DRAW_SPELLS,
   GALE,
   TUTORS,
@@ -50,6 +51,16 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
 
   isGaleOut(): boolean {
     return this.isOnBattlefield(GALE);
+  }
+
+  /** May a win go now? In a pod it is held until a counterspell can back it, or from go_unprotected_turn on (not
+   *  when the opponents can't cast spells). */
+  isWinAllowedNow(): boolean {
+    if (!this.isPodGame() || this.areOpponentsLockedOutOfSpells()) return true;
+    return (
+      this.counterspellsWeCanCast().length > 0 ||
+      this.turn >= (this.config.go_unprotected_turn as number)
+    );
   }
 
   // ================================================================ the win line
@@ -127,6 +138,14 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
 
   candidates(main2: boolean): Candidate[] {
     return buildGaleCandidates(this, main2);
+  }
+
+  /** The engine's position value, plus the draw engines on the battlefield (DRAW_ENGINE_BONUS). */
+  override positionValue(): number {
+    let value = super.positionValue();
+    for (const permanent of this.battlefield)
+      value += DRAW_ENGINE_BONUS[permanent.card.name] ?? 0;
+    return value;
   }
 
   /** The deck's own candidates (a reanimation, a mill), added to the shared ones. */
