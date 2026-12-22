@@ -74,7 +74,7 @@ npm run verify -- --quick                            # while editing: regress on
 | `regress_baseline/` | Saved results for `--regress check`. |
 | `session-logs/` | The log of every game of the last `sim` or `pod` command, one folder per run (`engine/game-log/game-log-files.ts` describes it). Cleared when the next command starts a run; the app clears it once when it starts and keeps every run of its session. Not in git. Read it with `npm run logs`. |
 | `ENGINE.md` | Engine notes: rules for changing it, what it provides, history, ideas. |
-| `PLAN.md` | The plan for the roadmap step in progress. Each deck has its own `PLAN.md`; phases and next steps are in `ROADMAP.md`. |
+| `PLAN.md` | What is left to do across decks. Each deck has its own `PLAN.md`; the direction and the big steps are in `ROADMAP.md`. |
 
 Current decks:
 - `gale`: Gale, Waterdeep Prodigy + Scion of Halaster, Dimir spellslinger combo. See [decks/gale/README.md](decks/gale/README.md) and its `PLAN.md`.
@@ -99,7 +99,7 @@ Current decks:
 - `kinnan`: Kinnan, Bonder Prodigy, Simic dorks and a creature combo (cEDH, a friend's deck, pod-only). Kinnan makes every nonland mana source add one mana, flips the top five for a non-Human creature, and Deadeye Navigator + Great Oak Guardian blink for endless mana, then Ulvenwald Behemoth gives the team haste and trample. Run `npm run pod -- kinnan ...` or `npm run sim -- kinnan` (rules and results: `decks/kinnan/PLAN.md`).
 - `witherbloom`: Witherbloom, the Balancer, Golgari midrange (cEDH, bracket 5, Pontus's own deck). Affinity makes the tutors and rituals cheap; wins with Warren Soultrader and a drain (Sephiroth or Marionette Apprentice) over Chatterfang squirrels, Corpse Dance with buyback or Sprout Swarm. Run `npm run sim -- witherbloom` (rules and results: `decks/witherbloom/PLAN.md`).
 
-The phases (Meren, Sam & Frodo, Simic landfall, Mike, then Codie) and what each needs: `ROADMAP.md`.
+The phases (Meren, Sam & Frodo, Simic landfall, Mike, then Codie) and what each needed: in git (`ROADMAP.md` at commit `547a586`).
 
 ## Adding a deck
 

@@ -58,9 +58,9 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 ## Not modelled (held, or played by type and cost)
 
 - Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
-- Left: Gleaming Splendor and Faerie Mastermind as a win line, not mana held for them (Pontus 2026-12-21): once their activations are mana-neutral or better (ability cost reductions, Smothering Tithe's Treasures on each opponent's draw), activate them in a loop to draw the opponents out. Today they are only activated with mana left in an opponent's end step.
+- Gleaming Splendor and Faerie Mastermind as a win line (Pontus 2026-12-21 and 2026-12-22): loop their activations only when the loop draws every opponent out. Smothering Tithe and Splendor alone can't (about 3 free activations a turn, about 40 needed per library), so today they are only activated with mana left in an opponent's end step.
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open
 
-- Speed: task 3 in the main `PLAN.md` (goldfish 34% by turn 6 against Kefka's 46%).
+- Speed (step 13 task 3, closed by Pontus 2026-12-17; goldfish T6 33.9% -> 41.1%): left for later, Valley Floodcaller and Final Fortune in the end-step window, Intuition without Breach (the primer's Sevinne's Reclamation pile), Rain of Filth late.
