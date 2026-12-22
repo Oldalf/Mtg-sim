@@ -6,10 +6,10 @@
 import type { AesiGame, Way } from './game';
 import {
   BASIC_COL,
-  BUDOKA,
-  CASE,
+  BUDOKA_GARDENER,
+  CASE_OF_THE_LOCKED_HOTHOUSE,
   HOLD,
-  PATRON,
+  PATRON_OF_THE_MOON,
   PUTTERS,
   SKYCLAVE,
 } from './cards';
@@ -39,8 +39,8 @@ export function creaturesReadyToPutALand(game: AesiGame): Permanent[] {
       PUTTERS.has(permanent.card.name) &&
       !permanent.tapped &&
       !permanent.sick &&
-      !(permanent.card.name === BUDOKA && permanent.transformed) &&
-      (permanent.card.name !== BUDOKA || landCount < 30),
+      !(permanent.card.name === BUDOKA_GARDENER && permanent.transformed) &&
+      (permanent.card.name !== BUDOKA_GARDENER || landCount < 30),
   );
 }
 
@@ -51,14 +51,14 @@ export function wayToPutALand(game: AesiGame): Way | null {
   // Budoka flips at 10 lands (losing the ability): use it last
   permanents.sort(
     (permanent, otherPermanent) =>
-      +(permanent.card.name === BUDOKA) -
-      +(otherPermanent.card.name === BUDOKA),
+      +(permanent.card.name === BUDOKA_GARDENER) -
+      +(otherPermanent.card.name === BUDOKA_GARDENER),
   );
   if (permanents.length && game.hasUntapper())
     return { kind: 'putter', permanent: permanents[0] };
   if (game.canDrop()) return { kind: 'drop' };
   if (permanents.length) return { kind: 'putter', permanent: permanents[0] };
-  if (game.isOnBattlefield(PATRON) && game.canPay(new Cost(1)))
+  if (game.isOnBattlefield(PATRON_OF_THE_MOON) && game.canPay(new Cost(1)))
     return { kind: 'patron' };
   return null;
 }
@@ -150,7 +150,7 @@ export function putLandThatWay(
   else {
     chosenWay.permanent.tapped = true;
     if (
-      chosenWay.permanent.card.name === BUDOKA &&
+      chosenWay.permanent.card.name === BUDOKA_GARDENER &&
       game.landsOnBattlefield().length + 1 >= 10
     ) {
       chosenWay.permanent.transformed = true; // flips into Dokai, Weaver of Life
@@ -171,7 +171,7 @@ export function putLandThatWay(
  *  library. (A fixed step, not a choice: the planner's copies shuffle the library, so their choices
  *  mustn't depend on the top card.) */
 export function playLandsFromTopWithCase(game: AesiGame): void {
-  const permanent = game.findPermanent(CASE);
+  const permanent = game.findPermanent(CASE_OF_THE_LOCKED_HOTHOUSE);
   if (!permanent || !permanent.transformed) return;
   for (
     let i = 0;

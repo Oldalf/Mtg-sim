@@ -11,19 +11,19 @@ import { MULLIGAN } from '../mulligan';
 import { AesiGame } from '../game';
 import {
   AESI,
-  RETREAT,
-  KODAMA,
+  RETREAT_TO_CORALHELM,
+  KODAMA_OF_THE_EAST_TREE,
   MELOKU,
   UYO,
-  MINDSWEEPER,
-  COBRA,
+  SORATAMI_MINDSWEEPER,
+  LOTUS_COBRA,
   OMNISCIENCE,
-  KIRI,
-  HARU,
+  KIRI_ONNA,
+  HARU_ONNA,
   BLUE_SUNS_ZENITH,
-  SWARM,
-  CHAMBER,
-  INVASION,
+  ENDLESS_SWARM,
+  SIMIC_GROWTH_CHAMBER,
+  INVASION_OF_ZENDIKAR,
   SKYCLAVE,
   TOK,
 } from '../cards';
@@ -101,7 +101,7 @@ export function runAesiTests(): boolean {
     "Biomancer's Familiar",
     'Loot, Exuberant Explorer',
     MELOKU,
-    MINDSWEEPER,
+    SORATAMI_MINDSWEEPER,
   ]);
   const abilityManaValue = (cardName: string, abilityName: string) =>
     game.abilityManaCost(game.findPermanent(cardName)!, abilityName)!.manaValue;
@@ -110,7 +110,7 @@ export function runAesiTests(): boolean {
     [
       abilityManaValue('Loot, Exuberant Explorer', 'dig'),
       abilityManaValue(MELOKU, RETURN_LANDS),
-      abilityManaValue(MINDSWEEPER, RETURN_LANDS),
+      abilityManaValue(SORATAMI_MINDSWEEPER, RETURN_LANDS),
     ],
     [4, 1, 1],
   );
@@ -126,7 +126,7 @@ export function runAesiTests(): boolean {
   );
 
   // Retreat untaps Walking Atlas: one Atlas puts two lands
-  game = board([RETREAT, 'Walking Atlas'], ['Forest', 'Island']);
+  game = board([RETREAT_TO_CORALHELM, 'Walking Atlas'], ['Forest', 'Island']);
   game.dropsUsed = 1;
   game.playLandVia();
   game.playLandVia();
@@ -137,7 +137,7 @@ export function runAesiTests(): boolean {
   );
 
   // Lotus Cobra: a mana per landfall
-  game = board([COBRA], ['Forest']);
+  game = board([LOTUS_COBRA], ['Forest']);
   game.playLandVia();
   check(
     'Lotus Cobra: one mana floating after a land',
@@ -146,7 +146,7 @@ export function runAesiTests(): boolean {
   );
 
   // Kodama: a land drop puts a second land from hand
-  game = board([KODAMA], ['Forest', 'Island']);
+  game = board([KODAMA_OF_THE_EAST_TREE], ['Forest', 'Island']);
   game.playLandVia();
   check(
     'Kodama: one land drop puts both lands',
@@ -155,13 +155,13 @@ export function runAesiTests(): boolean {
   );
 
   // Simic Growth Chamber returns a tapped basic
-  game = board([], [CHAMBER]);
+  game = board([], [SIMIC_GROWTH_CHAMBER]);
   game.landsOnBattlefield()[0].tapped = true;
   game.playLandVia();
   check(
     'Simic Growth Chamber: enters tapped, returns a tapped basic',
     [
-      game.findPermanent(CHAMBER)!.tapped,
+      game.findPermanent(SIMIC_GROWTH_CHAMBER)!.tapped,
       game.landsInHand().map((card) => card.name),
     ],
     [true, ['Forest']],
@@ -169,7 +169,10 @@ export function runAesiTests(): boolean {
 
   // the loops
   // Retreat + Atlas + Simic Growth Chamber in hand + Aesi: endless landfall -> draw down to 5 cards
-  game = board([AESI, RETREAT, 'Walking Atlas'], [CHAMBER]);
+  game = board(
+    [AESI, RETREAT_TO_CORALHELM, 'Walking Atlas'],
+    [SIMIC_GROWTH_CHAMBER],
+  );
   let loops = game.loops();
   check(
     'Retreat + Atlas + Chamber: endless landfall and draws, no endless mana',
@@ -180,7 +183,12 @@ export function runAesiTests(): boolean {
   check('  ... the solver draws the library down to 5', game.library.length, 5);
 
   // Retreat + Atlas + Mindsweeper + Familiar: mill everyone
-  game = board([RETREAT, 'Walking Atlas', MINDSWEEPER, "Biomancer's Familiar"]);
+  game = board([
+    RETREAT_TO_CORALHELM,
+    'Walking Atlas',
+    SORATAMI_MINDSWEEPER,
+    "Biomancer's Familiar",
+  ]);
   game.checkKill();
   check(
     'Retreat + Atlas + Mindsweeper + Familiar: everyone milled',
@@ -189,9 +197,14 @@ export function runAesiTests(): boolean {
   );
 
   // without a reducer the Mindsweeper loop loses a mana each time: no loop; with Lotus Cobra it's endless mana
-  game = board([RETREAT, 'Walking Atlas', MINDSWEEPER]);
+  game = board([RETREAT_TO_CORALHELM, 'Walking Atlas', SORATAMI_MINDSWEEPER]);
   check('Mindsweeper without a reducer: no loop', game.loops().landfall, false);
-  game = board([RETREAT, 'Walking Atlas', MINDSWEEPER, COBRA]);
+  game = board([
+    RETREAT_TO_CORALHELM,
+    'Walking Atlas',
+    SORATAMI_MINDSWEEPER,
+    LOTUS_COBRA,
+  ]);
   loops = game.loops();
   check(
     'Mindsweeper + Lotus Cobra: endless mana and mill',
@@ -200,7 +213,12 @@ export function runAesiTests(): boolean {
   );
 
   // Oboro Breezecaller pays for itself (return one land, untap another)
-  game = board([RETREAT, 'Sakura-Tribe Scout', 'Oboro Breezecaller', AESI]);
+  game = board([
+    RETREAT_TO_CORALHELM,
+    'Sakura-Tribe Scout',
+    'Oboro Breezecaller',
+    AESI,
+  ]);
   loops = game.loops();
   check(
     'Breezecaller + Retreat + Scout: endless landfall, no reducer needed',
@@ -209,14 +227,14 @@ export function runAesiTests(): boolean {
   );
 
   // Mirror-Mage returns three lands for {3}: even; with Familiar, +2 a loop = endless mana
-  game = board([RETREAT, 'Walking Atlas', 'Soratami Mirror-Mage']);
+  game = board([RETREAT_TO_CORALHELM, 'Walking Atlas', 'Soratami Mirror-Mage']);
   check(
     'Mirror-Mage: endless landfall without a reducer',
     [game.loops().landfall, game.loops().mana],
     [true, false],
   );
   game = board([
-    RETREAT,
+    RETREAT_TO_CORALHELM,
     'Walking Atlas',
     'Soratami Mirror-Mage',
     "Biomancer's Familiar",
@@ -224,7 +242,7 @@ export function runAesiTests(): boolean {
   check('Mirror-Mage + Familiar: endless mana', game.loops().mana, true);
 
   // Kodama + Meloku: endless Illusions, they attack next turn
-  game = board([KODAMA, MELOKU]);
+  game = board([KODAMA_OF_THE_EAST_TREE, MELOKU]);
   game.checkKill();
   check(
     'Kodama + Meloku: an Illusion army, not a win yet',
@@ -240,7 +258,10 @@ export function runAesiTests(): boolean {
   );
 
   // Uyo + Retreat + Atlas + Blue Sun's Zenith in hand (4 mana for X = 1): copies mill everyone
-  game = board([UYO, RETREAT, 'Walking Atlas'], [BLUE_SUNS_ZENITH]);
+  game = board(
+    [UYO, RETREAT_TO_CORALHELM, 'Walking Atlas'],
+    [BLUE_SUNS_ZENITH],
+  );
   game.checkKill();
   check(
     "Uyo + Retreat + Atlas + Blue Sun's Zenith: everyone milled",
@@ -250,8 +271,8 @@ export function runAesiTests(): boolean {
 
   // Uyo copying Endless Swarm: a Snake army
   game = board(
-    [UYO, RETREAT, 'Walking Atlas'],
-    [SWARM, 'Island', 'Forest'],
+    [UYO, RETREAT_TO_CORALHELM, 'Walking Atlas'],
+    [ENDLESS_SWARM, 'Island', 'Forest'],
     undefined,
     [...repeatName('Forest', 6), ...repeatName('Island', 4)],
   );
@@ -269,8 +290,8 @@ export function runAesiTests(): boolean {
       const testGame = board(battlefield);
       for (const land of testGame.landsOnBattlefield().slice(0, landsTapped))
         land.tapped = true;
-      const kodama = C.get(KODAMA);
-      return [HARU, KIRI]
+      const kodama = C.get(KODAMA_OF_THE_EAST_TREE);
+      return [HARU_ONNA, KIRI_ONNA]
         .map((name) => testGame.findPermanent(name))
         .filter((permanent) => permanent !== null)
         .map((onna) => testGame.wantsToReturnToHand(onna!, kodama));
@@ -278,9 +299,9 @@ export function runAesiTests(): boolean {
     check(
       'a Spirit cast: Haru-Onna returns with mana to recast her, not without it, not with Omniscience; Kiri-Onna stays',
       [
-        answers([HARU, KIRI], 0),
-        answers([HARU], 6),
-        answers([HARU, OMNISCIENCE], 0),
+        answers([HARU_ONNA, KIRI_ONNA], 0),
+        answers([HARU_ONNA], 6),
+        answers([HARU_ONNA, OMNISCIENCE], 0),
       ],
       [[true, false], [false], [false]],
     );
@@ -289,24 +310,33 @@ export function runAesiTests(): boolean {
   // Omniscience + Kiri-Onna + Haru-Onna: endless draws; the library has Kodama and Meloku -> Illusion army
   game = board(
     [OMNISCIENCE],
-    [KIRI, HARU],
-    [...repeatName('Forest', 20), KODAMA, MELOKU, ...repeatName('Island', 20)],
+    [KIRI_ONNA, HARU_ONNA],
+    [
+      ...repeatName('Forest', 20),
+      KODAMA_OF_THE_EAST_TREE,
+      MELOKU,
+      ...repeatName('Island', 20),
+    ],
   );
   game.checkKill();
   check(
     'Omniscience + Onnas: draws, casts Kodama + Meloku for free -> Illusion army',
-    [game.isOnBattlefield(KODAMA), game.isOnBattlefield(MELOKU), army(game)],
+    [
+      game.isOnBattlefield(KODAMA_OF_THE_EAST_TREE),
+      game.isOnBattlefield(MELOKU),
+      army(game),
+    ],
     [true, true, true],
   );
 
   // Omniscience + Onnas with Mindsweeper, Familiar, Retreat and an old Walking Atlas: mill now (Pontus's turn 10)
   game = board(
     [OMNISCIENCE, 'Walking Atlas', AESI],
-    [KIRI, HARU],
+    [KIRI_ONNA, HARU_ONNA],
     [
       ...repeatName('Forest', 20),
-      MINDSWEEPER,
-      RETREAT,
+      SORATAMI_MINDSWEEPER,
+      RETREAT_TO_CORALHELM,
       "Biomancer's Familiar",
       ...repeatName('Island', 20),
     ],
@@ -321,11 +351,11 @@ export function runAesiTests(): boolean {
   // Endless Swarm: a Snake per card in hand, then epic stops spells; the next upkeep copies it
   game = board(
     [],
-    [SWARM, 'Forest', 'Island', 'Growth Spiral'],
+    [ENDLESS_SWARM, 'Forest', 'Island', 'Growth Spiral'],
     undefined,
     repeatName('Forest', 8),
   );
-  game.castInstantOrSorcery(C.get(SWARM));
+  game.castInstantOrSorcery(C.get(ENDLESS_SWARM));
   const snakes = () =>
     game.battlefield.filter((permanent) => permanent.card === SNAKE).length;
   const snakesBefore = snakes();
@@ -356,31 +386,51 @@ export function runAesiTests(): boolean {
 
   // ---- lands as creatures (Nature's Revolt, Natural Affinity, Sylvan Awakening)
   // Nature's Revolt: a replayed land is a summoning-sick creature (no mana), so Kodama + Meloku stops paying for itself
-  game = board([KODAMA, MELOKU, "Nature's Revolt"]);
+  game = board([KODAMA_OF_THE_EAST_TREE, MELOKU, "Nature's Revolt"]);
   game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     "Nature's Revolt breaks Kodama + Meloku (replayed lands can't tap)",
     game.loops().landfall,
     false,
   );
-  game = board([KODAMA, MELOKU, "Nature's Revolt", RETREAT]);
+  game = board([
+    KODAMA_OF_THE_EAST_TREE,
+    MELOKU,
+    "Nature's Revolt",
+    RETREAT_TO_CORALHELM,
+  ]);
   game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     '  ... but with Retreat (it untaps an older land each time) it works again',
     game.loops().landfall,
     true,
   );
-  game = board([KODAMA, MELOKU, "Nature's Revolt", COBRA]);
+  game = board([
+    KODAMA_OF_THE_EAST_TREE,
+    MELOKU,
+    "Nature's Revolt",
+    LOTUS_COBRA,
+  ]);
   game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check('  ... and with Lotus Cobra', game.loops().landfall, true);
-  game = board([MELOKU, RETREAT, 'Walking Atlas', "Nature's Revolt"]);
+  game = board([
+    MELOKU,
+    RETREAT_TO_CORALHELM,
+    'Walking Atlas',
+    "Nature's Revolt",
+  ]);
   game.areAllLandsCreaturesThisTurn = true; // as with Nature's Revolt
   check(
     "Nature's Revolt breaks Retreat + Atlas + Meloku",
     game.loops().landfall,
     false,
   );
-  game = board([MELOKU, RETREAT, 'Walking Atlas', 'Sylvan Awakening']);
+  game = board([
+    MELOKU,
+    RETREAT_TO_CORALHELM,
+    'Walking Atlas',
+    'Sylvan Awakening',
+  ]);
   game.areOurLandsCreaturesWithHasteUntilOurTurn = true; // Sylvan Awakening
   check(
     "Sylvan Awakening doesn't (haste: replayed lands still tap)",
@@ -398,14 +448,14 @@ export function runAesiTests(): boolean {
   );
 
   // land lock: Omniscience + Onnas + Natural Affinity in hand -> Kiri-Onna bounces every opponent's land
-  game = board([OMNISCIENCE], [KIRI, HARU, 'Natural Affinity']);
+  game = board([OMNISCIENCE], [KIRI_ONNA, HARU_ONNA, 'Natural Affinity']);
   game.checkKill();
   check(
     'Omniscience + Onnas + Natural Affinity: land lock (counts as a win)',
     [game.locked, game.areOpponentsBeaten()],
     [true, true],
   );
-  game = board([OMNISCIENCE], [KIRI, HARU, 'Natural Affinity']);
+  game = board([OMNISCIENCE], [KIRI_ONNA, HARU_ONNA, 'Natural Affinity']);
   game.config.land_lock_win = false;
   game.checkKill();
   check('  ... not with land_lock_win off', game.locked, false);
@@ -432,20 +482,20 @@ export function runAesiTests(): boolean {
   );
 
   // ---- Invasion of Zendikar (a Siege, defense 3)
-  game = board([AESI], [INVASION]);
-  game.castPermanent(C.get(INVASION));
+  game = board([AESI], [INVASION_OF_ZENDIKAR]);
+  game.castPermanent(C.get(INVASION_OF_ZENDIKAR));
   check(
     'Invasion of Zendikar: two basics tapped, defense 3',
     [
       game.landsOnBattlefield().length,
       game.landsOnBattlefield().filter((permanent) => permanent.tapped).length,
-      game.findPermanent(INVASION)?.counters,
+      game.findPermanent(INVASION_OF_ZENDIKAR)?.counters,
     ],
     [10, 6, 3], // 8 lands, 4 tapped to pay, 2 more tapped
   );
   // the flyers attack it, smallest first, until its defense is gone: Skyclave enters as a land, Aesi draws
-  game = board([AESI, INVASION, MELOKU]);
-  game.findPermanent(INVASION)!.counters = 3;
+  game = board([AESI, INVASION_OF_ZENDIKAR, MELOKU]);
+  game.findPermanent(INVASION_OF_ZENDIKAR)!.counters = 3;
   game.enter(TOK.illusion, 'token', { token: true }).sick = false;
   game.enter(TOK.illusion, 'token', { token: true }).sick = false;
   const handBefore = game.hand.length;
@@ -453,7 +503,7 @@ export function runAesiTests(): boolean {
   check(
     '  ... two Illusions + Meloku (4 power) attack it: defeated, Skyclave is a land, Aesi draws',
     [
-      game.isOnBattlefield(INVASION),
+      game.isOnBattlefield(INVASION_OF_ZENDIKAR),
       game
         .landsOnBattlefield()
         .some((permanent) => permanent.card === SKYCLAVE),
@@ -469,20 +519,24 @@ export function runAesiTests(): boolean {
   check(
     '  ... returned to hand it is Invasion of Zendikar',
     game.hand.at(-1)?.name,
-    INVASION,
+    INVASION_OF_ZENDIKAR,
   );
 
   // ---- land tutors and utility lands
   // Sylvan Scrying with Retreat + Atlas out: gets Simic Growth Chamber -> the Retreat loop (Aesi draws)
   game = board(
-    [RETREAT, 'Walking Atlas', AESI],
+    [RETREAT_TO_CORALHELM, 'Walking Atlas', AESI],
     ['Sylvan Scrying'],
-    [...repeatName('Forest', 30), CHAMBER, ...repeatName('Island', 30)],
+    [
+      ...repeatName('Forest', 30),
+      SIMIC_GROWTH_CHAMBER,
+      ...repeatName('Island', 30),
+    ],
   );
   check(
     'Retreat + Atlas: Sylvan Scrying wants the Chamber',
     game.landTutorTarget()?.name,
-    CHAMBER,
+    SIMIC_GROWTH_CHAMBER,
   );
   game.castInstantOrSorcery(C.get('Sylvan Scrying'));
   game.checkKill();
@@ -493,7 +547,7 @@ export function runAesiTests(): boolean {
   );
   // Crop Rotation puts the Chamber onto the battlefield; it returns itself (the loop wants it in hand)
   game = board(
-    [RETREAT, 'Walking Atlas'],
+    [RETREAT_TO_CORALHELM, 'Walking Atlas'],
     ['Crop Rotation'],
     [
       ...repeatName('Forest', 30),

@@ -44,6 +44,7 @@ function payChannelCost(game: GameCore, card: CardDef, cost: string): void {
   game.discardedCardTriggers(card);
 }
 
+export const COLOSSAL_SKYTURTLE = 'Colossal Skyturtle';
 /** Colossal Skyturtle's second channel ability bounces a creature: only a pod has one of an opponent's to hit. */
 const BOUNCE_ONE_CREATURE: Answer = {
   kind: 'removal',
@@ -51,6 +52,8 @@ const BOUNCE_ONE_CREATURE: Answer = {
   hits: ['creature'],
   how: 'bounce',
 };
+/** A pod: the bounce is for a threat, a commander or a creature its owner values at least this much. */
+const SKYTURTLE_BOUNCE_MINIMUM_VALUE = 50;
 
 export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
   {
@@ -103,8 +106,7 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
     },
   },
   {
-    // The channel abilities are rules only: no deck's AI activates them yet (Sisay plays the card as a creature).
-    names: ['Colossal Skyturtle'],
+    names: [COLOSSAL_SKYTURTLE],
     handAbilities: [
       {
         name: 'return from graveyard',
@@ -118,10 +120,21 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
       {
         name: 'bounce a creature',
         canActivate: (game) =>
-          game.inArena() && game.canPay(Cost.parse('{1}{U}')),
+          // (isPodGame: a planner's copy must offer what the real game does; on a copy the bounce hits nothing)
+          game.isPodGame() &&
+          game.podHasRemovalTarget(
+            BOUNCE_ONE_CREATURE,
+            SKYTURTLE_BOUNCE_MINIMUM_VALUE,
+          ) &&
+          game.canPay(Cost.parse('{1}{U}')),
         resolve(game, card) {
           payChannelCost(game, card, '{1}{U}');
-          game.podSnipeUpTo(BOUNCE_ONE_CREATURE, card.name, 1, 0);
+          game.podSnipeUpTo(
+            BOUNCE_ONE_CREATURE,
+            card.name,
+            1,
+            SKYTURTLE_BOUNCE_MINIMUM_VALUE,
+          );
         },
       },
     ],

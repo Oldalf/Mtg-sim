@@ -1,4 +1,4 @@
-import { MELOKU, MINDSWEEPER, RETURNERS, UYO } from './cards';
+import { MELOKU, SORATAMI_MINDSWEEPER, RETURNERS, UYO } from './cards';
 import type { AesiGame } from './game';
 import { RETURN_LANDS } from '../../engine/card-rules/moonfolk';
 import { Permanent } from '../../engine/game/game-types';
@@ -36,7 +36,12 @@ export function melokuEndOfTurn(game: AesiGame): boolean {
 
 /** Moonfolk offering: the least useful moonfolk (not a loop piece). */
 export function chooseOfferingFodder(game: AesiGame): Permanent | null {
-  const keepers = new Set([MELOKU, UYO, MINDSWEEPER, 'Oboro Breezecaller']);
+  const keepers = new Set([
+    MELOKU,
+    UYO,
+    SORATAMI_MINDSWEEPER,
+    'Oboro Breezecaller',
+  ]);
   const permanents = game.battlefield.filter(
     (permanent) =>
       RETURNERS[permanent.card.name] && !keepers.has(permanent.card.name),

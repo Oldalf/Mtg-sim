@@ -132,11 +132,24 @@ export function runTutorAndValueCreatureTests(
     sisay.hand = [skyturtle];
     table.startTurnLog(0);
     table.refreshView(0);
+    const isChannelledOnSmallCreature = sisay.activateFromHand(
+      skyturtle,
+      'bounce a creature',
+    );
+    const galeCommander = gale.command[0].name;
+    gale.takeCard(gale.command[0], 'command');
+    putOnBattlefield(gale, galeCommander);
+    table.refreshView(0);
     const isChannelled = sisay.activateFromHand(skyturtle, 'bounce a creature');
     check(
-      "Colossal Skyturtle channel {1}{U} in a pod: bounces an opponent's creature to its hand",
-      [isChannelled, gale.isOnBattlefield('Apex Altisaur')],
-      [true, false],
+      'Colossal Skyturtle channel {1}{U} in a pod: only a threat (here the commander) goes back, a creature its owner values little stays',
+      [
+        isChannelledOnSmallCreature,
+        isChannelled,
+        gale.isOnBattlefield(galeCommander),
+        gale.isOnBattlefield('Apex Altisaur'),
+      ],
+      [false, true, false, true],
     );
   }
   {

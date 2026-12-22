@@ -31,25 +31,25 @@ import {
 import {
   AESI,
   BLUE_SUNS_ZENITH,
-  BUDOKA,
-  COBRA,
-  DOMINION,
-  DRUID,
+  BUDOKA_GARDENER,
+  LOTUS_COBRA,
+  ETERNAL_DOMINION,
+  DRUID_CLASS,
   FETCHES_TWO,
-  HARU,
+  HARU_ONNA,
   HOLD,
-  KIRI,
-  KODAMA,
+  KIRI_ONNA,
+  KODAMA_OF_THE_EAST_TREE,
   MELOKU,
-  MINDSWEEPER,
+  SORATAMI_MINDSWEEPER,
   OMNISCIENCE,
-  PATRON,
+  PATRON_OF_THE_MOON,
   PUTTERS,
-  RAFT,
+  ELVEN_RAFT_STEERER,
   RAMP,
-  RETREAT,
-  SAGA,
-  SWARM,
+  RETREAT_TO_CORALHELM,
+  AZUSAS_MANY_JOURNEYS,
+  ENDLESS_SWARM,
   TOK,
   UYO,
   UYO_COPY,
@@ -177,7 +177,10 @@ export class AesiGame extends Game<AesiGame> {
   /** How close to winning the others think we are: Retreat or a land-putter with an untapper, Aesi out, many lands. */
   override podClose(): number {
     let closeness = 0;
-    if (this.isOnBattlefield(RETREAT) || this.isOnBattlefield(OMNISCIENCE))
+    if (
+      this.isOnBattlefield(RETREAT_TO_CORALHELM) ||
+      this.isOnBattlefield(OMNISCIENCE)
+    )
       closeness += 0.5;
     if (this.battlefield.some((permanent) => PUTTERS.has(permanent.card.name)))
       closeness += 0.2;
@@ -188,22 +191,22 @@ export class AesiGame extends Game<AesiGame> {
   override winAttempt(): WinAttempt | null {
     const how = this.loopWinHow;
     if (!how) return null;
-    const spells = [BLUE_SUNS_ZENITH, SWARM, DOMINION].filter((name) =>
-      how.includes(name),
+    const spells = [BLUE_SUNS_ZENITH, ENDLESS_SWARM, ETERNAL_DOMINION].filter(
+      (name) => how.includes(name),
     );
     const perms = [
-      RETREAT,
-      RAFT,
+      RETREAT_TO_CORALHELM,
+      ELVEN_RAFT_STEERER,
       OMNISCIENCE,
-      KODAMA,
+      KODAMA_OF_THE_EAST_TREE,
       MELOKU,
       UYO,
-      MINDSWEEPER,
+      SORATAMI_MINDSWEEPER,
       ...PUTTERS,
-      KIRI,
-      HARU,
-      PATRON,
-      COBRA,
+      KIRI_ONNA,
+      HARU_ONNA,
+      PATRON_OF_THE_MOON,
+      LOTUS_COBRA,
       AESI,
     ].filter((name) => this.isOnBattlefield(name));
     const backup = this.hand.some(
@@ -280,9 +283,9 @@ export class AesiGame extends Game<AesiGame> {
   override syncFromLog(board: LogBoardView): void {
     this.dropsUsed = Math.min(board.landsFromHand, this.dropsAllowed());
     for (const permanent of this.battlefield) {
-      if (permanent.card.name === DRUID)
+      if (permanent.card.name === DRUID_CLASS)
         permanent.counters = Math.max(1, permanent.counters);
-      if (permanent.card.name === SAGA)
+      if (permanent.card.name === AZUSAS_MANY_JOURNEYS)
         permanent.counters = Math.max(1, permanent.counters);
     }
   }
@@ -436,7 +439,10 @@ export class AesiGame extends Game<AesiGame> {
   }
   /** Retreat or Elven Raft-Steerer on a landfall: Retreat's tap/untap mode, and Retreat alone can scry. */
   hasUntapper(): boolean {
-    return this.isOnBattlefield(RETREAT) || this.isOnBattlefield(RAFT);
+    return (
+      this.isOnBattlefield(RETREAT_TO_CORALHELM) ||
+      this.isOnBattlefield(ELVEN_RAFT_STEERER)
+    );
   }
   /** Retreat to Coralhelm and Elven Raft-Steerer (their rules: engine/card-rules/landfall.ts): untap a tapped "put"
    *  creature (if there's a land to put), Dokai or Loot; with lands as creatures, a tapped land that can tap for mana
@@ -451,11 +457,12 @@ export class AesiGame extends Game<AesiGame> {
       tapped.find(
         (permanent) =>
           PUTTERS.has(permanent.card.name) &&
-          !(permanent.card.name === BUDOKA && permanent.transformed) &&
+          !(permanent.card.name === BUDOKA_GARDENER && permanent.transformed) &&
           lands,
       ) ??
       tapped.find(
-        (permanent) => permanent.card.name === BUDOKA && permanent.transformed,
+        (permanent) =>
+          permanent.card.name === BUDOKA_GARDENER && permanent.transformed,
       ) ??
       tapped.find(
         (permanent) => permanent.card.name === 'Loot, Exuberant Explorer',
@@ -513,7 +520,7 @@ export class AesiGame extends Game<AesiGame> {
    *  Never with Omniscience out: the Omniscience loop (loops.ts) already counts those draws, and Haru and Kiri
    *  returning each other would recast forever. Kiri-Onna stays (her bounce does nothing against a goldfish). */
   override wantsToReturnToHand(permanent: Permanent, _spellCast: CardDef) {
-    if (permanent.card.name !== HARU || this.isOnBattlefield(OMNISCIENCE))
+    if (permanent.card.name !== HARU_ONNA || this.isOnBattlefield(OMNISCIENCE))
       return false;
     return this.canPay(this.effectiveCost(permanent.card)); // (true with endless mana: pay)
   }
@@ -570,7 +577,8 @@ export class AesiGame extends Game<AesiGame> {
 
   /** The Eternal Dominion copies that resolve at each upkeep (engine epic.ts). */
   eternalDominionCopies(): number {
-    return this.epicSpells.filter((spell) => spell.name === DOMINION).length;
+    return this.epicSpells.filter((spell) => spell.name === ETERNAL_DOMINION)
+      .length;
   }
   /** Endless Swarm with 40 cards or more in hand: one ground "army" token stands for the horde (the opponents block
    *  half of it), so the game stays fast. */

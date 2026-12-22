@@ -4,7 +4,7 @@
  * becomes Awakened Skyclave). AesiGame's combat and attackSiege call these (a defeated Siege: the engine's defeatBattle).
  */
 import type { AesiGame } from './game';
-import { DRUID, INVASION, TOK } from './cards';
+import { DRUID_CLASS, INVASION_OF_ZENDIKAR, TOK } from './cards';
 import { defeatBattle } from '../../engine/card-rules/battles';
 import { Permanent } from '../../engine/game/game-types';
 
@@ -28,7 +28,7 @@ export function attackAsAesi(game: AesiGame): void {
         game.power(otherPermanent) - game.power(permanent),
     );
   let druidLandSize = 0;
-  const druid = game.findPermanent(DRUID);
+  const druid = game.findPermanent(DRUID_CLASS);
   if (druid && druid.counters >= 3)
     druidLandSize = game.landsOnBattlefield().length; // a land creature with haste
   const flyerDamage = flyers.reduce(
@@ -92,7 +92,7 @@ export function attackAsAesi(game: AesiGame): void {
   if (damage <= 0) return;
   game.attacked = true;
   for (const attacker of attackers) attacker.tapped = true;
-  const siege = game.findPermanent(INVASION);
+  const siege = game.findPermanent(INVASION_OF_ZENDIKAR);
   if (siege && !isAllIn) damage -= game.attackSiege(siege, flyers);
   let left = damage;
   while (left > 0) {

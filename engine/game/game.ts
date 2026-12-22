@@ -266,8 +266,11 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
   }
   /** (a planner copy asks too: its candidates must match the real game's) */
-  override podHasRemovalTarget(answer: Answer): boolean {
-    return this.isPodGame() && this.arena!.hasRemovalTarget(this, answer);
+  override podHasRemovalTarget(answer: Answer, minimumValue = 0): boolean {
+    return (
+      this.isPodGame() &&
+      this.arena!.hasRemovalTarget(this, answer, minimumValue)
+    );
   }
   override podSnipe(answer: Answer, sourceName: string): void {
     if (this.inArena()) this.arena!.snipe(this, answer, sourceName);

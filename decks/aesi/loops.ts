@@ -1,23 +1,23 @@
 import {
   AESI,
-  AFFINITY,
+  NATURAL_AFFINITY,
   BLUE_SUNS_ZENITH,
-  BUDOKA,
-  COBRA,
-  DOMINION,
-  HARU,
+  BUDOKA_GARDENER,
+  LOTUS_COBRA,
+  ETERNAL_DOMINION,
+  HARU_ONNA,
   HOLD,
-  KHALNI,
-  KIRI,
-  KODAMA,
+  KHALNI_HEART_EXPEDITION,
+  KIRI_ONNA,
+  KODAMA_OF_THE_EAST_TREE,
   LOOP_CAST,
   MELOKU,
-  MINDSWEEPER,
+  SORATAMI_MINDSWEEPER,
   OMNISCIENCE,
   PUTTERS,
   RETURNERS,
-  REVOLT,
-  SWARM,
+  NATURES_REVOLT,
+  ENDLESS_SWARM,
   TATYOVA,
   TOK,
   UYO,
@@ -52,7 +52,7 @@ export function findLoopPutter(game: AesiGame): Permanent | null {
       PUTTERS.has(permanent.card.name) &&
       !permanent.sick &&
       !(
-        permanent.card.name === BUDOKA &&
+        permanent.card.name === BUDOKA_GARDENER &&
         (permanent.transformed || game.landsOnBattlefield().length >= 9)
       ),
   );
@@ -76,9 +76,9 @@ export function uyoTarget(game: AesiGame, budget: number): CardDef | null {
   const priority = (card: CardDef) =>
     card.name === BLUE_SUNS_ZENITH
       ? 3
-      : card.name === SWARM
+      : card.name === ENDLESS_SWARM
         ? 2
-        : card.name === DOMINION
+        : card.name === ETERNAL_DOMINION
           ? 1
           : 0;
   return firstMax(otherCards, priority);
@@ -113,7 +113,7 @@ export function findLoops(game: AesiGame): Loops {
     round: null,
   };
   const context: LoopContext = {
-    cobraBonus: game.isOnBattlefield(COBRA) ? 1 : 0,
+    cobraBonus: game.isOnBattlefield(LOTUS_COBRA) ? 1 : 0,
     manaPerReplayedLand: game.replayMana(),
     untappedLands: game
       .landsOnBattlefield()
@@ -121,7 +121,8 @@ export function findLoops(game: AesiGame): Loops {
     availableMana: game.availableMana(),
     putter: game.hasUntapper() ? findLoopPutter(game) : null,
     hasKodamaAndMeloku:
-      game.isOnBattlefield(KODAMA) && game.isOnBattlefield(MELOKU),
+      game.isOnBattlefield(KODAMA_OF_THE_EAST_TREE) &&
+      game.isOnBattlefield(MELOKU),
   };
   loops.replay = context.putter !== null || context.hasKodamaAndMeloku;
   findOmniscienceDrawLoop(game, loops);
@@ -163,9 +164,9 @@ function findOmniscienceDrawLoop(game: AesiGame, loops: Loops): void {
   const inHand = (name: string) => game.hand.some((card) => card.name === name);
   if (
     game.isOnBattlefield(OMNISCIENCE) &&
-    (inHand(KIRI) || inHand(HARU)) &&
-    (inHand(KIRI) || game.isOnBattlefield(KIRI)) &&
-    (inHand(HARU) || game.isOnBattlefield(HARU))
+    (inHand(KIRI_ONNA) || inHand(HARU_ONNA)) &&
+    (inHand(KIRI_ONNA) || game.isOnBattlefield(KIRI_ONNA)) &&
+    (inHand(HARU_ONNA) || game.isOnBattlefield(HARU_ONNA))
   ) {
     loops.draw = true;
     loops.start = 0;
@@ -276,7 +277,7 @@ function completeLoops(
     // endless mana: every moonfolk can be the land returner
     loops.landfall = true;
     if (context.putter && !loops.putter) loops.putter = context.putter;
-    if (game.isOnBattlefield(MINDSWEEPER)) loops.mill = true;
+    if (game.isOnBattlefield(SORATAMI_MINDSWEEPER)) loops.mill = true;
     if (game.isOnBattlefield(MELOKU)) loops.tokens = true;
     if (game.isOnBattlefield(UYO) && uyoTarget(game, 99)) loops.copy = true;
     if (
@@ -290,7 +291,10 @@ function completeLoops(
     loops.draw &&
     loops.how[0]?.startsWith('Omniscience') &&
     (game.areAllLandsCreatures() ||
-      game.hand.some((card) => card.name === AFFINITY || card.name === REVOLT))
+      game.hand.some(
+        (card) =>
+          card.name === NATURAL_AFFINITY || card.name === NATURES_REVOLT,
+      ))
   )
     loops.lock = true;
   if (
@@ -306,7 +310,8 @@ export function isLoopConceivable(game: AesiGame): boolean {
     game.infMana ||
     game.hasUntapper() ||
     game.isOnBattlefield(OMNISCIENCE) ||
-    (game.isOnBattlefield(KODAMA) && game.isOnBattlefield(MELOKU))
+    (game.isOnBattlefield(KODAMA_OF_THE_EAST_TREE) &&
+      game.isOnBattlefield(MELOKU))
   );
 }
 
@@ -387,11 +392,14 @@ export function solveLoops(game: AesiGame): boolean {
 export function winFromLoops(game: AesiGame, loops: Loops): boolean {
   if (loops.lock && game.config.land_lock_win) {
     const otherCard = !game.areAllLandsCreatures()
-      ? game.hand.find((card) => card.name === AFFINITY || card.name === REVOLT)
+      ? game.hand.find(
+          (card) =>
+            card.name === NATURAL_AFFINITY || card.name === NATURES_REVOLT,
+        )
       : undefined;
     if (otherCard) {
       if (
-        otherCard.name === AFFINITY
+        otherCard.name === NATURAL_AFFINITY
           ? game.castInstantOrSorcery(otherCard)
           : game.castPermanent(otherCard)
       )
@@ -545,7 +553,7 @@ export function dumpLandsFromHand(game: AesiGame): boolean {
     landCount++;
   }
   for (const anotherPermanent of game.battlefield)
-    if (anotherPermanent.card.name === KHALNI)
+    if (anotherPermanent.card.name === KHALNI_HEART_EXPEDITION)
       game.addCounters(anotherPermanent, landCount);
   game.say(`LOOP: ${landCount} land(s) from hand onto the battlefield`);
   return true;
@@ -595,8 +603,8 @@ export function castForLoops(game: AesiGame): boolean {
         card.land === null &&
         !card.isInstantOrSorcery &&
         !HOLD.has(card.name) &&
-        card.name !== KIRI &&
-        card.name !== HARU &&
+        card.name !== KIRI_ONNA &&
+        card.name !== HARU_ONNA &&
         !(card.types.has('legendary') && game.isOnBattlefield(card.name)),
     );
     if (anotherCard && game.castPermanent(anotherCard)) return true;
@@ -626,10 +634,10 @@ export function setUpNextTurnWin(game: AesiGame, loops: Loops): void {
     const card = uyoTarget(game, game.availableMana() - 1);
     if (
       card &&
-      (card.name === SWARM || card.name === DOMINION) &&
+      (card.name === ENDLESS_SWARM || card.name === ETERNAL_DOMINION) &&
       game.castInstantOrSorcery(card)
     ) {
-      if (card.name === SWARM) {
+      if (card.name === ENDLESS_SWARM) {
         game.enter(TOK.snakeArmy, 'token', { token: true });
         game.epicSpells = [...game.epicSpells, ...new Array(98).fill(card)]; // 99 copies each upkeep
         game.loopWinHow = 'Uyo copies Endless Swarm (attack next turn)';

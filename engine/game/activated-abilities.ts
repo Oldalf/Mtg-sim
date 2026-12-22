@@ -166,6 +166,22 @@ export function activateFromHand(
   return activateZoneAbility(game, card, ability, chosen);
 }
 
+/** Could this ability of a card in our hand be activated now (a deck asks before it offers it)? */
+export function canActivateFromHand(
+  game: GameCore,
+  card: CardDef,
+  abilityName: string,
+): boolean {
+  const ability = rulesOf(card)?.handAbilities?.find(
+    (handAbility) => handAbility.name === abilityName,
+  );
+  return (
+    game.hand.includes(card) &&
+    ability !== undefined &&
+    (ability.canActivate?.(game, card, []) ?? true)
+  );
+}
+
 function activateZoneAbility(
   game: GameCore,
   card: CardDef,

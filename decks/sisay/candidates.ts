@@ -26,6 +26,8 @@ import { FORMIDABLE_SPEAKER } from '../../engine/card-rules/untappers';
 import type { SisayGame } from './game';
 import { goForTheLoops, mayHaveLoop } from './loops';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
+import { canActivateFromHand } from '../../engine/game/activated-abilities';
+import { COLOSSAL_SKYTURTLE } from '../../engine/card-rules/tutor-and-value-creatures';
 import { Candidate } from '../../engine/game/game-types';
 import {
   abilityNamed,
@@ -60,7 +62,9 @@ const X_SEARCHES: Record<string, { isGreenOnly: boolean; score: number }> = {
   [CHORD_OF_CALLING]: { isGreenOnly: false, score: 72 },
 };
 const CROP_ROTATION = 'Crop Rotation';
-const COLOSSAL_SKYTURTLE = 'Colossal Skyturtle';
+const SKYTURTLE_BOUNCE = 'bounce a creature';
+/** Bouncing an opponent's threat: below the tutors and the combo, above most permanents. */
+const SKYTURTLE_BOUNCE_SCORE = 60;
 /** Just below Sisay herself and the loops. */
 const SPEAKER_FOR_SOULTRADER_SCORE = 93;
 /** A legend that lets Sisay find more: above most creatures, below her search. */
@@ -141,13 +145,18 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
   return candidates;
 }
 
-/** Colossal Skyturtle's channel ({2}{G}, discard it): our best graveyard card back to hand, when that card is worth
- *  more than casting the Turtle. */
+/** Colossal Skyturtle's channel (discard it): in a pod, {1}{U} bounces an opponent's threat (the engine's rule only
+ *  allows one); else {2}{G} returns our best graveyard card to hand, when that card is worth more than casting the
+ *  Turtle. */
 function addSkyturtleChannel(
   game: SisayGame,
   card: CardDef,
   add: AddCandidate,
 ): void {
+  if (canActivateFromHand(game, card, SKYTURTLE_BOUNCE))
+    add(SKYTURTLE_BOUNCE_SCORE, Cost.parse('{1}{U}'), false, () =>
+      game.activateFromHand(card, SKYTURTLE_BOUNCE),
+    );
   const best = game.cardToReturnToHand(game.graveyard);
   if (!best) return;
   const returnValue = game.returnToHandValue(best);

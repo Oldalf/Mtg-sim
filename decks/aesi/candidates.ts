@@ -1,38 +1,38 @@
 import {
   AESI,
-  AFFINITY,
-  AWAKENING,
-  BEANSTALK,
+  NATURAL_AFFINITY,
+  SYLVAN_AWAKENING,
+  BEANSTALK_GIANT,
   BLUE_SUNS_ZENITH,
-  BUDOKA,
-  CHAMBER,
-  CLAIM,
-  COBRA,
-  CROP,
-  DOMINION,
-  DRUID,
-  HARU,
+  BUDOKA_GARDENER,
+  SIMIC_GROWTH_CHAMBER,
+  SKYSHROUD_CLAIM,
+  LOTUS_COBRA,
+  CROP_ROTATION,
+  ETERNAL_DOMINION,
+  DRUID_CLASS,
+  HARU_ONNA,
   HOLD,
-  KHALNI,
-  KIRI,
-  KODAMA,
-  LORE,
-  MAP,
+  KHALNI_HEART_EXPEDITION,
+  KIRI_ONNA,
+  KODAMA_OF_THE_EAST_TREE,
+  NATURES_LORE,
+  EXPEDITION_MAP,
   MELOKU,
-  MYRIAD,
+  MYRIAD_LANDSCAPE,
   OMNISCIENCE,
-  PASSAGE,
-  PATRON,
+  FABLED_PASSAGE,
+  PATRON_OF_THE_MOON,
   PUTTERS,
-  RAFT,
+  ELVEN_RAFT_STEERER,
   RAMP,
-  RETREAT,
+  RETREAT_TO_CORALHELM,
   RETURNERS,
-  REVOLT,
-  SCRYING,
-  SEARCH,
-  SWARM,
-  THREE,
+  NATURES_REVOLT,
+  SYLVAN_SCRYING,
+  SEARCH_FOR_TOMORROW,
+  ENDLESS_SWARM,
+  THREE_VISITS,
 } from './cards';
 import {
   bounceAndReplayLand,
@@ -133,7 +133,7 @@ function addCardsInHandCandidates(
       );
     } else if (card.isInstantOrSorcery) {
       spellCandidates(game, card, add, main2, isEarly);
-    } else if (card.name === BEANSTALK) {
+    } else if (card.name === BEANSTALK_GIANT) {
       // the adventure first: Fertile Footsteps (a basic onto the battlefield, untapped)
       add(isEarly ? 84 : 50, adventureCost(card)!, true, () =>
         castAdventure(game, card),
@@ -156,9 +156,9 @@ function permanentCandidate(
   const hasLandInHand = game.landsInHand().length > 0;
   let score = game.battlefieldValue(card);
   if (RAMP.has(name)) score = isEarly ? 86 : 40;
-  if (name === COBRA && hasLandInHand) score = 93;
+  if (name === LOTUS_COBRA && hasLandInHand) score = 93;
   if (
-    (name === RETREAT || name === RAFT) &&
+    (name === RETREAT_TO_CORALHELM || name === ELVEN_RAFT_STEERER) &&
     game.battlefield.some((permanent) => PUTTERS.has(permanent.card.name))
   )
     score = 94;
@@ -170,15 +170,15 @@ function permanentCandidate(
   if (
     name === OMNISCIENCE &&
     !(
-      game.hand.some((otherCard) => otherCard.name === KIRI) &&
-      game.hand.some((otherCard) => otherCard.name === HARU)
+      game.hand.some((otherCard) => otherCard.name === KIRI_ONNA) &&
+      game.hand.some((otherCard) => otherCard.name === HARU_ONNA)
     )
   )
     score = 70;
   if (game.isOnBattlefield(OMNISCIENCE)) score = Math.max(score, 60);
   if (name === 'Graceful Adept' && game.hand.length < 7) score = 25;
   if (name === 'Kira, Great Glass-Spinner' && !main2) return;
-  if (name === REVOLT) {
+  if (name === NATURES_REVOLT) {
     // it makes replayed lands summoning sick (no mana): only for a lethal attack with our lands now
     if (
       !main2 &&
@@ -187,8 +187,8 @@ function permanentCandidate(
       add(98, game.effectiveCost(card), false, () => game.castPermanent(card));
     return;
   }
-  if (name === MAP && wantsComboLand(game)) score = 90;
-  if (name === PATRON) {
+  if (name === EXPEDITION_MAP && wantsComboLand(game)) score = 90;
+  if (name === PATRON_OF_THE_MOON) {
     const fodder = chooseOfferingFodder(game);
     if (fodder)
       add(score + 2, offeringCost(card, fodder), false, () =>
@@ -229,16 +229,16 @@ function rampSpellCandidates(
   const rampScore = isEarly ? 86 : 42;
   const cast = () => game.castInstantOrSorcery(spell);
   switch (name) {
-    case LORE:
-    case THREE:
+    case NATURES_LORE:
+    case THREE_VISITS:
       if (game.library.some((card) => card.name === 'Forest'))
         add(rampScore + 2, cost, true, cast);
       return true;
-    case CLAIM:
+    case SKYSHROUD_CLAIM:
       if (game.library.filter((card) => card.name === 'Forest').length >= 2)
         add(rampScore + 1, cost, true, cast);
       return true;
-    case SEARCH:
+    case SEARCH_FOR_TOMORROW:
       // suspend for {G} (the land comes at our upkeep two turns later), or cast it for {2}{G} when we need it now
       if (basicsInLibrary)
         add(rampScore + 3, Cost.parse('{G}'), true, () => game.suspend(spell));
@@ -357,27 +357,27 @@ function otherSpellCandidates(
         );
       return true;
     }
-    case SWARM:
+    case ENDLESS_SWARM:
       if (isSwarmLethal(game)) add(97, cost, true, cast);
       return true;
-    case AWAKENING:
+    case SYLVAN_AWAKENING:
       if (!main2 && isLandAttackLethal(game, cost.manaValue, true))
         add(98, cost, true, cast);
       return true;
-    case AFFINITY:
+    case NATURAL_AFFINITY:
       if (!main2 && isLandAttackLethal(game, cost.manaValue, false))
         add(98, cost, true, cast);
       return true;
-    case SCRYING:
+    case SYLVAN_SCRYING:
       if (game.library.some((card) => card.land !== null))
         add(wantsComboLand(game) ? 95 : isEarly ? 64 : 48, cost, true, cast);
       return true;
-    case CROP:
+    case CROP_ROTATION:
       // sacrifice a land, put a land onto the battlefield: only for the Retreat loop's Simic Growth Chamber
       if (wantsComboLand(game) && game.landsOnBattlefield().length >= 2)
         add(95, cost, true, cast);
       return true;
-    case DOMINION:
+    case ETERNAL_DOMINION:
       // only when nothing else is left to cast (it stops our spells for the rest of the game)
       if (
         game.turn >= 12 &&
@@ -488,9 +488,9 @@ function addBounceReplayCandidate(
   const mana = abilityMana(best);
   const hasLandfallPayoff =
     game.isOnBattlefield(AESI) ||
-    game.isOnBattlefield(COBRA) ||
-    game.isOnBattlefield(KHALNI) ||
-    game.isOnBattlefield(KODAMA);
+    game.isOnBattlefield(LOTUS_COBRA) ||
+    game.isOnBattlefield(KHALNI_HEART_EXPEDITION) ||
+    game.isOnBattlefield(KODAMA_OF_THE_EAST_TREE);
   if (hasLandfallPayoff && (mana <= 1 || main2))
     add(mana <= 1 ? 66 : 34, new Cost(mana), false, () =>
       bounceAndReplayLand(game, best),
@@ -535,12 +535,16 @@ function addPermanentAbilityCandidate(
     add(72, new Cost(), false, () =>
       game.activateAbility(permanent, 'basic land'),
     );
-  else if (name === KHALNI && permanent.counters >= 3 && basicLandInLibrary)
+  else if (
+    name === KHALNI_HEART_EXPEDITION &&
+    permanent.counters >= 3 &&
+    basicLandInLibrary
+  )
     add(74, new Cost(), false, () =>
       game.activateAbility(permanent, 'two basics'),
     );
   else if (
-    name === MAP &&
+    name === EXPEDITION_MAP &&
     !permanent.tapped &&
     game.library.some((card) => card.land !== null) &&
     (wantsComboLand(game) || (main2 && landsInHand === 0 && game.canDrop()))
@@ -550,7 +554,7 @@ function addPermanentAbilityCandidate(
       game.activateAbility(permanent, 'land'),
     );
   else if (
-    name === MYRIAD &&
+    name === MYRIAD_LANDSCAPE &&
     !permanent.tapped &&
     game.library.filter((card) => card.land?.basic).length >= 2
   )
@@ -566,12 +570,12 @@ function addPermanentAbilityCandidate(
     add(main2 ? 46 : 40, new Cost(2), false, () =>
       game.activateAbility(permanent, 'basic land'),
     );
-  else if (name === DRUID && permanent.counters === 1)
+  else if (name === DRUID_CLASS && permanent.counters === 1)
     add(72, Cost.parse('{2}{G}'), false, () =>
       game.activateAbility(permanent, 'level 2'),
     );
   else if (
-    name === DRUID &&
+    name === DRUID_CLASS &&
     permanent.counters === 2 &&
     game.landsOnBattlefield().length >= 8 &&
     !main2
@@ -583,7 +587,12 @@ function addPermanentAbilityCandidate(
     add(44, game.abilityManaCost(permanent, 'dig')!, false, () =>
       game.activateAbility(permanent, 'dig'),
     );
-  else if (name === BUDOKA && permanent.transformed && isReady && main2)
+  else if (
+    name === BUDOKA_GARDENER &&
+    permanent.transformed &&
+    isReady &&
+    main2
+  )
     add(30, game.abilityManaCost(permanent, 'elemental')!, false, () =>
       game.activateAbility(permanent, 'elemental'),
     );
@@ -665,11 +674,11 @@ export function chooseLandTutorTarget(game: AesiGame): CardDef | null {
   if (wantsComboLand(game))
     return landsInLibrary.find((card) => card.land!.special === 'chamber')!;
   for (const landName of [
-    MYRIAD,
-    PASSAGE,
+    MYRIAD_LANDSCAPE,
+    FABLED_PASSAGE,
     'Evolving Wilds',
     'Terramorphic Expanse',
-    CHAMBER,
+    SIMIC_GROWTH_CHAMBER,
     'Guildless Commons',
   ]) {
     const otherCard = landsInLibrary.find((card) => card.name === landName);

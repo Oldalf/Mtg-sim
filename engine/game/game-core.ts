@@ -3933,8 +3933,9 @@ export abstract class GameCore<S = unknown> {
   podEdict(_nontoken: boolean, _greatestPower = false): void {}
   /** An enter trigger's removal takes the biggest threat's best legal target (a pod only: Shriekmaw). */
   podSnipe(_answer: Answer, _sourceName: string): void {}
-  /** Has this removal a target among the opponents' permanents (a pod only: in a goldfish game they have none)? */
-  podHasRemovalTarget(_answer: Answer): boolean {
+  /** Has this removal a target among the opponents' permanents, worth at least `minimumValue` to its owner (a pod
+   *  only: in a goldfish game they have none)? */
+  podHasRemovalTarget(_answer: Answer, _minimumValue = 0): boolean {
     return false;
   }
   /** Every creature of every living opponent goes back to its owner's hand (a pod only: Avatar's Wrath). */

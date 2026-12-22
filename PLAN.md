@@ -22,18 +22,10 @@ In this order (Pontus, 2026-12-22).
 
 | # | Task | Model | What | Status |
 |---|---|---|---|---|
-| 1 | Leftovers | Opus, P | Done 2026-12-22 (5328e87 and the next commit), except what is under this table. **Starts:** when Pontus decides. **Split points:** none. **Parallel:** yes. | waits for Pontus |
-| 2 | The commands the app still can't run | Sonnet | Still on the command line only: the pod's `--rank` (`--rank-save`, `--rank-merge`), `--regress`, `--trace` and the card data commands. Add them to the app's pages as U4 did for `--rank`, `--cut` and `--hands` (`app/web/CLAUDE.md` has the page's rules). **Starts:** after task 1. **Split points:** one command per commit. **Parallel:** none. | open |
-| 3 | Pontus's own cEDH decks | Opus, P | Build them with the simulator: compare lists, the interactive goldfish, the cEDH measures. First a cEDH version of Gale in a new folder of its own (`/add-deck`; ask Pontus for the list), next to the existing `decks/gale/`. The Zirda deck comes later. **Starts:** after task 2, with Pontus's list. **Split points:** the `/add-deck` order of work. **Parallel:** none. | waits for Pontus's list |
-| 4 | Witherbloom: watch games with Pontus | P, then Opus | The last item of step 13's Witherbloom task. Its rules are confirmed (2026-12-21) and it wins more than Etali in the pod. Left: watch some games together, then maybe small fixes from what Pontus sees. Tools: `npm run sim -- witherbloom -n 3000 --diag`, `--hands`, `--trace`. **Starts:** when Pontus has time. | waits for Pontus |
-| 5 | Sisay's board search into the engine (roadmap step 14.4) | Opus | `decks/sisay/loops.ts` (about 1,400 lines) tries what the board can do instead of naming combos. It moves into the engine only when another deck needs a search instead of named lines. `COMBO_LINES.md` has what the decks share. | waits for a deck that needs it |
-
-## Task 1: the leftovers
-
-Done: rule 0 renames, faster game copies (clone through the constructor), the pod log checks share their games, the declared win offers every spell cast during it (Witherbloom's Saw in Half), Sisay channels Colossal Skyturtle for a graveyard card, and every deck's declared win checked for its moment to counter. `game-core.ts` stays large (`ENGINE.md` says why). Left:
-
-- **Aesi's short card-name constants** (`THREE`, `LORE`, `CLAIM`, `CASE`, `SAGA`, `MAP`, `CROP`, `RAFT` and more in `decks/aesi/cards.ts`): Pontus says whether they count as nicknames.
-- **Colossal Skyturtle's bounce** channel has no AI use: Sisay has no target worth it.
+| 1 | The commands the app still can't run | Sonnet | Still on the command line only: the pod's `--rank` (`--rank-save`, `--rank-merge`), `--regress`, `--trace` and the card data commands. Add them to the app's pages as U4 did for `--rank`, `--cut` and `--hands` (`app/web/CLAUDE.md` has the page's rules). **Starts:** now. **Split points:** one command per commit. **Parallel:** none. | open |
+| 2 | Pontus's own cEDH decks | Opus, P | Build them with the simulator: compare lists, the interactive goldfish, the cEDH measures. First a cEDH version of Gale in a new folder of its own (`/add-deck`; ask Pontus for the list), next to the existing `decks/gale/`. The Zirda deck comes later. **Starts:** after task 1, with Pontus's list. **Split points:** the `/add-deck` order of work. **Parallel:** none. | waits for Pontus's list |
+| 3 | Witherbloom: watch games with Pontus | P, then Opus | The last item of step 13's Witherbloom task. Its rules are confirmed (2026-12-21) and it wins more than Etali in the pod. Left: watch some games together, then maybe small fixes from what Pontus sees. Tools: `npm run sim -- witherbloom -n 3000 --diag`, `--hands`, `--trace`. **Starts:** when Pontus has time. | waits for Pontus |
+| 4 | Sisay's board search into the engine (roadmap step 14.4) | Opus | `decks/sisay/loops.ts` (about 1,400 lines) tries what the board can do instead of naming combos. It moves into the engine only when another deck needs a search instead of named lines. `COMBO_LINES.md` has what the decks share. | waits for a deck that needs it |
 
 ## How to read this plan
 
