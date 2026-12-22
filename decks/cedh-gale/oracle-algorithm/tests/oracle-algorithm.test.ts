@@ -1,0 +1,103 @@
+/** Tests of the shared cEDH Gale choices, through the Oracle / Algorithm deck (npm run sim -- gale-oracle-algorithm --test). */
+import * as C from '../../../../engine/cards/cards';
+import { Permanent } from '../../../../engine/game/game-types';
+import { Rng } from '../../../../engine/util/rng';
+import { GALE_CONFIG } from '../../shared/config';
+import { GALE } from '../../shared/cards';
+import { COMMANDER_SCORE } from '../../shared/candidates';
+import { GaleOracleAlgorithmGame } from '../game';
+
+function board(
+  hand: string[],
+  graveyard: string[] = [],
+  battlefield: string[] = [],
+): GaleOracleAlgorithmGame {
+  const library = new Array(40).fill('Island') as string[];
+  const game = new GaleOracleAlgorithmGame([], library, new Rng(1), {
+    ...GALE_CONFIG,
+  });
+  game.startTurn();
+  game.turn = 6;
+  game.mayHaveStaticEffects = true;
+  for (const name of ['Underground Sea', 'Island', 'Swamp', ...battlefield]) {
+    const card = C.get(name);
+    const permanent = new Permanent(card, card.land);
+    permanent.sick = false;
+    game.putOntoBattlefield(permanent);
+  }
+  game.hand = hand.map((name) => C.get(name));
+  game.graveyard = graveyard.map((name) => C.get(name));
+  return game;
+}
+
+export function runGaleOracleAlgorithmTests(): boolean {
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
+
+  {
+    const game = board([], ['Dark Ritual', 'Demonic Consultation', 'Ponder']);
+    const options = game.graveyard.filter((card) => card.isInstant);
+    check(
+      "Gale's recast: a sorcery cast from hand recasts Dark Ritual (no Oracle, so not Consultation)",
+      game.instantOrSorceryToCastFromGraveyard(C.get('Ponder'), options)?.name,
+      'Dark Ritual',
+    );
+  }
+  {
+    const game = board([], ['Demonic Tutor', 'Dark Ritual']);
+    const options = game.graveyard.filter((card) => card.isSorcery);
+    check(
+      "Gale's recast: an instant tutor from hand recasts Demonic Tutor while a piece is missing",
+      game.instantOrSorceryToCastFromGraveyard(C.get('Vampiric Tutor'), options)
+        ?.name,
+      'Demonic Tutor',
+    );
+  }
+  {
+    const game = board([], ['Force of Will']);
+    check(
+      "Gale's recast: a counterspell is never recast",
+      game.instantOrSorceryToCastFromGraveyard(C.get('Ponder'), game.graveyard),
+      null,
+    );
+  }
+  {
+    const withRitualBinned = board(['Ponder'], ['Dark Ritual'], [GALE]);
+    const withoutGale = board(['Ponder'], ['Dark Ritual']);
+    check(
+      'Sequencing: a sorcery in hand is worth more with Gale out and a Ritual in the graveyard',
+      [
+        withRitualBinned.galeRecastValueIfCast(C.get('Ponder')) > 0,
+        withoutGale.galeRecastValueIfCast(C.get('Ponder')),
+      ],
+      [true, 0],
+    );
+  }
+  {
+    const game = board(["Thassa's Oracle", 'Demonic Consultation']);
+    game.myLife = 40;
+    const lines = game.candidates(false);
+    check(
+      'Win line: Oracle and Consultation in hand give a combo candidate scoring 100',
+      lines.some((line) => line.score === 100),
+      true,
+    );
+  }
+  {
+    const game = board([], [], []);
+    game.command = [C.get(GALE)];
+    game.turn = 1;
+    check(
+      'Gale is not cast on turn 1 without a counterspell in hand',
+      game.candidates(false).some((line) => line.score === COMMANDER_SCORE),
+      false,
+    );
+  }
+  return allPassed;
+}
