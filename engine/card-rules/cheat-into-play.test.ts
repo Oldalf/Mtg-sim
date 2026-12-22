@@ -177,6 +177,8 @@ export function runCheatIntoPlayTests(allDecks: Record<string, Deck>): boolean {
     game.graveyard = ['Dark Ritual', 'Brainstorm'].map(C.get);
     game.permanentChosenForSpell = archaeomancer;
     resolveSpell(game, 'Saw in Half');
+    // (the copies enter after the spell is in the graveyard: casting.ts runs this step)
+    game.runAfterSpellResolves();
     const tokens = game.battlefield.filter((permanent) => permanent.token);
     check(
       'Saw in Half: two token copies at half power and toughness, each with its enter trigger',
