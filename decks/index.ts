@@ -21,13 +21,13 @@ import { deck as kefka } from './kefka/index';
 import { deck as kinnan } from './kinnan/index';
 import { deck as bluefarm } from './bluefarm/index';
 import { deck as galeOracleAlgorithm } from './cedh-gale/oracle-algorithm/index';
-import { deck as galeScionReanimator } from './cedh-gale/scion-reanimator/index';
 import { deck as galeHauntedReanimator } from './cedh-gale/haunted-reanimator/index';
-import { deck as galeGriselbrandPolymorph } from './cedh-gale/griselbrand-polymorph/index';
 import { deck as galeDoomsdayMill } from './cedh-gale/doomsday-mill/index';
 import { deck as witherbloom } from './witherbloom/index';
 import { deck as goldfish } from './goldfish/index';
 
+// Archived (2026-12-23, Pontus: Griselbrand decks don't suit Gale), not registered: decks/cedh-gale/scion-reanimator,
+// decks/cedh-gale/griselbrand-polymorph. Re-register them here to run them again.
 export const DECKS: Record<string, Deck> = {
   gale,
   meren,
@@ -49,9 +49,7 @@ export const DECKS: Record<string, Deck> = {
   kinnan,
   bluefarm,
   'gale-oracle-algorithm': galeOracleAlgorithm,
-  'gale-scion-reanimator': galeScionReanimator,
   'gale-haunted-reanimator': galeHauntedReanimator,
-  'gale-griselbrand-polymorph': galeGriselbrandPolymorph,
   'gale-doomsday-mill': galeDoomsdayMill,
   witherbloom,
   goldfish,

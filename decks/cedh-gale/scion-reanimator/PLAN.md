@@ -1,3 +1,7 @@
+> ARCHIVED 2026-12-23: not registered in decks/index.ts. After tuning it won 10.7% of pod games (vs bluefarm, etali,
+> brigid; the Oracle and Doomsday Gale decks reached 15-17%), and Pontus judged Griselbrand plans wrong for Gale. The
+> code and lists are kept; add the deck back to decks/index.ts to run it again.
+
 # gale-scion-reanimator (cEDH, pod-only)
 
 Primer: `PRIMER.txt`. List: `decklist.txt` (= `../lists/scion-reanimator.txt`, same order). Base game: `../shared/game.ts`.

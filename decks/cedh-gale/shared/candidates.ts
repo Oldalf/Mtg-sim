@@ -70,7 +70,12 @@ function maniacLines(game: CedhGaleGame): Candidate[] {
       isInstantOrSorcery: false,
       isPaidInItsAction: true,
       action: () => {
-        if (!game.castPermanent(maniac)) return false;
+        // (a countered Maniac must stop the line: the exiler would then lose us the game)
+        if (
+          !game.castPermanent(maniac) ||
+          !game.isOnBattlefield(LABORATORY_MANIAC)
+        )
+          return false;
         if (!game.castInstantOrSorcery(exiler)) return false;
         // (looked up again: the cast above may have changed the hand)
         const drawSpellLeft = game.hand.find(

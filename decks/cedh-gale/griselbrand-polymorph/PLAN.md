@@ -1,3 +1,7 @@
+> ARCHIVED 2026-12-23: not registered in decks/index.ts. After tuning it won 10.8% of pod games (vs bluefarm, etali,
+> brigid; the Oracle and Doomsday Gale decks reached 15-17%), and Pontus judged Griselbrand plans wrong for Gale. The
+> code and lists are kept; add the deck back to decks/index.ts to run it again.
+
 # Gale Griselbrand / Polymorph (gale-griselbrand-polymorph): deck plan
 
 cEDH, pod-only. Gale + Scion of Halaster. Primer: PRIMER.txt. Shared base: `../shared/` (Oracle win, Gale recasts, mulligan basics).
