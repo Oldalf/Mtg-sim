@@ -30,7 +30,9 @@ import {
   returnExiledCardToGraveyard,
   takeCreatureCardFromGraveyard,
   fightBestCreature,
+  everyOpponentShufflesHandAndGraveyardAndDraws,
   makeOneOpponentDiscard,
+  makeOneOpponentDiscardOurChoice,
   makeOneOpponentSacrifice,
   exchangeForStormdrake,
   goadBestCreature,
@@ -283,6 +285,20 @@ export function buildArena(table: PodTable): Arena {
     discardOneOpponentsCards: (game, slot, count, sourceName) =>
       table.runOffTurn(() =>
         makeOneOpponentDiscard(table, game, slot, count, sourceName),
+      ),
+    discardOneOpponentsCardWeChoose: (game, slot, isAllowed, sourceName) =>
+      table.runOffTurn(() =>
+        makeOneOpponentDiscardOurChoice(
+          table,
+          game,
+          slot,
+          isAllowed,
+          sourceName,
+        ),
+      ),
+    shuffleOpponentsHandsAndGraveyardsAndDraw: (game, count) =>
+      table.runOffTurn(() =>
+        everyOpponentShufflesHandAndGraveyardAndDraws(table, game, count),
       ),
     fightBestCreature: (game, fighter, sourceName) =>
       table.runOffTurn(() =>

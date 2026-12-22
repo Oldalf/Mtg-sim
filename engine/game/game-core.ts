@@ -836,6 +836,18 @@ export abstract class GameCore<S = unknown> {
     );
   }
 
+  /** `count` Islands we control to return to hand (a tapped one first), or null when we control fewer (Gush). */
+  islandsToReturnToHand(count: number): Permanent[] | null {
+    const islands = this.battlefield.filter((permanent) =>
+      this.islandTyped(permanent),
+    );
+    if (islands.length < count) return null;
+    return [
+      ...islands.filter((island) => island.tapped),
+      ...islands.filter((island) => !island.tapped),
+    ].slice(0, count);
+  }
+
   swampTyped(permanent: Permanent): boolean {
     return (
       permanent.land !== null &&
@@ -1413,6 +1425,22 @@ export abstract class GameCore<S = unknown> {
     permanent.copyOf = card;
     this.say(`${permanent.card.name} becomes a copy of`, card);
   }
+  /** The enchantment of ours Copy Enchantment enters as a copy of, among those `isUseful` accepts: the one we value
+   *  most on the battlefield, or null for none. */
+  enchantmentToCopy(
+    copy: Permanent,
+    isUseful: (enchantment: CardDef) => boolean,
+  ): Permanent | null {
+    const options = this.battlefield.filter(
+      (permanent) =>
+        permanent !== copy &&
+        permanent.card.types.has('enchantment') &&
+        isUseful(permanent.card),
+    );
+    return options.length
+      ? firstMax(options, (permanent) => this.battlefieldValue(permanent.card))
+      : null;
+  }
   /** Two permanents exchange text boxes (Deadpool, Trading Card): each gets the text the other has now. */
   exchangeTextBoxes(first: Permanent, second: Permanent): void {
     const firstText = first.textBoxOf ?? first.card;
@@ -1501,12 +1529,16 @@ export abstract class GameCore<S = unknown> {
           this.discardValue(otherCard) +
           (this.cardsTheKillLineNeeds.has(otherCard.name) ? 1000 : 0),
       );
-      this.takeCard(card, 'hand');
-      this.toGraveyard(card);
-      this.say('discard', card);
-      this.podAnnounceDiscards(1);
-      this.discardedCardTriggers(card);
+      this.discardCard(card);
     }
+  }
+  /** Discards this card of our hand (our own discard rule picks it, so does an opponent's Thoughtseize). */
+  discardCard(card: CardDef): void {
+    this.takeCard(card, 'hand');
+    this.toGraveyard(card);
+    this.say('discard', card);
+    this.podAnnounceDiscards(1);
+    this.discardedCardTriggers(card);
   }
   /** Discards our whole hand (Windfall, Lion's Eye Diamond). Returns how many cards were discarded. */
   discardHand(): number {
@@ -4051,6 +4083,50 @@ export abstract class GameCore<S = unknown> {
     _sourceName: string,
   ): CardDef[] {
     return [];
+  }
+  /** Opponent `slot` reveals its hand and discards the card we choose among those `isAllowed` accepts (Thoughtseize,
+   *  Duress; a pod only: Game). Returns it, or null when there is none. A goldfish opponent has no hand to look at. */
+  opponentDiscardsCardWeChoose(
+    _slot: number,
+    _isAllowed: (card: CardDef) => boolean,
+    _sourceName: string,
+  ): CardDef | null {
+    return null;
+  }
+  /** Which card we take from a revealed hand: the most expensive (a pod's Game prefers an answer to our win). */
+  cardToTakeFromOpponentHand(candidates: CardDef[]): CardDef {
+    return firstMax(candidates, (card) => card.manaValue);
+  }
+  /** Who a spell that says "target player" mills (Thought Scour): 'us' or an opponent's slot. Default: ourselves. */
+  chooseMillTarget(_sourceName: string): 'us' | number {
+    return 'us';
+  }
+  /** Each opponent shuffles their hand and graveyard into their library and draws `count` cards (Timetwister). A
+   *  goldfish opponent keeps a library count only: its graveyard (as far as the game tracks it) goes back into it
+   *  and the hand it holds is redrawn. In a pod Game does it for the real players. */
+  opponentsShuffleHandsAndGraveyardsAndDraw(count: number): void {
+    for (let slot = 0; slot < this.opponentLibrarySizes.length; slot++) {
+      if (!this.isOpponentAlive(slot)) continue;
+      this.opponentLibrarySizes[slot] = Math.max(
+        0,
+        this.opponentLibrarySizes[slot] +
+          this.opponentGraveyardSizes[slot] +
+          this.goldfishOpponentHandSize() -
+          count,
+      );
+      this.opponentGraveyardSizes[slot] = 0;
+    }
+  }
+  /** Shuffles our hand and graveyard into our library (Timetwister). */
+  shuffleHandAndGraveyardIntoLibrary(): void {
+    for (const card of this.takeAllCards('hand')) this.putCard(card, 'library');
+    this.asOneGraveyardEvent(() => {
+      for (const card of this.graveyard.slice()) {
+        this.takeCard(card, 'graveyard');
+        this.putCard(card, 'library');
+      }
+    });
+    this.shuffle();
   }
   /** The mode a modal card takes (Junji's death trigger: modal-death-triggers.ts). Default: the first. */
   chooseMode(_source: CardDef, modes: string[]): string {

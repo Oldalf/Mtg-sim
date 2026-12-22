@@ -43,6 +43,7 @@ import { runTutorsOntoBattlefieldTests } from '../engine/card-rules/tutors-onto-
 import { runUntapperTests } from '../engine/card-rules/untappers.test';
 import { runGraveyardReturnTests } from '../engine/card-rules/graveyard-returns.test';
 import { runValueSpellTests } from '../engine/card-rules/value-spells.test';
+import { runCedhSpellTests } from '../engine/card-rules/cedh-spells.test';
 import { runCedhMeasureTests } from '../engine/game/cedh-measures.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
@@ -144,6 +145,7 @@ export async function runPodCommand(
     const areGraveyardReturnsRight = runGraveyardReturnTests(decks);
     const areValueSpellsRight = runValueSpellTests(decks);
     const areCedhMeasuresRight = runCedhMeasureTests(decks);
+    const areCedhSpellsRight = runCedhSpellTests(decks);
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
@@ -194,6 +196,7 @@ export async function runPodCommand(
         areUntappersRight &&
         areGraveyardReturnsRight &&
         areValueSpellsRight &&
+        areCedhSpellsRight &&
         areCedhMeasuresRight &&
         doSpiritsReturnRight &&
         areCodieCardsRight &&

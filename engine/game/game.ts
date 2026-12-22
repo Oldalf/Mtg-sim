@@ -262,6 +262,35 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       ? this.arena!.discardOneOpponentsCards(this, slot, count, sourceName)
       : [];
   }
+  override opponentDiscardsCardWeChoose(
+    slot: number,
+    isAllowed: (card: CardDef) => boolean,
+    sourceName: string,
+  ): CardDef | null {
+    return this.inArena()
+      ? this.arena!.discardOneOpponentsCardWeChoose(
+          this,
+          slot,
+          isAllowed,
+          sourceName,
+        )
+      : null;
+  }
+  /** Prefers a card that could answer our win (a counterspell, instant removal), then the most expensive. */
+  override cardToTakeFromOpponentHand(candidates: CardDef[]): CardDef {
+    const answers = candidates.filter((card) => {
+      const answer = this.answer(card);
+      return !!answer && canAnswerAWin(answer);
+    });
+    return super.cardToTakeFromOpponentHand(
+      answers.length ? answers : candidates,
+    );
+  }
+  override opponentsShuffleHandsAndGraveyardsAndDraw(count: number): void {
+    if (this.inArena())
+      this.arena!.shuffleOpponentsHandsAndGraveyardsAndDraw(this, count);
+    else super.opponentsShuffleHandsAndGraveyardsAndDraw(count);
+  }
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
   }
@@ -718,11 +747,18 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   /** Force of Will's and Snapback's other cost: a blue card from hand to exile (the least wanted), or null. */
   blueCardToPitch(pitchSpell: CardDef): CardDef | null {
-    const blueCards = this.hand.filter(
-      (card) => card !== pitchSpell && card.isBlue,
+    return this.leastWantedCardToExile(pitchSpell, (card) => card.isBlue);
+  }
+  /** Another card of our hand that `isAllowed` accepts, the least wanted, to exile for an other cost; or null. */
+  leastWantedCardToExile(
+    pitchSpell: CardDef,
+    isAllowed: (card: CardDef) => boolean = () => true,
+  ): CardDef | null {
+    const cards = this.hand.filter(
+      (card) => card !== pitchSpell && isAllowed(card),
     );
-    return blueCards.length
-      ? blueCards.reduce((least, card) =>
+    return cards.length
+      ? cards.reduce((least, card) =>
           this.cardValue(card) < this.cardValue(least) ? card : least,
         )
       : null;

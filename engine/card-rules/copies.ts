@@ -11,6 +11,8 @@ import type { Permanent } from '../game/game-types';
 import type { CardDef } from '../cards/cards';
 import { firstMax } from '../util/lists';
 import { copySpell } from '../game/spell-copies';
+import { REANIMATION_SPELLS } from '../cards/card-facts';
+import { reanimateAsAuraEnters } from '../game/reanimation';
 
 export const DEADPOOL = 'Deadpool, Trading Card';
 
@@ -84,7 +86,36 @@ function creatureForMockingbirdToCopy(
   );
 }
 
+export const COPY_ENCHANTMENT = 'Copy Enchantment';
+
+/** Does copying this enchantment do something when the copy enters: a reanimation Aura with a creature in our graveyard
+ *  to return (Animate Dead, Necromancy, Dance of the Dead), or an enter rule (not another Copy Enchantment's). */
+function hasEnterEffectWorthCopying(game: GameCore, enchantment: CardDef) {
+  if (REANIMATION_SPELLS[enchantment.name]?.isAura)
+    return game.graveyard.some((card) => card.isCreature);
+  return (
+    enchantment.name !== COPY_ENCHANTMENT && !!rulesOf(enchantment)?.onEnter
+  );
+}
+
 export const COPIES: CardRules[] = [
+  {
+    // "You may have this enchantment enter as a copy of any enchantment on the battlefield": a reanimation Aura
+    // reanimates again, or the copied enchantment's enter rule runs (enchantmentToCopy picks)
+    // CHECK WHEN ANOTHER DECK PLAYS IT: only enchantments we control are copied (not an opponent's), and a copied
+    // Aura is not attached to the creature it returned.
+    names: [COPY_ENCHANTMENT],
+    onEnter(game, copy) {
+      const original = game.enchantmentToCopy(copy, (enchantment) =>
+        hasEnterEffectWorthCopying(game, enchantment),
+      );
+      if (!original) return;
+      game.becomeCopy(copy, original.card);
+      if (REANIMATION_SPELLS[original.card.name]?.isAura)
+        reanimateAsAuraEnters(game, original.card);
+      else rulesOf(original.card)?.onEnter?.(game, copy);
+    },
+  },
   {
     // As it enters it may become a copy of a creature until end of turn, with haste: the copied card's enter trigger
     // runs for it, and a copy of a legendary creature of ours goes at once (the legend rule: we keep the original).

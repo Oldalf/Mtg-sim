@@ -30,6 +30,9 @@ function untappedTreasure(game: GameCore): Permanent | null {
   );
 }
 
+const TIMETWISTER_DRAW = 7;
+const GUSH_ISLANDS = 2;
+
 /** Disciple of Freyalise sacrifices only a creature that draws at least this many cards. */
 const MINIMUM_POWER_WORTH_SACRIFICING = 3;
 
@@ -82,6 +85,51 @@ export const DRAW_SPELLS: CardRules[] = [
       game.discardHand();
       game.opponentsWheelTheirHands(7);
       game.draw(7);
+    },
+  },
+  {
+    names: ['Timetwister'],
+    // each player shuffles their hand and graveyard into their library and draws seven (the opponents too: a goldfish
+    // game keeps their library counts only)
+    resolve(game, spell) {
+      game.shuffleHandAndGraveyardIntoLibrary();
+      game.opponentsShuffleHandsAndGraveyardsAndDraw(TIMETWISTER_DRAW);
+      game.draw(TIMETWISTER_DRAW, spell.name);
+    },
+  },
+  {
+    names: ['Gush'],
+    // "You may return two Islands you control to their owner's hand rather than pay this spell's mana cost": cast
+    // that way with castWithOtherCost (engine/game/alternative-casts.ts); Snow-Covered Island and the like are Islands
+    otherCost: {
+      canPay: (game) => game.islandsToReturnToHand(GUSH_ISLANDS) !== null,
+      pay(game) {
+        for (const island of game.islandsToReturnToHand(GUSH_ISLANDS)!) {
+          game.takeFromBattlefield(island);
+          game.putCard(island.card, 'hand');
+          game.say('  return', island.card);
+        }
+      },
+    },
+    resolve(game, spell) {
+      game.draw(2, spell.name);
+    },
+  },
+  {
+    names: ['Careful Study'],
+    resolve(game, spell) {
+      game.draw(2, spell.name);
+      game.discard(2, spell.name);
+    },
+  },
+  {
+    names: ['Thought Scour'],
+    // target player mills two: chooseMillTarget (ourselves unless the deck says an opponent)
+    resolve(game, spell) {
+      const target = game.chooseMillTarget(spell.name);
+      if (target === 'us') game.millOurselves(2);
+      else game.millOpponent(target, 2);
+      game.draw(1, spell.name);
     },
   },
   {

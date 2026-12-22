@@ -53,6 +53,7 @@ import { TOKEN_COPIES } from './token-copies';
 import { PLANESWALKERS } from './planeswalkers';
 import { ABILITIES } from './abilities';
 import { DISCARD_DRAWS } from './discard-draws';
+import { OPPONENT_HAND_DISCARDS } from './opponent-hand-discards';
 import { EXTRA_TURN_SPELL_RULES } from './extra-turn-spells';
 import { MNEMONIC_BETRAYAL_RULES } from './mnemonic-betrayal';
 import { LIBRARY_COMBO } from './library-combo';
@@ -539,6 +540,9 @@ export interface CardRules {
   startingLoyalty?: number;
   /** Its activated abilities, loyalty abilities included. */
   activatedAbilities?: ActivatedAbility[];
+  /** A cost with no mana that may be paid rather than its mana cost (Gush: return two Islands): cast that way with
+   *  castWithOtherCost (engine/game/alternative-casts.ts); a deck decides when. */
+  otherCost?: AdditionalCost;
   /** Its evoke cost: it may be cast for it, and is sacrificed as it enters (engine/game/alternative-casts.ts). */
   evokeCost?: string;
   /** Escape: it may be cast from our graveyard for this mana and by exiling that many other cards there, and enters
@@ -739,6 +743,7 @@ for (const rules of [
   ...SYMMETRIC_DRAWS,
   ...BRIGID_COMBO,
   ...DISCARD_DRAWS,
+  ...OPPONENT_HAND_DISCARDS,
   ...EXTRA_TURN_SPELL_RULES,
   ...MNEMONIC_BETRAYAL_RULES,
   ...LIBRARY_COMBO,

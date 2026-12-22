@@ -15,6 +15,27 @@ const TURNABOUT_LANDS = 'untap all lands';
 const TURNABOUT_ARTIFACTS = 'untap all artifacts';
 const TURNABOUT_CREATURES = 'untap all creatures';
 
+/** Final Parting: search for two cards, one into hand and the other into the graveyard, then shuffle. */
+function tutorToHandAndGraveyard(game: GameCore): void {
+  if (game.avoidsSearchingLibrary()) return;
+  game.searchLibrary(() => {
+    const forHand = game.tutorTarget(() => true, false, null, true);
+    if (forHand !== null && !game.opponentTakesFoundCard(forHand)) {
+      game.takeCard(forHand, 'library');
+      game.putCard(forHand, 'hand');
+      game.say('tutor ->', forHand);
+    }
+    if (game.library.length) {
+      const forGraveyard = game.cardToPutInGraveyard(game.library.slice());
+      if (!game.opponentTakesFoundCard(forGraveyard)) {
+        game.takeCard(forGraveyard, 'library');
+        game.cardsFromLibraryToGraveyard([forGraveyard]);
+      }
+    }
+    game.shuffle();
+  });
+}
+
 export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   {
     // takes an opponent's card (cardToTakeFromOpponentsLibrary); a goldfish game keeps no opponent library, so it
@@ -115,7 +136,15 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   },
   {
     names: ['Snap'],
+    // the creature to return is the permanent the deck chose for the spell (castInstantOrSorceryChoosing: our own
+    // creature to use its enter trigger again); an opponent's creature is the pod's answer (answers.ts). (A token
+    // returned is gone.)
     resolve(game) {
+      const target = game.permanentChosenForSpell;
+      if (target && game.takeFromBattlefieldIfThere(target)) {
+        if (!target.token) game.putCard(target.card, 'hand');
+        game.say('Snap returns', target.card, 'to hand');
+      }
       game.untapLands(2);
     },
   },
@@ -227,6 +256,21 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     names: ['Diabolic Tutor', 'Demonic Tutor', 'Profane Tutor'],
     resolve(game) {
       game.doTutor(() => true, false);
+    },
+  },
+  {
+    names: ['Grim Tutor'],
+    resolve(game) {
+      game.doTutor(() => true, false);
+      game.loseLife(3);
+    },
+  },
+  {
+    names: ['Final Parting'],
+    // two cards: the one we want most goes to hand (tutorTarget), then the one we most want on the battlefield to the
+    // graveyard (cardToPutInGraveyard)
+    resolve(game) {
+      tutorToHandAndGraveyard(game);
     },
   },
   {

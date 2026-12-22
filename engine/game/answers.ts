@@ -6,7 +6,8 @@
  *   ones can answer a win attempt.
  * - wipe: all creatures ("all"), those with power 3 or more ("power3"), those bigger than our smallest ("bigger"),
  *   all creatures back to their owners' hands ("bounce"), the attacking creatures back to hand ("attackers", cast
- *   when we are attacked), or all but those of the creature type the caster names ("other-types").
+ *   when we are attacked), all but those of the creature type the caster names ("other-types"), or the creatures that
+ *   entered this turn ("entered": Force of Despair).
  * - ability: counters an activated ability (Stifle). With `how`, the permanent whose ability it was is lost too
  *   (Tishana's Tidebinder: it loses all abilities while she stays, played as exiled). Only the interactive goldfish
  *   casts these (goldfish-answers.ts, from a deck's WinAttempt.abilities); a pod leaves them in hand.
@@ -23,7 +24,14 @@ export interface Answer {
   hits?: Hit[];
   how?: 'destroy' | 'exile' | 'bounce' | 'steal';
   count?: number;
-  wipe?: 'all' | 'power3' | 'bigger' | 'bounce' | 'attackers' | 'other-types';
+  wipe?:
+    | 'all'
+    | 'power3'
+    | 'bigger'
+    | 'bounce'
+    | 'attackers'
+    | 'other-types'
+    | 'entered';
   cost?: string;
   /** An ability and not a spell (a channel land): it works when its player can't cast spells. */
   isNotASpell?: boolean;
@@ -112,13 +120,16 @@ export const ANSWERS: Record<string, Answer> = {
   Dispel: counter('instant'),
   'Muddle the Mixture': counter('instant-sorcery'),
   // (the cEDH staples of the interactive goldfish, C4b; Pact's upkeep payment is not modelled, Swan Song's Bird is not
-  // made, Swan Song may also counter an artifact here, Force of Negation and Mindbreak Trap cost their mana)
+  // made, Swan Song may also counter an artifact here, Mindbreak Trap costs its mana; Force of Negation is free off our turn
+  // by exiling a blue card, Snuff Out for 4 life, Deadly Rollick with our commander out: pod-answers.ts)
   'Pact of Negation': counter(),
   'Swan Song': counter('noncreature'),
   Flusterstorm: counter('instant-sorcery'),
   'Mental Misstep': { ...counter(), manaValue: 1 },
   'Force of Negation': counter('noncreature'),
   'Mindbreak Trap': counter(),
+  // (cycling is the deck's; the {2} the caster may pay is not asked: a hard counter, like the other soft counters)
+  Miscalculation: counter(),
   Miscast: counter('instant-sorcery'),
   // (the spell is plotted: cast free on a later turn; played as countered)
   'Aven Interrupter': counter(),
@@ -214,6 +225,9 @@ export const ANSWERS: Record<string, Answer> = {
   'Fell the Mighty': wipe('bigger'),
   Evacuation: wipe('bounce', true),
   Aetherize: wipe('attackers', true),
+  // CHECK WHEN ANOTHER DECK PLAYS IT: a pod doesn't cast it (it needs an opponent's creature entering this turn, and
+  // the free cast off our turn by exiling a black card); it is not cast after our turn either: that would kill ours
+  'Force of Despair': wipe('entered', true),
 };
 /**
  * Protection a deck casts just before going for the win, so the others can't answer it.

@@ -1,5 +1,5 @@
 /**
- * Spells that fill the graveyard and bring creatures back from it fast: Entomb, Lively Dirge and Corpse Dance (cEDH
+ * Spells that fill the graveyard and bring creatures back from it fast: Entomb, Lively Dirge, Corpse Dance and Shallow Grave (cEDH
  * reanimator and Witherbloom lines), Death (Life // Death), Yawgmoth's Will and Noxious Revival. Which card a tutor puts into the graveyard is the deck's choice (cardToPutInGraveyard),
  * and so is the Dirge's mode (the log mode 'search', 'return' or 'both').
  */
@@ -37,6 +37,28 @@ function returnCreaturesWithinBudget(game: GameCore): void {
     returned++;
     game.reanimate(card);
   }
+}
+
+/** Corpse Dance and Shallow Grave: the top creature card of our graveyard enters with haste and is exiled at the
+ *  beginning of the next end step. */
+function reanimateTopCreatureUntilEndStep(
+  game: GameCore,
+  spell: CardDef,
+): void {
+  const creature = topCreatureCardInGraveyard(game);
+  if (!creature) return;
+  const permanent = game.reanimate(creature);
+  game.giveUntilEndOfTurn(permanent, { keywords: ['haste'] });
+  game.atBeginningOfNextEndStep(spell, creature);
+}
+
+function exileCreatureAtEndStep(game: GameCore, creature: CardDef): void {
+  const permanent = game.battlefield.find(
+    (candidate) => candidate.card === creature && !candidate.token,
+  );
+  if (!permanent) return;
+  game.takeFromBattlefield(permanent);
+  game.putCard(creature, 'exile');
 }
 
 export const GRAVEYARD_SPELLS: CardRules[] = [
@@ -93,20 +115,13 @@ export const GRAVEYARD_SPELLS: CardRules[] = [
   {
     // Buyback is the engine's (castInstantOrSorceryWithBuyback). Exiled at the next end step, ours or another's.
     names: ['Corpse Dance'],
-    resolve(game, spell) {
-      const creature = topCreatureCardInGraveyard(game);
-      if (!creature) return;
-      const permanent = game.reanimate(creature);
-      game.giveUntilEndOfTurn(permanent, { keywords: ['haste'] });
-      game.atBeginningOfNextEndStep(spell, creature);
-    },
-    atNextEndStep(game, creature) {
-      const permanent = game.battlefield.find(
-        (candidate) => candidate.card === creature && !candidate.token,
-      );
-      if (!permanent) return;
-      game.takeFromBattlefield(permanent);
-      game.putCard(creature, 'exile');
-    },
+    resolve: reanimateTopCreatureUntilEndStep,
+    atNextEndStep: exileCreatureAtEndStep,
+  },
+  {
+    // (the card says "the top creature card of your graveyard")
+    names: ['Shallow Grave'],
+    resolve: reanimateTopCreatureUntilEndStep,
+    atNextEndStep: exileCreatureAtEndStep,
   },
 ];

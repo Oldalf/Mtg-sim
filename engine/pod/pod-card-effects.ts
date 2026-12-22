@@ -503,6 +503,45 @@ export function makeOneOpponentDiscard(
   return itemsRemoved(handBefore, opponentGame.hand);
 }
 
+/** Opponent `slot` reveals its hand and discards the card we take among those `isAllowed` accepts (Thoughtseize,
+ *  Duress): our game chooses (cardToTakeFromOpponentHand). Returns it, or null when none is allowed. */
+export function makeOneOpponentDiscardOurChoice(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  isAllowed: (card: CardDef) => boolean,
+  sourceName: string,
+): CardDef | null {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  const options = opponentGame.hand.filter(isAllowed);
+  if (!options.length) return null;
+  const chosen = game.cardToTakeFromOpponentHand(options);
+  table.sayAs(opponent, `${sourceName}: discards ${chosen.name}`, 'note', [
+    sourceName,
+    chosen.name,
+  ]);
+  opponentGame.discardCard(chosen);
+  return chosen;
+}
+
+/** Every living opponent shuffles its hand and graveyard into its library and draws `count` cards (Timetwister). */
+export function everyOpponentShufflesHandAndGraveyardAndDraws(
+  table: PodTable,
+  game: Game<unknown>,
+  count: number,
+): void {
+  for (const opponent of table.livingOpponents(table.playerOf(game))) {
+    const opponentGame = table.games[opponent];
+    opponentGame.shuffleHandAndGraveyardIntoLibrary();
+    opponentGame.draw(count);
+  }
+  table.sayAs(
+    table.playerOf(game),
+    `every other player shuffles hand and graveyard into the library and draws ${count}`,
+  );
+}
+
 /** What a fight may target: one creature an opponent controls (Bushwhack). */
 const FIGHT_TARGET: Answer = {
   kind: 'removal',
