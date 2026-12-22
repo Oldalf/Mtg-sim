@@ -12,4 +12,8 @@ Steps 1 to 14 are done (2026-11-12 to 2026-12-22): the coding standards, Scryfal
 
 ## Next
 
-What is left, from the roadmap and from step 13, is in `PLAN.md`: watching Witherbloom with Pontus, Pontus's own cEDH decks, Sisay's board search into the engine (when another deck needs it), the app's last command-line-only commands, and Azula's pilot. New big steps are added here when Pontus picks them.
+What is left, from the roadmap and from step 13, is in `PLAN.md`: watching Witherbloom with Pontus, Pontus's own cEDH decks, Sisay's board search into the engine (when another deck needs it), and the app's last command-line-only commands. New big steps are added here when Pontus picks them.
+
+## Ideas not decided (Pontus picks)
+
+1. **Azula plays its combos like a pilot** (Opus): task B7 in `decks/azula/PLAN.md`, parked until Pontus wants Azula in the pod.
