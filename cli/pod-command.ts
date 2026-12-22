@@ -68,6 +68,7 @@ import {
   countCardsSeen,
   mergeCounts,
   printRanking,
+  buildPodRankReport,
   readCounts,
   writeCounts,
 } from '../engine/pod/pod-rank';
@@ -241,16 +242,19 @@ export async function runPodCommand(
   );
   logSession.finishRun(runFolder, result.logRows);
   const report = buildPodReport(spec, result.games);
+  const counts = args.rank
+    ? countCardsSeen(result.games, loadDecklist(spec.lists[0]).library)
+    : null;
+  // a rank run keeps its counts in the report, so the app can merge it with other runs
   logSession.saveReport({
     ...report,
+    ...(counts
+      ? { rank: buildPodRankReport(spec.decks[0], [spec.lists[0]], counts) }
+      : {}),
     runFolder: runFolder && path.basename(runFolder),
   });
   printPod(report);
-  if (args.rank) {
-    const counts = countCardsSeen(
-      result.games,
-      loadDecklist(spec.lists[0]).library,
-    );
+  if (counts) {
     printRanking(`${spec.decks[0]} (${spec.lists[0]})`, counts);
     if (args.rankSave) writeCounts(args.rankSave, counts);
   }

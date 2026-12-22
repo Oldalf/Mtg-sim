@@ -6,17 +6,14 @@
  */
 import * as fs from 'fs';
 import { PodGame } from '../../shared/pod-types';
+import type {
+  PodCardCounts,
+  PodRankReport,
+  PodRankRow,
+} from '../../app/api-types';
 
 /** Games with and without a card seen by turn 4, and the first deck's wins in each. */
-export interface CardCounts {
-  card: string;
-  seenGames: number;
-  seenWins: number;
-  unseenGames: number;
-  unseenWins: number;
-  /** In how many of the merged lists the card is (1 for a single run). */
-  lists: number;
-}
+export type CardCounts = PodCardCounts;
 
 /** A card needs this many games with it and without it to be judged. */
 const MINIMUM_GAMES = 100;
@@ -79,23 +76,55 @@ export const readCounts = (file: string): CardCounts[] =>
 const percent = (part: number, whole: number) => (100 * part) / whole;
 const signed = (x: number) => (x >= 0 ? '+' : '') + x.toFixed(1);
 
-export function printRanking(title: string, counts: CardCounts[]): void {
-  const rows = counts
+const gameCountOf = (counts: CardCounts[]) =>
+  counts.length ? counts[0].seenGames + counts[0].unseenGames : 0;
+
+/** The cards seen and not seen in enough games to judge, best first: what printRanking prints and the page shows. */
+export function rankRows(counts: CardCounts[]): PodRankRow[] {
+  const isMerged = counts.some((count) => count.lists > 1);
+  return counts
     .filter(
       (count) =>
         count.seenGames >= MINIMUM_GAMES && count.unseenGames >= MINIMUM_GAMES,
     )
-    .map((count) => ({
-      ...count,
-      winWith: percent(count.seenWins, count.seenGames),
-      winWithout: percent(count.unseenWins, count.unseenGames),
-      seenShare: percent(count.seenGames, count.seenGames + count.unseenGames),
-    }))
-    .sort(
-      (first, second) =>
-        second.winWith - second.winWithout - (first.winWith - first.winWithout),
-    );
-  const games = counts.length ? counts[0].seenGames + counts[0].unseenGames : 0;
+    .map((count) => {
+      const winWithPercent = percent(count.seenWins, count.seenGames);
+      const winWithoutPercent = percent(count.unseenWins, count.unseenGames);
+      return {
+        card: count.card,
+        betterPoints: winWithPercent - winWithoutPercent,
+        winWithPercent,
+        winWithoutPercent,
+        seenPercent: percent(
+          count.seenGames,
+          count.seenGames + count.unseenGames,
+        ),
+        isInOneListOnly: isMerged && count.lists === 1,
+      };
+    })
+    .sort((first, second) => second.betterPoints - first.betterPoints);
+}
+
+/** The ranking as data: the page's table, with the counts kept for a later merge. */
+export function buildPodRankReport(
+  deck: string,
+  lists: string[],
+  counts: CardCounts[],
+  mergedRuns?: string[],
+): PodRankReport {
+  return {
+    deck,
+    lists,
+    gameCount: gameCountOf(counts),
+    rows: rankRows(counts),
+    counts,
+    ...(mergedRuns ? { mergedRuns } : {}),
+  };
+}
+
+export function printRanking(title: string, counts: CardCounts[]): void {
+  const rows = rankRows(counts);
+  const games = gameCountOf(counts);
   console.log(`\nPod ranking: ${title}, ${games} games`);
   console.log(
     "'Better' = the pod win rate of the first deck with the card seen by the end of its turn 4, minus without. Noise: about +/-1.5 points per card",
@@ -108,9 +137,9 @@ export function printRanking(title: string, counts: CardCounts[]): void {
   );
   for (const row of rows)
     console.log(
-      `  ${(row.card + (row.lists === 1 && counts.some((count) => count.lists > 1) ? ' (one list)' : '')).padEnd(38)} ` +
-        `${(signed(row.winWith - row.winWithout) + '%').padStart(7)} ` +
-        `${row.winWith.toFixed(1).padStart(8)}% ${row.winWithout.toFixed(1).padStart(7)}% ` +
-        `${row.seenShare.toFixed(0).padStart(7)}%`,
+      `  ${(row.card + (row.isInOneListOnly ? ' (one list)' : '')).padEnd(38)} ` +
+        `${(signed(row.betterPoints) + '%').padStart(7)} ` +
+        `${row.winWithPercent.toFixed(1).padStart(8)}% ${row.winWithoutPercent.toFixed(1).padStart(7)}% ` +
+        `${row.seenPercent.toFixed(0).padStart(7)}%`,
     );
 }

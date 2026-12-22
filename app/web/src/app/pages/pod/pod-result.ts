@@ -3,6 +3,7 @@ import { Component, computed, input } from '@angular/core';
 import type { PodReport, RunReport, RunState } from '../../../../../api-types';
 import { ResultsTable } from '../../shared/results-table/results-table';
 import { GamesWorthALook } from '../simulate/games-worth-a-look';
+import { PodRankResult } from './pod-rank-result';
 import {
   interactionTable,
   wentOutTable,
@@ -32,7 +33,7 @@ export function podRunFolder(run: RunState): string | undefined {
  */
 @Component({
   selector: 'app-pod-result',
-  imports: [DecimalPipe, GamesWorthALook, ResultsTable],
+  imports: [DecimalPipe, GamesWorthALook, PodRankResult, ResultsTable],
   template: `
     @if (tables(); as shown) {
       <p class="note">
@@ -85,6 +86,14 @@ export function podRunFolder(run: RunState): string | undefined {
           [rows]="shown.wentOut.rows"
         />
       }
+    }
+
+    @if (tables()?.report?.rank; as rank) {
+      <h2>The first seat's cards, by its pod win rate</h2>
+      <app-pod-rank-result
+        [rank]="rank"
+        [runFolder]="tables()!.report.runFolder"
+      />
     }
 
     @if (runFolder(); as folder) {

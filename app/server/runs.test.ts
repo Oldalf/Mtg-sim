@@ -15,6 +15,9 @@ import {
 } from '../../engine/game-log/game-log-files';
 import type {
   CurrentRunAnswer,
+  ErrorAnswer,
+  PodRankReport,
+  PodRankRunSummary,
   RunRequest,
   RunState,
   StartRunAnswer,
@@ -151,6 +154,60 @@ async function checkPodRun(
       report.decks.length === podDecks.length &&
       report.runFolder === state.runFolders[0] &&
       readIndex(runFolderOf(state.runFolders[0])).length === games,
+  );
+}
+
+/** Two pod runs that rank the first seat's cards: each report keeps its counts, the runs of that deck are listed,
+ *  and merging them adds the games up. */
+async function checkPodRankRuns(
+  port: number,
+  runFolders: string[],
+): Promise<boolean> {
+  const games = 30;
+  const podDecks = ['meren', 'gale', 'samfrodo'];
+  const runWithoutRank = runFolders.at(-1)!; // checkPodRun's
+  const ranks: PodRankReport[] = [];
+  for (let run = 0; run < 2; run++) {
+    await callApi<StartRunAnswer>(port, '/api/runs', {
+      mode: 'pod',
+      decks: podDecks.map((deck) => ({ deck, list: DECKS[deck].defaultList })),
+      games,
+      rounds: 17,
+      settings: {},
+      rank: true,
+      powerSave: false,
+    } satisfies RunRequest);
+    const state = await pollRunUntil(port, isOver);
+    runFolders.push(...state.runFolders);
+    if (state.report?.kind === 'pod' && state.report.rank)
+      ranks.push(state.report.rank);
+  }
+  const runsOfMeren = (
+    await callApi<PodRankRunSummary[]>(port, '/api/pod-rank/runs?deck=meren')
+  ).body.map((summary) => summary.runFolder);
+  const lastTwo = runFolders.slice(-2);
+  const merged = await callApi<PodRankReport>(
+    port,
+    `/api/pod-rank?runs=${lastTwo.join(',')}`,
+  );
+  const unranked = await callApi<ErrorAnswer>(
+    port,
+    `/api/pod-rank?runs=${lastTwo[0]},${runWithoutRank}`,
+  );
+  return check(
+    'pod --rank: each run keeps its counts, the runs of the deck are listed, two merged add up their games, a run without a ranking is refused',
+    ranks.length === 2 &&
+      ranks.every(
+        (rank) =>
+          rank.deck === 'meren' &&
+          rank.gameCount === games &&
+          rank.counts.length > 0,
+      ) &&
+      lastTwo.every((runFolder) => runsOfMeren.includes(runFolder)) &&
+      merged.status === 200 &&
+      merged.body.gameCount === 2 * games &&
+      merged.body.mergedRuns?.join(',') === lastTwo.join(',') &&
+      unranked.status === 400,
   );
 }
 
@@ -464,6 +521,7 @@ export async function runRunsTests(): Promise<boolean> {
     const results = [
       await checkGoldfishRun(port, runFolders),
       await checkPodRun(port, runFolders),
+      await checkPodRankRuns(port, runFolders),
       await checkStoppedRun(port, runFolders),
       await checkRankAndHandsRuns(port, runFolders),
       await checkCutRun(port, runFolders),

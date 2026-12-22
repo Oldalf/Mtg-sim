@@ -20,6 +20,7 @@ import {
 } from '../../engine/game-log/logged-runs';
 import * as Pod from '../../engine/pod/pod';
 import { buildPodReport } from '../../engine/pod/pod-report';
+import { buildPodRankReport, countCardsSeen } from '../../engine/pod/pod-rank';
 import { PodSpec } from '../../shared/pod-types';
 import {
   POWER_SAVE_BUSY_PERCENT,
@@ -555,6 +556,7 @@ function buildPodSpec(request: PodRunRequest): PodSpec {
 
 function preparePodRun(request: PodRunRequest): PreparedRun {
   const podSpec = buildPodSpec(request);
+  podSpec.rank = request.rank === true; // the games record what the first seat saw by turn 4
   return {
     gamesTotal: request.games,
     play: async (run) => {
@@ -577,6 +579,18 @@ function preparePodRun(request: PodRunRequest): PreparedRun {
       if (result.wasStopped) return undefined;
       return {
         ...buildPodReport(podSpec, result.games),
+        ...(request.rank
+          ? {
+              rank: buildPodRankReport(
+                podSpec.decks[0],
+                [podSpec.lists[0]],
+                countCardsSeen(
+                  result.games,
+                  C.loadDecklist(podSpec.lists[0]).library,
+                ),
+              ),
+            }
+          : {}),
         runFolder: path.basename(runFolder),
       };
     },

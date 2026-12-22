@@ -73,6 +73,20 @@ describe('Pod form', () => {
     expect(lastRequest().threat).toBe('weakest');
   });
 
+  it("sends rank only when ranking the first seat's cards is ticked", async () => {
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(lastRequest().rank).toBeUndefined();
+    const page = fixture.nativeElement as HTMLElement;
+    const rankBox = [...page.querySelectorAll('mat-checkbox')].find((box) =>
+      box.textContent?.includes("Rank the first seat's cards"),
+    );
+    rankBox!.querySelector('input')!.click();
+    await fixture.whenStable();
+    await submitForm(fixture);
+    expect(lastRequest().rank).toBe(true);
+  });
+
   it('gives a seat the default list of the deck chosen for it', async () => {
     await fixture.whenStable();
     await chooseOption(fixture, select('Seat 1: deck'), 'beta');

@@ -15,6 +15,7 @@ import {
   runFolderOf,
 } from '../../engine/game-log/game-log-files';
 import { describeGameResult } from '../../engine/game-log/game-log-run';
+import { buildPodRankReport, mergeCounts } from '../../engine/pod/pod-rank';
 import type { GameIndexRow } from '../../shared/run-types';
 import type {
   GameAnswer,
@@ -22,6 +23,8 @@ import type {
   GamesAnswer,
   LoggedRunSummary,
   LogsAnswer,
+  PodRankReport,
+  PodRankRunSummary,
   RealLogsAnswer,
   RunReportAnswer,
 } from '../api-types';
@@ -110,6 +113,50 @@ export function answerGames(runName: string, filter: GamesFilter): GamesAnswer {
 /** The report the run printed; null for a run that has none (stopped, or from before reports were saved). */
 export function answerRunReport(runName: string): RunReportAnswer {
   return readRunReport(findRunFolder(runName)) ?? null;
+}
+
+/** The rank report a pod run kept, or undefined (not a pod run, or one without --rank). */
+function podRankOf(runName: string): PodRankReport | undefined {
+  const report = readRunReport(runFolderOf(runName));
+  return report?.kind === 'pod' ? report.rank : undefined;
+}
+
+/** GET /api/pod-rank/runs?deck=: the pod runs that ranked this deck's cards, newest first. */
+export function answerPodRankRuns(
+  deckName: string | null,
+): PodRankRunSummary[] {
+  if (!deckName) throw new RequestError(400, 'deck is missing');
+  return listRuns()
+    .reverse()
+    .flatMap((runFolder) => {
+      const rank = podRankOf(runFolder);
+      return rank?.deck === deckName
+        ? [{ runFolder, lists: rank.lists, gameCount: rank.gameCount }]
+        : [];
+    });
+}
+
+/** GET /api/pod-rank?runs=a,b: the rank counts of these pod runs added up (all of one deck). */
+export function answerMergedPodRank(runsText: string | null): PodRankReport {
+  const runNames = (runsText ?? '').split(',').filter(Boolean);
+  if (runNames.length < 2)
+    throw new RequestError(400, 'runs: give two or more run folders');
+  const ranks = runNames.map((runName) => {
+    findRunFolder(runName);
+    const rank = podRankOf(runName);
+    if (!rank) throw new RequestError(400, `run ${runName} has no ranking`);
+    return rank;
+  });
+  const deck = ranks[0].deck;
+  if (ranks.some((rank) => rank.deck !== deck))
+    throw new RequestError(400, 'the runs rank different decks');
+  const lists = [...new Set(ranks.flatMap((rank) => rank.lists))];
+  return buildPodRankReport(
+    deck,
+    lists,
+    mergeCounts(ranks.map((rank) => rank.counts)),
+    runNames,
+  );
 }
 
 export function answerGame(runName: string, seedText: string): GameAnswer {

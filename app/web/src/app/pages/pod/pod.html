@@ -160,6 +160,13 @@
   }
 
   <div class="row">
+    <mat-checkbox [formField]="podForm.rank">
+      Rank the first seat's cards (its pod win rate with each card seen by turn
+      4; 16,000 games for about ±1 point)
+    </mat-checkbox>
+  </div>
+
+  <div class="row">
     <mat-checkbox [formField]="podForm.powerSave">
       Power save (slower, keeps the machine usable)
     </mat-checkbox>

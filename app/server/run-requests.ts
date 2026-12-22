@@ -222,6 +222,7 @@ function checkPodRequest(body: Record<string, unknown>): PodRunRequest {
     ),
     threat: checkOptionalText(body.threat, 'threat'),
     policy: checkOptionalText(body.policy, 'policy'),
+    rank: body.rank === undefined ? undefined : checkBoolean(body.rank, 'rank'),
     powerSave: checkBoolean(body.powerSave, 'powerSave'),
   };
 }

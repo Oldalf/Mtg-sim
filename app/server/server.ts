@@ -27,6 +27,8 @@ import {
   answerLogs,
   answerRealLog,
   answerRealLogs,
+  answerMergedPodRank,
+  answerPodRankRuns,
   answerRunReport,
 } from './logs-routes';
 import { answerCurrentRun, startRun, stopCurrentRun } from './runs';
@@ -106,6 +108,18 @@ const ROUTES: Route[] = [
           await readJsonBody(request),
         ),
       ),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/pod-rank\/runs$/,
+    answer: (_pathParts, url) =>
+      ok(answerPodRankRuns(url.searchParams.get('deck'))),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/pod-rank$/,
+    answer: (_pathParts, url) =>
+      ok(answerMergedPodRank(url.searchParams.get('runs'))),
   },
   {
     method: 'GET',

@@ -120,6 +120,8 @@ export interface PodRunRequest {
   threat?: string;
   /** When a deck with a kill line goes for it without counter backup: any (default), protected, mixed, window. */
   policy?: string;
+  /** Also rank the first seat's cards by its pod win rate (`--rank`). */
+  rank?: boolean;
   powerSave: boolean;
 }
 
@@ -382,8 +384,54 @@ export interface PodReport {
   averageGameLength: number | null;
   /** Did any game have a win attempt, removal or counterspell? If not, the page leaves the interaction table out. */
   hadInteraction: boolean;
+  /** A run with `rank`: the first seat's cards. */
+  rank?: PodRankReport;
   /** Set by the server, like the run folder of the other reports. */
   runFolder?: string;
+}
+
+/** The pod's `--rank`: how much the first seat's pod win rate changes when it had seen a card by the end of its
+ *  fourth turn (correlation, not proof). GET /api/pod-rank?runs=a,b gives several runs' counts added up. */
+export interface PodRankReport {
+  deck: string;
+  /** The first seat's list (several when merged runs played different lists). */
+  lists: string[];
+  gameCount: number;
+  /** The cards seen and not seen in enough games to judge, best first. */
+  rows: PodRankRow[];
+  /** The counts behind the rows, kept so that runs can be merged. */
+  counts: PodCardCounts[];
+  /** The run folders added up (only a merged report). */
+  mergedRuns?: string[];
+}
+
+export interface PodRankRow {
+  card: string;
+  /** The first seat's win rate with the card seen, minus without, in points. */
+  betterPoints: number;
+  winWithPercent: number;
+  winWithoutPercent: number;
+  seenPercent: number;
+  /** Merged runs of several lists: the card is in only one of them. */
+  isInOneListOnly: boolean;
+}
+
+/** Games with and without a card seen by turn 4, and the first seat's wins in each. */
+export interface PodCardCounts {
+  card: string;
+  seenGames: number;
+  seenWins: number;
+  unseenGames: number;
+  unseenWins: number;
+  /** In how many of the merged lists the card is (1 for a single run). */
+  lists: number;
+}
+
+/** GET /api/pod-rank/runs?deck=: the pod runs in session-logs/ that ranked this deck's cards, newest first. */
+export interface PodRankRunSummary {
+  runFolder: string;
+  lists: string[];
+  gameCount: number;
 }
 
 export interface PodDeckReport {

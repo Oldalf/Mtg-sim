@@ -16,6 +16,8 @@ import type {
   ListCheckAnswer,
   ListTextAnswer,
   LogsAnswer,
+  PodRankReport,
+  PodRankRunSummary,
   RealLogsAnswer,
   RunReportAnswer,
   RunRequest,
@@ -150,6 +152,20 @@ export class ApiService {
     return this.http.get<RunReportAnswer>(
       `/api/logs/${encodeURIComponent(runFolder)}/report`,
     );
+  }
+
+  /** The pod runs in session-logs/ that ranked this deck's cards, newest first. */
+  podRankRuns(deck: string): Observable<PodRankRunSummary[]> {
+    return this.http.get<PodRankRunSummary[]>('/api/pod-rank/runs', {
+      params: { deck },
+    });
+  }
+
+  /** The rank counts of these pod runs added up. */
+  mergedPodRank(runFolders: string[]): Observable<PodRankReport> {
+    return this.http.get<PodRankReport>('/api/pod-rank', {
+      params: { runs: runFolders.join(',') },
+    });
   }
 
   /** One game of a run, with its whole log. */

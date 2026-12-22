@@ -85,6 +85,8 @@ interface PodFormModel {
   /** The settings of the decks that play, split by type so a number field and a checkbox each get a plain value. */
   numberSettings: { name: string; value: number }[];
   switchSettings: { name: string; isOn: boolean }[];
+  /** Rank the first seat's cards (`--rank`). */
+  rank: boolean;
   powerSave: boolean;
 }
 
@@ -167,6 +169,7 @@ export class Pod {
     policy: DEFAULT_POLICY,
     numberSettings: [],
     switchSettings: [],
+    rank: false,
     powerSave: false,
   });
 
@@ -337,6 +340,7 @@ export class Pod {
         model.policy === DEFAULT_POLICY
           ? undefined
           : decksThatPlay.map((deck) => `${deck}:${model.policy}`).join(','),
+      rank: model.rank || undefined,
       powerSave: model.powerSave,
     };
   }
