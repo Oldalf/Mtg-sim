@@ -10,7 +10,7 @@ Win
 1x Tainted Pact (ody) 164
 1x Laboratory Maniac
 1x Prologue to Phyresis
-1x Expansion Algorithm
+1x Dimir Signet
 
 Counters
 1x An Offer You Can't Refuse (fic) 267
@@ -20,15 +20,15 @@ Counters
 1x Mana Drain (2x2) 57
 1x Mental Misstep (nph) 38
 1x Swan Song (eoc) 46
-1x Mana Sculpt (sos) 57
-1x Flusterstorm
+1x Arcane Signet
+1x Sunken Ruins
 1x Pact of Negation
-1x Spell Pierce
-1x Dispel
-1x Mindbreak Trap
-1x Counterspell
-1x Miscalculation
-1x Misdirection
+1x Mind Stone
+1x Thought Vessel
+1x Underground River
+1x Duress
+1x Fellwar Stone
+1x Fact or Fiction
 
 Removal
 1x Snap (woc) 110
@@ -42,14 +42,14 @@ Stax
 1x Orcish Bowmasters
 1x Ledger Shredder
 1x Snapcaster Mage
-1x Archmage Emeritus
+1x Sensei's Divining Top
 1x Thoughtseize
 
 Draw
 1x Energybending (tla) 2
 1x Gitaxian Probe (plst) NPH-35
 1x Rhystic Study (j22) 114
-1x Copy Enchantment (rvr) 312
+1x Dark Confidant
 1x Mystic Remora
 1x Brainstorm
 1x Ponder
@@ -80,10 +80,10 @@ Ramp
 1x Geist of Saint Thalia (fra) 214
 1x Nightscape Familiar (dmr) 94
 1x Bubbling Muck (plst) UDS-54
-1x High Tide (dmr) 286
+1x Choked Estuary
 1x Cabal Ritual (tor) 51
 1x Dark Ritual (msc) 793
-1x Energy Tap (4ed) 69
+1x Fetid Pools
 1x Sol Ring (trc) 499
 1x Mana Vault
 1x Grim Monolith

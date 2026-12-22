@@ -1,4 +1,5 @@
 Gale + Scion of Halaster: Oracle / Algorithm (primer, second pass)
+Tuning 2026-12-23: Expansion Algorithm cut (never cast), counters 16 -> 8, 25 lands + 5 more rocks (Signets, Mind Stone, Fellwar Stone, Thought Vessel), Dark Confidant, Sensei Top, Fact or Fiction, Duress. Prologue stays as a cantrip. See PLAN.md.
 
 Plan: a Dimir Thassa's Oracle deck. The 99 digs with cheap blue and black spells, holds free counters, and wins with Oracle or Laboratory Maniac plus a library emptier. Gale is a value engine, not the plan.
 

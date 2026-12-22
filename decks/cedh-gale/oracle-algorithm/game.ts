@@ -12,7 +12,7 @@ import './cards';
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import { Candidate, WinAttempt } from '../../../engine/game/game-types';
 import { LIBRARY_EXILERS } from '../../../engine/game/oracle-combo-deck';
-import { BASE_HOLD, LABORATORY_MANIAC } from '../shared/cards';
+import { BASE_HOLD, LABORATORY_MANIAC, TUTORS } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import {
   CAVERN_CREATURE_TYPE,
@@ -25,6 +25,7 @@ import { poisonCandidates } from './poison-plan';
 
 const RECAST_PROLOGUE = 50;
 const RECAST_EXILER_FOR_MANIAC = 100;
+const TUTOR_DISCARD_VALUE = 75;
 
 /** A second try at the library exiler: what it costs and what happens when it is spent. */
 interface ExilerRetry {
@@ -51,6 +52,35 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return card.name === CAVERN_OF_SOULS
       ? CAVERN_CREATURE_TYPE
       : super.chosenCreatureType(card);
+  }
+
+  // ================================================================ tutor choices
+  /** A tutor that can't fetch a missing piece itself (Merchant Scroll: blue instants only) takes the tutor that can
+   *  (Mystical Tutor), not a counterspell. */
+  override tutorTarget(
+    allowed: (card: CardDef) => boolean,
+    toTop: boolean,
+    spent: string | null = null,
+    rampOk = false,
+  ): CardDef | null {
+    const missingPieces = this.oracleLinePiecesMissing();
+    const canFetchPiece = this.library.some(
+      (card) => missingPieces.includes(card.name) && allowed(card),
+    );
+    if (!canFetchPiece) {
+      const tutor = this.library.find(
+        (card) => TUTORS.includes(card.name) && allowed(card),
+      );
+      if (tutor) return tutor;
+    }
+    return super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** Tutors are worth more than a counterspell in hand: never imprinted or binned before one. */
+  override discardValue(card: CardDef): number {
+    return TUTORS.includes(card.name)
+      ? TUTOR_DISCARD_VALUE
+      : super.discardValue(card);
   }
 
   // ================================================================ Gale's recasts
