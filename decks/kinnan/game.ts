@@ -20,7 +20,10 @@ import {
   VALUE,
 } from './cards';
 import { WIN_SCORE, buildCandidates } from './candidates';
-import { LOOP_PIECES, areLoopPiecesOut } from './loops';
+import {
+  BLINK_LOOP_PIECES,
+  areBlinkLoopPiecesOut,
+} from '../../engine/card-rules/deadeye-and-great-oak';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
@@ -50,7 +53,8 @@ export class KinnanGame extends CreatureDeckGame {
     const isMissing = (name: string) =>
       !this.isOnBattlefield(name) &&
       !this.hand.some((handCard) => handCard.name === name);
-    if (LOOP_PIECES.includes(card.name) && isMissing(card.name)) return 100;
+    if (BLINK_LOOP_PIECES.includes(card.name) && isMissing(card.name))
+      return 100;
     if (card.name === BIOMANCERS_FAMILIAR && isMissing(card.name)) return 20;
     return 0;
   }
@@ -117,9 +121,9 @@ export class KinnanGame extends CreatureDeckGame {
    *  out, a little each), Kinnan, and Familiar. */
   override podClose(): number {
     let close = super.podClose();
-    if (areLoopPiecesOut(this)) close += 0.4;
+    if (areBlinkLoopPiecesOut(this)) close += 0.4;
     else
-      for (const name of LOOP_PIECES)
+      for (const name of BLINK_LOOP_PIECES)
         if (this.isOnBattlefield(name)) close += 0.15;
     if (this.isOnBattlefield(KINNAN)) close += 0.1;
     return Math.min(1, close);

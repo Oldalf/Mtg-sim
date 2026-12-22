@@ -16,6 +16,7 @@ import {
 } from './oracle-combo-deck';
 import type { OracleComboDeckGame } from './oracle-combo-deck';
 import { CardDef } from '../cards/cards';
+import type { GameCore } from './game-core';
 import {
   UNDERWORLD_BREACH,
   canEscapeWithBreach,
@@ -68,7 +69,7 @@ export function playBreachLoop(
 ): boolean {
   const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
   // (rituals first: their colour may be the one Breach's payment would use up)
-  while (castRitualFromHand(game));
+  while (castRitualFromHand(game, RITUALS_FOR_THE_LOOP));
   if (
     breachInHand &&
     !game.castAsTheStartOfOurWin(() => game.castPerm(breachInHand))
@@ -83,9 +84,9 @@ export function playBreachLoop(
         game.hasMilledOpponentsOut = true;
         return true;
       }
-      if (castBrainFreeze(game)) continue;
-      if (castRitualFromHand(game)) continue;
-      if (!makeManaWithDiamond(game)) break;
+      if (castFromHandOrEscape(game, BRAIN_FREEZE)) continue;
+      if (castRitualFromHand(game, RITUALS_FOR_THE_LOOP)) continue;
+      if (!sacrificeDiamondForMana(game)) break;
     }
   } finally {
     game.breachLoopMillsUs = false;
@@ -109,35 +110,37 @@ function tryOracleWin(game: OracleComboDeckGame): boolean {
   return false;
 }
 
-/** Brain Freeze from hand, else escaped. */
-function castBrainFreeze(game: OracleComboDeckGame): boolean {
-  const inHand = findIn(game.hand, BRAIN_FREEZE);
-  if (inHand && game.canPay(game.effectiveCost(inHand), true))
-    return game.castInstantOrSorcery(inHand);
-  const inGraveyard = findIn(game.graveyard, BRAIN_FREEZE);
-  return !!inGraveyard && castWithBreachEscape(game, inGraveyard);
-}
-
-/** A ritual from hand we can pay for (the loop is short of mana for Brain Freeze). */
-function castRitualFromHand(game: OracleComboDeckGame): boolean {
+/** A ritual of this list in hand that we can pay for, cast (the loop is short of mana). Each deck's loop names the
+ *  rituals of its colours. */
+export function castRitualFromHand(game: GameCore, rituals: string[]): boolean {
   const ritual = game.hand.find(
     (card) =>
-      RITUALS_FOR_THE_LOOP.includes(card.name) &&
+      rituals.includes(card.name) &&
       game.canPay(game.effectiveCost(card), true),
   );
   return !!ritual && game.castInstantOrSorcery(ritual);
 }
 
-/** Lion's Eye Diamond: cast from hand or escaped, then sacrificed for three mana (our hand is discarded). */
-function makeManaWithDiamond(game: OracleComboDeckGame): boolean {
+/** The card cast from hand when we can pay for it, else escaped from the graveyard with Underworld Breach. */
+export function castFromHandOrEscape(game: GameCore, name: string): boolean {
+  const inHand = findIn(game.hand, name);
+  if (
+    inHand &&
+    game.canPay(game.effectiveCost(inHand), inHand.isInstantOrSorcery)
+  )
+    return inHand.isInstantOrSorcery
+      ? game.castInstantOrSorcery(inHand)
+      : game.castPerm(inHand);
+  const inGraveyard = findIn(game.graveyard, name);
+  return !!inGraveyard && castWithBreachEscape(game, inGraveyard);
+}
+
+/** Lion's Eye Diamond (out, cast from hand or escaped for {0}) sacrificed for three mana of one colour (our hand is
+ *  discarded: more to exile). */
+export function sacrificeDiamondForMana(game: GameCore): boolean {
   let diamond = game.findPermanent(LIONS_EYE_DIAMOND);
   if (!diamond) {
-    const inHand = findIn(game.hand, LIONS_EYE_DIAMOND);
-    const inGraveyard = findIn(game.graveyard, LIONS_EYE_DIAMOND);
-    const isCast = inHand
-      ? game.castPerm(inHand)
-      : !!inGraveyard && castWithBreachEscape(game, inGraveyard);
-    if (!isCast) return false;
+    if (!castFromHandOrEscape(game, LIONS_EYE_DIAMOND)) return false;
     diamond = game.findPermanent(LIONS_EYE_DIAMOND);
     if (!diamond) return false;
   }

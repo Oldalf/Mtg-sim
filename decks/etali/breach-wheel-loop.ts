@@ -32,6 +32,11 @@ import {
   HASTY_CLONE_SPELLS,
 } from '../../engine/card-rules/dualcaster-and-clone-spells';
 import type { PlayableExileEntry } from '../../engine/game/playable-exile';
+import {
+  castFromHandOrEscape,
+  castRitualFromHand,
+  sacrificeDiamondForMana,
+} from '../../engine/game/breach-loop';
 
 /** The rituals the loop casts from hand (Geosurge's mana is for artifact and creature spells only). */
 const RITUALS_FOR_THE_LOOP = [
@@ -117,7 +122,7 @@ export function playBreachWheelLoop(
   if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return false;
   for (let cast = 0; cast < MOST_CASTS && !game.died; cast++) {
     if (declaresAnotherLoop(game, isBeforeCombat)) return true;
-    if (castRitualFromHand(game)) continue;
+    if (castRitualFromHand(game, RITUALS_FOR_THE_LOOP)) continue;
     if (castJeskasWill(game)) continue;
     if (castWheel(game)) continue;
     if (castGambleForTheWheel(game)) continue;
@@ -248,39 +253,17 @@ function castGambleForTheWheel(game: EtaliGame): boolean {
   }
 }
 
-function castFromHandOrEscape(game: EtaliGame, name: string): boolean {
-  const inHand = findIn(game.hand, name);
-  if (
-    inHand &&
-    game.canPay(game.effectiveCost(inHand), inHand.isInstantOrSorcery)
-  )
-    return inHand.isInstantOrSorcery
-      ? game.castInstantOrSorcery(inHand)
-      : game.castPerm(inHand);
-  return escape(game, name);
-}
-
 function escape(game: EtaliGame, name: string): boolean {
   const inGraveyard = findIn(game.graveyard, name);
-  return (
-    !!inGraveyard &&
-    canEscapeWithBreach(game, inGraveyard) &&
-    castWithBreachEscape(game, inGraveyard)
-  );
+  return !!inGraveyard && castWithBreachEscape(game, inGraveyard);
 }
 
-/** Out of mana: Lion's Eye Diamond (out, cast from hand or escaped for {0}) sacrificed for three mana, the hand
- *  discarded (more to exile). Green when only green lets Food Chain ({2}{G}) and Squee be cast now, else red. */
+/** Out of mana: Lion's Eye Diamond sacrificed for three mana (the engine's), green when only green lets Food Chain
+ *  ({2}{G}) and Squee be cast now, else red. */
 function makeManaWithDiamond(game: EtaliGame): boolean {
-  let diamond = game.findPermanent(LIONS_EYE_DIAMOND);
-  if (!diamond) {
-    if (!castFromHandOrEscape(game, LIONS_EYE_DIAMOND)) return false;
-    diamond = game.findPermanent(LIONS_EYE_DIAMOND);
-    if (!diamond) return false;
-  }
   game.colourForAnyColourMana = needsGreenForFoodChain(game) ? 'G' : 'R';
   try {
-    return game.activateAbility(diamond, 'mana');
+    return sacrificeDiamondForMana(game);
   } finally {
     game.colourForAnyColourMana = null;
   }
@@ -306,16 +289,6 @@ function needsGreenForFoodChain(game: EtaliGame): boolean {
     return canPay;
   };
   return canPayWith('G') && !canPayWith('R');
-}
-
-/** A ritual from hand we can pay for: a Wheel would discard it. */
-function castRitualFromHand(game: EtaliGame): boolean {
-  const ritual = game.hand.find(
-    (card) =>
-      RITUALS_FOR_THE_LOOP.includes(card.name) &&
-      game.canPay(game.effectiveCost(card), true),
-  );
-  return !!ritual && game.castInstantOrSorcery(ritual);
 }
 
 /** The graveyard's cards an escape may exile (not the loops' pieces). */

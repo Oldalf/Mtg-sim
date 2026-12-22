@@ -1,13 +1,17 @@
 /** Kinnan's deck: card names and values. The rules of its cards are the engine's (engine/card-rules/). */
 import * as C from '../../engine/cards/cards';
+import {
+  BIOMANCERS_FAMILIAR,
+  DEADEYE_NAVIGATOR,
+  GREAT_OAK_GUARDIAN,
+} from '../../engine/card-rules/deadeye-and-great-oak';
+
+export { BIOMANCERS_FAMILIAR, DEADEYE_NAVIGATOR, GREAT_OAK_GUARDIAN };
 
 export const KINNAN = 'Kinnan, Bonder Prodigy';
-export const BIOMANCERS_FAMILIAR = "Biomancer's Familiar";
 export const PILI_PALA = 'Pili-Pala';
 export const GENE_POLLINATOR = 'Gene Pollinator';
 export const SHANG_CHI = 'Shang-Chi, Master of Kung Fu';
-export const DEADEYE_NAVIGATOR = 'Deadeye Navigator';
-export const GREAT_OAK_GUARDIAN = 'Great Oak Guardian';
 export const ULVENWALD_ODDITY = 'Ulvenwald Oddity';
 export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 

@@ -125,7 +125,7 @@ Steps, one at a time, each leaving results IDENTICAL (`--regress check`):
 1. Write down every line the decks have today and what they have in common. No code. Done 2026-12-22: `COMBO_LINES.md`.
 2. Move the simplest ones first (Etali's Food Chain, Brigid's untappers). Done 2026-12-22: the shared declared win (`Game.declareWin`, `saveOpponentsBeforeWin`, `counterspellsWeCanCast`, `spellNamesCastThisTurn`, `protectionSpellWeCanCast`), Etali's two loops declared through it, Brigid's untap loops in `engine/card-rules/brigid-combo.ts`. Results IDENTICAL.
 3. Add "missing piece" and "how close" on top, and replace Sisay's `soultrader-line.ts` with it. This changes how Sisay plays, so it is measured, not IDENTICAL. Done 2026-12-22: `engine/game/combo-line.ts` (a line's pieces in order, each worth something to the planner while out; `nextPieceToFind`, `lineSetupValue`), Sisay's `SOULTRADER_LINE` in its `game.ts`. With it, Kinnan, Sisay and Witherbloom declare their wins through `declareWin`, and a declared win lasts only its turn (their pieces were never cleared before, so a stopped or failed loop was still answered at a later win).
-4. Sisay's board search (`loops.ts` tries what the board can do instead of naming combos) moves last, if another deck needs it.
+4. Sisay's board search (`loops.ts` tries what the board can do instead of naming combos) moves last, if another deck needs it. Not needed yet (2026-12-22): the others play named lines. Kinnan's loop and the two Breach loops' steps moved instead (`COMBO_LINES.md`).
 
 Gale's and Codie's searches stay where they are unless step 1 shows they gain something. The rule "deck planning stays in the deck" in `ENGINE.md` changes with this step.
 
