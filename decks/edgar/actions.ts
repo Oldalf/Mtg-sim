@@ -199,11 +199,7 @@ function declareExplosion(
   outlet: Outlet,
 ): void {
   if (!game.pay(outlet.cost.plus(Cost.parse('{1}{B}')), false)) return;
-  game.podPre = [
-    game.life.slice(),
-    game.opponentLibrarySizes.slice(),
-    game.poison.slice(),
-  ];
+  game.saveOpponentsBeforeWin();
   const power = game.power(evereth);
   game.say(`  Evereth is sacrificed: ${power} damage to each opponent`);
   game.withDamageSource('explosion', () =>

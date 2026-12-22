@@ -36,7 +36,6 @@ import { MulliganRule } from '../../engine/game/mulligan';
 import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
-import { PROTECTIONS } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { firstMax, firstMin } from '../../engine/util/lists';
 
@@ -188,30 +187,13 @@ export class WitherbloomGame extends CreatureDeckGame {
   loopWinPieceNames: string[] = [];
   /** The cards the last win attempt cast during the loop (a drain or Soultrader not out before). */
   loopSpellsCastDuringWin: string[] = [];
-  /** The spells we cast this turn (their names), and the turn they are of. */
-  spellNamesCastThisTurn: string[] = [];
-  spellNamesTurn = 0;
-
-  override weCastSpell(card: CardDef): void {
-    if (this.spellNamesTurn !== this.turn) {
-      this.spellNamesTurn = this.turn;
-      this.spellNamesCastThisTurn = [];
-    }
-    this.spellNamesCastThisTurn.push(card.name);
-    super.weCastSpell(card);
-  }
-
   /** The win needs its pieces (removal answers them; a counterspell meets those cast this turn and the spells cast
    *  during the loop) and the first piece's ability (an ability counter). Our backup: the counterspells in hand;
    *  Veil of Summer protects it. */
   override winAttempt(): WinAttempt | null {
     if (!this.loopWinPieceNames.length) return null;
-    const backup = this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    }).length;
-    const castThisTurn =
-      this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
+    const backup = this.counterspellsWeCanCast().length;
+    const castThisTurn = this.spellNamesCastThisTurn();
     return {
       spells: this.loopWinPieceNames.filter(
         (name) =>
@@ -223,17 +205,6 @@ export class WitherbloomGame extends CreatureDeckGame {
       backup,
       protect: this.protectionSpellWeCanCast(),
     };
-  }
-
-  /** Veil of Summer in hand and paid for: cast before the win, blue and black answers can't stop it. (Legolas's Quick
-   *  Reflexes, Imp's Mischief and Sylvan Safekeeper shield a piece from removal: the engine's podShield.) */
-  private protectionSpellWeCanCast(): string | undefined {
-    return Object.keys(PROTECTIONS).find((name) =>
-      this.hand.some(
-        (card) =>
-          card.name === name && this.canPay(this.effectiveCost(card), true),
-      ),
-    );
   }
 
   /** The others' view of how close we are: the creatures on the board, a drain out, Soultrader out, the commander. */

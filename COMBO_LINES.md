@@ -46,3 +46,5 @@ Not endless, but close to it: Meren brings back Gray Merchant or D'Ghor each tur
 6. **Witherbloom and Sisay** last: they depend on many deck choices (drains, life costs, Silence, Deadpool).
 
 A first shared piece could be the declared win (a line with its piece names, `podPre` and `winAttempt`), used by every deck above, before moving any line.
+
+Done in step 14.2 (2026-12-22): `Game.declareWin` (Etali uses it; its `winAttempt` is the engine's), `saveOpponentsBeforeWin` (all eight decks), and the counter backup, the turn's spell names and the protection lookup in `Game`. Brigid's `UNTAP_LOOPS`, `endlessManaLoop`, `loopPieceNames` and `completesLoop` are in `engine/card-rules/brigid-combo.ts`. Kinnan, Sisay and Witherbloom keep their own `winAttempt`: their pieces are never cleared when a win is stopped, so moving them onto `declareWin` would change results. Brigid's reads the board when the pod answers.

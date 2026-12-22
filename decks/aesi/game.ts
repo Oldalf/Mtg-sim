@@ -125,11 +125,7 @@ export class AesiGame extends Game<AesiGame> {
   override checkKill(): number {
     if (this.died) return 2;
     if (this.inArena() && !this.areOpponentsBeaten())
-      this.podPre = [
-        this.life.slice(),
-        this.opponentLibrarySizes.slice(),
-        this.poison.slice(),
-      ];
+      this.saveOpponentsBeforeWin();
     if (!this.areOpponentsBeaten()) solveLoops(this);
     if (this.areOpponentsBeaten()) {
       if (this.unprotectedKillTurn === null) {

@@ -8,13 +8,11 @@ import {
   UMBRAL_MANTLE,
   WALKING_BALLISTA,
 } from './cards';
+import { COMBO_SCORE, nextComboStep, protectionSpellInHand } from './combo';
 import {
-  COMBO_SCORE,
   completesLoop,
   endlessManaLoop,
-  nextComboStep,
-  protectionSpellInHand,
-} from './combo';
+} from '../../engine/card-rules/brigid-combo';
 import type { BrigidGame } from './game';
 import { CardDef, Cost, coloursOf } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';

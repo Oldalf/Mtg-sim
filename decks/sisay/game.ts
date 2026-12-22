@@ -229,18 +229,6 @@ export class SisayGame extends CreatureDeckGame {
   loopWinPieceNames: string[] = [];
   /** Every piece of that loop, Mount Doom too: whose activated abilities the win uses. */
   loopAbilityPieceNames: string[] = [];
-  /** The spells we cast this turn (their names), and the turn they are of. */
-  spellNamesCastThisTurn: string[] = [];
-  spellNamesTurn = 0;
-
-  override weCastSpell(card: CardDef): void {
-    if (this.spellNamesTurn !== this.turn) {
-      this.spellNamesTurn = this.turn;
-      this.spellNamesCastThisTurn = [];
-    }
-    this.spellNamesCastThisTurn.push(card.name);
-    super.weCastSpell(card);
-  }
 
   /** The interactive goldfish (C4, engine/game/goldfish-answers.ts): the win needs the loop's creatures (instant
    *  removal answers them; Mount Doom is a land, out of reach), those of them cast this turn (a counterspell could
@@ -248,19 +236,14 @@ export class SisayGame extends CreatureDeckGame {
    *  Tidebinder). Our backup: the counterspells in hand we could cast against an answer. */
   override winAttempt(): WinAttempt | null {
     if (!this.loopWinPieceNames.length) return null;
-    const backup = this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    }).length;
-    const castThisTurn =
-      this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
+    const castThisTurn = this.spellNamesCastThisTurn();
     return {
       spells: this.loopWinPieceNames.filter((name) =>
         castThisTurn.includes(name),
       ),
       perms: this.loopWinPieceNames,
       abilities: this.loopAbilityPieceNames,
-      backup,
+      backup: this.counterspellsWeCanCast().length,
     };
   }
   /** While Katilda's counter rounds are looked for: her 'counters' is a loop ability (loops.ts). */

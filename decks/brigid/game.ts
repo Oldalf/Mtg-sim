@@ -21,17 +21,14 @@ import {
   WALKING_BALLISTA,
 } from './cards';
 import { buildCandidates } from './candidates';
+import { COMBO_SCORE, ENDLESS_MANA, FINALE_MINIMUM_X } from './combo';
 import {
-  COMBO_SCORE,
-  ENDLESS_MANA,
-  FINALE_MINIMUM_X,
   endlessManaLoop,
   loopPieceNames,
-} from './combo';
+} from '../../engine/card-rules/brigid-combo';
 import { CardDef } from '../../engine/cards/cards';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
-import { PROTECTIONS } from '../../engine/game/answers';
 
 export class BrigidGame extends CreatureDeckGame {
   override colors = ['G', 'W'];
@@ -51,10 +48,6 @@ export class BrigidGame extends CreatureDeckGame {
   /** Recruitment Officer's digs in the combo this turn (combo.ts caps them), and the turn they are of. */
   officerDigs = 0;
   officerDigsTurn = 0;
-  /** The spells we cast this turn (their names), and the turn they are of. */
-  spellNamesCastThisTurn: string[] = [];
-  spellNamesTurn = 0;
-
   /** Brigid goes to the command zone instead of the graveyard (rule 903.9a: our choice, always taken). */
   override toGraveyard(card: CardDef, fromLibrary = false): void {
     if (card.name === BRIGID) {
@@ -195,33 +188,15 @@ export class BrigidGame extends CreatureDeckGame {
     return Math.min(0.9, close);
   }
 
-  override weCastSpell(card: CardDef): void {
-    if (this.spellNamesTurn !== this.turn) {
-      this.spellNamesTurn = this.turn;
-      this.spellNamesCastThisTurn = [];
-    }
-    this.spellNamesCastThisTurn.push(card.name);
-    super.weCastSpell(card);
-  }
-
   /** The win names Brigid and the untapper's pieces (removal answers them) and Walking Ballista (a counterspell
    *  answers it when it is cast this turn); Silence or Orim's Chant in hand protects it. Our backup: the
    *  counterspells in hand we could cast against an answer. */
   override winAttempt(): WinAttempt | null {
     const pieces = loopPieceNames(this);
     if (!pieces.length) return null;
-    const castThisTurn =
-      this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
-    const backup = this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    }).length;
-    const protect = Object.keys(PROTECTIONS).find((name) =>
-      this.hand.some(
-        (card) =>
-          card.name === name && this.canPay(this.effectiveCost(card), true),
-      ),
-    );
+    const castThisTurn = this.spellNamesCastThisTurn();
+    const backup = this.counterspellsWeCanCast().length;
+    const protect = this.protectionSpellWeCanCast();
     return {
       spells: [WALKING_BALLISTA, ...pieces].filter((name) =>
         castThisTurn.includes(name),

@@ -19,7 +19,11 @@ import {
   VILLAGE_BELL_RINGER,
   WALKING_BALLISTA,
 } from '../cards';
-import { completesLoop, endlessManaLoop, nextComboStep } from '../combo';
+import { nextComboStep } from '../combo';
+import {
+  completesLoop,
+  endlessManaLoop,
+} from '../../../engine/card-rules/brigid-combo';
 
 /** A game on turn 6 with these lands (untapped). */
 function emptyBoard(lands: string[] = [], library: string[] = []): BrigidGame {

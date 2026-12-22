@@ -329,11 +329,7 @@ export function goForTheWin(game: WitherbloomGame): boolean {
   game.loopLine = plan.line;
   game.loopWinPieceNames = winPieceNames(game, plan);
   game.loopSpellsCastDuringWin = plan.castDuringWin;
-  game.podPre = [
-    game.life.slice(),
-    game.opponentLibrarySizes.slice(),
-    game.poison.slice(),
-  ];
+  game.saveOpponentsBeforeWin();
   game.sayHighlight(winMessage(plan));
   game.loseLife(plan.lifeCost);
   game.withCardDealingDamage(WARREN_SOULTRADER, () => {

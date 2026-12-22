@@ -808,11 +808,7 @@ export function goForTheLoops(game: SisayGame): boolean {
     .filter((piece) => piece.isCreature)
     .map((piece) => piece.card.name);
   game.loopAbilityPieceNames = pieces.map((piece) => piece.card.name);
-  game.podPre = [
-    game.life.slice(),
-    game.opponentLibrarySizes.slice(),
-    game.poison.slice(),
-  ];
+  game.saveOpponentsBeforeWin();
   withPiecesKept(game, () => {
     if (!playMoves(game, manaRound.setup)) return;
     if (!playManaRound(game, manaRound.repeat)) return;

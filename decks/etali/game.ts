@@ -72,7 +72,11 @@ import {
 } from '../../engine/card-rules/dualcaster-and-clone-spells';
 import { JAXIS, RIONYA } from '../../engine/card-rules/hasty-token-copies';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
-import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
+import {
+  Candidate,
+  DeclaredWin,
+  Permanent,
+} from '../../engine/game/game-types';
 import type { PlayableExileEntry } from '../../engine/game/playable-exile';
 import { firstMin } from '../../engine/util/lists';
 
@@ -614,6 +618,7 @@ export class EtaliGame extends CreatureDeckGame {
       return false;
     this.declareLoop(
       'food chain',
+      { spells: [], perms: [FOOD_CHAIN], abilities: [] },
       'Food Chain and Squee: endless creature mana; Etali is cast again and again, exiling every library',
     );
     return true;
@@ -645,6 +650,11 @@ export class EtaliGame extends CreatureDeckGame {
     this.putCard(cloneSpell, 'graveyard');
     this.declareLoop(
       'dualcaster',
+      {
+        spells: [DUALCASTER_MAGE, cloneSpell.name],
+        perms: [DUALCASTER_MAGE],
+        abilities: [DUALCASTER_MAGE],
+      },
       'Dualcaster Mage copies the clone spell onto itself again and again: endless hasty 2/2s attack',
     );
   }
@@ -684,12 +694,16 @@ export class EtaliGame extends CreatureDeckGame {
     return this.castPerm(etali.card, true);
   }
 
-  private declareLoop(loop: 'food chain' | 'dualcaster', line: string): void {
-    this.podPre = [
-      this.life.slice(),
-      this.opponentLibrarySizes.slice(),
-      this.poison.slice(),
-    ];
+  /** The loop is declared: in a pod the others answer the Food Chain loop only by removing Food Chain (Squee's endless creature mana is made
+   *  first: a countered Etali is cast again from the command zone, a removed Squee again from the graveyard, exile or
+   *  hand, and a countered activation is followed by the next), and the Dualcaster loop by countering the clone spell or Dualcaster Mage, or removing Dualcaster Mage before its trigger
+   *  copies the spell (the copy loses its target). */
+  private declareLoop(
+    loop: 'food chain' | 'dualcaster',
+    pieces: DeclaredWin,
+    line: string,
+  ): void {
+    this.declareWin(pieces);
     this.declaredLoop = loop;
     this.sayHighlight(line);
     for (let slot = 0; slot < this.life.length; slot++)
@@ -718,30 +732,6 @@ export class EtaliGame extends CreatureDeckGame {
     this.sayEvent('cast', 'cast', squee, '(with Food Chain mana)');
     this.enter(squee, inHand ? 'hand' : 'graveyard');
     return true;
-  }
-
-  /** A pod: the others answer the Food Chain loop only by removing Food Chain (Squee's endless creature mana is made
-   *  first: a countered Etali is cast again from the command zone, a removed Squee again from the graveyard, exile or
-   *  hand, and a countered activation is followed by the next), and the Dualcaster loop by countering the clone spell or Dualcaster Mage, or removing Dualcaster Mage before its trigger
-   *  copies the spell (the copy loses its target). */
-  override winAttempt(): WinAttempt | null {
-    if (!this.declaredLoop) return null;
-    const backup = this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    }).length;
-    if (this.declaredLoop === 'dualcaster') {
-      const cloneSpell = this.graveyard
-        .filter((card) => HASTY_CLONE_SPELLS.includes(card.name))
-        .pop();
-      return {
-        spells: [DUALCASTER_MAGE, ...(cloneSpell ? [cloneSpell.name] : [])],
-        perms: [DUALCASTER_MAGE],
-        abilities: [DUALCASTER_MAGE],
-        backup,
-      };
-    }
-    return { spells: [], perms: [FOOD_CHAIN], abilities: [], backup };
   }
 
   override podWinStopped(): void {

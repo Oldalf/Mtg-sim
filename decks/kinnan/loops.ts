@@ -91,11 +91,7 @@ export function goForTheWin(game: KinnanGame): boolean {
     ...LOOP_PIECES,
     ...(needsKinnanToFlip ? [KINNAN] : []),
   ];
-  game.podPre = [
-    game.life.slice(),
-    game.opponentLibrarySizes.slice(),
-    game.poison.slice(),
-  ];
+  game.saveOpponentsBeforeWin();
   game.sayHighlight(
     `endless mana: blink ${GREAT_OAK_GUARDIAN} with ${DEADEYE_NAVIGATOR} (${describeBlinkCost(game)} a round, the creatures untap each time), ${ULVENWALD_ODDITY} gives haste and trample`,
   );

@@ -168,11 +168,7 @@ export class AzulaGame extends CreatureDeckGame {
   // ================================================================ the combo win and the pod
   /** A combo reached its finisher: every opponent dies (the pod may still answer it). */
   killEveryOpponent(win: ComboWin): void {
-    this.podPre = [
-      this.life.slice(),
-      this.opponentLibrarySizes.slice(),
-      this.poison.slice(),
-    ];
+    this.saveOpponentsBeforeWin();
     this.comboWin = win;
     for (let slot = 0; slot < this.life.length; slot++)
       if (this.isOpponentAlive(slot))

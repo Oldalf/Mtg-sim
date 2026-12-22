@@ -3,13 +3,18 @@
  * mana for each other creature; Staff of Domination, Umbral Mantle, Emiel's blink with Village Bell-Ringer or Hyrax
  * Tower Scout untap her; Walking Ballista pings the opponents out; Finale of Devastation fetches it.
  *
- * Emiel's blink is in untappers.ts. The deck (decks/brigid/combo.ts) decides when the untaps make endless mana; the
- * rules here are what each card does once.
+ * Emiel's blink is in untappers.ts. The rules here are what each card does once, and below them the loops: when the
+ * untaps make endless mana (an untapper that costs less than Brigid's mana), and what piece would complete one. The
+ * deck (decks/brigid/combo.ts) plays the loop: the Ballista, its tutors and the protection.
  */
-import { Cost, makeToken } from '../cards/cards';
+import { Cost, makeToken, type CardDef } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
-import { attachedCreatureOf, equipAbility } from '../game/attachments';
+import {
+  attachedCreatureOf,
+  equipAbility,
+  isAttachedTo,
+} from '../game/attachments';
 import type { CardRules } from './card-rules';
 import { putCardFromLibraryOntoBattlefield } from './tutors-onto-battlefield';
 import { untapPermanents } from './untappers';
@@ -18,6 +23,14 @@ export const BRIGID = "Brigid, Clachan's Heart";
 export const WALKING_BALLISTA = 'Walking Ballista';
 export const BALLISTA_COUNTER_COST = '{4}';
 export const KITHKIN = makeToken('Kithkin', 1, 1, 'green white');
+export const STAFF_OF_DOMINATION = 'Staff of Domination';
+export const UMBRAL_MANTLE = 'Umbral Mantle';
+export const EMIEL = 'Emiel the Blessed';
+export const VILLAGE_BELL_RINGER = 'Village Bell-Ringer';
+export const HYRAX_TOWER_SCOUT = 'Hyrax Tower Scout';
+export const SEEDCRADLE_WITCH = 'Seedcradle Witch';
+/** The two cards that untap Brigid with a blink: Emiel blinks one of these. */
+export const BLINKED_UNTAPPERS = [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT];
 
 /** Finale of Devastation gives its +X/+X and haste only when X is at least this. */
 const FINALE_BONUS_MINIMUM_X = 10;
@@ -89,7 +102,7 @@ export const BRIGID_COMBO: CardRules[] = [
   },
   {
     // CHECK WHEN ANOTHER DECK PLAYS IT: {2},{T} gain 1 life and {4},{T} tap target creature are not modelled.
-    names: ['Staff of Domination'],
+    names: [STAFF_OF_DOMINATION],
     activatedAbilities: [
       {
         name: 'untap itself',
@@ -126,7 +139,7 @@ export const BRIGID_COMBO: CardRules[] = [
   {
     // Equip {0}; the equipped creature has "{3}, {Q}: +2/+2 until end of turn", which only a tapped creature can pay:
     // it is the Mantle's ability here, untapping the creature it is attached to.
-    names: ['Umbral Mantle'],
+    names: [UMBRAL_MANTLE],
     attachment: 'equipment',
     activatedAbilities: [
       equipAbility('{0}'),
@@ -187,3 +200,100 @@ export const BRIGID_COMBO: CardRules[] = [
     },
   },
 ];
+
+// ================================================================ the endless mana loops
+/** Ways to untap Brigid more than once: the pieces that must be on the battlefield and what one untap costs. */
+export interface UntapLoop {
+  name: string;
+  /** Every card of these groups must be out: one of each group (Emiel and a blinkable creature). */
+  pieceGroups: string[][];
+  untapCost: number;
+}
+
+export const UNTAP_LOOPS: UntapLoop[] = [
+  {
+    name: STAFF_OF_DOMINATION,
+    pieceGroups: [[STAFF_OF_DOMINATION]],
+    untapCost: 4,
+  },
+  { name: UMBRAL_MANTLE, pieceGroups: [[UMBRAL_MANTLE]], untapCost: 3 },
+  {
+    name: `${EMIEL} blinking a creature`,
+    pieceGroups: [[EMIEL], BLINKED_UNTAPPERS],
+    untapCost: 3,
+  },
+  {
+    name: SEEDCRADLE_WITCH,
+    pieceGroups: [[SEEDCRADLE_WITCH]],
+    untapCost: 4,
+  },
+];
+
+/** Flipped Brigid, if she can tap now (she has been ours since the start of the turn). */
+export function brigidReadyToTap(game: GameCore): Permanent | null {
+  const brigid = game.findPermanent(BRIGID);
+  return brigid && brigid.transformed && !brigid.sick ? brigid : null;
+}
+
+/** The cards of the loop that are on the battlefield (one of each group), or null when a group has none out. */
+function piecesOut(game: GameCore, loop: UntapLoop): string[] | null {
+  const names: string[] = [];
+  for (const group of loop.pieceGroups) {
+    const name = group.find((candidate) => game.isOnBattlefield(candidate));
+    if (!name) return null;
+    names.push(name);
+  }
+  return names;
+}
+
+/** The loop that makes endless mana now, or null: Brigid is ready, the loop's pieces are out, her mana beats the cost of
+ *  one untap, and a tapped Brigid can be untapped once to start it. */
+export function endlessManaLoop(game: GameCore): UntapLoop | null {
+  const brigid = brigidReadyToTap(game);
+  if (!brigid) return null;
+  const otherCreatures = game.creatures().length - 1;
+  return (
+    UNTAP_LOOPS.find(
+      (loop) =>
+        otherCreatures > loop.untapCost &&
+        piecesOut(game, loop) !== null &&
+        isMantleOnBrigid(game, loop, brigid) &&
+        (!brigid.tapped || game.canPay(new Cost(loop.untapCost), true)),
+    ) ?? null
+  );
+}
+
+/** The permanents the opponents may answer to stop the loop: Brigid and its pieces. */
+export function loopPieceNames(game: GameCore): string[] {
+  const loop = endlessManaLoop(game);
+  return loop ? [BRIGID, ...(piecesOut(game, loop) ?? [])] : [];
+}
+
+/** Would the loop stand once this card from hand is out (Brigid ready, its pieces out with this one, enough other
+ *  creatures)? Umbral Mantle's equip is {0}. */
+export function completesLoop(game: GameCore, card: CardDef): boolean {
+  const brigid = brigidReadyToTap(game);
+  if (!brigid) return false;
+  const otherCreatures =
+    game.creatures().length - 1 + (card.isCreature ? 1 : 0);
+  const isOut = (name: string) =>
+    name === card.name || game.isOnBattlefield(name);
+  return UNTAP_LOOPS.some(
+    (loop) =>
+      loop.pieceGroups.some((group) => group.includes(card.name)) &&
+      loop.pieceGroups.every((group) => group.some(isOut)) &&
+      otherCreatures > loop.untapCost,
+  );
+}
+
+/** Umbral Mantle untaps only the creature it is equipped to. */
+function isMantleOnBrigid(
+  game: GameCore,
+  loop: UntapLoop,
+  brigid: Permanent,
+): boolean {
+  const mantle = game.findPermanent(UMBRAL_MANTLE);
+  return (
+    loop.name !== UMBRAL_MANTLE || (!!mantle && isAttachedTo(brigid, mantle))
+  );
+}

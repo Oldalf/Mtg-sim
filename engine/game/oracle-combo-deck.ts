@@ -120,14 +120,6 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     return !this.hasOracle() || !this.libraryExilerInHand();
   }
 
-  /** The counterspells in hand we can pay for now: the backup of a win attempt. */
-  counterspellsWeCanCast(): CardDef[] {
-    return this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    });
-  }
-
   // ================================================================ choices
   /** The combo pieces (and Reanimate for a binned Oracle) are never discarded; counterspells are kept next. */
   override discardValue(card: CardDef): number {

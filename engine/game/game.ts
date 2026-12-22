@@ -13,7 +13,13 @@ import {
   isBasicLand,
   isBlackCard,
 } from '../cards/cards';
-import { ANSWERS, Answer, KEY_SPELLS, canAnswerAWin } from './answers';
+import {
+  ANSWERS,
+  Answer,
+  KEY_SPELLS,
+  PROTECTIONS,
+  canAnswerAWin,
+} from './answers';
 import {
   annihilatorOf,
   attackDefenderTrigger,
@@ -69,6 +75,7 @@ import {
   OpponentLibrary,
   Permanent,
   Target,
+  DeclaredWin,
   WinAttempt,
   Zone,
 } from './game-types';
@@ -582,6 +589,30 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   // ================================================================ pod interaction (answers; see engine/game/answers.ts and engine/pod/pod.ts)
   /** Opponents' life / library / poison just before our combo was applied (a deck sets it): put back if the win is stopped. */
   podPre: [number[], number[], number[]] | null = null;
+  /** Our win is about to be applied: keep the opponents' life, libraries and poison to put back if it is stopped. */
+  saveOpponentsBeforeWin(): void {
+    this.podPre = [
+      this.life.slice(),
+      this.opponentLibrarySizes.slice(),
+      this.poison.slice(),
+    ];
+  }
+  /** The counterspells in hand we could cast against an answer to our win (a winAttempt's backup). */
+  counterspellsWeCanCast(): CardDef[] {
+    return this.hand.filter((card) => {
+      const answer = this.answer(card);
+      return answer?.kind === 'counter' && this.canCastAnswer(card);
+    });
+  }
+  /** A protection spell in hand we can pay for (Silence, Veil of Summer...): cast before the win, or undefined. */
+  protectionSpellWeCanCast(): string | undefined {
+    return Object.keys(PROTECTIONS).find((name) =>
+      this.hand.some(
+        (card) =>
+          card.name === name && this.canPay(this.effectiveCost(card), true),
+      ),
+    );
+  }
   /** The interactive goldfish (goldfish-answers.ts): the answers the goldfish opponents hold, the state of their own
    *  random numbers, the part of an answer drawn so far, and whether the opening hands' answers were dealt. */
   goldfishAnswers: string[] = [];
@@ -591,9 +622,22 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** How many of our win attempts the goldfish answers stopped (a --diag measure of the cEDH decks). */
   goldfishWinsStopped = 0;
 
-  /** We say we have won (takeTurn() returned true): what could the others answer? null = nothing (the damage is done). */
+  /** A loop win we declared, or null: winAttempt() names its pieces, podWinStopped() clears it. */
+  declaredWin: DeclaredWin | null = null;
+  /** We declare a loop win: the opponents' totals are kept (saveOpponentsBeforeWin) and its pieces recorded. The deck
+   *  then applies the win. */
+  declareWin(win: DeclaredWin): void {
+    this.saveOpponentsBeforeWin();
+    this.declaredWin = win;
+  }
+  /** We say we have won (takeTurn() returned true): what could the others answer? null = nothing (the damage is done).
+   *  A declared win names its pieces; our backup is the counterspells in hand we could cast. */
   winAttempt(): WinAttempt | null {
-    return null;
+    if (!this.declaredWin) return null;
+    return {
+      ...this.declaredWin,
+      backup: this.counterspellsWeCanCast().length,
+    };
   }
   /** Do a permanent of ours (Teferi, Time Raveler; Grand Abolisher) or a spell cast this turn (Silence) stop the
    *  opponents casting spells while we act? */
@@ -821,6 +865,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** After our win was stopped: the opponents' totals go back to before the combo. Decks add their own flags. */
   podWinStopped(): void {
     this.wonTheGameBy = null; // the win piece was removed in response
+    this.declaredWin = null;
     if (this.podPre) {
       [this.life, this.opponentLibrarySizes, this.poison] = [
         this.podPre[0].slice(),

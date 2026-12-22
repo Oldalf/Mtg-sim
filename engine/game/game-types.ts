@@ -333,6 +333,9 @@ export interface FightRow {
 }
 /** A deck going for the win in a pod: what the others can answer. Countering one of `spells`, or removing one of
  *  `perms` (the most important first), stops it. `backup`: answers of ours that we can answer back (a counterspell with mana). */
+/** A loop win a deck declared (a shortcut, not played round by round): the pieces the others may answer. */
+export type DeclaredWin = Pick<WinAttempt, 'spells' | 'perms' | 'abilities'>;
+
 export interface WinAttempt {
   spells: string[];
   perms: string[];

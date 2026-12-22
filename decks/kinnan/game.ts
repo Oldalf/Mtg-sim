@@ -108,36 +108,19 @@ export class KinnanGame extends CreatureDeckGame {
   wonWithLoop = false;
   /** The loop's creatures at the last win attempt: what the opponents may answer (winAttempt). */
   loopWinPieceNames: string[] = [];
-  /** The spells we cast this turn (their names), and the turn they are of. */
-  spellNamesCastThisTurn: string[] = [];
-  spellNamesTurn = 0;
-
-  override weCastSpell(card: CardDef): void {
-    if (this.spellNamesTurn !== this.turn) {
-      this.spellNamesTurn = this.turn;
-      this.spellNamesCastThisTurn = [];
-    }
-    this.spellNamesCastThisTurn.push(card.name);
-    super.weCastSpell(card);
-  }
 
   /** The win needs Kinnan and the loop's creatures (removal answers them; a counterspell met those cast this turn) and
    *  their activated abilities (an ability counter). Our backup: the counterspells in hand we could pay for. */
   override winAttempt(): WinAttempt | null {
     if (!this.loopWinPieceNames.length) return null;
-    const backup = this.hand.filter((card) => {
-      const answer = this.answer(card);
-      return answer?.kind === 'counter' && this.canCastAnswer(card);
-    }).length;
-    const castThisTurn =
-      this.spellNamesTurn === this.turn ? this.spellNamesCastThisTurn : [];
+    const castThisTurn = this.spellNamesCastThisTurn();
     return {
       spells: this.loopWinPieceNames.filter((name) =>
         castThisTurn.includes(name),
       ),
       perms: this.loopWinPieceNames,
       abilities: [DEADEYE_NAVIGATOR, GREAT_OAK_GUARDIAN],
-      backup,
+      backup: this.counterspellsWeCanCast().length,
     };
   }
 

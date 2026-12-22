@@ -3926,10 +3926,21 @@ export abstract class GameCore<S = unknown> {
   /** We cast a spell (any spell, a copy we cast too): the opponents hear of it (podAnnounceCast), then our
    *  permanents' "whenever you cast a spell" triggers run (Pensive Professor). Every way of casting calls it. */
   weCastSpell(card: CardDef): void {
+    if (this.spellNamesCastTurn !== this.turn) {
+      this.spellNamesCastTurn = this.turn;
+      this.spellNamesCast = [];
+    }
+    this.spellNamesCast.push(card.name);
     this.lastSpellCast = { card, mode: null };
     this.podAnnounceCast(card);
     spellCastTriggers(this, card);
   }
+  /** The spells we cast this turn (their names): a counterspell could have met them (a win's winAttempt). */
+  spellNamesCastThisTurn(): string[] {
+    return this.spellNamesCastTurn === this.turn ? this.spellNamesCast : [];
+  }
+  private spellNamesCast: string[] = [];
+  private spellNamesCastTurn = 0;
   /** The mana spent on the instant or sorcery whose cast triggers run now (weCastSpellSpending), else null: Ancient
    *  Cellarspawn reads it. */
   manaSpentOnSpellBeingCast: number | null = null;

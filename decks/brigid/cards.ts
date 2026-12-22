@@ -1,15 +1,30 @@
 /** Brigid's deck: card names, values and the cards held back. Its cards' rules are the engine's (engine/card-rules/:
  *  brigid-combo.ts, untappers.ts, mana-sources.ts, tutors-onto-battlefield.ts). */
 import * as C from '../../engine/cards/cards';
-import { BRIGID, WALKING_BALLISTA } from '../../engine/card-rules/brigid-combo';
+import {
+  BLINKED_UNTAPPERS,
+  BRIGID,
+  EMIEL,
+  HYRAX_TOWER_SCOUT,
+  SEEDCRADLE_WITCH,
+  STAFF_OF_DOMINATION,
+  UMBRAL_MANTLE,
+  VILLAGE_BELL_RINGER,
+  WALKING_BALLISTA,
+} from '../../engine/card-rules/brigid-combo';
 
-export { BRIGID, WALKING_BALLISTA };
+export {
+  BLINKED_UNTAPPERS,
+  BRIGID,
+  EMIEL,
+  HYRAX_TOWER_SCOUT,
+  SEEDCRADLE_WITCH,
+  STAFF_OF_DOMINATION,
+  UMBRAL_MANTLE,
+  VILLAGE_BELL_RINGER,
+  WALKING_BALLISTA,
+};
 
-export const STAFF_OF_DOMINATION = 'Staff of Domination';
-export const UMBRAL_MANTLE = 'Umbral Mantle';
-export const EMIEL = 'Emiel the Blessed';
-export const VILLAGE_BELL_RINGER = 'Village Bell-Ringer';
-export const HYRAX_TOWER_SCOUT = 'Hyrax Tower Scout';
 export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 export const DUSKWATCH_RECRUITER = 'Duskwatch Recruiter';
 export const GAEAS_CRADLE = "Gaea's Cradle";
@@ -19,7 +34,6 @@ export const ENLIGHTENED_TUTOR = 'Enlightened Tutor';
 
 export const ARCHDRUIDS_CHARM = "Archdruid's Charm";
 export const RECRUITMENT_OFFICER = 'Recruitment Officer';
-export const SEEDCRADLE_WITCH = 'Seedcradle Witch';
 export const FORMIDABLE_SPEAKER = 'Formidable Speaker';
 
 /** Creatures whose enter trigger can find Walking Ballista (mana value 0, toughness 0): with endless mana Emiel
@@ -44,9 +58,6 @@ export const SILENCE = 'Silence';
 export const VEIL_OF_SUMMER = 'Veil of Summer';
 export const ORIMS_CHANT = "Orim's Chant";
 export const RANGER_CAPTAIN_OF_EOS = 'Ranger-Captain of Eos';
-
-/** The two cards that untap Brigid with a blink: Emiel blinks one of these. */
-export const BLINKED_UNTAPPERS = [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT];
 
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana and
  *  creatures first: every creature is one more mana for Brigid. */
