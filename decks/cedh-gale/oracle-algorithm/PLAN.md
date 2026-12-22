@@ -26,3 +26,17 @@ Pod-only cEDH. List: decklist.txt (= ../lists/oracle-algorithm.txt), primer: PRI
 - Snapcaster retry is a backup count, not a real second resolution; no Snapcaster-as-creature value play.
 - No pod scenario test for the Algorithm kill (unit test goldfish only).
 - Test list from the primer: with/without Algorithm, 4 vs 6 basics, Gale cast or not.
+
+## Tuning (pod vs bluefarm etali brigid, eco, -n 2000; `--seed` does not change pod batches, so one 2000 run each)
+Baseline 11.6% (1000 games: 12.3%). Start list: lists/start.txt.
+| Change | Win % | Kept |
+|---|---|---|
+| Tutor fix: Merchant Scroll takes Mystical Tutor, not a counterspell; tutors imprint/bin after counters | 11.7 | yes (misplay fix) |
+| go_unprotected_turn 3 / 2, gale_earliest_turn 5 | 11.7 / 11.7 / 11.6 | no effect |
+| -Algorithm -Copy Enchantment -Archmage Emeritus, +Dimir Signet +Dark Confidant +Sensei's Top | 11.7 | yes (dead cards) |
+| -5 counters (Misdirection, Dispel, Mindbreak Trap, Flusterstorm, Counterspell) +Fact or Fiction, Thought Vessel, Underground River, Dig Through Time, Dark Petition | 12.6 | yes |
+| Dig Through Time, Dark Petition -> Sunken Ruins, Duress | 12.9 | yes |
+| -Mana Sculpt -Miscalculation -Spell Pierce, +Arcane Signet, Fellwar Stone, Mind Stone | 14.3 | yes |
+| -Remora -Opposition Agent +Coalition Relic, Coldsteel Heart | 13.2 | no |
+| -High Tide -Energy Tap +Choked Estuary, Fetid Pools (25 lands) | 15.3 | yes |
+Final 15.3%. Finding: mana (rocks, lands) beats counters; 8 counters left (was 16), Algorithm never fired. Poison now only Prologue as a cantrip (poison-plan.ts stays, unused without Algorithm).

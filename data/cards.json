@@ -17384,5 +17384,113 @@
   "layout": "normal",
   "oracle_id": "fbe61f74-1b3c-4e12-8758-7029872c9ff1",
   "scryfall_id": "5f1cdcba-a04a-4a2f-8bc1-0dd7fa03754d"
+ },
+ "Dark Confidant": {
+  "name": "Dark Confidant",
+  "full_name": "Dark Confidant",
+  "mana_cost": "{1}{B}",
+  "type_line": "Creature — Human Wizard",
+  "oracle": "At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.",
+  "power": "2",
+  "toughness": "1",
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "2068185c-1b50-47d0-aa3f-bf505d199428",
+  "scryfall_id": "2520ab23-a068-4462-b261-2754409b4108"
+ },
+ "Dark Petition": {
+  "name": "Dark Petition",
+  "full_name": "Dark Petition",
+  "mana_cost": "{3}{B}{B}",
+  "type_line": "Sorcery",
+  "oracle": "Search your library for a card, put that card into your hand, then shuffle.\nSpell mastery — If there are two or more instant and/or sorcery cards in your graveyard, add {B}{B}{B}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Spell mastery"
+  ],
+  "layout": "normal",
+  "oracle_id": "79acdb37-8d52-4bc8-a7be-a7e92b6166e5",
+  "scryfall_id": "e9df9c5e-7087-42b2-9001-c89d40a66c68"
+ },
+ "Dig Through Time": {
+  "name": "Dig Through Time",
+  "full_name": "Dig Through Time",
+  "mana_cost": "{6}{U}{U}",
+  "type_line": "Instant",
+  "oracle": "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nLook at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Delve"
+  ],
+  "layout": "normal",
+  "oracle_id": "f8b17b89-26ce-4208-874a-9e1d66514640",
+  "scryfall_id": "020939d6-72f0-4aa0-9ac2-d16cc896cd7f"
+ },
+ "Sunken Ruins": {
+  "name": "Sunken Ruins",
+  "full_name": "Sunken Ruins",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}.\n{U/B}, {T}: Add {U}{U}, {U}{B}, or {B}{B}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e6415ffb-8b7a-41c3-bedf-0d4112b7b795",
+  "scryfall_id": "b8652a52-d9f6-42ad-9746-6827845b540e"
+ },
+ "Mind Stone": {
+  "name": "Mind Stone",
+  "full_name": "Mind Stone",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
+  "scryfall_id": "ad881aa0-decc-447b-8c8a-983546a9a55a"
+ },
+ "Coalition Relic": {
+  "name": "Coalition Relic",
+  "full_name": "Coalition Relic",
+  "mana_cost": "{3}",
+  "type_line": "Artifact",
+  "oracle": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "008cb342-79f5-4df6-a6b7-0e9e22ed693f",
+  "scryfall_id": "ef44324a-32bd-47e9-8fd9-258ba668de53"
+ },
+ "Coldsteel Heart": {
+  "name": "Coldsteel Heart",
+  "full_name": "Coldsteel Heart",
+  "mana_cost": "{2}",
+  "type_line": "Snow Artifact",
+  "oracle": "This artifact enters tapped.\nAs this artifact enters, choose a color.\n{T}: Add one mana of the chosen color.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "21d700e8-0255-418e-96a0-6fe05b3f836d",
+  "scryfall_id": "b2548ad2-3c62-4ed1-899c-1002b46cdd8f"
+ },
+ "Choked Estuary": {
+  "name": "Choked Estuary",
+  "full_name": "Choked Estuary",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "As this land enters, you may reveal an Island or Swamp card from your hand. If you don't, this land enters tapped.\n{T}: Add {U} or {B}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "d473b507-8c33-4118-bc10-b0a268776074",
+  "scryfall_id": "0c37e84e-e7e0-4dfe-bf17-daeb2e434861"
  }
 }
