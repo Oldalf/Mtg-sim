@@ -25,8 +25,8 @@ Cheat
 1x Reanimate
 1x Animate Dead
 1x Necromancy
-1x Saw in Half
-1x Culling the Weak
+1x Buried Alive
+1x Careful Study
 1x Timetwister
 
 Counters
@@ -35,18 +35,18 @@ Counters
 1x Force of Negation (2x2) 50
 1x Force of Will (dmr) 284
 1x Mana Drain (2x2) 57
-1x Mental Misstep (nph) 38
+1x Sunken Hollow
 1x Swan Song (eoc) 46
 1x Mana Sculpt (sos) 57
 1x Flusterstorm
 1x Pact of Negation
-1x Spell Pierce
-1x Dispel
+1x Shipwreck Marsh
+1x Choked Estuary
 1x Daze
 
 Removal
 1x Snap (woc) 110
-1x Deadly Rollick
+1x Underground River
 1x Snuff Out
 1x Cyclonic Rift
 1x Pongify

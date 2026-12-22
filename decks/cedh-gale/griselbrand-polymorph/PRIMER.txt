@@ -7,8 +7,8 @@ Creatures: Griselbrand, Baral, Oracle, Wizards of Thay, Valley Floodcaller, Spel
 
 Two ways to get Griselbrand out (hybrid on purpose):
 A. Polymorph / Show and Tell: stack Griselbrand on top (Vampiric, Imperial Seal, Personal
-   Tutor), Polymorph Baral/Floodcaller. Saw in Half on your own creature makes two tokens
-   (extra targets); Culling the Weak sacs one for BBBB (mana back).
+   Tutor), Polymorph Baral/Floodcaller. (Saw in Half and Culling were cut: never used)
+   Buried Alive and Careful Study bin Griselbrand for the reanimation route.
 B. Entomb (B) then Reanimate (B) / Animate Dead (2) / Necromancy (3, flash). Cheap, and
    it dodges the creature-on-top problem. Entomb must be in the graveyard before Gale triggers.
 
@@ -42,7 +42,7 @@ Mulligan Griselbrand with nothing castable, or 5+ lands.
 
 Weak spots: Polymorph reveals the next creature (Thay, Spellseeker, Oracle) if the top is
 not stacked. Few creatures to protect; Griselbrand dies to removal with draws on the stack
-(Snap, Pact, Rift). Fewer lands (20) rely on Moxen and fetches for snow basics.
+(Snap, Pact, Rift). 24 lands now (was 20) rely on Moxen and fetches for snow basics.
 Hybrid verdict: keep both routes; Entomb/Reanimate is the faster path, Polymorph is the
 resilient instant-speed one.
 

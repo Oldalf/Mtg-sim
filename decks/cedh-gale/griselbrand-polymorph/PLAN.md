@@ -28,3 +28,14 @@ Win 10.0% (avg win turn 5.5; bluefarm 24%, etali 22%, brigid 45%), 0.05 s per ga
 - Griselbrand is reached in about 19% of pod games; the deck is slow to find an enabler. The draw costs 14-21 life, and the AI can then be at 8 life with no mana to use the cards.
 - The Polymorph reveal is not protected from a creature card above Griselbrand except by not casting.
 - Mulligan rule not tuned with `--hands`.
+
+## Tuning (pod, bluefarm/etali/brigid, --eco; pod --seed only changes --trace, so "seed 2" = n 3000 instead)
+
+| Change | n=1000 | n=3000 | Kept |
+| --- | --- | --- | --- |
+| Baseline | 9.2% | 9.1% | |
+| 24 lands: -Mental Misstep, Dispel, Spell Pierce, Deadly Rollick; +Sunken Hollow, Choked Estuary, Shipwreck Marsh, Underground River | 10.9% | 10.8% | yes |
+| -Saw in Half, Culling the Weak; +Buried Alive, Careful Study | | 10.8% (avg turn 5.81 -> 5.60) | yes |
+| -Spellseeker +Dark Petition | | 9.7% | no |
+
+Start list: lists/start.txt; tuned list: lists/tuned.txt (= decklist.txt).
