@@ -66,6 +66,10 @@ import { CardZone, MoveRecorder } from '../game-log/game-log-moves';
 import type { PlayableExileChange } from '../../shared/game-log-types';
 import { firstMax, firstMin, removeOrThrow, sortDesc } from '../util/lists';
 import {
+  GRISELBRAND_CARDS_DRAWN,
+  GRISELBRAND_LIFE_COST,
+} from '../card-rules/black-creatures';
+import {
   Candidate,
   CardListZone,
   CardOfAnotherPlayer,
@@ -162,6 +166,7 @@ import {
   ourLifeLossTriggers,
   permanentSpellCastTriggers,
   spellCastTriggers,
+  weCounterSpellTriggers,
   endStepTriggers,
   delayedTriggersAtEndStep,
   tokensWeCreate,
@@ -3377,6 +3382,11 @@ export abstract class GameCore<S = unknown> {
   /** A counterspell of ours countered this spell (a pod): the counterspell's own rule runs (Mana Drain). */
   weCounteredSpell(counterspell: CardDef, countered: CardDef): void {
     rulesOf(counterspell)?.whenItCountersSpell?.(this, countered);
+    weCounterSpellTriggers(this, countered);
+  }
+  /** A permanent's ability of ours (Glen Elendra Archmage) countered this spell. */
+  weCounteredSpellWithAbility(countered: CardDef): void {
+    weCounterSpellTriggers(this, countered);
   }
 
   /** We countered a spell of our own (we paid manaSpent for it) with this counterspell: what it gives us (Gale's
@@ -3387,6 +3397,7 @@ export abstract class GameCore<S = unknown> {
     manaSpent: number,
   ): void {
     rulesOf(counterspell)?.whenItCountersOurSpell?.(this, countered, manaSpent);
+    weCounterSpellTriggers(this, countered);
   }
 
   /** Do we control a Wizard (Mana Sculpt)? */
@@ -4223,6 +4234,48 @@ export abstract class GameCore<S = unknown> {
     return cards.length
       ? firstMax(cards, (card) => this.returnToHandValue(card))
       : null;
+  }
+  /** Snapcaster Mage: the instant or sorcery card of our graveyard that gains flashback until end of turn (the deck
+   *  casts it with castWithGrantedFlashback). Default: the one returnToHandValue likes most; null for none. */
+  cardToGiveFlashback(cards: CardDef[]): CardDef | null {
+    return this.cardToReturnToHand(cards);
+  }
+  /** The cards of our graveyard that have flashback until end of turn (Snapcaster Mage; beginNextTurn clears it). */
+  cardsWithGrantedFlashback: CardDef[] = [];
+  /** A "you may draw a card, then discard a card" trigger (Windrider Wizard): do we take it? Default yes. */
+  wantsToLootFor(_sourceName: string): boolean {
+    return true;
+  }
+  /** How many times Griselbrand's "pay 7 life: draw seven" is activated now (the deck overrides it, e.g. to empty its
+   *  library for Thassa's Oracle). Default: as many times as we survive and the library lasts. */
+  timesToPayLifeForGriselbrand(): number {
+    const timesLifeLasts = Math.floor(
+      (this.myLife - 1) / GRISELBRAND_LIFE_COST,
+    );
+    const timesLibraryLasts = Math.floor(
+      this.library.length / GRISELBRAND_CARDS_DRAWN,
+    );
+    return Math.max(0, Math.min(timesLifeLasts, timesLibraryLasts));
+  }
+  /** Grief and the like: the nonland card we take from an opponent's revealed hand. Default: the most expensive one
+   *  (Game prefers an answer); null when the hand has none. */
+  cardToTakeFromOpponentHand(hand: CardDef[]): CardDef | null {
+    const nonlandCards = hand.filter((card) => card.land === null);
+    return nonlandCards.length
+      ? firstMax(nonlandCards, (card) => card.manaValue)
+      : null;
+  }
+  /** Opponent `slot` reveals its hand and discards the nonland card we choose (cardToTakeFromOpponentHand). Returns
+   *  it, or null when there was none (a goldfish opponent has no hand: Game). */
+  opponentDiscardsChosenCard(
+    _slot: number,
+    _sourceName: string,
+  ): CardDef | null {
+    return null;
+  }
+  /** The black card we exile from our hand to evoke Grief (not the card itself). Default: the one we want least. */
+  cardToExileToEvoke(candidates: CardDef[]): CardDef {
+    return firstMin(candidates, (card) => this.discardValue(card));
   }
   /** Persist: a creature card that died with no -1/-1 counter comes back with one. */
   returnWithPersist(permanent: Permanent): void {

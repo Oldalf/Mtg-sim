@@ -545,6 +545,13 @@ export interface Arena {
     count: number,
     sourceName: string,
   ): CardDef[];
+  /** Opponent `slot` reveals its hand and discards the card `game` chooses from it (Grief). Returns that card, or
+   *  null when it has none to take. */
+  discardChosenCardFromOpponentHand(
+    game: Game<unknown>,
+    slot: number,
+    sourceName: string,
+  ): CardDef | null;
   /** This creature of ours fights the best opposing creature it kills (Bushwhack). Returns that creature's name, or
    *  null when there is none worth it (or a shield countered it). */
   fightBestCreature(

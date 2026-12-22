@@ -2,7 +2,11 @@
  * Flash as a permission (rule 702.8): the permanents that let us cast spells as though they had flash (the hook
  * flashFor), and a card with flash under a condition (hasFlashWhen). engine/game/instant-speed.ts reads them.
  */
+import { hasCreatureType } from '../cards/cards';
 import type { CardRules } from './card-rules';
+
+/** The creature types Valley Floodcaller pumps and untaps. */
+const FLOODCALLER_CREATURE_TYPES = ['Bird', 'Frog', 'Otter', 'Rat'];
 
 export const FLASH: CardRules[] = [
   {
@@ -20,9 +24,21 @@ export const FLASH: CardRules[] = [
   },
   {
     names: ['Valley Floodcaller'],
-    // CHECK WHEN ANOTHER DECK PLAYS IT: its trigger on a noncreature spell (Birds, Frogs, Otters and Rats get +1/+1
-    // and untap) isn't modelled.
     flashFor: 'noncreature',
+    // Birds, Frogs, Otters and Rats we control (itself too) get +1/+1 until end of turn and untap
+    onWeCastSpell(game, _floodcaller, spell) {
+      if (spell.isCreature) return;
+      for (const creature of game.creatures()) {
+        if (
+          !FLOODCALLER_CREATURE_TYPES.some((type) =>
+            hasCreatureType(game.effectiveCard(creature), type),
+          )
+        )
+          continue;
+        game.giveUntilEndOfTurn(creature, { power: 1, toughness: 1 });
+        creature.tapped = false;
+      }
+    },
   },
   {
     names: ['Wizards of Thay'],

@@ -90,6 +90,8 @@ import { UNTAPPERS } from './untappers';
 import { GRAVEYARD_RETURNS } from './graveyard-returns';
 import { SYMMETRIC_DRAWS } from './symmetric-draws';
 import { TUTOR_AND_VALUE_CREATURES } from './tutor-and-value-creatures';
+import { BLUE_CREATURES } from './blue-creatures';
+import { BLACK_CREATURES } from './black-creatures';
 import { BRIGID_COMBO } from './brigid-combo';
 import { VALUE_SPELLS } from './value-spells';
 import { THE_RING, hasRingLoot, ringBearerDealtCombatDamage } from './the-ring';
@@ -491,6 +493,13 @@ export interface CardRules {
     permanent: Permanent,
     spell: CardDef,
   ): void;
+  /** A spell or ability we control countered a spell, while it is on the battlefield (Baral, Chief of Compliance).
+   *  GameCore.weCounteredSpell, weCounteredOurOwnSpell and weCounteredSpellWithAbility run it. */
+  onWeCounterSpell?(
+    game: GameCore,
+    permanent: Permanent,
+    countered: CardDef,
+  ): void;
   /** This counterspell of ours countered a spell (a pod: GameCore.weCounteredSpell): Mana Drain's mana. */
   whenItCountersSpell?(game: GameCore, countered: CardDef): void;
   /** This counterspell of ours countered a spell of our own (GameCore.weCounteredOurOwnSpell; manaSpent: the mana we
@@ -543,6 +552,8 @@ export interface CardRules {
   activatedAbilities?: ActivatedAbility[];
   /** Its evoke cost: it may be cast for it, and is sacrificed as it enters (engine/game/alternative-casts.ts). */
   evokeCost?: string;
+  /** Its evoke cost is exiling a black card from our hand (Grief): the card chosen by cardToExileToEvoke. */
+  evokeExilesBlackCardFromHand?: boolean;
   /** Escape: it may be cast from our graveyard for this mana and by exiling that many other cards there, and enters
    *  with that many +1/+1 counters (engine/game/alternative-casts.ts). */
   escape?: { manaCost: string; cardsToExile: number; counters: number };
@@ -747,6 +758,8 @@ for (const rules of [
   ...MNEMONIC_BETRAYAL_RULES,
   ...LIBRARY_COMBO,
   ...TUTOR_AND_VALUE_CREATURES,
+  ...BLUE_CREATURES,
+  ...BLACK_CREATURES,
   ...VALUE_SPELLS,
 ])
   for (const name of rules.names) {
@@ -1484,6 +1497,20 @@ export function permanentSpellCastTriggers(
       );
   }
   rulesOf(spell)?.whenCast?.(game, spell);
+}
+
+/** Our permanents' "whenever a spell or ability you control counters a spell" triggers (Baral). */
+export function weCounterSpellTriggers(
+  game: GameCore,
+  countered: CardDef,
+): void {
+  for (const permanent of game.battlefield.slice()) {
+    const rules = rulesOf(permanent.card);
+    if (rules?.onWeCounterSpell)
+      runTrigger(game, permanent, () =>
+        rules.onWeCounterSpell!(game, permanent, countered),
+      );
+  }
 }
 
 /** Our permanents' "whenever you cast a spell" triggers (Pensive Professor). GameCore.weCastSpell runs them. */

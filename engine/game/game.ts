@@ -262,6 +262,33 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       ? this.arena!.discardOneOpponentsCards(this, slot, count, sourceName)
       : [];
   }
+  /** A pod: the real hand. The interactive goldfish: one of the answers its opponents hold (the first counterspell,
+   *  else the first answer). */
+  override opponentDiscardsChosenCard(
+    slot: number,
+    sourceName: string,
+  ): CardDef | null {
+    if (this.inArena())
+      return this.arena!.discardChosenCardFromOpponentHand(
+        this,
+        slot,
+        sourceName,
+      );
+    const held = this.goldfishAnswers;
+    const name =
+      held.find((answerName) => ANSWERS[answerName]?.kind === 'counter') ??
+      held[0];
+    if (name === undefined) return null;
+    held.splice(held.indexOf(name), 1);
+    return getCard(name);
+  }
+  /** An answer first (its owner would use it against us), then the most expensive card. */
+  override cardToTakeFromOpponentHand(hand: CardDef[]): CardDef | null {
+    const answers = hand.filter(
+      (card) => card.land === null && this.answer(card),
+    );
+    return super.cardToTakeFromOpponentHand(answers.length ? answers : hand);
+  }
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
   }
@@ -778,9 +805,12 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     return counterAbilitiesAgainst(this, spell);
   }
   /** Uses a permanent's counter ability: pays it, then sacrifices the permanent or returns a land (a tapped one
-   *  first) to hand. False if it can't be paid. */
-  useBoardCounter(permanent: Permanent): boolean {
-    return useCounterAbility(this, permanent);
+   *  first) to hand, and tells our "counters a spell" triggers (Baral) which spell it countered. False if it can't be
+   *  paid. */
+  useBoardCounter(permanent: Permanent, countered: CardDef): boolean {
+    if (!useCounterAbility(this, permanent)) return false;
+    this.weCounteredSpellWithAbility(countered);
+    return true;
   }
   /** May an opponent's removal spell target this permanent of ours? (Hexproof, shroud, the spell's own limits.) */
   podCanTarget(permanent: Permanent, answer: Answer): boolean {

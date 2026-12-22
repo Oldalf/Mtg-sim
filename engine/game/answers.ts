@@ -287,6 +287,12 @@ export interface BoardCounter {
 export const BOARD_COUNTERS: Record<string, BoardCounter> = {
   // {U}, sacrifice it: counter target instant or sorcery spell unless its controller pays {3}
   'Diversion Unit': { cost: '{U}', spells: 'instant-sorcery', sacrifice: true },
+  // {U}, sacrifice it: counter target noncreature spell (persist then brings it back once)
+  'Glen Elendra Archmage': {
+    cost: '{U}',
+    spells: 'noncreature',
+    sacrifice: true,
+  },
   // {3}, return a land you control to its owner's hand: counter target spell unless its controller pays {3}
   'Soratami Savant': { cost: '{3}', spells: 'any', returnLand: true },
 };

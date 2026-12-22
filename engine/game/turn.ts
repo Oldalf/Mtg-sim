@@ -192,6 +192,7 @@ export function beginNextTurn(game: GameCore): void {
   game.lastKey = null;
   game.sorceriesHaveFlashThisTurn = game.nextSorceryHasFlash = false;
   game.copiesOfNextInstantOrSorcery = 0;
+  game.cardsWithGrantedFlashback = [];
 }
 
 /** See GameCore.enterStep. */

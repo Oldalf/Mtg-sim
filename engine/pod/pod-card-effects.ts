@@ -503,6 +503,26 @@ export function makeOneOpponentDiscard(
   return itemsRemoved(handBefore, opponentGame.hand);
 }
 
+/** Grief: the opponent reveals its hand and discards the nonland card we choose from it (cardToTakeFromOpponentHand).
+ *  Returns that card, or null when its hand has none. */
+export function makeOneOpponentDiscardChosenCard(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+  sourceName: string,
+): CardDef | null {
+  const opponent = table.opponentsOf[table.playerOf(game)][slot];
+  const opponentGame = table.games[opponent];
+  const chosen = game.cardToTakeFromOpponentHand(opponentGame.hand);
+  if (!chosen) return null;
+  table.sayAs(opponent, `${sourceName}: discards`, 'note', [sourceName]);
+  opponentGame.takeCard(chosen, 'hand');
+  opponentGame.toGraveyard(chosen);
+  opponentGame.podAnnounceDiscards(1);
+  opponentGame.discardedCardTriggers(chosen);
+  return chosen;
+}
+
 /** What a fight may target: one creature an opponent controls (Bushwhack). */
 const FIGHT_TARGET: Answer = {
   kind: 'removal',

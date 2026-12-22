@@ -289,7 +289,7 @@ export const PERMANENTS: CardRules[] = [
     },
   },
   {
-    names: ['Mnemonic Wall'],
+    names: ['Mnemonic Wall', 'Archaeomancer'],
     onEnter(game) {
       returnBestCardToHand(game, (card) => card.isInstantOrSorcery);
     },
