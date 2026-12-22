@@ -1517,6 +1517,14 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(creatures, (creature) => this.power(creature))
       : null;
   }
+  /** What a spell's rule leaves until the spell is in the graveyard (its enter triggers see the spell there: Saw in
+   *  Half's token copies of Archaeomancer return Saw in Half). Run by runAfterSpellResolves. */
+  afterSpellResolves: (() => void)[] = [];
+  runAfterSpellResolves(): void {
+    const steps = this.afterSpellResolves;
+    this.afterSpellResolves = [];
+    for (const step of steps) step();
+  }
   /** The last spell we cast, and its mode (Slick Imitator copies it). */
   lastSpellCast: { card: CardDef; mode: string | null } | null = null;
   /** The instant or sorcery of ours on the stack now, from its cast triggers until it resolves (Uyo copies it), else

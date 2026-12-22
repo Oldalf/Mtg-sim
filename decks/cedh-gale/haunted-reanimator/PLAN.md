@@ -1,0 +1,20 @@
+# gale-haunted-reanimator
+
+Gale + Haunted One (background), Dimir 99 with a Wizard engine and a small reanimator package. Pod-only cEDH. List: `decklist.txt` (= `../lists/haunted-reanimator.txt`), primer: `PRIMER.txt`. Shared base: `../shared/` (Oracle + Consultation / Tainted Pact win, Gale recasts).
+
+## Modelled
+- Haunted One cast after Gale (`candidates.ts`); Springleaf Drum taps Gale (`permanentToTapForCost`), so the engine's Haunted One rule gives Wizards +2/+0 and undying.
+- Saw in Half on an undying Spellseeker (taps Gale with the Drum first): the card returns and both tokens tutor.
+- Culling the Weak sacrifices a token Archaeomancer, then an undying creature, else the least wanted creature.
+- Entomb for Thassa's Oracle (or a creature to reanimate) when a reanimation spell is held; Reanimate / Animate Dead / Persist on Scholar, Spellseeker, Archaeomancer, Griselbrand (not Oracle: that is the engine's Consultation + Reanimate line).
+- Archaeomancer loop (`archaeomancer-loop.ts`): Saw in Half + Culling the Weak cycles until the storm mills every opponent, then Brain Freeze; Demonic Tutor fetches Brain Freeze on the way.
+- Mulligan with a card of the plan required; Gale never recasts Toxic Deluge.
+
+## Engine change
+Saw in Half's token copies are made after the spell is in the graveyard (`afterSpellResolves`), so their enter triggers can return Saw itself.
+
+## Left
+- Tapping Gale on purpose for Oracle's protection (undying vs removal) and other Gale taps (Viscera Seer).
+- Wizards of Thay / Baral as a loop-cost reducer: the loop only uses them if they are out already; no deliberate sequencing for them.
+- Loop interaction: a pod can respond to Saw in Half; the loop is only held until a counterspell backs it or `go_unprotected_turn`.
+- Animate Dead on Oracle (only Reanimate is in the engine's combo line); Persist; Glen Elendra Archmage's counter ability (played generically).
