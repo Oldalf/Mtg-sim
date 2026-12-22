@@ -65,6 +65,12 @@ export const routes: Routes = [
     loadComponent: loadGameViewer,
   },
   {
+    path: 'card-data',
+    title: 'Card data',
+    loadComponent: () =>
+      import('./pages/card-data/card-data').then((module) => module.CardData),
+  },
+  {
     // every shared piece on one page, to see the look (task 6)
     path: 'pieces',
     title: 'Shared pieces',

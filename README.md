@@ -17,7 +17,8 @@ npm install --prefix app/web                         # the app's page (Angular)
 
 ```
 npm run app                                          # the app: builds the simulator and the page, starts the server
-                                                     #   (http://127.0.0.1:4173) and opens the page (-- --port N for another port)
+                                                     #   (http://127.0.0.1:4173) and opens the page (-- --port N for another port);
+                                                     #   it runs every command below but --trace (the game viewer shows every game) and --test
 npm run app:dev                                      # for working on the page: the server plus `ng serve`, which reloads the page on every change
 npm run sim -- gale                                  # kill-turn table for decks/gale/decklist.txt (5000 games)
 npm run sim -- gale -n 20000                         # more games = less noise

@@ -32,6 +32,11 @@ import {
   answerRunReport,
 } from './logs-routes';
 import {
+  answerCardData,
+  startCardDataRefresh,
+  startCardDataUpdate,
+} from './card-data-routes';
+import {
   answerCurrentRun,
   recordBaseline,
   startRun,
@@ -232,6 +237,21 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/api\/runs\/current\/stop$/,
     answer: () => ok(stopCurrentRun()),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/card-data$/,
+    answer: () => ok(answerCardData()),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/card-data\/update$/,
+    answer: () => ok(startCardDataUpdate()),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/card-data\/refresh$/,
+    answer: () => ok(startCardDataRefresh()),
   },
   {
     method: 'POST',

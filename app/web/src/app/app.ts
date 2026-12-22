@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatToolbar } from '@angular/material/toolbar';
 import { ImageRefresh } from './shared/image-refresh/image-refresh';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -17,7 +19,10 @@ const PLACES = [
   imports: [
     ImageRefresh,
     MatButton,
+    MatIcon,
+    MatIconButton,
     MatToolbar,
+    MatTooltip,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,

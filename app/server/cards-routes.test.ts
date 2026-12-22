@@ -6,7 +6,7 @@
  */
 import * as fs from 'fs';
 import type { AddressInfo } from 'net';
-import type { CardFactsAnswer } from '../api-types';
+import type { CardDataState, CardFactsAnswer } from '../api-types';
 import {
   IMAGES_FOLDER,
   imageFileOf,
@@ -119,6 +119,30 @@ async function getTokenArt(port: number, tokenName: string, query: string) {
   };
 }
 
+/** With the network off, a card data update fails and says why; the bulk data's date stays as it was. */
+async function checkCardDataUpdateWithoutNetwork(port: number) {
+  const callCardData = async (method: 'GET' | 'POST', subPath = '') =>
+    (await (
+      await realFetch(`http://127.0.0.1:${port}/api/card-data${subPath}`, {
+        method,
+      })
+    ).json()) as CardDataState;
+  const before = await callCardData('GET');
+  const started = await callCardData('POST', '/update');
+  let after = started;
+  for (let tries = 0; tries < 50 && after.busyWith; tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    after = await callCardData('GET');
+  }
+  return check(
+    `card data: an update without the network fails and says so ("${after.error}"), the data stays from ${before.bulk?.downloadedOn ?? 'nowhere'}`,
+    started.busyWith === 'update' &&
+      after.busyWith === null &&
+      after.error !== undefined &&
+      after.bulk?.downloadedOn === before.bulk?.downloadedOn,
+  );
+}
+
 export async function runCardsRoutesTests(): Promise<boolean> {
   const server = await startServer(0);
   const port = (server.address() as AddressInfo).port;
@@ -189,6 +213,7 @@ export async function runCardsRoutesTests(): Promise<boolean> {
       'card facts: a body without a list of names is 400',
       badFacts.status === 400,
     );
+    allPassed &&= await checkCardDataUpdateWithoutNetwork(port);
   } finally {
     globalThis.fetch = realFetch;
     server.close();

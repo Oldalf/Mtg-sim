@@ -18,6 +18,7 @@ import { pipeline } from 'stream/promises';
 import type { ReadableStream as WebReadableStream } from 'stream/web';
 import * as zlib from 'zlib';
 import * as C from './cards';
+import type { CardDataResult } from '../../app/api-types';
 
 const BULK_FOLDER = path.join(C.ROOT, 'data', 'scryfall');
 const CARDS_FILE = path.join(BULK_FOLDER, 'oracle-cards.jsonl.gz');
@@ -316,15 +317,29 @@ function printChanges(changes: CardChange[], notFound: string[]): void {
   for (const name of notFound) console.log(describeNotFound(name));
 }
 
-/** Updates every card in data/cards.json from the bulk data (new rules text, ids, rulings). */
-export async function refreshCards(): Promise<void> {
+/** Updates every card in data/cards.json from the bulk data (new rules text, ids, rulings), as data: what the app
+ *  shows. */
+export async function refreshCardData(): Promise<
+  CardDataResult & { refreshedCount: number }
+> {
   requireBulkData();
   const { database, changes, notFound } = await rebuildKnownCards();
-  printChanges(changes, notFound);
   writeCardDatabase(database);
+  return {
+    action: 'refresh',
+    changedCards: changes,
+    notFound,
+    refreshedCount: Object.keys(database).length - notFound.length,
+  };
+}
+
+/** The command line's refresh: refreshCardData, printed. */
+export async function refreshCards(): Promise<void> {
+  const { changedCards, notFound, refreshedCount } = await refreshCardData();
+  printChanges(changedCards, notFound);
   console.log(
-    `Refreshed ${Object.keys(database).length - notFound.length} card(s): ` +
-      `${changes.length} changed in a way that can affect play, ${notFound.length} not found (kept as they were).`,
+    `Refreshed ${refreshedCount} card(s): ` +
+      `${changedCards.length} changed in a way that can affect play, ${notFound.length} not found (kept as they were).`,
   );
 }
 
@@ -397,7 +412,10 @@ function megabytes(bytes: number): string {
 }
 
 /** Downloads the bulk files and writes bulk-info.json. This is the only thing that uses the network. */
-export async function downloadBulkData(): Promise<BulkInfo> {
+/** say: the line for each file it downloads (the command line prints it). */
+export async function downloadBulkData(
+  say: (line: string) => void = console.log,
+): Promise<BulkInfo> {
   const listing = await fetchBulkListing();
   fs.mkdirSync(BULK_FOLDER, { recursive: true });
   const wantedFiles = [
@@ -408,9 +426,7 @@ export async function downloadBulkData(): Promise<BulkInfo> {
   for (const { type, file } of wantedFiles) {
     const bulkEntry = listing.find((entry) => entry.type === type);
     if (!bulkEntry) throw new Error(`Scryfall has no bulk data '${type}'`);
-    console.log(
-      `Downloading ${type} (${megabytes(bulkEntry.compressed_size)}) ...`,
-    );
+    say(`Downloading ${type} (${megabytes(bulkEntry.compressed_size)}) ...`);
     await downloadFile(bulkEntry.jsonl_download_uri, file);
     if (type === 'oracle_cards') cardsUpdatedAt = bulkEntry.updated_at;
   }
@@ -423,9 +439,15 @@ export async function downloadBulkData(): Promise<BulkInfo> {
   return info;
 }
 
-/** After an update: how many cards in data/cards.json would change. Nothing is written. */
-export async function reportOutdatedCards(): Promise<void> {
+/** After an update: which cards in data/cards.json would change, as data. Nothing is written. */
+export async function findOutdatedCards(): Promise<CardDataResult> {
   const { changes, notFound } = await rebuildKnownCards();
+  return { action: 'update', changedCards: changes, notFound };
+}
+
+/** After an update: how many cards in data/cards.json would change, printed. Nothing is written. */
+export async function reportOutdatedCards(): Promise<void> {
+  const { changedCards: changes, notFound } = await findOutdatedCards();
   printChanges(changes, notFound);
   console.log(
     changes.length

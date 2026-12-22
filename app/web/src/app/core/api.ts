@@ -2,6 +2,7 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
+  CardDataState,
   CardFactsAnswer,
   CardFactsRequest,
   CardPrintsAnswer,
@@ -154,6 +155,21 @@ export class ApiService {
     return this.http.get<RunReportAnswer>(
       `/api/logs/${encodeURIComponent(runFolder)}/report`,
     );
+  }
+
+  /** The Scryfall data and the last update or refresh. */
+  cardData(): Observable<CardDataState> {
+    return this.http.get<CardDataState>('/api/card-data');
+  }
+
+  /** Downloads Scryfall's bulk data in the background, then finds the cards that differ. */
+  startCardDataUpdate(): Observable<CardDataState> {
+    return this.http.post<CardDataState>('/api/card-data/update', {});
+  }
+
+  /** Writes data/cards.json from the downloaded data, in the background. */
+  startCardDataRefresh(): Observable<CardDataState> {
+    return this.http.post<CardDataState>('/api/card-data/refresh', {});
   }
 
   /** The deck's last regress check (a run of this server) becomes its baseline. */

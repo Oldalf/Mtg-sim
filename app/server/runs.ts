@@ -111,6 +111,11 @@ export function startRun(body: unknown): StartRunAnswer {
   return { runId: run.state.runId };
 }
 
+/** Is a run playing now (the card data must not change under it)? */
+export function isRunGoing(): boolean {
+  return currentRun?.state.status === 'running';
+}
+
 /** GET /api/runs/current */
 export function answerCurrentRun(): CurrentRunAnswer {
   if (!currentRun) return null;

@@ -558,6 +558,41 @@ export interface CardFactsRequest {
 /** POST /api/cards/facts: the facts of each name that has card data; tokens and unknown names are left out. */
 export type CardFactsAnswer = Record<string, CardFacts>;
 
+/** GET /api/card-data: the Scryfall data the cards come from, and the last update or refresh of this server.
+ *  POST /api/card-data/update downloads the bulk data (then says which cards differ, nothing is written);
+ *  POST /api/card-data/refresh writes data/cards.json from it. Both answer the state at once and go on in the
+ *  background. */
+export interface CardDataState {
+  /** null before the first download. */
+  bulk: {
+    downloadedOn: string;
+    cardCount: number;
+    latestReleasedSet: ScryfallSet;
+    /** The newest set in the data; it differs from latestReleasedSet while a set is still being spoiled. */
+    latestSet: ScryfallSet;
+  } | null;
+  busyWith: 'update' | 'refresh' | null;
+  /** What the last update or refresh found (this server's, while it runs). */
+  lastResult?: CardDataResult;
+  /** The last update or refresh failed (the network, Scryfall). */
+  error?: string;
+}
+
+export interface ScryfallSet {
+  name: string;
+  code: string;
+  releasedAt: string;
+}
+
+export interface CardDataResult {
+  action: 'update' | 'refresh';
+  /** Cards of data/cards.json whose played fields (cost, type, text, ...) differ from the bulk data. An update
+   *  only finds them; a refresh has written them. */
+  changedCards: { name: string; changedFields: string[] }[];
+  /** Cards of data/cards.json the bulk data has not (kept as they were). */
+  notFound: string[];
+}
+
 /** GET /api/cards/images/update (the state) and POST /api/cards/images/update (starts it, answers the state). */
 export interface ImageUpdateState {
   isRunning: boolean;

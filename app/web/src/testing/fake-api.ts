@@ -1,5 +1,6 @@
 import { of, type Observable } from 'rxjs';
 import type {
+  CardDataState,
   CardPrint,
   CurrentRunAnswer,
   DeckPrintsAnswer,
@@ -170,6 +171,30 @@ export class FakeApi {
 
   currentRun(): Observable<CurrentRunAnswer> {
     return of(null);
+  }
+
+  /** How many card data updates were started. */
+  cardDataUpdates = 0;
+
+  cardData(): Observable<CardDataState> {
+    return of({
+      bulk: {
+        downloadedOn: '2026-11-13',
+        cardCount: 30000,
+        latestReleasedSet: {
+          name: 'Set Out',
+          code: 'out',
+          releasedAt: '2026-11-01',
+        },
+        latestSet: { name: 'Set Out', code: 'out', releasedAt: '2026-11-01' },
+      },
+      busyWith: null,
+    });
+  }
+
+  startCardDataUpdate(): Observable<CardDataState> {
+    this.cardDataUpdates++;
+    return this.cardData();
   }
 
   startRun(request: RunRequest): Observable<StartRunAnswer> {
