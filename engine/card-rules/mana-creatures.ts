@@ -8,7 +8,6 @@
 import { hasCreatureType } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
-import { firstMin } from '../util/lists';
 import type { CardRules } from './card-rules';
 
 /** The mana of `count` green sources ("+GGG"), at least one. */
@@ -48,9 +47,7 @@ function permanentToTapAsCost(
       !TAPS_ANOTHER_PERMANENT.has(other.card.name) &&
       game.manaSourceKind(other) === null,
   );
-  return choices.length
-    ? firstMin(choices, (other) => game.battlefieldValue(other.card))
-    : null;
+  return choices.length ? game.permanentToTapForCost(source, choices) : null;
 }
 
 /** A rule for a source of one mana of any colour whose cost also taps another permanent. */
@@ -64,7 +61,7 @@ function tapsAnotherPermanentForMana(
       permanentToTapAsCost(game, source, mustBeCreature) ? 'A' : null,
     onTappedForMana(game, source) {
       const tapped = permanentToTapAsCost(game, source, mustBeCreature);
-      if (tapped) tapped.tapped = true;
+      if (tapped) game.tapAsCost(tapped);
     },
   };
 }
@@ -133,6 +130,8 @@ export const MANA_CREATURE_RULES: CardRules[] = [
   },
   tapsAnotherPermanentForMana(['Jaspera Sentinel', 'Saruli Caretaker'], true),
   tapsAnotherPermanentForMana(['Gene Pollinator'], false),
+  // Springleaf Drum: its cost taps an untapped creature we control, even a summoning-sick one (Gale's tap trigger)
+  tapsAnotherPermanentForMana(['Springleaf Drum'], true),
   {
     // {2}, {Q}: one mana of any colour. {Q} untaps it, so it must be tapped (by another card's cost) and not summoning
     // sick; the mana is made by untapping, not tapping, so Kinnan and Badgermole Cub add nothing. A deck uses it for

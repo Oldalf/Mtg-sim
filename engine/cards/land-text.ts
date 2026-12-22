@@ -1,7 +1,7 @@
 /**
  * Reads what a land does from its Scryfall text, for lands the engine has no entry for (card-facts.ts LANDS).
  * It understands the colours, "enters tapped" and its conditions (snarls, check lands, fast / slow / battle
- * lands), pain lands, "Activate only if you control a ...", and "scry 1".
+ * lands), pain lands, "Activate only if you control a ...", "scry 1" and "surveil 1".
  */
 import { LandInfo } from './card-facts';
 
@@ -29,6 +29,7 @@ export function readLandFromText(oracle: string, typeLine: string): LandInfo {
   const needsLandType = /Activate only if you control an? (\w+)/i.exec(oracle);
   if (needsLandType) info.colourIf = needsLandType[1].toLowerCase();
   if (/When this land enters, scry 1/i.test(oracle)) info.scry = true;
+  if (/When this land enters, surveil 1/i.test(oracle)) info.surveil = true;
   return info;
 }
 

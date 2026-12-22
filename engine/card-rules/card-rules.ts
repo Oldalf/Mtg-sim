@@ -82,6 +82,8 @@ import { BLACK_MANA } from './black-mana';
 import { MANA_SOURCES } from './mana-sources';
 import { ALTERNATIVE_COSTS } from './alternative-costs';
 import { MANA_CREATURE_RULES } from './mana-creatures';
+import { CHEAP_ARTIFACTS, drawCardsWaitingForUpkeep } from './cheap-artifacts';
+import { LAND_CHANNELS } from './land-channels';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { LIBRARY_DIGS } from './library-digs';
 import { UNTAPPERS } from './untappers';
@@ -732,6 +734,8 @@ for (const rules of [
   ...MANA_SOURCES,
   ...ALTERNATIVE_COSTS,
   ...MANA_CREATURE_RULES,
+  ...CHEAP_ARTIFACTS,
+  ...LAND_CHANNELS,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...LIBRARY_DIGS,
   ...UNTAPPERS,
@@ -833,6 +837,7 @@ export function upkeepOfCommonCards(
   ))
     if (!runsElsewhere(permanent)) upkeepTriggerOf(game, permanent);
   game.hasCreatureEnteredSinceLastUpkeep = false;
+  drawCardsWaitingForUpkeep(game);
 }
 
 /** The triggers of our permanents at an opponent's upkeep. Then a new "since the last upkeep" begins (Ephara).
@@ -848,6 +853,7 @@ export function opponentUpkeepTriggers(game: GameCore, slot: number): void {
       );
   }
   game.hasCreatureEnteredSinceLastUpkeep = false;
+  drawCardsWaitingForUpkeep(game);
 }
 
 /** The leave triggers: the permanent's own, then our other permanents' "whenever another permanent you control

@@ -1557,6 +1557,32 @@ export abstract class GameCore<S = unknown> {
     else for (const otherCard of away) this.putCard(otherCard, 'library');
   }
 
+  /** Sensei's Divining Top: the order the top cards go back in, the first on top. Default: the card we value most
+   *  on top. */
+  orderTopCardsOfLibrary(cards: CardDef[]): CardDef[] {
+    return sortDesc(cards.slice(), (card) => this.cardValue(card));
+  }
+
+  /** A cost that taps an untapped permanent we control (Springleaf Drum, Jaspera Sentinel): which one of
+   *  `candidates` (never null or empty here)? Default: the one we value least. */
+  permanentToTapForCost(
+    _source: Permanent,
+    candidates: Permanent[],
+  ): Permanent {
+    return firstMin(candidates, (other) => this.battlefieldValue(other.card));
+  }
+
+  /** Taps a permanent as part of a cost; its "becomes tapped" trigger (Gran-Gran) waits until the spell paid for has
+   *  left our hand, as for a permanent tapped for mana. */
+  tapAsCost(permanent: Permanent): void {
+    permanent.tapped = true;
+    if (rulesOfPermanent(permanent)?.onBecomesTapped)
+      this.tappedForManaWaiting.push(permanent);
+  }
+
+  /** Cards we draw at the beginning of the next upkeep, ours or another player's (Mishra's Bauble). */
+  cardsToDrawAtNextUpkeep = 0;
+
   shuffle(): void {
     this.rng.shuffle(this.library);
   }
