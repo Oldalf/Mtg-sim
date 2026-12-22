@@ -18,3 +18,15 @@ Saw in Half's token copies are made after the spell is in the graveyard (`afterS
 - Wizards of Thay / Baral as a loop-cost reducer: the loop only uses them if they are out already; no deliberate sequencing for them.
 - Loop interaction: a pod can respond to Saw in Half; the loop is only held until a counterspell backs it or `go_unprotected_turn`.
 - Animate Dead on Oracle (only Reanimate is in the engine's combo line); Persist; Glen Elendra Archmage's counter ability (played generically).
+
+## Tuning (pod vs bluefarm, etali, brigid, -n 2000, eco; --seed does not change pod games)
+Start list: `lists/start.txt`. Baseline 12.2% (avg win turn 6.43).
+
+| Change | Win rate | Kept |
+| --- | --- | --- |
+| Out Kitten, Geist, Windrider, Glen Elendra, One Ring, Remora; in Thoughtseize, Duress, Counterspell, Miscalculation, Force of Despair, Mox Opal | 10.2% | no |
+| Out Kitten, Geist; in Thoughtseize, Duress | 11.3% | no |
+| Out Kitten, Geist; in Choked Estuary, Sunken Hollow (25 lands) | 13.3% | yes |
+| Also out Remora, One Ring; in Temple of Deceit, Frantic Search (26 lands) | 13.3% | yes (no change) |
+
+Gains are within noise (about +/-2). Hand disruption and cheap counters did not help; Wizards are worth keeping. Main finding: the deck finds its combo in only about 9% of games, so more lands and cantrips for consistency is the only direction that moved the number.

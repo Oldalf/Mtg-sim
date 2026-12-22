@@ -1,4 +1,5 @@
 Gale + Haunted One, Wizard engine (pass 2, theorycraft, not modelled)
+# Tuning 2026-12-22: lands 23 -> 26 (Choked Estuary, Sunken Hollow, Temple of Deceit), Frantic Search replaces Remora/Ring/Kitten/Geist.
 
 Plan: the Dimir 99 wins with Thassa's Oracle + Demonic Consultation (B + UU) or Tainted Pact (1B + UU; Island, Snow-Covered Island, Swamp, Snow-Covered Swamp are the only basics, so Pact exiles the whole library). Gale and Haunted One are the value layer. Gale, Spellseeker, Archaeomancer, Snapcaster, Baral, Thay, Scholar, Micromancer, Windrider, Laboratory Maniac, Archmage and Oracle are Wizards, so one Gale tap gives them all undying (Haunted One: Gale and creatures sharing a type with her get +2/+0 and undying this turn).
 
