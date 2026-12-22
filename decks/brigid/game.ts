@@ -25,10 +25,20 @@ import { COMBO_SCORE, ENDLESS_MANA, FINALE_MINIMUM_X } from './combo';
 import {
   endlessManaLoop,
   loopPieceNames,
+  UNTAP_LOOPS,
 } from '../../engine/card-rules/brigid-combo';
 import { CardDef } from '../../engine/cards/cards';
+import {
+  ComboPiece,
+  isThePiece,
+  linesByFewestMissing,
+} from '../../engine/game/combo-line';
+
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
+
+/** Walking Ballista as the piece the tutors find once the endless mana is there or set up. */
+const BALLISTA_PIECE: ComboPiece = { name: WALKING_BALLISTA };
 
 export class BrigidGame extends CreatureDeckGame {
   override colors = ['G', 'W'];
@@ -76,32 +86,21 @@ export class BrigidGame extends CreatureDeckGame {
     );
   }
 
-  /** The cards we want fetched, most wanted first (the primer's "get the first thing you're missing"): the Ballista
-   *  once the loop stands; else the missing untapper; the Ballista once an untapper is in hand or out. */
-  piecesWanted(): string[] {
-    if (endlessManaLoop(this)) return [WALKING_BALLISTA];
-    const blinkerNames = BLINKED_UNTAPPERS.filter((name) =>
-      this.hasInHandOrOut(name),
-    );
-    const hasEmielLoop = this.hasInHandOrOut(EMIEL) && blinkerNames.length > 0;
-    const hasUntapper =
-      this.hasInHandOrOut(UMBRAL_MANTLE) ||
-      this.hasInHandOrOut(STAFF_OF_DOMINATION) ||
-      hasEmielLoop;
-    if (!hasUntapper)
-      return this.hasInHandOrOut(EMIEL)
-        ? BLINKED_UNTAPPERS
-        : blinkerNames.length
-          ? [EMIEL]
-          : [UMBRAL_MANTLE, STAFF_OF_DOMINATION, EMIEL, ...BLINKED_UNTAPPERS];
-    return [WALKING_BALLISTA];
+  /** The pieces we want fetched, most wanted first (the primer's "get the first thing you're missing"): the Ballista
+   *  once the loop stands or an untapper's pieces are all in hand or out; else the untap loops' missing pieces, the
+   *  closest loop first. */
+  piecesWanted(): ComboPiece[] {
+    if (endlessManaLoop(this)) return [BALLISTA_PIECE];
+    const loopsMissingPieces = linesByFewestMissing(this, UNTAP_LOOPS);
+    if (loopsMissingPieces.length < UNTAP_LOOPS.length) return [BALLISTA_PIECE];
+    return loopsMissingPieces.flatMap(({ missing }) => missing);
   }
 
   /** The card we want most among these, from piecesWanted, or null. */
   wantedPiece(cards: CardDef[]): CardDef | null {
-    for (const name of this.piecesWanted()) {
-      if (this.hasInHandOrOut(name)) continue;
-      const card = cards.find((candidate) => candidate.name === name);
+    for (const piece of this.piecesWanted()) {
+      if (this.hasInHandOrOut(piece.name)) continue;
+      const card = cards.find((candidate) => isThePiece(piece, candidate));
       if (card) return card;
     }
     return null;

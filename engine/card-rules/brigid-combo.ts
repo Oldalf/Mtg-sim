@@ -16,6 +16,12 @@ import {
   isAttachedTo,
 } from '../game/attachments';
 import type { CardRules } from './card-rules';
+import {
+  ComboLine,
+  ComboPiece,
+  isThePiece,
+  pieceOut,
+} from '../game/combo-line';
 import { putCardFromLibraryOntoBattlefield } from './tutors-onto-battlefield';
 import { untapPermanents } from './untappers';
 
@@ -202,29 +208,33 @@ export const BRIGID_COMBO: CardRules[] = [
 ];
 
 // ================================================================ the endless mana loops
-/** Ways to untap Brigid more than once: the pieces that must be on the battlefield and what one untap costs. */
-export interface UntapLoop {
-  name: string;
-  /** Every card of these groups must be out: one of each group (Emiel and a blinkable creature). */
-  pieceGroups: string[][];
+/** Ways to untap Brigid more than once: the pieces that must be on the battlefield and what one untap costs. The
+ *  cheapest untap first (the one tried first, and wanted first by the tutors). */
+export interface UntapLoop extends ComboLine {
   untapCost: number;
 }
 
+/** The creature Emiel blinks to untap Brigid as it enters. */
+export const CREATURE_EMIEL_BLINKS: ComboPiece = {
+  name: 'a creature Emiel blinks',
+  isPiece: (card) => BLINKED_UNTAPPERS.includes(card.name),
+};
+
 export const UNTAP_LOOPS: UntapLoop[] = [
+  { name: UMBRAL_MANTLE, pieces: [{ name: UMBRAL_MANTLE }], untapCost: 3 },
   {
     name: STAFF_OF_DOMINATION,
-    pieceGroups: [[STAFF_OF_DOMINATION]],
+    pieces: [{ name: STAFF_OF_DOMINATION }],
     untapCost: 4,
   },
-  { name: UMBRAL_MANTLE, pieceGroups: [[UMBRAL_MANTLE]], untapCost: 3 },
   {
     name: `${EMIEL} blinking a creature`,
-    pieceGroups: [[EMIEL], BLINKED_UNTAPPERS],
+    pieces: [{ name: EMIEL }, CREATURE_EMIEL_BLINKS],
     untapCost: 3,
   },
   {
     name: SEEDCRADLE_WITCH,
-    pieceGroups: [[SEEDCRADLE_WITCH]],
+    pieces: [{ name: SEEDCRADLE_WITCH }],
     untapCost: 4,
   },
 ];
@@ -235,13 +245,13 @@ export function brigidReadyToTap(game: GameCore): Permanent | null {
   return brigid && brigid.transformed && !brigid.sick ? brigid : null;
 }
 
-/** The cards of the loop that are on the battlefield (one of each group), or null when a group has none out. */
+/** The cards of the loop that are on the battlefield (one for each piece), or null when a piece is not out. */
 function piecesOut(game: GameCore, loop: UntapLoop): string[] | null {
   const names: string[] = [];
-  for (const group of loop.pieceGroups) {
-    const name = group.find((candidate) => game.isOnBattlefield(candidate));
-    if (!name) return null;
-    names.push(name);
+  for (const piece of loop.pieces) {
+    const permanent = pieceOut(game, piece);
+    if (!permanent) return null;
+    names.push(permanent.card.name);
   }
   return names;
 }
@@ -276,12 +286,12 @@ export function completesLoop(game: GameCore, card: CardDef): boolean {
   if (!brigid) return false;
   const otherCreatures =
     game.creatures().length - 1 + (card.isCreature ? 1 : 0);
-  const isOut = (name: string) =>
-    name === card.name || game.isOnBattlefield(name);
+  const isOut = (piece: ComboPiece) =>
+    isThePiece(piece, card) || pieceOut(game, piece) !== undefined;
   return UNTAP_LOOPS.some(
     (loop) =>
-      loop.pieceGroups.some((group) => group.includes(card.name)) &&
-      loop.pieceGroups.every((group) => group.some(isOut)) &&
+      loop.pieces.some((piece) => isThePiece(piece, card)) &&
+      loop.pieces.every(isOut) &&
       otherCreatures > loop.untapCost,
   );
 }

@@ -23,6 +23,7 @@ import { nextComboStep } from '../combo';
 import {
   completesLoop,
   endlessManaLoop,
+  CREATURE_EMIEL_BLINKS,
 } from '../../../engine/card-rules/brigid-combo';
 
 /** A game on turn 6 with these lands (untapped). */
@@ -316,25 +317,30 @@ export function runBrigidTests(): boolean {
   }
   {
     const game = emptyBoard();
-    const wanted = (names: string[]) =>
-      game.piecesWanted().slice(0, names.length);
+    const wanted = (count: number) =>
+      game
+        .piecesWanted()
+        .slice(0, count)
+        .map((piece) => piece.name);
     check(
       'tutors: no untapper at all, Umbral Mantle is wanted first',
-      wanted([UMBRAL_MANTLE]),
+      wanted(1),
       [UMBRAL_MANTLE],
     );
     put(game, EMIEL);
     check(
-      'tutors: Emiel is out, a creature he can blink is wanted',
-      game.piecesWanted(),
-      [VILLAGE_BELL_RINGER, HYRAX_TOWER_SCOUT],
+      'tutors: Emiel is out, a creature he can blink is wanted first',
+      [
+        wanted(1),
+        game.wantedPiece([C.get(STAFF_OF_DOMINATION), C.get(HYRAX_TOWER_SCOUT)])
+          ?.name,
+      ],
+      [[CREATURE_EMIEL_BLINKS.name], HYRAX_TOWER_SCOUT],
     );
     put(game, HYRAX_TOWER_SCOUT);
-    check(
-      'tutors: an untapper is out, Walking Ballista is wanted',
-      game.piecesWanted(),
-      [WALKING_BALLISTA],
-    );
+    check('tutors: an untapper is out, Walking Ballista is wanted', wanted(2), [
+      WALKING_BALLISTA,
+    ]);
   }
   {
     const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);

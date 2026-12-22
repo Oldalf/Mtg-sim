@@ -12,6 +12,7 @@
  * opponent loses 1 for the creature and 1 for the Treasure spent, so two for each life paid: our life must be at least
  * half of the biggest opponent's).
  */
+import { ComboLine, linesByFewestMissing } from '../../engine/game/combo-line';
 import {
   CHATTERFANG,
   CORPSE_DANCE,
@@ -261,28 +262,33 @@ export function winningLine(game: WitherbloomGame): LoopLine | null {
 
 /** The cards the best line still needs (by name, most useful first): what a search should find. */
 export function missingLoopPieces(game: WitherbloomGame): string[] {
-  const missing = (names: string[]) =>
-    names.filter((name) => !isOut(game, name) && !isFound(game, name));
-  const drainMissing = drainOnBattlefield(game) ? [] : [SEPHIROTH];
-  const lines: string[][] = [
-    [WARREN_SOULTRADER, ...drainMissing, CHATTERFANG],
-    [WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, SPROUT_SWARM],
+  // a drain out (Sephiroth, or Marionette Apprentice with the life for it) is the drain piece; else Sephiroth
+  const drain = drainOnBattlefield(game) ? [] : [SEPHIROTH];
+  const line = (name: string, cardNames: string[]): ComboLine => ({
+    name,
+    pieces: cardNames.map((cardName) => ({ name: cardName })),
+  });
+  const lines = [
+    line('Chatterfang', [WARREN_SOULTRADER, ...drain, CHATTERFANG]),
+    line('Sprout Swarm', [
+      WARREN_SOULTRADER,
+      ...drain,
+      WITHERBLOOM,
+      SPROUT_SWARM,
+    ]),
   ];
   // the dance needs the creatures it sacrifices back in the graveyard (Yawgmoth's Will exiles them)
   if (!game.isGraveyardReplacedByExile())
-    lines.push([WARREN_SOULTRADER, ...drainMissing, WITHERBLOOM, CORPSE_DANCE]);
-  // the line with the fewest cards still to find (a card in hand is not out yet, but is found); a line with every card
-  // found that does not win now (no creature in the graveyard, a round too dear) needs another line's piece
-  let best: string[] = [];
-  for (const line of lines) {
-    const stillMissing = missing(line);
-    if (
-      stillMissing.length &&
-      (!best.length || stillMissing.length < best.length)
-    )
-      best = stillMissing;
-  }
-  return best;
+    lines.push(
+      line('Corpse Dance', [
+        WARREN_SOULTRADER,
+        ...drain,
+        WITHERBLOOM,
+        CORPSE_DANCE,
+      ]),
+    );
+  const closest = linesByFewestMissing(game, lines)[0];
+  return closest ? closest.missing.map((piece) => piece.name) : [];
 }
 
 /** The first card the best line still needs that is in our graveyard (lost there), or null. */
