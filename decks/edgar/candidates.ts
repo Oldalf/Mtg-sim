@@ -50,7 +50,7 @@ export function buildCandidates(game: EdgarGame, main2: boolean): Candidate[] {
       COMMANDER_CAST_SCORE,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -99,15 +99,19 @@ function addHandCardCandidate(
       return;
     }
     case 'Phyrexian Arena':
-      add(game.myLife > 20 ? 66 : 10, cost, false, () => game.castPerm(card));
+      add(game.myLife > 20 ? 66 : 10, cost, false, () =>
+        game.castPermanent(card),
+      );
       return;
     case 'Black Market Connections':
-      add(game.myLife > 20 ? 62 : 15, cost, false, () => game.castPerm(card));
+      add(game.myLife > 20 ? 62 : 15, cost, false, () =>
+        game.castPermanent(card),
+      );
       return;
     case ELDRAZI_MONUMENT:
       // it eats a creature each upkeep: only with tokens to feed it
       if (game.creatures().filter((creature) => creature.token).length >= 3)
-        add(45, cost, false, () => game.castPerm(card));
+        add(45, cost, false, () => game.castPermanent(card));
       return;
   }
   if (card.isInstantOrSorcery)
@@ -125,7 +129,7 @@ function addHandCardCandidate(
       game.battlefieldValue(card),
       cost,
       false,
-      () => game.castPerm(card),
+      () => game.castPermanent(card),
       card.rock ? card : undefined,
     );
   }

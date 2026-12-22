@@ -51,7 +51,7 @@ Rule 0 applies to every name in them. Split a file at about 800 lines (`game.ts`
 | File | What it holds |
 |---|---|
 | `decklist.txt` | The list as Pontus gave it. Never edited; changes go in `lists/`. |
-| `index.ts` | `export const deck = { name, dir, defaultList, config, Game }` (the `Deck` type in `engine/run/runner.ts`), plus optional extras: `settingDescriptions`, `metrics` (the names of the two numbers), `compareTurns`, `rankProtect` / `rankTurn`, `diagMetrics`, `handFeatures`, `logTrackers`, `logSacOnTap`, `podCfg`. `decks/samfrodo/index.ts` shows most of them. |
+| `index.ts` | `export const deck = { name, dir, defaultList, config, Game }` (the `Deck` type in `engine/run/runner.ts`), plus optional extras: `settingDescriptions`, `metrics` (the names of the two numbers), `compareTurns`, `rankProtect` / `rankTurn`, `diagMetrics`, `handFeatures`, `logTrackers`, `logSacOnTap`, `podConfig`. `decks/samfrodo/index.ts` shows most of them. |
 | `config.ts` | `CFG = { ...BASE_CONFIG, max_turn, ... }` and `SETTING_DESCRIPTIONS` (one sentence per deck setting, shown as the app's tooltips). Each setting can be changed with `--set key=value`. |
 | `game.ts` | `class <Name>Game extends GameWithoutKillSearch` (or `Game<State>` with a kill search). A header comment like `decks/mike/game.ts`: the files, how the deck wins, the second measure. It fills in the hooks listed in the header of `engine/game/game-core.ts` (and the pod hooks in the header of `engine/game/game.ts`). |
 | `cards.ts` | The card names as constants (`export const GRAY_MERCHANT = 'Gray Merchant of Asphodel'`), the deck's tokens, `VALUE` (how much the AI wants each card on the battlefield), `HOLD` (cards never cast in a goldfish game, such as removal), and `C.registerKnown([...])` for every card the deck gives rules to. |
@@ -114,7 +114,7 @@ A deck plays in a pod (`npm run pod -- <name> gale meren samfrodo`) as soon as i
 - **Interaction cards**: the deck's counterspells and removal are in the shared table `engine/game/answers.ts`. Add a card there only if it holds for any deck, with a test in `engine/pod/pod.test.ts` (`npm run pod -- --test`). A big spell worth countering goes in `KEY_SPELLS`.
 - **Answering its win**: `winAttempt()` names the key spells and permanents of a declared win, and its backup; `podWinStopped()` says what happens when it is answered. `decks/mike/game.ts` has both.
 - **"Close to winning"**: `podClose()` returns 0 to 1, how close the others think the deck is (it adds to the threat score). One plain rule per win type.
-- **Pod settings** that differ from the goldfish ones go in `podCfg` in `index.ts` (samfrodo: `win_dead: players - 1`).
+- **Pod settings** that differ from the goldfish ones go in `podConfig` in `index.ts` (samfrodo: `win_dead: players - 1`).
 - **Check**: `npm run pod -- <name> goldfish goldfish goldfish --set pod_race=true` must give about the goldfish numbers of `npm run sim -- <name>`. Write the first pod numbers into `POD_PLAN.md`.
 
 ## 8. The deck's PLAN.md

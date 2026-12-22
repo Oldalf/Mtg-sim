@@ -149,7 +149,7 @@ export const LIBRARY_DIGS: CardRules[] = [
   },
   {
     // CHECK WHEN ANOTHER DECK PLAYS IT: the opponent protecting the battle is not chosen, nothing attacks it (the
-    // deck's combat), so Zilortha, Apex of Ikoria never comes. The deck casts it with castPermWithX.
+    // deck's combat), so Zilortha, Apex of Ikoria never comes. The deck casts it with castPermanentWithX.
     names: [INVASION_OF_IKORIA],
     onEnter(game, siege) {
       if (siege.token) return;

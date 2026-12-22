@@ -17,10 +17,10 @@ import {
   UYO,
   MINDSWEEPER,
   COBRA,
-  OMNI,
+  OMNISCIENCE,
   KIRI,
   HARU,
-  BSZ,
+  BLUE_SUNS_ZENITH,
   SWARM,
   CHAMBER,
   INVASION,
@@ -240,7 +240,7 @@ export function runAesiTests(): boolean {
   );
 
   // Uyo + Retreat + Atlas + Blue Sun's Zenith in hand (4 mana for X = 1): copies mill everyone
-  game = board([UYO, RETREAT, 'Walking Atlas'], [BSZ]);
+  game = board([UYO, RETREAT, 'Walking Atlas'], [BLUE_SUNS_ZENITH]);
   game.checkKill();
   check(
     "Uyo + Retreat + Atlas + Blue Sun's Zenith: everyone milled",
@@ -277,14 +277,18 @@ export function runAesiTests(): boolean {
     };
     check(
       'a Spirit cast: Haru-Onna returns with mana to recast her, not without it, not with Omniscience; Kiri-Onna stays',
-      [answers([HARU, KIRI], 0), answers([HARU], 6), answers([HARU, OMNI], 0)],
+      [
+        answers([HARU, KIRI], 0),
+        answers([HARU], 6),
+        answers([HARU, OMNISCIENCE], 0),
+      ],
       [[true, false], [false], [false]],
     );
   }
 
   // Omniscience + Kiri-Onna + Haru-Onna: endless draws; the library has Kodama and Meloku -> Illusion army
   game = board(
-    [OMNI],
+    [OMNISCIENCE],
     [KIRI, HARU],
     [...repeatName('Forest', 20), KODAMA, MELOKU, ...repeatName('Island', 20)],
   );
@@ -297,7 +301,7 @@ export function runAesiTests(): boolean {
 
   // Omniscience + Onnas with Mindsweeper, Familiar, Retreat and an old Walking Atlas: mill now (Pontus's turn 10)
   game = board(
-    [OMNI, 'Walking Atlas', AESI],
+    [OMNISCIENCE, 'Walking Atlas', AESI],
     [KIRI, HARU],
     [
       ...repeatName('Forest', 20),
@@ -389,19 +393,19 @@ export function runAesiTests(): boolean {
   game.playLandVia();
   check(
     "Nature's Revolt: the land played this turn makes no mana",
-    game.availMana(),
+    game.availableMana(),
     8,
   );
 
   // land lock: Omniscience + Onnas + Natural Affinity in hand -> Kiri-Onna bounces every opponent's land
-  game = board([OMNI], [KIRI, HARU, 'Natural Affinity']);
+  game = board([OMNISCIENCE], [KIRI, HARU, 'Natural Affinity']);
   game.checkKill();
   check(
     'Omniscience + Onnas + Natural Affinity: land lock (counts as a win)',
     [game.locked, game.areOpponentsBeaten()],
     [true, true],
   );
-  game = board([OMNI], [KIRI, HARU, 'Natural Affinity']);
+  game = board([OMNISCIENCE], [KIRI, HARU, 'Natural Affinity']);
   game.config.land_lock_win = false;
   game.checkKill();
   check('  ... not with land_lock_win off', game.locked, false);
@@ -429,7 +433,7 @@ export function runAesiTests(): boolean {
 
   // ---- Invasion of Zendikar (a Siege, defense 3)
   game = board([AESI], [INVASION]);
-  game.castPerm(C.get(INVASION));
+  game.castPermanent(C.get(INVASION));
   check(
     'Invasion of Zendikar: two basics tapped, defense 3',
     [
@@ -705,7 +709,7 @@ export function runAesiTests(): boolean {
     [...repeatName('Forest', 20), ...repeatName('Island', 20)],
   );
   forestCount = forests(game);
-  game.castPerm(C.get('Wood Elves'));
+  game.castPermanent(C.get('Wood Elves'));
   check(
     'Wood Elves: a Forest, untapped, and a creature',
     [forests(game) - forestCount, game.isOnBattlefield('Wood Elves')],

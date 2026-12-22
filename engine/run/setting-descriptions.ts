@@ -47,7 +47,7 @@ export const SHARED_SETTING_DESCRIPTIONS: Record<string, string> = {
 
 /**
  * Settings that only make sense against goldfish opponents: a pod replaces them with the real players, the seats
- * and its own win rule (every other player dead, the decks' `podCfg`), so the pod form leaves them out. Setting one
+ * and its own win rule (every other player dead, the decks' `podConfig`), so the pod form leaves them out. Setting one
  * in a pod would break the table (`opponents`) or let a deck win too early (`win_dead`).
  */
 export const GOLDFISH_ONLY_SETTINGS = [

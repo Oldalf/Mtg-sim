@@ -283,9 +283,9 @@ export class CodieGame extends Game<CodieGame> {
   isStillAlive(): boolean {
     return !this.died;
   }
-  override castPerm(card: CardDef, fromCommand = false): boolean {
+  override castPermanent(card: CardDef, fromCommand = false): boolean {
     if (!fromCommand && card.name !== CODIE) return false; // Codie: no permanent spells (the Spirit Guides are only ever exiled)
-    return super.castPerm(card, fromCommand);
+    return super.castPermanent(card, fromCommand);
   }
   override loseLife(amount: number): void {
     this.myLife -= amount;
@@ -497,7 +497,7 @@ export class CodieGame extends Game<CodieGame> {
   searchedNodeCount = 0;
   searchNodeLimit = 0;
   /** Mana we could pay right now (the pool and every untapped source). */
-  availMana(): number {
+  availableMana(): number {
     let mana =
       this.pool.U +
       this.pool.B +

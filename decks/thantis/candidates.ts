@@ -30,7 +30,7 @@ export function buildCandidates(
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const isRuricTharHurting =
     game.isOnBattlefield(RURIC_THAR) &&
@@ -56,7 +56,7 @@ function addHandCardCandidate(
   const cast = () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card);
+      : game.castPermanent(card);
   const reanimation = REANIMATION_SPELLS[card.name];
   if (reanimation) {
     addReanimationCandidate(game, card, cost, reanimation.count, add);
@@ -117,7 +117,7 @@ function addReanimationCandidate(
   add(score, cost, card.isInstantOrSorcery, () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card),
+      : game.castPermanent(card),
   );
 }
 

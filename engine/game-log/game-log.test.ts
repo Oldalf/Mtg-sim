@@ -23,7 +23,6 @@ import { Deck, resolveList } from '../run/runner';
 
 const GOLDFISH_SEEDS = 50;
 const POD_SEEDS = 50;
-const POD_EXACT_MOVE_SEEDS = 20;
 const REPLAY_SEEDS = 20;
 const BOARD_SEEDS = 20;
 const POD_DECKS = ['gale', 'meren', 'samfrodo', 'aesi'];
@@ -103,27 +102,6 @@ export function reportDifferences(
   for (const difference of differences.slice(0, CHANGES_SHOWN))
     console.log(`      ${difference}`);
   return isGood;
-}
-
-/** The same for pod games: every player's game. */
-export function runPodExactMoveTests(allDecks: Record<string, Deck>): boolean {
-  const spec = podSpec(allDecks, POD_DECKS, POD_ROUNDS_CAP, {});
-  const unrecordedMoves: string[] = [];
-  for (let seed = 1; seed <= POD_EXACT_MOVE_SEEDS; seed++) {
-    const table = seatPlayers(allDecks, spec, seed, true);
-    playRounds(table, spec);
-    table.games.forEach((game, player) =>
-      unrecordedMoves.push(
-        ...game.unrecordedCardMoves.map(
-          (move) => `seed ${seed} ${table.playerName(player)} ${move}`,
-        ),
-      ),
-    );
-  }
-  return reportUnrecordedMoves(
-    'card moves in a pod are recorded when they happen',
-    unrecordedMoves,
-  );
 }
 
 function newLoggedGame(deck: Deck, seed: number): Game<unknown> {
@@ -456,21 +434,36 @@ export function runGoldfishLogChecks(deck: Deck): boolean {
   return isLogHarmless && areMovesRecorded && isReplaySame;
 }
 
-/** Pod games end the same with the log on and off. */
+/** Pod games end the same with the log on and off, and the logged games record every card move when it happens
+ *  (every player's game). */
 export function runPodLogTests(allDecks: Record<string, Deck>): boolean {
   const spec = podSpec(allDecks, POD_DECKS, POD_ROUNDS_CAP, {});
   const differingSeeds: number[] = [];
+  const unrecordedMoves: string[] = [];
   for (let seed = 1; seed <= POD_SEEDS; seed++) {
-    const withLog = { ...playPod(allDecks, spec, seed, true), log: undefined };
+    const table = seatPlayers(allDecks, spec, seed, true);
+    const withLog = { ...playRounds(table, spec), log: undefined };
+    table.games.forEach((game, player) =>
+      unrecordedMoves.push(
+        ...game.unrecordedCardMoves.map(
+          (move) => `seed ${seed} ${table.playerName(player)} ${move}`,
+        ),
+      ),
+    );
     const withoutLog = playPod(allDecks, spec, seed, false);
     if (JSON.stringify(withLog) !== JSON.stringify(withoutLog))
       differingSeeds.push(seed);
   }
-  return report(
+  const isLogHarmless = report(
     'the log does not change a pod game',
     differingSeeds,
     POD_SEEDS,
   );
+  const areMovesRecorded = reportUnrecordedMoves(
+    'card moves in a pod are recorded when they happen',
+    unrecordedMoves,
+  );
+  return isLogHarmless && areMovesRecorded;
 }
 
 /** A payment's sources are on the next log line (and only on that one), the floating mana is on every line while it

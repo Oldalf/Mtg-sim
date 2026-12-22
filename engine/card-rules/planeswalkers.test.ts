@@ -366,7 +366,7 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
     check(
       'Farmer Cotton cast with X = 2 ({2}{G}{W}): two Halflings and two Foods',
       [
-        game.castPermWithX(cotton, 2),
+        game.castPermanentWithX(cotton, 2),
         game.battlefield.filter((permanent) => permanent.card === HALFLING)
           .length,
         game.foodsOnBattlefield().length,

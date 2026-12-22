@@ -53,7 +53,7 @@ export function buildCandidates(
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   if (!game.inRollout && hasWinningLoop(game))
     add(WIN_SCORE, new Cost(), false, () => goForTheWin(game));
@@ -100,7 +100,7 @@ function addHandCardCandidate(
     game.battlefieldValue(card),
     cost,
     false,
-    () => game.castPerm(card),
+    () => game.castPermanent(card),
     card.rock ? card : undefined,
   );
 }

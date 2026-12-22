@@ -138,7 +138,7 @@ export class MikeGame extends GameWithoutKillSearch {
           ? [TWENTY_TOED_TOAD]
           : [];
     if (!perms.length) return null;
-    const backup = this.hasCounterInHand() && this.availMana() >= 2 ? 1 : 0;
+    const backup = this.hasCounterInHand() && this.availableMana() >= 2 ? 1 : 0;
     return { spells: [], perms, backup };
   }
   /** A pod: the win was stopped (the Maniac / Jace / Toad removed in response). A mill win: the draw from the empty
@@ -183,7 +183,9 @@ export class MikeGame extends GameWithoutKillSearch {
       if (this.unprotectedKillTurn === null) {
         this.recordFirstWin();
         this.protectedKillTurn =
-          this.hasCounterInHand() && this.availMana() >= 2 ? this.turn : null;
+          this.hasCounterInHand() && this.availableMana() >= 2
+            ? this.turn
+            : null;
         this.say(
           `WIN (${this.winHow ?? 'damage'}): ${this.describeOpponentLife()}, hand ${this.hand.length}, library ${this.library.length}`,
         );
@@ -363,7 +365,7 @@ export class MikeGame extends GameWithoutKillSearch {
     const first = this.cardsDrawnBy(
       flux ? discardCount + 1 : Math.max(discardCount, 7),
     );
-    if (!this.imitatorReady() || this.availMana() < 1) return first;
+    if (!this.imitatorReady() || this.availableMana() < 1) return first;
     return first + this.cardsDrawnBy(flux ? first + 1 : first);
   }
   /** Is it safe to empty the library? A win piece, or Conundrum / Ormos, is on the battlefield. */
@@ -500,7 +502,7 @@ export class MikeGame extends GameWithoutKillSearch {
     return cost.withGeneric(cost.generic + 2 * this.commanderCasts);
   }
   /** Mana we could pay now (without the pool). */
-  availMana(): number {
+  availableMana(): number {
     let mana = this.pool.U + this.pool.C + this.pool.S;
     for (const permanent of this.battlefield) {
       if (permanent.tapped) continue;

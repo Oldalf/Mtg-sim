@@ -76,7 +76,7 @@ export const BRIGID_COMBO: CardRules[] = [
     manaSourceKind: manaOfFlippedBrigid,
   },
   {
-    // {X}{X}: the engine pays xOfSpellBeingCast generic, so a deck casts it with castPermWithX(card, 2 * X).
+    // {X}{X}: the engine pays xOfSpellBeingCast generic, so a deck casts it with castPermanentWithX(card, 2 * X).
     names: [WALKING_BALLISTA],
     onEnter(game, ballista) {
       game.addCounters(ballista, Math.floor(game.xOfSpellBeingCast / 2));

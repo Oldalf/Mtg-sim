@@ -116,7 +116,7 @@ export function playBreachWheelLoop(
   const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
   if (
     breachInHand &&
-    !game.castAsTheStartOfOurWin(() => game.castPerm(breachInHand))
+    !game.castAsTheStartOfOurWin(() => game.castPermanent(breachInHand))
   )
     return false;
   if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return false;

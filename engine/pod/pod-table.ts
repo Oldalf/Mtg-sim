@@ -143,7 +143,7 @@ export class PodTable {
       const config: Config = {
         ...deck.config,
         opponents: playerCount - 1,
-        ...(deck.podCfg ? deck.podCfg(playerCount) : {}),
+        ...(deck.podConfig ? deck.podConfig(playerCount) : {}),
         ...spec.set,
       };
       const game = new deck.Game(

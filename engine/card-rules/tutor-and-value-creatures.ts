@@ -134,7 +134,7 @@ export const TUTOR_AND_VALUE_CREATURES: CardRules[] = [
   },
   {
     names: ['Wan Shi Tong, Librarian'],
-    // Enters with X +1/+1 counters and draws half X rounded down (the deck casts it with castPermWithX); each
+    // Enters with X +1/+1 counters and draws half X rounded down (the deck casts it with castPermanentWithX); each
     // opponent's library search (a pod) gives it a counter and draws a card.
     onEnter(game, permanent) {
       const x = game.xOfSpellBeingCast;

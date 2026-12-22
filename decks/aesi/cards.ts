@@ -18,10 +18,10 @@ export const MELOKU = 'Meloku the Clouded Mirror';
 export const UYO = 'Uyo, Silent Prophet';
 export const MINDSWEEPER = 'Soratami Mindsweeper';
 export const COBRA = 'Lotus Cobra';
-export const OMNI = 'Omniscience';
+export const OMNISCIENCE = 'Omniscience';
 export const KIRI = 'Kiri-Onna';
 export const HARU = 'Haru-Onna';
-export const BSZ = "Blue Sun's Zenith";
+export const BLUE_SUNS_ZENITH = "Blue Sun's Zenith";
 export const SWARM = 'Endless Swarm';
 export const DOMINION = 'Eternal Dominion';
 export const CHAMBER = 'Simic Growth Chamber';
@@ -112,7 +112,7 @@ export const SKYCLAVE = AWAKENED_SKYCLAVE;
 export const VALUE: Record<string, number> = {
   'Sol Ring': 100,
   [AESI]: 96,
-  [OMNI]: 90,
+  [OMNISCIENCE]: 90,
   'Azusa, Lost but Seeking': 86,
   [RETREAT]: 84,
   [COBRA]: 82,
@@ -174,7 +174,7 @@ export const VALUE: Record<string, number> = {
   'Summer Bloom': 50,
   'Seismic Sense': 55,
   Bushwhack: 45,
-  [BSZ]: 60,
+  [BLUE_SUNS_ZENITH]: 60,
   [SWARM]: 40,
   [DOMINION]: 30,
   [REVOLT]: 30,
@@ -225,7 +225,7 @@ export const LOOP_CAST = [
   'Oboro Breezecaller',
   'Soratami Mirror-Mage',
   'Graceful Adept',
-  OMNI,
+  OMNISCIENCE,
   'Walking Atlas',
   'Sakura-Tribe Scout',
   'PuPu UFO',

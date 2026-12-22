@@ -90,7 +90,7 @@ export function runBrigidTests(): boolean {
     const game = emptyBoard(['Plains', 'Plains', 'Plains']);
     const brigid = C.get(BRIGID);
     game.command = [brigid];
-    game.castPerm(brigid, true);
+    game.castPermanent(brigid, true);
     check(
       'Brigid enters: a 1/1 Kithkin token',
       game.battlefield.filter((permanent) => permanent.token).length,
@@ -235,7 +235,7 @@ export function runBrigidTests(): boolean {
     const game = emptyBoard(repeat('Forest', 4));
     const ballista = C.get(WALKING_BALLISTA);
     game.hand = [ballista];
-    game.castPermWithX(ballista, 4);
+    game.castPermanentWithX(ballista, 4);
     const permanent = game.findPermanent(WALKING_BALLISTA)!;
     check(
       'Walking Ballista cast for {X}{X} with X = 2: two counters',
@@ -415,7 +415,7 @@ export function runBrigidTests(): boolean {
       WALKING_BALLISTA,
     ]);
     game.hand = [C.get('Stoneforge Mystic')];
-    game.castPerm(game.hand[0]);
+    game.castPermanent(game.hand[0]);
     const mantleInHand = game.hand.some((card) => card.name === UMBRAL_MANTLE);
     const finaleGame = emptyBoard(repeat('Forest', 8), [
       'Forest',

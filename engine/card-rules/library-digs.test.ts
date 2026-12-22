@@ -127,7 +127,7 @@ export function runLibraryDigTests(allDecks: Record<string, Deck>): boolean {
     putLands(game, 'Forest', 4);
     const siege = C.get('Invasion of Ikoria');
     game.putCard(siege, 'hand');
-    game.castPermWithX(siege, 2);
+    game.castPermanentWithX(siege, 2);
     const onBattlefield = permanentNames(game.battlefield);
     check(
       'Invasion of Ikoria: X=2 puts Birds of Paradise onto the battlefield (not the Human, not Craterhoof); 6 defense',
@@ -147,7 +147,7 @@ export function runLibraryDigTests(allDecks: Record<string, Deck>): boolean {
     game.putCard(C.get('Llanowar Elves'), 'graveyard');
     const siege = C.get('Invasion of Ikoria');
     game.putCard(siege, 'hand');
-    game.castPermWithX(siege, 1);
+    game.castPermanentWithX(siege, 1);
     check(
       'Invasion of Ikoria: finds a creature in the graveyard when the library has none',
       [

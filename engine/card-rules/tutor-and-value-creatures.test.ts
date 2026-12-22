@@ -84,7 +84,7 @@ export function runTutorAndValueCreatureTests(
     for (let i = 0; i < 6; i++) putOnBattlefield(game, 'Island');
     const wanShiTong = C.get('Wan Shi Tong, Librarian');
     game.hand = [wanShiTong];
-    game.castPermWithX(wanShiTong, 4);
+    game.castPermanentWithX(wanShiTong, 4);
     const onBattlefield = game.findPermanent(wanShiTong.name);
     check(
       'Wan Shi Tong, Librarian cast for X=4: four counters, draws half X (two cards)',

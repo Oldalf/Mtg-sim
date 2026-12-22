@@ -46,7 +46,7 @@ export function buildCandidates(
       commander.name === SAM ? 90 : 86,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   addOwnRemovalOnRapaciousGuest(game, add, main2);
   const seenNames = new Set<string>();
@@ -100,11 +100,11 @@ function addCardInHandCandidate(
   if (RAMP_EARLY.has(name)) score = isEarly ? 85 : 25;
   switch (name) {
     case 'Sol Ring':
-      add(100, cost, false, () => game.castPerm(card), card);
+      add(100, cost, false, () => game.castPermanent(card), card);
       return;
     case 'Arcane Signet':
       if (isEarly) {
-        add(88, cost, false, () => game.castPerm(card), card);
+        add(88, cost, false, () => game.castPermanent(card), card);
         return;
       }
       break;
@@ -129,7 +129,7 @@ function addCardInHandCandidate(
           Math.min(95, 35 + 9 * xValue),
           card.cost.withGeneric(xValue),
           false,
-          () => game.castPermWithX(card, xValue),
+          () => game.castPermanentWithX(card, xValue),
         );
       return;
     }
@@ -186,7 +186,7 @@ function addCardInHandCandidate(
       game.isOnBattlefield('Cauldron Familiar'))
   )
     score = Math.max(score, 75);
-  add(score, cost, false, () => game.castPerm(card));
+  add(score, cost, false, () => game.castPermanent(card));
 }
 
 /** The abilities of permanents on the battlefield, cracking a Clue, and eating a Food. */

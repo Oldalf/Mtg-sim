@@ -8,7 +8,7 @@ import { CFG } from '../config';
 import { TevalGame } from '../game';
 import { TEVAL } from '../cards';
 import {
-  castPermanentFromGraveyard,
+  castPermanentFromGraveyardByPermission,
   permanentCardsCastableFromGraveyard,
 } from '../../../engine/game/graveyard-casting';
 
@@ -134,7 +134,7 @@ export function runTevalTests(): boolean {
       castableNames(),
       ['Millikin', 'Eternal Witness', 'Sol Ring', 'Animate Dead'],
     );
-    castPermanentFromGraveyard(game, C.get('Millikin'));
+    castPermanentFromGraveyardByPermission(game, C.get('Millikin'));
     check(
       'Muldrotha: Millikin (an artifact creature) is cast as an artifact, so a creature may still be cast',
       castableNames(),
@@ -145,7 +145,7 @@ export function runTevalTests(): boolean {
       zombieTokens(game),
       1,
     );
-    castPermanentFromGraveyard(game, C.get('Eternal Witness'));
+    castPermanentFromGraveyardByPermission(game, C.get('Eternal Witness'));
     check(
       'Muldrotha: one creature a turn',
       [game.isOnBattlefield('Eternal Witness'), castableNames()],

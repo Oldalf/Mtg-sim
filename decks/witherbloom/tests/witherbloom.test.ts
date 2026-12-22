@@ -413,7 +413,7 @@ export function runWitherbloomTests(): boolean {
       hand: ['Hoarding Broodlord'],
       library: ['Sephiroth, Fabled SOLDIER'],
     });
-    broodlord.castPerm(broodlord.hand[0]);
+    broodlord.castPermanent(broodlord.hand[0]);
     check(
       'Broodlord: exiles the missing drain to play',
       broodlord.playableExile.map((entry) => entry.card.name),
@@ -539,7 +539,7 @@ export function runWitherbloomTests(): boolean {
         ready.searchBonus(C.get('Warren Soultrader')),
       true,
     );
-    ready.castPerm(ready.hand[0]);
+    ready.castPermanent(ready.hand[0]);
     check(
       'Broodlord loop: Broodlord exiles Saw in Half, and the loop wins',
       [ready.playableExile.map((entry) => entry.card.name), winningLine(ready)],
@@ -548,7 +548,7 @@ export function runWitherbloomTests(): boolean {
     const noDrain = broodlordBoard(
       loopPieces.filter((name) => name !== 'Sephiroth, Fabled SOLDIER'),
     );
-    noDrain.castPerm(noDrain.hand[0]);
+    noDrain.castPermanent(noDrain.hand[0]);
     check('Broodlord loop: no drain left, no loop', winningLine(noDrain), null);
   }
 

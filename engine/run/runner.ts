@@ -57,7 +57,7 @@ export interface Deck {
   /** Tokens that are sacrificed whenever they're tapped (Food, Treasure): a tap in the log means they're gone. */
   logSacOnTap?: string[];
   /** Pod games: settings that differ from the goldfish ones (e.g. a win rule that only made sense against goldfish opponents). */
-  podCfg?: (players: number) => Config;
+  podConfig?: (players: number) => Config;
   /** The deck handles drawing from its own empty library itself (Mike: Laboratory Maniac / Living Conundrum). */
   ownsDecking?: boolean;
   config: Config;

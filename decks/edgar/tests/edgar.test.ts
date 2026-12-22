@@ -122,7 +122,7 @@ export function runEdgarTests(): boolean {
   // ---- Edgar
   game = board([], ['Legion Lieutenant', 'Sol Ring']);
   game.command = [C.get(EDGAR)];
-  game.castPerm(C.get('Legion Lieutenant'));
+  game.castPermanent(C.get('Legion Lieutenant'));
   check(
     'Eminence: a Vampire spell makes a Vampire token (Edgar in the command zone)',
     tokensOf(game, TOKENS.vampire).length,
@@ -130,7 +130,7 @@ export function runEdgarTests(): boolean {
   );
   game = board([], ['Sol Ring']);
   game.command = [C.get(EDGAR)];
-  game.castPerm(C.get('Sol Ring'));
+  game.castPermanent(C.get('Sol Ring'));
   check(
     'Eminence: a non-Vampire spell makes nothing',
     tokensOf(game, TOKENS.vampire).length,
@@ -508,7 +508,7 @@ export function runEdgarTests(): boolean {
     game.effectiveCost(C.get('Welcoming Vampire')).manaValue < costBefore,
     true,
   );
-  game.castPerm(C.get('Welcoming Vampire'));
+  game.castPermanent(C.get('Welcoming Vampire'));
   check(
     "a creature spell: Bontu's Monument drains 1, Oketra's Monument makes a Warrior",
     [

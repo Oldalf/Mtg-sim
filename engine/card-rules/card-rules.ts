@@ -1464,7 +1464,7 @@ export function ourLifeLossTriggers(game: GameCore, amount: number): void {
 }
 
 /** The triggers for a permanent spell we cast: our permanents' (Helga), then its own "when you cast this spell"
- *  (Kozilek). GameCore.castPerm runs them (after the spell), and so do the free casts (cascade). */
+ *  (Kozilek). GameCore.castPermanent runs them (after the spell), and so do the free casts (cascade). */
 export function permanentSpellCastTriggers(
   game: GameCore,
   spell: CardDef,

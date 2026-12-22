@@ -59,7 +59,7 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   candidates.push(...oracleComboCandidates(game));
   addImposterMechCandidate(game, add);
@@ -88,7 +88,7 @@ function addImposterMechCandidate(game: KefkaGame, add: AddCandidate): void {
   const original = mech && creatureForImposterMechToCopy(game);
   if (!original) return;
   add(game.battlefieldValue(original), game.effectiveCost(mech), false, () =>
-    game.castPerm(mech),
+    game.castPermanent(mech),
   );
 }
 
@@ -101,7 +101,7 @@ function addHandCardCandidate(
   const cast = () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card);
+      : game.castPermanent(card);
   if (TUTORS.includes(card.name)) {
     if (card.name === 'Diabolic Intent' && !hasCreatureToSacrifice(game))
       return;

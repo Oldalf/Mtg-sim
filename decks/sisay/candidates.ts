@@ -89,7 +89,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   addLoopCandidate(game, add);
   addSisaySearch(game, add);
@@ -132,7 +132,7 @@ export function buildCandidates(game: SisayGame, _main2: boolean): Candidate[] {
       permanentScore(game, card),
       game.effectiveCost(card),
       false,
-      () => game.castPerm(card),
+      () => game.castPermanent(card),
       card.rock ? card : undefined,
     );
   }
@@ -146,7 +146,7 @@ function addImposterMechCandidate(game: SisayGame, add: AddCandidate): void {
   const original = mech && creatureForImposterMechToCopy(game);
   if (!original) return;
   add(game.battlefieldValue(original), game.effectiveCost(mech), false, () =>
-    game.castPerm(mech),
+    game.castPermanent(mech),
   );
 }
 
@@ -161,7 +161,7 @@ function addWanShiTongCandidate(
   const xValue = largestWanShiTongX(game, card);
   if (xValue < minimumX) return;
   add(score, card.cost.withGeneric(xValue), false, () =>
-    game.castPermWithX(card, xValue),
+    game.castPermanentWithX(card, xValue),
   );
 }
 
@@ -182,7 +182,7 @@ export function castWanShiTongInResponseToSearch(game: SisayGame): void {
   const card = game.hand.find((handCard) => handCard.name === WAN_SHI_TONG);
   if (!card) return;
   if (!game.canPay(card.cost.withGeneric(WAN_SHI_TONG_POD_MINIMUM_X))) return;
-  game.castPermWithX(card, largestWanShiTongX(game, card));
+  game.castPermanentWithX(card, largestWanShiTongX(game, card));
 }
 
 /** How much we want to cast this permanent now: its value on the battlefield; Formidable Speaker comes early when it

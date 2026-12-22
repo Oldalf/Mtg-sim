@@ -991,7 +991,8 @@ function playBowmastersBlinks(game: SisayGame, supply: ManaSupply): boolean {
     if (!card) return false;
     const cost = game.effectiveCost(card);
     return (
-      makeManaFrom(game, supply, () => game.canPay(cost)) && game.castPerm(card)
+      makeManaFrom(game, supply, () => game.canPay(cost)) &&
+      game.castPermanent(card)
     );
   };
   if (!game.isOnBattlefield(EMIEL) && !cast(EMIEL))
@@ -1098,7 +1099,7 @@ function bringDeadpoolAs(
       const cost = game.effectiveCost(deadpoolInHand);
       return (
         makeManaFrom(game, supply, () => game.canPay(cost)) &&
-        game.castPerm(deadpoolInHand)
+        game.castPermanent(deadpoolInHand)
       );
     }
     return fetchWithSisay(game, DEADPOOL, supply);
@@ -1302,7 +1303,7 @@ function fetchDrawOutPieces(game: SisayGame, manaRound: LoopMove[]): void {
   if (deadpoolInHand && game.hand.includes(deadpoolInHand)) {
     const cost = game.effectiveCost(deadpoolInHand);
     if (makeManaUntil(game, manaRound, () => game.canPay(cost)))
-      game.castPerm(deadpoolInHand);
+      game.castPermanent(deadpoolInHand);
   }
 }
 
@@ -1384,7 +1385,7 @@ function playDrawRound(game: SisayGame, manaRound: LoopMove[]): boolean {
   if (!sisayCard) return false;
   if (!pay(game.commanderCost(sisayCard, game.effectiveCost(sisayCard))))
     return false;
-  if (!game.castPerm(sisayCard, true)) return false;
+  if (!game.castPermanent(sisayCard, true)) return false;
   return game.opponentLibrarySizes.every(
     (size, i) => !game.isOpponentAlive(i) || size < librariesBefore[i],
   );

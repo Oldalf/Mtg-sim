@@ -45,7 +45,7 @@ export function buildCandidates(game: CodieGame, _main2: boolean): Candidate[] {
       game.config.codie_early ? 95 : 45,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -57,7 +57,7 @@ export function buildCandidates(game: CodieGame, _main2: boolean): Candidate[] {
 }
 
 /** The playable exile's cards (Jeska's Will's, this turn only) are played as the hand's cards are (their casts take
- *  them from the exile: GameCore.castInstantOrSorcery, castPerm). Not its lands: lands are played at the start of the
+ *  them from the exile: GameCore.castInstantOrSorcery, castPermanent). Not its lands: lands are played at the start of the
  *  turn. */
 export function buildPlayableExileCandidates(game: CodieGame): Candidate[] {
   const candidates: Candidate[] = [];
@@ -85,7 +85,9 @@ function addCodieCandidates(game: CodieGame, add: AddCandidate): void {
   );
   if (codie && !codie.tapped && !codie.sick && game.config.codie_dev)
     add(
-      triggerSpell && profaneTutorInLibrary && game.availMana() >= 5 ? 82 : 58,
+      triggerSpell && profaneTutorInLibrary && game.availableMana() >= 5
+        ? 82
+        : 58,
       new Cost(4),
       false,
       () => activateCodie(game),
@@ -107,7 +109,7 @@ function addSpiritGuideCandidates(game: CodieGame, add: AddCandidate): void {
   for (const guideName of ['Elvish Spirit Guide', 'Simian Spirit Guide']) {
     const guide = game.cardInHand(guideName);
     if (!guide) continue;
-    const manaAvailable = game.availMana();
+    const manaAvailable = game.availableMana();
     const unlocksSpell = game.hand.some(
       (card) =>
         card.land === null &&

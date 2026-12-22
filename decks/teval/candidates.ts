@@ -5,7 +5,7 @@ import { CardDef, Cost } from '../../engine/cards/cards';
 import { LAND_SEARCH, REANIMATION_SPELLS } from '../../engine/cards/card-facts';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import {
-  castPermanentFromGraveyard,
+  castPermanentFromGraveyardByPermission,
   permanentCardsCastableFromGraveyard,
 } from '../../engine/game/graveyard-casting';
 
@@ -28,7 +28,7 @@ export function buildCandidates(game: TevalGame, main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -39,7 +39,7 @@ export function buildCandidates(game: TevalGame, main2: boolean): Candidate[] {
   }
   for (const card of permanentCardsCastableFromGraveyard(game))
     add(game.battlefieldValue(card), game.effectiveCost(card), false, () =>
-      castPermanentFromGraveyard(game, card),
+      castPermanentFromGraveyardByPermission(game, card),
     );
   if (main2) addMainPhaseTwoAbilities(game, add);
   return candidates;
@@ -54,7 +54,7 @@ function addHandCardCandidate(
   const cast = () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card);
+      : game.castPermanent(card);
   const reanimation = REANIMATION_SPELLS[card.name];
   if (reanimation) {
     addReanimationCandidate(game, card, cost, reanimation.count, add);
@@ -121,7 +121,7 @@ function addReanimationCandidate(
   add(score, cost, card.isInstantOrSorcery, () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card),
+      : game.castPermanent(card),
   );
 }
 

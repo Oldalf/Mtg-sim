@@ -568,14 +568,14 @@ export class KillSearchState {
           this.opponentPoison[i] += step[1] as number;
     } else if (kind === 'windfall') {
       // opponents discard their hands, then draw n
-      const oppHand = step[1] as number,
-        nDraw = step[2] as number;
+      const opponentHandSize = step[1] as number,
+        cardsDrawn = step[2] as number;
       const events: number[] = [];
       for (let i = 0; i < opponentCount; i++)
-        if (this.isOpponentAlive(i)) events.push(PUTGY, i, oppHand);
+        if (this.isOpponentAlive(i)) events.push(PUTGY, i, opponentHandSize);
       this.resolveOpponentEvents(events);
       for (let i = 0; i < opponentCount; i++)
-        if (this.isOpponentAlive(i)) this.opponentDraws(i, nDraw);
+        if (this.isOpponentAlive(i)) this.opponentDraws(i, cardsDrawn);
     }
   }
 
@@ -660,8 +660,8 @@ export class KillSearchState {
         this.hasKonrad = false;
       }
     } else if (name === 'Windfall') {
-      const nDraw = Math.max(this.opponentHandSize, this.hand.length);
-      this.recordOpponentStep('windfall', this.opponentHandSize, nDraw);
+      const cardsDrawn = Math.max(this.opponentHandSize, this.hand.length);
+      this.recordOpponentStep('windfall', this.opponentHandSize, cardsDrawn);
       // our own hand is discarded: instants/sorceries become Gale targets
       const add = this.hand.filter((name) => C.get(name).isInstantOrSorcery);
       if (add.length)

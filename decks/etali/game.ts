@@ -691,7 +691,7 @@ export class EtaliGame extends CreatureDeckGame {
     this.takeFromBattlefield(etali);
     this.putCard(etali.card, 'command');
     this.pool.R += foodChainMana;
-    return this.castPerm(etali.card, true);
+    return this.castPermanent(etali.card, true);
   }
 
   /** The loop is declared: in a pod the others answer the Food Chain loop only by removing Food Chain (Squee's endless creature mana is made
@@ -719,7 +719,9 @@ export class EtaliGame extends CreatureDeckGame {
     if (!squee) return false;
     if (this.canPay(this.effectiveCost(squee), false))
       return this.castAsTheStartOfOurWin(() =>
-        inHand ? this.castPerm(squee) : this.castPermFromGraveyard(squee),
+        inHand
+          ? this.castPermanent(squee)
+          : this.castPermanentFromGraveyard(squee),
       );
     const fodder = creaturesToExileForSquee(this);
     if (!fodder) return false;

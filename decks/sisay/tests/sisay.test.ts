@@ -423,7 +423,7 @@ export function runSisayTests(): boolean {
     // Pontus's game 1, turn 2: Sol Ring paid with Tundra left no white for Sisay
     const game = board(['Tundra', 'Volcanic Island'], ['Sol Ring']);
     game.command = cards([SISAY]);
-    game.castPerm(game.hand[0]);
+    game.castPermanent(game.hand[0]);
     check(
       'while Sisay waits, generic mana is not paid with the only white source',
       game.battlefield
@@ -640,7 +640,7 @@ export function runSisayTests(): boolean {
       ['Cryptolith Rite', GRAN_GRAN],
       ['Sol Ring', 'Swan Song'],
     );
-    const isCast = game.castPerm(game.hand[0]);
+    const isCast = game.castPermanent(game.hand[0]);
     check(
       'Gran-Gran loots when tapped for mana, and never discards the card she pays for',
       [
@@ -654,7 +654,7 @@ export function runSisayTests(): boolean {
   }
   {
     const game = board([...BASICS, MOUNT_DOOM], [BADGERMOLE_CUB]);
-    game.castPerm(game.hand[0]);
+    game.castPermanent(game.hand[0]);
     const mountDoom = game.findPermanent(MOUNT_DOOM)!;
     check(
       "Badgermole Cub's earthbend: Mount Doom becomes a creature with a +1/+1 counter",
@@ -675,7 +675,7 @@ export function runSisayTests(): boolean {
     mountDoom.isEarthbent = undefined;
     mountDoom.counters = 0;
     game.textBoxForDeadpool = BADGERMOLE_CUB;
-    game.castPerm(game.hand[0]);
+    game.castPermanent(game.hand[0]);
     check(
       "Deadpool enters with Badgermole Cub's text box: its earthbend makes Mount Doom a creature",
       mountDoom.isCreature,

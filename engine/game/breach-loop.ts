@@ -72,7 +72,7 @@ export function playBreachLoop(
   while (castRitualFromHand(game, RITUALS_FOR_THE_LOOP));
   if (
     breachInHand &&
-    !game.castAsTheStartOfOurWin(() => game.castPerm(breachInHand))
+    !game.castAsTheStartOfOurWin(() => game.castPermanent(breachInHand))
   )
     return false;
   if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return true; // countered: the cards are spent
@@ -100,7 +100,7 @@ function tryOracleWin(game: OracleComboDeckGame): boolean {
   const inHand = findIn(game.hand, THASSAS_ORACLE);
   if (inHand && game.canPay(game.effectiveCost(inHand))) {
     game.oracleCameBy = 'cast';
-    return game.castPerm(inHand) && game.hasWon();
+    return game.castPermanent(inHand) && game.hasWon();
   }
   const inGraveyard = findIn(game.graveyard, THASSAS_ORACLE);
   if (inGraveyard && canEscapeWithBreach(game, inGraveyard)) {
@@ -130,7 +130,7 @@ export function castFromHandOrEscape(game: GameCore, name: string): boolean {
   )
     return inHand.isInstantOrSorcery
       ? game.castInstantOrSorcery(inHand)
-      : game.castPerm(inHand);
+      : game.castPermanent(inHand);
   const inGraveyard = findIn(game.graveyard, name);
   return !!inGraveyard && castWithBreachEscape(game, inGraveyard);
 }

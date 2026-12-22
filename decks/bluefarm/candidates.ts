@@ -58,7 +58,7 @@ export function buildCandidates(
       COMMANDER_SCORE,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const comboCandidates = oracleComboCandidates(game);
   candidates.push(
@@ -97,7 +97,7 @@ function withProtectionFirst(
   const castProtection = () =>
     protection.isInstantOrSorcery
       ? game.castInstantOrSorcery(protection)
-      : game.castPerm(protection);
+      : game.castPermanent(protection);
   return comboCandidates
     .filter((combo) => game.canPay(combo.cost.plus(protectionCost)))
     .map((combo) => ({
@@ -118,7 +118,7 @@ function addHandCardCandidate(
   const cast = () =>
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
-      : game.castPerm(card);
+      : game.castPermanent(card);
   if (!isWorthCastingNow(game, card)) return;
   if (card.name === WISHCLAW_TALISMAN) {
     // cast and activated at once ({1} more): a tutor, then an opponent has it

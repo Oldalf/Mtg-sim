@@ -9,7 +9,7 @@ Dimir spellslinger combo. Run with `npm run sim -- gale ...` from the project ro
 | `decklist.txt` | The physical deck Pontus has at home (see PLAN.md). `lists/original.txt` is the list as first given; the adopted list is `lists/proposed.txt`. |
 | `lists/` | `proposed.txt`, the adopted list (see PLAN.md). The older test lists were removed; they are in git history. |
 | `logs/` | Archidekt playtest logs of real games, for `--analyze`. |
-| `game.ts` | `GaleGame`: its state, the engine hooks, Scion's draw, the Mindskinner's attack, and what the AI values (`cardValue`, `instantOrSorceryDevValue`, `positionValue`). |
+| `game.ts` | `GaleGame`: its state, the engine hooks, Scion's draw, the Mindskinner's attack, and what the AI values (`cardValue`, `instantOrSorceryDevelopmentValue`, `positionValue`). |
 | `candidates.ts` | What the AI may do now (`buildCandidates`), Gale's recast, countering its own spell. |
 | `tutoring.ts` | What to tutor for (`chooseTutorTarget`) and which Gifts Ungiven pile to make. |
 | `spells.ts` | What the spells only this deck uses do when they resolve. |

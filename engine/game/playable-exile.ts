@@ -259,7 +259,7 @@ function castSpellOfEntry(
   const base = baseCostOf(entry);
   return entry.card.isInstantOrSorcery
     ? game.castInstantOrSorceryFromExile(entry.card, base)
-    : game.castPermFromExile(entry.card, base);
+    : game.castPermanentFromExile(entry.card, base);
 }
 
 /** Another player's card: it comes from its owner's exile to ours and is cast from there. It goes back to its owner as
@@ -362,7 +362,7 @@ export function isInItsOwnersExile(
 }
 
 /** The entry of the playable exile that lets us cast this card now (ours to play, in our exile), or null. A deck that
- *  casts a card itself (GameCore.castInstantOrSorcery, castPerm) casts it from there when it isn't in hand. */
+ *  casts a card itself (GameCore.castInstantOrSorcery, castPermanent) casts it from there when it isn't in hand. */
 export function entryToCastCard(
   game: GameCore<unknown>,
   card: CardDef,

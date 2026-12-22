@@ -20,7 +20,7 @@
  *
  * A deck subclasses Game (see decks/goldfish/index.ts for the smallest one, decks/gale for a full one) and fills in:
  *   must have:    buildKillSearchState / killSearchStateKey / killSearch (or extend GameWithoutKillSearch), candidates
- *   what it wants: cardValue, discardValue, instantOrSorceryDevValue, tutorTarget, positionValue, landWant, landBias,
+ *   what it wants: cardValue, discardValue, instantOrSorceryDevelopmentValue, tutorTarget, positionValue, landWant, landBias,
  *                 chosenCreatureType, chosenColour
  *   card effects: resolveOther, castTriggers, onToGraveyard, onEnter, onDies, onLandEnter, powerBonus,
  *                 toughnessBonus, upkeep, endStep, commanderCost, onCommanderCast
@@ -257,7 +257,7 @@ import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-librar
 /** What a payment changes, to try one and undo it: the pool, which permanents are tapped, how many payments the log has
  *  noted (an undone payment is not logged), and what a committed payment adds: the mana spent, and the life a pain
  *  land costs (which could even kill us). */
-interface Snap {
+interface GameSnapshot {
   pool: ManaPool;
   tapped: boolean[];
   usesThisTurn: string[][];
@@ -311,8 +311,8 @@ export abstract class GameCore<S = unknown> {
   /** Zone changes that did not go through takeCard / putCard and the like, each with the turn and the log line
    *  it was found at (only with the log on). A test reads this to point at the code that made them. */
   unrecordedCardMoves: string[] = [];
-  library: CardDef[];
-  command: CardDef[];
+  library: CardDef[] = [];
+  command: CardDef[] = [];
   /** Our commanders' names (this.command only holds the ones in the command zone right now). */
   commanderNames: string[] = [];
   hand: CardDef[] = [];
@@ -372,17 +372,17 @@ export abstract class GameCore<S = unknown> {
   turnOurSpellsCantBeCountered = -1;
   /** Which step of our turn we are in (see enterStep). Before the first turn it is the first thing a turn does. */
   step: TurnStep = 'upkeep';
-  life: number[];
-  opponentLibrarySizes: number[];
-  opponentGraveyardSizes: number[];
-  poison: number[];
+  life: number[] = [];
+  opponentLibrarySizes: number[] = [];
+  opponentGraveyardSizes: number[] = [];
+  poison: number[] = [];
   myLife = 40;
   /** How many permanents were sacrificed to cast the spell that is resolving (card-draw.ts). */
   spellSacrifices = 0;
   unprotectedKillTurn: number | null = null;
   protectedKillTurn: number | null = null;
   caseSolved = false;
-  onPlay: boolean;
+  onPlay = false;
   lastKey: string | null = null;
   highTidesThisTurn = 0; // High Tides resolved this turn
   muck = 0; // Bubbling Mucks resolved this turn
@@ -518,6 +518,7 @@ export abstract class GameCore<S = unknown> {
     public verbose = false,
     public mode: 'any' | 'protected' = 'any',
   ) {
+    if (GameCore.isBuildingCopy) return;
     this.library = library.map((cardName) => C.get(cardName));
     rng.shuffle(this.library);
     this.command = commanders.map((cardName) => C.get(cardName));
@@ -541,9 +542,30 @@ export abstract class GameCore<S = unknown> {
   /** Deck-specific state (a deck's Game subclass overrides this). */
   initDeck(): void {}
 
+  /** True while clone() builds its copy through the constructor, which then sets nothing up. */
+  private static isBuildingCopy = false;
+
   /** A copy of the game: lists and permanents are copied, the random numbers continue the same. */
   clone(): this {
-    const copy = Object.create(Object.getPrototypeOf(this)) as this;
+    // Built through the constructor, so the copy gets the game's fast field layout: about 200 fields added one at a
+    // time to an empty object would make it a slow dictionary object (clone and every read of a copy much slower).
+    const GameClass = this.constructor as new (
+      ...constructorArguments: ConstructorParameters<typeof GameCore>
+    ) => this;
+    GameCore.isBuildingCopy = true;
+    let copy: this;
+    try {
+      copy = new GameClass(
+        [],
+        [],
+        this.rng,
+        this.config,
+        this.verbose,
+        this.mode,
+      );
+    } finally {
+      GameCore.isBuildingCopy = false;
+    }
     for (const fieldName of Object.keys(this)) {
       const fieldValue = (this as Record<string, unknown>)[fieldName];
       (copy as Record<string, unknown>)[fieldName] = Array.isArray(fieldValue)
@@ -911,7 +933,7 @@ export abstract class GameCore<S = unknown> {
       otherPlayersLandTappedForManaTriggers(this, permanent);
   }
 
-  takeSnapshot(): Snap {
+  takeSnapshot(): GameSnapshot {
     return {
       pool: { ...this.pool },
       tapped: this.battlefield.map((permanent) => permanent.tapped),
@@ -925,7 +947,7 @@ export abstract class GameCore<S = unknown> {
     };
   }
 
-  restore(snapshot: Snap): void {
+  restore(snapshot: GameSnapshot): void {
     this.pool = { ...snapshot.pool };
     this.paymentsForLog.length = Math.min(
       this.paymentsForLog.length,
@@ -2773,7 +2795,7 @@ export abstract class GameCore<S = unknown> {
   }
 
   /** Casts a permanent spell from our exile (the playable exile, as castInstantOrSorceryFromExile). */
-  castPermFromExile(card: CardDef, base: Cost | null): boolean {
+  castPermanentFromExile(card: CardDef, base: Cost | null): boolean {
     if (!this.canCastSpells()) return false;
     const manaSpent = this.effectiveCost(card, base).manaValue;
     if (!castPermanentSpell(this, card, 'exile', base)) return false;
@@ -2876,7 +2898,7 @@ export abstract class GameCore<S = unknown> {
     }
   }
 
-  /** The X paid for the spell being cast (castPermWithX, castInstantOrSorceryWithX), 0 otherwise: its rule reads it
+  /** The X paid for the spell being cast (castPermanentWithX, castInstantOrSorceryWithX), 0 otherwise: its rule reads it
    *  (Farmer Cotton, Fated Firepower, Blue Sun's Zenith). */
   xOfSpellBeingCast = 0;
   /** The mana spent on the permanent spell entering now (0 when it was not cast, or cast free): Mockingbird reads it. */
@@ -2884,15 +2906,15 @@ export abstract class GameCore<S = unknown> {
   /** The creature Mockingbird is cast to copy (the Thassa's Oracle combo sets it), or null for its own choice. */
   mockingbirdCopyTarget: Permanent | null = null;
   /** Casts a permanent spell with {X} in its cost, X paid with the rest of the cost. */
-  castPermWithX(card: CardDef, x: number, fromCommand = false): boolean {
+  castPermanentWithX(card: CardDef, x: number, fromCommand = false): boolean {
     this.xOfSpellBeingCast = x;
     try {
-      return this.castPerm(card, fromCommand);
+      return this.castPermanent(card, fromCommand);
     } finally {
       this.xOfSpellBeingCast = 0;
     }
   }
-  castPerm(card: CardDef, fromCommand = false): boolean {
+  castPermanent(card: CardDef, fromCommand = false): boolean {
     if (!this.canCastSpells()) return false;
     // a card we may play from the playable exile is cast from there
     const exileEntry = fromCommand ? null : entryToCastCard(this, card);
@@ -2913,7 +2935,7 @@ export abstract class GameCore<S = unknown> {
     this.turnCardInHand(index, backFace);
     const isCast = backFace.isInstantOrSorcery
       ? this.castInstantOrSorcery(backFace)
-      : this.castPerm(backFace);
+      : this.castPermanent(backFace);
     if (isCast) return true;
     this.turnCardInHand(index, card);
     return false;
@@ -2940,7 +2962,7 @@ export abstract class GameCore<S = unknown> {
     this.discardedCardTriggers(discarded);
   }
   /** Casts a permanent card from our graveyard (graveyard-casting.ts checks the permission first). */
-  castPermFromGraveyard(card: CardDef): boolean {
+  castPermanentFromGraveyard(card: CardDef): boolean {
     const manaSpent = this.manaToCast(card);
     if (!castPermanentSpell(this, card, 'graveyard')) return false;
     permanentSpellCastTriggers(this, card, manaSpent);
@@ -3437,7 +3459,10 @@ export abstract class GameCore<S = unknown> {
   keepsCardFromTaintedPact(_card: CardDef): boolean {
     return false;
   }
-  instantOrSorceryDevValue(_card: CardDef, _fromGraveyard = false): number {
+  instantOrSorceryDevelopmentValue(
+    _card: CardDef,
+    _fromGraveyard = false,
+  ): number {
     return 0;
   }
   tutorTarget(
@@ -4457,9 +4482,9 @@ export abstract class GameCore<S = unknown> {
     const castCount = this.commandCasts.filter((x) => x === card.name).length;
     return castCount ? cost.withGeneric(cost.generic + 2 * castCount) : cost;
   }
-  /** We cast a commander from the command zone (castPerm has already added it to commandCasts). */
+  /** We cast a commander from the command zone (castPermanent has already added it to commandCasts). */
   onCommanderCast(_card: CardDef): void {}
-  /** The commanders we cast from the command zone this game, one entry per cast (castPerm adds them). */
+  /** The commanders we cast from the command zone this game, one entry per cast (castPermanent adds them). */
   commandCasts: string[] = [];
   /** [how much we want to cast c, its cost], to decide if a tapped land costs us mana now. */
   landWant(card: CardDef): [number, Cost] {

@@ -79,7 +79,7 @@ function castProtection(game: BrigidGame): (() => boolean) | null {
   const inHand = (name: string) => game.hand.find((card) => card.name === name);
   for (const name of LOCK_CREATURES) {
     const creature = inHand(name);
-    if (creature) return () => game.castPerm(creature);
+    if (creature) return () => game.castPermanent(creature);
   }
   const silence = inHand(SILENCE);
   if (silence) return () => game.castInstantOrSorcery(silence);
@@ -169,7 +169,7 @@ function pingTheOpponentsOut(game: BrigidGame, loop: UntapLoop): boolean {
 
 /** Cast with one counter (the endless mana adds the rest). */
 function castBallista(game: BrigidGame, ballista: CardDef): boolean {
-  return game.castPermWithX(ballista, 2);
+  return game.castPermanentWithX(ballista, 2);
 }
 
 /** Walking Ballista from the library to hand, the library shuffled. */

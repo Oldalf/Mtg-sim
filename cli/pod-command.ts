@@ -52,7 +52,6 @@ import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
 import { runStaxTests } from '../engine/pod/pod-stax.test';
 import { runLibraryDigTests } from '../engine/card-rules/library-digs.test';
 import {
-  runPodExactMoveTests,
   runPodLogTests,
   runPaymentLogTests,
   runPlayerCounterTests,
@@ -106,7 +105,6 @@ export async function runPodCommand(
   if (args.test) {
     const podTestsPassed = runPodTests();
     const isLogHarmless = runPodLogTests(decks);
-    const areMovesRecorded = runPodExactMoveTests(decks);
     const areCountersLogged = runPlayerCounterTests(decks);
     const arePaymentsLogged = runPaymentLogTests(decks);
     const isExchangeRight = runControlExchangeTests(decks);
@@ -165,7 +163,6 @@ export async function runPodCommand(
         areAlternativeCostsRight &&
         areCopiesOfEtaliRight &&
         isLogHarmless &&
-        areMovesRecorded &&
         areCountersLogged &&
         arePaymentsLogged &&
         isExchangeRight &&

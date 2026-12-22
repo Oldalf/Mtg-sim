@@ -91,7 +91,7 @@ export function runStaxTests(allDecks: Record<string, Deck>): boolean {
     meren.pool.G = 10;
     check(
       'Drannith Magistrate: no commander cast',
-      [meren.castPerm(commander, true), meren.command.includes(commander)],
+      [meren.castPermanent(commander, true), meren.command.includes(commander)],
       [false, true],
     );
   }
@@ -103,7 +103,7 @@ export function runStaxTests(allDecks: Record<string, Deck>): boolean {
     meren.hand.push(lotusPetal);
     check(
       'Vexing Bauble: Lotus Petal (no mana spent) is kept in hand',
-      [meren.castPerm(lotusPetal), meren.hand.includes(lotusPetal)],
+      [meren.castPermanent(lotusPetal), meren.hand.includes(lotusPetal)],
       [false, true],
     );
     check(

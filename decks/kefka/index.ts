@@ -14,7 +14,7 @@ export const deck = {
   config: CFG,
   settingDescriptions: SETTING_DESCRIPTIONS,
   // a pod: every other player must be dead (Thassa's Oracle wins the game outright)
-  podCfg: (players: number) => ({ win_dead: players - 1 }),
+  podConfig: (players: number) => ({ win_dead: players - 1 }),
   Game: KefkaGame,
   metrics: [
     ['Win', 'win'],

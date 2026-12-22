@@ -65,7 +65,7 @@ export function runMerenTests(): boolean {
 
   // Gray Merchant: each opponent loses devotion to black (its own BB + Meren's B = 3), we gain the total
   let game = board(['Meren of Clan Nel Toth'], ['Gray Merchant of Asphodel']);
-  game.castPerm(C.get('Gray Merchant of Asphodel'));
+  game.castPermanent(C.get('Gray Merchant of Asphodel'));
   check('Gray Merchant with Meren out drains 3 each', game.life, [37, 37, 37]);
   check('... and we gain 9', game.myLife, 49);
 

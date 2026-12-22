@@ -3,7 +3,7 @@ import {
   AFFINITY,
   AWAKENING,
   BEANSTALK,
-  BSZ,
+  BLUE_SUNS_ZENITH,
   BUDOKA,
   CHAMBER,
   CLAIM,
@@ -20,7 +20,7 @@ import {
   MAP,
   MELOKU,
   MYRIAD,
-  OMNI,
+  OMNISCIENCE,
   PASSAGE,
   PATRON,
   PUTTERS,
@@ -88,7 +88,7 @@ export function buildCandidates(game: AesiGame, main2: boolean): Candidate[] {
       96,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   addCardsInHandCandidates(game, add, main2, isEarly);
   // Beanstalk Giant, on its adventure: the creature from exile
@@ -128,7 +128,7 @@ function addCardsInHandCandidates(
         100,
         game.effectiveCost(card),
         false,
-        () => game.castPerm(card),
+        () => game.castPermanent(card),
         card,
       );
     } else if (card.isInstantOrSorcery) {
@@ -168,14 +168,14 @@ function permanentCandidate(
   )
     score = 35;
   if (
-    name === OMNI &&
+    name === OMNISCIENCE &&
     !(
       game.hand.some((otherCard) => otherCard.name === KIRI) &&
       game.hand.some((otherCard) => otherCard.name === HARU)
     )
   )
     score = 70;
-  if (game.isOnBattlefield(OMNI)) score = Math.max(score, 60);
+  if (game.isOnBattlefield(OMNISCIENCE)) score = Math.max(score, 60);
   if (name === 'Graceful Adept' && game.hand.length < 7) score = 25;
   if (name === 'Kira, Great Glass-Spinner' && !main2) return;
   if (name === REVOLT) {
@@ -184,7 +184,7 @@ function permanentCandidate(
       !main2 &&
       isLandAttackLethal(game, game.effectiveCost(card).manaValue, false)
     )
-      add(98, game.effectiveCost(card), false, () => game.castPerm(card));
+      add(98, game.effectiveCost(card), false, () => game.castPermanent(card));
     return;
   }
   if (name === MAP && wantsComboLand(game)) score = 90;
@@ -195,7 +195,7 @@ function permanentCandidate(
         castWithOffering(game, card, fodder),
       );
   }
-  add(score, game.effectiveCost(card), false, () => game.castPerm(card));
+  add(score, game.effectiveCost(card), false, () => game.castPermanent(card));
 }
 
 /** Instants and sorceries. */
@@ -331,22 +331,22 @@ function otherSpellCandidates(
         .filter(
           (permanent) => permanent.tapped && permanent.land!.basic,
         ).length;
-      const manaAfterCasting = game.availMana() - 3;
+      const manaAfterCasting = game.availableMana() - 3;
       const hasBigSpell = [...game.hand, ...game.command].some(
         (card) =>
           card !== spell &&
           card.land === null &&
           !HOLD.has(card.name) &&
           !card.isInstantOrSorcery &&
-          game.effectiveCost(card).manaValue > game.availMana() &&
+          game.effectiveCost(card).manaValue > game.availableMana() &&
           game.effectiveCost(card).manaValue <= manaAfterCasting + tappedBasics,
       );
       if (tappedBasics >= 4 && hasBigSpell) add(80, cost, true, cast);
       return true;
     }
-    case BSZ: {
+    case BLUE_SUNS_ZENITH: {
       // draw for ourselves with what's left in the second main phase
-      const xValue = game.availMana() - 3;
+      const xValue = game.availableMana() - 3;
       if (
         main2 &&
         xValue >= 2 &&
@@ -561,7 +561,7 @@ function addPermanentAbilityCandidate(
     name === 'Demolition Field' &&
     !permanent.tapped &&
     basicLandInLibrary &&
-    game.availMana() >= 3
+    game.availableMana() >= 3
   )
     add(main2 ? 46 : 40, new Cost(2), false, () =>
       game.activateAbility(permanent, 'basic land'),
@@ -608,7 +608,10 @@ export function isLandAttackLethal(
         : 1),
     0,
   );
-  const pay = Math.max(0, costMv - Math.max(0, game.availMana() - landMana));
+  const pay = Math.max(
+    0,
+    costMv - Math.max(0, game.availableMana() - landMana),
+  );
   let landAttackerCount = haste
     ? lands.length
     : lands.filter((permanent) => !permanent.sick).length;

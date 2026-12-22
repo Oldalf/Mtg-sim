@@ -132,7 +132,7 @@ export const PERM_SCORE: Record<string, number> = {
   'Peregrine Drake': 62,
   'Cloud of Faeries': 64,
 };
-export const permScore = (name: string, defaultScore: number) =>
+export const permanentScore = (name: string, defaultScore: number) =>
   PERM_SCORE[name] ?? defaultScore;
 export const SELF_COUNTER_DEV = [
   "An Offer You Can't Refuse",

@@ -60,7 +60,7 @@ function castPermanentFromHand(game: GaleGame, name: string): string | null {
   const card = cardInHand(game, name);
   if (!card) return `${name} is not in hand`;
   const cost = game.effectiveCost(card);
-  return game.castPerm(card) ? null : `cannot pay ${cost} for ${name}`;
+  return game.castPermanent(card) ? null : `cannot pay ${cost} for ${name}`;
 }
 
 // ---------------------------------------------------------------- abilities and the attack

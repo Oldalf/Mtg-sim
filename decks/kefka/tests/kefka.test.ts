@@ -171,7 +171,7 @@ export function runKefkaTests(): boolean {
   }
   {
     const game = board([], [THASSAS_ORACLE], undefined, []);
-    game.castPerm(C.get(THASSAS_ORACLE));
+    game.castPermanent(C.get(THASSAS_ORACLE));
     check(
       "Thassa's Oracle with an empty library wins",
       game.wonTheGameBy,
@@ -180,7 +180,7 @@ export function runKefkaTests(): boolean {
   }
   {
     const game = board([], [THASSAS_ORACLE]);
-    game.castPerm(C.get(THASSAS_ORACLE));
+    game.castPermanent(C.get(THASSAS_ORACLE));
     check(
       "Thassa's Oracle with a big library (40) does not win, and the library keeps its size",
       [game.wonTheGameBy, game.library.length],
@@ -193,7 +193,7 @@ export function runKefkaTests(): boolean {
       'Forest',
       'Forest',
     ]);
-    game.castPerm(C.get(THASSAS_ORACLE));
+    game.castPermanent(C.get(THASSAS_ORACLE));
     check(
       "Thassa's Oracle: devotion 3 (Oracle UU, Mystic Remora U) covers a library of 3: wins",
       game.wonTheGameBy,
@@ -207,7 +207,7 @@ export function runKefkaTests(): boolean {
       'Forest',
       'Forest',
     ]);
-    game.castPerm(C.get(THASSAS_ORACLE));
+    game.castPermanent(C.get(THASSAS_ORACLE));
     check(
       "Thassa's Oracle: devotion 3 does not cover a library of 4",
       game.wonTheGameBy,

@@ -68,7 +68,7 @@ export function buildCandidates(game: MerenGame, main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -136,7 +136,7 @@ function addCreatureCandidate(
   }
   if (name === 'Twilight Diviner' || FREE_OUTLETS.includes(name))
     score = Math.max(score, 80);
-  add(score, game.effectiveCost(card), false, () => game.castPerm(card));
+  add(score, game.effectiveCost(card), false, () => game.castPermanent(card));
 }
 
 /** Casting a noncreature card from hand. */
@@ -155,7 +155,7 @@ function addNonCreatureCandidate(
       game.castInstantOrSorcery(card),
     );
   else if (card.types.has('artifact') || card.types.has('enchantment'))
-    add(40, game.effectiveCost(card), false, () => game.castPerm(card));
+    add(40, game.effectiveCost(card), false, () => game.castPermanent(card));
 }
 
 /** Mana, card draw, drain and tutor spells. Returns false if the card is not one of them. */
@@ -169,16 +169,18 @@ function addRampAndDrawCandidate(
   const cost = game.effectiveCost(card);
   switch (card.name) {
     case 'Sol Ring':
-      add(100, cost, false, () => game.castPerm(card), card);
+      add(100, cost, false, () => game.castPermanent(card), card);
       return true;
     case 'Phyrexian Arena':
-      add(game.myLife > 20 ? 66 : 10, cost, false, () => game.castPerm(card));
+      add(game.myLife > 20 ? 66 : 10, cost, false, () =>
+        game.castPermanent(card),
+      );
       return true;
     case 'Vampiric Rites':
-      add(55, cost, false, () => game.castPerm(card));
+      add(55, cost, false, () => game.castPermanent(card));
       return true;
     case 'Grist, the Hunger Tide':
-      add(70, cost, false, () => game.castPerm(card));
+      add(70, cost, false, () => game.castPermanent(card));
       return true;
     case 'Dark Ritual':
     case 'Songs of the Damned':
@@ -222,16 +224,16 @@ function addRampAndDrawCandidate(
       return true;
     }
     case SKULLCLAMP:
-      add(70, cost, false, () => game.castPerm(card));
+      add(70, cost, false, () => game.castPermanent(card));
       return true;
     case MOLDERVINE_RECLAMATION:
-      add(55, cost, false, () => game.castPerm(card));
+      add(55, cost, false, () => game.castPermanent(card));
       return true;
     case GREATER_GOOD:
-      add(52, cost, false, () => game.castPerm(card));
+      add(52, cost, false, () => game.castPermanent(card));
       return true;
     case EVOLUTIONARY_LEAP:
-      add(55, cost, false, () => game.castPerm(card));
+      add(55, cost, false, () => game.castPermanent(card));
       return true;
     case PROMISE_OF_ACLAZOTZ: {
       // Foul Rebirth first (a 4/3 flyer for a creature Meren can return), then the enchantment from exile
@@ -242,7 +244,7 @@ function addRampAndDrawCandidate(
         add(58, game.effectiveCost(card, FOUL_REBIRTH_COST), true, () =>
           castFoulRebirth(game, card, toSacrifice),
         );
-      add(35, cost, false, () => game.castPerm(card));
+      add(35, cost, false, () => game.castPermanent(card));
       return true;
     }
     case 'Breach the Multiverse':

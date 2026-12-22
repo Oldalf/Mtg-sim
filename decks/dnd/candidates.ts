@@ -45,7 +45,7 @@ export function buildCandidates(game: DndGame, main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -85,7 +85,10 @@ function addHandCardCandidate(
   }
   if (card.isInstantOrSorcery)
     add(30, cost, true, () => game.castInstantOrSorcery(card));
-  else add(game.battlefieldValue(card), cost, false, () => game.castPerm(card));
+  else
+    add(game.battlefieldValue(card), cost, false, () =>
+      game.castPermanent(card),
+    );
 }
 
 /** A blink spell's score from what it would bring back; 0 = not worth it. A spell that blinks everything until the

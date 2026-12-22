@@ -53,7 +53,7 @@ export function runHelgaTests(): boolean {
     const game = board([HELGA], ["Ulamog's Crusher"]);
     const helga = game.findPermanent(HELGA)!;
     const lifeBefore = game.myLife;
-    game.castPerm(C.get("Ulamog's Crusher"));
+    game.castPermanent(C.get("Ulamog's Crusher"));
     check(
       'Helga: a creature spell of mana value 4+ grows her, draws and gains 1',
       [helga.counters, game.hand.length, game.myLife - lifeBefore],
@@ -96,7 +96,7 @@ export function runHelgaTests(): boolean {
       ['Llanowar Elves', 'Sakura-Tribe Elder'],
       ['Craterhoof Behemoth'],
     );
-    game.castPerm(C.get('Craterhoof Behemoth'));
+    game.castPermanent(C.get('Craterhoof Behemoth'));
     check(
       'Craterhoof: +X/+X where X is our creature count (3)',
       game.power(game.findPermanent('Llanowar Elves')!),
@@ -105,7 +105,7 @@ export function runHelgaTests(): boolean {
   }
   {
     const game = board(["Garruk's Uprising"], ['Aggressive Mammoth']);
-    game.castPerm(C.get('Aggressive Mammoth'));
+    game.castPermanent(C.get('Aggressive Mammoth'));
     check(
       "Garruk's Uprising: a creature with power 4+ enters, we draw",
       game.hand.length,
@@ -118,7 +118,7 @@ export function runHelgaTests(): boolean {
       ['Kozilek, Butcher of Truth'],
       repeatName('Forest', 10),
     );
-    game.castPerm(C.get('Kozilek, Butcher of Truth'));
+    game.castPermanent(C.get('Kozilek, Butcher of Truth'));
     check('Kozilek, Butcher of Truth: cast, draw four', game.hand.length, 4);
   }
   return allPassed;

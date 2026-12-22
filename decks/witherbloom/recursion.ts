@@ -166,7 +166,7 @@ export function addGraveyardCards(
     addCard(card, () =>
       card.isInstantOrSorcery
         ? game.castInstantOrSorcery(card, true)
-        : game.castPermFromGraveyard(card),
+        : game.castPermanentFromGraveyard(card),
     );
   }
 }

@@ -28,7 +28,7 @@ export function buildCandidates(game: HelgaGame, main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -64,7 +64,7 @@ function addHandCardCandidate(
     value,
     cost,
     false,
-    () => game.castPerm(card),
+    () => game.castPermanent(card),
     card.rock ? card : undefined,
   );
   if (spellOnlyManaFor(game, card) > 0)

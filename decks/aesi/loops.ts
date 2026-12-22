@@ -1,7 +1,7 @@
 import {
   AESI,
   AFFINITY,
-  BSZ,
+  BLUE_SUNS_ZENITH,
   BUDOKA,
   COBRA,
   DOMINION,
@@ -13,7 +13,7 @@ import {
   LOOP_CAST,
   MELOKU,
   MINDSWEEPER,
-  OMNI,
+  OMNISCIENCE,
   PUTTERS,
   RETURNERS,
   REVOLT,
@@ -70,11 +70,11 @@ export function uyoTarget(game: AesiGame, budget: number): CardDef | null {
     (card) => card.isInstantOrSorcery && !HOLD.has(card.name),
   );
   const cost = (card: CardDef) =>
-    card.name === BSZ ? 4 : game.effectiveCost(card).manaValue;
+    card.name === BLUE_SUNS_ZENITH ? 4 : game.effectiveCost(card).manaValue;
   const otherCards = cards.filter((card) => cost(card) <= budget);
   if (!otherCards.length) return null;
   const priority = (card: CardDef) =>
-    card.name === BSZ
+    card.name === BLUE_SUNS_ZENITH
       ? 3
       : card.name === SWARM
         ? 2
@@ -118,7 +118,7 @@ export function findLoops(game: AesiGame): Loops {
     untappedLands: game
       .landsOnBattlefield()
       .filter((permanent) => game.untappedLand(permanent.card)).length,
-    availableMana: game.availMana(),
+    availableMana: game.availableMana(),
     putter: game.hasUntapper() ? findLoopPutter(game) : null,
     hasKodamaAndMeloku:
       game.isOnBattlefield(KODAMA) && game.isOnBattlefield(MELOKU),
@@ -162,7 +162,7 @@ function describeLandfall(game: AesiGame, context: LoopContext): string {
 function findOmniscienceDrawLoop(game: AesiGame, loops: Loops): void {
   const inHand = (name: string) => game.hand.some((card) => card.name === name);
   if (
-    game.isOnBattlefield(OMNI) &&
+    game.isOnBattlefield(OMNISCIENCE) &&
     (inHand(KIRI) || inHand(HARU)) &&
     (inHand(KIRI) || game.isOnBattlefield(KIRI)) &&
     (inHand(HARU) || game.isOnBattlefield(HARU))
@@ -305,7 +305,7 @@ export function isLoopConceivable(game: AesiGame): boolean {
   return (
     game.infMana ||
     game.hasUntapper() ||
-    game.isOnBattlefield(OMNI) ||
+    game.isOnBattlefield(OMNISCIENCE) ||
     (game.isOnBattlefield(KODAMA) && game.isOnBattlefield(MELOKU))
   );
 }
@@ -321,7 +321,7 @@ export function solveLoops(game: AesiGame): boolean {
     '#' +
     game.hand.map((card) => card.name).join('|') +
     '#' +
-    game.availMana() +
+    game.availableMana() +
     game.dropsUsed;
   if (key === game.comboKey) return false;
   game.comboKey = key;
@@ -377,7 +377,7 @@ export function solveLoops(game: AesiGame): boolean {
     '#' +
     game.hand.map((card) => card.name).join('|') +
     '#' +
-    game.availMana() +
+    game.availableMana() +
     game.dropsUsed;
   return game.areOpponentsBeaten();
 }
@@ -393,7 +393,7 @@ export function winFromLoops(game: AesiGame, loops: Loops): boolean {
       if (
         otherCard.name === AFFINITY
           ? game.castInstantOrSorcery(otherCard)
-          : game.castPerm(otherCard)
+          : game.castPermanent(otherCard)
       )
         game.say(`(${otherCard.name}: lands are creatures)`);
     }
@@ -414,19 +414,23 @@ export function winFromLoops(game: AesiGame, loops: Loops): boolean {
     game.millAll('endless Soratami Mindsweeper activations');
     return true;
   }
-  const bszHand = game.hand.find((card) => card.name === BSZ);
+  const blueSunsZenithInHand = game.hand.find(
+    (card) => card.name === BLUE_SUNS_ZENITH,
+  );
   if (
     loops.copy &&
-    bszHand &&
-    uyoTarget(game, game.availMana() - 1)?.name === BSZ &&
-    castZenithWithX(game, bszHand, 1)
+    blueSunsZenithInHand &&
+    uyoTarget(game, game.availableMana() - 1)?.name === BLUE_SUNS_ZENITH &&
+    castZenithWithX(game, blueSunsZenithInHand, 1)
   ) {
     game.millAll("Uyo copies Blue Sun's Zenith for every opponent");
     return true;
   }
   if (
     game.infMana &&
-    (bszHand || (loops.draw && game.library.some((card) => card.name === BSZ)))
+    (blueSunsZenithInHand ||
+      (loops.draw &&
+        game.library.some((card) => card.name === BLUE_SUNS_ZENITH)))
   ) {
     if (loops.draw) {
       game.millAll(
@@ -443,9 +447,9 @@ export function winFromLoops(game: AesiGame, loops: Loops): boolean {
           game.opponentLibrarySizes[i] > game.opponentLibrarySizes[target])
       )
         target = i;
-    if (target !== null && bszHand) {
-      game.takeCardIfThere(bszHand, 'hand');
-      game.putCard(bszHand, 'library');
+    if (target !== null && blueSunsZenithInHand) {
+      game.takeCardIfThere(blueSunsZenithInHand, 'hand');
+      game.putCard(blueSunsZenithInHand, 'library');
       game.shuffle();
       game.millOut(target);
       game.say(
@@ -551,7 +555,8 @@ export function dumpLandsFromHand(game: AesiGame): boolean {
 export function canPayKeepingReserve(game: AesiGame, cost: Cost): boolean {
   if (game.infMana || game.loopReserve === 0) return game.canPay(cost);
   return (
-    game.availMana() - cost.manaValue >= game.loopReserve && game.canPay(cost)
+    game.availableMana() - cost.manaValue >= game.loopReserve &&
+    game.canPay(cost)
   );
 }
 
@@ -564,7 +569,7 @@ export function castForLoops(game: AesiGame): boolean {
         game,
         game.commanderCost(card, game.effectiveCost(card)),
       ) &&
-      game.castPerm(card, true)
+      game.castPermanent(card, true)
     )
       return true;
   }
@@ -572,17 +577,18 @@ export function castForLoops(game: AesiGame): boolean {
     const otherCard = game.hand.find((card) => card.name === name);
     if (!otherCard) continue;
     if (name === 'Graceful Adept' && game.hand.length <= 8) continue;
-    if (name === OMNI && !game.canPay(game.effectiveCost(otherCard))) continue;
+    if (name === OMNISCIENCE && !game.canPay(game.effectiveCost(otherCard)))
+      continue;
     if (game.isOnBattlefield(name) && otherCard.types.has('legendary'))
       continue;
     if (
       canPayKeepingReserve(game, game.effectiveCost(otherCard)) &&
-      game.castPerm(otherCard)
+      game.castPermanent(otherCard)
     )
       return true;
   }
   // with Omniscience everything else is free too (permanents only; spells could end the loops' value)
-  if (game.isOnBattlefield(OMNI)) {
+  if (game.isOnBattlefield(OMNISCIENCE)) {
     // (not the Onnas: they are the draw loop, cast and returned over and over)
     const anotherCard = game.hand.find(
       (card) =>
@@ -593,7 +599,7 @@ export function castForLoops(game: AesiGame): boolean {
         card.name !== HARU &&
         !(card.types.has('legendary') && game.isOnBattlefield(card.name)),
     );
-    if (anotherCard && game.castPerm(anotherCard)) return true;
+    if (anotherCard && game.castPermanent(anotherCard)) return true;
   }
   return false;
 }
@@ -617,7 +623,7 @@ export function setUpNextTurnWin(game: AesiGame, loops: Loops): void {
     return;
   }
   if (loops.copy) {
-    const card = uyoTarget(game, game.availMana() - 1);
+    const card = uyoTarget(game, game.availableMana() - 1);
     if (
       card &&
       (card.name === SWARM || card.name === DOMINION) &&

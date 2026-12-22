@@ -107,7 +107,7 @@ export function runSamFrodoTests(): boolean {
 
   // Marionette Master with fabricate 3 as counters (power 4): each artifact to the graveyard drains 4
   game = board([], ['Marionette Master'], [], [...repeatName('Swamp', 6)]);
-  game.castPerm(C.get('Marionette Master'));
+  game.castPermanent(C.get('Marionette Master'));
   game.sacrifice(game.createTokenGroup([FOOD])[0]);
   check(
     'Marionette Master (4 power): a Food sacrificed = 4 to one opponent',
@@ -184,7 +184,7 @@ export function runSamFrodoTests(): boolean {
 
   // The Notary Hobbits: two token copies; each taps for {C} per Halfling (3 Notaries = 3 each)
   game = board([], ['The Notary Hobbits'], [], [...repeatName('Forest', 5)]);
-  game.castPerm(C.get('The Notary Hobbits'));
+  game.castPermanent(C.get('The Notary Hobbits'));
   check(
     'The Notary Hobbits: three of them',
     game.battlefield.filter(
@@ -293,7 +293,7 @@ export function runSamFrodoTests(): boolean {
   // Partner with: casting Pippin puts Merry from the library into the hand
   game = board([], ['Pippin, Warden of Isengard']);
   game.library.push(C.get('Merry, Warden of Isengard'));
-  game.castPerm(C.get('Pippin, Warden of Isengard'));
+  game.castPermanent(C.get('Pippin, Warden of Isengard'));
   check(
     'Pippin fetches Merry',
     game.hand.map((card) => card.name),
@@ -425,7 +425,7 @@ export function runSamFrodoTests(): boolean {
 
   // Eternal Witness: the best card in the graveyard comes back (in a goldfish game not held removal)
   game = board([], ['Eternal Witness'], ['Swords to Plowshares', 'Sol Ring']);
-  game.castPerm(C.get('Eternal Witness'));
+  game.castPermanent(C.get('Eternal Witness'));
   check(
     'Eternal Witness: Sol Ring back to hand',
     game.hand.map((card) => card.name),

@@ -106,7 +106,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
       COMMANDER_SCORE,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   addEtaliPlan(game, candidates);
   addRitualsThatLetUsCastEtali(game, candidates);
@@ -141,8 +141,8 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
         () =>
           pay(() =>
             completesTheFoodChainLoop(game, card)
-              ? game.castAsTheStartOfOurWin(() => game.castPerm(card))
-              : game.castPerm(card),
+              ? game.castAsTheStartOfOurWin(() => game.castPermanent(card))
+              : game.castPermanent(card),
           ),
         card.rock ? card : undefined,
       );
@@ -367,7 +367,7 @@ function addBirgiOrHarnfel(game: EtaliGame, add: AddCandidate): void {
     );
   else
     add(game.battlefieldValue(card), game.effectiveCost(card), false, () =>
-      game.castPerm(card),
+      game.castPermanent(card),
     );
 }
 
@@ -393,7 +393,7 @@ function addSqueeFromGraveyard(game: EtaliGame, add: AddCandidate): void {
   const squee = game.graveyard.find((card) => card.name === SQUEE);
   if (squee)
     add(game.battlefieldValue(squee), game.effectiveCost(squee), false, () =>
-      game.castPermFromGraveyard(squee),
+      game.castPermanentFromGraveyard(squee),
     );
 }
 
@@ -426,7 +426,7 @@ function addEtaliPlan(game: EtaliGame, candidates: Candidate[]): void {
       for (const play of plan.plays) if (!playOn(game, play)) return false;
       if (!plan.castsEtaliNow) return true;
       game.playLandDropAfterPlan();
-      return game.castPerm(
+      return game.castPermanent(
         game.command.find((card) => card.name === ETALI)!,
         true,
       );
@@ -459,7 +459,7 @@ function addRitualsThatLetUsCastEtali(
       isPaidInItsAction: true,
       action: () => {
         for (const step of subset) if (!step.use()) return false;
-        return game.castPerm(etali, true);
+        return game.castPermanent(etali, true);
       },
     });
     return;
@@ -487,7 +487,7 @@ export function manaStepsInHand(game: EtaliGame): ManaStep[] {
         isInstantOrSorcery: false,
         mana: 2,
         colour: 'R',
-        use: () => game.castPerm(card),
+        use: () => game.castPermanent(card),
       });
     else if (card.name === OPEN_THE_OMENPATHS)
       steps.push({
@@ -546,7 +546,7 @@ export function lionsEyeDiamondStep(game: EtaliGame): ManaStep | null {
     mana: 3,
     colour: game.colourOfAnyColourMana() === 'G' ? 'G' : 'R',
     use: () => {
-      if (inHand && !game.castPerm(inHand)) return false;
+      if (inHand && !game.castPermanent(inHand)) return false;
       const diamond = game.findPermanent(LIONS_EYE_DIAMOND);
       return !!diamond && game.activateAbility(diamond, 'mana');
     },

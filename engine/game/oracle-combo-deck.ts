@@ -305,7 +305,7 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
       isInstantOrSorcery: false,
       action: () => {
         game.oracleCameBy = 'cast';
-        return game.castPerm(oracle);
+        return game.castPermanent(oracle);
       },
     });
   const exiler = game.libraryExilerInHand();
@@ -313,7 +313,9 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
   if (!exiler) return candidates;
   // (two spells: Oracle first, the exiler in response to its trigger; tried on a copy first)
   add(game.effectiveCost(exiler).plus(oracleCost), true, () =>
-    bringOracleInThenExile(game, exiler, 'cast', () => game.castPerm(oracle)),
+    bringOracleInThenExile(game, exiler, 'cast', () =>
+      game.castPermanent(oracle),
+    ),
   );
   return candidates;
 }
@@ -376,7 +378,7 @@ function addMockingbirdOracleCombo(
   add(cost, true, () =>
     bringOracleInThenExile(game, exiler, 'mockingbird', () => {
       game.mockingbirdCopyTarget = oracle;
-      return game.castPermWithX(mockingbird, x);
+      return game.castPermanentWithX(mockingbird, x);
     }),
   );
 }

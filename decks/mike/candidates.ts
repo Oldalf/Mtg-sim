@@ -79,7 +79,7 @@ export function buildCandidates(game: MikeGame, main2: boolean): Candidate[] {
       92,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -133,7 +133,7 @@ function addManaRockCandidate(
   context: CandidateContext,
 ): boolean {
   const cost = game.effectiveCost(card);
-  const castRock = () => game.castPerm(card);
+  const castRock = () => game.castPermanent(card);
   switch (card.name) {
     case 'Sol Ring':
       add(100, cost, false, castRock, card);
@@ -161,7 +161,7 @@ function addEnginePieceCandidate(
 ): boolean {
   const name = card.name;
   const cost = game.effectiveCost(card);
-  const cast = () => game.castPerm(card);
+  const cast = () => game.castPermanent(card);
   const handSize = game.hand.length;
   let score = game.value(card);
   switch (name) {
@@ -212,7 +212,7 @@ function addAuraAndEquipmentCandidate(
 ): boolean {
   const name = card.name;
   const cost = game.effectiveCost(card);
-  const cast = () => game.castPerm(card);
+  const cast = () => game.castPermanent(card);
   const handSize = game.hand.length;
   switch (name) {
     case NERD_RAGE:
@@ -370,7 +370,7 @@ function addPermanentCandidate(
   ) {
     if (name === TEFERIS_AGELESS_INSIGHT && !game.mayDraw(2))
       score = Math.min(score, 30);
-    add(score, game.effectiveCost(card), false, () => game.castPerm(card));
+    add(score, game.effectiveCost(card), false, () => game.castPermanent(card));
   }
 }
 

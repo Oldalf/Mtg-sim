@@ -76,7 +76,7 @@ export function buildCandidates(
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   addComboStep(game, add);
   addEquipMantle(game, add);
@@ -172,7 +172,7 @@ function addHandCardCandidate(
     const castCard = () =>
       card.isInstantOrSorcery
         ? game.castInstantOrSorcery(card)
-        : game.castPerm(card);
+        : game.castPermanent(card);
     // the piece that completes the loop is the moment a table counters the win
     return isCompletingTheLoop
       ? game.castAsTheStartOfOurWin(castCard)
@@ -245,7 +245,7 @@ function addXSearch(game: BrigidGame, card: CardDef, add: AddCandidate): void {
   const x = target.manaValue;
   add(score, cost.withGeneric(cost.generic + x), !isPermanent, () =>
     isPermanent
-      ? game.castPermWithX(card, x)
+      ? game.castPermanentWithX(card, x)
       : game.castInstantOrSorceryWithX(card, x),
   );
 }

@@ -107,7 +107,7 @@ export function castWithSpellOnlyMana(game: GameCore, spell: CardDef): boolean {
   rulesOf(found.source.card)?.paySpellOnlyManaCost?.(game, found.source);
   game.pool[colour] += manaMade;
   game.say(found.source.card, `taps for ${manaMade}`);
-  return game.castPerm(spell);
+  return game.castPermanent(spell);
 }
 
 const CAVERN_OF_SOULS = 'Cavern of Souls';

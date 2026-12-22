@@ -19,7 +19,7 @@ export const deck = {
   regress: { lists: ['lists/pontus_mixed.txt', 'decklist.txt'] },
   config: CFG,
   settingDescriptions: SETTING_DESCRIPTIONS,
-  podCfg: (players: number) => ({ win_dead: players - 1 }),
+  podConfig: (players: number) => ({ win_dead: players - 1 }),
   Game: SisayGame,
   metrics: [
     ['Win', 'win'],

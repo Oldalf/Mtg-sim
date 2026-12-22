@@ -478,7 +478,7 @@ export function castCreaturesAsBlockers(game: Game<unknown>): void {
           game.effectiveCost(first).manaValue -
           game.effectiveCost(second).manaValue,
       );
-    if (!cards.length || !game.castPerm(cards[0])) return;
+    if (!cards.length || !game.castPermanent(cards[0])) return;
     game.say(
       '(a blocker: the biggest opposing board would leave us at',
       game.myLife - worst,

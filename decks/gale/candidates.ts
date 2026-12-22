@@ -8,7 +8,7 @@ import {
   PERM_SCORE,
   SCION,
   SELF_COUNTER_DEV,
-  permScore,
+  permanentScore,
 } from './roles';
 import { OPPONENT_EVENT } from './kill-state';
 import type { GaleGame } from './game';
@@ -36,7 +36,7 @@ export function chooseGaleRecast(
       !game.canPay(recastCost.plus(game.manaKeptForSelfCounter), true)
     )
       continue;
-    const score = game.instantOrSorceryDevValue(candidate, true);
+    const score = game.instantOrSorceryDevelopmentValue(candidate, true);
     if (score > bestScore) {
       best = candidate;
       bestScore = score;
@@ -83,7 +83,7 @@ export function buildOpponentsEndStepCandidates(game: GaleGame): Candidate[] {
   for (const card of game.hand.slice()) {
     if (seenNames.has(card.name) || !card.isInstantOrSorcery) continue;
     seenNames.add(card.name);
-    const score = game.instantOrSorceryDevValue(card);
+    const score = game.instantOrSorceryDevelopmentValue(card);
     if (score <= 0) continue;
     if (card.isInstant) {
       candidates.push({
@@ -124,7 +124,7 @@ function addCommanderCandidates(game: GaleGame, candidates: Candidate[]): void {
       score,
       cost,
       isInstantOrSorcery: false,
-      action: () => game.castPerm(commander, true),
+      action: () => game.castPermanent(commander, true),
     });
   }
 }
@@ -145,7 +145,7 @@ function addPermanentCandidate(
     });
     return;
   }
-  let score = permScore(name, 30);
+  let score = permanentScore(name, 30);
   if (COMBO_PERMS.has(name) && !game.isOnBattlefield(name)) {
     const missing = missingPackagePieces(game, name);
     score = missing === 0 ? 88 : missing === 1 && game.turn >= 4 ? 78 : score;
@@ -157,7 +157,7 @@ function addPermanentCandidate(
     score,
     cost: game.effectiveCost(card),
     isInstantOrSorcery: false,
-    action: () => game.castPerm(card),
+    action: () => game.castPermanent(card),
     rock: card.rock ? card : undefined,
   });
 }
@@ -221,7 +221,7 @@ function addInstantOrSorceryCandidate(
     return;
   }
   if (Facts.RITUALS.has(name)) return;
-  const score = game.instantOrSorceryDevValue(card);
+  const score = game.instantOrSorceryDevelopmentValue(card);
   if (score <= 0 && !game.isOnBattlefield(GALE)) return;
   candidates.push({
     score,
@@ -249,7 +249,7 @@ export function selfCounterDevelopmentCandidates(game: GaleGame): Candidate[] {
     const sorc = game.graveyard.filter(
       (candidate) =>
         candidate.isSorcery &&
-        game.instantOrSorceryDevValue(candidate, true) > 0,
+        game.instantOrSorceryDevelopmentValue(candidate, true) > 0,
     );
     if (!sorc.length) continue;
     const targets = game.hand.filter(
@@ -272,7 +272,7 @@ export function selfCounterDevelopmentCandidates(game: GaleGame): Candidate[] {
     );
     const gain = Math.max(
       ...sorc.map((candidate) =>
-        game.instantOrSorceryDevValue(candidate, true),
+        game.instantOrSorceryDevelopmentValue(candidate, true),
       ),
     );
     const score = gain - 4 - Math.floor(game.cardValue(target) / 10);

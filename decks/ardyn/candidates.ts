@@ -24,7 +24,7 @@ export function buildCandidates(game: ArdynGame, _main2: boolean): Candidate[] {
       95,
       game.commanderCost(commander, game.effectiveCost(commander)),
       false,
-      () => game.castPerm(commander, true),
+      () => game.castPermanent(commander, true),
     );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -60,7 +60,7 @@ function addHandCardCandidate(
       add(score, cost, card.isInstantOrSorcery, () =>
         card.isInstantOrSorcery
           ? game.castInstantOrSorcery(card)
-          : game.castPerm(card),
+          : game.castPermanent(card),
       );
     return;
   }
@@ -76,7 +76,7 @@ function addHandCardCandidate(
     game.battlefieldValue(card),
     cost,
     false,
-    () => game.castPerm(card),
+    () => game.castPermanent(card),
     card.rock ? card : undefined,
   );
 }

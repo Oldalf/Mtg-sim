@@ -33,7 +33,7 @@ In this order (Pontus, 2026-12-22).
 - **Verify speed:** Sisay's regress (118 s eco) spends its time in `clone` and the payment search. The pod log checks could share games through `playPod` (about 7 s).
 - **Win attempts:** other decks may show their win only when it is almost certain. Check deck by deck which card is the real moment to counter (only one game has been watched). Left as they are: Mike, Aesi and Gale weigh their setup in `KEY_SPELLS`; Azula and Codie cast the whole combo at once; Edgar commits with Evereth, a permanent; Sisay wins with abilities, and its last piece varies by board.
 - **Cards:** Colossal Skyturtle's channel abilities have no AI use.
-- **Code standards (roadmap step 1):** card-nickname constants in Aesi (`BSZ`, `OMNI`), a few 3+ letter abbreviations, and `engine/game/game-core.ts` is still large.
+- **Code standards (roadmap step 1):** card-nickname constants in Aesi (`BLUE_SUNS_ZENITH`, `OMNISCIENCE`), a few 3+ letter abbreviations, and `engine/game/game-core.ts` is still large.
 
 ## How to read this plan
 

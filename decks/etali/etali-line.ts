@@ -162,7 +162,7 @@ export function playOn(game: EtaliGame, play: LinePlay): boolean {
     if (!card || !game.canPay(game.effectiveCost(card))) return false;
     game.cardToImprintOrDiscard = play.choice;
     try {
-      return game.castPerm(card);
+      return game.castPermanent(card);
     } finally {
       game.cardToImprintOrDiscard = null;
     }

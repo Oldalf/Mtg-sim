@@ -1302,7 +1302,7 @@ export function runEtaliTests(): boolean {
         isInstantOrSorcery: false,
         action: () => {
           if (!this.hand.includes(solRing)) staleRuns++;
-          return this.castPerm(solRing);
+          return this.castPermanent(solRing);
         },
       };
       return [failingPlay, castSolRing];

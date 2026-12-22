@@ -47,7 +47,7 @@ export function buildCandidates(game: AzulaGame, main2: boolean): Candidate[] {
         95,
         game.commanderCost(commander, game.effectiveCost(commander)),
         false,
-        () => game.castPerm(commander, true),
+        () => game.castPermanent(commander, true),
       );
   // in the first main phase the instants and flash cards wait for Azula's attack
   const waitsForCombat =
@@ -116,7 +116,7 @@ function addHandCardCandidate(
       addBurnCandidate(game, card, main2, add);
       return;
     case FATED_FIREPOWER: {
-      // (flash) X is paid with the rest of the cost: castPermWithX
+      // (flash) X is paid with the rest of the cost: castPermanentWithX
       const x = game.largestX(card);
       if (x < 2) return;
       const cost = game.effectiveCost(card);
@@ -124,7 +124,7 @@ function addHandCardCandidate(
         game.battlefieldValue(card) + x,
         cost.withGeneric(cost.generic + x),
         true,
-        () => game.castPermWithX(card, x),
+        () => game.castPermanentWithX(card, x),
       );
       return;
     }
@@ -140,7 +140,7 @@ function addHandCardCandidate(
     game.battlefieldValue(card) + copyBonus,
     cost,
     false,
-    () => game.castPerm(card),
+    () => game.castPermanent(card),
     card.rock ? card : undefined,
   );
 }

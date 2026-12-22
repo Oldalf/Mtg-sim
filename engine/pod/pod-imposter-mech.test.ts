@@ -61,7 +61,7 @@ export function runImposterMechTests(allDecks: Record<string, Deck>): boolean {
       [0, 1],
     );
     const handBefore = sisay.hand.length;
-    sisay.castPerm(sisay.hand[0]);
+    sisay.castPermanent(sisay.hand[0]);
     const mech = sisay.findPermanent('Imposter Mech');
     check(
       "Imposter Mech copies the opponent's Wall of Omens: we draw a card",

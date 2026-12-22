@@ -2,7 +2,7 @@
  * Playing cards from our graveyard by a permanent's permission (Muldrotha, the Gravetide: "During each of your turns,
  * you may play a land and cast a permanent spell of each permanent type from your graveyard"). The permanent's rule
  * names the types (`typesPlayableFromGraveyard`); each type is used once a turn for each such permanent. The deck
- * decides what to cast (`permanentCardsCastableFromGraveyard`, then `castPermanentFromGraveyard`); the land is
+ * decides what to cast (`permanentCardsCastableFromGraveyard`, then `castPermanentFromGraveyardByPermission`); the land is
  * played with the turn's land drop (land-play.ts asks `landsPlayableFromGraveyard`).
  */
 import type { CardDef } from '../cards/cards';
@@ -99,7 +99,7 @@ export function permanentCardsCastableFromGraveyard(game: GameCore): CardDef[] {
 }
 
 /** Yawgmoth's Will: the nonland cards in our graveyard we may cast now (one of each name, cost aside; not a split
- *  card's other half). Cast them with castInstantOrSorcery(card, true) or castPermFromGraveyard. */
+ *  card's other half). Cast them with castInstantOrSorcery(card, true) or castPermanentFromGraveyard. */
 export function cardsCastableFromGraveyardThisTurn(game: GameCore): CardDef[] {
   if (!game.mayPlayFromGraveyardThisTurn || !game.mayCastFromOutsideHand())
     return [];
@@ -112,13 +112,13 @@ export function cardsCastableFromGraveyardThisTurn(game: GameCore): CardDef[] {
 }
 
 /** Casts a permanent card from our graveyard by a permission. False when none allows it or we can't pay. */
-export function castPermanentFromGraveyard(
+export function castPermanentFromGraveyardByPermission(
   game: GameCore,
   card: CardDef,
 ): boolean {
   const permission = permissionToCast(game, card);
   if (!permission) return false;
-  if (!game.castPermFromGraveyard(card)) return false;
+  if (!game.castPermanentFromGraveyard(card)) return false;
   usePermission(game, permission.permanent, permission.typeName);
   return true;
 }

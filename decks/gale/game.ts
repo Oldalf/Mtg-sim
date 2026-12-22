@@ -24,7 +24,7 @@ import {
   PACKAGES,
   PERM_SCORE,
   isUnearthLike,
-  permScore,
+  permanentScore,
 } from './roles';
 import {
   GaleKillStep,
@@ -164,7 +164,7 @@ export class GaleGame extends Game<KillSearchState> {
   }
   /** Unearth and Zombify take back the creature the kill lines want most. */
   override reanimationValue(card: CardDef): number {
-    return permScore(card.name, 30);
+    return permanentScore(card.name, 30);
   }
 
   /** A pod: what the others can answer in our kill line. The spells it casts (the most expensive first: the finisher),
@@ -249,8 +249,8 @@ export class GaleGame extends Game<KillSearchState> {
 
   override landWant(card: CardDef): [number, Cost] {
     let score = card.isInstantOrSorcery
-      ? this.instantOrSorceryDevValue(card)
-      : permScore(card.name, 30);
+      ? this.instantOrSorceryDevelopmentValue(card)
+      : permanentScore(card.name, 30);
     let cost = this.effectiveCost(card);
     if (card.name === GALE) {
       cost = new Cost(cost.generic + 2 * this.galeCasts, cost.blue);
@@ -400,7 +400,7 @@ export class GaleGame extends Game<KillSearchState> {
     return chooseGiftsUngivenPile(this);
   }
 
-  override instantOrSorceryDevValue(
+  override instantOrSorceryDevelopmentValue(
     card: CardDef,
     fromGraveyard = false,
   ): number {
@@ -500,7 +500,7 @@ export class GaleGame extends Game<KillSearchState> {
         this.graveyard.filter(
           (card) =>
             card.isInstantOrSorcery &&
-            this.instantOrSorceryDevValue(card, true) > 0,
+            this.instantOrSorceryDevelopmentValue(card, true) > 0,
         ).length;
     }
     const miss = this.fewestMissingPackagePieces(
@@ -513,7 +513,7 @@ export class GaleGame extends Game<KillSearchState> {
       this.battlefield
         .filter((permanent) => permanent.land === null && !permanent.card.rock)
         .reduce(
-          (total, permanent) => total + permScore(permanent.card.name, 0),
+          (total, permanent) => total + permanentScore(permanent.card.name, 0),
           0,
         );
     value +=
