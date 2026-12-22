@@ -24,6 +24,7 @@ export function landEnterTrigger(
   isGone: boolean,
 ): void {
   if (land.land?.scry && !isGone) game.scry(1);
+  if (land.land?.surveil && !isGone) game.scry(1, true);
   if (land.land?.etb === 'shock' && !land.tapped && !isGone) {
     game.loseLife(SHOCK_LAND_LIFE);
     game.say(
@@ -36,12 +37,16 @@ export function landEnterTrigger(
 /** The life a shock land (Stomping Ground) takes to enter untapped. */
 const SHOCK_LAND_LIFE = 2;
 
-const BASIC_OF: Record<string, string> = {
-  W: 'Plains',
-  U: 'Island',
-  B: 'Swamp',
-  R: 'Mountain',
-  G: 'Forest',
+/** The basic land type of each colour (a snow basic has it too, so land types are compared, not names). */
+const BASIC_TYPE_OF: Record<
+  string,
+  'plains' | 'island' | 'swamp' | 'mountain' | 'forest'
+> = {
+  W: 'plains',
+  U: 'island',
+  B: 'swamp',
+  R: 'mountain',
+  G: 'forest',
 };
 
 /** How good a land that makes this kind of mana is to play (A = any colour, UB = blue and black, F = fetch land). */
@@ -350,7 +355,9 @@ function crackEvolvingWilds(
   }
   const basic = game.searchLibrary(() => {
     const found =
-      game.library.find((card) => card.name === BASIC_OF[colour]) ??
+      game.library.find(
+        (card) => card.land?.basic && card.land[BASIC_TYPE_OF[colour]],
+      ) ??
       game.library.find((card) => card.land && card.land.basic) ??
       null;
     if (found && game.opponentTakesFoundCard(found)) return null;

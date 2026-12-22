@@ -36,7 +36,11 @@ function arrangeTopOfLibrary(game: GameCore, lookAt: number): void {
 }
 
 /** Channel: pays the cost and discards the card from hand (a discard: "whenever you discard" triggers see it). */
-function payChannelCost(game: GameCore, card: CardDef, cost: string): void {
+export function payChannelCost(
+  game: GameCore,
+  card: CardDef,
+  cost: string,
+): void {
   game.pay(Cost.parse(cost));
   game.takeCard(card, 'hand');
   game.toGraveyard(card);

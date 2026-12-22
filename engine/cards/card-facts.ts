@@ -39,6 +39,8 @@ export interface LandInfo {
   colourIf?: string;
   /** "When this land enters, scry 1." */
   scry?: boolean;
+  /** "When this land enters, surveil 1." (Undercity Sewers) */
+  surveil?: boolean;
 }
 
 /** Filter sources (pay 1, get two coloured mana): F = Dimir (Signet, Darkwater Catacombs), FGU = Simic (Overflowing
