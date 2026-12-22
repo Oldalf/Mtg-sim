@@ -21,6 +21,7 @@ import { deck as kefka } from './kefka/index';
 import { deck as kinnan } from './kinnan/index';
 import { deck as bluefarm } from './bluefarm/index';
 import { deck as galeOracleAlgorithm } from './cedh-gale/oracle-algorithm/index';
+import { deck as galeGriselbrandPolymorph } from './cedh-gale/griselbrand-polymorph/index';
 import { deck as witherbloom } from './witherbloom/index';
 import { deck as goldfish } from './goldfish/index';
 
@@ -45,6 +46,7 @@ export const DECKS: Record<string, Deck> = {
   kinnan,
   bluefarm,
   'gale-oracle-algorithm': galeOracleAlgorithm,
+  'gale-griselbrand-polymorph': galeGriselbrandPolymorph,
   witherbloom,
   goldfish,
 };
