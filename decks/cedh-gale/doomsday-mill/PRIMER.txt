@@ -32,3 +32,5 @@ Mulligan: keep 2+ lands/fast mana, a cantrip and a payoff or counter. Mulligan n
 Weak spots: BBB with few Swamp sources (Geist of Saint Thalia makes it BB); half your life (Bowmasters pings, Probes, fetches); counterspell wars; only 20 lands, 4 basics; Oracle pile loses if Oracle is stopped with library > 0.
 
 Test first in a sim: the three Doomsday piles (turn of win, hands with Probe + Scour), Hullbreaker loop vs Consultation + Oracle, 20 lands vs 22, and whether Floodcaller beats Thay.
+
+Tuning (pod sims, 2000 games): 11.4% -> 17.4%. 23 real lands + Signet and Sol Ring/Vault; cut Hullbreaker Horror (7 mana, cast once in 300 games), Ad Nauseam, Windfall, Gush, Mental Misstep, Mana Sculpt, Spell Pierce, Mox Amber, Nightscape Familiar. Added Underground River, Gloomlake Verge, Choked Estuary, Sunken Hollow, Fetid Pools, Shipwreck Marsh, Personal Tutor (finds Doomsday), Dimir Signet, Fact or Fiction. Most wins are Oracle + Consultation/Tainted Pact; Doomsday is the extra line.
