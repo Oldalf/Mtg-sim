@@ -19,3 +19,15 @@ Primer: `PRIMER.txt`. List: `decklist.txt` (= `../lists/scion-reanimator.txt`, s
 
 ## Results (eco, small runs)
 Goldfish, 300 games: 45% won by turn 10, average win turn 6.8. Pod (gale-scion-reanimator bluefarm etali brigid, 300 games, seed 1): 12.7% wins, average win turn 7.9, 66% of its wins declared.
+
+## Tuning pass (eco pod vs bluefarm etali brigid; `--seed` only affects --trace, so the 2nd sample is n=2000)
+Baseline: 9.2% (n=1000), 9.9% (n=2000). Funnel (300 traced games): Griselbrand back in ~29%, of those 32% win.
+| Change | n=2000 win | Kept |
+|---|---|---|
+| Tutor (Demonic/Vampiric/Imperial Seal) before Griselbrand's next draw while Oracle is missing | 10.0% | yes (logic fix, neutral) |
+| Laboratory Maniac + exiler + Griselbrand draw wins (Oracle-less out; Maniac must resolve) | 10.4% | yes |
+| Final Parting counted as a graveyard filler | 10.5% | yes |
+| positionValue: Griselbrand out / binned / binned + reanimation spell (planner preferred Gale over Entomb) | 10.7% | yes |
+| Draw Griselbrand down to 1 life (MIN_LIFE_TO_DRAW 8) | 8.5% | no, dies more |
+Not tried (out of time): 22 lands, Jace Wielder of Mysteries as a second Oracle out, cutting Culling the Weak (it sacrifices Gale), Archon/Persist.
+Shared bug seen: shared maniacLines casts the exiler even if Maniac was countered, then draws from an empty library and loses.
