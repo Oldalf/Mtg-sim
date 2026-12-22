@@ -13,6 +13,7 @@ import { ErrorMessages, describeHttpError } from '../../core/show-http-errors';
 import { ErrorBox } from '../../shared/error-box/error-box';
 import { ConfirmSave } from '../deck-edit/confirm-save';
 import { PrintsPanel } from './prints-panel';
+import { RegressPanel } from './regress-panel';
 
 /**
  * One deck: its lists, and the chosen list by section. The card under the pointer (or the one tapped or focused)
@@ -26,6 +27,7 @@ import { PrintsPanel } from './prints-panel';
     CardImage,
     ErrorBox,
     PrintsPanel,
+    RegressPanel,
   ],
   selector: 'app-deck',
   templateUrl: './deck.html',

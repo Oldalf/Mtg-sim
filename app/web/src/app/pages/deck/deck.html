@@ -134,4 +134,8 @@
       }
     </div>
   }
+
+  @if (summary.hasRegress) {
+    <app-regress-panel [deck]="deck()" />
+  }
 }

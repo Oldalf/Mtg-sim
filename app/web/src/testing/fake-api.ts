@@ -43,6 +43,7 @@ export const FAKE_DECKS: DeckSummary[] = [
     ],
     resultNames: ['Win possible (any)', 'Win with counter backup'],
     hasDiag: false,
+    hasRegress: true,
   },
   {
     name: 'beta',
@@ -55,6 +56,7 @@ export const FAKE_DECKS: DeckSummary[] = [
     ],
     resultNames: ['Win', 'Win by turn'],
     hasDiag: true,
+    hasRegress: false,
   },
 ];
 

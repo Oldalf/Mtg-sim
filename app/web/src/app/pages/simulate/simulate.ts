@@ -230,6 +230,8 @@ export class Simulate {
   protected runTitle({ request }: RunState): string {
     if (request.mode === 'pod') return 'A pod run';
     if (request.mode === 'analyze') return `Analysis of ${request.logFile}`;
+    if (request.mode === 'regress')
+      return `${request.deck}: regress check (on the deck page)`;
     if (request.mode === 'goldfish')
       return `${request.deck}: ${request.lists.map((list) => this.listLabel(list)).join(', ')}`;
     const what = {
@@ -240,10 +242,14 @@ export class Simulate {
     return `${request.deck}: ${this.listLabel(request.list)} (${what})`;
   }
 
-  /** The page shows the last run of one deck; a pod run shows on the Pod page, an analysis on its own page. */
+  /** The page shows the last run of one deck; a pod run shows on the Pod page, an analysis and a regress check on
+   *  their own pages. */
   protected readonly deckRun = computed(() => {
     const run = this.currentRun.run();
-    return run && run.request.mode !== 'pod' && run.request.mode !== 'analyze'
+    return run &&
+      run.request.mode !== 'pod' &&
+      run.request.mode !== 'analyze' &&
+      run.request.mode !== 'regress'
       ? run
       : undefined;
   });

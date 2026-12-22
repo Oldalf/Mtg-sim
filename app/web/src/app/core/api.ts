@@ -19,6 +19,8 @@ import type {
   PodRankReport,
   PodRankRunSummary,
   RealLogsAnswer,
+  RecordBaselineAnswer,
+  RecordBaselineRequest,
   RunReportAnswer,
   RunRequest,
   SaveListRequest,
@@ -152,6 +154,13 @@ export class ApiService {
     return this.http.get<RunReportAnswer>(
       `/api/logs/${encodeURIComponent(runFolder)}/report`,
     );
+  }
+
+  /** The deck's last regress check (a run of this server) becomes its baseline. */
+  recordBaseline(deck: string): Observable<RecordBaselineAnswer> {
+    return this.http.post<RecordBaselineAnswer>('/api/regress/record', {
+      deck,
+    } satisfies RecordBaselineRequest);
   }
 
   /** The pod runs in session-logs/ that ranked this deck's cards, newest first. */

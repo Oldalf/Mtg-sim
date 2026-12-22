@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import type { AddressInfo } from 'net';
 import * as path from 'path';
 import { DECKS } from '../../decks/index';
+import * as C from '../../engine/cards/cards';
 import {
   readIndex,
   readRunInfo,
@@ -18,6 +19,8 @@ import type {
   ErrorAnswer,
   PodRankReport,
   PodRankRunSummary,
+  RecordBaselineAnswer,
+  RecordBaselineRequest,
   RunRequest,
   RunState,
   StartRunAnswer,
@@ -208,6 +211,45 @@ async function checkPodRankRuns(
       merged.body.gameCount === 2 * games &&
       merged.body.mergedRuns?.join(',') === lastTwo.join(',') &&
       unranked.status === 400,
+  );
+}
+
+/** A regress check of Meren: IDENTICAL to its baseline. Recording it then writes the same file again (it is only
+ *  recorded when identical, so the test can't change a baseline). A deck never checked can't be recorded. */
+async function checkRegressRun(port: number): Promise<boolean> {
+  const notChecked = await callApi<ErrorAnswer>(port, '/api/regress/record', {
+    deck: 'gale',
+  } satisfies RecordBaselineRequest);
+  const podOnly = await callApi<ErrorAnswer>(port, '/api/runs', {
+    mode: 'regress',
+    deck: 'kefka',
+    powerSave: false,
+  } satisfies RunRequest);
+  await callApi<StartRunAnswer>(port, '/api/runs', {
+    mode: 'regress',
+    deck: 'meren',
+    powerSave: false,
+  } satisfies RunRequest);
+  const state = await pollRunUntil(port, isOver);
+  const report = state.report;
+  const isIdentical = report?.kind === 'regress' && report.isIdentical;
+  const baselineFile = path.join(C.ROOT, 'regress_baseline', 'meren.json');
+  const baselineBefore = fs.readFileSync(baselineFile, 'utf-8');
+  const recorded = isIdentical
+    ? await callApi<RecordBaselineAnswer>(port, '/api/regress/record', {
+        deck: 'meren',
+      } satisfies RecordBaselineRequest)
+    : undefined;
+  return check(
+    `regress: meren is IDENTICAL over ${state.gamesTotal} games, recording it writes the same baseline; a deck not checked (${notChecked.status}) or pod-only (${podOnly.status}) is refused`,
+    state.status === 'done' &&
+      report?.kind === 'regress' &&
+      report.hasBaseline &&
+      isIdentical &&
+      recorded?.status === 200 &&
+      fs.readFileSync(baselineFile, 'utf-8') === baselineBefore &&
+      notChecked.status === 409 &&
+      podOnly.status === 400,
   );
 }
 
@@ -522,6 +564,7 @@ export async function runRunsTests(): Promise<boolean> {
       await checkGoldfishRun(port, runFolders),
       await checkPodRun(port, runFolders),
       await checkPodRankRuns(port, runFolders),
+      await checkRegressRun(port),
       await checkStoppedRun(port, runFolders),
       await checkRankAndHandsRuns(port, runFolders),
       await checkCutRun(port, runFolders),

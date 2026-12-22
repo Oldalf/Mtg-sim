@@ -142,6 +142,7 @@ export function summarizeDeck(deck: Deck): DeckSummary {
       ? [deck.metrics[0][0], deck.metrics[1][0]]
       : ['Win possible (any)', 'Win possible (with counter backup)'],
     hasDiag: (deck.diagMetrics ?? []).length > 0,
+    hasRegress: deck.regress !== undefined,
   };
 }
 

@@ -29,6 +29,12 @@ import {
 } from '../../engine/run/power-save';
 import { analyzeInWorker } from '../../engine/run/analyze-worker';
 import { countLogTurns } from '../../engine/tools/analyze';
+import {
+  checkAgainstBaseline,
+  regressGameCount,
+  RegressResults,
+  writeBaseline,
+} from '../../engine/tools/regress';
 import { buildRankReport, writeCutVariants } from '../../engine/tools/ranking';
 import {
   buildDiagReport,
@@ -47,6 +53,8 @@ import type {
   HandsRunRequest,
   PodRunRequest,
   RankRunRequest,
+  RecordBaselineAnswer,
+  RegressRunRequest,
   RunReport,
   RunRequest,
   RunState,
@@ -133,6 +141,8 @@ function prepareRun(request: RunRequest): PreparedRun {
       return prepareCutRun(request);
     case 'analyze':
       return prepareAnalyzeRun(request);
+    case 'regress':
+      return prepareRegressRun(request);
   }
 }
 
@@ -531,6 +541,55 @@ function prepareAnalyzeRun(request: AnalyzeRunRequest): PreparedRun {
       return report;
     },
   };
+}
+
+// ================================================================ regress
+
+/** The results of each deck's last regress check in this server, kept so that it can be recorded as the baseline
+ *  without playing it again (the code can't change while the server runs). */
+const lastRegressResults = new Map<string, RegressResults>();
+
+/** --regress check: the games of each regress list (the progress), then the log analyses and the tests. */
+function prepareRegressRun(request: RegressRunRequest): PreparedRun {
+  const deck = DECKS[request.deck];
+  const spec = { ...deck.regress!, tests: deck.tests ?? (() => true) };
+  return {
+    gamesTotal: regressGameCount(spec),
+    play: async (run) => {
+      const { workers, busyPercent } = machineUse(request.powerSave);
+      Runner.setDuty(busyPercent);
+      lastRegressResults.delete(deck.name);
+      const checked = await checkAgainstBaseline(deck, spec, workers, {
+        say: () => {},
+        controlForList: () => controlOf(run),
+      });
+      if (!checked) return undefined;
+      lastRegressResults.set(deck.name, checked.results);
+      return checked.report;
+    },
+  };
+}
+
+/** POST /api/regress/record: the deck's last regress check becomes its baseline (409 when there is none, or while a
+ *  run is going). */
+export function recordBaseline(body: unknown): RecordBaselineAnswer {
+  const deckName =
+    typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>).deck
+      : undefined;
+  if (typeof deckName !== 'string' || !DECKS[deckName])
+    throw new RequestError(400, 'deck must be the name of a deck');
+  if (currentRun?.state.status === 'running')
+    throw new RequestError(409, 'a run is going');
+  const results = lastRegressResults.get(deckName);
+  if (!results)
+    throw new RequestError(
+      409,
+      `no regress check of ${deckName} to record: run one first`,
+    );
+  const file = writeBaseline(DECKS[deckName], results);
+  lastRegressResults.delete(deckName);
+  return { baselineFile: path.relative(C.ROOT, file) };
 }
 
 // ================================================================ pod

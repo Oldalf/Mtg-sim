@@ -31,7 +31,12 @@ import {
   answerPodRankRuns,
   answerRunReport,
 } from './logs-routes';
-import { answerCurrentRun, startRun, stopCurrentRun } from './runs';
+import {
+  answerCurrentRun,
+  recordBaseline,
+  startRun,
+  stopCurrentRun,
+} from './runs';
 
 /** The built page (`ng build` in app/web/ writes it here). */
 export const WEB_FOLDER = path.join('dist', 'web');
@@ -227,6 +232,12 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/api\/runs\/current\/stop$/,
     answer: () => ok(stopCurrentRun()),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/regress\/record$/,
+    answer: async (_pathParts, _url, request) =>
+      ok(recordBaseline(await readJsonBody(request))),
   },
 ];
 

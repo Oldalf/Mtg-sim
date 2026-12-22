@@ -47,6 +47,8 @@ export interface DeckSummary {
   resultNames: [string, string];
   /** Can a run of this deck use --diag (the deck has its own diag measures)? */
   hasDiag: boolean;
+  /** Has the deck a regress check (`--regress`; a pod-only deck has none)? */
+  hasRegress: boolean;
 }
 
 /** GET /api/decks */
@@ -148,6 +150,14 @@ export interface HandsRunRequest extends OneListRunRequest {
   mode: 'hands';
 }
 
+/** POST /api/runs: the deck's results against its baseline (`--regress check`): the games of each regress list, the
+ *  log analyses and the kill-finder tests. Then POST /api/regress/record can save them as the new baseline. */
+export interface RegressRunRequest {
+  mode: 'regress';
+  deck: string;
+  powerSave: boolean;
+}
+
 /** POST /api/runs: each card replaced in turn by a basic land and compared with the list as it is (`--cut`). */
 export interface CutRunRequest extends OneListRunRequest {
   mode: 'cut';
@@ -163,7 +173,8 @@ export type RunRequest =
   | RankRunRequest
   | HandsRunRequest
   | CutRunRequest
-  | AnalyzeRunRequest;
+  | AnalyzeRunRequest
+  | RegressRunRequest;
 
 /** POST /api/runs (409 with an ErrorAnswer when a run is going). */
 export interface StartRunAnswer {
@@ -199,7 +210,36 @@ export type RunReport =
   | PodReport
   | RankReport
   | HandsReport
-  | AnalyzeReport;
+  | AnalyzeReport
+  | RegressReport;
+
+/** A `--regress check`: what differs from the deck's baseline (regress_baseline/<deck>.json). */
+export interface RegressReport {
+  kind: 'regress';
+  deck: string;
+  seedCount: number;
+  /** False when the deck has no baseline yet: nothing was compared. */
+  hasBaseline: boolean;
+  /** Each list of the baseline: the seeds whose first kill turns differ. */
+  lists: { list: string; seedCount: number; differingSeeds: number[] }[];
+  /** Each real game log of the baseline: is the analyzer's output the same? */
+  logs: { file: string; isSame: boolean }[];
+  areTestsSame: boolean;
+  /** Seeds of the deck's own list where a kill line found was not played for real. */
+  killMissSeeds: number[];
+  /** Everything the same and no kill misses. */
+  isIdentical: boolean;
+}
+
+/** POST /api/regress/record: save the results of the deck's last regress check as its new baseline. */
+export interface RecordBaselineRequest {
+  deck: string;
+}
+
+export interface RecordBaselineAnswer {
+  /** The baseline file written, relative to the project folder. */
+  baselineFile: string;
+}
 
 /** An `--analyze` run: a real log checked for missed kills (the analyzer plays it in a worker). */
 export interface AnalyzeRunRequest {

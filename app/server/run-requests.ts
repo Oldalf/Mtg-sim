@@ -13,6 +13,7 @@ import type {
   HandsRunRequest,
   PodRunRequest,
   RankRunRequest,
+  RegressRunRequest,
   RunRequest,
 } from '../api-types';
 import { RequestError, resolveListFile } from './decks-routes';
@@ -227,6 +228,17 @@ function checkPodRequest(body: Record<string, unknown>): PodRunRequest {
   };
 }
 
+function checkRegressRequest(body: Record<string, unknown>): RegressRunRequest {
+  const deck = checkDeck(body.deck);
+  if (!deck.regress)
+    refuse(`${deck.name} has no regress baseline (a pod-only deck)`);
+  return {
+    mode: 'regress',
+    deck: deck.name,
+    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+  };
+}
+
 /** The body of POST /api/runs as a RunRequest, or a 400 answer. (Pod threat and policy are checked by podSpec.) */
 export function checkRunRequest(body: unknown): RunRequest {
   if (!isObject(body)) refuse('the request must be a JSON object');
@@ -236,7 +248,8 @@ export function checkRunRequest(body: unknown): RunRequest {
     return { mode: body.mode, ...checkOneListFields(body) };
   if (body.mode === 'cut') return checkCutRequest(body);
   if (body.mode === 'analyze') return checkAnalyzeRequest(body);
+  if (body.mode === 'regress') return checkRegressRequest(body);
   return refuse(
-    'mode must be "goldfish", "pod", "rank", "hands", "cut" or "analyze"',
+    'mode must be "goldfish", "pod", "rank", "hands", "cut", "analyze" or "regress"',
   );
 }
