@@ -1,0 +1,27 @@
+Gale + Scion of Halaster: fast reanimator (pass 2)
+
+Plan: get Griselbrand (or Archon of Cruelty) into the graveyard cheaply, bring it back on turn 1-3, then draw seven at a time (7 life each; Reanimate costs 8) until Thassa's Oracle plus Demonic Consultation/Tainted Pact are in hand. Consultation (B) naming a card not in the deck, then Oracle (UU). Laboratory Maniac is the backup.
+
+Tainted Pact now works: only 4 basics with different names (Island, Snow-Covered Island, Swamp, Snow-Covered Swamp), fetchable. Pact (1B) + Oracle (UU) is a second Oracle win line. 20 lands + 12 rocks/rituals; Bazaar and 7 basics cut.
+
+Win lines and mana:
+1. Entomb (B) + Reanimate (B) + Griselbrand draws + Consultation (B) + Oracle (UU) = 5 mana. Turn 1 with land + Dark Ritual + Petal/Mox, usually turn 2.
+2. Careful Study (U) / Buried Alive (2B) + Animate Dead, Exhume, Persist (1B) or Shallow Grave (1B, instant).
+3. Tutor the pieces: Gifts Ungiven (Griselbrand, Entomb, Reanimate, Oracle), Demonic/Vampiric/Mystical Tutor, Intuition.
+4. Pact line without Griselbrand: any draw engine (Necropotence, Windfall) then Pact + Oracle.
+
+Gale value lines (the trigger needs the other-type card ALREADY in the graveyard when the spell is cast; recast spells cost full mana, then exile):
+- Gitaxian Probe (sorcery, free) from hand, then Dark Ritual from the yard: net +2 mana, the best line. Same with Thoughtseize/Ponder/Preordain/Demonic Tutor from hand rebuying Dark Ritual, Cabal Ritual, Entomb, Mystical or Vampiric Tutor.
+- Reanimate already in the yard (Scion self-mill, Careful Study, Frantic Search, Windfall, Thought Scour, Buried Alive) then ANY instant from hand (Entomb, Shallow Grave, Force of Will, Brainstorm) recasts it from the yard: a second Reanimate on a fresh Griselbrand.
+- Entomb/Shallow Grave in the yard, then a sorcery (Probe, Thoughtseize, Windfall) recasts it.
+- Snapcaster Mage (flash, 1U) gives any instant flashback and Gale-triggers nothing itself; Archaeomancer (2UU) returns Entomb/Reanimate/Ritual. Both are more bodies for Culling the Weak (B, sac a creature: BBBB).
+- Wizards of Thay (3U): spells cost 1 less and sorceries get flash, so Reanimate/Probe at instant speed, in response to removal. Valley Floodcaller (2U, flash): noncreature spells get flash and untap Wizards. Both double as Gale triggers on the board only if Gale is out; treat them as the instant-speed reanimate package, not a turn-1 play.
+- Scion (once Gale is out) bins a creature on the first draw each turn: backup filler.
+
+Turn 1-3 plays: land, Dark Ritual/Mox, Entomb for Griselbrand, Reanimate; Thoughtseize/Grief first if mana allows. Hold Force of Will, Force of Negation, Fierce Guardianship, Pact of Negation, Mental Misstep and Flusterstorm for the combo turn. Opposition Agent, Rift, Snuff Out, Snap clear blockers.
+
+Mulligan: keep a tutor or filler, a reanimation spell, and 2 mana sources (or a ritual) plus free countermagic. Throw back reanimation-only hands, or all lands.
+
+Weak spots: graveyard hate (Rest in Peace, Bojuka Bog, Leyline, Dauthi); Swords/Path on Griselbrand in response to the draw; Mana Drain/FoW on the combo. Gale costs 3 and the 3-drop wizards compete with it; none is needed to win. 20 lands is lean for them.
+
+Test first: win turn/rate with vs without the Gale engine package (Snapcaster, Archaeomancer, Thay, Floodcaller) against plain staples; Griselbrand alone vs plus Archon; Pact line frequency; Culling the Weak.
