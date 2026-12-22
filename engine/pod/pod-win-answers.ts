@@ -234,7 +234,7 @@ export function counterSpell(
     if (!possibleCounters.length) {
       // a permanent's counter ability (Diversion Unit, Soratami Savant): not a spell, so it can't be countered back
       const source = boardCounters[0];
-      if (!opponentGame.useBoardCounter(source)) continue;
+      if (!opponentGame.useBoardCounter(source, spell)) continue;
       table.stats.answers[opponent]++;
       table.stats.countered[caster]++;
       table.sayAs(

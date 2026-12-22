@@ -13,14 +13,35 @@ export const UNDERWORLD_BREACH = 'Underworld Breach';
 /** Underworld Breach's escape: the card's mana cost and this many other cards of our graveyard exiled. */
 const BREACH_CARDS_TO_EXILE = 3;
 
-/** Casts the card from hand for its evoke cost: it enters, then it is sacrificed. False when it can't. */
+/** The black card of our hand that Grief's evoke exiles (the deck chooses: cardToExileToEvoke), or null. */
+function blackCardToExileToEvoke(
+  game: GameCore,
+  card: CardDef,
+): CardDef | null {
+  const candidates = game.hand.filter(
+    (inHand) => inHand !== card && inHand.isBlack,
+  );
+  return candidates.length ? game.cardToExileToEvoke(candidates) : null;
+}
+
+/** Casts the card from hand for its evoke cost (mana, or Grief's exiled black card): it enters, then it is
+ *  sacrificed. False when it can't. */
 export function castWithEvoke(game: GameCore, card: CardDef): boolean {
-  const evokeCost = rulesOf(card)?.evokeCost;
-  if (!evokeCost || !game.canCastSpells() || !game.hand.includes(card))
+  const rules = rulesOf(card);
+  if (!game.canCastSpells() || !game.hand.includes(card)) return false;
+  const exiledForCost = rules?.evokeExilesBlackCardFromHand
+    ? blackCardToExileToEvoke(game, card)
+    : null;
+  if (rules?.evokeExilesBlackCardFromHand ? !exiledForCost : !rules?.evokeCost)
     return false;
-  const cost = game.effectiveCost(card, Cost.parse(evokeCost));
+  const evokeCost = Cost.parse(rules?.evokeCost ?? '');
+  const cost = game.effectiveCost(card, evokeCost);
   if (!game.isSpellAllowedByStax(card, cost, true) || !game.pay(cost))
     return false;
+  if (exiledForCost) {
+    game.takeCard(exiledForCost, 'hand');
+    game.putCard(exiledForCost, 'exile');
+  }
   game.takeCard(card, 'hand');
   countCreatureSpell(game);
   game.sayEvent('cast', 'evoke', card);
@@ -33,6 +54,34 @@ export function castWithEvoke(game: GameCore, card: CardDef): boolean {
   permanentSpellCastTriggers(game, card, cost.manaValue);
   if (game.battlefield.includes(permanent)) game.sacrifice(permanent);
   return true;
+}
+
+/** Casts an instant or sorcery of our graveyard that Snapcaster Mage gave flashback this turn (its mana cost); it is
+ *  exiled after. False when it can't. */
+export function castWithGrantedFlashback(
+  game: GameCore,
+  card: CardDef,
+): boolean {
+  if (
+    !game.cardsWithGrantedFlashback.includes(card) ||
+    !game.graveyard.includes(card) ||
+    !game.canCastSpells()
+  )
+    return false;
+  const wasCast = castAndResolveInstantOrSorcery(
+    game,
+    card,
+    'graveyard',
+    null,
+    null,
+    {},
+  );
+  if (wasCast)
+    game.cardsWithGrantedFlashback.splice(
+      game.cardsWithGrantedFlashback.indexOf(card),
+      1,
+    );
+  return wasCast;
 }
 
 /** Casts the card from our graveyard with escape: the deck picks the cards exiled (cardsToExileForEscape). False

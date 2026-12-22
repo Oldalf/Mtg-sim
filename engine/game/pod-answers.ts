@@ -219,7 +219,7 @@ export function answerWinAttempt(
     const target = counterableSpells.find((x) =>
       answerHitsSpell(answer, C.get(x)),
     );
-    if (!target || !game.useBoardCounter(permanent)) continue;
+    if (!target || !game.useBoardCounter(permanent, C.get(target))) continue;
     out.push({
       card: permanent.card.name,
       target,

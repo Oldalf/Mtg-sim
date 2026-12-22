@@ -32,6 +32,7 @@ import { runMonarchTests } from '../engine/card-rules/monarch.test';
 import { runDelayedTriggerTests } from '../engine/card-rules/delayed-triggers.test';
 import { runPlaneswalkerTests } from '../engine/card-rules/planeswalkers.test';
 import { runBlackManaTests } from '../engine/card-rules/black-mana.test';
+import { runBlueAndBlackCreatureTests } from '../engine/card-rules/blue-and-black-creatures.test';
 import { runTutorAndValueCreatureTests } from '../engine/card-rules/tutor-and-value-creatures.test';
 import { runExtraTurnSpellTests } from '../engine/card-rules/extra-turn-spells.test';
 import { runSpiritReturnTests } from '../engine/card-rules/spirit-returns.test';
@@ -132,6 +133,7 @@ export async function runPodCommand(
     const arePlaneswalkersRight = runPlaneswalkerTests(decks);
     const areBlackManaCardsRight = runBlackManaTests(decks);
     const areTutorAndValueCreaturesRight = runTutorAndValueCreatureTests(decks);
+    const areBlueAndBlackCreaturesRight = runBlueAndBlackCreatureTests(decks);
     const areExtraTurnSpellsRight = runExtraTurnSpellTests(decks);
     const areCardDrawCardsRight = runCardDrawTests(decks);
     const doSpiritsReturnRight = runSpiritReturnTests(decks);
@@ -188,6 +190,7 @@ export async function runPodCommand(
         arePlaneswalkersRight &&
         areBlackManaCardsRight &&
         areTutorAndValueCreaturesRight &&
+        areBlueAndBlackCreaturesRight &&
         areCardDrawCardsRight &&
         areManaSourcesRight &&
         areTutorsRight &&
