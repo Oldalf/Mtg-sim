@@ -391,6 +391,9 @@ export const REANIMATION_SPELLS: Record<string, ReanimationSpell> = {
   Exhume: { count: 1 },
   'Animate Dead': { count: 1, isAura: true },
   Necromancy: { count: 1, isAura: true },
+  // CHECK WHEN ANOTHER DECK PLAYS IT: the +1/+1, the creature staying tapped (it doesn't untap unless we pay {1}{B}
+  // each upkeep) and its sacrifice when the Aura leaves are not modelled.
+  'Dance of the Dead': { count: 1, isAura: true, tapped: true },
   'Rise of the Dark Realms': { count: 'all' },
 };
 

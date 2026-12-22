@@ -178,7 +178,11 @@ export function useRemovalAfterTurn(table: PodTable, player: number): void {
           table.random.random() < table.settings.fireChance
         );
       if (!keepsItForDefence) castTargetedRemoval(table, player, card, answer);
-    } else if (answer.kind === 'wipe' && answer.wipe !== 'attackers') {
+    } else if (
+      answer.kind === 'wipe' &&
+      answer.wipe !== 'attackers' &&
+      answer.wipe !== 'entered'
+    ) {
       castBoardWipe(table, player, card, answer);
     }
   }

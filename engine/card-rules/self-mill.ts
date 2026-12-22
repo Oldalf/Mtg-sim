@@ -25,6 +25,7 @@ export const SELF_MILL: CardRules[] = [
     names: ['Buried Alive'],
     // which creatures is the deck's choice (cardToPutInGraveyard)
     resolve(game) {
+      if (game.avoidsSearchingLibrary()) return;
       game.searchLibrary(() => {
         const chosen: CardDef[] = [];
         for (let i = 0; i < 3; i++) {

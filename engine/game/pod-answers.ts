@@ -27,6 +27,11 @@ import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
 const FORCE_OF_WILL = 'Force of Will';
 const FIERCE_GUARDIANSHIP = 'Fierce Guardianship';
 const DAZE = 'Daze';
+const FORCE_OF_NEGATION = 'Force of Negation';
+const SNUFF_OUT = 'Snuff Out';
+const DEADLY_ROLLICK = 'Deadly Rollick';
+/** Snuff Out's other cost: 4 life (with a Swamp). */
+const SNUFF_OUT_LIFE = 4;
 const GIVER_OF_RUNES = 'Giver of Runes';
 const SKRELV = 'Skrelv, Defector Mite';
 const LEGOLAS_QUICK_REFLEXES = "Legolas's Quick Reflexes";
@@ -35,6 +40,7 @@ const IMPS_MISCHIEF = "Imp's Mischief";
 const SNAPBACK = 'Snapback';
 const DEFLECTING_SWAT = 'Deflecting Swat';
 const REDIRECT_LIGHTNING = 'Redirect Lightning';
+const MISDIRECTION = 'Misdirection';
 /** Redirect Lightning's additional cost: 5 life, or {2} when the life can't be spared. */
 const REDIRECT_LIGHTNING_LIFE = 5;
 /** Imp's Mischief costs life equal to the redirected spell's mana value: the removal's is not known here, most cost 2. */
@@ -54,6 +60,16 @@ export interface AnswerUsed {
 function boardCounterAnswer(ability: BoardCounter): Answer {
   return { kind: 'counter', instant: true, spells: ability.spells };
 }
+
+const CARDS_WITH_OTHER_COST = [
+  FIERCE_GUARDIANSHIP,
+  FORCE_OF_WILL,
+  SNAPBACK,
+  DAZE,
+  FORCE_OF_NEGATION,
+  SNUFF_OUT,
+  DEADLY_ROLLICK,
+];
 
 /** What casting this answer costs now: its own cost, or its other cost (alternativeCostOfAnswer). */
 export function costOfAnswer(game: Game<unknown>, card: CardDef): Cost {
@@ -77,19 +93,34 @@ function alternativeCostOfAnswer(
   card: CardDef,
   ownCost: Cost,
 ): Cost | null {
-  if (![FIERCE_GUARDIANSHIP, FORCE_OF_WILL, SNAPBACK, DAZE].includes(card.name))
-    return null;
+  if (!CARDS_WITH_OTHER_COST.includes(card.name)) return null;
   const taxOnly = new Cost(game.mayFaceStax ? spellTaxOf(game, card) : 0);
   if (!game.isSpellAllowedByStax(card, taxOnly, true)) return null;
   if (card.name === FIERCE_GUARDIANSHIP && game.controlsCommander())
     return taxOnly;
   if (game.canPay(ownCost, true)) return null;
   if (
-    (card.name === FORCE_OF_WILL || card.name === SNAPBACK) &&
+    (card.name === FORCE_OF_WILL ||
+      card.name === SNAPBACK ||
+      (card.name === FORCE_OF_NEGATION && !game.isOurTurn())) &&
     game.blueCardToPitch(card)
   )
     return taxOnly;
   if (card.name === DAZE && game.islandToReturnForDaze()) return taxOnly;
+  // Snuff Out: 4 life, if we control a Swamp
+  if (
+    card.name === SNUFF_OUT &&
+    game.battlefield.some((permanent) => game.swampTyped(permanent)) &&
+    game.myLife - SNUFF_OUT_LIFE >= game.lifeToKeepWhenPayingLifeForMana()
+  )
+    return taxOnly;
+  // Deadly Rollick: exile a card from hand, if we control our commander
+  if (
+    card.name === DEADLY_ROLLICK &&
+    game.controlsCommander() &&
+    game.leastWantedCardToExile(card)
+  )
+    return taxOnly;
   return null;
 }
 
@@ -105,13 +136,19 @@ export function castAnswerFromHand(
     return false;
   if (!game.pay(cost, true)) return false;
   if (
-    (card.name === FORCE_OF_WILL || card.name === SNAPBACK) &&
+    (card.name === FORCE_OF_WILL ||
+      card.name === SNAPBACK ||
+      card.name === FORCE_OF_NEGATION) &&
     usesAlternativeCost
   ) {
     // the alternative cost: exile a blue card (Force of Will: and pay 1 life)
     game.moveCard(game.blueCardToPitch(card)!, 'hand', 'exile');
     if (card.name === FORCE_OF_WILL) game.loseLife(1);
   }
+  if (card.name === SNUFF_OUT && usesAlternativeCost)
+    game.loseLife(SNUFF_OUT_LIFE);
+  if (card.name === DEADLY_ROLLICK && usesAlternativeCost)
+    game.moveCard(game.leastWantedCardToExile(card)!, 'hand', 'exile');
   if (card.name === DAZE && usesAlternativeCost) {
     // the alternative cost: return an Island to hand
     const island = game.islandToReturnForDaze()!;
@@ -380,8 +417,8 @@ export function canTurnEveryCounterspell(
   game: Game<unknown>,
   answers: Answer[],
 ): boolean {
-  const targetChangers = game.hand.filter(
-    (card) => card.name === DEFLECTING_SWAT || card.name === REDIRECT_LIGHTNING,
+  const targetChangers = game.hand.filter((card) =>
+    [DEFLECTING_SWAT, REDIRECT_LIGHTNING, MISDIRECTION].includes(card.name),
   ).length;
   return (
     answers.length <= targetChangers &&
@@ -398,8 +435,8 @@ export function turnCounterspellAimedAtOurWin(
   return castTargetChanger(game, counterspell);
 }
 
-/** Deflecting Swat (free with our commander out, else {2}{R}) or Redirect Lightning ({R} and 5 life, or {2}{R};
- *  only for a spell with a single target) changes the target of a removal or a counterspell aimed at us: it is
+/** Deflecting Swat (free with our commander out, else {2}{R}), Redirect Lightning ({R} and 5 life, or {2}{R};
+ *  only for a spell with a single target) or Misdirection (exile a blue card, else {3}{U}{U}) changes the target of a removal or a counterspell aimed at us: it is
  *  wasted.
  *  CHECK WHEN ANOTHER DECK PLAYS IT: the new target is never one of the answerer's permanents. */
 function castTargetChanger(
@@ -413,8 +450,11 @@ function castTargetChanger(
       : game.effectiveCost(swat);
     if (castTargetChangerFor(game, swat, cost)) return DEFLECTING_SWAT;
   }
+  if ((removal?.count ?? 1) > 1) return null;
+  const misdirection = game.hand.find((card) => card.name === MISDIRECTION);
+  if (misdirection && castMisdirection(game, misdirection)) return MISDIRECTION;
   const redirect = game.hand.find((card) => card.name === REDIRECT_LIGHTNING);
-  if (!redirect || (removal?.count ?? 1) > 1) return null;
+  if (!redirect) return null;
   const canPayLife =
     game.myLife - REDIRECT_LIGHTNING_LIFE >=
     game.lifeToKeepWhenPayingLifeForMana();
@@ -427,6 +467,23 @@ function castTargetChanger(
   return castTargetChangerFor(game, redirect, costWithMana)
     ? REDIRECT_LIGHTNING
     : null;
+}
+
+/** Misdirection: free by exiling a blue card from hand (the least wanted), else its mana. False when neither works. */
+function castMisdirection(game: Game<unknown>, misdirection: CardDef): boolean {
+  const pitched = game.blueCardToPitch(misdirection);
+  const noMana = new Cost(
+    game.mayFaceStax ? spellTaxOf(game, misdirection) : 0,
+  );
+  if (pitched && castTargetChangerFor(game, misdirection, noMana)) {
+    game.moveCard(pitched, 'hand', 'exile');
+    return true;
+  }
+  return castTargetChangerFor(
+    game,
+    misdirection,
+    game.effectiveCost(misdirection),
+  );
 }
 
 /** Pays this cost for the target changer and casts it. False if the cost or a stax piece stops it. */

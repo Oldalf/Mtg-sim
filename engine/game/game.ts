@@ -262,32 +262,44 @@ export abstract class Game<S = unknown> extends GameCore<S> {
       ? this.arena!.discardOneOpponentsCards(this, slot, count, sourceName)
       : [];
   }
-  /** A pod: the real hand. The interactive goldfish: one of the answers its opponents hold (the first counterspell,
-   *  else the first answer). */
-  override opponentDiscardsChosenCard(
+  /** A pod: the real hand. */
+  override opponentDiscardsCardWeChoose(
     slot: number,
+    isAllowed: (card: CardDef) => boolean,
     sourceName: string,
   ): CardDef | null {
     if (this.inArena())
-      return this.arena!.discardChosenCardFromOpponentHand(
+      return this.arena!.discardOneOpponentsCardWeChoose(
         this,
         slot,
+        isAllowed,
         sourceName,
       );
-    const held = this.goldfishAnswers;
+    // the interactive goldfish: its hand is the answers it holds (the first counterspell, else the first answer)
+    const held = this.goldfishAnswers.filter((name) =>
+      isAllowed(getCard(name)),
+    );
     const name =
       held.find((answerName) => ANSWERS[answerName]?.kind === 'counter') ??
       held[0];
     if (name === undefined) return null;
-    held.splice(held.indexOf(name), 1);
+    this.goldfishAnswers.splice(this.goldfishAnswers.indexOf(name), 1);
     return getCard(name);
   }
-  /** An answer first (its owner would use it against us), then the most expensive card. */
-  override cardToTakeFromOpponentHand(hand: CardDef[]): CardDef | null {
-    const answers = hand.filter(
-      (card) => card.land === null && this.answer(card),
+  /** Prefers a card that could answer our win (a counterspell, instant removal), then the most expensive. */
+  override cardToTakeFromOpponentHand(candidates: CardDef[]): CardDef {
+    const answers = candidates.filter((card) => {
+      const answer = this.answer(card);
+      return !!answer && canAnswerAWin(answer);
+    });
+    return super.cardToTakeFromOpponentHand(
+      answers.length ? answers : candidates,
     );
-    return super.cardToTakeFromOpponentHand(answers.length ? answers : hand);
+  }
+  override opponentsShuffleHandsAndGraveyardsAndDraw(count: number): void {
+    if (this.inArena())
+      this.arena!.shuffleOpponentsHandsAndGraveyardsAndDraw(this, count);
+    else super.opponentsShuffleHandsAndGraveyardsAndDraw(count);
   }
   override podEdict(nontoken: boolean, greatestPower = false): void {
     if (this.inArena()) this.arena!.edict(this, nontoken, greatestPower);
@@ -745,11 +757,18 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   }
   /** Force of Will's and Snapback's other cost: a blue card from hand to exile (the least wanted), or null. */
   blueCardToPitch(pitchSpell: CardDef): CardDef | null {
-    const blueCards = this.hand.filter(
-      (card) => card !== pitchSpell && card.isBlue,
+    return this.leastWantedCardToExile(pitchSpell, (card) => card.isBlue);
+  }
+  /** Another card of our hand that `isAllowed` accepts, the least wanted, to exile for an other cost; or null. */
+  leastWantedCardToExile(
+    pitchSpell: CardDef,
+    isAllowed: (card: CardDef) => boolean = () => true,
+  ): CardDef | null {
+    const cards = this.hand.filter(
+      (card) => card !== pitchSpell && isAllowed(card),
     );
-    return blueCards.length
-      ? blueCards.reduce((least, card) =>
+    return cards.length
+      ? cards.reduce((least, card) =>
           this.cardValue(card) < this.cardValue(least) ? card : least,
         )
       : null;

@@ -54,7 +54,11 @@ export const BLACK_CREATURES: CardRules[] = [
     onEnter(game) {
       const target = game.targetOpponentFor('Grief', 0);
       if (target === null) return;
-      const taken = game.opponentDiscardsChosenCard(target, 'Grief');
+      const taken = game.opponentDiscardsCardWeChoose(
+        target,
+        (card) => card.land === null,
+        'Grief',
+      );
       if (taken) game.say('Grief makes opponent discard', taken);
     },
   },

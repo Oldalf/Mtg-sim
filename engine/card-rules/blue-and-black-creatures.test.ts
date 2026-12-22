@@ -277,8 +277,9 @@ export function runBlueAndBlackCreatureTests(
     table.startTurnLog(1);
     table.refreshView(1);
     gale.hand = ['Island', 'Force of Will', 'Grave Titan'].map(C.get);
-    const taken = meren.opponentDiscardsChosenCard(
+    const taken = meren.opponentDiscardsCardWeChoose(
       table.opponentsOf[1].indexOf(2),
+      (card) => card.land === null,
       'Grief',
     );
     const holder = table.games.find((game) => game.graveyard.includes(taken!));

@@ -84,6 +84,22 @@ export function castWithGrantedFlashback(
   return wasCast;
 }
 
+/** Casts the instant or sorcery from hand for its other cost (CardRules.otherCost: Gush's two Islands) and not its mana
+ *  cost. False when it can't. */
+export function castWithOtherCost(game: GameCore, card: CardDef): boolean {
+  const otherCost = rulesOf(card)?.otherCost;
+  if (!otherCost || !game.hand.includes(card) || !game.canCastSpells())
+    return false;
+  const noMana = new Cost();
+  if (
+    !otherCost.canPay(game, card) ||
+    !game.isSpellAllowedByStax(card, game.effectiveCost(card, noMana), true)
+  )
+    return false;
+  otherCost.pay(game, card);
+  return game.castInstantOrSorcery(card, false, noMana);
+}
+
 /** Casts the card from our graveyard with escape: the deck picks the cards exiled (cardsToExileForEscape). False
  *  when it can't. */
 export function castWithEscape(game: GameCore, card: CardDef): boolean {
