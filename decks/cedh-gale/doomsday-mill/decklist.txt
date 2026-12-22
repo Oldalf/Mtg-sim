@@ -10,7 +10,6 @@ Win
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
 1x Brain Freeze
-1x Hullbreaker Horror
 1x Laboratory Maniac
 1x Jace, Wielder of Mysteries
 
@@ -20,14 +19,11 @@ Counters
 1x Force of Negation (2x2) 50
 1x Force of Will (dmr) 284
 1x Mana Drain (2x2) 57
-1x Mental Misstep (nph) 38
 1x Swan Song (eoc) 46
-1x Mana Sculpt (sos) 57
 1x Flusterstorm
 1x Counterspell
 1x Daze
 1x Pact of Negation
-1x Spell Pierce
 1x Dispel
 
 Removal
@@ -57,13 +53,11 @@ Draw
 1x Consider
 1x Opt
 1x Thought Scour
-1x Gush
 1x Frantic Search
 1x Night's Whisper
 1x Necropotence
-1x Windfall
 1x Timetwister
-1x Ad Nauseam
+1x Fact or Fiction
 
 Tutor
 1x Demonic Tutor (cmm) 150
@@ -76,11 +70,11 @@ Tutor
 1x Gifts Ungiven
 1x Lim-Dûl's Vault
 1x Spellseeker
+1x Personal Tutor
 
 Ramp
 1x Baral, Chief of Compliance (aer) 28
 1x Geist of Saint Thalia (fra) 214
-1x Nightscape Familiar (dmr) 94
 1x Bubbling Muck (plst) UDS-54
 1x High Tide (dmr) 286
 1x Cabal Ritual (tor) 51
@@ -90,11 +84,11 @@ Ramp
 1x Grim Monolith
 1x Chrome Mox
 1x Mox Diamond
-1x Mox Amber
 1x Lotus Petal
 1x Mishra's Bauble
 1x Arcane Signet
 1x Talisman of Dominance
+1x Dimir Signet
 
 Land
 1x Underground Sea
@@ -117,6 +111,12 @@ Land
 1x Snow-Covered Island
 1x Swamp
 1x Snow-Covered Swamp
+1x Underground River
+1x Gloomlake Verge
+1x Choked Estuary
+1x Sunken Hollow
+1x Fetid Pools
+1x Shipwreck Marsh
 
 Maybeboard
 1x Duskmantle Guildmage

@@ -21,3 +21,15 @@ Primer: PRIMER.txt. Base: ../shared/game.ts (Oracle + Consultation/Pact, Lab Man
 - Archmage Emeritus, Snapcaster + Gale lines and Valley Floodcaller / Thay as a plan (cast only as normal permanents).
 - Hullbreaker still gets cast as a blocker when facing lethal (engine's flash-blocker rule).
 - Mulligan is the shared one; Duskmantle / Mindcrank (maybeboard) not modelled.
+
+## Tuning (pod: gale-doomsday-mill vs bluefarm, etali, brigid; --eco; -n 2000, seeds 1-2000; noise about +/-2)
+Baseline 11.4% (first 1000 games 12.3%). Lists in lists/ (start.txt = the list before tuning).
+| list | change | win % | kept |
+|---|---|---|---|
+| e1 | -Mental Misstep, Mana Sculpt, Spell Pierce; +Underground River, Gloomlake Verge, Choked Estuary (23 lands) | 13.4 | yes |
+| e2 | e1, -Hullbreaker, Mox Amber, Nightscape Familiar; +Personal Tutor, Dimir Signet, Fellwar Stone | 14.3 | partly |
+| e3 | e1, same cuts; +Sunken Hollow, Fetid Pools, Shipwreck Marsh (26 lands) | 14.6 | no (too many lands) |
+| e4 | e3, -Dispel, Flusterstorm, Daze; +Personal Tutor, Dimir Signet, Fellwar Stone | 15.0 (one sim crash, seed 652) | no |
+| e5 | e3, -Ad Nauseam, Windfall, Gush; +Personal Tutor, Dimir Signet, Fact or Fiction | 17.4 | YES (decklist.txt) |
+| e6 | e5, -Dispel, Flusterstorm, Daze; +Wishclaw Talisman, Sensei's Divining Top, Culling the Weak | 14.3 | no |
+Findings: Doomsday was cast in 5 of 300 logged games; wins came from Oracle + Consultation/Pact. Hullbreaker was cast once in 300 games (7 mana): cut. Ad Nauseam/Windfall/Gush cost life or help opponents in a pod. Seed 25: Opt and Mystical Tutor spent blue before the finish was affordable (AI wish: reserve finish mana).
