@@ -804,11 +804,13 @@ export function goForTheLoops(game: SisayGame): boolean {
   game.noteIfTheOpponentsAreLockedOut();
   // the interactive goldfish: what the opponents may answer, and their life to put back if they stop the win
   const pieces = loopPieces(game);
-  game.loopWinPieceNames = pieces
-    .filter((piece) => piece.isCreature)
-    .map((piece) => piece.card.name);
-  game.loopAbilityPieceNames = pieces.map((piece) => piece.card.name);
-  game.saveOpponentsBeforeWin();
+  game.declareWin({
+    spells: [],
+    perms: pieces
+      .filter((piece) => piece.isCreature)
+      .map((piece) => piece.card.name),
+    abilities: pieces.map((piece) => piece.card.name),
+  });
   withPiecesKept(game, () => {
     if (!playMoves(game, manaRound.setup)) return;
     if (!playManaRound(game, manaRound.repeat)) return;

@@ -23,13 +23,18 @@ import {
   COUNTERSPELLS,
   FIERCE_GUARDIANSHIP,
   FORCE_OF_WILL,
+  LILIANA,
   MENTAL_MISSTEP,
   PACT_OF_NEGATION,
   SISAY,
   VALUE,
   WARREN_SOULTRADER,
 } from './cards';
-import { isSoultraderWanted, soultraderSetupValue } from './soultrader-line';
+import {
+  ComboLine,
+  lineSetupValue,
+  nextPieceToFind,
+} from '../../engine/game/combo-line';
 import { MULLIGAN } from './mulligan';
 import { MulliganRule } from '../../engine/game/mulligan';
 import { coloursOf } from '../../engine/cards/cards';
@@ -61,6 +66,29 @@ import { abilityNamed } from '../../engine/game/activated-abilities';
 import { firstMax, firstMin } from '../../engine/util/lists';
 import { DEADPOOL } from '../../engine/card-rules/copies';
 import { IORETH } from '../../engine/card-rules/untappers';
+
+/** Pontus's Soultrader line (the new list): Warren Soultrader and a creature to spare, then one search by Sisay for
+ *  Chatterfang. Each creature sacrificed is then a Treasure and a Squirrel, the Treasures pay the search for Liliana,
+ *  and from there they are endless (loops.ts). Soultrader is not legendary, so Sisay can't fetch him: the tutors do,
+ *  and he is wanted out early. The planner's score adds 80 for him out and 70 for a creature he can sacrifice too. */
+const SOULTRADER_LINE: ComboLine = {
+  name: 'Soultrader',
+  pieces: [
+    { name: WARREN_SOULTRADER, valueOut: 80 },
+    {
+      name: 'a creature to sacrifice',
+      isPiece: (card) =>
+        card.isCreature &&
+        card.name !== WARREN_SOULTRADER &&
+        card.name !== SISAY,
+      valueOut: 70,
+    },
+    { name: CHATTERFANG, valueOut: 0 },
+    { name: LILIANA, valueOut: 0 },
+  ],
+};
+/** A tutor looks for Soultrader once we have this many mana sources: before that, mana comes first. */
+const MANA_SOURCES_BEFORE_SOULTRADER = 3;
 
 /** Sisay's ability costs WUBRG. */
 const SISAY_SEARCH_MANA = 5;
@@ -225,26 +253,13 @@ export class SisayGame extends CreatureDeckGame {
   roundsFound = new Map<string, Round | null>();
   /** The turn and battlefield the loops were last played on (loops.ts plays them once per board). */
   boardLoopsWerePlayedOn: string | null = null;
-  /** The creatures of the last loop the game went for: what the opponents may answer at the win (winAttempt). */
-  loopWinPieceNames: string[] = [];
-  /** Every piece of that loop, Mount Doom too: whose activated abilities the win uses. */
-  loopAbilityPieceNames: string[] = [];
 
   /** The interactive goldfish (C4, engine/game/goldfish-answers.ts): the win needs the loop's creatures (instant
    *  removal answers them; Mount Doom is a land, out of reach), those of them cast this turn (a counterspell could
    *  have met them; one fetched by Sisay was never a spell), and the activations of every piece (Stifle, Tishana's
    *  Tidebinder). Our backup: the counterspells in hand we could cast against an answer. */
   override winAttempt(): WinAttempt | null {
-    if (!this.loopWinPieceNames.length) return null;
-    const castThisTurn = this.spellNamesCastThisTurn();
-    return {
-      spells: this.loopWinPieceNames.filter((name) =>
-        castThisTurn.includes(name),
-      ),
-      perms: this.loopWinPieceNames,
-      abilities: this.loopAbilityPieceNames,
-      backup: this.counterspellsWeCanCast().length,
-    };
+    return this.declaredWinWithPiecesCastThisTurn();
   }
   /** While Katilda's counter rounds are looked for: her 'counters' is a loop ability (loops.ts). */
   isLookingForCounters = false;
@@ -406,7 +421,7 @@ export class SisayGame extends CreatureDeckGame {
     const withoutDeadpool = candidates.filter((card) => card.name !== DEADPOOL);
     const choices = withoutDeadpool.length ? withoutDeadpool : candidates;
     const soultrader = choices.find((card) => card.name === WARREN_SOULTRADER);
-    if (soultrader && isSoultraderWanted(this)) return soultrader;
+    if (soultrader && this.isSoultraderWanted()) return soultrader;
     const chatterfang = choices.find((card) => card.name === CHATTERFANG);
     if (
       source.name === SISAY &&
@@ -483,7 +498,7 @@ export class SisayGame extends CreatureDeckGame {
     return this.canPay(this.abilityManaCost(sisay, 'search')!, true);
   }
 
-  /** A tutor to hand or top: Soultrader when his line wants him (soultrader-line.ts); else the next card of the fetch
+  /** A tutor to hand or top: Soultrader when his line wants him (isSoultraderWanted); else the next card of the fetch
    *  order when Sisay can't fetch it now (she is not out, or it costs too much for her power); otherwise the card we
    *  want most on the battlefield (VALUE). */
   override tutorTarget(
@@ -497,7 +512,7 @@ export class SisayGame extends CreatureDeckGame {
     const soultrader = candidates.find(
       (card) => card.name === WARREN_SOULTRADER,
     );
-    if (soultrader && isSoultraderWanted(this)) return soultrader;
+    if (soultrader && this.isSoultraderWanted()) return soultrader;
     const sisay = this.sisay();
     const next = this.nextWantedCard(candidates);
     if (next && !(sisay && next.manaValue < this.power(sisay))) return next;
@@ -626,7 +641,17 @@ export class SisayGame extends CreatureDeckGame {
       ? SISAY_POWER_VALUE *
         (Math.min(MOST_USEFUL_SISAY_POWER, this.power(sisay)) - 2)
       : 0;
-    return super.positionValue() + reach + soultraderSetupValue(this);
+    return (
+      super.positionValue() + reach + lineSetupValue(this, SOULTRADER_LINE)
+    );
+  }
+
+  /** Is Soultrader the card to search for now: the next piece of his line, and the mana is there? */
+  isSoultraderWanted(): boolean {
+    return (
+      nextPieceToFind(this, SOULTRADER_LINE)?.name === WARREN_SOULTRADER &&
+      this.manaSources() >= MANA_SOURCES_BEFORE_SOULTRADER
+    );
   }
 
   candidates(main2: boolean): Candidate[] {

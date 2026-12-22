@@ -327,9 +327,12 @@ export function goForTheWin(game: WitherbloomGame): boolean {
   if (plan === null) return false;
   game.wonWithLoop = true;
   game.loopLine = plan.line;
-  game.loopWinPieceNames = winPieceNames(game, plan);
-  game.loopSpellsCastDuringWin = plan.castDuringWin;
-  game.saveOpponentsBeforeWin();
+  const pieces = winPieceNames(game, plan);
+  game.declareWin({
+    spells: plan.castDuringWin,
+    perms: pieces,
+    abilities: pieces.slice(0, 1),
+  });
   game.sayHighlight(winMessage(plan));
   game.loseLife(plan.lifeCost);
   game.withCardDealingDamage(WARREN_SOULTRADER, () => {

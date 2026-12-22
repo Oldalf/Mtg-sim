@@ -7,7 +7,7 @@ Five-colour legends combo, cEDH (bracket 5), Pontus's own deck. Sisay fetches le
 - `index.ts`: deck registration, the two numbers' names, `--diag` measures.
 - `config.ts`: the settings (`max_turn` 10, `opponents_end_step`, `fetch_order`).
 - `cards.ts`: card names, `VALUE` (how much the AI wants each card out), `HOLD` (never cast in a goldfish game), the counterspells.
-- `soultrader-line.ts`: when the tutors and the planner go for Soultrader.
+- `SOULTRADER_LINE` in `game.ts` (on `engine/game/combo-line.ts`): when the tutors and the planner go for Soultrader.
 - `fetch-order.ts`: what Sisay fetches first, plain data; `--set fetch_order=1` the primer's order, `2` the Ioreth line first.
 - `game.ts`: `SisayGame`: the two numbers, what to fetch and tutor for, the colours, the loop overrides.
 - `candidates.ts`: everything the AI may do now, with a score.
@@ -187,7 +187,7 @@ The classic's change is within the noise (±2); the new list's 500 games took 74
 
 Pontus on his game 3: Formidable Speaker comes before Sisay to fetch Soultrader and to be a creature for him to sacrifice (ramp, in a way) and a spare tapper; Teferi is protection, since the opponents can't respond on our turn, and holds the table back. The other tournament lists of the newer kind run Chatterfang, Soultrader and Liliana in place of Emiel and Derevi, with The Queen of Dale and Cryptolith Rite: more ways to endless mana, a harder finish (several untappers, or Katilda's counters with Samut's haste).
 
-1. **The Soultrader line** (`soultrader-line.ts`): with three mana sources the tutors fetch Soultrader; the Speaker is cast early when she fetches him; the planner's score counts him out with a creature to spare (its look-ahead games don't play combos).
+1. **The Soultrader line** (`soultrader-line.ts`, since 2026-12-22 `SOULTRADER_LINE` on `engine/game/combo-line.ts`): with three mana sources the tutors fetch Soultrader; the Speaker is cast early when she fetches him; the planner's score counts him out with a creature to spare (its look-ahead games don't play combos).
 2. **Sisay's reach:** a legend of a new colour is cast early when it lets her find a legend she can't find now, and the planner's score counts her power up to 5.
 3. **Teferi:** valued 76 (was 30), counts for the second number, and the interactive goldfish can't cast spells at us (channel lands still work). Only a Teferi out as the combo starts counts: one fetched in the middle is too late.
 

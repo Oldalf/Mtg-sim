@@ -183,28 +183,12 @@ export class WitherbloomGame extends CreatureDeckGame {
   /** Did a loop win the game (not combat)? */
   wonWithLoop = false;
   loopLine: LoopLine | null = null;
-  /** The loop's pieces at the last win attempt: what the opponents may answer (winAttempt). */
-  loopWinPieceNames: string[] = [];
-  /** The cards the last win attempt cast during the loop (a drain or Soultrader not out before). */
-  loopSpellsCastDuringWin: string[] = [];
   /** The win needs its pieces (removal answers them; a counterspell meets those cast this turn and the spells cast
    *  during the loop) and the first piece's ability (an ability counter). Our backup: the counterspells in hand;
    *  Veil of Summer protects it. */
   override winAttempt(): WinAttempt | null {
-    if (!this.loopWinPieceNames.length) return null;
-    const backup = this.counterspellsWeCanCast().length;
-    const castThisTurn = this.spellNamesCastThisTurn();
-    return {
-      spells: this.loopWinPieceNames.filter(
-        (name) =>
-          castThisTurn.includes(name) ||
-          this.loopSpellsCastDuringWin.includes(name),
-      ),
-      perms: this.loopWinPieceNames,
-      abilities: this.loopWinPieceNames.slice(0, 1),
-      backup,
-      protect: this.protectionSpellWeCanCast(),
-    };
+    const attempt = this.declaredWinWithPiecesCastThisTurn();
+    return attempt && { ...attempt, protect: this.protectionSpellWeCanCast() };
   }
 
   /** The others' view of how close we are: the creatures on the board, a drain out, Soultrader out, the commander. */

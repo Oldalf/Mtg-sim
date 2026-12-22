@@ -87,11 +87,11 @@ export function goForTheWin(game: KinnanGame): boolean {
   const needsKinnanToFlip =
     !game.isOnBattlefield(ULVENWALD_ODDITY) &&
     !game.hand.some((card) => card.name === ULVENWALD_ODDITY);
-  game.loopWinPieceNames = [
-    ...LOOP_PIECES,
-    ...(needsKinnanToFlip ? [KINNAN] : []),
-  ];
-  game.saveOpponentsBeforeWin();
+  game.declareWin({
+    spells: [],
+    perms: [...LOOP_PIECES, ...(needsKinnanToFlip ? [KINNAN] : [])],
+    abilities: [DEADEYE_NAVIGATOR, GREAT_OAK_GUARDIAN],
+  });
   game.sayHighlight(
     `endless mana: blink ${GREAT_OAK_GUARDIAN} with ${DEADEYE_NAVIGATOR} (${describeBlinkCost(game)} a round, the creatures untap each time), ${ULVENWALD_ODDITY} gives haste and trample`,
   );

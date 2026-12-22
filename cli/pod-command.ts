@@ -38,6 +38,7 @@ import { runSpiritReturnTests } from '../engine/card-rules/spirit-returns.test';
 import { runCodieCardTests } from '../engine/card-rules/codie-cards.test';
 import { runManaSourceTests } from '../engine/card-rules/mana-sources.test';
 import { runLandAndManaTests } from '../engine/card-rules/lands-and-mana.test';
+import { runComboLineTests } from '../engine/game/combo-line.test';
 import { runTutorsOntoBattlefieldTests } from '../engine/card-rules/tutors-onto-battlefield.test';
 import { runUntapperTests } from '../engine/card-rules/untappers.test';
 import { runGraveyardReturnTests } from '../engine/card-rules/graveyard-returns.test';
@@ -138,6 +139,7 @@ export async function runPodCommand(
     const areCodieCardsRight = runCodieCardTests(decks);
     const areManaSourcesRight = runManaSourceTests(decks);
     const areLandsAndManaRight = runLandAndManaTests(decks);
+    const areComboLinesRight = runComboLineTests(decks);
     const areTutorsRight = runTutorsOntoBattlefieldTests(decks);
     const areUntappersRight = runUntapperTests(decks);
     const areGraveyardReturnsRight = runGraveyardReturnTests(decks);
@@ -158,6 +160,7 @@ export async function runPodCommand(
         isMnemonicBetrayalRight &&
         areOpponentDrawsRight &&
         areLandsAndManaRight &&
+        areComboLinesRight &&
         isImposterMechRight &&
         areAlternativeCostsRight &&
         areCopiesOfEtaliRight &&

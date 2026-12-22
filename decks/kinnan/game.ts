@@ -106,22 +106,11 @@ export class KinnanGame extends CreatureDeckGame {
   // ================================================================ the win and the pod
   /** Did the loop win the game (not combat)? */
   wonWithLoop = false;
-  /** The loop's creatures at the last win attempt: what the opponents may answer (winAttempt). */
-  loopWinPieceNames: string[] = [];
 
   /** The win needs Kinnan and the loop's creatures (removal answers them; a counterspell met those cast this turn) and
    *  their activated abilities (an ability counter). Our backup: the counterspells in hand we could pay for. */
   override winAttempt(): WinAttempt | null {
-    if (!this.loopWinPieceNames.length) return null;
-    const castThisTurn = this.spellNamesCastThisTurn();
-    return {
-      spells: this.loopWinPieceNames.filter((name) =>
-        castThisTurn.includes(name),
-      ),
-      perms: this.loopWinPieceNames,
-      abilities: [DEADEYE_NAVIGATOR, GREAT_OAK_GUARDIAN],
-      backup: this.counterspellsWeCanCast().length,
-    };
+    return this.declaredWinWithPiecesCastThisTurn();
   }
 
   /** The others' view of how close we are: the creatures on the board, and the loop's pieces (a lot when both are

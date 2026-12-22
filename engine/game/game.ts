@@ -622,20 +622,41 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   /** How many of our win attempts the goldfish answers stopped (a --diag measure of the cEDH decks). */
   goldfishWinsStopped = 0;
 
-  /** A loop win we declared, or null: winAttempt() names its pieces, podWinStopped() clears it. */
+  /** A loop win we declared, or null: winAttempt() names its pieces, podWinStopped() clears it. It holds for the
+   *  turn it was declared in (currentDeclaredWin): a line that fell short is not answered at a later win. */
   declaredWin: DeclaredWin | null = null;
+  private declaredWinTurn = 0;
+  currentDeclaredWin(): DeclaredWin | null {
+    return this.declaredWinTurn === this.turn ? this.declaredWin : null;
+  }
   /** We declare a loop win: the opponents' totals are kept (saveOpponentsBeforeWin) and its pieces recorded. The deck
    *  then applies the win. */
   declareWin(win: DeclaredWin): void {
     this.saveOpponentsBeforeWin();
     this.declaredWin = win;
+    this.declaredWinTurn = this.turn;
+  }
+  /** The declared win's attempt, with its pieces cast this turn named as spells too (a counterspell could have met
+   *  them), or null. */
+  declaredWinWithPiecesCastThisTurn(): WinAttempt | null {
+    const win = this.currentDeclaredWin();
+    if (!win) return null;
+    const castThisTurn = this.spellNamesCastThisTurn();
+    return {
+      ...win,
+      spells: win.perms.filter(
+        (name) => castThisTurn.includes(name) || win.spells.includes(name),
+      ),
+      backup: this.counterspellsWeCanCast().length,
+    };
   }
   /** We say we have won (takeTurn() returned true): what could the others answer? null = nothing (the damage is done).
    *  A declared win names its pieces; our backup is the counterspells in hand we could cast. */
   winAttempt(): WinAttempt | null {
-    if (!this.declaredWin) return null;
+    const win = this.currentDeclaredWin();
+    if (!win) return null;
     return {
-      ...this.declaredWin,
+      ...win,
       backup: this.counterspellsWeCanCast().length,
     };
   }

@@ -72,7 +72,7 @@ export const VALUE: Record<string, number> = {
   'The Queen of Dale': 78,
   // protection for our turn: the opponents can't respond (Pontus, 2026-12-10); two colours for Sisay's power
   [TEFERI]: 76,
-  // the Soultrader line (soultrader-line.ts)
+  // the Soultrader line (SOULTRADER_LINE in game.ts)
   'Warren Soultrader': 78,
   'Chatterfang, Squirrel General': 70,
   'Liliana the Faultless': 55,

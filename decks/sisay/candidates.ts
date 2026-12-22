@@ -22,7 +22,6 @@ import {
   VAMPIRIC_TUTOR,
   WARREN_SOULTRADER,
 } from './cards';
-import { isSoultraderWanted } from './soultrader-line';
 import { FORMIDABLE_SPEAKER } from '../../engine/card-rules/untappers';
 import type { SisayGame } from './game';
 import { goForTheLoops, mayHaveLoop } from './loops';
@@ -193,7 +192,7 @@ function permanentScore(game: SisayGame, card: CardDef): number {
   if (
     card.name === FORMIDABLE_SPEAKER &&
     game.hand.length > 1 &&
-    isSoultraderWanted(game) &&
+    game.isSoultraderWanted() &&
     !game.hand.some((other) => other.name === WARREN_SOULTRADER)
   )
     return SPEAKER_FOR_SOULTRADER_SCORE;
