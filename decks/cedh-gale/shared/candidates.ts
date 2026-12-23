@@ -1,7 +1,8 @@
 /** What the cEDH Gale AI may do now, with a score each (higher first): the win line, protection, Gale, the rest. */
 import { Candidate } from '../../../engine/game/game-types';
-import { CardDef } from '../../../engine/cards/cards';
+import { CardDef, Cost } from '../../../engine/cards/cards';
 import { RITUALS } from '../../../engine/cards/card-facts';
+import { playBestLand } from '../../../engine/game/land-play';
 import {
   COMBO_SCORE,
   LIBRARY_EXILERS,
@@ -18,6 +19,8 @@ import {
 } from './cards';
 
 export const COMMANDER_SCORE = 60;
+/** Before every play but the win: the land's mana may pay for the next one. */
+const LAND_DRAWN_SCORE = 95;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
 const TUTOR_SCORE = 35;
 const INSTANT_OR_SORCERY_SCORE = 30;
@@ -33,6 +36,7 @@ export function buildGaleCandidates(
   const candidates: Candidate[] = [
     ...winLines,
     ...withProtectionFirst(game, winLines),
+    ...landDrawnThisTurnCandidates(game),
     ...game.extraCandidates(),
   ];
   const canWinNow = winLines.some((line) =>
@@ -116,6 +120,24 @@ function withProtectionFirst(
       isPaidInItsAction: true,
       action: () => castProtection() && line.action(),
     }));
+}
+
+// ================================================================ a land drawn this turn
+/** The engine plays our land at the start of the main phase: with the land drop still left, a land drawn after that
+ *  (a cantrip, a wheel) is played too. */
+function landDrawnThisTurnCandidates(game: CedhGaleGame): Candidate[] {
+  const canPlayALand =
+    game.landDropsUsed < game.landDropsAllowed() &&
+    game.hand.some((card) => card.land !== null);
+  if (!canPlayALand) return [];
+  return [
+    {
+      score: LAND_DRAWN_SCORE,
+      cost: new Cost(0),
+      isInstantOrSorcery: false,
+      action: () => playBestLand(game),
+    },
+  ];
 }
 
 // ================================================================ Gale and the background

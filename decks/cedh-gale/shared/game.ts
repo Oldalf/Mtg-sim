@@ -67,6 +67,11 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     return this.isOnBattlefield(GALE);
   }
 
+  /** Mana held for an answer never stops a play that costs none (a land, a free rock). */
+  override podReserve(): number {
+    return Math.min(super.podReserve(), this.openMana());
+  }
+
   /** Gale and the background are often not cast early (primers): from gale_earliest_turn, or with a counterspell held
    *  for them; the background only once Gale is out. */
   wantsCommanderOut(commander: CardDef): boolean {
