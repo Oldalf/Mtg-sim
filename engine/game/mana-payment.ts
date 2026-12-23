@@ -281,20 +281,24 @@ function grantedManaKind(
 /** What a land taps for by its own text (see manaSourceKindOf). */
 function landManaKind(game: GameCore, permanent: Permanent): string | null {
   const land = permanent.land!;
-  // "Activate only if you control a Swamp" (Tainted Wood): colourless without one
-  const need = land.colourIf;
+  // "Activate only if you control a Swamp": without one Tainted Wood is colourless, Gloomlake Verge makes {U}
+  const typesNeeded = land.colourIf;
   if (
-    need &&
+    typesNeeded &&
     !game.battlefield.some(
       (otherPermanent) =>
         otherPermanent !== permanent &&
         otherPermanent.land !== null &&
-        (need === 'swamp'
-          ? game.swampTyped(otherPermanent)
-          : (otherPermanent.land as unknown as Record<string, boolean>)[need]),
+        typesNeeded.some((landType) =>
+          landType === 'swamp'
+            ? game.swampTyped(otherPermanent)
+            : (otherPermanent.land as unknown as Record<string, boolean>)[
+                landType
+              ],
+        ),
     )
   )
-    return 'C';
+    return land.colourAlways ?? 'C';
   const landKindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
   if (landKindFromItsRule) return landKindFromItsRule(game, permanent);
   const landMana = land.mana;

@@ -37,6 +37,8 @@ const DAZE = 'Daze';
 const FORCE_OF_NEGATION = 'Force of Negation';
 const SNUFF_OUT = 'Snuff Out';
 const DEADLY_ROLLICK = 'Deadly Rollick';
+/** "If you control a commander, you may cast this spell without paying its mana cost." */
+const FREE_WITH_OUR_COMMANDER = [FIERCE_GUARDIANSHIP, DEADLY_ROLLICK];
 /** Snuff Out's other cost: 4 life (with a Swamp). */
 const SNUFF_OUT_LIFE = 4;
 const GIVER_OF_RUNES = 'Giver of Runes';
@@ -95,7 +97,7 @@ function ownCostOfAnswer(game: Game<unknown>, card: CardDef): Cost {
   );
 }
 
-/** The other cost the answer is cast with now, or null for its own: Fierce Guardianship's with our commander out,
+/** The other cost the answer is cast with now, or null for its own: free with our commander out,
  *  Force of Will's or Snapback's pitch or Daze's Island when its own can't be paid. No mana, but a stax tax (Defense Grid); and not
  *  while a Vexing Bauble would counter a spell cast with no mana. */
 function alternativeCostOfAnswer(
@@ -106,7 +108,7 @@ function alternativeCostOfAnswer(
   if (!CARDS_WITH_OTHER_COST.includes(card.name)) return null;
   const taxOnly = new Cost(game.mayFaceStax ? spellTaxOf(game, card) : 0);
   if (!game.isSpellAllowedByStax(card, taxOnly, true)) return null;
-  if (card.name === FIERCE_GUARDIANSHIP && game.controlsCommander())
+  if (FREE_WITH_OUR_COMMANDER.includes(card.name) && game.controlsCommander())
     return taxOnly;
   if (game.canPay(ownCost, true)) return null;
   if (
@@ -122,13 +124,6 @@ function alternativeCostOfAnswer(
     card.name === SNUFF_OUT &&
     game.battlefield.some((permanent) => game.swampTyped(permanent)) &&
     game.myLife - SNUFF_OUT_LIFE >= game.lifeToKeepWhenPayingLifeForMana()
-  )
-    return taxOnly;
-  // Deadly Rollick: exile a card from hand, if we control our commander
-  if (
-    card.name === DEADLY_ROLLICK &&
-    game.controlsCommander() &&
-    game.leastWantedCardToExile(card)
   )
     return taxOnly;
   return null;
@@ -180,8 +175,6 @@ export function castAnswerFromHand(
   }
   if (card.name === SNUFF_OUT && usesAlternativeCost)
     game.loseLife(SNUFF_OUT_LIFE);
-  if (card.name === DEADLY_ROLLICK && usesAlternativeCost)
-    game.moveCard(game.leastWantedCardToExile(card)!, 'hand', 'exile');
   if (card.name === DAZE && usesAlternativeCost) {
     // the alternative cost: return an Island to hand
     const island = game.islandToReturnForDaze()!;

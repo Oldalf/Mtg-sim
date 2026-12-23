@@ -39,6 +39,20 @@ export function runLandAndManaTests(allDecks: Record<string, Deck>): boolean {
   }
   {
     const game = fiveColourGame();
+    const verge = putOnBattlefield(game, 'Gloomlake Verge');
+    const kindAlone = game.manaSourceKind(verge);
+    const swamp = putOnBattlefield(game, 'Swamp');
+    const kindWithSwamp = game.manaSourceKind(verge);
+    game.battlefield = game.battlefield.filter((other) => other !== swamp);
+    putOnBattlefield(game, 'Island');
+    check(
+      'Gloomlake Verge makes {U} alone, {U} or {B} with a Swamp or an Island',
+      [kindAlone, kindWithSwamp, game.manaSourceKind(verge)],
+      ['U', 'U/B', 'U/B'],
+    );
+  }
+  {
+    const game = fiveColourGame();
     const gorge = C.get('Copperline Gorge');
     for (let i = 0; i < 2; i++) putOnBattlefield(game, 'Forest');
     const withTwoLands = game.entersTapped(gorge);

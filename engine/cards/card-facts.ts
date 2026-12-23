@@ -35,8 +35,11 @@ export interface LandInfo {
   painAmount?: number;
   /** It has a free "{T}: Add {C}." ability (pain lands, Tainted Wood). */
   colourless?: boolean;
-  /** Its coloured mana needs a land with this type or subtype ("Activate only if you control a Swamp": swamp). */
-  colourIf?: string;
+  /** Its (second) coloured ability needs a land with one of these types ("Activate only if you control an Island or a
+   *  Swamp": island, swamp). */
+  colourIf?: string[];
+  /** The colour it makes without such a land (Gloomlake Verge: "{T}: Add {U}."); {C} when not given (Tainted Wood). */
+  colourAlways?: string;
   /** "When this land enters, scry 1." */
   scry?: boolean;
   /** "When this land enters, surveil 1." (Undercity Sewers) */
