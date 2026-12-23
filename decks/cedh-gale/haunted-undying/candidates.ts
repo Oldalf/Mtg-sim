@@ -2,18 +2,21 @@
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { COMMANDER_SCORE } from '../shared/candidates';
-import { BASE_HOLD, DRAW_SPELLS, TUTORS } from '../shared/cards';
+import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
+import { BASE_HOLD, DRAW_SPELLS, GALE, TUTORS } from '../shared/cards';
 import {
   BESEECH_THE_MIRROR,
   HAUNTED_ONE,
   LIM_DULS_VAULT,
   MUDDLE_THE_MIXTURE,
   TIMETWISTER,
+  VEXING_BAUBLE,
   WISHCLAW_TALISMAN,
 } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
 import { oracleLineCandidates } from './oracle-lines';
 
+export const BACKGROUND_SCORE = COMMANDER_SCORE - 5;
 /** Just below a win: a land found this turn is played before anything else. */
 const LAND_SCORE = 97;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 84;
@@ -24,6 +27,7 @@ const TIMETWISTER_SCORE = 45;
 /** Timetwister is cast with at most this many other cards in hand. */
 const MOST_CARDS_TO_SHUFFLE_AWAY = 2;
 
+const DIABOLIC_INTENT = 'Diabolic Intent';
 /** The tutors the shared candidates don't play as tutors. */
 const OWN_TUTORS = [
   'Personal Tutor',
@@ -39,6 +43,7 @@ export const HOLD: ReadonlySet<string> = new Set([
   WISHCLAW_TALISMAN,
   MUDDLE_THE_MIXTURE,
   TIMETWISTER,
+  VEXING_BAUBLE,
 ]);
 /** While we know the top card: nothing that shuffles it away, and the draw spells are played by this file. */
 export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
@@ -52,6 +57,7 @@ export function ownCandidates(game: GaleHauntedUndyingGame): Candidate[] {
   return [
     ...oracleLineCandidates(game),
     ...landDrop(game),
+    ...snapOnOracle(game),
     ...hauntedOne(game),
     ...(knowsTopCard
       ? drawKnownCard(game)
@@ -65,7 +71,7 @@ function hauntedOne(game: GaleHauntedUndyingGame): Candidate[] {
   if (!background || !game.isGaleOut()) return [];
   return [
     {
-      score: COMMANDER_SCORE - 5,
+      score: BACKGROUND_SCORE,
       cost: game.commanderCost(background, game.effectiveCost(background)),
       isInstantOrSorcery: false,
       action: () => game.castPermanent(background, true),
@@ -109,6 +115,30 @@ function drawKnownCard(game: GaleHauntedUndyingGame): Candidate[] {
   }));
 }
 
+/** Oracle's trigger is spent (the win was stopped): Snap returns her to hand, and untaps the lands that paid for it. */
+function snapOnOracle(game: GaleHauntedUndyingGame): Candidate[] {
+  const oracle = game.findPermanent(THASSAS_ORACLE);
+  const [snap] = cardsInHand(game, ['Snap']);
+  if (!oracle || !snap) return [];
+  return [
+    {
+      score: TUTOR_FOR_MISSING_PIECE_SCORE,
+      cost: game.effectiveCost(snap),
+      isInstantOrSorcery: true,
+      action: () => game.castInstantOrSorceryChoosing(snap, oracle),
+    },
+  ];
+}
+
+/** A creature that has done its work: neither Gale nor Oracle. */
+const hasCreatureToSpare = (game: GaleHauntedUndyingGame): boolean =>
+  game
+    .creatures()
+    .some(
+      (creature) =>
+        creature.card.name !== GALE && creature.card.name !== THASSAS_ORACLE,
+    );
+
 function tutors(game: GaleHauntedUndyingGame): Candidate[] {
   const isPieceMissing = game.oracleLinePiecesMissing().length > 0;
   const score = isPieceMissing
@@ -120,6 +150,14 @@ function tutors(game: GaleHauntedUndyingGame): Candidate[] {
     isInstantOrSorcery: true,
     action: () => game.castInstantOrSorcery(card),
   }));
+  for (const intent of cardsInHand(game, [DIABOLIC_INTENT]))
+    if (isPieceMissing && hasCreatureToSpare(game))
+      candidates.push({
+        score,
+        cost: game.effectiveCost(intent),
+        isInstantOrSorcery: true,
+        action: () => game.castInstantOrSorcery(intent),
+      });
   // (cast with the {1} of its ability: alone it would only wait)
   for (const wishclaw of cardsInHand(game, [WISHCLAW_TALISMAN]))
     candidates.push({

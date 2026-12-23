@@ -6,7 +6,9 @@
  * its own card values (card-values.ts).
  */
 import './cards';
+import { devotionToBlue } from '../../../engine/card-rules/library-combo';
 import { CardDef } from '../../../engine/cards/cards';
+import { Answer } from '../../../engine/game/answers';
 import { Candidate } from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
 import {
@@ -18,25 +20,46 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { firstMax } from '../../../engine/util/lists';
-import { BASE_VALUE, DEMONIC_TUTOR } from '../shared/cards';
+import { BASE_VALUE, DEMONIC_TUTOR, TUTORS } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
-import { HOLD, HOLD_WITH_KNOWN_TOP_CARD, ownCandidates } from './candidates';
+import { COMMANDER_SCORE } from '../shared/candidates';
+import {
+  BACKGROUND_SCORE,
+  HOLD,
+  HOLD_WITH_KNOWN_TOP_CARD,
+  ownCandidates,
+} from './candidates';
 import { comboCardValue, ROCK_VALUES } from './card-values';
 import {
+  DEFENSE_GRID,
   HAUNTED_ONE,
   MUDDLE_THE_MIXTURE,
+  PROTECTION_ARTIFACTS,
   SPRINGLEAF_DRUM,
   TIMETWISTER,
+  VEXING_BAUBLE,
 } from './cards';
+import { withProtectionArtifactFirst } from './oracle-lines';
 import { HAUNTED_UNDYING_MULLIGAN } from './mulligan';
 
+const CHROME_MOX = 'Chrome Mox';
+const MOX_DIAMOND = 'Mox Diamond';
+const TUTORS_TO_THE_TOP = [
+  'Vampiric Tutor',
+  'Mystical Tutor',
+  'Imperial Seal',
+  'Personal Tutor',
+];
 /** Oracle and Demonic Consultation together. */
 const MANA_FOR_THE_WIN = 3;
 /** With both pieces and too little mana, a tutor takes one of these: the first is played at once. */
 const MANA_TO_FIND = ['Lotus Petal', 'Underground Sea', 'Command Tower'];
 /** Lim-Dûl's Vault looks five cards further for 1 life each time, down to this much life. */
 const LIFE_KEPT_FROM_VAULT = 20;
+const LIFE_KEPT_FROM_NECROPOTENCE = 18;
+/** The missing pieces and the tutors that find them are worth more (card-values.ts). */
+const VALUE_TOO_GOOD_TO_EXILE = 80;
 const CARDS_IN_A_VAULT_WINDOW = 5;
 
 export class GaleHauntedUndyingGame extends CedhGaleGame {
@@ -45,6 +68,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     ...ROCK_VALUES,
     [HAUNTED_ONE]: 50,
     [SPRINGLEAF_DRUM]: 68,
+    [DEFENSE_GRID]: 72,
   };
 
   override readonly keepRule: MulliganRule = HAUNTED_UNDYING_MULLIGAN;
@@ -52,12 +76,53 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
 
   // ================================================================ the plays
   override candidates(main2: boolean): Candidate[] {
-    this.holdNames = this.knownTopCards > 0 ? HOLD_WITH_KNOWN_TOP_CARD : HOLD;
-    return super.candidates(main2);
+    this.holdNames = this.namesToHoldNow();
+    return withProtectionArtifactFirst(this, super.candidates(main2));
+  }
+
+  private namesToHoldNow(): ReadonlySet<string> {
+    const uselessNow = [
+      ...(this.canSpareACardForChromeMox() ? [] : [CHROME_MOX]),
+      ...(this.hand.some((card) => card.land !== null) ? [] : [MOX_DIAMOND]),
+    ];
+    const held = this.knownTopCards > 0 ? HOLD_WITH_KNOWN_TOP_CARD : HOLD;
+    return uselessNow.length ? new Set([...held, ...uselessNow]) : held;
+  }
+
+  /** Chrome Mox exiles a card with a colour: not a piece of the win or a tutor for one. */
+  private canSpareACardForChromeMox(): boolean {
+    return this.hand.some(
+      (card) =>
+        (card.isBlue || card.cost.black > 0) &&
+        this.cardValue(card) < VALUE_TOO_GOOD_TO_EXILE,
+    );
   }
 
   override extraCandidates(): Candidate[] {
     return ownCandidates(this);
+  }
+
+  /** A ritual is a card of the winning lines: not spent on a rock or a commander alone. */
+  override ritualCandidates(candidates: Candidate[]): Candidate[] {
+    return super.ritualCandidates(
+      candidates.filter(
+        (candidate) =>
+          !candidate.rock &&
+          candidate.score !== COMMANDER_SCORE &&
+          candidate.score !== BACKGROUND_SCORE,
+      ),
+    );
+  }
+
+  /** Necropotence digs for the missing pieces: more cards than the hand holds, the worst are discarded again. */
+  override lifeToPayForNecropotence(fullHand?: number): number {
+    const lifeToFillHand = super.lifeToPayForNecropotence(fullHand);
+    if (!this.oracleLinePiecesMissing().length) return lifeToFillHand;
+    const lifeToSpare = Math.min(
+      this.myLife - LIFE_KEPT_FROM_NECROPOTENCE,
+      this.library.length,
+    );
+    return Math.max(lifeToFillHand, lifeToSpare);
   }
 
   /** The exiler that Oracle, tapped as her trigger waits, pays for (oracle-lines.ts). */
@@ -76,6 +141,29 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     super.respondToOracleTrigger();
   }
 
+  /** Our exiler was countered with Oracle's trigger still waiting: a second one may still answer the trigger. */
+  private isOracleTriggerWaiting = false;
+
+  override podLose(name: string, how: string, answer?: Answer): void {
+    this.isOracleTriggerWaiting = this.libraryExiledForOracle?.exiler === name;
+    super.podLose(name, how, answer);
+  }
+
+  override podWinStopped(): void {
+    super.podWinStopped();
+    const exiler = this.libraryExilerInHand();
+    const canTryAgain =
+      this.isOracleTriggerWaiting &&
+      exiler !== null &&
+      this.pay(this.effectiveCost(exiler), true);
+    this.isOracleTriggerWaiting = false;
+    if (!canTryAgain) return;
+    this.say('a second library exiler in response to the same trigger');
+    this.exilerForOracleTrigger = exiler;
+    super.respondToOracleTrigger();
+    if (devotionToBlue(this) >= this.library.length) this.winTheGame('Oracle');
+  }
+
   /** Oracle is no blocker while she can still win, unless we would die without one. */
   override podDefence(): void {
     const oracle = this.oracleInHand();
@@ -86,6 +174,28 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     this.takeCard(oracle, 'hand');
     super.podDefence();
     this.putCard(oracle, 'hand');
+  }
+
+  /** An opponent is winning: any card may go to stop it. */
+  private isAnsweringAWin = false;
+
+  override podRespond(
+    ...details: Parameters<CedhGaleGame['podRespond']>
+  ): ReturnType<CedhGaleGame['podRespond']> {
+    this.isAnsweringAWin = true;
+    try {
+      return super.podRespond(...details);
+    } finally {
+      this.isAnsweringAWin = false;
+    }
+  }
+
+  /** Force of Will exiles a piece of our win only against an opponent's win. */
+  override blueCardToPitch(pitchSpell: CardDef): CardDef | null {
+    const pitched = super.blueCardToPitch(pitchSpell);
+    const isTooGood =
+      pitched !== null && this.cardValue(pitched) >= VALUE_TOO_GOOD_TO_EXILE;
+    return isTooGood && !this.isAnsweringAWin ? null : pitched;
   }
 
   /** With both pieces in hand the mana is for the win. */
@@ -172,6 +282,20 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     return isHarmful ? 0 : super.galeRecastValue(card);
   }
 
+  /** A tutor from hand shuffles away what a tutor recast before it put on top. */
+  override instantOrSorceryToCastFromGraveyard(
+    spellCastFromHand: CardDef,
+    options: CardDef[],
+  ): CardDef | null {
+    const useful = TUTORS.includes(spellCastFromHand.name)
+      ? options.filter((card) => !TUTORS_TO_THE_TOP.includes(card.name))
+      : options;
+    return super.instantOrSorceryToCastFromGraveyard(
+      spellCastFromHand,
+      this.plannedChoices ? options : useful,
+    );
+  }
+
   // ================================================================ tutors
   /** Demonic Consultation before Tainted Pact (a mana less), and mana when only that is missing. */
   override tutorTarget(
@@ -184,6 +308,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
       return super.tutorTarget(allowed, toTop, spent, rampOk);
     return (
       this.manaToFind(allowed) ??
+      this.baubleToFind(allowed) ??
       super.tutorTarget(
         this.withoutPactBesideConsultation(allowed),
         toTop,
@@ -216,6 +341,22 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
       MANA_TO_FIND.map((name) =>
         findable.find((card) => card.name === name),
       ).find((card) => card !== undefined) ?? null
+    );
+  }
+
+  /** With both pieces and the mana for them: the card that stops the opponents' free counterspells. */
+  private baubleToFind(allowed: (card: CardDef) => boolean): CardDef | null {
+    const isAlreadyProtected = PROTECTION_ARTIFACTS.some(
+      (name) =>
+        this.isOnBattlefield(name) ||
+        this.hand.some((card) => card.name === name),
+    );
+    if (this.oracleLinePiecesMissing().length > 0 || isAlreadyProtected)
+      return null;
+    return (
+      this.library.find(
+        (card) => card.name === VEXING_BAUBLE && allowed(card),
+      ) ?? null
     );
   }
 
