@@ -31,3 +31,11 @@ Don't pay for Rhystic Study, Mystic Remora or Esper Sentinel if the line needs t
 Expect a free counterspell aimed at the exiler. Hold your own, or a second exiler.
 In the Ritual and Entomb lines your library is gone before Oracle arrives. If she is countered then, you lose.
 A card Gale casts from the graveyard is exiled afterwards, so plan each reuse once.
+
+SCHOLAR VARIANT (swap categories Scholar IN and Scholar OUT)
+
+A win without Oracle: endless black mana, then Torment of Hailfire. Not tested in the simulator.
+Start, 4 mana (BBB and 1): Entomb Scholar of the Ages. Cast Persist on her: she returns Persist and Entomb to your hand. Cast Sacrifice, sacrificing her, for seven black mana.
+Cast Entomb for Torment. Cast Persist on Scholar again: she returns Persist and Sacrifice. Each round of Sacrifice and Persist now nets four mana. Culling the Weak instead of Sacrifice nets one.
+When you have enough mana, let Scholar's last trigger return Torment and cast it with a huge X.
+Graveyard hate stops all of it.
