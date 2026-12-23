@@ -1,6 +1,7 @@
 /**
  * Gale + Scion of Halaster, Oracle build (primer: PRIMER.txt). The shared base game (../shared/game.ts) plays the
  * Thassa's Oracle line with Demonic Consultation / Tainted Pact, Laboratory Maniac and Gale's recasts. This deck adds:
+ *   - how it finds its pieces: card values for the cantrips, piles, Lim-Dûl's Vault, transmute (finding-cards.ts),
  *   - Cavern of Souls naming Wizard,
  *   - a second try when the library exiler is answered: the other exiler in hand (spent as backup against an answer:
  *     winAttempt, podBurnCounters),
@@ -8,13 +9,26 @@
  */
 import './cards';
 import { CardDef } from '../../../engine/cards/cards';
-import { WinAttempt } from '../../../engine/game/game-types';
+import { Candidate, WinAttempt } from '../../../engine/game/game-types';
 import { LIBRARY_EXILERS } from '../../../engine/game/oracle-combo-deck';
-import { LABORATORY_MANIAC, TUTORS } from '../shared/cards';
+import { BASE_HOLD, LABORATORY_MANIAC } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
+import { cardThatMakesALine } from '../shared/line-player';
 import { CAVERN_CREATURE_TYPE, CAVERN_OF_SOULS } from './cards';
+import {
+  bestFinder,
+  finderCandidates,
+  findsAMissingPiece,
+  isFinder,
+  MUDDLE_THE_MIXTURE,
+  takePileOfFinders,
+  valueWhileDigging,
+  vaultWindowWithAPiece,
+} from './finding-cards';
 
 const RECAST_EXILER_FOR_MANIAC = 100;
+/** As the shared recast of a tutor for a missing piece. */
+const RECAST_FINDER = 90;
 const TUTOR_DISCARD_VALUE = 75;
 
 export class GaleOracleAlgorithmGame extends CedhGaleGame {
@@ -25,23 +39,40 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       : super.chosenCreatureType(card);
   }
 
-  // ================================================================ tutor choices
-  /** A tutor that can't fetch a missing piece itself (Merchant Scroll: blue instants only) takes the tutor that can
-   *  (Mystical Tutor), not a counterspell. */
+  /** Muddle the Mixture is transmuted or kept as a counterspell (cast on our own turn it counters nothing). */
+  override readonly holdNames: ReadonlySet<string> = new Set([
+    ...BASE_HOLD,
+    MUDDLE_THE_MIXTURE,
+  ]);
+
+  // ================================================================ finding the pieces (finding-cards.ts)
+  override extraCandidates(): Candidate[] {
+    return finderCandidates(this);
+  }
+
+  override cardValue(card: CardDef): number {
+    return valueWhileDigging(this, card) ?? super.cardValue(card);
+  }
+
+  /** A tutor that can't find a missing piece itself (Mystical Tutor without Oracle) takes a tutor that can, unless the
+   *  line being played, or a line within reach, wants another card. */
   override tutorTarget(
     allowed: (card: CardDef) => boolean,
     toTop: boolean,
     spent: string | null = null,
     rampOk = false,
   ): CardDef | null {
+    const candidates = this.library.filter(allowed);
     const missingPieces = this.oracleLinePiecesMissing();
-    const canFetchPiece = this.library.some(
-      (card) => missingPieces.includes(card.name) && allowed(card),
-    );
-    if (!canFetchPiece) {
-      const tutor = this.library.find(
-        (card) => TUTORS.includes(card.name) && allowed(card),
-      );
+    const isTutorNeeded =
+      !this.plannedChoices &&
+      missingPieces.length > 0 &&
+      !candidates.some((card) => missingPieces.includes(card.name));
+    if (isTutorNeeded) {
+      const cardForALine = this.inRollout
+        ? null
+        : cardThatMakesALine(this, candidates);
+      const tutor = cardForALine ?? bestFinder(this, candidates);
       if (tutor) return tutor;
     }
     return super.tutorTarget(allowed, toTop, spent, rampOk);
@@ -49,13 +80,34 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
 
   /** Tutors are worth more than a counterspell in hand: never imprinted or binned before one. */
   override discardValue(card: CardDef): number {
-    return TUTORS.includes(card.name)
-      ? TUTOR_DISCARD_VALUE
-      : super.discardValue(card);
+    return isFinder(card) ? TUTOR_DISCARD_VALUE : super.discardValue(card);
+  }
+
+  override limDulsVaultWindow(): number {
+    return vaultWindowWithAPiece(this);
+  }
+
+  /** The opponent gives us the tutor we like least. */
+  override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const pile = takePileOfFinders(this, 3);
+    return pile
+      ? { searched: pile, toHand: pile[pile.length - 1] }
+      : super.intuitionPile();
+  }
+
+  /** The opponent bins the two tutors we like best. */
+  override giftsUngivenPile(): { searched: CardDef[]; toGraveyard: CardDef[] } {
+    const pile = takePileOfFinders(this, 4);
+    return pile
+      ? { searched: pile, toGraveyard: pile.slice(0, 2) }
+      : super.giftsUngivenPile();
   }
 
   // ================================================================ Gale's recasts
   override galeRecastValue(card: CardDef): number {
+    if (card.name === MUDDLE_THE_MIXTURE) return 0; // (nothing to counter then)
+    if (isFinder(card))
+      return findsAMissingPiece(this, card) ? RECAST_FINDER : 0;
     const isManiacOut = this.isOnBattlefield(LABORATORY_MANIAC);
     if (isManiacOut && LIBRARY_EXILERS.includes(card.name))
       return RECAST_EXILER_FOR_MANIAC;

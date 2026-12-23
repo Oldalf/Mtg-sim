@@ -5,6 +5,7 @@ import { Rng } from '../../../../engine/util/rng';
 import { GALE_CONFIG } from '../../shared/config';
 import { GALE } from '../../shared/cards';
 import { COMMANDER_SCORE } from '../../shared/candidates';
+import { takePileOfFinders } from '../finding-cards';
 import { GaleOracleAlgorithmGame } from '../game';
 import { stubTable } from '../../../../engine/pod/stub-table';
 import * as fs from 'fs';
@@ -128,6 +129,118 @@ export function runGaleOracleAlgorithmTests(): boolean {
       'Answering back spends it',
       [game.podBurnCounters(['Counterspell', 'Counterspell']), game.hand],
       [['Tainted Pact'], []],
+    );
+  }
+  // ---- finding the pieces (finding-cards.ts)
+  const handNames = (game: GaleOracleAlgorithmGame) =>
+    game.hand.map((card) => card.name);
+  {
+    const game = board([], [], [], ['Demonic Tutor', 'Island', 'Island']);
+    game.scry(1);
+    check(
+      'Opt and Preordain keep a tutor on top while a piece is missing',
+      game.library[0].name,
+      'Demonic Tutor',
+    );
+  }
+  {
+    const game = board(
+      [],
+      [],
+      [],
+      [
+        'Island',
+        'Demonic Tutor',
+        'Vampiric Tutor',
+        'Imperial Seal',
+        "Thassa's Oracle",
+        'Demonic Consultation',
+        'Tainted Pact',
+      ],
+    );
+    const { searched, toHand } = game.intuitionPile();
+    check(
+      'Intuition finds three tutors, never the pieces for the graveyard',
+      [searched.map((card) => card.name), toHand?.name],
+      [['Demonic Tutor', 'Vampiric Tutor', 'Imperial Seal'], 'Imperial Seal'],
+    );
+  }
+  {
+    const game = board(
+      ['Demonic Consultation'],
+      [],
+      [],
+      [
+        'Mystical Tutor',
+        'Spellseeker',
+        'Muddle the Mixture',
+        'Grim Tutor',
+        'Vampiric Tutor',
+        'Island',
+      ],
+    );
+    check(
+      'Only Oracle missing: a pile leaves out the tutors that find spells only',
+      takePileOfFinders(game, 4),
+      null,
+    );
+  }
+  {
+    const game = board(
+      ['Demonic Consultation'],
+      [],
+      [],
+      ['Force of Will', 'Muddle the Mixture', "Thassa's Oracle"],
+    );
+    check(
+      'Mystical Tutor without Oracle takes a tutor that finds it',
+      game.tutorTarget((card) => card.isInstant, true)?.name,
+      'Muddle the Mixture',
+    );
+  }
+  {
+    const game = board(
+      ["Thassa's Oracle", 'Tainted Pact'],
+      [],
+      [],
+      ['Vampiric Tutor', 'Force of Will', 'Island'],
+    );
+    check(
+      'Both pieces held: a tutor takes a counterspell, not another tutor',
+      game.tutorTarget(() => true, false)?.name,
+      'Force of Will',
+    );
+  }
+  {
+    const game = board(
+      ['Muddle the Mixture', 'Tainted Pact'],
+      [],
+      ['Island'],
+      ["Thassa's Oracle", 'Island', 'Island'],
+    );
+    const transmute = game.candidates(false).find((line) => line.score === 85);
+    transmute?.action();
+    check(
+      'Muddle the Mixture is transmuted for Oracle, never cast at nothing',
+      [handNames(game), game.graveyard.map((card) => card.name)],
+      [['Tainted Pact', "Thassa's Oracle"], ['Muddle the Mixture']],
+    );
+  }
+  {
+    const library = [
+      ...new Array(12).fill('Island'),
+      "Thassa's Oracle",
+      'Swamp',
+      'Swamp',
+      'Swamp',
+    ];
+    const game = board(["Lim-Dûl's Vault", 'Tainted Pact'], [], [], library);
+    game.myLife = 40;
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      "Lim-Dûl's Vault pays life until it sees the missing piece, and puts it on top",
+      [game.myLife, game.library[0].name, game.library.length],
+      [38, "Thassa's Oracle", 16],
     );
   }
   {
