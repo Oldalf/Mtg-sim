@@ -13,8 +13,10 @@ import type { CedhGaleGame } from './game';
 import { winningLineCandidates } from './line-player';
 import {
   DRAW_SPELLS,
+  GALE,
   LABORATORY_MANIAC,
   PROTECTION_FIRST,
+  SCION_OF_HALASTER,
   TUTORS,
 } from './cards';
 
@@ -141,13 +143,20 @@ function landDrawnThisTurnCandidates(game: CedhGaleGame): Candidate[] {
 }
 
 // ================================================================ Gale and the background
-/** Gale and the background, each when the deck wants it out (wantsCommanderOut). */
+/** Gale and the background are often not cast early (primers): from gale_earliest_turn, or with a counterspell held
+ *  for them; the background only once Gale is out. */
 function addCommanderCandidates(
   game: CedhGaleGame,
   candidates: Candidate[],
 ): void {
+  const isTimeForGale =
+    game.turn >= (game.config.gale_earliest_turn as number) ||
+    game.counterspellsWeCanCast().length > 0;
+  if (!isTimeForGale) return;
   for (const commander of game.command.slice()) {
-    if (!game.wantsCommanderOut(commander)) continue;
+    if (commander.name === SCION_OF_HALASTER && !game.isGaleOut()) continue;
+    if (commander.name !== GALE && commander.name !== SCION_OF_HALASTER)
+      continue;
     candidates.push({
       score: COMMANDER_SCORE,
       cost: game.commanderCost(commander, game.effectiveCost(commander)),
