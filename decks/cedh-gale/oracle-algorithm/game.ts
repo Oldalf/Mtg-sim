@@ -21,7 +21,12 @@ import { BASE_HOLD, GALE, LABORATORY_MANIAC } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
 import { CAVERN_CREATURE_TYPE, CAVERN_OF_SOULS } from './cards';
-import { discardBeforeWinCandidates, HAND_DISCARDS } from './discard-first';
+import {
+  beforeTheWinCandidates,
+  HAND_DISCARDS,
+  shieldATurnAheadCandidates,
+  SHIELDS_OF_THE_WIN,
+} from './before-the-win';
 import {
   AD_NAUSEAM,
   adNauseamCandidates,
@@ -72,6 +77,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     ...FINDERS,
     AD_NAUSEAM,
     ...MOXES_WITH_A_COST,
+    ...SHIELDS_OF_THE_WIN,
   ]);
 
   // ================================================================ finding the pieces (finding-cards.ts)
@@ -81,6 +87,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       ...adNauseamCandidates(this),
       ...finderCandidates(this),
       ...moxCandidates(this),
+      ...shieldATurnAheadCandidates(this),
     ];
   }
 
@@ -303,7 +310,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   // ================================================================ protecting the win
   override candidates(main2: boolean): Candidate[] {
     const candidates = super.candidates(main2);
-    return [...discardBeforeWinCandidates(this, candidates), ...candidates];
+    return [...beforeTheWinCandidates(this, candidates), ...candidates];
   }
 
   /** Thoughtseize and Duress look at the biggest hand: it holds the most answers. */

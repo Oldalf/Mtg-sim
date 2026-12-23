@@ -5,6 +5,7 @@ import { Rng } from '../../../../engine/util/rng';
 import { ORACLE_CONFIG } from '../config';
 import { GALE } from '../../shared/cards';
 import { COMMANDER_SCORE } from '../../shared/candidates';
+import { shieldATurnAheadCandidates } from '../before-the-win';
 import { takePileOfFinders } from '../finding-cards';
 import { GaleOracleAlgorithmGame } from '../game';
 import { keepsHand } from '../../../../engine/game/mulligan';
@@ -298,6 +299,30 @@ export function runGaleOracleAlgorithmTests(): boolean {
       'With three lands the cleanup keeps Dark Ritual for Tainted Pact (four mana with Oracle)',
       handNames(game).includes('Dark Ritual'),
       true,
+    );
+  }
+  {
+    const firstPlay = (hand: string[], battlefield: string[]) => {
+      const game = board(hand, [], battlefield);
+      game.orderedCandidates(false)[0].action();
+      return game.isOnBattlefield('Vexing Bauble');
+    };
+    const pieces = ["Thassa's Oracle", 'Demonic Consultation'];
+    check(
+      'Vexing Bauble comes down just before a win we can pay for after it',
+      firstPlay([...pieces, 'Vexing Bauble'], ['Watery Grave']),
+      true,
+    );
+    const shieldsAhead = (hand: string[]) =>
+      shieldATurnAheadCandidates(board(hand)).length;
+    check(
+      'Vexing Bauble a turn ahead of the win: with both pieces in hand and no mox it would counter',
+      [
+        shieldsAhead([...pieces, 'Vexing Bauble']),
+        shieldsAhead([...pieces, 'Vexing Bauble', 'Mox Diamond']),
+        shieldsAhead(['Opt', 'Vexing Bauble']),
+      ],
+      [1, 0, 0],
     );
   }
   {
