@@ -19,7 +19,7 @@ Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's 
 - Three random line cards, 7 mana: 12% win with no Gale, 33% with Gale, 40% with Haunted One too.
 
 ## Results (pod vs bluefarm, etali, brigid, eco)
-21.1% (2,000 games, noise about 2), average win turn 5.3. An even share is 25%.
+27.9% (2,000 games, noise about 2), average win turn 4.8. An even share is 25%. The table is from before the engine fixes and the extra lands (see More mana).
 
 | Change (1,000 games) | Win rate | Kept |
 |---|---|---|
@@ -32,7 +32,19 @@ Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's 
 | Out 5 creatures and utility; in Archaeomancer, Micromancer, Viscera Seer, Ledger Shredder, Duress | 21.7% | no |
 
 ## Open
-- Only about 30% of games reach a win attempt, and about 30% of those are stopped. Finding pieces is the weak spot, not mana or timing.
+- About 38% of games reach a win attempt, and about 28% of those are stopped. Games are still lost holding the combo and short of mana.
 - The pod's opponents answer the final win, seldom a tutor in the middle of a line. A real table would stop more of the long lines, so the short ones (Ritual + Tutor) are worth more than the numbers say.
 - A tax (Wandering Archaic, Rhystic Study) is paid in the middle of a line, which can break it.
 - Not in the search: Snapcaster Mage, Merchant Scroll, Intuition, Yawgmoth's Will, Relic of Legends, cost reducers.
+
+## More mana (2026-12-23)
+After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
+
+| List | Win rate | Average win turn |
+|---|---|---|
+| lists/before-mana.txt | 24.9% | 5.1 |
+| decklist.txt: six lands, Beseech the Mirror, Wishclaw Talisman in; Merchant Scroll, Dark Confidant, Snapcaster Mage, Windfall, Toxic Deluge, Fact or Fiction, Frantic Search, Thoughtseize out | **27.9%** | 4.8 |
+
+Steps at 1,000 games: two lands 25.8%, four 26.8%, with go_unprotected_turn 2 27.7%, six 28.3%, six and the two tutors 29.8%. The One Ring and Necrodominance: 25.9%, no.
+
+Found by reading lost games: in 300 games, 45 were lost after a turn that ended with Oracle and a library exiler in hand (35 after the fixes, mostly short of mana). Most of the early "finds no pieces" verdict was this.

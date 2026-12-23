@@ -41,6 +41,7 @@ import {
   answerHitsSpell,
   answerWinAttempt,
   castAnswerFromHand,
+  dareWeCastAnswer,
   costOfAnswer,
   counterAbilitiesAgainst,
   getWhatRemovalGives,
@@ -755,7 +756,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   canCastAnswer(card: CardDef): boolean {
     const cost = this.answerCost(card);
     return (
-      this.isSpellAllowedByStax(card, cost, true) && this.canPay(cost, true)
+      this.isSpellAllowedByStax(card, cost, true) &&
+      this.canPay(cost, true) &&
+      dareWeCastAnswer(this, card)
     );
   }
   /** Daze's other cost: an Island we control returns to hand (a tapped one first), or null. */

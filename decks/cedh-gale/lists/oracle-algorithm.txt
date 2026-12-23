@@ -9,7 +9,7 @@ Win
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
 1x Laboratory Maniac
-1x Prologue to Phyresis
+1x Gloomlake Verge
 1x Dimir Signet
 
 Counters
@@ -41,7 +41,7 @@ Stax
 1x Opposition Agent
 1x Orcish Bowmasters
 1x Lim-Dûl's Vault
-1x Snapcaster Mage
+1x Gemstone Caverns
 1x Sensei's Divining Top
 1x Thoughtseize
 
@@ -49,7 +49,7 @@ Draw
 1x Energybending (tla) 2
 1x Gitaxian Probe (plst) NPH-35
 1x Rhystic Study (j22) 114
-1x Dark Confidant
+1x Shipwreck Marsh
 1x Mystic Remora
 1x Brainstorm
 1x Ponder
@@ -69,7 +69,7 @@ Tutor
 1x Imperial Seal
 1x Mystical Tutor
 1x Muddle the Mixture
-1x Merchant Scroll
+1x Tarnished Citadel
 1x Intuition
 1x Gifts Ungiven
 1x Grim Tutor

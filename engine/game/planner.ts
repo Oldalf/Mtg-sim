@@ -5,6 +5,7 @@
  * and plays the next one greedily, and keeps the option whose copy ends best (the deck's positionValue).
  * GameCore's ritualCandidates, orderedCandidates, plan and develop call these.
  */
+import { payCostsDueAtUpkeep } from '../card-rules/tutors-onto-battlefield';
 import { Rng } from '../util/rng';
 import { CardDef, Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
@@ -290,6 +291,8 @@ function rolloutValue(game: GameCore, main2: boolean): number {
   playGoldfishOpponentsTurns(game);
   game.startTurn();
   game.enterStep('upkeep');
+  // (first: paying for something else, Mystic Remora, could leave too little for a pact)
+  payCostsDueAtUpkeep(game);
   game.upkeep();
   game.upkeepTriggersOfTheGame();
   game.enterStep('draw');
@@ -363,7 +366,9 @@ export function developTurn(game: GameCore, main2: boolean): boolean {
       if (
         candidate.score > 0 &&
         game.canPay(candidate.cost, candidate.isInstantOrSorcery) &&
-        (reserve === 0 || game.openMana() - candidate.cost.manaValue >= reserve)
+        (reserve === 0 ||
+          candidate.winsTheGame ||
+          game.openMana() - candidate.cost.manaValue >= reserve)
       )
         afford.push(i);
     });

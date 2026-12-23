@@ -26,7 +26,7 @@ Tutor
 1x Imperial Seal
 1x Mystical Tutor
 1x Personal Tutor
-1x Merchant Scroll
+1x Sunken Hollow
 1x Dark Petition
 1x Intuition
 1x Muddle the Mixture
@@ -42,13 +42,12 @@ Counters
 1x Swan Song
 1x Flusterstorm
 1x Mental Misstep
-1x Thoughtseize
-
+1x Wishclaw Talisman
 Removal
 1x Deadly Rollick
 1x Snuff Out
 1x Cyclonic Rift
-1x Toxic Deluge
+1x Gloomlake Verge
 1x Snap
 
 Draw
@@ -59,19 +58,18 @@ Draw
 1x Opt
 1x Consider
 1x Night's Whisper
-1x Frantic Search
+1x Beseech the Mirror
 1x Necropotence
 1x Rhystic Study
 1x Mystic Remora
-1x Windfall
+1x Tarnished Citadel
 1x Timetwister
-1x Fact or Fiction
-
+1x Shipwreck Marsh
 Creatures
-1x Dark Confidant
+1x Fetid Pools
 1x Orcish Bowmasters
 1x Baral, Chief of Compliance
-1x Snapcaster Mage
+1x Gemstone Caverns
 1x Opposition Agent
 
 Ramp

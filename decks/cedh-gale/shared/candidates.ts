@@ -75,6 +75,7 @@ function maniacLines(game: CedhGaleGame): Candidate[] {
       cost,
       isInstantOrSorcery: false,
       isPaidInItsAction: true,
+      winsTheGame: true,
       action: () => {
         // (a countered Maniac must stop the line: the exiler would then lose us the game)
         if (

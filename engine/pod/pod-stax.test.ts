@@ -6,6 +6,7 @@
  * graveyard.
  * Run: npm run pod -- --test
  */
+import { dareWeCastAnswer } from '../game/pod-answers';
 import { rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
@@ -127,6 +128,30 @@ export function runStaxTests(allDecks: Record<string, Deck>): boolean {
       'Vexing Bauble: no Pact of Negation',
       gale.canCastAnswer(pact),
       false,
+    );
+    gale.spellPaidForInAdvance = lotusPetal;
+    check(
+      'Vexing Bauble: a spell whose mana was paid in advance is fine',
+      gale.isSpellAllowedByStax(lotusPetal, new C.Cost(), true),
+      true,
+    );
+  }
+  {
+    const table = newTable(allDecks);
+    const gale = table.games[GALE];
+    const pact = C.get('Pact of Negation');
+    gale.hand = [pact];
+    const islands = [1, 2, 3, 4].map(() => putOnBattlefield(gale, 'Island'));
+    const isCastWithFourLands = dareWeCastAnswer(gale, pact);
+    putOnBattlefield(gale, 'Island');
+    // (tapped now, untapped by our upkeep)
+    for (const island of islands) island.tapped = true;
+    const isCastWithFiveLands = dareWeCastAnswer(gale, pact);
+    gale.podCast(pact);
+    check(
+      "Pact of Negation off our turn: only when next upkeep's {3}{U}{U} can be paid",
+      [isCastWithFourLands, isCastWithFiveLands, gale.costsDueAtNextUpkeep],
+      [false, true, ['{3}{U}{U}']],
     );
   }
   {

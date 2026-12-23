@@ -7,7 +7,7 @@ export const GALE_CONFIG: Config = {
   win_dead: 3,
   combat_safety: 10,
   gale_earliest_turn: 3,
-  go_unprotected_turn: 4,
+  go_unprotected_turn: 2,
   line_search_positions: 3000,
   line_look_ahead_positions: 400,
 };

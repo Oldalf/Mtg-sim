@@ -130,5 +130,16 @@ export function runHauntedUndyingTests(): boolean {
       [0, 1],
     ],
   );
+  // (a Signet makes both colours at once: paid one after the other, the two spells would get stuck)
+  check(
+    'Oracle + Demonic Consultation are paid together from two lands and a Signet',
+    playTurn(
+      board(
+        ["Thassa's Oracle", 'Demonic Consultation'],
+        ['Swamp', 'Island', 'Dimir Signet'],
+      ),
+    ),
+    true,
+  );
   return allPassed;
 }

@@ -4,6 +4,7 @@
  * step). GameCore's setup, takeTurn, startTurn, beginNewTurn, enterStep and developWin call these; every step calls
  * the game's own methods, so a deck's hooks (upkeep, combat, endStep, ...) run as before.
  */
+import { payCostsDueAtUpkeep } from '../card-rules/tutors-onto-battlefield';
 import type { GameCore, TurnStep } from './game-core';
 import { emptyPool, endCombatForOurCreatures } from './game-types';
 import { DEFAULT_MULLIGAN } from './mulligan';
@@ -72,6 +73,8 @@ export function playTurn(game: GameCore): boolean {
   if (game.extraTurnSource !== null)
     game.say(`an extra turn (${game.extraTurnSource})`);
   game.enterStep('upkeep');
+  // (first: paying for something else, Mystic Remora, could leave too little for a pact)
+  payCostsDueAtUpkeep(game);
   game.upkeep();
   game.upkeepTriggersOfTheGame();
   game.enterStep('draw');

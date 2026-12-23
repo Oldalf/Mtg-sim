@@ -21,4 +21,4 @@ Mulligan for two or three mana sources and a tutor or cantrip, best with a free 
 
 Gale picks his card when you cast the spell, so it must already be in the graveyard. He casts an instant when you cast a sorcery and a sorcery when you cast an instant, and you pay its cost.
 
-If Consultation is countered, Snapcaster Mage or a sorcery with Gale out casts it again.
+If Consultation is countered, a sorcery with Gale out casts it again.

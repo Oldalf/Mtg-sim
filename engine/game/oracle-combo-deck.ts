@@ -189,7 +189,9 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     if (!exiler || !this.hand.includes(exiler)) return;
     const libraryBefore = this.library.slice();
     // (its mana was paid as Oracle was brought in: bringOracleInThenExile)
+    this.spellPaidForInAdvance = exiler;
     this.castInstantOrSorcery(exiler, false, new Cost());
+    this.spellPaidForInAdvance = null;
     // (countered as it was cast: the library stays and the trigger finds it)
     if (this.library.length < libraryBefore.length)
       this.libraryExiledForOracle = {
@@ -290,6 +292,7 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
       isInstantOrSorcery,
       action,
       isPaidInItsAction: true,
+      winsTheGame: true,
     });
   addReanimatedOracleCombo(game, add);
   addMockingbirdOracleCombo(game, add);
@@ -303,6 +306,7 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
       score: COMBO_SCORE,
       cost: oracleCost,
       isInstantOrSorcery: false,
+      winsTheGame: true,
       action: () => {
         game.oracleCameBy = 'cast';
         return game.castPermanent(oracle);
@@ -313,7 +317,7 @@ export function oracleComboCandidates(game: OracleComboDeckGame): Candidate[] {
   if (!exiler) return candidates;
   // (two spells: Oracle first, the exiler in response to its trigger; tried on a copy first)
   add(game.effectiveCost(exiler).plus(oracleCost), true, () =>
-    bringOracleInThenExile(game, exiler, 'cast', () =>
+    bringOracleInThenExile(game, exiler, 'cast', oracleCost, () =>
       game.castPermanent(oracle),
     ),
   );
@@ -352,9 +356,10 @@ function addReanimatedOracleCombo(
   const reanimate = game.reanimateForOracle();
   const exiler = game.libraryExilerInHand();
   if (!reanimate || !exiler) return;
-  const cost = game.effectiveCost(exiler).plus(game.effectiveCost(reanimate));
+  const reanimateCost = game.effectiveCost(reanimate);
+  const cost = game.effectiveCost(exiler).plus(reanimateCost);
   add(cost, true, () =>
-    bringOracleInThenExile(game, exiler, 'reanimate', () =>
+    bringOracleInThenExile(game, exiler, 'reanimate', reanimateCost, () =>
       game.castInstantOrSorcery(reanimate),
     ),
   );
@@ -371,16 +376,33 @@ function addMockingbirdOracleCombo(
   const exiler = game.libraryExilerInHand();
   if (!oracle || !mockingbird || !exiler) return;
   const x = oracle.card.manaValue - 1;
-  const mockingbirdCost = game.effectiveCost(mockingbird);
-  const cost = game
-    .effectiveCost(exiler)
-    .plus(mockingbirdCost.withGeneric(mockingbirdCost.generic + x));
+  const costWithoutX = game.effectiveCost(mockingbird);
+  const mockingbirdCost = costWithoutX.withGeneric(costWithoutX.generic + x);
+  const cost = game.effectiveCost(exiler).plus(mockingbirdCost);
   add(cost, true, () =>
-    bringOracleInThenExile(game, exiler, 'mockingbird', () => {
+    bringOracleInThenExile(game, exiler, 'mockingbird', mockingbirdCost, () => {
       game.mockingbirdCopyTarget = oracle;
       return game.castPermanentWithX(mockingbird, x);
     }),
   );
+}
+
+/** Pays for the exiler, leaving the mana for Oracle: when paying for one after the other gets stuck (a Signet's two
+ *  colours), both are paid at once and Oracle's mana waits in the pool. */
+function payForExilerInAdvance(
+  game: OracleComboDeckGame,
+  exiler: CardDef,
+  costToBringOracleIn: Cost,
+): boolean {
+  const exilerCost = game.effectiveCost(exiler);
+  const copy = game.copyForSearch();
+  if (copy.pay(exilerCost, true) && copy.canPay(costToBringOracleIn, true))
+    return game.pay(exilerCost, true);
+  if (!game.pay(exilerCost.plus(costToBringOracleIn), true)) return false;
+  game.pool.U += costToBringOracleIn.blue;
+  game.pool.B += costToBringOracleIn.black;
+  game.pool.C += costToBringOracleIn.generic;
+  return true;
 }
 
 /** Brings Thassa's Oracle in (cast or Reanimate) with the exiler waiting to be cast in response to its trigger. The
@@ -389,9 +411,10 @@ function bringOracleInThenExile(
   game: OracleComboDeckGame,
   exiler: CardDef,
   cameBy: 'cast' | 'reanimate' | 'mockingbird',
+  costToBringOracleIn: Cost,
   bringOracleIn: () => boolean,
 ): boolean {
-  if (!game.pay(game.effectiveCost(exiler), true)) return false;
+  if (!payForExilerInAdvance(game, exiler, costToBringOracleIn)) return false;
   game.oracleCameBy = cameBy;
   game.exilerForOracleTrigger = exiler;
   try {

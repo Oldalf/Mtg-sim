@@ -20,9 +20,16 @@ import type { GameCore } from './game-core';
 import {
   hasSplitSecond,
   isOurSpellUncounterable,
+  rulesOf,
 } from '../card-rules/card-rules';
 import { spellTaxOf } from './stax-effects';
-import { CardListZone, Permanent, Target, WinAttempt } from './game-types';
+import {
+  CardListZone,
+  emptyPool,
+  Permanent,
+  Target,
+  WinAttempt,
+} from './game-types';
 
 const FORCE_OF_WILL = 'Force of Will';
 const FIERCE_GUARDIANSHIP = 'Fierce Guardianship';
@@ -41,6 +48,9 @@ const SNAPBACK = 'Snapback';
 const DEFLECTING_SWAT = 'Deflecting Swat';
 const REDIRECT_LIGHTNING = 'Redirect Lightning';
 const MISDIRECTION = 'Misdirection';
+const PACT_OF_NEGATION = 'Pact of Negation';
+/** Due at our next upkeep after Pact of Negation: one we can't pay loses the game (GameCore.costsDueAtNextUpkeep). */
+const PACT_OF_NEGATION_UPKEEP_COST = '{3}{U}{U}';
 /** Redirect Lightning's additional cost: 5 life, or {2} when the life can't be spared. */
 const REDIRECT_LIGHTNING_LIFE = 5;
 /** Imp's Mischief costs life equal to the redirected spell's mana value: the removal's is not known here, most cost 2. */
@@ -124,6 +134,29 @@ function alternativeCostOfAnswer(
   return null;
 }
 
+/** Can we pay this at our next upkeep, on top of what is already due then, with what untaps by then? */
+function canPayAtNextUpkeep(game: Game<unknown>, costText: string): boolean {
+  const copy = game.copyForSearch();
+  copy.pool = emptyPool();
+  for (const permanent of copy.battlefield)
+    if (!rulesOf(permanent.card)?.doesNotUntapInOurUntapStep)
+      permanent.tapped = false;
+  const costDue = [...game.costsDueAtNextUpkeep, costText]
+    .map((cost) => Cost.parse(cost))
+    .reduce((total, cost) => total.plus(cost));
+  return copy.canPay(costDue);
+}
+
+/** Pact of Negation is cast on another player's turn only when we can pay for it at our upkeep (else we lose the
+ *  game); on our own turn it protects a win, and the payment never comes. */
+export function dareWeCastAnswer(game: Game<unknown>, card: CardDef): boolean {
+  return (
+    card.name !== PACT_OF_NEGATION ||
+    game.isOurTurn() ||
+    canPayAtNextUpkeep(game, PACT_OF_NEGATION_UPKEEP_COST)
+  );
+}
+
 /** See Game.podCast. */
 export function castAnswerFromHand(
   game: Game<unknown>,
@@ -155,6 +188,8 @@ export function castAnswerFromHand(
     game.takeFromBattlefield(island);
     game.putCard(island.card, 'hand');
   }
+  if (card.name === PACT_OF_NEGATION)
+    game.costsDueAtNextUpkeep.push(PACT_OF_NEGATION_UPKEEP_COST);
   game.moveCard(card, 'hand', 'graveyard');
   game.weCastSpellSpending(card, cost.manaValue);
   const life = game.answer(card)?.pay ?? 0;
@@ -210,7 +245,8 @@ export function answerWinAttempt(
   for (const card of game.hand.slice()) {
     if (out.filter((x) => !x.shield).length >= need) break;
     const answer = game.answer(card);
-    if (!answer || !canAnswerAWin(answer)) continue;
+    if (!answer || !canAnswerAWin(answer) || !dareWeCastAnswer(game, card))
+      continue;
     const isStoppedByVeil =
       (PROTECTIONS[winAttempt.protect ?? '']?.stops === 'blue-black-cards' ||
         owner.areBlueAndBlackAnswersStopped()) &&

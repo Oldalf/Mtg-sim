@@ -215,6 +215,7 @@ export function winningLineCandidates(
       cost: new Cost(),
       isInstantOrSorcery: true,
       isPaidInItsAction: true,
+      winsTheGame: true,
       action: () => playLine(game, moves),
     },
   ];

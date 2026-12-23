@@ -24,8 +24,7 @@ Counters
 1x Counterspell
 1x Daze
 1x Pact of Negation
-1x Dispel
-
+1x City of Brass
 Removal
 1x Snap (woc) 110
 1x Deadly Rollick
@@ -38,8 +37,8 @@ Stax
 1x Valley Floodcaller
 1x Entomb
 1x Reanimate
-1x Snapcaster Mage
-1x Ledger Shredder
+1x Gemstone Caverns
+1x Tarnished Citadel
 1x Toxic Deluge
 
 Draw
@@ -65,7 +64,7 @@ Tutor
 1x Imperial Seal
 1x Mystical Tutor
 1x Muddle the Mixture
-1x Merchant Scroll
+1x Mana Confluence
 1x Intuition
 1x Gifts Ungiven
 1x Lim-Dûl's Vault

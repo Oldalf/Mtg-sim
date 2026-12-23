@@ -119,7 +119,7 @@ export const ANSWERS: Record<string, Answer> = {
   'Spell Pierce': counter('noncreature'),
   Dispel: counter('instant'),
   'Muddle the Mixture': counter('instant-sorcery'),
-  // (the cEDH staples of the interactive goldfish, C4b; Pact's upkeep payment is not modelled, Swan Song's Bird is not
+  // (the cEDH staples of the interactive goldfish, C4b; Pact's upkeep payment: pod-answers.ts, Swan Song's Bird is not
   // made, Swan Song may also counter an artifact here, Mindbreak Trap costs its mana; Force of Negation is free off our turn
   // by exiling a blue card, Snuff Out for 4 life, Deadly Rollick with our commander out: pod-answers.ts)
   'Pact of Negation': counter(),

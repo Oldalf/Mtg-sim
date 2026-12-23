@@ -1,6 +1,6 @@
 Gale, Haunted Reanimator (cEDH, Gale + Haunted One)
 
-Thassa's Oracle with a graveyard package. Reanimation gives the deck extra ways to put Oracle or a big creature into play.
+Thassa's Oracle with a graveyard package. Reanimation gives the deck extra ways to put Oracle into play.
 
 HOW IT WINS
 
@@ -14,10 +14,8 @@ Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consu
 4. Spellseeker alone, Gale and Haunted One out: 5 mana with Springleaf Drum, 6 if Gale attacks instead.
 Cast Spellseeker, find Culling the Weak. Tap Gale, your Wizards get undying. Culling, sacrifice Spellseeker: she comes back and finds Demonic Tutor. Cast Tutor, Gale casts Culling again, sacrificing himself (he comes back too). Tutor finds Consultation. Cast Consultation, Gale casts Tutor again for Oracle. Cast Oracle.
 
-Backup: Entomb and Reanimate on Griselbrand to draw seven or fourteen cards.
-
 HOW TO PLAY
 
 Mulligan for two or three mana sources and a tutor or a combo piece. Gale first, Haunted One only with spare mana. Tap Gale with Springleaf Drum, Energy Tap or an attack. Drum works the turn he arrives.
 
-Save Culling, Diabolic Intent, Entomb and Reanimate for the winning turn unless you are going for Griselbrand.
+Save Culling, Diabolic Intent, Entomb and Reanimate for the winning turn.

@@ -108,6 +108,8 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     // ritual (engine/game/planner.ts ritualCandidatesThatHelp) when its mana makes a better play.
     names: ['Culling the Weak'],
     additionalCost: {
+      // (on the stack first: an undying Archaeomancer sacrificed to it can't return Culling itself)
+      isPaidAfterMana: true,
       canPay: (game, spell) => game.creatureToSacrificeForSpell(spell) !== null,
       pay(game, spell) {
         game.sacrifice(game.creatureToSacrificeForSpell(spell)!);

@@ -43,3 +43,27 @@ Final 15.3%. Finding: mana (rocks, lands) beats counters; 8 counters left (was 1
 
 ## Shared line search (2026-12-23)
 The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Pongify, Geist of Saint Thalia, Nightscape Familiar, Snuff Out, Ledger Shredder; in Entomb, Reanimate, Dark Petition, Personal Tutor, Lim-Dûl's Vault: 17.8 -> 20.1% (1,000 games each). Confirmed at 18.4% over 2,000 games. The list before: `lists/before-line-search.txt`.
+
+## Mill combo (2026-12-23)
+Tried: Mesmeric Orb + Basalt Monolith (code and list on the local branch `cedh-gale-oracle-mill`, not merged: out Prologue to Phyresis, Mind Stone). Tap the Monolith for {C}{C}{C}, pay {3} to untap it, Orb mills us one: the whole library for 5 mana. Then Oracle from hand (7 in all), Reanimate from hand, or with Gale out any castable instant from hand: he casts the milled Reanimate on the milled Oracle.
+
+| Games each | decklist.txt | lists/orb.txt | Combo played |
+|---|---|---|---|
+| 1,000 | 20.0% | 19.0% | 2 (both won) |
+| 2,000 | 18.4% | 17.8% | 5 (all won) |
+
+Verdict: not worth it. It does what Demonic Consultation does for one mana, and every tutor that could find a piece finds Consultation instead.
+
+Also looked at (exact card texts, not simulated; mana for the pieces and first use):
+| Combo | Mana | New slots | Why not |
+|---|---|---|---|
+| Painter's Servant + Grindstone | 6 | 2 | {3} and a tap, so one player a turn; on us it is a dearer Mesmeric Orb line |
+| Duskmantle Guildmage + Mindcrank | 7, and an opponent must then lose life or be milled ({2}{U}{B}: 11) | 2 | each opponent needs a start of their own |
+| Bloodchief Ascension + Mindcrank | 3 | 2 | needs three quest counters first |
+| Isochron Scepter + Dramatic Reversal, then Brain Freeze | 6 | 3 | needs rocks for three mana and Oracle or a draw for the table; Merchant Scroll and Muddle the Mixture find pieces |
+| Helm of Obedience + Leyline of the Void | 9 | 2 | one opponent per turn |
+| Leveler | 5 | 1 | exiles our library, then Oracle: 7 mana |
+
+## More mana (2026-12-23)
+After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
+decklist.txt **22.4%** (in: Gloomlake Verge, Shipwreck Marsh, Gemstone Caverns, Tarnished Citadel; out: Prologue to Phyresis, Dark Confidant, Snapcaster Mage, Merchant Scroll). lists/before-mana.txt 20.6%. Beseech the Mirror and Wishclaw Talisman on top: 22.7%, not taken.

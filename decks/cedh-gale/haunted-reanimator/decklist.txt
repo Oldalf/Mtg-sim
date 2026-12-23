@@ -23,15 +23,13 @@ Counters
 1x Mana Sculpt (sos) 57
 1x Flusterstorm
 1x Pact of Negation
-1x Spell Pierce
-
+1x Shipwreck Marsh
 Removal
 1x Snap (woc) 110
 1x Deadly Rollick
 1x Snuff Out
 1x Cyclonic Rift
-1x Toxic Deluge
-
+1x Beseech the Mirror
 Wizard engine
 1x Spellseeker
 1x Archaeomancer
@@ -39,7 +37,7 @@ Wizard engine
 1x Viscera Seer
 1x Grim Tutor
 1x Scholar of the Ages
-1x Micromancer
+1x Gloomlake Verge
 1x Diabolic Intent
 1x Unearth
 1x Culling the Weak
@@ -52,14 +50,12 @@ Reanimate
 1x Reanimate
 1x Animate Dead
 1x Persist
-1x Careful Study
-1x Griselbrand
-
+1x Fetid Pools
+1x Tarnished Citadel
 Stax and value
 1x Opposition Agent
 1x Orcish Bowmasters
-1x Frantic Search
-
+1x Wishclaw Talisman
 Draw
 1x Gitaxian Probe (plst) NPH-35
 1x Rhystic Study (j22) 114

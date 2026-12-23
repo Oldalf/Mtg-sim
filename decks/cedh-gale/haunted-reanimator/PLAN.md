@@ -33,3 +33,7 @@ Gains are within noise (about +/-2). Hand disruption and cheap counters did not 
 
 ## Shared line search (2026-12-23)
 The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Wizards of Thay, Windrider Wizard, Nightscape Familiar, Glen Elendra Archmage; in Grim Tutor, Diabolic Intent, Energy Tap, Unearth: 16.6 -> 21.5% (1,000 games each). Confirmed at 20.5% over 2,000 games. The list before: `lists/before-line-search.txt`.
+
+## More mana (2026-12-23)
+After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
+decklist.txt **24.9%** (in: Fetid Pools, Gloomlake Verge, Shipwreck Marsh, Tarnished Citadel, Beseech the Mirror, Wishclaw Talisman; out: Careful Study, Micromancer, Spell Pierce, Griselbrand, Toxic Deluge, Frantic Search). The four lands alone 23.8%; lists/before-mana.txt 22.9% (1,000 games).

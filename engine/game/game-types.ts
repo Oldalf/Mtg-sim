@@ -249,6 +249,8 @@ export interface Candidate {
   /** Its `cost` is empty because the action pays as it goes (rituals, then the spell they pay for): moveRockFirst
    *  can't tell whether a rock first still leaves enough, so it never puts one before it. */
   isPaidInItsAction?: boolean;
+  /** It wins the game now: the mana held for an answer (GameCore.podReserve) may pay for it. */
+  winsTheGame?: boolean;
 }
 
 /** One step of a kill line a search found. The game plays it for real (GameCore.playKillStep); a deck's steps may carry

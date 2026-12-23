@@ -53,3 +53,9 @@ Current list, 2,000 pods (bluefarm, etali, brigid; --eco): 422 wins. Doomsday wa
 - With a pile in the library the AI no longer casts cards that shuffle or reorder it (Ponder, Imperial Seal and so on; it did in about 30 of 238 games): 21.1%, unchanged, kept because it is right.
 - Doomsday as a card of the shared line search (probe on a copy, 120 random hands of three line cards, the pile's order chosen freely, so an upper bound). Win this turn with Gale out at 4/5/6/7/8 mana: 7/14/33/50/59% without it, 15/43/58/70/80% with Doomsday in hand too (Grim Tutor instead: 12/23/55/76/89%). Only in the library it adds nothing, so tutors need not look for it. Not built.
 - Caveat: the pile waits a turn cycle. The pod's opponents do not attack a pile on purpose (making us draw, milling us), so a real table stops it more often.
+
+## More mana (2026-12-23)
+After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
+decklist.txt **24.2%** (1,000 games; in: City of Brass, Gemstone Caverns, Tarnished Citadel, Mana Confluence; out: Dispel, Snapcaster Mage, Ledger Shredder, Merchant Scroll). lists/before-mana.txt 23.2% (1,000 games, within noise). Beseech the Mirror and Wishclaw Talisman on top: 24.2% (2,000), not taken.
+
+Next: Doomsday as a card of the line search (../shared/line-search.ts).

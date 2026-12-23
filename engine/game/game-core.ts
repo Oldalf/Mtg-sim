@@ -27,7 +27,6 @@
  *   combat:       canAttack, fogBlocker, evasive, winsWith, onAttack, onCombatDamage (or combat() itself)
  *   setup:        initDeck, mulliganRule, diag (numbers to report per game)
  */
-import { payCostsDueAtUpkeep } from '../card-rules/tutors-onto-battlefield';
 import { leaveTheBattlefieldWithAttachments } from './attachments';
 import { MAX_SPEED, raiseSpeedAsOpponentLosesLife } from './speed';
 import * as C from '../cards/cards';
@@ -2960,7 +2959,6 @@ export abstract class GameCore<S = unknown> {
 
   /** The upkeep triggers the game itself has: rebound, the epic spells' copies, and the initiative (its holder ventures into Undercity). */
   upkeepTriggersOfTheGame(): void {
-    payCostsDueAtUpkeep(this);
     this.castReboundCards();
     removeTimeCounters(this);
     resolveEpicCopies(this);
@@ -3933,8 +3931,14 @@ export abstract class GameCore<S = unknown> {
     if (!this.mayFaceStax) return true;
     if (!isFromHand && isCastingOnlyFromHand(this)) return false;
     if (isTutor(card) && this.isSearchTakenByOpponent()) return false;
-    return cost.manaValue > 0 || !areSpellsWithoutManaCountered(this);
+    return (
+      cost.manaValue > 0 ||
+      card === this.spellPaidForInAdvance ||
+      !areSpellsWithoutManaCountered(this)
+    );
   }
+  /** A spell cast for {0} now because its mana was already paid (Thassa's Oracle's library exiler). */
+  spellPaidForInAdvance: CardDef | null = null;
   /** Would an opponent's Opposition Agent take what we find in our library now? */
   isSearchTakenByOpponent(): boolean {
     return this.mayFaceStax && opponentTakingOurSearches(this) !== null;
