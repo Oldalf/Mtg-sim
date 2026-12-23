@@ -68,3 +68,4 @@ The last three card steps are each within the noise; the whole is not.
 - No gain (1,000 games): Vexing Bauble (35.4 / 30.1%), Bauble and Defense Grid (34.9 / 30.0%), both against 36.0 / 29.9%; go_unprotected_turn 3 (42.4 / 34.1% against 42.3 / 34.2%).
 - Energy Tap stays; it was not tested on its own.
 - Open: in pod B 38% of the win attempts are still stopped, mostly by free counterspells on the exiler. The line search does not know transmute, Beseech, Wishclaw or Lim-Dûl's Vault. Exotic Orchard makes any colour in the engine (a simplification).
+- Engine bug, not fixed here (every deck has it): a fetched land enters untapped even when it should be tapped (Undercity Sewers, Sunken Hollow; `crackFetchLand` in `engine/game/land-play.ts`). With a trial fix this list won 43.2 / 34.5%, without it 43.3 / 34.1% (same 1,000 seeds).
