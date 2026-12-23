@@ -59,6 +59,9 @@ function wordsOfLine(position: Partial<LineState>): string[] | null {
     life: 40,
     hand: [],
     graveyard: [],
+    instantOrSorceryCostChange: 0,
+    otherSpellCostChange: 0,
+    isCastingOnlyFromHand: false,
     library: ['Tainted Pact', 'Gitaxian Probe', "Night's Whisper"],
     command: [],
     creatures: [

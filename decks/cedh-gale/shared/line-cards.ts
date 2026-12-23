@@ -45,6 +45,9 @@ export const LINE_CARDS = {
   'Personal Tutor': card('sorcery', 0, 1, 0),
   Reanimate: card('sorcery', 0, 0, 1),
   Unearth: card('sorcery', 0, 0, 1),
+  /** (an Aura: Gale's trigger doesn't see it) */
+  'Animate Dead': card('enchantment', 1, 0, 1),
+  Persist: card('sorcery', 1, 0, 1),
   'Gitaxian Probe': card('sorcery', 0, 0, 0),
   Ponder: card('sorcery', 0, 1, 0),
   Preordain: card('sorcery', 0, 1, 0),
@@ -109,6 +112,11 @@ export interface LineState {
   landsThatTapGaleLeft: number;
   /** All the cards in our graveyard (Cabal Ritual's threshold), counted at the start. */
   graveyardSizeAtStart: number;
+  /** Generic mana our instants and sorceries cost more (Tax Collector) or less (Baral), and our other spells. */
+  instantOrSorceryCostChange: number;
+  otherSpellCostChange: number;
+  /** An opponent's Drannith Magistrate: no commander, and Gale recasts nothing. */
+  isCastingOnlyFromHand: boolean;
   isLibraryExiled: boolean;
   /** The card a tutor put on top of the library, for a spell that draws. */
   topOfLibrary: LineCardName | null;

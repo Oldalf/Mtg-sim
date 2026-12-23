@@ -135,16 +135,22 @@ const choosing = (choice: LineChoice, outcomes: Outcome[]): Outcome[] =>
 
 // ================================================================ mana
 /** The mana left after paying, or null. Generic takes what is least useful first: colourless, black, blue, either. */
-function manaAfterPaying(mana: LineMana, name: LineCardName): LineMana | null {
+function manaAfterPaying(
+  state: LineState,
+  name: LineCardName,
+): LineMana | null {
   const cost = cardOf(name);
-  const left = { ...mana };
+  const left = { ...state.mana };
   const blueFromEither = Math.max(0, cost.blue - left.blue);
   const blackFromEither = Math.max(0, cost.black - left.black);
   left.blue -= cost.blue - blueFromEither;
   left.black -= cost.black - blackFromEither;
   left.either -= blueFromEither + blackFromEither;
   if (left.either < 0) return null;
-  let genericLeft = cost.generic;
+  const costChange = isInstantOrSorcery(name)
+    ? state.instantOrSorceryCostChange
+    : state.otherSpellCostChange;
+  let genericLeft = Math.max(0, cost.generic + costChange);
   for (const kind of ['colourless', 'black', 'blue', 'either'] as const) {
     const paid = Math.min(genericLeft, left[kind]);
     left[kind] -= paid;
@@ -210,6 +216,12 @@ function dies(state: LineState, creature: LineCreature): Outcome[] {
     return enter(
       after,
       arrivingCreature(creature.name, { hasPlusOneCounter: true }),
+    );
+  // (it may be Baral: the spells after it cost their full price)
+  if (creature.name === 'Another creature')
+    after.instantOrSorceryCostChange = Math.max(
+      0,
+      after.instantOrSorceryCostChange,
     );
   // (a token is gone, Gale goes back to the command zone with its tax)
   if (creature.isToken || creature.name === GALE) return noChoice(after);
@@ -412,7 +424,8 @@ function reanimate(
   const targets = differentCards(state.graveyard).filter(
     (name) =>
       stateAtCast.graveyard.includes(name) &&
-      (name === ORACLE || name === SPELLSEEKER) &&
+      // (Persist's -1/-1 counter kills Spellseeker)
+      (name === ORACLE || (name === SPELLSEEKER && spell !== 'Persist')) &&
       (spell === 'Unearth'
         ? manaValueOf(name) <= UNEARTH_MANA_VALUE
         : manaValueOf(name) < state.life),
@@ -439,7 +452,7 @@ interface PaidSpell extends Outcome {
 
 /** Pays for a spell: one outcome per creature to sacrifice (and per choice of its trigger as it comes back). */
 function payFor(state: LineState, name: LineCardName): PaidSpell[] {
-  const mana = manaAfterPaying(state.mana, name);
+  const mana = manaAfterPaying(state, name);
   const life = state.life - (LIFE_PAID[name] ?? 0);
   if (!mana || life <= 0) return [];
   const paid: LineState = { ...state, mana, life };
@@ -524,6 +537,7 @@ function resolveSpell(
         }));
     case 'Reanimate':
     case 'Unearth':
+    case 'Persist':
       return reanimate(state, name, stateAtCast);
     case 'Saw in Half':
       return sawInHalf(state, stateAtCast);
@@ -563,7 +577,10 @@ function sawInHalf(state: LineState, stateAtCast: LineState): Outcome[] {
 
 /** Gale's trigger for a spell cast from hand: nothing, or a card of the other type cast from the graveyard. */
 function galeRecasts(state: LineState, castName: LineCardName): Outcome[] {
-  if (!state.creatures.some((creature) => creature.name === GALE))
+  if (
+    state.isCastingOnlyFromHand ||
+    !state.creatures.some((creature) => creature.name === GALE)
+  )
     return noChoice(state);
   const otherType = cardOf(castName).type === 'instant' ? 'sorcery' : 'instant';
   const recasts = differentCards(state.graveyard)
@@ -585,8 +602,12 @@ function galeRecasts(state: LineState, castName: LineCardName): Outcome[] {
 function castFromHand(state: LineState, name: LineCardName): Outcome[] {
   const onTheStack = { ...state, hand: withoutOne(state.hand, name) };
   if (name === LOTUS_PETAL) return noChoice(addMana(onTheStack, 'either', 1));
+  if (name === 'Animate Dead') {
+    const mana = manaAfterPaying(state, name);
+    return mana ? reanimate({ ...onTheStack, mana }, name, state) : [];
+  }
   if (!isInstantOrSorcery(name)) {
-    const mana = manaAfterPaying(state.mana, name);
+    const mana = manaAfterPaying(state, name);
     return mana ? enter({ ...onTheStack, mana }, arrivingCreature(name)) : [];
   }
   return payFor(onTheStack, name).flatMap((paid) => {
@@ -608,7 +629,7 @@ function castFromHand(state: LineState, name: LineCardName): Outcome[] {
 
 /** Gale (sick: he can't attack this turn) or Haunted One from the command zone. */
 function castFromCommandZone(state: LineState, name: LineCardName): Outcome[] {
-  const mana = manaAfterPaying(state.mana, name);
+  const mana = manaAfterPaying(state, name);
   if (!mana) return [];
   const command = withoutOne(state.command, name);
   if (name === HAUNTED_ONE)
@@ -675,7 +696,7 @@ function movesFrom(state: LineState): MoveOutcome[] {
   return [
     ...tapGaleMoves(state),
     ...tapLandMoves(state),
-    ...state.command.flatMap((name) =>
+    ...(state.isCastingOnlyFromHand ? [] : state.command).flatMap((name) =>
       asMoves(name, castFromCommandZone(state, name)),
     ),
     ...differentCards(state.hand).flatMap((name) =>
@@ -715,6 +736,9 @@ export function lineStateKey(state: LineState): string {
     state.landsThatTapGaleLeft,
     +state.isLibraryExiled,
     state.topOfLibrary,
+    state.instantOrSorceryCostChange,
+    state.otherSpellCostChange,
+    +state.isCastingOnlyFromHand,
     ...(state.pile ? pileKey(state, state.pile) : []),
   ].join('|');
 }

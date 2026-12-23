@@ -13,10 +13,7 @@ import './cards';
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate, Permanent } from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
-import {
-  REANIMATE,
-  THASSAS_ORACLE,
-} from '../../../engine/game/oracle-combo-deck';
+import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
 import { firstMax, firstMin } from '../../../engine/util/lists';
 import { BASE_HOLD, BASE_VALUE } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
@@ -26,29 +23,41 @@ import {
   BARAL,
   BRAIN_FREEZE,
   CULLING_THE_WEAK,
+  DEFENSE_GRID,
   GRISELBRAND,
   HAUNTED_ONE,
   REANIMATION_SPELLS,
   REANIMATION_TARGETS,
+  SORCERIES_THAT_BRING_ORACLE_BACK,
+  SPELLS_THAT_BRING_ORACLE_BACK,
   SAW_IN_HALF,
   SPRINGLEAF_DRUM,
 } from './card-names';
 import { buildHauntedOneCandidates } from './candidates';
+import { spellValueInHand } from './hand-values';
 import { HAUNTED_ONE_MULLIGAN } from './mulligan';
+import { takePileFromLibrary } from './search-piles';
 
+const MOX_DIAMOND = 'Mox Diamond';
 const TOXIC_DELUGE = 'Toxic Deluge';
 const GALE_NAME = 'Gale, Waterdeep Prodigy';
+const LIFE_KEPT_FROM_THE_VAULT = 10;
 /** Tutors that put the card in hand (the loop fetches Brain Freeze with them). */
 const TUTORS_TO_HAND = ['Demonic Tutor'];
 /** Griselbrand costs 7 life to draw from: reanimate him only with at least this much life left. */
 const LIFE_NEEDED_FOR_GRISELBRAND = 20;
 
+/** The planner counts a noncreature card the same in hand and on the battlefield (DRAW_ENGINE_BONUS): what the Grid
+ *  is worth once out, as the opponents' counterspells then cost {3} more on our turn. */
+const DEFENSE_GRID_BONUS = 40;
 const RETURN_SAW_VALUE = 1000;
 const RETURN_CULLING_VALUE = 900;
 const RETURN_BRAIN_FREEZE_VALUE = 800;
 const TOKEN_SACRIFICE_VALUE = -100;
 const UNDYING_SACRIFICE_VALUE = -50;
 const ONLY_ARCHAEOMANCER_VALUE = 1000;
+const ORACLE_FOR_THE_WIN_VALUE = 1000;
+const TUTORED_CARD_ON_TOP_VALUE = 1000;
 
 export class GaleHauntedReanimatorGame extends CedhGaleGame {
   override readonly values: Record<string, number> = {
@@ -57,6 +66,7 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
     [SPRINGLEAF_DRUM]: 68,
     [BARAL]: 60,
     'Wizards of Thay': 55,
+    [DEFENSE_GRID]: 75,
     [ARCHAEOMANCER]: 45,
   };
   override readonly holdNames: ReadonlySet<string> = new Set([
@@ -74,6 +84,59 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   override extraCandidates(): Candidate[] {
     return buildHauntedOneCandidates(this);
+  }
+
+  // ================================================================ the cards in hand
+  /** The planner's score keeps the plain values: with ours it would rather hold a tutor than cast it. */
+  private isScoringPosition = false;
+
+  override positionValue(): number {
+    this.isScoringPosition = true;
+    try {
+      const defenseGridBonus = this.isOnBattlefield(DEFENSE_GRID)
+        ? DEFENSE_GRID_BONUS
+        : 0;
+      return super.positionValue() + defenseGridBonus;
+    } finally {
+      this.isScoringPosition = false;
+    }
+  }
+
+  override cardValue(card: CardDef): number {
+    const plainValue = super.cardValue(card);
+    if (this.isScoringPosition) return plainValue;
+    if (this.isCardATutorPutOnTop(card)) return TUTORED_CARD_ON_TOP_VALUE;
+    return spellValueInHand(this, card) ?? plainValue;
+  }
+
+  /** Mox Diamond without a land to discard is lost: it waits. */
+  override battlefieldValue(card: CardDef): number {
+    const isLostWithoutLand =
+      card.name === MOX_DIAMOND &&
+      this.hand.includes(card) &&
+      !this.hand.some((other) => other.land !== null);
+    return isLostWithoutLand ? 0 : super.battlefieldValue(card);
+  }
+
+  /** The card a tutor put on top of the library: a scry before we draw it must keep it there. */
+  private cardTutoredToTop: CardDef | null = null;
+
+  private isCardATutorPutOnTop(card: CardDef): boolean {
+    return (
+      card === this.cardTutoredToTop &&
+      !this.hand.includes(card) &&
+      !this.graveyard.includes(card)
+    );
+  }
+
+  /** Thassa's Oracle blocks only when we would die: she wins the game otherwise. */
+  override podDefence(): void {
+    const oracles = this.hand.filter((card) => card.name === THASSAS_ORACLE);
+    this.hand = this.hand.filter((card) => card.name !== THASSAS_ORACLE);
+    super.podDefence();
+    this.hand.push(...oracles);
+    if (oracles.length && this.biggestAttackNextTurn() >= this.myLife)
+      super.podDefence();
   }
 
   // ================================================================ the board
@@ -166,7 +229,40 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
       );
       if (brainFreeze) return brainFreeze;
     }
-    return super.tutorTarget(allowed, toTop, spent, rampOk);
+    const found = super.tutorTarget(allowed, toTop, spent, rampOk);
+    if (toTop) this.cardTutoredToTop = found;
+    return found;
+  }
+
+  /** Intuition: the opponent gives us the card we want least. */
+  override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const searched = takePileFromLibrary(this, 3);
+    const toHand = searched.length
+      ? firstMin(searched, (card) => this.cardValue(card))
+      : null;
+    return { searched, toHand };
+  }
+
+  /** Gifts Ungiven: the opponent bins the two cards we want most. */
+  override giftsUngivenPile(): {
+    searched: CardDef[];
+    toGraveyard: CardDef[];
+  } {
+    const searched = takePileFromLibrary(this, 4).sort(
+      (first, second) => this.cardValue(second) - this.cardValue(first),
+    );
+    return { searched, toGraveyard: searched.slice(0, 2) };
+  }
+
+  /** Lim-Dûl's Vault: we stop at the first five cards with a piece we miss (looking further costs 1 life each). */
+  override limDulsVaultWindow(): number {
+    const missingPieces = this.oracleLinePiecesMissing();
+    const position = this.library.findIndex((card) =>
+      missingPieces.includes(card.name),
+    );
+    const window = Math.floor(Math.max(0, position) / 5);
+    const lastWindow = Math.max(0, this.myLife - LIFE_KEPT_FROM_THE_VAULT - 1);
+    return Math.min(window, lastWindow);
   }
 
   isTutorForBrainFreeze(card: CardDef): boolean {
@@ -192,19 +288,33 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   /** Reanimation targets: the creatures that return spells or tutor when they enter; Oracle only for the combo. */
   override reanimationValue(card: CardDef): number {
-    if (card.name === THASSAS_ORACLE) return 0;
+    if (card.name === THASSAS_ORACLE)
+      return this.exilerForOracleTrigger ? ORACLE_FOR_THE_WIN_VALUE : 0;
     if (card.name === GRISELBRAND)
       return this.myLife >= LIFE_NEEDED_FOR_GRISELBRAND ? 55 : 0;
     const rank = REANIMATION_TARGETS.indexOf(card.name);
     return rank >= 0 ? 80 - rank * 5 : 20;
   }
 
-  /** Entomb: Thassa's Oracle when Reanimate can bring it back for the win, else the best creature to reanimate. */
+  /** The sorceries that stand in for casting Thassa's Oracle (Animate Dead does so in the shared line search). */
+  override reanimateForOracle(): CardDef | null {
+    if (!this.graveyard.some((card) => card.name === THASSAS_ORACLE))
+      return null;
+    for (const name of SORCERIES_THAT_BRING_ORACLE_BACK) {
+      const sorcery = this.hand.find((card) => card.name === name);
+      if (sorcery) return sorcery;
+    }
+    return null;
+  }
+
+  /** Entomb: Thassa's Oracle when a spell can bring it back for the win, else the best creature to reanimate. */
   override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
     if (this.plannedChoices) return super.cardToPutInGraveyard(candidates);
     const oracle = candidates.find((card) => card.name === THASSAS_ORACLE);
-    const hasReanimate = this.hand.some((card) => card.name === REANIMATE);
-    if (oracle && hasReanimate && !this.oracleInHand()) return oracle;
+    const canBringOracleBack = this.hand.some((card) =>
+      SPELLS_THAT_BRING_ORACLE_BACK.includes(card.name),
+    );
+    if (oracle && canBringOracleBack && !this.oracleInHand()) return oracle;
     return firstMax(candidates, (card) => this.reanimationValue(card));
   }
 }

@@ -244,7 +244,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     const findable = this.library.filter(allowed);
     const canChoose =
       !this.plannedChoices &&
-      (this.inRollout || !cardThatMakesALine(this, findable));
+      (this.inRollout || !cardThatMakesALine(this, findable, toTop));
     const lands = findable.filter((card) => card.land !== null);
     if (canChoose && this.isStuckOnLands() && lands.length)
       return this.chooseLandToFetch(lands, !toTop);
@@ -312,7 +312,8 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     return !stopsAnotherSpell;
   }
 
-  /** Lim-Dûl's Vault: pays life for the first five cards with a piece we miss, else a tutor. */
+  /** Lim-Dûl's Vault: pays life until five cards with a piece we miss (else a counterspell) come by, or no life is
+   *  left for it. */
   override limDulsVaultWindow(): number {
     const windowCount = Math.min(
       Math.floor(this.library.length / VAULT_WINDOW_SIZE),
@@ -325,7 +326,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
       const window = this.library.slice(start, start + VAULT_WINDOW_SIZE);
       if (window.some((card) => wanted.includes(card.name))) return i;
     }
-    return 0;
+    return Math.max(0, windowCount - 1);
   }
 
   /** Intuition for three cards that each win with what we hold; the opponent gives us the slowest, Doomsday (its pile

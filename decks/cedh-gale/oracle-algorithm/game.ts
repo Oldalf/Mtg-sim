@@ -245,7 +245,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     if (isTutorNeeded) {
       const cardForALine = this.inRollout
         ? null
-        : cardThatMakesALine(this, candidates);
+        : cardThatMakesALine(this, candidates, toTop);
       const tutor = cardForALine ?? bestFinder(this, candidates);
       if (tutor) return tutor;
     }

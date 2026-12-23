@@ -46,6 +46,8 @@ const RECAST_DRAW_SPELL = 50;
 /** The planner's score for a position that wins next turn (a card on the battlefield is worth 20 to 40). */
 const LINE_NEXT_TURN_VALUE = 150;
 const LIFE_KEPT_FROM_SHOCK_LANDS = 10;
+/** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
+const MOST_PAID_TO_STOP_A_DRAW = 2;
 /** Above any other reason to play a land. */
 const LAND_FOR_A_LINE_BIAS = 50;
 
@@ -112,6 +114,16 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     return !this.inRollout && isLandForALine(this, land)
       ? bias + LAND_FOR_A_LINE_BIAS
       : bias;
+  }
+
+  /** The mana of a winning turn is for the line and the counterspells behind it: a line that pays for Rhystic Study
+   *  on the way falls short. */
+  override wantsToPayOpponentsTax(amount: number): boolean {
+    const isWinning =
+      this.winCommittedOnTurn === this.turn ||
+      this.exilerForOracleTrigger !== null ||
+      this.spellPaidForInAdvance !== null;
+    return !isWinning && amount <= MOST_PAID_TO_STOP_A_DRAW;
   }
 
   isWaitingToAttackWithGale(main2: boolean): boolean {
@@ -240,7 +252,9 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     const candidates = this.library.filter(allowed);
     const planned = this.takePlannedCard('find', candidates);
     if (planned) return planned;
-    const winner = this.inRollout ? null : cardThatMakesALine(this, candidates);
+    const winner = this.inRollout
+      ? null
+      : cardThatMakesALine(this, candidates, toTop);
     if (winner) return winner;
     const findable = (names: string[]) =>
       names
