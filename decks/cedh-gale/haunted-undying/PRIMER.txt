@@ -16,6 +16,14 @@ Cast Spellseeker, find Culling the Weak. Tap Gale, your Wizards get undying. Cul
 
 4. Entomb + Reanimate + Demonic Consultation: BBB, no commanders. Entomb Oracle, Consultation, Reanimate Oracle.
 
+5. The plain win: Oracle, then Consultation or Tainted Pact with her trigger waiting. 3 mana with Consultation. Most games are won this way.
+
+6. Beseech the Mirror with a spare artifact or enchantment to sacrifice, and an exiler in hand: Beseech casts Oracle for free.
+
+CHEAP TUTORS
+
+Shred Memory and Muddle the Mixture (transmute) find Oracle, Tainted Pact or Demonic Tutor. Dizzy Spell (transmute) finds Consultation, Vampiric Tutor or Dark Ritual. Step Through (wizardcycling, two mana) finds Oracle or Spellseeker. Opponents cannot counter these with normal counterspells. Solve the Equation finds an exiler or another tutor.
+
 WAYS TO TAP GALE
 
 Attacking, Springleaf Drum, Energy Tap (one blue for three mana), Holdout Settlement and Survivors' Encampment. The lands cost no slot.
@@ -23,5 +31,7 @@ Attacking, Springleaf Drum, Energy Tap (one blue for three mana), Holdout Settle
 HOW TO PLAY
 
 Mulligan for two or three mana sources and a tutor or a combo piece. Get Gale out early: in the simulator he nearly triples the chance to win on the spot. Haunted One comes second, and only when you have spare mana. Save Entomb, Culling, Diabolic Intent and Reanimate for the winning turn.
+
+With one combo piece in hand, every tutor takes the other piece. Do not hold mana for answers when you could be looking for the win. Force of Will and Misdirection should exile a spare blue card, never a piece or a tutor.
 
 Watch the order: Demonic Consultation from your hand first exiles nothing until Gale's trigger is done, but once it resolves you must be able to cast Oracle. If Oracle is countered then, you lose.

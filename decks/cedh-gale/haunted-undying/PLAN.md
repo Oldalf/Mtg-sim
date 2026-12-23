@@ -19,7 +19,7 @@ Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's 
 - Three random line cards, 7 mana: 12% win with no Gale, 33% with Gale, 40% with Haunted One too.
 
 ## Results (pod vs bluefarm, etali, brigid, eco)
-27.9% (2,000 games, noise about 2), average win turn 4.8. An even share is 25%. The table is from before the engine fixes and the extra lands (see More mana).
+An even share is 25%. Newest numbers: see Pass 3. This table is from before the engine fixes and the extra lands (see More mana).
 
 | Change (1,000 games) | Win rate | Kept |
 |---|---|---|
@@ -32,7 +32,6 @@ Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's 
 | Out 5 creatures and utility; in Archaeomancer, Micromancer, Viscera Seer, Ledger Shredder, Duress | 21.7% | no |
 
 ## Open
-- About 38% of games reach a win attempt, and about 28% of those are stopped. Games are still lost holding the combo and short of mana.
 - The pod's opponents answer the final win, seldom a tutor in the middle of a line. A real table would stop more of the long lines, so the short ones (Ritual + Tutor) are worth more than the numbers say.
 - A tax (Wandering Archaic, Rhystic Study) is paid in the middle of a line, which can break it.
 - Not in the search: Snapcaster Mage, Merchant Scroll, Intuition, Yawgmoth's Will, Relic of Legends, cost reducers.
@@ -43,8 +42,29 @@ After the engine fixes of the same day (Vexing Bauble no longer counters the lib
 | List | Win rate | Average win turn |
 |---|---|---|
 | lists/before-mana.txt | 24.9% | 5.1 |
-| decklist.txt: six lands, Beseech the Mirror, Wishclaw Talisman in; Merchant Scroll, Dark Confidant, Snapcaster Mage, Windfall, Toxic Deluge, Fact or Fiction, Frantic Search, Thoughtseize out | **27.9%** | 4.8 |
+| lists/before-pass-3.txt: six lands, Beseech the Mirror, Wishclaw Talisman in; Merchant Scroll, Dark Confidant, Snapcaster Mage, Windfall, Toxic Deluge, Fact or Fiction, Frantic Search, Thoughtseize out | **27.9%** | 4.8 |
 
 Steps at 1,000 games: two lands 25.8%, four 26.8%, with go_unprotected_turn 2 27.7%, six 28.3%, six and the two tutors 29.8%. The One Ring and Necrodominance: 25.9%, no.
 
 Found by reading lost games: in 300 games, 45 were lost after a turn that ended with Oracle and a library exiler in hand (35 after the fixes, mostly short of mana). Most of the early "finds no pieces" verdict was this.
+
+## Pass 3 (2026-12-23)
+Pod A: bluefarm, etali, brigid. Pod B: brigid, kefka, sisay. All eco; noise about 2 at 2,000 games, 3 at 1,000.
+
+| Version | Games per pod | Pod A | Pod B |
+|---|---|---|---|
+| Before (lists/before-pass-3.txt, old AI) | 2,000 | 27.9% | 23.1% |
+| New AI, old list | 1,000 | 37.0% | 30.5% |
+| + Step Through, Shred Memory, Solve the Equation for Orcish Bowmasters, Snap, Saw in Half | 1,000 | 39.6% | 32.5% |
+| + Starting Town, Exotic Orchard for Shipwreck Marsh, Fetid Pools | 1,000 | 40.4% | 32.9% |
+| + a tutor with one piece in hand takes the other piece | 1,000 | 41.7% | 33.7% |
+| + Dizzy Spell for Unearth | 2,000 | 40.8% | 34.6% |
+| + Misdirection for Opposition Agent: `decklist.txt` | 2,000 | **41.5%** | **35.0%** |
+
+The last three card steps are each within the noise; the whole is not.
+
+- About 90% of the lost games never reached a win attempt. The biggest cause was misplays: pieces and tutors were valued as junk (pitched, imprinted, put on the bottom), lands drawn mid-turn stayed in hand, Muddle was cast as a blank, Beseech was never bargained, mana was held for answers from turn 5, Gale recast Demonic Consultation and decked us.
+- The other cause was a missing piece with no tutor in hand, so cheap tutors came in for the weakest cards: transmute (Shred Memory finds Oracle, Tainted Pact or Demonic Tutor; Dizzy Spell finds Demonic Consultation) and wizardcycling (Step Through finds Oracle or Spellseeker).
+- No gain (1,000 games): Vexing Bauble (35.4 / 30.1%), Bauble and Defense Grid (34.9 / 30.0%), both against 36.0 / 29.9%; go_unprotected_turn 3 (42.4 / 34.1% against 42.3 / 34.2%).
+- Energy Tap stays; it was not tested on its own.
+- Open: in pod B 38% of the win attempts are still stopped, mostly by free counterspells on the exiler. The line search does not know transmute, Beseech, Wishclaw or Lim-Dûl's Vault. Exotic Orchard makes any colour in the engine (a simplification).
