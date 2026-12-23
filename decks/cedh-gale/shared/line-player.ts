@@ -267,11 +267,10 @@ export function cardThatMakesALine(
   if (!mostPositions) return null;
   const missingPieces = game.oracleLinePiecesMissing();
   const isMissingPiece = (card: CardDef) => missingPieces.includes(card.name);
+  const known = candidates.filter((card) => isLineCard(card.name));
   const lineCards = [
-    ...candidates.filter(isMissingPiece),
-    ...candidates.filter(
-      (card) => isLineCard(card.name) && !isMissingPiece(card),
-    ),
+    ...known.filter(isMissingPiece),
+    ...known.filter((card) => !isMissingPiece(card)),
   ];
   const wins = (state: LineState) =>
     !!rememberedSearch(state, mostPositions)?.length;
