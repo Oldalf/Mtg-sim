@@ -9,6 +9,8 @@ export const ENTOMB = 'Entomb';
 export const SPRINGLEAF_DRUM = 'Springleaf Drum';
 export const BARAL = 'Baral, Chief of Compliance';
 export const SCHOLAR_OF_THE_AGES = 'Scholar of the Ages';
+export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
+export const DEFENSE_GRID = 'Defense Grid';
 export const GRISELBRAND = 'Griselbrand';
 
 /** Spells that bring a creature back from the graveyard (the deck picks which creature: reanimationValue). */
@@ -44,5 +46,6 @@ export const HAUNTED_ONE_KNOWN_CARDS = [
   BARAL,
   SCHOLAR_OF_THE_AGES,
   GRISELBRAND,
+  DEFENSE_GRID,
   ...REANIMATION_SPELLS,
 ];

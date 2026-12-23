@@ -23,6 +23,7 @@ import {
   BARAL,
   BRAIN_FREEZE,
   CULLING_THE_WEAK,
+  DEFENSE_GRID,
   GRISELBRAND,
   HAUNTED_ONE,
   REANIMATION_SPELLS,
@@ -35,14 +36,30 @@ import {
 import { buildHauntedOneCandidates } from './candidates';
 import { spellValueInHand } from './hand-values';
 import { HAUNTED_ONE_MULLIGAN } from './mulligan';
+import { takePileFromLibrary } from './search-piles';
 
+const MOX_DIAMOND = 'Mox Diamond';
 const TOXIC_DELUGE = 'Toxic Deluge';
 const GALE_NAME = 'Gale, Waterdeep Prodigy';
+/** Thassa's Oracle and Demonic Consultation. */
+const ORACLE_LINE_MANA = 3;
+/** They answer a counterspell for one or two mana. */
+const CHEAP_COUNTERSPELLS = [
+  'Swan Song',
+  "An Offer You Can't Refuse",
+  'Flusterstorm',
+  'Mental Misstep',
+  'Mana Sculpt',
+  'Mana Drain',
+];
 /** Tutors that put the card in hand (the loop fetches Brain Freeze with them). */
 const TUTORS_TO_HAND = ['Demonic Tutor'];
 /** Griselbrand costs 7 life to draw from: reanimate him only with at least this much life left. */
 const LIFE_NEEDED_FOR_GRISELBRAND = 20;
 
+/** The planner counts a noncreature card the same in hand and on the battlefield (DRAW_ENGINE_BONUS): what the Grid
+ *  is worth once out, as the opponents' counterspells then cost {3} more on our turn. */
+const DEFENSE_GRID_BONUS = 40;
 const RETURN_SAW_VALUE = 1000;
 const RETURN_CULLING_VALUE = 900;
 const RETURN_BRAIN_FREEZE_VALUE = 800;
@@ -59,6 +76,7 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
     [SPRINGLEAF_DRUM]: 68,
     [BARAL]: 60,
     'Wizards of Thay': 55,
+    [DEFENSE_GRID]: 75,
     [ARCHAEOMANCER]: 45,
   };
   override readonly holdNames: ReadonlySet<string> = new Set([
@@ -85,7 +103,10 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
   override positionValue(): number {
     this.isScoringPosition = true;
     try {
-      return super.positionValue();
+      const defenseGridBonus = this.isOnBattlefield(DEFENSE_GRID)
+        ? DEFENSE_GRID_BONUS
+        : 0;
+      return super.positionValue() + defenseGridBonus;
     } finally {
       this.isScoringPosition = false;
     }
@@ -96,6 +117,15 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
     if (this.isScoringPosition) return plainValue;
     if (this.isCardATutorPutOnTop(card)) return TUTORED_CARD_ON_TOP_VALUE;
     return spellValueInHand(this, card) ?? plainValue;
+  }
+
+  /** Mox Diamond without a land to discard is lost: it waits. */
+  override battlefieldValue(card: CardDef): number {
+    const isLostWithoutLand =
+      card.name === MOX_DIAMOND &&
+      this.hand.includes(card) &&
+      !this.hand.some((other) => other.land !== null);
+    return isLostWithoutLand ? 0 : super.battlefieldValue(card);
   }
 
   /** The card a tutor put on top of the library: a scry before we draw it must keep it there. */
@@ -117,6 +147,37 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
     this.hand.push(...oracles);
     if (oracles.length && this.biggestAttackNextTurn() >= this.myLife)
       super.podDefence();
+  }
+
+  // ================================================================ when to go for the win
+  /** The last turn we held a win back for its protection: never two turns in a row. */
+  private lastTurnWaited = 0;
+
+  /** The shared rule, but a win no counterspell backs waits one turn when the next turn's mana pays for one we hold. */
+  override isWinAllowedNow(): boolean {
+    if (!super.isWinAllowedNow()) return false;
+    const mayWait =
+      this.isPodGame() &&
+      this.turn <= (this.config.wait_for_protection_until_turn as number) &&
+      this.winCommittedOnTurn !== this.turn &&
+      this.lastTurnWaited !== this.turn - 1 &&
+      !this.areOpponentsLockedOutOfSpells() &&
+      !this.isOnBattlefield(DEFENSE_GRID) &&
+      this.counterspellsWeCanCast().length === 0;
+    if (!mayWait || !this.isProtectionPaidForNextTurn()) return true;
+    if (!this.inRollout) this.lastTurnWaited = this.turn;
+    return false;
+  }
+
+  /** Would one more land pay for the win and the cheapest counterspell in hand? */
+  private isProtectionPaidForNextTurn(): boolean {
+    const holdsALand = this.hand.some((card) => card.land !== null);
+    const manaNextTurn = this.openMana() + (holdsALand ? 1 : 0);
+    return this.hand.some(
+      (card) =>
+        CHEAP_COUNTERSPELLS.includes(card.name) &&
+        manaNextTurn >= ORACLE_LINE_MANA + card.manaValue,
+    );
   }
 
   // ================================================================ the board
@@ -212,6 +273,26 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
     const found = super.tutorTarget(allowed, toTop, spent, rampOk);
     if (toTop) this.cardTutoredToTop = found;
     return found;
+  }
+
+  /** Intuition: the opponent gives us the card we want least. */
+  override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const searched = takePileFromLibrary(this, 3);
+    const toHand = searched.length
+      ? firstMin(searched, (card) => this.cardValue(card))
+      : null;
+    return { searched, toHand };
+  }
+
+  /** Gifts Ungiven: the opponent bins the two cards we want most. */
+  override giftsUngivenPile(): {
+    searched: CardDef[];
+    toGraveyard: CardDef[];
+  } {
+    const searched = takePileFromLibrary(this, 4).sort(
+      (first, second) => this.cardValue(second) - this.cardValue(first),
+    );
+    return { searched, toGraveyard: searched.slice(0, 2) };
   }
 
   isTutorForBrainFreeze(card: CardDef): boolean {

@@ -155,6 +155,8 @@ export function runHauntedReanimatorTests(): boolean {
   }
   runLineTests(check);
   runHandTests(check);
+  runBeseechTests(check);
+  runPileTests(check);
   return allPassed;
 }
 
@@ -199,6 +201,46 @@ function runLineTests(check: Check): void {
       [true, false],
     );
   }
+}
+
+/** Beseech the Mirror, bargained: the other piece is cast for free. */
+function runBeseechTests(check: Check): void {
+  const cases = [
+    { inHand: 'Demonic Consultation', found: "Thassa's Oracle" },
+    { inHand: "Thassa's Oracle", found: 'Demonic Consultation' },
+  ];
+  for (const { inHand, found } of cases) {
+    const rocks = ['Arcane Signet', 'Sol Ring'];
+    const game = board(['Beseech the Mirror', inHand], rocks, [], [found]);
+    winLines(game)[0]?.action();
+    check(`Beseech with ${inHand} in hand wins`, game.hasWon(), true);
+  }
+  const game = board(
+    ['Beseech the Mirror', 'Demonic Consultation'],
+    ['Island'],
+    [],
+    ["Thassa's Oracle"],
+  );
+  check('no Beseech line without a bargain', winLines(game).length, 0);
+}
+
+/** Whatever the opponent leaves us of the pile gives the missing piece. */
+function runPileTests(check: Check): void {
+  const game = board(
+    ['Tainted Pact'],
+    [],
+    [],
+    ["Thassa's Oracle", 'Reanimate', 'Unearth', 'Persist', 'Ponder'],
+  );
+  const { toHand } = game.intuitionPile();
+  check(
+    'Intuition for Oracle: she comes, or a spell that brings her back',
+    toHand !== null && toHand.name !== 'Ponder',
+    true,
+  );
+  game.graveyard.push(C.get("Thassa's Oracle"));
+  game.hand.push(toHand!);
+  check('and Oracle is within reach', game.hasOracle(), true);
 }
 
 /** What the tutors find, what the cantrips keep, the late land drop, Oracle kept from blocking. */

@@ -4,6 +4,7 @@ import * as C from '../../../engine/cards/cards';
 import { Candidate, Permanent } from '../../../engine/game/game-types';
 import { COMMANDER_SCORE } from '../shared/candidates';
 import { GALE } from '../shared/cards';
+import { beseechLineCandidates } from './beseech-line';
 import {
   canStartArchaeomancerLoop,
   playArchaeomancerLoop,
@@ -48,6 +49,7 @@ export function buildHauntedOneCandidates(
     ...reanimationCandidates(game),
     ...sawOnUndyingWizardCandidates(game),
     ...archaeomancerLoopCandidates(game),
+    ...beseechLineCandidates(game),
   ];
 }
 
