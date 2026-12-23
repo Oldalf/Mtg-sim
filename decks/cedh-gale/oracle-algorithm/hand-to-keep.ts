@@ -10,6 +10,7 @@ import {
 import { sortDesc } from '../../../engine/util/lists';
 import type { GaleOracleAlgorithmGame } from './game';
 
+const TAINTED_PACT = 'Tainted Pact';
 /** Tutors that put the card into our hand, the cheapest first, with what they cost. */
 const TUTORS_TO_HAND: Record<string, number> = {
   'Demonic Tutor': 2,
@@ -28,6 +29,7 @@ const NET_MANA: Record<string, number> = {
   'Sol Ring': 1,
   'Cabal Ritual': 1,
 };
+/** Thassa's Oracle and Demonic Consultation; Tainted Pact costs one more. */
 const MANA_OF_THE_WIN = 3;
 /** The counterspells that cost nothing on the turn we win come first. */
 const COUNTERSPELLS_TO_KEEP = [
@@ -60,7 +62,8 @@ export function cardsToKeep(
 
   const isOracleHeld = keepFirstOf([THASSAS_ORACLE]);
   const isExilerHeld = keepFirstOf(LIBRARY_EXILERS);
-  let manaNeeded = MANA_OF_THE_WIN;
+  const isPactTheExiler = kept.some((card) => card.name === TAINTED_PACT);
+  let manaNeeded = MANA_OF_THE_WIN + (isPactTheExiler ? 1 : 0);
   for (const isHeld of [isOracleHeld, isExilerHeld])
     if (!isHeld && keepFirstOf(Object.keys(TUTORS_TO_HAND)))
       manaNeeded += TUTORS_TO_HAND[kept[kept.length - 1].name];

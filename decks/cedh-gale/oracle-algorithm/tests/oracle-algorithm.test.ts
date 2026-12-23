@@ -295,6 +295,25 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
+    const game = board([
+      "Thassa's Oracle",
+      'Tainted Pact',
+      'Pact of Negation',
+      'Force of Will',
+      'Mental Misstep',
+      'Fierce Guardianship',
+      'Swan Song',
+      "An Offer You Can't Refuse",
+      'Dark Ritual',
+    ]);
+    game.discardToMaximumHandSize();
+    check(
+      'With three lands the cleanup keeps Dark Ritual for Tainted Pact (four mana with Oracle)',
+      handNames(game).includes('Dark Ritual'),
+      true,
+    );
+  }
+  {
     const missingWith = (hand: string[], library: string[]) =>
       board(
         hand,
