@@ -13,10 +13,7 @@ import './cards';
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate, Permanent } from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
-import {
-  REANIMATE,
-  THASSAS_ORACLE,
-} from '../../../engine/game/oracle-combo-deck';
+import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
 import { firstMax, firstMin } from '../../../engine/util/lists';
 import { BASE_HOLD, BASE_VALUE } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
@@ -30,10 +27,13 @@ import {
   HAUNTED_ONE,
   REANIMATION_SPELLS,
   REANIMATION_TARGETS,
+  SORCERIES_THAT_BRING_ORACLE_BACK,
+  SPELLS_THAT_BRING_ORACLE_BACK,
   SAW_IN_HALF,
   SPRINGLEAF_DRUM,
 } from './card-names';
 import { buildHauntedOneCandidates } from './candidates';
+import { spellValueInHand } from './hand-values';
 import { HAUNTED_ONE_MULLIGAN } from './mulligan';
 
 const TOXIC_DELUGE = 'Toxic Deluge';
@@ -49,6 +49,8 @@ const RETURN_BRAIN_FREEZE_VALUE = 800;
 const TOKEN_SACRIFICE_VALUE = -100;
 const UNDYING_SACRIFICE_VALUE = -50;
 const ONLY_ARCHAEOMANCER_VALUE = 1000;
+const ORACLE_FOR_THE_WIN_VALUE = 1000;
+const TUTORED_CARD_ON_TOP_VALUE = 1000;
 
 export class GaleHauntedReanimatorGame extends CedhGaleGame {
   override readonly values: Record<string, number> = {
@@ -74,6 +76,47 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   override extraCandidates(): Candidate[] {
     return buildHauntedOneCandidates(this);
+  }
+
+  // ================================================================ the cards in hand
+  /** The planner's score keeps the plain values: with ours it would rather hold a tutor than cast it. */
+  private isScoringPosition = false;
+
+  override positionValue(): number {
+    this.isScoringPosition = true;
+    try {
+      return super.positionValue();
+    } finally {
+      this.isScoringPosition = false;
+    }
+  }
+
+  override cardValue(card: CardDef): number {
+    const plainValue = super.cardValue(card);
+    if (this.isScoringPosition) return plainValue;
+    if (this.isCardATutorPutOnTop(card)) return TUTORED_CARD_ON_TOP_VALUE;
+    return spellValueInHand(this, card) ?? plainValue;
+  }
+
+  /** The card a tutor put on top of the library: a scry before we draw it must keep it there. */
+  private cardTutoredToTop: CardDef | null = null;
+
+  private isCardATutorPutOnTop(card: CardDef): boolean {
+    return (
+      card === this.cardTutoredToTop &&
+      !this.hand.includes(card) &&
+      !this.graveyard.includes(card)
+    );
+  }
+
+  /** Thassa's Oracle blocks only when we would die: she wins the game otherwise. */
+  override podDefence(): void {
+    const oracles = this.hand.filter((card) => card.name === THASSAS_ORACLE);
+    this.hand = this.hand.filter((card) => card.name !== THASSAS_ORACLE);
+    super.podDefence();
+    this.hand.push(...oracles);
+    if (oracles.length && this.biggestAttackNextTurn() >= this.myLife)
+      super.podDefence();
   }
 
   // ================================================================ the board
@@ -166,7 +209,9 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
       );
       if (brainFreeze) return brainFreeze;
     }
-    return super.tutorTarget(allowed, toTop, spent, rampOk);
+    const found = super.tutorTarget(allowed, toTop, spent, rampOk);
+    if (toTop) this.cardTutoredToTop = found;
+    return found;
   }
 
   isTutorForBrainFreeze(card: CardDef): boolean {
@@ -192,19 +237,33 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   /** Reanimation targets: the creatures that return spells or tutor when they enter; Oracle only for the combo. */
   override reanimationValue(card: CardDef): number {
-    if (card.name === THASSAS_ORACLE) return 0;
+    if (card.name === THASSAS_ORACLE)
+      return this.exilerForOracleTrigger ? ORACLE_FOR_THE_WIN_VALUE : 0;
     if (card.name === GRISELBRAND)
       return this.myLife >= LIFE_NEEDED_FOR_GRISELBRAND ? 55 : 0;
     const rank = REANIMATION_TARGETS.indexOf(card.name);
     return rank >= 0 ? 80 - rank * 5 : 20;
   }
 
-  /** Entomb: Thassa's Oracle when Reanimate can bring it back for the win, else the best creature to reanimate. */
+  /** The sorceries that stand in for casting Thassa's Oracle (Animate Dead does so in the shared line search). */
+  override reanimateForOracle(): CardDef | null {
+    if (!this.graveyard.some((card) => card.name === THASSAS_ORACLE))
+      return null;
+    for (const name of SORCERIES_THAT_BRING_ORACLE_BACK) {
+      const sorcery = this.hand.find((card) => card.name === name);
+      if (sorcery) return sorcery;
+    }
+    return null;
+  }
+
+  /** Entomb: Thassa's Oracle when a spell can bring it back for the win, else the best creature to reanimate. */
   override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
     if (this.plannedChoices) return super.cardToPutInGraveyard(candidates);
     const oracle = candidates.find((card) => card.name === THASSAS_ORACLE);
-    const hasReanimate = this.hand.some((card) => card.name === REANIMATE);
-    if (oracle && hasReanimate && !this.oracleInHand()) return oracle;
+    const canBringOracleBack = this.hand.some((card) =>
+      SPELLS_THAT_BRING_ORACLE_BACK.includes(card.name),
+    );
+    if (oracle && canBringOracleBack && !this.oracleInHand()) return oracle;
     return firstMax(candidates, (card) => this.reanimationValue(card));
   }
 }

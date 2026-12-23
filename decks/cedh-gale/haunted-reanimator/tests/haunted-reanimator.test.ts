@@ -153,5 +153,101 @@ export function runHauntedReanimatorTests(): boolean {
       true,
     );
   }
+  runLineTests(check);
+  runHandTests(check);
   return allPassed;
+}
+
+type Check = (label: string, got: unknown, expect: unknown) => void;
+
+const winLines = (game: GaleHauntedReanimatorGame) =>
+  game.candidates(false).filter((candidate) => candidate.winsTheGame);
+
+/** The winning lines with this deck's reanimation spells, and what stops or taxes them. */
+function runLineTests(check: Check): void {
+  for (const spell of ['Animate Dead', 'Persist', 'Unearth']) {
+    const game = board(
+      ['Demonic Consultation', spell],
+      [],
+      ["Thassa's Oracle", 'Scholar of the Ages'],
+    );
+    winLines(game)[0]?.action();
+    check(`Consultation and ${spell} on Oracle win`, game.hasWon(), true);
+  }
+  {
+    const pieces = ['Diabolic Intent', "Thassa's Oracle"];
+    const library = ['Demonic Consultation'];
+    const withBaral = ['Baral, Chief of Compliance', 'Viscera Seer'];
+    const game = board(pieces, withBaral, [], library);
+    // Diabolic Intent {B} with Baral, Oracle {U}{U}, Consultation {B}: the four lands are enough
+    check('Baral makes a line cheaper', winLines(game).length > 0, true);
+    const full = board(pieces, ['Viscera Seer'], [], library);
+    check('without him it costs too much', winLines(full).length, 0);
+  }
+  {
+    const game = board(['Demonic Tutor'], [], [], ["Thassa's Oracle"]);
+    game.winCommittedOnTurn = game.turn;
+    check(
+      'no mana is spent on Rhystic Study during a winning line',
+      game.isWorthPayingToStopADraw(1),
+      false,
+    );
+    game.winCommittedOnTurn = 0;
+    check(
+      'on another turn {1} is paid, the {4} of Mystic Remora is not',
+      [game.isWorthPayingToStopADraw(1), game.isWorthPayingToStopADraw(4)],
+      [true, false],
+    );
+  }
+}
+
+/** What the tutors find, what the cantrips keep, the late land drop, Oracle kept from blocking. */
+function runHandTests(check: Check): void {
+  const isAnyCard = () => true;
+  {
+    const game = board(
+      ["Thassa's Oracle", 'Tainted Pact'],
+      [],
+      [],
+      ['Grim Tutor', 'Preordain', 'Force of Will'],
+    );
+    check(
+      'with the win in hand a tutor finds a counterspell',
+      game.tutorTarget(isAnyCard, false)?.name,
+      'Force of Will',
+    );
+  }
+  {
+    const game = board(
+      ["Thassa's Oracle"],
+      [GALE],
+      ['Imperial Seal'],
+      ['Brainstorm', 'Demonic Tutor', 'Demonic Consultation'],
+    );
+    check(
+      'with Oracle in hand a tutor finds the exiler, not another line',
+      game.tutorTarget(isAnyCard, false)?.name,
+      'Demonic Consultation',
+    );
+  }
+  {
+    const game = board([], [], [], ['Island', 'Demonic Tutor']);
+    game.library = ['Demonic Tutor', 'Swamp'].map((name) => C.get(name));
+    game.scry(1);
+    check('a scry keeps a tutor on top', game.library[0].name, 'Demonic Tutor');
+  }
+  {
+    const game = board([]);
+    game.draw(1);
+    const landsBefore = game.landsOnBattlefield().length;
+    game
+      .candidates(false)
+      .find((candidate) => candidate.score === 120)
+      ?.action();
+    check(
+      'a land drawn during the turn is played',
+      game.landsOnBattlefield().length,
+      landsBefore + 1,
+    );
+  }
 }

@@ -14,6 +14,17 @@ export const GRISELBRAND = 'Griselbrand';
 /** Spells that bring a creature back from the graveyard (the deck picks which creature: reanimationValue). */
 export const REANIMATION_SPELLS = ['Reanimate', 'Animate Dead', 'Persist'];
 
+/** Thassa's Oracle has mana value 2 and is not legendary: any of them returns her. The cheapest first. */
+export const SORCERIES_THAT_BRING_ORACLE_BACK = [
+  'Reanimate',
+  'Unearth',
+  'Persist',
+];
+export const SPELLS_THAT_BRING_ORACLE_BACK = [
+  ...SORCERIES_THAT_BRING_ORACLE_BACK,
+  'Animate Dead',
+];
+
 /** Creatures worth reanimating, best first: they find or return spells when they enter. */
 export const REANIMATION_TARGETS = [
   SCHOLAR_OF_THE_AGES,

@@ -19,6 +19,8 @@ import {
 } from './card-names';
 import type { GaleHauntedReanimatorGame } from './game';
 
+/** Before any spell, a win included: the mana may pay for a counterspell behind it. */
+const LAND_SCORE = 120;
 const LOOP_SCORE = 88;
 const ENTOMB_FOR_REANIMATION_SCORE = 72;
 const REANIMATION_SCORE = 66;
@@ -40,11 +42,30 @@ export function buildHauntedOneCandidates(
   game: GaleHauntedReanimatorGame,
 ): Candidate[] {
   return [
+    ...landCandidates(game),
     ...hauntedOneCandidates(game),
     ...entombCandidates(game),
     ...reanimationCandidates(game),
     ...sawOnUndyingWizardCandidates(game),
     ...archaeomancerLoopCandidates(game),
+  ];
+}
+
+// ================================================================ the land drop
+/** A land drawn during the turn (the engine plays a land only as the main phase begins). */
+function landCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
+  const holdsALand = game.hand.some((card) => card.land !== null);
+  if (!holdsALand || game.landDropsUsed >= game.landDropsAllowed()) return [];
+  return [
+    {
+      score: LAND_SCORE,
+      cost: new C.Cost(),
+      isInstantOrSorcery: false,
+      action: () => {
+        game.playLand();
+        return true;
+      },
+    },
   ];
 }
 
