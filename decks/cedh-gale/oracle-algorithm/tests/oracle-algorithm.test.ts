@@ -1,4 +1,4 @@
-/** Tests of the shared cEDH Gale choices, through the Oracle / Algorithm deck (npm run sim -- gale-oracle-algorithm --test). */
+/** Tests of the shared cEDH Gale choices, through the Oracle deck (npm run sim -- gale-oracle-algorithm --test). */
 import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
@@ -6,8 +6,6 @@ import { GALE_CONFIG } from '../../shared/config';
 import { GALE } from '../../shared/cards';
 import { COMMANDER_SCORE } from '../../shared/candidates';
 import { GaleOracleAlgorithmGame } from '../game';
-import { xToPoisonEveryOpponent } from '../poison-plan';
-import { EXPANSION_ALGORITHM } from '../cards';
 import { stubTable } from '../../../../engine/pod/stub-table';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -105,7 +103,7 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
 
-  // ---- Cavern of Souls, the poison backup, the second try at the exiler (this deck's own plan)
+  // ---- Cavern of Souls, the second try at the exiler (this deck's own plan)
   {
     const game = board([]);
     check(
@@ -115,79 +113,21 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
-    const game = board([], [], [], []);
-    check(
-      'Poison plan: no opponent has a counter yet, so no X',
-      xToPoisonEveryOpponent(game),
-      null,
-    );
-    game.poison = game.poison.map(() => 2);
-    check(
-      'Poison plan: Prologue cast and recast (2 poison each) needs X = 8',
-      xToPoisonEveryOpponent(game),
-      8,
-    );
-  }
-  {
-    // 1 poison each: X = 9, so 11 mana; 11 lands win, 10 do not
-    const poisonLine = (lands: number) => {
-      const game = board(
-        [EXPANSION_ALGORITHM],
-        [],
-        new Array(lands - 3).fill('Island'),
-      );
-      game.poison = game.poison.map(() => 1);
-      const line = game.candidates(false).find((one) => one.score === 100);
-      if (!line || !game.canPay(line.cost, true)) return null;
-      return [
-        line.action(),
-        game.areOpponentsBeaten(),
-        game.winAttempt()?.spells,
-      ];
-    };
-    check('Expansion Algorithm with 11 mana (X = 9) wins', poisonLine(11), [
-      true,
-      true,
-      [EXPANSION_ALGORITHM],
-    ]);
-    check(
-      'Expansion Algorithm with 10 mana is not offered as a win',
-      poisonLine(10),
-      null,
-    );
-  }
-  {
-    const game = board([]);
-    game.graveyard = [C.get('Demonic Consultation')];
-    check(
-      'Gale does not recast anything for the lethal Algorithm',
-      game.instantOrSorceryToCastFromGraveyard(
-        C.get(EXPANSION_ALGORITHM),
-        game.graveyard,
-      ),
-      null,
-    );
-  }
-  {
     const game = board([], [], ['Swamp', 'Swamp', 'Island', 'Island']);
     game.wonTheGameBy = 'Oracle';
-    game.hand = [C.get('Snapcaster Mage'), C.get('Tainted Pact')];
+    game.hand = [C.get('Tainted Pact')];
     game.graveyard = [C.get('Demonic Consultation')];
     game.libraryExiledForOracle = { exiler: 'Demonic Consultation', cards: [] };
     game.arena = stubTable({});
-    const spareIsFirst = game.exilerRetries().map((retry) => retry.name);
-    const backup = game.winAttempt();
     check(
-      'Second tries after a countered Consultation: Tainted Pact in hand, then Snapcaster Mage',
-      spareIsFirst,
-      ['Tainted Pact', 'Snapcaster Mage'],
+      'Second try after a countered Consultation: Tainted Pact in hand is one backup',
+      game.winAttempt()?.backup,
+      1,
     );
-    check('Each affordable retry is one backup', backup?.backup, 2);
-    const spent = game.podBurnCounters(['Counterspell', 'Counterspell']);
     check(
-      'Answering back spends them: Pact, then Snapcaster Mage with flashback on Consultation',
-      [spent, game.graveyard.map((card) => card.name), game.exile.length],
-      [['Tainted Pact', 'Snapcaster Mage'], ['Tainted Pact'], 1],
+      'Answering back spends it',
+      [game.podBurnCounters(['Counterspell', 'Counterspell']), game.hand],
+      [['Tainted Pact'], []],
     );
   }
   {
