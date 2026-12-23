@@ -16,7 +16,7 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { firstMax } from '../../../engine/util/lists';
-import { BASE_HOLD, LABORATORY_MANIAC } from '../shared/cards';
+import { BASE_HOLD, GALE, LABORATORY_MANIAC } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
 import { CAVERN_CREATURE_TYPE, CAVERN_OF_SOULS } from './cards';
@@ -264,6 +264,17 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     if (isManiacOut && LIBRARY_EXILERS.includes(card.name))
       return RECAST_EXILER_FOR_MANIAC;
     return super.galeRecastValue(card);
+  }
+
+  override wantsCommanderOut(commander: CardDef): boolean {
+    const earliestTurn =
+      commander.name === GALE
+        ? this.config.gale_with_counter_turn
+        : this.config.scion_earliest_turn;
+    return (
+      this.turn >= (earliestTurn as number) &&
+      super.wantsCommanderOut(commander)
+    );
   }
 
   // ================================================================ protecting the win

@@ -27,6 +27,7 @@ import {
   DRAW_ENGINE_BONUS,
   DRAW_SPELLS,
   GALE,
+  SCION_OF_HALASTER,
   TUTORS,
 } from './cards';
 import { isLineCard, LineChoice } from './line-cards';
@@ -64,6 +65,19 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
 
   isGaleOut(): boolean {
     return this.isOnBattlefield(GALE);
+  }
+
+  /** Gale and the background are often not cast early (primers): from gale_earliest_turn, or with a counterspell held
+   *  for them; the background only once Gale is out. */
+  wantsCommanderOut(commander: CardDef): boolean {
+    const isTimeForGale =
+      this.turn >= (this.config.gale_earliest_turn as number) ||
+      this.counterspellsWeCanCast().length > 0;
+    if (!isTimeForGale) return false;
+    return (
+      commander.name === GALE ||
+      (commander.name === SCION_OF_HALASTER && this.isGaleOut())
+    );
   }
 
   /** May a win go now? In a pod it is held until a counterspell can back it, or from go_unprotected_turn on (not

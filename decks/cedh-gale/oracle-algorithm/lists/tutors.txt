@@ -1,0 +1,120 @@
+# cEDH Gale + Scion of Halaster, Oracle build, second pass (2026-12-22, proxied, no budget). Not modelled. Main win: Demonic Consultation or Tainted Pact (4 differently named basics, so Pact empties the library) + Thassa's Oracle / Laboratory Maniac.
+# Backup win without the library: Prologue to Phyresis + Expansion Algorithm (poison). Gale is a value engine (Dark Ritual and tutor rebuys, a second try at Consultation), not the plan.
+Commander
+1x Gale, Waterdeep Prodigy (sld) 2488
+1x Scion of Halaster (clb) 145
+
+Win
+1x Thassa's Oracle (thb) 73
+1x Demonic Consultation (ice) 121
+1x Tainted Pact (ody) 164
+1x Laboratory Maniac
+1x Gloomlake Verge
+1x Dimir Signet
+
+Counters
+1x An Offer You Can't Refuse (fic) 267
+1x Fierce Guardianship (cmm) 94
+1x Force of Negation (2x2) 50
+1x Force of Will (dmr) 284
+1x Mana Drain (2x2) 57
+1x Mental Misstep (nph) 38
+1x Swan Song (eoc) 46
+1x Arcane Signet
+1x Sunken Ruins
+1x Pact of Negation
+1x Mind Stone
+1x Thought Vessel
+1x Underground River
+1x Duress
+1x Fellwar Stone
+1x Fact or Fiction
+
+Removal
+1x Snap (woc) 110
+1x Deadly Rollick
+1x Personal Tutor
+1x Cyclonic Rift
+1x Entomb
+
+Stax
+1x Opposition Agent
+1x Orcish Bowmasters
+1x Lim-Dûl's Vault
+1x Gemstone Caverns
+1x Sensei's Divining Top
+1x Thoughtseize
+
+Draw
+1x Energybending (tla) 2
+1x Gitaxian Probe (plst) NPH-35
+1x Rhystic Study (j22) 114
+1x Shipwreck Marsh
+1x Mystic Remora
+1x Brainstorm
+1x Ponder
+1x Preordain
+1x Consider
+1x Opt
+1x Gush
+1x Frantic Search
+1x Night's Whisper
+1x Necropotence
+1x Beseech the Mirror
+1x Windfall
+
+Tutor
+1x Demonic Tutor (cmm) 150
+1x Vampiric Tutor
+1x Imperial Seal
+1x Mystical Tutor
+1x Muddle the Mixture
+1x Tarnished Citadel
+1x Intuition
+1x Gifts Ungiven
+1x Grim Tutor
+1x Spellseeker
+
+Ramp
+1x Flusterstorm
+1x Reanimate
+1x Dark Petition
+1x Bubbling Muck (plst) UDS-54
+1x Choked Estuary
+1x Cabal Ritual (tor) 51
+1x Dark Ritual (msc) 793
+1x Fetid Pools
+1x Sol Ring (trc) 499
+1x Mana Vault
+1x Grim Monolith
+1x Chrome Mox
+1x Mox Diamond
+1x Mox Amber
+1x Lotus Petal
+1x Talisman of Dominance
+
+Land
+1x Underground Sea
+1x Watery Grave
+1x Undercity Sewers
+1x Polluted Delta
+1x Flooded Strand
+1x Scalding Tarn
+1x Misty Rainforest
+1x Marsh Flats
+1x Verdant Catacombs
+1x Bloodstained Mire
+1x Command Tower
+1x Otawara, Soaring City
+1x Darkslick Shores
+1x Drowned Catacomb
+1x Morphic Pool
+1x Ancient Tomb
+1x Sunken Hollow
+1x Cavern of Souls
+1x Mana Confluence
+1x Island
+1x Snow-Covered Island
+1x Swamp
+1x Snow-Covered Swamp
+

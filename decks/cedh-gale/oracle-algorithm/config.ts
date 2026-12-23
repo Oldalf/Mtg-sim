@@ -6,6 +6,8 @@ export const ORACLE_CONFIG: Config = {
   ...GALE_CONFIG,
   opponents_end_step: true,
   necropotence_life_kept: 12,
+  gale_with_counter_turn: 1,
+  scion_earliest_turn: 1,
 };
 
 export const ORACLE_SETTING_DESCRIPTIONS: Record<string, string> = {
@@ -14,4 +16,7 @@ export const ORACLE_SETTING_DESCRIPTIONS: Record<string, string> = {
     "AI choice. On: Vampiric Tutor, Mystical Tutor and Lim-Dûl's Vault wait for the end step before our turn.",
   necropotence_life_kept:
     'AI choice. While a piece of the win is missing Necropotence pays all our life above this (the cleanup keeps the best seven cards).',
+  gale_with_counter_turn:
+    'AI choice. The first turn Gale may be cast early with a counterspell held for him.',
+  scion_earliest_turn: 'AI choice. The first turn Scion of Halaster is cast.',
 };
