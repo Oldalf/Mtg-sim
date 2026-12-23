@@ -5,7 +5,7 @@
  */
 import { CardDef, makeTokenCopy } from '../cards/cards';
 import { castCardWithoutPaying } from '../game/spell-copies';
-import { permanentSpellCastTriggers } from './card-rules';
+import { permanentSpellCastTriggers, rulesOf } from './card-rules';
 import type { GameCore } from '../game/game-core';
 import type { AdditionalCost, CardRules } from './card-rules';
 
@@ -71,7 +71,6 @@ export const CREATURE_SPELLS: CardRules[] = [
     names: ['Beseech the Mirror'],
     // bargain: an artifact, enchantment or token of ours may be sacrificed as it is cast (the deck passes it, or casts
     // the spell without one)
-    // CHECK WHEN ANOTHER DECK PLAYS IT: a card cast for free doesn't pay its own additional cost.
     additionalCost: {
       isPaidAfterMana: true,
       canPay(game) {
@@ -101,13 +100,16 @@ export const CREATURE_SPELLS: CardRules[] = [
         return target;
       });
       if (!found) return;
+      const additionalCost = rulesOf(found)?.additionalCost;
       if (
         isBargained &&
         found.manaValue <= BESEECH_FREE_CAST_MANA_VALUE &&
-        found.land === null
-      )
+        found.land === null &&
+        (!additionalCost || additionalCost.canPay(game, found))
+      ) {
+        additionalCost?.pay(game, found); // cast for free, but not without this
         castExiledCardForFree(game, found, 'Beseech the Mirror');
-      else game.putCard(found, 'hand');
+      } else game.putCard(found, 'hand');
     },
   },
   {

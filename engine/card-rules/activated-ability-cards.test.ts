@@ -718,6 +718,21 @@ export function runActivatedAbilityCardTests(
   }
 
   {
+    const game = newGameWithTopCards(allDecks, ['Diabolic Intent']);
+    putLands(game, 'Swamp', 4);
+    const [goat] = game.createTokens(GOAT);
+    const beseech = C.get('Beseech the Mirror');
+    game.hand = [beseech];
+    game.tutorTarget = (allowed) => game.library.find(allowed) ?? null;
+    game.castInstantOrSorceryChoosing(beseech, goat);
+    check(
+      'Beseech the Mirror finds Diabolic Intent: not cast for free without a creature to sacrifice, so to hand',
+      [namesOf(game.hand), game.spellsCast],
+      [['Diabolic Intent'], 1],
+    );
+  }
+
+  {
     const game = newGame(allDecks);
     const yahenni = putOnBattlefield(game, 'Yahenni, Undying Partisan');
     check(
