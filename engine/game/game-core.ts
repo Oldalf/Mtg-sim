@@ -125,6 +125,7 @@ import {
   castWithFlashback,
   cycleCard,
   transmuteCard,
+  wizardcycleCard,
   triggerOnInstantOrSorceryCast,
 } from './casting';
 import {
@@ -3201,6 +3202,10 @@ export abstract class GameCore<S = unknown> {
 
   wishclaw(card: CardDef): boolean {
     return castAndActivateWishclaw(this, card);
+  }
+
+  wizardcycle(card: CardDef): boolean {
+    return wizardcycleCard(this, card);
   }
 
   transmute(card: CardDef): boolean {

@@ -580,6 +580,18 @@ export function cyclingCost(card: CardDef): Cost | null {
   return match ? Cost.parse(match[1]) : null;
 }
 
+/** "Transmute {1}{U}{U}" in the card's text: the cost, or null if it has no transmute. */
+export function transmuteCost(card: CardDef): Cost | null {
+  const match = card.oracle.match(/(?:^|\n)Transmute ((?:\{[^}]+\})+)/);
+  return match ? Cost.parse(match[1]) : null;
+}
+
+/** "Wizardcycling {2}" in the card's text: the cost, or null. */
+export function wizardcyclingCost(card: CardDef): Cost | null {
+  const match = card.oracle.match(/(?:^|\n)Wizardcycling ((?:\{[^}]+\})+)/);
+  return match ? Cost.parse(match[1]) : null;
+}
+
 /** Is the card a creature of this type ("Demon", "Vampire")? A token has the types in its name ("Zombie Druid");
  *  a card reads its type line, a token copy its own (makeTokenCopy). (Edgar's isVampire predates this and does the
  *  same.) */
