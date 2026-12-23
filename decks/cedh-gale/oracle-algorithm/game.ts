@@ -98,8 +98,22 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return true;
   }
 
+  /** Mana sources come first while both pieces wait in hand for their mana. */
   override podReserve(): number {
-    return super.podReserve() + this.manaHeldForEndStep();
+    const heldForAnswers = needsManaForTheWin(this)
+      ? Math.min(0, super.podReserve())
+      : super.podReserve();
+    return heldForAnswers + this.manaHeldForEndStep();
+  }
+
+  /** Thassa's Oracle is cast as a blocker only when we would die otherwise. */
+  override podDefence(): void {
+    const oracle = this.oracleInHand();
+    const isDeadOtherwise = this.biggestAttackNextTurn() >= this.myLife;
+    if (!oracle || isDeadOtherwise) return super.podDefence();
+    this.hand = this.hand.filter((card) => card !== oracle);
+    super.podDefence();
+    this.hand.push(oracle);
   }
 
   /** The card a tutor (or Lim-Dûl's Vault) put on top of the library. */
@@ -266,7 +280,10 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return super.galeRecastValue(card);
   }
 
+  /** Not while both pieces wait in hand for their mana: Gale would eat it (Lotus Petal, Mana Vault). */
   override wantsCommanderOut(commander: CardDef): boolean {
+    if (this.config.gale_waits_for_the_win && needsManaForTheWin(this))
+      return false;
     const earliestTurn =
       commander.name === GALE
         ? this.config.gale_with_counter_turn

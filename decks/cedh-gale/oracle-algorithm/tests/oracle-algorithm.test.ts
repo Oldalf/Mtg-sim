@@ -262,6 +262,39 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
+    const game = board(['Island', 'Mind Stone']);
+    game.landDropsUsed = 0;
+    game.develop(false);
+    check(
+      'A land drawn after the land step is played',
+      game.landsOnBattlefield().length,
+      4,
+    );
+  }
+  {
+    const wantsGale = (battlefield: string[]) =>
+      board(
+        ["Thassa's Oracle", 'Tainted Pact'],
+        [],
+        battlefield,
+      ).wantsCommanderOut(C.get(GALE));
+    check(
+      'Gale waits while both pieces in hand lack their mana',
+      [wantsGale([]), wantsGale(['Watery Grave'])],
+      [false, true],
+    );
+  }
+  {
+    const game = board(['Dark Ritual', 'Grim Tutor', 'Vampiric Tutor']);
+    game.pool.B = 3;
+    game.holdManaForEndStep(1);
+    check(
+      "Mana held for the end step does not stop a play the ritual's mana pays for",
+      game.openMana() - 3 >= game.podReserve(),
+      true,
+    );
+  }
+  {
     const missingWith = (hand: string[], library: string[]) =>
       board(
         hand,
