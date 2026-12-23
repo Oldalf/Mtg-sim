@@ -155,6 +155,21 @@ export function runGaleDoomsdayMillTests(): boolean {
     );
   }
   {
+    const game = board([], []);
+    game.library = ['Island', ORACLE].map(C.get);
+    const isPonderHeldBefore = game.holdNames.has('Ponder');
+    game.doomsdayPile(game.library); // (marks the pile as resolved)
+    check(
+      'With a pile in the library Ponder is held (it would reorder the pile), Probe is not',
+      [
+        isPonderHeldBefore,
+        game.holdNames.has('Ponder'),
+        game.holdNames.has('Gitaxian Probe'),
+      ],
+      [false, true, false],
+    );
+  }
+  {
     const game = board(['Doomsday', 'Dark Ritual'], [GALE, 'Swamp']);
     game.commanderNames = [GALE];
     game.graveyard = [C.get('Dark Ritual')];

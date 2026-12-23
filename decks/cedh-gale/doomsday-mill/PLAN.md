@@ -37,4 +37,19 @@ Findings: Doomsday was cast in 5 of 300 logged games; wins came from Oracle + Co
 ## Shared line search (2026-12-23)
 The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Geist of Saint Thalia, Thought Scour, Wizards of Thay, Archmage Emeritus; in Grim Tutor, Dark Petition, Entomb, Reanimate: 16.7 -> 20.8% (1,000 games each). Confirmed at 21.1% over 2,000 games. The list before: `lists/before-line-search.txt`.
 
-The swap cut Thought Scour, which the Doomsday pile used to shrink the library: check how often Doomsday itself still wins, and drop it if it does not.
+## Does Doomsday earn its slot? Yes (2026-12-23)
+Current list, 2,000 pods (bluefarm, etali, brigid; --eco): 422 wins. Doomsday was drawn in 589 games, cast in 238 and won 112 of those games by its line. Wins by line: Demonic Consultation 202, Doomsday 112, Tainted Pact 93, last one standing 15. The usual win is Doomsday on turn 3 or 4 and Oracle on our next turn. Of the 124 lost Doomsday games, 76 never got another turn. (The old "5 of 300 games" was an earlier list.)
+
+| List | Change | 1,000 games | 2,000 games | Kept |
+|---|---|---|---|---|
+| decklist.txt | | | 21.1% | yes |
+| dd-wishclaw | -Doomsday, +Wishclaw Talisman | 17.2% | 18.2% | no |
+| dd-fellwar | -Doomsday, +Fellwar Stone | 16.7% | | no |
+| dd-confidant | -Doomsday, +Dark Confidant | 17.1% | | no |
+| scour-snuff | -Snuff Out, +Thought Scour | 20.2% | | no (noise) |
+| scour-bauble | -Mishra's Bauble, +Thought Scour | 20.5% | 20.6% | no (noise) |
+| scour-thay | -Snuff Out, Toxic Deluge; +Thought Scour, Wizards of Thay | 20.9% | 21.1% | no (same) |
+
+- With a pile in the library the AI no longer casts cards that shuffle or reorder it (Ponder, Imperial Seal and so on; it did in about 30 of 238 games): 21.1%, unchanged, kept because it is right.
+- Doomsday as a card of the shared line search (probe on a copy, 120 random hands of three line cards, the pile's order chosen freely, so an upper bound). Win this turn with Gale out at 4/5/6/7/8 mana: 7/14/33/50/59% without it, 15/43/58/70/80% with Doomsday in hand too (Grim Tutor instead: 12/23/55/76/89%). Only in the library it adds nothing, so tutors need not look for it. Not built.
+- Caveat: the pile waits a turn cycle. The pod's opponents do not attack a pile on purpose (making us draw, milling us), so a real table stops it more often.

@@ -37,12 +37,30 @@ import {
 /** The win pieces are cast by the lines above, never as ordinary cards. */
 const WIN_PIECES_CAST_BY_THE_LINES = [DOOMSDAY, HULLBREAKER_HORROR];
 const COMBO_PIECE_DISCARD_VALUE = 500;
+const HOLD: ReadonlySet<string> = new Set([
+  ...BASE_HOLD,
+  ...WIN_PIECES_CAST_BY_THE_LINES,
+]);
+/** These shuffle or reorder the pile, or put it in the graveyard. */
+const RUINS_THE_PILE = [
+  ...DRAW_SPELLS.filter((name) => !SAFE_DRAW_SPELLS.includes(name)),
+  'Timetwister',
+  'Fact or Fiction',
+  'Gifts Ungiven',
+  'Intuition',
+  'Imperial Seal',
+  'Mystical Tutor',
+  'Personal Tutor',
+  "Lim-Dûl's Vault",
+  'Merchant Scroll',
+];
+const HOLD_WITH_A_PILE: ReadonlySet<string> = new Set([
+  ...HOLD,
+  ...RUINS_THE_PILE,
+]);
 
 export class GaleDoomsdayMillGame extends CedhGaleGame {
-  override readonly holdNames: ReadonlySet<string> = new Set([
-    ...BASE_HOLD,
-    ...WIN_PIECES_CAST_BY_THE_LINES,
-  ]);
+  override holdNames = HOLD;
   /** The pile the Doomsday line chose, while its card resolves (doomsdayPile reads it). */
   plannedDoomsdayPile: string[] | null = null;
   /** Doomsday resolved: the library is the pile (until it is used up). */
@@ -75,6 +93,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   /** The pile the line planned (filled up to five by the engine when short). */
   override doomsdayPile(candidates: CardDef[]): CardDef[] {
     this.hasDoomsdayResolved = true;
+    this.holdNames = HOLD_WITH_A_PILE;
     return this.plannedDoomsdayPile
       ? cardsNamed(this.plannedDoomsdayPile, candidates)
       : cardsNamed(pilePlanFor(this)?.pile ?? [], candidates);
