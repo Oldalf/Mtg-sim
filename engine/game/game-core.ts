@@ -3755,6 +3755,11 @@ export abstract class GameCore<S = unknown> {
       ? [first, second]
       : [second, first];
   }
+  /** An opponent's trigger asks us to pay for the spell we just cast (Rhystic Study, Esper Sentinel, Mystic Remora,
+   *  Wandering Archaic): pays when we do, by default whenever the mana is there. */
+  paysForOpponentsTrigger(amount: number): boolean {
+    return this.pay(new Cost(amount), false);
+  }
   /** Do we draw a card for 1 life (Taborax)? By default while we have more than 5 life. */
   wantsToPayLifeForCard(_source: CardDef): boolean {
     return this.myLife > 5;

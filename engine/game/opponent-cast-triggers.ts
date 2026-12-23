@@ -6,7 +6,6 @@
  *   Ruric Thar: 6 damage to an opponent who casts a noncreature spell (its own controller's: the deck).
  *   Rhystic Study: we draw unless the caster pays {1}. Esper Sentinel and Mystic Remora: opponent-spell-triggers.ts.
  */
-import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from './game-core';
 
@@ -31,7 +30,7 @@ export function triggerOnOpponentCast(
       );
       caster.loseLife(6);
     } else if (permanent.name === RHYSTIC_STUDY) {
-      if (casterPaysForRhysticStudy(caster))
+      if (caster.paysForOpponentsTrigger(1))
         watcher.say(`${spell.name} was cast: it pays {1} for`, permanent.card);
       else {
         watcher.say(`${spell.name} was cast: we draw from`, permanent.card);
@@ -39,9 +38,4 @@ export function triggerOnOpponentCast(
       }
     }
   }
-}
-
-/** The caster pays {1} when it has a mana left over after its spell. */
-function casterPaysForRhysticStudy(caster: GameCore<unknown>): boolean {
-  return caster.pay(new Cost(1), false);
 }

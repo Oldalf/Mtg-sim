@@ -39,7 +39,7 @@ function drawUnlessCasterPays(
   caster: GameCore,
   amount: number,
 ): void {
-  if (amount > 0 && caster.pay(new Cost(amount), false)) {
+  if (amount > 0 && caster.paysForOpponentsTrigger(amount)) {
     game.say(`${spell.name} was cast: it pays {${amount}} for`, permanent.card);
     return;
   }
