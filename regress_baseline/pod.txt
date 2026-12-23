@@ -2,29 +2,29 @@
 Noise: about +/-7 points on a win rate.
 
 deck           wins  avg turn  10%-90% turn  declared  standing  out first    seat 1  seat 2  seat 3  seat 4  seat 5
-gale          27.5%      7.29           6-9     34.5%     65.5%      23.0%     35.7%   40.0%   23.7%   21.1%   16.7%
-meren         23.5%      8.72          8-10      6.4%     93.6%       9.5%     25.0%   34.1%   24.3%   18.9%   17.1%
-samfrodo      14.5%      8.93          7-10      6.9%     93.1%       8.5%     16.7%   15.2%   17.9%    8.6%   12.8%
-aesi          20.5%      7.71          6-10     85.4%     14.6%      24.5%     17.6%   30.2%   20.4%   16.7%   15.8%
-edgar         14.0%      9.07          8-11      3.6%     96.4%       4.0%     16.7%   18.6%   13.5%   10.5%   10.0%
+gale          26.5%      7.26           6-8     34.0%     66.0%      23.5%     35.7%   35.0%   23.7%   21.1%   16.7%
+meren         23.5%      8.79          8-10      8.5%     91.5%       9.5%     25.0%   31.7%   27.0%   18.9%   17.1%
+samfrodo      14.5%      8.93          7-10     13.8%     86.2%       8.5%     14.8%   15.2%   17.9%    8.6%   15.4%
+aesi          21.0%      7.74          6-10     85.7%     14.3%      24.0%     17.6%   30.2%   22.4%   16.7%   15.8%
+edgar         14.5%      9.03          8-11      3.4%     96.6%       4.0%     19.0%   18.6%   16.2%    7.9%   10.0%
 
 Won by the end of round (share of all games):
 deck              4      5      6      7      8      9     10     11     12     14
-gale           0.0%   1.5%   7.0%  17.0%  24.5%  26.5%  27.0%  27.0%  27.0%  27.5%
-meren          0.0%   0.0%   0.0%   2.0%  11.0%  18.5%  22.0%  23.5%  23.5%  23.5%
+gale           0.0%   1.5%   7.0%  16.5%  24.0%  25.5%  26.0%  26.0%  26.0%  26.5%
+meren          0.0%   0.0%   0.0%   2.0%  10.0%  18.0%  22.0%  23.5%  23.5%  23.5%
 samfrodo       0.0%   0.0%   0.0%   1.5%   6.0%   9.5%  13.5%  14.0%  14.5%  14.5%
-aesi           0.0%   0.5%   7.5%  11.0%  15.0%  17.0%  18.5%  19.5%  20.0%  20.5%
-edgar          0.0%   0.0%   0.0%   0.5%   5.5%   9.5%  12.5%  13.0%  14.0%  14.0%
+aesi           0.0%   0.5%   7.5%  11.0%  15.0%  17.5%  19.0%  20.0%  20.5%  21.0%
+edgar          0.0%   0.0%   0.0%   0.5%   6.5%   9.5%  13.0%  13.5%  14.5%  14.5%
 
-No winner by round 17: 0.0%. Average game length: 8.20 rounds.
+No winner by round 17: 0.0%. Average game length: 8.22 rounds.
 
 Interaction, per game:
 deck          win attempts   stopped  turns waited  spells countered  removal taken  shielded  answers used  removal / wipes cast
-gale                  0.30     20.0%          0.00              0.00           0.10      0.00          0.60                  0.16
-meren                 0.00         -          0.00              0.18           0.12      0.00          0.02                  0.09
-samfrodo              0.00         -          0.00              0.10           0.47      0.00          0.07                  0.20
-aesi                  0.22     20.5%          0.00              0.17           0.14      0.01          0.20                  0.05
-edgar                 0.03      0.0%          0.00              0.20           0.41      0.01          0.00                  0.18
+gale                  0.29     20.7%          0.00              0.00           0.10      0.00          0.60                  0.16
+meren                 0.00         -          0.00              0.18           0.13      0.00          0.02                  0.09
+samfrodo              0.00         -          0.00              0.10           0.46      0.00          0.07                  0.20
+aesi                  0.23     20.0%          0.00              0.17           0.14      0.01          0.20                  0.05
+edgar                 0.02      0.0%          0.00              0.20           0.44      0.01          0.00                  0.17
 
-How each deck went out (share of its games): gale: life 58.5%; meren: life 46.0%, commander 0.5%, poison 6.5%, its own doing 3.5%; samfrodo: life 55.0%, poison 7.0%, decked 0.5%, its own doing 0.5%; aesi: life 66.5%, poison 4.5%, decked 0.5%; edgar: life 55.0%, poison 6.5%.
+How each deck went out (share of its games): gale: life 59.5%; meren: life 46.5%, commander 0.5%, poison 6.0%, its own doing 3.5%; samfrodo: life 55.0%, poison 6.5%, decked 0.5%, its own doing 1.0%; aesi: life 66.5%, poison 4.5%, decked 0.5%; edgar: life 53.5%, poison 6.5%.
 "declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left; "out first" = the first one out, in a round before the game ended.
