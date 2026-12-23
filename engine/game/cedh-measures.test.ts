@@ -38,7 +38,7 @@ export function runCedhMeasureTests(allDecks: Record<string, Deck>): boolean {
     [1, 2],
   );
   check(
-    'protection: Pact of Negation is free ({0}, not blue); Force of Will free needs another blue card, not one counted',
+    'protection: Force of Will free needs another blue card (Pact of Negation is one), not one counted',
     [
       heldNames(gameWith(['Force of Will', 'Pact of Negation'], [])),
       heldNames(
@@ -47,7 +47,7 @@ export function runCedhMeasureTests(allDecks: Record<string, Deck>): boolean {
       heldNames(gameWith(['Force of Will', 'Swan Song'], ['Island'])),
     ],
     [
-      ['Pact of Negation'],
+      ['Force of Will'],
       ['Force of Will', 'Pact of Negation'],
       ['Force of Will'],
     ],

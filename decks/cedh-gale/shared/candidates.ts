@@ -21,8 +21,8 @@ import {
 } from './cards';
 
 export const COMMANDER_SCORE = 60;
-/** Before every play but the win: the land's mana may pay for the next one. */
-const LAND_DRAWN_SCORE = 95;
+/** Before every play, a win included: the land's mana may pay for a counterspell behind it. */
+export const LAND_DRAWN_SCORE = 120;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 85;
 const TUTOR_SCORE = 35;
 const INSTANT_OR_SORCERY_SCORE = 30;
@@ -130,7 +130,7 @@ function withProtectionFirst(
 function landDrawnThisTurnCandidates(game: CedhGaleGame): Candidate[] {
   const canPlayALand =
     game.landDropsUsed < game.landDropsAllowed() &&
-    game.hand.some((card) => card.land !== null);
+    game.hand.some((card) => card.land !== null && !game.isLandToKeep(card));
   if (!canPlayALand) return [];
   return [
     {

@@ -10,7 +10,8 @@ export const deck = {
   dir: path.join(ROOT, 'decks', 'cedh-gale', 'haunted-undying'),
   defaultList: 'decklist.txt',
   tests: runHauntedUndyingTests,
-  config: GALE_CONFIG,
+  // (hold_from: no mana is kept open for answers on our own turn, it goes into winning first)
+  config: { ...GALE_CONFIG, hold_from: 99 },
   settingDescriptions: GALE_SETTING_DESCRIPTIONS,
   // a pod: every other player must be dead (Thassa's Oracle wins the game outright)
   podConfig: (players: number) => ({ win_dead: players - 1 }),

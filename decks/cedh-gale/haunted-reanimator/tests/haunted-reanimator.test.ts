@@ -1,4 +1,5 @@
 /** Tests of the Haunted One deck's lines (npm run sim -- gale-haunted-reanimator --test). */
+import { LAND_DRAWN_SCORE } from '../../shared/candidates';
 import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
@@ -312,7 +313,7 @@ function runHandTests(check: Check): void {
     const landsBefore = game.landsOnBattlefield().length;
     game
       .candidates(false)
-      .find((candidate) => candidate.score === 120)
+      .find((candidate) => candidate.score === LAND_DRAWN_SCORE)
       ?.action();
     check(
       'a land drawn during the turn is played',

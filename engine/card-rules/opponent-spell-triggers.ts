@@ -64,6 +64,7 @@ export const OPPONENT_SPELL_TRIGGERS: CardRules[] = [
       const isKept =
         game.inArena() &&
         age <= MOST_REMORA_UPKEEP &&
+        game.wantsToPayForRemora() &&
         game.pay(new Cost(age), false);
       if (isKept) {
         game.say(remora.card, `cumulative upkeep {${age}} paid`);

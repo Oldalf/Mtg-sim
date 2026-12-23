@@ -167,6 +167,13 @@ const TYPE_WORDS = [
   'legendary',
 ];
 
+/** The colour of a card whose cost doesn't show it (Scryfall's colour indicator). */
+const COLOUR_INDICATORS: Record<string, 'U' | 'G'> = {
+  'Pact of Negation': 'U',
+  "Summoner's Pact": 'G',
+  'Dryad Arbor': 'G',
+};
+
 /** The key a card keeps its engine card rules under once looked up (rulesOf in engine/card-rules/card-rules.ts). A
  *  symbol keeps it out of the card's JSON, which tests print. */
 export const CARD_RULES = Symbol('card rules');
@@ -233,7 +240,10 @@ export class CardDef {
     this.flying = this.keywords.has('flying');
     this.haste = this.keywords.has('haste');
     this.isToken = !!(cardData as { token?: boolean }).token;
-    this.isBlue = this.cost.blue > 0 || hasHybridSymbolOf(this.cost, 'U');
+    this.isBlue =
+      this.cost.blue > 0 ||
+      hasHybridSymbolOf(this.cost, 'U') ||
+      COLOUR_INDICATORS[name] === 'U';
     this.oracle = cardData.oracle ?? '';
     this.known = KNOWN.has(name);
     let land: LandInfo | null = LANDS[name] ?? null;
@@ -580,6 +590,18 @@ export function cyclingCost(card: CardDef): Cost | null {
   return match ? Cost.parse(match[1]) : null;
 }
 
+/** "Transmute {1}{U}{U}" in the card's text: the cost, or null if it has no transmute. */
+export function transmuteCost(card: CardDef): Cost | null {
+  const match = card.oracle.match(/(?:^|\n)Transmute ((?:\{[^}]+\})+)/);
+  return match ? Cost.parse(match[1]) : null;
+}
+
+/** "Wizardcycling {2}" in the card's text: the cost, or null. */
+export function wizardcyclingCost(card: CardDef): Cost | null {
+  const match = card.oracle.match(/(?:^|\n)Wizardcycling ((?:\{[^}]+\})+)/);
+  return match ? Cost.parse(match[1]) : null;
+}
+
 /** Is the card a creature of this type ("Demon", "Vampire")? A token has the types in its name ("Zombie Druid");
  *  a card reads its type line, a token copy its own (makeTokenCopy). (Edgar's isVampire predates this and does the
  *  same.) */
@@ -745,13 +767,15 @@ export function isBasicLand(card: CardDef): boolean {
 }
 
 /** A card's colours: the coloured mana symbols in its cost, or a creature token's colours (makeToken). A hybrid
- *  symbol counts as both its colours, a Phyrexian one as its colour. */
+ *  symbol counts as both its colours, a Phyrexian one as its colour. A few cards have a colour indicator instead. */
 export function coloursOf(card: CardDef): ('W' | 'U' | 'B' | 'R' | 'G')[] {
   const tokenColours = card.tokenFace?.colours ?? [];
   const isColour = (pips: number, word: string) =>
     pips > 0 || tokenColours.includes(word);
   const colours: ('W' | 'U' | 'B' | 'R' | 'G')[] = [];
-  const hybrid = (letter: string) => hasHybridSymbolOf(card.cost, letter);
+  const hybrid = (letter: string) =>
+    hasHybridSymbolOf(card.cost, letter) ||
+    COLOUR_INDICATORS[card.name] === letter;
   if (isColour(card.cost.white, 'white') || hybrid('W')) colours.push('W');
   if (isColour(card.cost.blue, 'blue') || hybrid('U')) colours.push('U');
   if (isColour(card.cost.black, 'black') || hybrid('B')) colours.push('B');

@@ -125,6 +125,7 @@ import {
   castWithFlashback,
   cycleCard,
   transmuteCard,
+  wizardcycleCard,
   triggerOnInstantOrSorceryCast,
 } from './casting';
 import {
@@ -3203,6 +3204,10 @@ export abstract class GameCore<S = unknown> {
     return castAndActivateWishclaw(this, card);
   }
 
+  wizardcycle(card: CardDef): boolean {
+    return wizardcycleCard(this, card);
+  }
+
   transmute(card: CardDef): boolean {
     return transmuteCard(this, card);
   }
@@ -3764,6 +3769,10 @@ export abstract class GameCore<S = unknown> {
   }
   /** Do we pay that when we can? By default always. */
   wantsToPayOpponentsTax(_amount: number): boolean {
+    return true;
+  }
+  /** A pod: do we pay Mystic Remora's cumulative upkeep while it is small? A deck says no when it needs that mana. */
+  wantsToPayForRemora(): boolean {
     return true;
   }
   /** Do we draw a card for 1 life (Taborax)? By default while we have more than 5 life. */

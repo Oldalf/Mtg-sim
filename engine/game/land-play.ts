@@ -411,11 +411,11 @@ function crackFetchLand(
   });
   game.onLandEnter(new Permanent(fetch, fetchInfo), true);
   if (found) {
-    // (a fetched shock land still asks for its 2 life)
+    // (a fetched land still enters tapped, or asks for a shock land's 2 life)
     const permanent = new Permanent(
       found,
       found.land,
-      found.land?.etb === 'shock' && game.entersTapped(found),
+      landEntersTapped(game, found),
     );
     permanent.sick = false;
     game.putOntoBattlefield(permanent);

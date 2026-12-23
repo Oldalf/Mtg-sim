@@ -126,6 +126,11 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     return !isWinning && amount <= MOST_PAID_TO_STOP_A_DRAW;
   }
 
+  /** A land we would rather hold than play now (a fetch land that would shuffle away what we know is on top). */
+  isLandToKeep(land: CardDef): boolean {
+    return land.land?.special === 'fetch' && this.avoidsSearchingLibrary();
+  }
+
   isWaitingToAttackWithGale(main2: boolean): boolean {
     return !main2 && this.attackWithGaleOnTurn === this.turn;
   }

@@ -1,4 +1,4 @@
-# cEDH Gale + Haunted One, undying Spellseeker lines (2026-12-23, proxied). From HappyNap's "Gale, Undying" (../lists/haunted-moxfield.txt), rebuilt around the lines the search finds.
+# cEDH Gale + Haunted One, undying Spellseeker lines (2026-12-23, pass 3, proxied). From HappyNap's "Gale, Undying" (../lists/haunted-moxfield.txt), rebuilt around the lines the search finds.
 Commander
 1x Gale, Waterdeep Prodigy
 1x Haunted One
@@ -13,10 +13,10 @@ Undying lines
 1x Culling the Weak
 1x Diabolic Intent
 1x Energy Tap
-1x Saw in Half
+1x Solve the Equation
 1x Entomb
 1x Reanimate
-1x Unearth
+1x Dizzy Spell
 1x Springleaf Drum
 
 Tutor
@@ -43,12 +43,13 @@ Counters
 1x Flusterstorm
 1x Mental Misstep
 1x Wishclaw Talisman
+
 Removal
 1x Deadly Rollick
 1x Snuff Out
 1x Cyclonic Rift
 1x Gloomlake Verge
-1x Snap
+1x Shred Memory
 
 Draw
 1x Gitaxian Probe
@@ -64,13 +65,14 @@ Draw
 1x Mystic Remora
 1x Tarnished Citadel
 1x Timetwister
-1x Shipwreck Marsh
+1x Starting Town
+
 Creatures
-1x Fetid Pools
-1x Orcish Bowmasters
+1x Exotic Orchard
+1x Step Through
 1x Baral, Chief of Compliance
 1x Gemstone Caverns
-1x Opposition Agent
+1x Misdirection
 
 Ramp
 1x Dark Ritual

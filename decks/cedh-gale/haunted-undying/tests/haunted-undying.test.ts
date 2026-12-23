@@ -141,5 +141,149 @@ export function runHauntedUndyingTests(): boolean {
     ),
     true,
   );
+  runPlayTests(check);
   return allPassed;
+}
+
+type Check = (label: string, got: unknown, expect: unknown) => void;
+
+/** The deck's own plays: other ways to pay for the win, and what it keeps, finds and refuses. */
+function runPlayTests(check: Check): void {
+  const sea = 'Underground Sea';
+  check(
+    'Beseech the Mirror, bargained with Mind Stone, casts Oracle free: five mana win without blue',
+    playTurn(
+      board(
+        ['Beseech the Mirror', 'Demonic Consultation'],
+        ['Swamp', 'Swamp', 'Swamp', 'Swamp', 'Mind Stone'],
+      ),
+    ),
+    true,
+  );
+  check(
+    'but not under a Vexing Bauble, which counters a free Oracle',
+    playTurn(
+      withStax(
+        board(
+          ['Beseech the Mirror', 'Demonic Consultation'],
+          ['Swamp', 'Swamp', 'Swamp', 'Swamp', 'Mind Stone', 'Vexing Bauble'],
+        ),
+      ),
+    ),
+    false,
+  );
+  for (const tapper of ['Springleaf Drum', 'Holdout Settlement'])
+    check(
+      `two Islands and ${tapper}: Oracle is tapped for Demonic Consultation`,
+      playTurn(
+        board(
+          ["Thassa's Oracle", 'Demonic Consultation'],
+          ['Island', 'Island', tapper],
+        ),
+      ),
+      true,
+    );
+
+  const withPonder = board(['Ponder'], ['Island', 'Island']);
+  withPonder.library = ['Swamp', 'Demonic Consultation', 'Mind Stone'].map(
+    C.get,
+  );
+  playTurn(withPonder);
+  check(
+    'Ponder takes the missing piece, not a land',
+    withPonder.hand.map((card) => card.name),
+    ['Demonic Consultation'],
+  );
+
+  const withOpt = board(['Opt'], ['Island']);
+  withOpt.landDropsUsed = 0;
+  withOpt.library = ['Swamp', 'Mind Stone', 'Mind Stone'].map(C.get);
+  playTurn(withOpt);
+  check(
+    'a land drawn during the turn is played',
+    withOpt.isOnBattlefield('Swamp'),
+    true,
+  );
+
+  const withProbe = board(['Gitaxian Probe'], [GALE, sea]);
+  withProbe.graveyard = [C.get('Demonic Consultation')];
+  withProbe.putOntoBattlefield(new Permanent(C.get("Thassa's Oracle"), null));
+  playTurn(withProbe);
+  check(
+    'Gale does not exile our library for a draw spell',
+    withProbe.library.length > 0,
+    true,
+  );
+
+  const withMuddle = board(['Muddle the Mixture'], [sea, sea, sea]);
+  playTurn(withMuddle);
+  check(
+    'Muddle the Mixture is transmuted for Oracle',
+    withMuddle.hand.map((card) => card.name),
+    ["Thassa's Oracle"],
+  );
+
+  const onePieceShort = board(
+    ['Wishclaw Talisman', 'Demonic Consultation'],
+    [GALE, HAUNTED_ONE, sea, sea, sea],
+  );
+  onePieceShort.library.reverse(); // (other line cards come first in it)
+  playTurn(onePieceShort);
+  check(
+    'a tutor with one piece in hand takes the other piece',
+    onePieceShort.hand.map((card) => card.name),
+    ['Demonic Consultation', "Thassa's Oracle"],
+  );
+
+  const withStepThrough = board(['Step Through'], [sea, sea]);
+  playTurn(withStepThrough);
+  check(
+    'Step Through is wizardcycled for Oracle, for two mana',
+    withStepThrough.hand.map((card) => card.name),
+    ["Thassa's Oracle"],
+  );
+
+  const withShredMemory = board(['Shred Memory'], [sea, sea, sea]);
+  playTurn(withShredMemory);
+  check(
+    'Shred Memory is transmuted for Oracle',
+    withShredMemory.hand.map((card) => card.name),
+    ["Thassa's Oracle"],
+  );
+
+  const withDizzySpell = board(
+    ['Dizzy Spell', "Thassa's Oracle"],
+    [sea, sea, sea],
+  );
+  playTurn(withDizzySpell);
+  check(
+    'Dizzy Spell is transmuted for the missing Demonic Consultation',
+    withDizzySpell.hand.map((card) => card.name),
+    ["Thassa's Oracle", 'Demonic Consultation'],
+  );
+
+  const withVault = board(["Lim-Dûl's Vault"], [sea, sea]);
+  withVault.library = [
+    ...new Array(12).fill('Mind Stone'),
+    "Thassa's Oracle",
+    ...new Array(8).fill('Mind Stone'),
+  ].map(C.get);
+  playTurn(withVault);
+  check(
+    "Lim-Dûl's Vault pays 2 life to put Oracle on top",
+    [withVault.library[0].name, withVault.myLife],
+    ["Thassa's Oracle", 38],
+  );
+
+  const pitching = board(['Force of Will', "Thassa's Oracle"], []);
+  check(
+    'Oracle is not exiled to Force of Will',
+    pitching.blueCardToPitch(pitching.hand[0]),
+    null,
+  );
+}
+
+function withStax(game: GaleHauntedUndyingGame): GaleHauntedUndyingGame {
+  game.mayFaceStax = true;
+  return game;
 }

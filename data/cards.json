@@ -17562,5 +17562,52 @@
   "layout": "normal",
   "oracle_id": "155ee70b-898c-472f-a5e7-71f14da94894",
   "scryfall_id": "b1ad67bd-6f37-434b-b6b4-876b4c238a43"
+ },
+ "Shred Memory": {
+  "name": "Shred Memory",
+  "full_name": "Shred Memory",
+  "mana_cost": "{1}{B}",
+  "type_line": "Instant",
+  "oracle": "Exile up to four target cards from a single graveyard.\nTransmute {1}{B}{B} ({1}{B}{B}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Transmute"
+  ],
+  "layout": "normal",
+  "oracle_id": "16cae855-d93a-445d-9cac-dbc5a7c18cb1",
+  "scryfall_id": "e38192e5-814f-4269-bae8-13867a73e7fa"
+ },
+ "Step Through": {
+  "name": "Step Through",
+  "full_name": "Step Through",
+  "mana_cost": "{3}{U}{U}",
+  "type_line": "Sorcery",
+  "oracle": "Return two target creatures to their owners' hands.\nWizardcycling {2} ({2}, Discard this card: Search your library for a Wizard card, reveal it, put it into your hand, then shuffle.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Wizardcycling",
+   "Typecycling",
+   "Cycling"
+  ],
+  "layout": "normal",
+  "oracle_id": "c4fa89c7-f00d-42ef-bd67-407a288cd054",
+  "scryfall_id": "716534cb-aa89-4de7-9aa5-8d8aa4422a6a"
+ },
+ "Dizzy Spell": {
+  "name": "Dizzy Spell",
+  "full_name": "Dizzy Spell",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Target creature gets -3/-0 until end of turn.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Transmute"
+  ],
+  "layout": "normal",
+  "oracle_id": "7de04284-dcaa-4b63-a734-fcfe2698f83c",
+  "scryfall_id": "6e0db10d-fb6d-44df-9ff2-6f1e0e8f8209"
  }
 }

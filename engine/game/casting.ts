@@ -305,7 +305,8 @@ export function castAndActivateWishclaw(
 }
 
 export function transmuteCard(game: GameCore, card: CardDef): boolean {
-  if (!game.pay(new Cost(1, 2), false)) return false;
+  const cost = C.transmuteCost(card);
+  if (!cost || !game.pay(cost, false)) return false;
   game.moveCard(card, 'hand', 'graveyard');
   game.runBecameTappedTriggers();
   game.say('transmute', card.name);
@@ -314,6 +315,17 @@ export function transmuteCard(game: GameCore, card: CardDef): boolean {
       otherCard.manaValue === card.manaValue && otherCard.land === null,
     false,
   );
+  return true;
+}
+
+/** Wizardcycling (Step Through): pay its cost, discard it, find a Wizard card. */
+export function wizardcycleCard(game: GameCore, card: CardDef): boolean {
+  const cost = C.wizardcyclingCost(card);
+  if (!cost || !game.pay(cost, false)) return false;
+  game.moveCard(card, 'hand', 'graveyard');
+  game.runBecameTappedTriggers();
+  game.say('wizardcycling', card);
+  game.doTutor((found) => C.hasCreatureType(found, 'Wizard'), false);
   return true;
 }
 

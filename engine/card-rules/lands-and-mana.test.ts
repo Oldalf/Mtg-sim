@@ -7,6 +7,7 @@
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
 import { Deck } from '../run/runner';
+import { playLandCard } from '../game/land-play';
 import { playOpponentsEndStep } from '../game/instant-speed';
 import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
 
@@ -24,6 +25,26 @@ export function runLandAndManaTests(allDecks: Record<string, Deck>): boolean {
   const pays = (game: TestGame, cost: string) =>
     game.pay(Cost.parse(cost), false, true);
 
+  {
+    const game = fiveColourGame();
+    const sewers = C.get('Undercity Sewers');
+    const delta = C.get('Polluted Delta');
+    game.library = [sewers];
+    game.hand = [delta];
+    playLandCard(game, delta, 'hand');
+    check(
+      'A fetched Undercity Sewers enters tapped',
+      game.battlefield
+        .filter((permanent) => permanent.card === sewers)
+        .map((permanent) => permanent.tapped),
+      [true],
+    );
+    check(
+      "Pact of Negation is blue, Summoner's Pact green",
+      [C.get('Pact of Negation').isBlue, C.coloursOf(C.get("Summoner's Pact"))],
+      [true, ['G']],
+    );
+  }
   {
     const game = fiveColourGame();
     check(
