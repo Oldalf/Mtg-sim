@@ -23,9 +23,10 @@ Pod A = bluefarm etali brigid, pod B = brigid kefka sisay. The gain is in how th
 | Winning line keeps its mana, end-step tutors, Necropotence digs, taxes | 2,000 | 29.4% | 25.1% |
 | Mulligan needs a plan, discard before the win | 2,000 | 31.3% | 25.8% |
 | Mana for held pieces, Snap on the spent Oracle, lands drawn in the main phase are played, Gloomlake Verge taps for {U} | 2,000 | 33.6% | 29.2% |
-| **decklist.txt**: -Baral, -Sensei's Divining Top, +Vexing Bauble, +Defense Grid | 2,000 | **34.0%** | **29.6%** |
+| **decklist.txt**: -Baral, -Sensei's Divining Top, +Vexing Bauble, +Defense Grid | 2,000 | 34.0% | 29.6% |
+| **Final build** (pool mana no longer blocks plays when nothing is held) | 2,000 | **34.0%** | **29.4%** |
 
-The last row's list change is within the noise (+0.4 in both pods). The engine fix for Verges and Spire of Industry also helps Blue Farm and Brigid. List before: lists/before-pass-3.txt.
+The list change is within the noise (+0.4 in both pods). The engine fix for Verges and Spire of Industry also helps Blue Farm and Brigid. List before: lists/before-pass-3.txt.
 
 No gain (1,000 games per pod, against 36.3 / 29.5 or 35.8 / 29.3 of the same build):
 | Tried | A | B |
