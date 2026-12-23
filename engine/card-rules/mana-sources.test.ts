@@ -41,6 +41,34 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    const manaWith = (land: string, other: string | null) => {
+      const game = fiveColourGame();
+      putOnBattlefield(game, land);
+      if (other) putOnBattlefield(game, other);
+      return game.manaSourceKind(game.battlefield[0]);
+    };
+    check(
+      'Gloomlake Verge taps for {U}, for {B} too with an Island or a Swamp; Tainted Wood for {C} without a Swamp',
+      [
+        manaWith('Gloomlake Verge', null),
+        manaWith('Gloomlake Verge', 'Island'),
+        manaWith('Gloomlake Verge', 'Swamp'),
+        manaWith('Tainted Wood', 'Forest'),
+        manaWith('Tainted Wood', 'Swamp'),
+      ],
+      ['U', 'U/B', 'U/B', 'C', 'B/G'],
+    );
+    check(
+      'Spire of Industry makes any colour with an artifact, else {C}',
+      [
+        manaWith('Spire of Industry', null),
+        manaWith('Spire of Industry', 'Sol Ring'),
+      ],
+      ['C', 'A'],
+    );
+  }
+
+  {
     const game = fiveColourGame();
     putOnBattlefield(game, 'Selvala, Heart of the Wilds');
     const withoutGreen = game.manaSourceKind(game.battlefield[0]);

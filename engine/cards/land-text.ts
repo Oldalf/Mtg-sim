@@ -26,8 +26,17 @@ export function readLandFromText(oracle: string, typeLine: string): LandInfo {
   const painColours = painLandColours(oracle);
   if (painColours !== null) info.pain = painColours;
   if (/\{T\}: Add \{C\}\./.test(oracle)) info.colourless = true;
-  const needsLandType = /Activate only if you control an? (\w+)/i.exec(oracle);
-  if (needsLandType) info.colourIf = needsLandType[1].toLowerCase();
+  const conditionalMana =
+    /(?:\{T\}: Add \{([WUBRG])\}\.\s+)?\{T\}[^.]*: Add [^.]+\. Activate only if you control an? (\w+)(?: or an? (\w+))?/i.exec(
+      oracle,
+    );
+  if (conditionalMana) {
+    const [, freeColour, firstType, secondType] = conditionalMana;
+    info.colourIf = [firstType, secondType]
+      .filter((type) => type)
+      .map((type) => type.toLowerCase());
+    info.manaWithoutCondition = freeColour ?? 'C';
+  }
   if (/When this land enters, scry 1/i.test(oracle)) info.scry = true;
   if (/When this land enters, surveil 1/i.test(oracle)) info.surveil = true;
   return info;

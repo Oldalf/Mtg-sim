@@ -278,23 +278,30 @@ function grantedManaKind(
   return null;
 }
 
+/** "Activate only if you control a Swamp" (Tainted Wood), "an Island or a Swamp" (Gloomlake Verge), "an artifact"
+ *  (Spire of Industry): do we control another permanent of one of these types? */
+function isLandConditionMet(
+  game: GameCore,
+  land: Permanent,
+  types: string[],
+): boolean {
+  const isOfType = (other: Permanent, type: string): boolean => {
+    if (type === 'artifact') return other.card.types.has('artifact');
+    if (other.land === null) return false;
+    return type === 'swamp'
+      ? game.swampTyped(other)
+      : (other.land as unknown as Record<string, boolean>)[type];
+  };
+  return game.battlefield.some(
+    (other) => other !== land && types.some((type) => isOfType(other, type)),
+  );
+}
+
 /** What a land taps for by its own text (see manaSourceKindOf). */
 function landManaKind(game: GameCore, permanent: Permanent): string | null {
   const land = permanent.land!;
-  // "Activate only if you control a Swamp" (Tainted Wood): colourless without one
-  const need = land.colourIf;
-  if (
-    need &&
-    !game.battlefield.some(
-      (otherPermanent) =>
-        otherPermanent !== permanent &&
-        otherPermanent.land !== null &&
-        (need === 'swamp'
-          ? game.swampTyped(otherPermanent)
-          : (otherPermanent.land as unknown as Record<string, boolean>)[need]),
-    )
-  )
-    return 'C';
+  if (land.colourIf && !isLandConditionMet(game, permanent, land.colourIf))
+    return land.manaWithoutCondition ?? 'C';
   const landKindFromItsRule = rulesOf(permanent.card)?.manaSourceKind;
   if (landKindFromItsRule) return landKindFromItsRule(game, permanent);
   const landMana = land.mana;
