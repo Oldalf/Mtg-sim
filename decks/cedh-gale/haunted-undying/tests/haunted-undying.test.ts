@@ -223,6 +223,45 @@ function runPlayTests(check: Check): void {
     ["Thassa's Oracle"],
   );
 
+  const onePieceShort = board(
+    ['Wishclaw Talisman', 'Demonic Consultation'],
+    [GALE, HAUNTED_ONE, sea, sea, sea],
+  );
+  onePieceShort.library.reverse(); // (other line cards come first in it)
+  playTurn(onePieceShort);
+  check(
+    'a tutor with one piece in hand takes the other piece',
+    onePieceShort.hand.map((card) => card.name),
+    ['Demonic Consultation', "Thassa's Oracle"],
+  );
+
+  const withStepThrough = board(['Step Through'], [sea, sea]);
+  playTurn(withStepThrough);
+  check(
+    'Step Through is wizardcycled for Oracle, for two mana',
+    withStepThrough.hand.map((card) => card.name),
+    ["Thassa's Oracle"],
+  );
+
+  const withShredMemory = board(['Shred Memory'], [sea, sea, sea]);
+  playTurn(withShredMemory);
+  check(
+    'Shred Memory is transmuted for Oracle',
+    withShredMemory.hand.map((card) => card.name),
+    ["Thassa's Oracle"],
+  );
+
+  const withDizzySpell = board(
+    ['Dizzy Spell', "Thassa's Oracle"],
+    [sea, sea, sea],
+  );
+  playTurn(withDizzySpell);
+  check(
+    'Dizzy Spell is transmuted for the missing Demonic Consultation',
+    withDizzySpell.hand.map((card) => card.name),
+    ["Thassa's Oracle", 'Demonic Consultation'],
+  );
+
   const withVault = board(["Lim-Dûl's Vault"], [sea, sea]);
   withVault.library = [
     ...new Array(12).fill('Mind Stone'),

@@ -7,12 +7,15 @@ export const SPRINGLEAF_DRUM = 'Springleaf Drum';
 export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 export const MUDDLE_THE_MIXTURE = 'Muddle the Mixture';
+/** Discarded with transmute to find a card of the same mana value. */
+export const TRANSMUTE_CARDS = [
+  MUDDLE_THE_MIXTURE,
+  'Shred Memory',
+  'Dizzy Spell',
+];
+export const STEP_THROUGH = 'Step Through';
 export const LIM_DULS_VAULT = "Lim-Dûl's Vault";
 export const TIMETWISTER = 'Timetwister';
-export const VEXING_BAUBLE = 'Vexing Bauble';
-export const DEFENSE_GRID = 'Defense Grid';
-/** Cast before a win: they stop the opponents' free counterspells. */
-export const PROTECTION_ARTIFACTS = [VEXING_BAUBLE, DEFENSE_GRID];
 
 /** Permanents that tap an untapped creature of ours for a mana of any colour. */
 export const CREATURE_TAPPERS = [
@@ -27,8 +30,8 @@ C.registerKnown([
   SPRINGLEAF_DRUM,
   BESEECH_THE_MIRROR,
   WISHCLAW_TALISMAN,
-  MUDDLE_THE_MIXTURE,
+  ...TRANSMUTE_CARDS,
+  STEP_THROUGH,
   LIM_DULS_VAULT,
   TIMETWISTER,
-  ...PROTECTION_ARTIFACTS,
 ]);

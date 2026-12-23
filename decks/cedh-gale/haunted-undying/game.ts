@@ -32,15 +32,12 @@ import {
 } from './candidates';
 import { comboCardValue, ROCK_VALUES } from './card-values';
 import {
-  DEFENSE_GRID,
   HAUNTED_ONE,
   MUDDLE_THE_MIXTURE,
-  PROTECTION_ARTIFACTS,
   SPRINGLEAF_DRUM,
+  STEP_THROUGH,
   TIMETWISTER,
-  VEXING_BAUBLE,
 } from './cards';
-import { withProtectionArtifactFirst } from './oracle-lines';
 import { HAUNTED_UNDYING_MULLIGAN } from './mulligan';
 
 const CHROME_MOX = 'Chrome Mox';
@@ -68,7 +65,6 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     ...ROCK_VALUES,
     [HAUNTED_ONE]: 50,
     [SPRINGLEAF_DRUM]: 68,
-    [DEFENSE_GRID]: 72,
   };
 
   override readonly keepRule: MulliganRule = HAUNTED_UNDYING_MULLIGAN;
@@ -77,7 +73,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
   // ================================================================ the plays
   override candidates(main2: boolean): Candidate[] {
     this.holdNames = this.namesToHoldNow();
-    return withProtectionArtifactFirst(this, super.candidates(main2));
+    return super.candidates(main2);
   }
 
   private namesToHoldNow(): ReadonlySet<string> {
@@ -272,12 +268,12 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     );
   }
 
-  /** Outside a planned line Gale never recasts a library exiler (we would lose), a counterspell with nothing to
-   *  counter, or a Timetwister that shuffles our pieces away. */
+  /** Outside a planned line Gale never recasts a library exiler (we would lose), a card that does nothing for us, or a Timetwister that shuffles our pieces away. */
   override galeRecastValue(card: CardDef): number {
     const isHarmful =
       LIBRARY_EXILERS.includes(card.name) ||
       card.name === MUDDLE_THE_MIXTURE ||
+      card.name === STEP_THROUGH ||
       (card.name === TIMETWISTER && !this.isHandWorthShufflingAway(2));
     return isHarmful ? 0 : super.galeRecastValue(card);
   }
@@ -307,8 +303,8 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     if (this.plannedChoices)
       return super.tutorTarget(allowed, toTop, spent, rampOk);
     return (
+      this.pieceToFind(allowed) ??
       this.manaToFind(allowed) ??
-      this.baubleToFind(allowed) ??
       super.tutorTarget(
         this.withoutPactBesideConsultation(allowed),
         toTop,
@@ -316,6 +312,18 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
         rampOk,
       )
     );
+  }
+
+  /** One piece short: the other piece, which wins with three mana next turn at the latest. The shared choice
+   *  takes the first card with any line next turn, however long. */
+  private pieceToFind(allowed: (card: CardDef) => boolean): CardDef | null {
+    const isOnePieceShort = this.hasOracle() !== !!this.libraryExilerInHand();
+    if (!isOnePieceShort) return null;
+    const findable = this.library.filter(allowed);
+    const pieces = this.oracleLinePiecesMissing().map((name) =>
+      findable.find((card) => card.name === name),
+    );
+    return pieces.find((card) => card !== undefined) ?? null;
   }
 
   private withoutPactBesideConsultation(
@@ -341,22 +349,6 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
       MANA_TO_FIND.map((name) =>
         findable.find((card) => card.name === name),
       ).find((card) => card !== undefined) ?? null
-    );
-  }
-
-  /** With both pieces and the mana for them: the card that stops the opponents' free counterspells. */
-  private baubleToFind(allowed: (card: CardDef) => boolean): CardDef | null {
-    const isAlreadyProtected = PROTECTION_ARTIFACTS.some(
-      (name) =>
-        this.isOnBattlefield(name) ||
-        this.hand.some((card) => card.name === name),
-    );
-    if (this.oracleLinePiecesMissing().length > 0 || isAlreadyProtected)
-      return null;
-    return (
-      this.library.find(
-        (card) => card.name === VEXING_BAUBLE && allowed(card),
-      ) ?? null
     );
   }
 

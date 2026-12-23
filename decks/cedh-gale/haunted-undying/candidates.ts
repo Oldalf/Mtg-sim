@@ -1,5 +1,10 @@
 /** This deck's own plays, on top of the shared ones (../shared/candidates.ts). */
-import { CardDef, Cost } from '../../../engine/cards/cards';
+import {
+  CardDef,
+  Cost,
+  transmuteCost,
+  wizardcyclingCost,
+} from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { COMMANDER_SCORE } from '../shared/candidates';
 import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
@@ -8,9 +13,9 @@ import {
   BESEECH_THE_MIRROR,
   HAUNTED_ONE,
   LIM_DULS_VAULT,
-  MUDDLE_THE_MIXTURE,
+  STEP_THROUGH,
   TIMETWISTER,
-  VEXING_BAUBLE,
+  TRANSMUTE_CARDS,
   WISHCLAW_TALISMAN,
 } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
@@ -34,6 +39,7 @@ const OWN_TUTORS = [
   'Dark Petition',
   BESEECH_THE_MIRROR,
   LIM_DULS_VAULT,
+  'Solve the Equation',
 ];
 
 /** Played by this file instead of the shared candidates. */
@@ -41,9 +47,9 @@ export const HOLD: ReadonlySet<string> = new Set([
   ...BASE_HOLD,
   ...OWN_TUTORS,
   WISHCLAW_TALISMAN,
-  MUDDLE_THE_MIXTURE,
+  ...TRANSMUTE_CARDS,
+  STEP_THROUGH,
   TIMETWISTER,
-  VEXING_BAUBLE,
 ]);
 /** While we know the top card: nothing that shuffles it away, and the draw spells are played by this file. */
 export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
@@ -166,15 +172,32 @@ function tutors(game: GaleHauntedUndyingGame): Candidate[] {
       isInstantOrSorcery: false,
       action: () => game.wishclaw(wishclaw),
     });
-  // transmute {1}{U}{U}: Oracle, Tainted Pact or Demonic Tutor; otherwise it stays a counterspell
-  if (isPieceMissing)
-    for (const muddle of cardsInHand(game, [MUDDLE_THE_MIXTURE]))
-      candidates.push({
-        score,
-        cost: new Cost(1, 2),
-        isInstantOrSorcery: false,
-        action: () => game.transmute(muddle),
-      });
+  // discarded to find a card (Muddle the Mixture is a counterspell otherwise)
+  if (isPieceMissing) candidates.push(...discardedTutors(game, score));
+  return candidates;
+}
+
+/** Transmute (a card of the same mana value: Oracle, Tainted Pact, Demonic Tutor) and Step Through's wizardcycling
+ *  (Oracle, Spellseeker). */
+function discardedTutors(
+  game: GaleHauntedUndyingGame,
+  score: number,
+): Candidate[] {
+  const candidates: Candidate[] = [];
+  for (const card of cardsInHand(game, TRANSMUTE_CARDS))
+    candidates.push({
+      score,
+      cost: transmuteCost(card)!,
+      isInstantOrSorcery: false,
+      action: () => game.transmute(card),
+    });
+  for (const card of cardsInHand(game, [STEP_THROUGH]))
+    candidates.push({
+      score,
+      cost: wizardcyclingCost(card)!,
+      isInstantOrSorcery: false,
+      action: () => game.wizardcycle(card),
+    });
   return candidates;
 }
 
