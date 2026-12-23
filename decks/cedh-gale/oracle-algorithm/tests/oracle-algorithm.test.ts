@@ -272,19 +272,6 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
-    const wantsGale = (battlefield: string[]) =>
-      board(
-        ["Thassa's Oracle", 'Tainted Pact'],
-        [],
-        battlefield,
-      ).wantsCommanderOut(C.get(GALE));
-    check(
-      'Gale waits while both pieces in hand lack their mana',
-      [wantsGale([]), wantsGale(['Watery Grave'])],
-      [false, true],
-    );
-  }
-  {
     const game = board(['Dark Ritual', 'Grim Tutor', 'Vampiric Tutor']);
     game.pool.B = 3;
     game.holdManaForEndStep(1);
@@ -338,6 +325,14 @@ export function runGaleOracleAlgorithmTests(): boolean {
       'Snap returns the spent Oracle to hand and untaps its lands',
       [game.hasOracle(), game.openMana()],
       [true, 3],
+    );
+    check(
+      'Snap answers the others, but not while it waits for our spent Oracle',
+      [
+        !!board(['Snap']).answer(C.get('Snap')),
+        !!board([], [], ["Thassa's Oracle"]).answer(C.get('Snap')),
+      ],
+      [true, false],
     );
     check(
       'Snap stays in hand when no Oracle is spent',

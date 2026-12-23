@@ -9,6 +9,7 @@
  */
 import './cards';
 import { CardDef, Cost } from '../../../engine/cards/cards';
+import type { Answer } from '../../../engine/game/answers';
 import { Candidate, WinAttempt } from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
 import {
@@ -47,6 +48,7 @@ import { ORACLE_MULLIGAN } from './mulligan';
 import {
   missingStandInForSpentOracle,
   returnSpentOracleCandidates,
+  SNAP,
 } from './oracle-again';
 
 const RECAST_EXILER_FOR_MANIAC = 100;
@@ -210,6 +212,13 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     ];
   }
 
+  /** Snap waits for our spent Oracle: it is no answer to the others then. */
+  override answer(card: CardDef): Answer | null {
+    const isForOurOracle =
+      card.name === SNAP && this.isOnBattlefield(THASSAS_ORACLE);
+    return isForOurOracle ? null : super.answer(card);
+  }
+
   override cardValue(card: CardDef): number {
     return valueWhileDigging(this, card) ?? super.cardValue(card);
   }
@@ -280,10 +289,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return super.galeRecastValue(card);
   }
 
-  /** Not while both pieces wait in hand for their mana: Gale would eat it (Lotus Petal, Mana Vault). */
   override wantsCommanderOut(commander: CardDef): boolean {
-    if (this.config.gale_waits_for_the_win && needsManaForTheWin(this))
-      return false;
     const earliestTurn =
       commander.name === GALE
         ? this.config.gale_with_counter_turn

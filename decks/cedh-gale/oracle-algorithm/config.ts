@@ -8,7 +8,6 @@ export const ORACLE_CONFIG: Config = {
   necropotence_life_kept: 12,
   gale_with_counter_turn: 1,
   scion_earliest_turn: 1,
-  gale_waits_for_the_win: true,
 };
 
 export const ORACLE_SETTING_DESCRIPTIONS: Record<string, string> = {
@@ -20,6 +19,4 @@ export const ORACLE_SETTING_DESCRIPTIONS: Record<string, string> = {
   gale_with_counter_turn:
     'AI choice. The first turn Gale may be cast early with a counterspell held for him.',
   scion_earliest_turn: 'AI choice. The first turn Scion of Halaster is cast.',
-  gale_waits_for_the_win:
-    'AI choice. On: with both pieces in hand but not their mana, Gale and Scion are not cast.',
 };

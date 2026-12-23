@@ -5,7 +5,7 @@ import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
 import { LABORATORY_MANIAC } from '../shared/cards';
 import type { GaleOracleAlgorithmGame } from './game';
 
-const SNAP = 'Snap';
+export const SNAP = 'Snap';
 /** Before the other plays of the turn: the lands untap again. */
 const RETURN_ORACLE_SCORE = 92;
 
