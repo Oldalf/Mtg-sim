@@ -3939,6 +3939,11 @@ export abstract class GameCore<S = unknown> {
   }
   /** A spell cast for {0} now because its mana was already paid (Thassa's Oracle's library exiler). */
   spellPaidForInAdvance: CardDef | null = null;
+  /** An opponent draws unless we pay this much for the spell we just cast (Rhystic Study, Esper Sentinel, Mystic
+   *  Remora): do we pay when we can? Default: always. */
+  isWorthPayingToStopADraw(_amount: number): boolean {
+    return true;
+  }
   /** Would an opponent's Opposition Agent take what we find in our library now? */
   isSearchTakenByOpponent(): boolean {
     return this.mayFaceStax && opponentTakingOurSearches(this) !== null;

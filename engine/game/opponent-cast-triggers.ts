@@ -43,5 +43,5 @@ export function triggerOnOpponentCast(
 
 /** The caster pays {1} when it has a mana left over after its spell. */
 function casterPaysForRhysticStudy(caster: GameCore<unknown>): boolean {
-  return caster.pay(new Cost(1), false);
+  return caster.isWorthPayingToStopADraw(1) && caster.pay(new Cost(1), false);
 }
