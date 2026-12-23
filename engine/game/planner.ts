@@ -244,7 +244,9 @@ export function planBestOption(
       };
       rolloutCopy.rng = new Rng(Math.floor(game.rng.random() * 4294967296));
       rolloutCopy.rng.shuffle(rolloutCopy.library);
-      if (rolloutCopy.orderedCandidates(main2)[index].action() === false) {
+      // (a play may be missing in the copy: its library is shuffled, and the play used a card we knew was on top)
+      const candidate = rolloutCopy.orderedCandidates(main2)[index];
+      if (!candidate || candidate.action() === false) {
         totalValue = null;
         break;
       }

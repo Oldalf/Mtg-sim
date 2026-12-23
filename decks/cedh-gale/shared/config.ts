@@ -19,6 +19,8 @@ export const GALE_SETTING_DESCRIPTIONS: Record<string, string> = {
     'AI choice. Gale and the background are not cast before this turn unless a free counterspell is in hand (the primers: often not early).',
   go_unprotected_turn:
     'AI choice. In a pod the win is held until a counterspell can be cast for it, but from this turn it goes without one.',
+  hold_from:
+    'AI choice. In a pod, from this round on we keep mana open on our own turn for the cheapest instant-speed answer in hand (99 = never).',
   line_search_positions:
     'AI choice. How many positions the search for a winning line this turn may try (0 = no search).',
   line_look_ahead_positions:
