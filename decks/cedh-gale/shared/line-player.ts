@@ -18,6 +18,7 @@ import {
   LIBRARY_EXILERS,
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
+import { sortDesc } from '../../../engine/util/lists';
 import { GALE } from './cards';
 import type { CedhGaleGame } from './game';
 import {
@@ -244,14 +245,19 @@ export function hasLineNextTurn(game: CedhGaleGame): boolean {
   return !!rememberedSearch(lineStateNextTurn(game), mostPositions)?.length;
 }
 
-/** The card among these that a tutor should take because it wins this turn, else next turn; null when none does. */
+/** The card among these that a tutor should take because it wins this turn, else next turn; null when none does. A
+ *  missing piece of the win comes first: with another tutor in hand any card at all seems to win next turn. */
 export function cardThatMakesALine(
   game: CedhGaleGame,
   candidates: CardDef[],
 ): CardDef | null {
   const mostPositions = game.config.line_look_ahead_positions as number;
   if (!mostPositions) return null;
-  const lineCards = candidates.filter((card) => isLineCard(card.name));
+  const missingPieces = game.oracleLinePiecesMissing();
+  const lineCards = sortDesc(
+    candidates.filter((card) => isLineCard(card.name)),
+    (card) => (missingPieces.includes(card.name) ? 1 : 0),
+  );
   for (const state of [lineStateOf(game, true), lineStateNextTurn(game)]) {
     const winner = lineCards.find((card) => {
       const name = card.name as LineCardName;
