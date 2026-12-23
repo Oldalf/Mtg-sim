@@ -177,25 +177,6 @@ export function runGaleDoomsdayMillTests(): boolean {
   }
 
   {
-    const isPetalOffered = (hand: string[]) => {
-      const game = board(['Lotus Petal', ...hand], ['Watery Grave']);
-      const lands = ['Underground Sea', 'Watery Grave'];
-      game.battlefield = game.battlefield.filter((permanent) =>
-        lands.includes(permanent.card.name),
-      );
-      return game.candidates(false).some((candidate) => candidate.score > 100);
-    };
-    check(
-      'Lotus Petal waits for a play worth it: not Consider, but the third mana of the combo',
-      [
-        isPetalOffered(['Consider']),
-        isPetalOffered([ORACLE, 'Demonic Consultation']),
-      ],
-      [false, true],
-    );
-  }
-
-  {
     const library = [
       ...['Island', 'Swamp', 'Island', 'Swamp', 'Island'],
       ...['Island', 'Swamp', 'Swan Song', ORACLE, 'Island'],
@@ -351,6 +332,20 @@ export function runGaleDoomsdayMillTests(): boolean {
       'Hullbreaker loop: not offered without Mana Vault',
       game.extraCandidates().length,
       0,
+    );
+  }
+  {
+    const game = board([ORACLE], [], ['Island', 'Demonic Consultation']);
+    const anyCard = () => true;
+    game.battlefield = game.battlefield.filter(
+      (permanent) => permanent.name === 'Underground Sea',
+    );
+    const stuckOnOneLand = game.tutorTarget(anyCard, true)?.name;
+    game.hand.push(C.get('Swamp'));
+    check(
+      'a tutor finds a land with one land in play and none in hand, else the missing piece',
+      [stuckOnOneLand, game.tutorTarget(anyCard, true)?.name],
+      ['Island', 'Demonic Consultation'],
     );
   }
   return allPassed;

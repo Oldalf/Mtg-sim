@@ -11,7 +11,7 @@ Win
 1x Tainted Pact (ody) 164
 1x Thought Scour
 1x Laboratory Maniac
-1x Culling the Weak
+1x Beseech the Mirror
 Counters
 1x An Offer You Can't Refuse (fic) 267
 1x Fierce Guardianship (cmm) 94
@@ -20,8 +20,8 @@ Counters
 1x Mana Drain (2x2) 57
 1x Swan Song (eoc) 46
 1x Flusterstorm
-1x Counterspell
-1x Daze
+1x Thought Vessel
+1x Mind Stone
 1x Pact of Negation
 1x City of Brass
 Removal
@@ -38,7 +38,7 @@ Stax
 1x Reanimate
 1x Gemstone Caverns
 1x Tarnished Citadel
-1x Diabolic Intent
+1x Wishclaw Talisman
 Draw
 1x Energybending (tla) 2
 1x Gitaxian Probe (plst) NPH-35
@@ -53,7 +53,7 @@ Draw
 1x Frantic Search
 1x Night's Whisper
 1x Necropotence
-1x Timetwister
+1x Diabolic Intent
 1x Fact or Fiction
 
 Tutor

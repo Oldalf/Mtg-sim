@@ -1,7 +1,7 @@
 /**
  * Gale + Scion of Halaster, Doomsday / mill build (primer: PRIMER.txt). On top of the shared Gale game
  * (../shared/game.ts: the Oracle line with Demonic Consultation / Tainted Pact, Laboratory Maniac, Gale's recasts):
- *   - Doomsday (doomsday-line.ts, doomsday-pile.ts): a pile chosen for the hand, Scion's bin allowed for, the finish
+ *   - Doomsday (doomsday-line.ts): a pile chosen for the hand, Scion's bin allowed for, the finish
  *     with Thought Scour and the draws into Thassa's Oracle; also in the end step of the opponent before us with
  *     Valley Floodcaller or Wizards of Thay out;
  *   - Hullbreaker Horror (hullbreaker-loop.ts): Sol Ring and Mana Vault returned and recast for endless mana and
@@ -25,11 +25,7 @@ import {
   LABORATORY_MANIAC,
   TUTORS,
 } from '../shared/cards';
-import {
-  cardThatMakesALine,
-  winningLineCandidates,
-} from '../shared/line-player';
-import { COMMANDER_SCORE } from '../shared/candidates';
+import { cardThatMakesALine } from '../shared/line-player';
 import { DOOMSDAY } from '../shared/line-search';
 import {
   doomsdayCandidates,
@@ -59,7 +55,6 @@ const COUNTERSPELL_VALUE = 50;
 const CHEAP_SPELL_VALUE = 42;
 const VAULT_WINDOW_SIZE = 5;
 const LIFE_KEPT_FROM_THE_VAULT = 20;
-const LOTUS_PETAL = 'Lotus Petal';
 const MUDDLE_THE_MIXTURE = 'Muddle the Mixture';
 const TRANSMUTE_COST = new Cost(1, 2);
 /** Between the tutors for a missing piece and Gale (../shared/candidates.ts). */
@@ -70,7 +65,6 @@ const NO_USE_IN_OUR_MAIN_PHASE = ['Daze', MUDDLE_THE_MIXTURE, 'Brain Freeze'];
 const HOLD: ReadonlySet<string> = new Set([
   ...BASE_HOLD,
   ...NO_USE_IN_OUR_MAIN_PHASE,
-  LOTUS_PETAL,
   ...WIN_PIECES_CAST_BY_THE_LINES,
 ]);
 /** Draws that never look at or move the library: safe to cast with a pile in it. */
@@ -123,44 +117,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   // ================================================================ cards held for now
   override candidates(main2: boolean): Candidate[] {
     this.holdNames = this.namesHeldNow();
-    const candidates = super.candidates(main2);
-    return [...candidates, ...this.lotusPetalCandidates(candidates, main2)];
-  }
-
-  /** Lotus Petal waits for a play worth its one mana: a win, Gale or a tutor for a missing piece. */
-  private lotusPetalCandidates(
-    candidates: Candidate[],
-    main2: boolean,
-  ): Candidate[] {
-    const petal = this.hand.find((card) => card.name === LOTUS_PETAL);
-    if (!petal) return [];
-    const unpaid = candidates.filter(
-      (candidate) =>
-        candidate.score >= COMMANDER_SCORE &&
-        !this.canPay(candidate.cost, candidate.isInstantOrSorcery),
-    );
-    const hasLine = candidates.some((candidate) => candidate.winsTheGame);
-    const petalOnBattlefield = new Permanent(petal);
-    this.battlefield.push(petalOnBattlefield);
-    const scores = unpaid
-      .filter((candidate) =>
-        this.canPay(candidate.cost, candidate.isInstantOrSorcery),
-      )
-      .map((candidate) => candidate.score);
-    if (!hasLine && this.isWinAllowedNow())
-      scores.push(
-        ...winningLineCandidates(this, main2).map((line) => line.score),
-      );
-    this.battlefield.pop();
-    if (!scores.length) return [];
-    return [
-      {
-        score: Math.max(...scores) + 1,
-        cost: new Cost(),
-        isInstantOrSorcery: false,
-        action: () => this.castPermanent(petal),
-      },
-    ];
+    return super.candidates(main2);
   }
 
   private namesHeldNow(): ReadonlySet<string> {
@@ -285,18 +242,31 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     rampOk = false,
   ): CardDef | null {
     const findable = this.library.filter(allowed);
+    const canChoose =
+      !this.plannedChoices &&
+      (this.inRollout || !cardThatMakesALine(this, findable));
+    const lands = findable.filter((card) => card.land !== null);
+    if (canChoose && this.isStuckOnLands() && lands.length)
+      return this.chooseLandToFetch(lands, !toTop);
     const missing = this.oracleLinePiecesMissing();
     const needsAnotherTutor =
-      !this.plannedChoices &&
+      canChoose &&
       missing.length > 0 &&
-      !findable.some((card) => missing.includes(card.name)) &&
-      (this.inRollout || !cardThatMakesALine(this, findable));
+      !findable.some((card) => missing.includes(card.name));
     const nextTutor = TUTORS_THAT_FIND_ANY_CARD.map((name) =>
       findable.find((card) => card.name === name),
     ).find((card) => card !== undefined);
     return needsAnotherTutor && nextTutor
       ? nextTutor
       : super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** One land and no other in hand: such games are nearly always lost, whatever piece we find. */
+  private isStuckOnLands(): boolean {
+    const landsInPlay = this.battlefield.filter((permanent) => permanent.land);
+    return (
+      landsInPlay.length <= 1 && !this.hand.some((card) => card.land !== null)
+    );
   }
 
   /** With Necropotence out Doomsday's pile goes to our hand at the end of the turn (doomsday-line.ts). */
