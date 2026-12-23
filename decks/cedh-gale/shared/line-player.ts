@@ -259,6 +259,8 @@ export function cardThatMakesALine(
     (card) => (missingPieces.includes(card.name) ? 1 : 0),
   );
   for (const state of [lineStateOf(game, true), lineStateNextTurn(game)]) {
+    // (we win without the card: the tutor can take a counterspell)
+    if (rememberedSearch(state, mostPositions)?.length) return null;
     const winner = lineCards.find((card) => {
       const name = card.name as LineCardName;
       const library = state.library.filter((other) => other !== name);
