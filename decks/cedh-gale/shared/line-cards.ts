@@ -49,12 +49,30 @@ export const LINE_CARDS = {
   Ponder: card('sorcery', 0, 1, 0),
   Preordain: card('sorcery', 0, 1, 0),
   "Night's Whisper": card('sorcery', 1, 0, 1),
+  // (the names below are only used in a line with Doomsday: DOOMSDAY_LINE_CARDS)
+  Doomsday: card('sorcery', 0, 0, 3),
+  'Thought Scour': card('instant', 0, 1, 0),
+  Energybending: card('instant', 2, 0, 0),
+  'Lotus Petal': card('other', 0, 0, 0),
+  /** Any other card of a Doomsday pile: its place counts, the card does nothing. */
+  'Another card': card('other', 0, 0, 0),
 } satisfies Record<string, LineCard>;
 
 export type LineCardName = keyof typeof LINE_CARDS;
 
 export const isLineCard = (name: string): name is LineCardName =>
   name in LINE_CARDS;
+
+/** Cards the search knows only when Doomsday is in the line, so a deck without it searches (and plays) as before. */
+export const DOOMSDAY_LINE_CARDS: LineCardName[] = [
+  'Doomsday',
+  'Thought Scour',
+  'Energybending',
+  'Lotus Petal',
+];
+
+/** A place in a Doomsday pile: the card there, or null while the line hasn't chosen it. */
+export type PileSlot = LineCardName | null;
 
 export interface LineMana {
   blue: number;
@@ -94,6 +112,10 @@ export interface LineState {
   isLibraryExiled: boolean;
   /** The card a tutor put on top of the library, for a spell that draws. */
   topOfLibrary: LineCardName | null;
+  /** Our library after Doomsday, from the top; null when there is no pile. */
+  pile: PileSlot[] | null;
+  /** Our devotion to blue (only a pile asks for it: Oracle wins with that many cards left). */
+  blueDevotion: number;
   isWon: boolean;
 }
 
@@ -104,7 +126,10 @@ export interface LineChoice {
     | 'find' // a tutor takes this card
     | 'reanimate'
     | 'sacrifice' // also the creature Saw in Half destroys
-    | 'tap'; // Energy Tap's creature
+    | 'tap' // Energy Tap's creature
+    | 'pile' // the next card of Doomsday's pile, from the top
+    | 'draw' // a card drawn off a pile the line builds (it becomes a 'pile' choice of Doomsday)
+    | 'bin'; // Consider puts the top card of the pile into the graveyard
   card: LineCardName;
   /** Which of our creatures it is (sacrifice, tap). */
   creature?: LineCreature;
