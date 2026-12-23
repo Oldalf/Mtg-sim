@@ -415,7 +415,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     ];
   }
 
-  /** Muddle the Mixture transmuted: Tainted Pact, or Demonic Tutor for Oracle. */
+  /** Muddle the Mixture transmuted for a card with mana value 2: Oracle, Tainted Pact or Demonic Tutor. */
   private transmuteCandidates(): Candidate[] {
     const muddle = this.hand.find((card) => card.name === MUDDLE_THE_MIXTURE);
     if (

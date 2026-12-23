@@ -75,7 +75,7 @@ Pod A = bluefarm, etali, brigid; pod B = brigid, kefka, sisay. Win % in A / B. `
 | p6: p2, Laboratory Maniac, Energybending -> Culling the Weak, Diabolic Intent | 1,000 | 37.0 | 32.5 | in part |
 | p7: p2, Daze, Timetwister, Counterspell -> Mind Stone, Diabolic Intent, Thought Vessel | 1,000 | 36.4 | 31.8 | no |
 | p8: p5, Laboratory Maniac -> Culling the Weak | 1,000 | 39.2 | 32.2 | yes |
-| **decklist.txt (p8, final code)** | 2,000 | @A | @B | yes |
+| **decklist.txt (= p8), final code** | 2,000 | 37.9 | 33.0 | yes |
 
 No effect at 1,000 games on p2 (35.0 / 31.2): the shared mulligan instead of ours (35.3 / 30.3), Lotus Petal held for a
 big play (35.4 / 31.0 without; taken out), hold_from=99 (34.6 / 30.8), no one-land hands (35.5 / 31.6; not taken),
@@ -84,3 +84,6 @@ a tutor for a land when stuck on one (35.2 / 31.8; kept as the right play).
 What the losses showed: wins lost by paying Rhystic Study and Mystic Remora in the middle of the line (16 of 110 lines),
 win pieces and tutors thrown away by scry and discards, Daze, Muddle and Brain Freeze cast for nothing. Left: games stuck
 on 0 or 1 land drops by turn 3 (46 of 600 games, 7 won), and wins answered by the table.
+Only the total is confirmed; the single steps had 1,000 games (noise about 3). p5 with the final code is as good as p8
+(38.9 / 31.9), so Laboratory Maniac is an even swap; without it and Jace there is no backup for Oracle. The engine fixes
+of this pass (Verge lands, Deadly Rollick, Beseech the Mirror) also touch the opponents, and the first row is from before them.

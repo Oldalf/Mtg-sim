@@ -16,7 +16,7 @@ Put Oracle on top, then card draw and counters. Draw Oracle with Gitaxian Probe 
 
 HOW TO PLAY
 
-Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana. Personal Tutor finds Doomsday or Demonic Tutor. A tutor that cannot find the missing piece finds a better tutor. Muddle the Mixture can be transmuted for Consultation or Pact. Diabolic Intent and Culling the Weak sacrifice a creature: Scion, or one whose work is done. Keep Entomb and Reanimate for the winning turn.
+Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana. Personal Tutor finds Doomsday or Demonic Tutor. A tutor that cannot find the missing piece finds a better tutor. Muddle the Mixture can be transmuted for Tainted Pact, Oracle or Demonic Tutor. Diabolic Intent and Culling the Weak sacrifice a creature: Gale, or another one whose work is done (Scion is an enchantment). Keep Entomb and Reanimate for the winning turn.
 
 Do not pay for Rhystic Study, Mystic Remora or Esper Sentinel with mana the winning turn needs. Do not cast Oracle as a blocker, or shuffle after a tutor has put a card on top.
 
