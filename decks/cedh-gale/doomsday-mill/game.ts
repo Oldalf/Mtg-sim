@@ -9,9 +9,11 @@
  */
 import './cards';
 import { CardDef, Cost } from '../../../engine/cards/cards';
+import { RITUALS } from '../../../engine/cards/card-facts';
 import { Candidate, Permanent } from '../../../engine/game/game-types';
 import {
   LIBRARY_EXILERS,
+  REANIMATE,
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { CedhGaleGame } from '../shared/game';
@@ -23,14 +25,20 @@ import {
   LABORATORY_MANIAC,
   TUTORS,
 } from '../shared/cards';
-import { cardThatMakesALine } from '../shared/line-player';
+import {
+  cardThatMakesALine,
+  winningLineCandidates,
+} from '../shared/line-player';
+import { COMMANDER_SCORE } from '../shared/candidates';
 import { DOOMSDAY } from '../shared/line-search';
 import {
   doomsdayCandidates,
   doomsdayEndStepCandidates,
+  cardsNamed,
   pileCards,
   pileNamesForNextTurn,
 } from './doomsday-line';
+import { DOOMSDAY_MULLIGAN } from './mulligan';
 import {
   HULLBREAKER_HORROR,
   hullbreakerLoopCandidates,
@@ -42,6 +50,16 @@ const WIN_PIECES_CAST_BY_THE_LINES = [DOOMSDAY, HULLBREAKER_HORROR];
 const COMBO_PIECE_DISCARD_VALUE = 500;
 /** A card the pile was built for: above any other card. */
 const PILE_CARD_VALUE = 1000;
+/** The values of a card in hand, beside the engine's: 60 for a land we need, 30 to 100 for a permanent. */
+const WIN_PIECES = [THASSAS_ORACLE, ...LIBRARY_EXILERS, DOOMSDAY];
+const WIN_PIECE_VALUE = 150;
+const TUTOR_VALUE = 100;
+const SPARE_TUTOR_VALUE = 35;
+const COUNTERSPELL_VALUE = 50;
+const CHEAP_SPELL_VALUE = 42;
+const VAULT_WINDOW_SIZE = 5;
+const LIFE_KEPT_FROM_THE_VAULT = 20;
+const LOTUS_PETAL = 'Lotus Petal';
 const MUDDLE_THE_MIXTURE = 'Muddle the Mixture';
 const TRANSMUTE_COST = new Cost(1, 2);
 /** Between the tutors for a missing piece and Gale (../shared/candidates.ts). */
@@ -52,6 +70,7 @@ const NO_USE_IN_OUR_MAIN_PHASE = ['Daze', MUDDLE_THE_MIXTURE, 'Brain Freeze'];
 const HOLD: ReadonlySet<string> = new Set([
   ...BASE_HOLD,
   ...NO_USE_IN_OUR_MAIN_PHASE,
+  LOTUS_PETAL,
   ...WIN_PIECES_CAST_BY_THE_LINES,
 ]);
 /** Draws that never look at or move the library: safe to cast with a pile in it. */
@@ -70,11 +89,14 @@ const RUINS_THE_PILE = [
 ];
 /** Tutors that find a card but not the combo piece we miss take one of these, the cheapest first. */
 const TUTORS_THAT_FIND_ANY_CARD = [DEMONIC_TUTOR, 'Grim Tutor', DOOMSDAY];
-/** They search or reorder the library, so a card a tutor put on top would be lost. */
-const LOSES_THE_TOP_CARD = [
+/** They search or reorder the library, so each would lose a card another put on top. */
+const EVERY_TUTOR = [
   ...TUTORS,
   'Personal Tutor',
   'Dark Petition',
+  'Diabolic Intent',
+  'Beseech the Mirror',
+  'Wishclaw Talisman',
   "Lim-Dûl's Vault",
 ];
 const HOLD_WITH_A_PILE: ReadonlySet<string> = new Set([
@@ -83,6 +105,7 @@ const HOLD_WITH_A_PILE: ReadonlySet<string> = new Set([
 ]);
 
 export class GaleDoomsdayMillGame extends CedhGaleGame {
+  override readonly keepRule = DOOMSDAY_MULLIGAN;
   override holdNames = HOLD;
   /** The pile to make when Doomsday is cast for next turn (names, top first), while it resolves. */
   plannedDoomsdayPile: string[] | null = null;
@@ -100,7 +123,44 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   // ================================================================ cards held for now
   override candidates(main2: boolean): Candidate[] {
     this.holdNames = this.namesHeldNow();
-    return super.candidates(main2);
+    const candidates = super.candidates(main2);
+    return [...candidates, ...this.lotusPetalCandidates(candidates, main2)];
+  }
+
+  /** Lotus Petal waits for a play worth its one mana: a win, Gale or a tutor for a missing piece. */
+  private lotusPetalCandidates(
+    candidates: Candidate[],
+    main2: boolean,
+  ): Candidate[] {
+    const petal = this.hand.find((card) => card.name === LOTUS_PETAL);
+    if (!petal) return [];
+    const unpaid = candidates.filter(
+      (candidate) =>
+        candidate.score >= COMMANDER_SCORE &&
+        !this.canPay(candidate.cost, candidate.isInstantOrSorcery),
+    );
+    const hasLine = candidates.some((candidate) => candidate.winsTheGame);
+    const petalOnBattlefield = new Permanent(petal);
+    this.battlefield.push(petalOnBattlefield);
+    const scores = unpaid
+      .filter((candidate) =>
+        this.canPay(candidate.cost, candidate.isInstantOrSorcery),
+      )
+      .map((candidate) => candidate.score);
+    if (!hasLine && this.isWinAllowedNow())
+      scores.push(
+        ...winningLineCandidates(this, main2).map((line) => line.score),
+      );
+    this.battlefield.pop();
+    if (!scores.length) return [];
+    return [
+      {
+        score: Math.max(...scores) + 1,
+        cost: new Cost(),
+        isInstantOrSorcery: false,
+        action: () => this.castPermanent(petal),
+      },
+    ];
   }
 
   private namesHeldNow(): ReadonlySet<string> {
@@ -111,13 +171,16 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     if (!this.hand.some((card) => card.isBlue || card.isBlack))
       held.add('Chrome Mox');
     if (this.cardOnTopFromTutor && this.library[0] === this.cardOnTopFromTutor)
-      for (const name of LOSES_THE_TOP_CARD) held.add(name);
+      for (const name of EVERY_TUTOR) held.add(name);
     return held;
   }
 
   override putCardsOnTopOfLibrary(cards: CardDef[]): void {
     super.putCardsOnTopOfLibrary(cards);
-    this.cardOnTopFromTutor = cards.length === 1 ? cards[0] : null;
+    this.cardOnTopFromTutor =
+      cards.length === 1 || cards.length === VAULT_WINDOW_SIZE
+        ? cards[0]
+        : null;
   }
 
   /** Thassa's Oracle is never a mere blocker: its trigger is our win. */
@@ -244,9 +307,71 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   }
 
   override cardValue(card: CardDef): number {
-    return this.isNeededFromThePile(card)
-      ? PILE_CARD_VALUE
-      : super.cardValue(card);
+    if (this.isNeededFromThePile(card)) return PILE_CARD_VALUE;
+    return this.valueInHand(card) ?? super.cardValue(card);
+  }
+
+  /** What a card of the win is worth in hand or on top of the library (scry, Ponder, Brainstorm, discards); null for
+   *  the other cards, worth what they are on the battlefield. */
+  private valueInHand(card: CardDef): number | null {
+    if (WIN_PIECES.includes(card.name)) return WIN_PIECE_VALUE;
+    if (EVERY_TUTOR.includes(card.name))
+      return this.oracleLinePiecesMissing().length > 0
+        ? TUTOR_VALUE
+        : SPARE_TUTOR_VALUE;
+    if (COUNTERSPELLS.includes(card.name)) return COUNTERSPELL_VALUE;
+    if (RITUALS.has(card.name) || DRAW_SPELLS.includes(card.name))
+      return CHEAP_SPELL_VALUE;
+    return null;
+  }
+
+  /** Never with mana a winning line still needs, nor with mana for a spell we could cast after this one. */
+  override paysOpponentsTax(amount: number): boolean {
+    if (this.winCommittedOnTurn === this.turn) return false;
+    if (!this.isOurTurn()) return true;
+    const stopsAnotherSpell = [...this.hand, ...this.command].some((card) => {
+      if (card.land !== null || this.holdNames.has(card.name)) return false;
+      const cost = this.command.includes(card)
+        ? this.commanderCost(card, this.effectiveCost(card))
+        : this.effectiveCost(card);
+      return (
+        this.canPay(cost, card.isInstantOrSorcery) &&
+        !this.canPay(cost.plus(new Cost(amount)), card.isInstantOrSorcery)
+      );
+    });
+    return !stopsAnotherSpell;
+  }
+
+  /** Lim-Dûl's Vault: pays life for the first five cards with a piece we miss, else a tutor. */
+  override limDulsVaultWindow(): number {
+    const windowCount = Math.min(
+      Math.floor(this.library.length / VAULT_WINDOW_SIZE),
+      Math.max(0, this.myLife - LIFE_KEPT_FROM_THE_VAULT),
+    );
+    const missing = this.oracleLinePiecesMissing();
+    const wanted = missing.length ? missing : COUNTERSPELLS;
+    for (let i = 0; i < windowCount; i++) {
+      const start = i * VAULT_WINDOW_SIZE;
+      const window = this.library.slice(start, start + VAULT_WINDOW_SIZE);
+      if (window.some((card) => wanted.includes(card.name))) return i;
+    }
+    return 0;
+  }
+
+  /** Intuition for three cards that each win with what we hold; the opponent gives us the slowest, Doomsday (its pile
+   *  takes the other two back from the graveyard). */
+  override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
+    const missing = this.oracleLinePiecesMissing();
+    const names = !missing.includes(THASSAS_ORACLE)
+      ? [...LIBRARY_EXILERS, DOOMSDAY]
+      : missing.length === 1
+        ? [THASSAS_ORACLE, REANIMATE, DOOMSDAY]
+        : [DEMONIC_TUTOR, 'Grim Tutor', DOOMSDAY];
+    const searched = cardsNamed(names, this.library);
+    if (!missing.length || searched.length < names.length)
+      return super.intuitionPile();
+    for (const card of searched) this.takeCard(card, 'library');
+    return { searched, toHand: searched[searched.length - 1] };
   }
 
   override discardValue(card: CardDef): number {

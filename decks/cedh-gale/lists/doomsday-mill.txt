@@ -9,10 +9,9 @@ Win
 1x Doomsday
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
-1x Brain Freeze
+1x Thought Scour
 1x Laboratory Maniac
-1x Jace, Wielder of Mysteries
-
+1x Beseech the Mirror
 Counters
 1x An Offer You Can't Refuse (fic) 267
 1x Fierce Guardianship (cmm) 94
@@ -39,8 +38,7 @@ Stax
 1x Reanimate
 1x Gemstone Caverns
 1x Tarnished Citadel
-1x Toxic Deluge
-
+1x Wishclaw Talisman
 Draw
 1x Energybending (tla) 2
 1x Gitaxian Probe (plst) NPH-35
@@ -74,8 +72,8 @@ Tutor
 Ramp
 1x Baral, Chief of Compliance (aer) 28
 1x Grim Tutor
-1x Bubbling Muck (plst) UDS-54
-1x High Tide (dmr) 286
+1x Mox Amber
+1x Fellwar Stone
 1x Cabal Ritual (tor) 51
 1x Dark Ritual (msc) 793
 1x Sol Ring (trc) 499

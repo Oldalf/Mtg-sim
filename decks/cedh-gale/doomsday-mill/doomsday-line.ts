@@ -61,6 +61,13 @@ export function pileCards(
   return pile.filter((card) => card !== undefined);
 }
 
+/** One card of each name, as far as they are among `cards`. */
+export function cardsNamed(names: string[], cards: CardDef[]): CardDef[] {
+  return names
+    .map((name) => cards.find((card) => card.name === name))
+    .filter((card) => card !== undefined);
+}
+
 function castDoomsday(game: GaleDoomsdayMillGame, pile: string[]): boolean {
   const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
   if (!doomsday) return false;

@@ -176,6 +176,65 @@ export function runGaleDoomsdayMillTests(): boolean {
     );
   }
 
+  {
+    const isPetalOffered = (hand: string[]) => {
+      const game = board(['Lotus Petal', ...hand], ['Watery Grave']);
+      const lands = ['Underground Sea', 'Watery Grave'];
+      game.battlefield = game.battlefield.filter((permanent) =>
+        lands.includes(permanent.card.name),
+      );
+      return game.candidates(false).some((candidate) => candidate.score > 100);
+    };
+    check(
+      'Lotus Petal waits for a play worth it: not Consider, but the third mana of the combo',
+      [
+        isPetalOffered(['Consider']),
+        isPetalOffered([ORACLE, 'Demonic Consultation']),
+      ],
+      [false, true],
+    );
+  }
+
+  {
+    const library = [
+      ...['Island', 'Swamp', 'Island', 'Swamp', 'Island'],
+      ...['Island', 'Swamp', 'Swan Song', ORACLE, 'Island'],
+      ...new Array(10).fill('Island'),
+    ];
+    const game = board(["Lim-Dûl's Vault", 'Tainted Pact']);
+    game.library = library.map(C.get);
+    game.castInstantOrSorcery(C.get("Lim-Dûl's Vault"));
+    check(
+      "Lim-Dûl's Vault pays 1 life for the five cards with Oracle, Oracle on top",
+      [game.library[0].name, game.myLife],
+      [ORACLE, 39],
+    );
+  }
+  {
+    const library = ['Swamp', ORACLE, 'Reanimate', 'Doomsday', 'Opt'];
+    const game = board(['Intuition', 'Tainted Pact'], [], library);
+    game.castInstantOrSorcery(C.get('Intuition'));
+    check(
+      'Intuition without Oracle: Oracle, Reanimate and Doomsday, we get Doomsday',
+      [game.hand[1].name, game.graveyard.map((card) => card.name)],
+      ['Doomsday', [ORACLE, 'Reanimate', 'Intuition']],
+    );
+  }
+
+  {
+    const game = board(['Doomsday']);
+    const paysWithManaToSpare = game.paysOpponentsTax(1);
+    game.winCommittedOnTurn = game.turn;
+    const paysDuringALine = game.paysOpponentsTax(1);
+    game.winCommittedOnTurn = 0;
+    game.hand = [C.get('Dark Petition'), C.get('Swamp')];
+    check(
+      "Rhystic Study's {1} is paid with mana to spare, not during a winning line or when it costs us a spell",
+      [paysWithManaToSpare, paysDuringALine, game.paysOpponentsTax(3)],
+      [true, false, false],
+    );
+  }
+
   // ---- the line
   {
     const game = board(['Doomsday', ORACLE, 'Thought Scour']);
