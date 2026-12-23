@@ -4683,6 +4683,11 @@ export abstract class GameCore<S = unknown> {
   keepsRevealingForAdNauseam(card: CardDef): boolean {
     return this.myLife - card.manaValue > 10;
   }
+  /** An opponent draws from (Rhystic Study, Mystic Remora, Esper Sentinel) or copies (Wandering Archaic) our spell
+   *  unless we pay this much mana: do we pay when we can? By default always. */
+  paysOpponentsTax(_amount: number): boolean {
+    return true;
+  }
   /** Lim-Dûl's Vault: how many times we pay 1 life to look at the next five instead (by default none). */
   limDulsVaultWindow(): number {
     return 0;

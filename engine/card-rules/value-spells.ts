@@ -81,7 +81,7 @@ export const VALUE_SPELLS: CardRules[] = [
     names: ['Wandering Archaic'],
     onOpponentCasts(game, archaic, spell, caster) {
       if (!spell.isInstantOrSorcery || ANSWERS[spell.name]) return;
-      if (caster.pay(new Cost(2), false)) {
+      if (caster.paysOpponentsTax(2) && caster.pay(new Cost(2), false)) {
         game.say(`${spell.name} was cast: it pays {2} for`, archaic.card);
         return;
       }
