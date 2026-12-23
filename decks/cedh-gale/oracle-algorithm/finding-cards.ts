@@ -50,7 +50,7 @@ const FINDERS_OF_PIECES_ONLY = [
   PERSONAL_TUTOR,
 ];
 
-const MISSING_PIECE_VALUE = 120;
+const PIECE_VALUE = 120;
 /** Both pieces held, but not the mana for them. */
 const MISSING_MANA_VALUE = 110;
 const FINDER_VALUE = 100;
@@ -81,14 +81,19 @@ export function findsAMissingPiece(
     : game.oracleLinePiecesMissing().length > 0;
 }
 
+/** A piece of the win we miss, or the one we hold (Brainstorm and Chrome Mox leave it alone). */
+const isPieceWeNeed = (game: GaleOracleAlgorithmGame, card: CardDef): boolean =>
+  game.oracleLinePiecesMissing().includes(card.name) ||
+  card === game.oracleInHand() ||
+  card === game.libraryExilerInHand();
+
 /** What a card is worth to a cantrip, a pile or a discard, or null when the shared value will do. The shared table
  *  knows permanents only, so without this Opt puts Demonic Tutor on the bottom. */
 export function valueWhileDigging(
   game: GaleOracleAlgorithmGame,
   card: CardDef,
 ): number | null {
-  if (game.oracleLinePiecesMissing().includes(card.name))
-    return MISSING_PIECE_VALUE;
+  if (isPieceWeNeed(game, card)) return PIECE_VALUE;
   const isMana = card.land !== null || card.rock || RITUALS.has(card.name);
   if (isMana && needsManaForTheWin(game)) return MISSING_MANA_VALUE;
   if (isFinder(card))

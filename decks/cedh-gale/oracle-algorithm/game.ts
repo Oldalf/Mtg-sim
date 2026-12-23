@@ -37,7 +37,12 @@ import {
   vaultWindowWithAPiece,
 } from './finding-cards';
 import { cardsToKeep } from './hand-to-keep';
-import { mostNeededManaCard, needsManaForTheWin } from './mana-for-the-win';
+import {
+  moxCandidates,
+  MOXES_WITH_A_COST,
+  mostNeededManaCard,
+  needsManaForTheWin,
+} from './mana-for-the-win';
 import { ORACLE_MULLIGAN } from './mulligan';
 
 const RECAST_EXILER_FOR_MANIAC = 100;
@@ -55,16 +60,21 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
 
   override readonly keepRule: MulliganRule = ORACLE_MULLIGAN;
 
-  /** The tutors are cast from finding-cards.ts only. */
+  /** The tutors are cast from finding-cards.ts only, the moxes from mana-for-the-win.ts. */
   override readonly holdNames: ReadonlySet<string> = new Set([
     ...BASE_HOLD,
     ...FINDERS,
     AD_NAUSEAM,
+    ...MOXES_WITH_A_COST,
   ]);
 
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
-    return [...adNauseamCandidates(this), ...finderCandidates(this)];
+    return [
+      ...adNauseamCandidates(this),
+      ...finderCandidates(this),
+      ...moxCandidates(this),
+    ];
   }
 
   override opponentsEndStepCandidates(): Candidate[] {

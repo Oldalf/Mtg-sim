@@ -447,6 +447,17 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
+    const castsMox = (hand: string[]) =>
+      board([...hand, 'Chrome Mox'])
+        .candidates(false)
+        .some((play) => play.score === 90);
+    check(
+      "Chrome Mox is not cast to imprint Thassa's Oracle, but for Ponder it is",
+      [castsMox(["Thassa's Oracle"]), castsMox(["Thassa's Oracle", 'Ponder'])],
+      [false, true],
+    );
+  }
+  {
     const decklist = fs.readFileSync(
       path.join(
         C.ROOT,

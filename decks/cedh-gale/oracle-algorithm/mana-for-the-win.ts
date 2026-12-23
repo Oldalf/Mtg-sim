@@ -1,7 +1,15 @@
 /** Both pieces in hand but not the mana for them ({U}{U}{B} or {1}{U}{U}{B}): what the tutors and cantrips look for
- *  then. */
-import { CardDef, get as getCard } from '../../../engine/cards/cards';
-import { emptyPool, Permanent } from '../../../engine/game/game-types';
+ *  then. And which moxes make mana. */
+import {
+  CardDef,
+  coloursOf,
+  get as getCard,
+} from '../../../engine/cards/cards';
+import {
+  Candidate,
+  emptyPool,
+  Permanent,
+} from '../../../engine/game/game-types';
 import type { GaleOracleAlgorithmGame } from './game';
 
 const LOTUS_PETAL = 'Lotus Petal';
@@ -76,3 +84,35 @@ export function mostNeededManaCard(
   };
   return candidates.find(isPaying) ?? null;
 }
+
+const MOX_DIAMOND = 'Mox Diamond';
+const CHROME_MOX = 'Chrome Mox';
+export const MOXES_WITH_A_COST = [MOX_DIAMOND, CHROME_MOX];
+
+/** Chrome Mox waits for a coloured card that is no piece of the win, Mox Diamond for a land: they make no mana
+ *  without. */
+function isMoxWorthCasting(game: GaleOracleAlgorithmGame, mox: CardDef) {
+  if (mox.name === MOX_DIAMOND)
+    return game.hand.some((card) => card.land !== null);
+  return game.hand.some(
+    (card) =>
+      card.land === null &&
+      !card.types.has('artifact') &&
+      coloursOf(card).length > 0 &&
+      card !== game.oracleInHand() &&
+      card !== game.libraryExilerInHand(),
+  );
+}
+
+export const moxCandidates = (game: GaleOracleAlgorithmGame): Candidate[] =>
+  game.hand
+    .filter(
+      (card) =>
+        MOXES_WITH_A_COST.includes(card.name) && isMoxWorthCasting(game, card),
+    )
+    .map((mox) => ({
+      score: game.battlefieldValue(mox),
+      cost: game.effectiveCost(mox),
+      isInstantOrSorcery: false,
+      action: () => game.castPermanent(mox),
+    }));
