@@ -9,6 +9,7 @@ import { takePileOfFinders } from '../finding-cards';
 import { GaleOracleAlgorithmGame } from '../game';
 import { keepsHand } from '../../../../engine/game/mulligan';
 import { ORACLE_MULLIGAN } from '../mulligan';
+import { returnSpentOracleCandidates } from '../oracle-again';
 import { stubTable } from '../../../../engine/pod/stub-table';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -261,11 +262,35 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
-    const game = board([], [], ["Thassa's Oracle"]);
+    const missingWith = (hand: string[], library: string[]) =>
+      board(
+        hand,
+        [],
+        ["Thassa's Oracle"],
+        library,
+      ).oracleLinePiecesMissing()[0];
     check(
-      "With Oracle's trigger spent, Laboratory Maniac is the missing piece",
-      game.oracleLinePiecesMissing()[0],
-      'Laboratory Maniac',
+      "With Oracle's trigger spent, Snap is the missing piece, else Laboratory Maniac",
+      [
+        missingWith([], ['Snap', 'Opt']),
+        missingWith([], ['Opt']),
+        missingWith(['Snap'], ['Opt']),
+      ],
+      ['Snap', 'Laboratory Maniac', 'Demonic Consultation'],
+    );
+  }
+  {
+    const game = board(['Snap'], [], ["Thassa's Oracle"]);
+    returnSpentOracleCandidates(game)[0].action();
+    check(
+      'Snap returns the spent Oracle to hand and untaps its lands',
+      [game.hasOracle(), game.openMana()],
+      [true, 3],
+    );
+    check(
+      'Snap stays in hand when no Oracle is spent',
+      returnSpentOracleCandidates(board(['Snap'])).length,
+      0,
     );
   }
   {

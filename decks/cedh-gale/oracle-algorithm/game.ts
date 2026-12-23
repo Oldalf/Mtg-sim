@@ -44,6 +44,10 @@ import {
   needsManaForTheWin,
 } from './mana-for-the-win';
 import { ORACLE_MULLIGAN } from './mulligan';
+import {
+  missingStandInForSpentOracle,
+  returnSpentOracleCandidates,
+} from './oracle-again';
 
 const RECAST_EXILER_FOR_MANIAC = 100;
 /** As the shared recast of a tutor for a missing piece. */
@@ -71,6 +75,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
     return [
+      ...returnSpentOracleCandidates(this),
       ...adNauseamCandidates(this),
       ...finderCandidates(this),
       ...moxCandidates(this),
@@ -178,16 +183,15 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     this.isOracleTriggerOnStack = false;
   }
 
-  /** With Oracle spent on the battlefield, Laboratory Maniac takes its place. */
+  /** With Oracle spent on the battlefield, Snap or Laboratory Maniac is the piece (oracle-again.ts). */
   override oracleLinePiecesMissing(): string[] {
     const missingPieces = super.oracleLinePiecesMissing();
     if (!this.isOnBattlefield(THASSAS_ORACLE)) return missingPieces;
-    const isManiacNeeded =
-      !this.isOracleTriggerOnStack &&
-      !this.isOnBattlefield(LABORATORY_MANIAC) &&
-      !this.hand.some((card) => card.name === LABORATORY_MANIAC);
+    const standIn = this.isOracleTriggerOnStack
+      ? null
+      : missingStandInForSpentOracle(this);
     return [
-      ...(isManiacNeeded ? [LABORATORY_MANIAC] : []),
+      ...(standIn ? [standIn] : []),
       ...missingPieces.filter((name) => name !== THASSAS_ORACLE),
     ];
   }
