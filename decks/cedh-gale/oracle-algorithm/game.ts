@@ -10,7 +10,10 @@
 import './cards';
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate, WinAttempt } from '../../../engine/game/game-types';
-import { LIBRARY_EXILERS } from '../../../engine/game/oracle-combo-deck';
+import {
+  LIBRARY_EXILERS,
+  THASSAS_ORACLE,
+} from '../../../engine/game/oracle-combo-deck';
 import { BASE_HOLD, LABORATORY_MANIAC } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
@@ -48,6 +51,34 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
     return finderCandidates(this);
+  }
+
+  /** An Oracle on the battlefield has had its trigger: it is no longer a piece. */
+  override hasOracle(): boolean {
+    return !!this.oracleInHand() || !!this.reanimateForOracle();
+  }
+
+  /** While Oracle's trigger waits for the exiler, a tutor Gale recasts finds a spare exiler. */
+  private isOracleTriggerOnStack = false;
+
+  override respondToOracleTrigger(): void {
+    this.isOracleTriggerOnStack = true;
+    super.respondToOracleTrigger();
+    this.isOracleTriggerOnStack = false;
+  }
+
+  /** With Oracle spent on the battlefield, Laboratory Maniac takes its place. */
+  override oracleLinePiecesMissing(): string[] {
+    const missingPieces = super.oracleLinePiecesMissing();
+    if (!this.isOnBattlefield(THASSAS_ORACLE)) return missingPieces;
+    const isManiacNeeded =
+      !this.isOracleTriggerOnStack &&
+      !this.isOnBattlefield(LABORATORY_MANIAC) &&
+      !this.hand.some((card) => card.name === LABORATORY_MANIAC);
+    return [
+      ...(isManiacNeeded ? [LABORATORY_MANIAC] : []),
+      ...missingPieces.filter((name) => name !== THASSAS_ORACLE),
+    ];
   }
 
   override cardValue(card: CardDef): number {

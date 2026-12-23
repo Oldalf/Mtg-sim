@@ -244,6 +244,60 @@ export function runGaleOracleAlgorithmTests(): boolean {
     );
   }
   {
+    const recastOf = (hand: string[], battlefield: string[]) => {
+      const game = board(hand, ['Demonic Consultation'], battlefield);
+      return game.galeRecastValue(C.get('Demonic Consultation')) > 0;
+    };
+    check(
+      'Gale recasts Consultation with Oracle in hand and paid for, not for an Oracle whose trigger is spent',
+      [
+        recastOf(["Thassa's Oracle"], []),
+        recastOf(["Thassa's Oracle", 'Island'], ["Thassa's Oracle"]),
+        recastOf([], ["Thassa's Oracle"]),
+      ],
+      [true, true, false],
+    );
+  }
+  {
+    const game = board([], [], ["Thassa's Oracle"]);
+    check(
+      "With Oracle's trigger spent, Laboratory Maniac is the missing piece",
+      game.oracleLinePiecesMissing()[0],
+      'Laboratory Maniac',
+    );
+  }
+  {
+    const game = board([], [], []);
+    const paysWhilePlaying = (winTurn: number) => {
+      game.winCommittedOnTurn = winTurn;
+      return game.paysForOpponentsTrigger(1);
+    };
+    check(
+      'Rhystic Study is paid for, but not with the mana of a winning line',
+      [paysWhilePlaying(game.turn), paysWhilePlaying(0)],
+      [false, true],
+    );
+  }
+  {
+    // Grim Tutor's {1} must come from Sol Ring, not from the ritual's black: Consultation and Oracle need {U}{U}{B}
+    const game = board(
+      ['Dark Ritual', 'Grim Tutor', 'Demonic Consultation'],
+      [],
+      ['Sol Ring'],
+      ["Thassa's Oracle", 'Opt'],
+    );
+    game.battlefield = game.battlefield.filter(
+      (permanent) => permanent.card.name !== 'Underground Sea',
+    );
+    const island = new Permanent(C.get('Island'), C.get('Island').land);
+    game.putOntoBattlefield(island);
+    check(
+      'Dark Ritual, Grim Tutor, Consultation, Oracle with two Islands, a Swamp and Sol Ring wins',
+      [game.develop(false), game.wonTheGameBy],
+      [true, 'Oracle'],
+    );
+  }
+  {
     const decklist = fs.readFileSync(
       path.join(
         C.ROOT,
