@@ -66,14 +66,21 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     return this.isOnBattlefield(GALE);
   }
 
-  /** Mana held for an answer never stops a play that costs none (a land, a free rock), nor one the mana in the pool
-   *  pays for (a ritual's: openMana counts our untapped permanents only). */
+  /** The mana we want to keep open this turn (for an answer). */
+  manaToHold(): number {
+    return super.podReserve();
+  }
+
+  /** Mana held never stops a play that costs none (a land, a free rock), nor one the mana in the pool pays for (a
+   *  ritual's: openMana counts our untapped permanents only). */
   override podReserve(): number {
+    const manaHeld = this.manaToHold();
+    if (manaHeld === 0) return 0;
     const manaInPool = Object.values(this.pool).reduce(
       (total, amount) => total + amount,
       0,
     );
-    return Math.min(super.podReserve(), this.openMana()) - manaInPool;
+    return Math.min(manaHeld, this.openMana()) - manaInPool;
   }
 
   /** May a win go now? In a pod it is held until a counterspell can back it, or from go_unprotected_turn on (not

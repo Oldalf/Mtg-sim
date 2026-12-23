@@ -108,10 +108,8 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   }
 
   /** Mana sources come first while both pieces wait in hand for their mana. */
-  override podReserve(): number {
-    const heldForAnswers = needsManaForTheWin(this)
-      ? Math.min(0, super.podReserve())
-      : super.podReserve();
+  override manaToHold(): number {
+    const heldForAnswers = needsManaForTheWin(this) ? 0 : super.manaToHold();
     return heldForAnswers + this.manaHeldForEndStep();
   }
 

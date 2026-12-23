@@ -275,6 +275,11 @@ export function runGaleOracleAlgorithmTests(): boolean {
   {
     const game = board(['Dark Ritual', 'Grim Tutor', 'Vampiric Tutor']);
     game.pool.B = 3;
+    check(
+      'With nothing held, mana in the pool sets no limit to our plays',
+      game.podReserve(),
+      0,
+    );
     game.holdManaForEndStep(1);
     check(
       "Mana held for the end step does not stop a play the ritual's mana pays for",
