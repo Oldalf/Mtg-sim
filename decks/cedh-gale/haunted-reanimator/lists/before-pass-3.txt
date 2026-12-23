@@ -9,7 +9,7 @@ Win
 1x Thassa's Oracle (thb) 73
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
-1x Defense Grid
+1x Brain Freeze
 1x Laboratory Maniac
 
 Counters

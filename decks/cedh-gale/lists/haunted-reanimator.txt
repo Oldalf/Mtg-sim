@@ -1,5 +1,5 @@
-# cEDH Gale + Haunted One (2026-12-22, pass 2, proxied). Wizard value engine: Gale tapped (Springleaf Drum) = undying for Human/Wizard creatures; Culling the Weak / Saw in Half / Viscera Seer turn that into extra ETB tutors and rituals. Theorycraft, not modelled.
-# Win: Spellseeker/tutors -> Demonic Consultation or Tainted Pact (4 differently named basics) + Thassa's Oracle. Reanimator kept small: Entomb + Reanimate/Animate Dead on Scholar of the Ages, Archaeomancer, Spellseeker, Oracle or Griselbrand.
+# cEDH Gale + Haunted One, reanimator (pass 3, 2026-12-23, proxied). Plan and results: PLAN.md, how to play: PRIMER.txt.
+# Win: Thassa's Oracle + Demonic Consultation or Tainted Pact (4 differently named basics). Entomb with Reanimate, Unearth, Persist or Animate Dead brings Oracle in too.
 
 Commander
 1x Gale, Waterdeep Prodigy (sld) 2488
@@ -9,9 +9,8 @@ Win
 1x Thassa's Oracle (thb) 73
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
-1x Brain Freeze
-1x Laboratory Maniac
-
+1x Defense Grid
+1x Lim-Dûl's Vault
 Counters
 1x An Offer You Can't Refuse (fic) 267
 1x Fierce Guardianship (cmm) 94
@@ -34,14 +33,14 @@ Wizard engine
 1x Spellseeker
 1x Archaeomancer
 1x Snapcaster Mage
-1x Viscera Seer
+1x Mystic Remora
 1x Grim Tutor
-1x Scholar of the Ages
+1x Personal Tutor
 1x Gloomlake Verge
 1x Diabolic Intent
 1x Unearth
 1x Culling the Weak
-1x Saw in Half
+1x Consider
 1x Springleaf Drum
 1x Choked Estuary
 

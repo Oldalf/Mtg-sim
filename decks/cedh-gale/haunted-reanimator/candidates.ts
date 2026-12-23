@@ -31,6 +31,8 @@ const DIABOLIC_INTENT = 'Diabolic Intent';
 const TUTORS_CAST_FOR_A_PIECE = [
   BESEECH_THE_MIRROR,
   'Personal Tutor',
+  'Dark Petition',
+  'Solve the Equation',
   "Lim-Dûl's Vault",
 ];
 const LOOP_SCORE = 88;
