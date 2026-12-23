@@ -1,16 +1,17 @@
 /**
- * The base game of the five cEDH Gale decks (Gale, Waterdeep Prodigy + Scion of Halaster). The Thassa's Oracle win
+ * The base game of the cEDH Gale decks (Gale, Waterdeep Prodigy with a background). The Thassa's Oracle win
  * (Demonic Consultation / Tainted Pact), its pod answers and the tutor choices come from the engine's
  * OracleComboDeckGame; this class adds what the Gale decks choose the same way:
  *   - which card Gale's cast trigger recasts from the graveyard (instantOrSorceryToCastFromGraveyard),
  *   - which card Scion of Halaster puts in the graveyard (the engine's rule asks discardValue),
- *   - which tutor target to fetch, and the shared mulligan and settings.
+ *   - which tutor target to fetch, and the shared mulligan and settings,
+ *   - the winning lines a search finds (line-search.ts), carried out by line-player.ts.
  * candidates.ts holds what the AI may do now (the win line, Gale, protection). A deck extends this class and adds its
  * own plan (a reanimation, a mill) through `extraCandidates`.
  */
 import { CardDef } from '../../../engine/cards/cards';
 import { RITUALS } from '../../../engine/cards/card-facts';
-import { Candidate } from '../../../engine/game/game-types';
+import { Candidate, Permanent } from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
 import {
   LIBRARY_EXILERS,
@@ -28,6 +29,12 @@ import {
   GALE,
   TUTORS,
 } from './cards';
+import { isLineCard, LineChoice } from './line-cards';
+import {
+  cardThatMakesALine,
+  hasLineNextTurn,
+  isLandForALine,
+} from './line-player';
 import { GALE_MULLIGAN } from './mulligan';
 
 /** What Gale's recast is worth (higher first), 0 = never recast it. */
@@ -35,6 +42,12 @@ const RECAST_SECOND_TRY_AT_EXILER = 100;
 const RECAST_TUTOR_FOR_MISSING_PIECE = 90;
 const RECAST_RITUAL = 60;
 const RECAST_DRAW_SPELL = 50;
+
+/** The planner's score for a position that wins next turn (a card on the battlefield is worth 20 to 40). */
+const LINE_NEXT_TURN_VALUE = 150;
+const LIFE_KEPT_FROM_SHOCK_LANDS = 10;
+/** Above any other reason to play a land. */
+const LAND_FOR_A_LINE_BIAS = 50;
 
 export abstract class CedhGaleGame extends OracleComboDeckGame {
   override colors = ['U', 'B'];
@@ -57,10 +70,138 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
    *  when the opponents can't cast spells). */
   isWinAllowedNow(): boolean {
     if (!this.isPodGame() || this.areOpponentsLockedOutOfSpells()) return true;
+    if (this.winCommittedOnTurn === this.turn) return true;
     return (
       this.counterspellsWeCanCast().length > 0 ||
       this.turn >= (this.config.go_unprotected_turn as number)
     );
+  }
+
+  // ================================================================ playing a winning line (line-player.ts)
+  /** The turn we started a winning line: its later steps don't wait for a counterspell. */
+  winCommittedOnTurn = 0;
+  /** The turn a winning line attacks with Gale (Haunted One's undying); nothing else is cast before combat. */
+  attackWithGaleOnTurn = 0;
+  /** The choices still to come in the move being played, or null when no line is being played. */
+  plannedChoices: LineChoice[] | null = null;
+
+  /** A shock land enters untapped: every turn may be the one that wins, and life matters little. */
+  override paysLifeForUntappedLand(_card: CardDef): boolean {
+    return this.myLife > LIFE_KEPT_FROM_SHOCK_LANDS;
+  }
+
+  override landBias(land: CardDef): number {
+    const bias = super.landBias(land);
+    return !this.inRollout && isLandForALine(this, land)
+      ? bias + LAND_FOR_A_LINE_BIAS
+      : bias;
+  }
+
+  isWaitingToAttackWithGale(main2: boolean): boolean {
+    return !main2 && this.attackWithGaleOnTurn === this.turn;
+  }
+
+  private nextPlannedChoice(kind: LineChoice['kind']): LineChoice | null {
+    return this.plannedChoices?.find((choice) => choice.kind === kind) ?? null;
+  }
+
+  private forgetPlannedChoice(choice: LineChoice): void {
+    this.plannedChoices = this.plannedChoices!.filter(
+      (other) => other !== choice,
+    );
+  }
+
+  /** The planned card among these, or null when there is no plan for it (the deck then chooses as usual). */
+  takePlannedCard(kind: LineChoice['kind'], cards: CardDef[]): CardDef | null {
+    const choice = this.nextPlannedChoice(kind);
+    const card = choice && cards.find((other) => other.name === choice.card);
+    if (!choice || !card) return null;
+    this.forgetPlannedChoice(choice);
+    return card;
+  }
+
+  plannedCreature(kind: 'sacrifice' | 'tap'): Permanent | null {
+    const planned = this.nextPlannedChoice(kind)?.creature;
+    if (!planned) return null;
+    const isPlanned = (creature: Permanent) =>
+      (planned.name === 'Another creature'
+        ? !isLineCard(creature.card.name)
+        : creature.card.name === planned.name) &&
+      creature.token === planned.isToken &&
+      creature.counters > 0 === planned.hasPlusOneCounter &&
+      creature.tapped === planned.isTapped &&
+      this.hasOwnKeyword(creature, 'undying') === planned.isUndying;
+    return this.creatures().find(isPlanned) ?? null;
+  }
+
+  takePlannedCreature(kind: 'sacrifice' | 'tap'): Permanent | null {
+    const creature = this.plannedCreature(kind);
+    if (creature) this.forgetPlannedChoice(this.nextPlannedChoice(kind)!);
+    return creature;
+  }
+
+  override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
+    return (
+      this.plannedCreature('sacrifice') ??
+      super.creatureToSacrificeForSpell(spell)
+    );
+  }
+
+  override sacrifice(permanent: Permanent): void {
+    if (this.plannedCreature('sacrifice') === permanent)
+      this.takePlannedCreature('sacrifice');
+    super.sacrifice(permanent);
+  }
+
+  override energyTapTarget(): Permanent | null {
+    return this.takePlannedCreature('tap') ?? super.energyTapTarget();
+  }
+
+  override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
+    return (
+      this.takePlannedCard('find', candidates) ??
+      super.cardToPutInGraveyard(candidates)
+    );
+  }
+
+  override bestCreatureInGraveyard(
+    isWanted: (card: CardDef) => boolean = () => true,
+  ): CardDef | null {
+    return (
+      this.takePlannedCard('reanimate', this.graveyard.filter(isWanted)) ??
+      super.bestCreatureInGraveyard(isWanted)
+    );
+  }
+
+  /** What Gale recasts in a line: the planned card, or nothing. */
+  private plannedRecast(options: CardDef[]): CardDef | null {
+    const card = this.takePlannedCard('recast', options);
+    if (card?.name === 'Saw in Half')
+      this.permanentChosenForSpell = this.takePlannedCreature('sacrifice');
+    return card;
+  }
+
+  override mustAttack(creature: Permanent): boolean {
+    return (
+      (this.attackWithGaleOnTurn === this.turn &&
+        creature.card.name === GALE) ||
+      super.mustAttack(creature)
+    );
+  }
+
+  /** (A goldfish game has no forced attackers: Gale is tapped as if he attacked.) */
+  override combat(): void {
+    const gale = this.findPermanent(GALE);
+    if (
+      !this.inArena() &&
+      this.attackWithGaleOnTurn === this.turn &&
+      gale &&
+      !gale.tapped
+    ) {
+      gale.tapped = true;
+      this.becameTapped(gale);
+    }
+    super.combat();
   }
 
   // ================================================================ the win line
@@ -80,6 +221,10 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     rampOk = false,
   ): CardDef | null {
     const candidates = this.library.filter(allowed);
+    const planned = this.takePlannedCard('find', candidates);
+    if (planned) return planned;
+    const winner = this.inRollout ? null : cardThatMakesALine(this, candidates);
+    if (winner) return winner;
     const findable = (names: string[]) =>
       names
         .map((name) => candidates.find((card) => card.name === name))
@@ -116,6 +261,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     _spellCastFromHand: CardDef,
     options: CardDef[],
   ): CardDef | null {
+    if (this.plannedChoices) return this.plannedRecast(options);
     const worthRecasting = options.filter(
       (card) => this.galeRecastValue(card) > 0,
     );
@@ -145,6 +291,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     let value = super.positionValue();
     for (const permanent of this.battlefield)
       value += DRAW_ENGINE_BONUS[permanent.card.name] ?? 0;
+    if (hasLineNextTurn(this)) value += LINE_NEXT_TURN_VALUE;
     return value;
   }
 

@@ -33,3 +33,8 @@ Baseline 11.4% (first 1000 games 12.3%). Lists in lists/ (start.txt = the list b
 | e5 | e3, -Ad Nauseam, Windfall, Gush; +Personal Tutor, Dimir Signet, Fact or Fiction | 17.4 | YES (decklist.txt) |
 | e6 | e5, -Dispel, Flusterstorm, Daze; +Wishclaw Talisman, Sensei's Divining Top, Culling the Weak | 14.3 | no |
 Findings: Doomsday was cast in 5 of 300 logged games; wins came from Oracle + Consultation/Pact. Hullbreaker was cast once in 300 games (7 mana): cut. Ad Nauseam/Windfall/Gush cost life or help opponents in a pod. Seed 25: Opt and Mystical Tutor spent blue before the finish was affordable (AI wish: reserve finish mana).
+
+## Shared line search (2026-12-23)
+The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Geist of Saint Thalia, Thought Scour, Wizards of Thay, Archmage Emeritus; in Grim Tutor, Dark Petition, Entomb, Reanimate: 16.7 -> 20.8% (1,000 games each). Confirmed at 21.1% over 2,000 games. The list before: `lists/before-line-search.txt`.
+
+The swap cut Thought Scour, which the Doomsday pile used to shrink the library: check how often Doomsday itself still wins, and drop it if it does not.

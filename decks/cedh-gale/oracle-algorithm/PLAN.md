@@ -40,3 +40,6 @@ Baseline 11.6% (1000 games: 12.3%). Start list: lists/start.txt.
 | -Remora -Opposition Agent +Coalition Relic, Coldsteel Heart | 13.2 | no |
 | -High Tide -Energy Tap +Choked Estuary, Fetid Pools (25 lands) | 15.3 | yes |
 Final 15.3%. Finding: mana (rocks, lands) beats counters; 8 counters left (was 16), Algorithm never fired. Poison now only Prologue as a cantrip (poison-plan.ts stays, unused without Algorithm).
+
+## Shared line search (2026-12-23)
+The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Pongify, Geist of Saint Thalia, Nightscape Familiar, Snuff Out, Ledger Shredder; in Entomb, Reanimate, Dark Petition, Personal Tutor, Lim-Dûl's Vault: 17.8 -> 20.1% (1,000 games each). Confirmed at 18.4% over 2,000 games. The list before: `lists/before-line-search.txt`.

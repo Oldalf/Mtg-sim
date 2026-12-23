@@ -1,8 +1,9 @@
-/** Card names and lists the five cEDH Gale decks share. The rules of the cards are the engine's (engine/card-rules/). */
+/** Card names and lists the cEDH Gale decks share. The rules of the cards are the engine's (engine/card-rules/). */
 import {
   BREACH_LOOP_PIECES,
   ORACLE_COMBO_PIECES,
 } from '../../../engine/game/oracle-combo-deck';
+import { LINE_CARDS } from './line-cards';
 
 export const GALE = 'Gale, Waterdeep Prodigy';
 export const SCION_OF_HALASTER = 'Scion of Halaster';
@@ -93,9 +94,21 @@ export const BASE_VALUE: Record<string, number> = {
   [SCION_OF_HALASTER]: 50,
 };
 
+/** Cast only as part of a winning line (line-player.ts): alone they do little. */
+export const LINE_ONLY_CARDS = [
+  'Culling the Weak',
+  'Diabolic Intent',
+  'Energy Tap',
+  'Saw in Half',
+  'Entomb',
+  'Reanimate',
+  'Unearth',
+];
+
 /** Cards never cast in a goldfish game: protection, and the combo's pieces (the combo casts them). */
 export const BASE_HOLD = new Set<string>([
   ...COUNTERSPELLS,
+  ...LINE_ONLY_CARDS,
   'Snuff Out',
   'Cyclonic Rift',
   'Snap',
@@ -104,10 +117,11 @@ export const BASE_HOLD = new Set<string>([
   'Silence',
 ]);
 
-/** Every card the five decks give rules to beyond the engine's generic play: passed to registerKnown (cards.ts of
+/** Every card the Gale decks give rules to beyond the engine's generic play: passed to registerKnown (cards.ts of
  *  each deck, with its own cards). */
 export const SHARED_KNOWN_CARDS = [
   ...BASE_HOLD,
+  ...Object.keys(LINE_CARDS),
   ...ORACLE_COMBO_PIECES,
   ...BREACH_LOOP_PIECES,
   GALE,

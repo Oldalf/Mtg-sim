@@ -9,6 +9,7 @@ import {
   oracleComboCandidates,
 } from '../../../engine/game/oracle-combo-deck';
 import type { CedhGaleGame } from './game';
+import { winningLineCandidates } from './line-player';
 import {
   DRAW_SPELLS,
   GALE,
@@ -27,9 +28,10 @@ const GALE_RECAST_BONUS_DIVISOR = 10;
 
 export function buildGaleCandidates(
   game: CedhGaleGame,
-  _main2: boolean,
+  main2: boolean,
 ): Candidate[] {
-  const winLines = protectedWinLines(game);
+  if (game.isWaitingToAttackWithGale(main2)) return [];
+  const winLines = protectedWinLines(game, main2);
   const candidates: Candidate[] = [
     ...winLines,
     ...withProtectionFirst(game, winLines),
@@ -46,8 +48,12 @@ export function buildGaleCandidates(
 // ================================================================ the win line
 /** The Oracle lines (the engine's) and Laboratory Maniac, held in a pod until a counterspell can protect the win:
  *  from go_unprotected_turn on, or with two library exilers in hand, it goes without. */
-function protectedWinLines(game: CedhGaleGame): Candidate[] {
-  const lines = [...oracleComboCandidates(game), ...maniacLines(game)];
+function protectedWinLines(game: CedhGaleGame, main2: boolean): Candidate[] {
+  const lines = [
+    ...oracleComboCandidates(game),
+    ...winningLineCandidates(game, main2),
+    ...maniacLines(game),
+  ];
   const hasSecondExiler =
     game.hand.filter((card) => LIBRARY_EXILERS.includes(card.name)).length >= 2;
   return game.isWinAllowedNow() || hasSecondExiler ? lines : [];

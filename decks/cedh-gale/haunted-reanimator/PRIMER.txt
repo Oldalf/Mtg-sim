@@ -1,26 +1,23 @@
-Gale + Haunted One, Wizard engine (pass 2, theorycraft, not modelled)
-# Tuning 2026-12-22: lands 23 -> 26 (Choked Estuary, Sunken Hollow, Temple of Deceit), Frantic Search replaces Remora/Ring/Kitten/Geist.
+Gale, Haunted Reanimator (cEDH, Gale + Haunted One)
 
-Plan: the Dimir 99 wins with Thassa's Oracle + Demonic Consultation (B + UU) or Tainted Pact (1B + UU; Island, Snow-Covered Island, Swamp, Snow-Covered Swamp are the only basics, so Pact exiles the whole library). Gale and Haunted One are the value layer. Gale, Spellseeker, Archaeomancer, Snapcaster, Baral, Thay, Scholar, Micromancer, Windrider, Laboratory Maniac, Archmage and Oracle are Wizards, so one Gale tap gives them all undying (Haunted One: Gale and creatures sharing a type with her get +2/+0 and undying this turn).
+Thassa's Oracle with a graveyard package. Reanimation gives the deck extra ways to put Oracle or a big creature into play.
 
-Tapping Gale: Springleaf Drum is best. Its cost taps an untapped creature, so a summoning-sick Gale works the turn she lands, the Drum pays back 1 mana, and tapping her in response to a destroy effect makes her return. Attacking costs a turn and exposes her. Smuggler's Copter (crew 1, 2 mana) and Opposition (4) work but are slower (maybeboard).
+HOW IT WINS
 
-Win lines (mana):
-1. Spellseeker (3) fetches Consultation, Consultation (B) naming a non-card, Oracle (UU) = 6 mana. Oracle can also come from Entomb (B) + Reanimate (B, 2 life): Entomb Oracle, Consultation, Reanimate = BBB only.
-2. Pact (1B) or Consultation, then Oracle = 3-4 mana. Laboratory Maniac is the second win after an empty library.
-3. Loop (no Haunted One needed): Baral (2) + Archaeomancer on board, Saw in Half in hand. Saw costs 1B with Baral. Saw on Archaeomancer: two token copies, each ETB returns a spell: Saw and Culling the Weak. Culling (B, sacrifice a token) adds BBBB. Per cycle -2 -1 +4 = +1 mana (+2 with Thay as well), infinite ETB. The last cycle returns Brain Freeze, not Culling: storm from about 13 casts mills every opponent. Needs about 9 mana of setup, so turn 4-5.
-4. Scholar of the Ages: Entomb it (B), Animate Dead (1B) or Reanimate (B, 7 life). ETB returns two spells. With Saw, Culling, Dark Ritual and Cabal Ritual in reach, Saw on Scholar returns four cards per token. Net mana is positive each loop.
+1. Thassa's Oracle (UU) and, with its trigger on the stack, Demonic Consultation (B) or Tainted Pact (1B): 3 or 4 mana.
 
-Undying lines (need Gale tapped, so about 7 mana of setup: Gale 3, Haunted One 3, Drum 1). Saw in Half on an undying Spellseeker = undying return + two tokens = 3 tutors for 3 mana (Saw itself is mana value 3, so it cannot be refetched; no loop). Culling the Weak sacrificing it = B for BBBB and one more tutor (Viscera Seer sacrifices for free, once per creature). Oracle with undying survives removal and enters twice. Spellseeker targets (mana value 2 or less): Consultation, Pact, Dark Ritual, Cabal Ritual, Culling, Brain Freeze, Entomb, Vampiric, Mystical.
+2. Dark Ritual + Demonic Tutor with Gale out: 3 mana (BUU).
+Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consultation. Cast Consultation, Gale casts Tutor again and it finds Oracle before your library is exiled. Cast Oracle. Without Ritual it costs 7 mana.
 
-Gale value lines: Probe (free sorcery) from hand recasts Dark Ritual from the graveyard. Vampiric or Mystical Tutor from hand recasts Demonic Tutor from the graveyard. Reanimate from hand recasts Entomb from the graveyard. The target is picked on cast, so the card must already be in the graveyard. Culling's mana arrives only when it resolves, so cast sorceries from hand first and instants from the graveyard.
+3. Entomb + Reanimate + Consultation: BBB. Entomb Oracle, Consultation, Reanimate Oracle. Unearth or Animate Dead can stand in for Reanimate.
 
-Turn 1-3: fast mana, Baral or Spellseeker, Drum. Hold Force of Will, Fierce Guardianship and Pact of Negation for the turn we go off. Gale and Haunted One only when mana is spare.
+4. Spellseeker alone, Gale and Haunted One out: 5 mana with Springleaf Drum, 6 if Gale attacks instead.
+Cast Spellseeker, find Culling the Weak. Tap Gale, your Wizards get undying. Culling, sacrifice Spellseeker: she comes back and finds Demonic Tutor. Cast Tutor, Gale casts Culling again, sacrificing himself (he comes back too). Tutor finds Consultation. Cast Consultation, Gale casts Tutor again for Oracle. Cast Oracle.
 
-Mulligan: keep Oracle + a tutor or Consultation/Pact, or a Wizard + mana + protection. Mulligan hands that need both commanders.
+Backup: Entomb and Reanimate on Griselbrand to draw seven or fourteen cards.
 
-Haunted One vs Scion, honestly: Scion costs 2, works every turn, and fills the graveyard with Rituals and tutors for Gale, Scholar and Reanimate. Haunted One costs 3, plus Drum, plus Wizards. The best loops (3 and 4) need neither, so Haunted One adds one tutor per Wizard per tap. It is close, but Scion is probably better for speed; Haunted One is better only if the pod kills Gale a lot (Drum + undying protects her) or the list has many Wizards. Test it before trusting it.
+HOW TO PLAY
 
-Weak spots: Gale and Haunted One are 6 dead mana when racing; creature-based engine dies to sweepers; graveyard hate; I could not find the Reddit post, so the Spellseeker lines are mine (EDHREC lists only show Oracle + Consultation/Pact, 5% each).
+Mulligan for two or three mana sources and a tutor or a combo piece. Gale first, Haunted One only with spare mana. Tap Gale with Springleaf Drum, Energy Tap or an attack. Drum works the turn he arrives.
 
-Test first: Wizard count and Drum with Haunted One against Scion in 300-500 pod games.
+Save Culling, Diabolic Intent, Entomb and Reanimate for the winning turn unless you are going for Griselbrand.

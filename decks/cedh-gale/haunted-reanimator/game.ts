@@ -106,7 +106,8 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
   }
 
   /** Culling the Weak: a token copy goes first (the other Archaeomancer stays), then a creature that comes back. */
-  override creatureToSacrificeForSpell(_spell: CardDef): Permanent | null {
+  override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
+    if (this.plannedChoices) return super.creatureToSacrificeForSpell(spell);
     const creatures = this.creatures();
     if (!creatures.length) return null;
     const archaeomancerCount = archaeomancersOnBattlefield(this).length;
@@ -200,6 +201,7 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   /** Entomb: Thassa's Oracle when Reanimate can bring it back for the win, else the best creature to reanimate. */
   override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
+    if (this.plannedChoices) return super.cardToPutInGraveyard(candidates);
     const oracle = candidates.find((card) => card.name === THASSAS_ORACLE);
     const hasReanimate = this.hand.some((card) => card.name === REANIMATE);
     if (oracle && hasReanimate && !this.oracleInHand()) return oracle;

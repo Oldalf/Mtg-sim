@@ -37,11 +37,11 @@ Wizard engine
 1x Archaeomancer
 1x Snapcaster Mage
 1x Viscera Seer
-1x Wizards of Thay
+1x Grim Tutor
 1x Scholar of the Ages
 1x Micromancer
-1x Windrider Wizard
-1x Glen Elendra Archmage
+1x Diabolic Intent
+1x Unearth
 1x Culling the Weak
 1x Saw in Half
 1x Springleaf Drum
@@ -83,7 +83,7 @@ Tutor
 Ramp
 1x Baral, Chief of Compliance (aer) 28
 1x Sunken Hollow
-1x Nightscape Familiar (dmr) 94
+1x Energy Tap
 1x Cabal Ritual (tor) 51
 1x Dark Ritual (msc) 793
 1x Sol Ring (trc) 499
@@ -123,14 +123,3 @@ Land
 1x Swamp
 1x Snow-Covered Swamp
 
-Maybeboard
-1x Dispel
-1x Copy Enchantment (rvr) 312
-1x Scion of Halaster
-1x Opposition
-1x Smuggler's Copter
-1x Cephalid Coliseum
-1x Stitcher's Supplier
-1x Buried Alive
-1x Exhume
-1x Archon of Cruelty

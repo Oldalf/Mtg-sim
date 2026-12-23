@@ -1,29 +1,24 @@
-Gale + Scion of Halaster: Oracle / Algorithm (primer, second pass)
+Gale, Oracle (cEDH, Gale + Scion of Halaster)
 
-Plan: a Dimir Thassa's Oracle deck. The 99 digs with cheap blue and black spells, holds free counters, and wins with Oracle or Laboratory Maniac plus a library emptier. Gale is a value engine, not the plan.
+A Dimir Thassa's Oracle deck. It digs and tutors with cheap spells, holds free counters and wins with Oracle plus a card that exiles the library. Expansion Algorithm was cut: it was never cast in the simulator.
 
-Mana base fix: only 4 basics with different names (Island, Snow-Covered Island, Swamp, Snow-Covered Swamp), all other lands and cards are singletons. So Tainted Pact exiles the whole library (decline every card, nothing repeats a name) and the fetches still find a basic.
+HOW IT WINS
 
-Win 1: Oracle + Consultation. Cast Thassa's Oracle (UU), with the trigger on the stack cast Demonic Consultation (B) naming a card not in the deck. 3 mana.
-Win 2: Oracle + Tainted Pact (1B), same timing, declining every card. 4 mana. This is a second, independent emptier, so one Consultation exile or counter no longer ends the plan.
-Win 3: Laboratory Maniac (2U), then Consultation or Pact, then any draw (Gitaxian Probe, Ponder, Brainstorm, Windfall). 4 mana plus the draw.
-Win 4 (backup, no library): Prologue to Phyresis (1U, 1 poison each, cantrip) cast early, then Expansion Algorithm (X + UU) with Gale: the sorcery from hand lets Gale recast Prologue from the graveyard. Poison is then 2, so X = 8: 10 + 2 for the recast = 12 mana in one turn. Realistic only with rituals, Moxen and a Sol Ring turn.
-Why keep Prologue and Algorithm: Prologue is just a 2-mana cantrip that Gale likes, so it costs almost nothing. Algorithm is the one weak card: it is dead without Gale and 11-12 mana. It stays only as the answer to Oracle being answered, exiled or countered every time. It is the first card to cut for Ad Nauseam or Wizards of Thay if the pod tests show it never fires. Steady Progress, Flux Channeler, Vraska's Fall and Karn's Bastion were cut: they push the poison plan to 14+ mana over several turns.
+1. Thassa's Oracle (UU) and, with its trigger on the stack, Demonic Consultation (B) naming a card not in the deck: 3 mana.
 
-Backup lines when Consultation is countered with the Oracle trigger on the stack: Snapcaster Mage (1U, flash) gives Consultation flashback, then cast it for B. Or cast Pact instead. Protect with Force of Will, Fierce Guardianship, Force of Negation, Pact of Negation, Swan Song, Mana Drain, Misdirection, Miscalculation, Counterspell, Spell Pierce, Flusterstorm, Mental Misstep. Cavern of Souls naming Wizard makes Oracle, Maniac, Snapcaster, Gale and Emeritus uncounterable (keep it for the Oracle turn).
+2. Oracle and Tainted Pact (1B), declining every card: 4 mana. Works because the only basics are four with different names.
 
-Best Gale value lines (Gale on the battlefield, 3 mana):
-1. Dark Ritual loop: cast Gitaxian Probe (free sorcery) early, later cast Dark Ritual from hand, Gale recasts Probe free; or cast Ritual first and later cast Probe, Ponder or Preordain from hand to recast the Ritual (B for BBB). The same works with Cabal Ritual and Energy Tap.
-2. Tutor twice: cast Vampiric Tutor or Mystical Tutor from hand, recast Demonic Tutor, Grim Tutor or Imperial Seal from the graveyard (or the reverse). The graveyard card must be there before the trigger, so spend the cheap card the turn before.
-3. Cantrip chain: Brainstorm / Consider / Opt recast Ponder / Preordain / Night's Whisper; with Archmage Emeritus each cast and recast draws a card.
-4. Second try at Consultation: if Consultation or Pact is countered, a sorcery from hand (Probe, Ponder) with Gale on board recasts it from the graveyard. Maniac plus Gale plus Probe: Probe's Gale trigger recasts Consultation first, then Probe's draw wins on the empty library.
-5. Windfall / Timetwister from hand recast Brainstorm or a counterspell. Scion of Halaster filters Gale's draw (Gale is the commander that carries it).
+3. Dark Ritual + Demonic Tutor with Gale out: 3 mana (BUU).
+Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consultation. Cast Consultation, Gale casts Tutor again and it finds Oracle before your library is exiled. Cast Oracle. Without Ritual it costs 7 mana.
 
-Turn 1-3: Mox / Sol Ring / Dark Ritual into Thoughtseize, Mental Misstep, Vampiric or Demonic Tutor for Oracle or Consultation. Rhystic Study and Remora on a passive table. Orcish Bowmasters and Ledger Shredder (flash, 2 mana) are the early interaction and filter. Cast Gale only when a free counter is in hand, otherwise just win.
-Mulligan: keep 7 with 2-3 mana sources or a Mox, a tutor or cantrip, and one free counter. Mulligan 5+ lands with no spells, or Oracle with no way to find Consultation or Pact.
+4. Entomb + Reanimate + Consultation: BBB. Entomb Oracle, Consultation, Reanimate Oracle.
 
-Weak spots: counter on Consultation without Snapcaster or a second emptier in hand; Gale's 3 mana tax; graveyard hate (Rest in Peace) turns Gale off but not the Oracle win; 4 basics means fetches and Mox Diamond need care.
+5. Laboratory Maniac, then Consultation or Pact, then draw a card.
 
-Cut after thought: Ad Nauseam (5 mana, lifeloss in a pod, and our wins cost 3-4; tutors dig better), Lion's Eye Diamond (discards the Oracle hand), Font of Magic (does nothing until Gale is cast several times), Wizards of Thay (4 mana for a plan that wins on 3), Valley Floodcaller (nice flash for sorceries, too slow).
+HOW TO PLAY
 
-Test first: (1) Oracle + Consultation/Pact win turn and win rate vs the pod; (2) Archmage Emeritus and Snapcaster vs Wizards of Thay; (3) with and without Algorithm; (4) 4 basics vs 6 (mana stability); (5) Gale cast or not.
+Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana: he nearly triples the chance to win on the spot. Keep Entomb and Reanimate for the winning turn. Name Wizard with Cavern of Souls to protect Oracle.
+
+Gale picks his card when you cast the spell, so it must already be in the graveyard. He casts an instant when you cast a sorcery and a sorcery when you cast an instant, and you pay its cost.
+
+If Consultation is countered, Snapcaster Mage or a sorcery with Gale out casts it again.

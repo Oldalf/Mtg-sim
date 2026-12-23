@@ -1,5 +1,5 @@
 /**
- * The Doomsday pile of the Gale deck: which five cards to keep and in what order (primer: PRIMER.txt, win lines 1-3).
+ * The Doomsday pile of the Gale deck: which five cards to keep and in what order (primer: PRIMER.txt, win line 4).
  * The pile is chosen by playing the finish on names only (finishWinsOnNames), for the hand we hold, once for "this
  * turn" and once for "after our next draw step" (Scion of Halaster with Gale out bins one of the top two cards).
  * The win: Thassa's Oracle with our library at most our devotion to blue; Thought Scour (mill two, draw) and the

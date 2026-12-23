@@ -231,6 +231,7 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
       if (target) {
         target.tapped = true;
         game.pool.C += target.card.manaValue;
+        game.becameTapped(target);
       }
     },
   },
@@ -278,6 +279,17 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     resolve(game) {
       game.doTutor(() => true, true);
       game.loseLife(2);
+    },
+  },
+  {
+    // spell mastery: two or more instants and sorceries in our graveyard as it resolves add {B}{B}{B}
+    names: ['Dark Petition'],
+    resolve(game) {
+      game.doTutor(() => true, false);
+      const spellsInGraveyard = game.graveyard.filter(
+        (card) => card.isInstantOrSorcery,
+      );
+      if (spellsInGraveyard.length >= 2) game.pool.B += 3;
     },
   },
   {

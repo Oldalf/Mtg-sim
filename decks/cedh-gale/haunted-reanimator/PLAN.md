@@ -30,3 +30,6 @@ Start list: `lists/start.txt`. Baseline 12.2% (avg win turn 6.43).
 | Also out Remora, One Ring; in Temple of Deceit, Frantic Search (26 lands) | 13.3% | yes (no change) |
 
 Gains are within noise (about +/-2). Hand disruption and cheap counters did not help; Wizards are worth keeping. Main finding: the deck finds its combo in only about 9% of games, so more lands and cantrips for consistency is the only direction that moved the number.
+
+## Shared line search (2026-12-23)
+The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Wizards of Thay, Windrider Wizard, Nightscape Familiar, Glen Elendra Archmage; in Grim Tutor, Diabolic Intent, Energy Tap, Unearth: 16.6 -> 21.5% (1,000 games each). Confirmed at 20.5% over 2,000 games. The list before: `lists/before-line-search.txt`.

@@ -1,6 +1,6 @@
 /**
  * The Doomsday win line: cast Doomsday with a pile chosen for the hand (doomsday-pile.ts), then finish with the draws,
- * Thought Scour and Thassa's Oracle (primer win lines 1-3). The finish is played on a copy of the game first; it is
+ * Thought Scour and Thassa's Oracle (primer win line 4). The finish is played on a copy of the game first; it is
  * played for real only when the copy wins. In a pod it is held for a counterspell like the other win lines
  * (go_unprotected_turn). With Valley Floodcaller or Wizards of Thay out, Doomsday is also cast in the end step of the
  * opponent before us, and the finish is our next turn.

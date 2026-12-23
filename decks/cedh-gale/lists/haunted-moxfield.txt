@@ -1,0 +1,105 @@
+# HappyNap's "Gale, Undying (Primer Version)", Moxfield iL6EtrYPBkutHDUPOqb7jg (read 2026-12-23; Pontus: slightly out of date, a starting point).
+# Win: Spellseeker lines into Scholar of the Ages + Persist + Sacrifice/Culling (infinite black mana), then Diabolic Intent/Demonic Tutor for Torment of Hailfire. Also Yawgmoth + tap enabler, Retribution of the Ancients loops.
+Commander
+1x Gale, Waterdeep Prodigy
+1x Haunted One
+
+Mainboard
+1x Archaeomancer
+1x Archmage Emeritus
+1x Azami, Lady of Scrolls
+1x Displacer Kitten
+1x Glen Elendra Archmage
+1x Malevolent Hermit
+1x Mothdust Changeling
+1x Orcish Bowmasters
+1x Overeager Apprentice
+1x Priest of Gix
+1x Scholar of the Ages
+1x Spellseeker
+1x Thassa's Oracle
+1x Viscera Seer
+1x Volo, Itinerant Scholar
+1x Yawgmoth, Thran Physician
+1x Demonic Tutor
+1x Diabolic Intent
+1x Dread Return
+1x Gitaxian Probe
+1x Peer into the Abyss
+1x Persist
+1x Reanimate
+1x Torment of Hailfire
+1x Toxic Deluge
+1x Unearth
+1x Unmarked Grave
+1x Windfall
+1x An Offer You Can't Refuse
+1x Culling the Weak
+1x Cyclonic Rift
+1x Darkblast
+1x Dark Ritual
+1x Deadly Rollick
+1x Entomb
+1x Fierce Guardianship
+1x Force of Negation
+1x Force of Will
+1x Infernal Grasp
+1x Lim-Dûl's Vault
+1x Mana Drain
+1x March of Swirling Mist
+1x Mental Misstep
+1x Mystical Tutor
+1x Sacrifice
+1x Saw in Half
+1x Snap
+1x Swan Song
+1x Tainted Pact
+1x Vampiric Tutor
+1x Arcane Signet
+1x Chrome Mox
+1x Dimir Signet
+1x Fellwar Stone
+1x Jeweled Lotus
+1x Lotus Petal
+1x Mana Crypt
+1x Moonsnare Prototype
+1x Mox Diamond
+1x Paradise Mantle
+1x Phyrexian Altar
+1x Relic of Legends
+1x Sol Ring
+1x Springleaf Drum
+1x Talisman of Dominance
+1x The One Ring
+1x Candlekeep Sage
+1x Mystic Remora
+1x Retribution of the Ancients
+1x Unstable Harmonics
+1x Ancient Tomb
+1x Bloodstained Mire
+1x City of Brass
+1x Clearwater Pathway
+1x Command Tower
+1x Exotic Orchard
+1x Flooded Strand
+1x Forbidden Orchard
+1x Gemstone Caverns
+1x Island
+1x Mana Confluence
+1x Marsh Flats
+1x Misty Rainforest
+1x Morphic Pool
+1x Otawara, Soaring City
+1x Phyrexian Tower
+1x Polluted Delta
+1x Prismatic Vista
+1x Scalding Tarn
+1x Snow-Covered Island
+1x Snow-Covered Swamp
+1x Survivors' Encampment
+1x Swamp
+1x Underground River
+1x Underground Sea
+1x Urborg, Tomb of Yawgmoth
+1x Verdant Catacombs
+1x Watery Grave

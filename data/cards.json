@@ -17492,5 +17492,75 @@
   "layout": "normal",
   "oracle_id": "d473b507-8c33-4118-bc10-b0a268776074",
   "scryfall_id": "0c37e84e-e7e0-4dfe-bf17-daeb2e434861"
+ },
+ "Survivors' Encampment": {
+  "name": "Survivors' Encampment",
+  "full_name": "Survivors' Encampment",
+  "mana_cost": "",
+  "type_line": "Land — Desert",
+  "oracle": "{T}: Add {C}.\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "152e7e91-4eda-4e72-a9fb-bd5cb2e68239",
+  "scryfall_id": "c7b0404e-0f42-456b-91ce-f960195c4951"
+ },
+ "Holdout Settlement": {
+  "name": "Holdout Settlement",
+  "full_name": "Holdout Settlement",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {C}. ({C} represents colorless mana.)\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+  "scryfall_id": "cf08c317-6f2d-47e3-ab5b-8af73fd3e404"
+ },
+ "Shipwreck Marsh": {
+  "name": "Shipwreck Marsh",
+  "full_name": "Shipwreck Marsh",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {B}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "5f42b67f-87fd-4f98-a0e8-0c8313f4bbc8",
+  "scryfall_id": "9e944c5b-68ac-4a30-bbd4-09a4288319ce"
+ },
+ "Temple of Deceit": {
+  "name": "Temple of Deceit",
+  "full_name": "Temple of Deceit",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "This land enters tapped.\nWhen this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {U} or {B}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Scry"
+  ],
+  "layout": "normal",
+  "oracle_id": "33b9b3bd-33ca-46f3-b8bb-a978bc3d1085",
+  "scryfall_id": "e18748ce-e52e-4cd1-89d4-cd2578a0d574"
+ },
+ "Shai-Hulud": {
+  "name": "Shai-Hulud",
+  "full_name": "Shai-Hulud",
+  "mana_cost": "{6}{G}{G}{G}",
+  "type_line": "Creature — Wurm",
+  "oracle": "Trample, indestructible\nWhen this creature enters, destroy all artifacts and enchantments. For each player who controlled a permanent destroyed this way, search your library for a basic land card or a Desert card. Put those cards onto the battlefield tapped, then shuffle.",
+  "power": "12",
+  "toughness": "12",
+  "keywords": [
+   "Indestructible",
+   "Trample"
+  ],
+  "layout": "normal",
+  "oracle_id": "155ee70b-898c-472f-a5e7-71f14da94894",
+  "scryfall_id": "b1ad67bd-6f37-434b-b6b4-876b4c238a43"
  }
 }

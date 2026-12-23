@@ -1,36 +1,23 @@
-Gale Doomsday (cEDH, theorycraft, pass 2, not modelled)
+Gale, Doomsday (cEDH, Gale + Scion of Halaster)
 
-Plan: look like a fair blue deck (cantrips, free counters, rituals), win with Doomsday into Thassa's Oracle on turn 3-4 with counter backup. Gale is a value engine, the Dimir 99 wins. Plan B is Hullbreaker Horror + Brain Freeze, which mills the whole table.
+Plays like the Oracle deck: tutors, cantrips and free counters, winning with Thassa's Oracle. Doomsday is the extra line, for when you have BBB but no Consultation.
 
-Card facts checked: Doomsday is a sorcery (BBB). Doomsday: lose half life rounded up. Oracle wins if X >= library size when its trigger resolves (X = devotion to blue). Gale's trigger targets on cast, so the card to recast must already be in the graveyard.
+HOW IT WINS
 
-Win line 1, no Gale needed (4 coloured sources, e.g. B land + Dark Ritual + UU, Probe paid with 2 life): Doomsday (BBB via Ritual). Pile top to bottom: Oracle, any, any, Force of Will, Swan Song. Probe draws Oracle (lib 4). Thought Scour (U) mills 2 (lib 2) and draws (lib 1). Oracle (UU) wins, X=2 >= 1. Total 6 mana, 4 sources.
-Win line 2, Gale in play: same pile; Probe, then Scour on yourself, Gale recasts Probe from the graveyard (it draws first). Library hits 0, so even a killed Oracle still wins. 6 mana (BBB, U, UU), Gale already out.
-Win line 3, instant-speed: Valley Floodcaller (2U, flash) or Wizards of Thay (3U, Doomsday costs 1 less and has flash) in play. Cast Doomsday in the end step of the opponent before you. Your draw step takes Oracle (lib 4), Probe (lib 3), Scour (mill 2, draw, lib 0), Oracle UU wins. Opponents never get a sorcery-speed window, and you hold the counters. Floodcaller and Thay also add devotion.
-Always aim for library 0 before Oracle: a removal spell on Oracle in response drops X (devotion) and can fizzle the win at library 1-3.
-Backup 1: Demonic Consultation (B, name a card not in the deck: exiles the whole library) then Oracle (UU) = 3 mana, or Laboratory Maniac (2U) first then Consultation = 4 mana, no Oracle needed. Tainted Pact ({1}{B}) works the same for 4 mana with Oracle.
-Tainted Pact fix: 4 basics with different names (Island, Snow-Covered Island, Swamp, Snow-Covered Swamp), everything else singleton, so Pact exiles the whole library with no repeat. Seven fetchlands find the basics and the three duals.
-Backup 2, Hullbreaker Horror (5UU, flash, can't be countered): every spell you cast bounces a permanent. Loop: Sol Ring and Mana Vault in play (Grim Monolith or Mox Amber with Gale/Geist also work). Cast a free spell (Lotus Petal, Probe): bounce Sol Ring. Recast Sol Ring for 1: bounce Mana Vault. Tap Ring (CC), recast Vault for 1: bounce Ring, and so on: net +1 and +2 colourless each lap, infinite mana and storm. Lotus Petal alone does NOT loop (it is sacrificed); Mox Amber needs a legendary creature (Gale, Geist). End with Brain Freeze (1U, keep Petal for the U): after 50 laps the storm is 100, 300 cards milled per opponent. Needs 7 mana + 1 spare + a free spell. Cast it in an opponent's end step, untap and loop. Verdict: worth ONE slot, since every other piece is already in the deck. It is uncounterable, but it dies to instant removal in response to the loop.
-Cut: Maddening Cacophony + Bruvac. Kicked Cacophony is 6 mana and Bruvac 3, sorcery speed, and one removal spell on Bruvac in response saves them. 9 mana is slower than Hullbreaker. In the maybeboard.
+1. Thassa's Oracle (UU) and, with its trigger on the stack, Demonic Consultation (B) or Tainted Pact (1B): 3 or 4 mana.
 
-Gale value lines (name the best, use them on purpose):
-1. Dark Ritual twice: cast Dark Ritual (B -> BBB), spend it on a cheap spell; later cast a sorcery from hand (Probe, Preordain, Ponder, Doomsday itself): Gale recasts Dark Ritual from the graveyard for another B -> BBB (exiled after). Net +2 mana on top of the sorcery. With Doomsday: Ritual, then Doomsday from hand, Gale recasts Ritual: BBB floating for Probe and Scour.
-2. Tutor rebuy: Vampiric/Mystical Tutor in the graveyard, then cast Demonic Tutor (sorcery) from hand: Gale recasts the instant tutor. Two tutors for one card.
-3. Cantrip doubling: Brainstorm/Opt/Consider in the graveyard, then Probe/Preordain/Ponder/Timetwister from hand: recast it. Archmage Emeritus draws twice per Gale trigger (Gale's recast is a cast spell).
-4. Counters: sorcery from hand on your turn can recast Force of Negation / Mana Drain only if a spell is on the stack, so these are rare, not a plan.
-5. Snapcaster Mage + Gale: flashback on a ritual/tutor, then the sorcery from hand rebuys another instant.
+2. Dark Ritual + Demonic Tutor with Gale out: 3 mana (BUU).
+Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consultation. Cast Consultation, Gale casts Tutor again and it finds Oracle before your library is exiled. Cast Oracle. Without Ritual it costs 7 mana.
 
-Scion of Halaster is the Background: it fills the graveyard for Gale only in long games. A cheap 2-mana command-zone card.
-Careful with a Doomsday pile: while Gale is on the battlefield, Scion turns the first draw each turn into
-look at the top two, put one in the graveyard, draw the other. So the draw step uses two pile cards, not one.
-Build the pile for that, or cast Doomsday when Gale is not on the battlefield.
+3. Entomb + Reanimate + Consultation: BBB. Entomb Oracle, Consultation, Reanimate Oracle.
 
-Early turns: T1 Mox/Petal/Ring + cantrip. T2 Rhystic Study or Remora, Floodcaller if the table is slow. Hold counters (Fierce, Force, Drain, Counterspell, Daze). Go when they tap out, or with FoW + pitch. Gale on T3-4 only if mana is spare.
+4. Doomsday (BBB, half your life).
+Put Oracle on top, then card draw and counters. Draw Oracle with Gitaxian Probe or on your next turn. Oracle wins if your library is no larger than your devotion to blue, and Oracle itself gives two. So keep drawing (Probe, Night's Whisper) until two or fewer cards are left. Laboratory Maniac or Jace wins from an empty library instead.
 
-Mulligan: keep 2+ lands/fast mana, a cantrip and a payoff or counter. Mulligan no-blue-source hands and hands that need BBB with no ritual or Swamp-type land.
+HOW TO PLAY
 
-Weak spots: BBB with few Swamp sources (Geist of Saint Thalia makes it BB); half your life (Bowmasters pings, Probes, fetches); counterspell wars; only 20 lands, 4 basics; Oracle pile loses if Oracle is stopped with library > 0.
+Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana. Personal Tutor finds Doomsday or Demonic Tutor. Keep Entomb and Reanimate for the winning turn.
 
-Test first in a sim: the three Doomsday piles (turn of win, hands with Probe + Scour), Hullbreaker loop vs Consultation + Oracle, 20 lands vs 22, and whether Floodcaller beats Thay.
+With Gale out, Scion turns your first draw each turn into: look at two, one in the graveyard, draw the other. In a Doomsday pile that uses two cards, not one, so build the pile for it.
 
-Tuning (pod sims, 2000 games): 11.4% -> 17.4%. 23 real lands + Signet and Sol Ring/Vault; cut Hullbreaker Horror (7 mana, cast once in 300 games), Ad Nauseam, Windfall, Gush, Mental Misstep, Mana Sculpt, Spell Pierce, Mox Amber, Nightscape Familiar. Added Underground River, Gloomlake Verge, Choked Estuary, Sunken Hollow, Fetid Pools, Shipwreck Marsh, Personal Tutor (finds Doomsday), Dimir Signet, Fact or Fiction. Most wins are Oracle + Consultation/Tainted Pact; Doomsday is the extra line.
+If Oracle is answered while cards are left in a Doomsday pile you usually lose, so go when the table is tapped out or you hold a counter.

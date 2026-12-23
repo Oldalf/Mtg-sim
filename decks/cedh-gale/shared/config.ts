@@ -1,4 +1,4 @@
-/** Settings the five cEDH Gale decks share (change one with: npm run sim -- <deck> --set key=value). */
+/** Settings the cEDH Gale decks share (change one with: npm run sim -- <deck> --set key=value). */
 import { BASE_CONFIG, Config } from '../../../engine/game/game-types';
 
 export const GALE_CONFIG: Config = {
@@ -8,6 +8,8 @@ export const GALE_CONFIG: Config = {
   combat_safety: 10,
   gale_earliest_turn: 3,
   go_unprotected_turn: 4,
+  line_search_positions: 3000,
+  line_look_ahead_positions: 400,
 };
 
 export const GALE_SETTING_DESCRIPTIONS: Record<string, string> = {
@@ -17,4 +19,8 @@ export const GALE_SETTING_DESCRIPTIONS: Record<string, string> = {
     'AI choice. Gale and the background are not cast before this turn unless a free counterspell is in hand (the primers: often not early).',
   go_unprotected_turn:
     'AI choice. In a pod the win is held until a counterspell can be cast for it, but from this turn it goes without one.',
+  line_search_positions:
+    'AI choice. How many positions the search for a winning line this turn may try (0 = no search).',
+  line_look_ahead_positions:
+    'AI choice. The same limit when it looks ahead: which card a tutor takes, which land to play, and whether a position wins next turn (0 = no looking ahead).',
 };

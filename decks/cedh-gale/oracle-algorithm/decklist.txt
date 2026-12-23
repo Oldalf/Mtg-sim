@@ -33,14 +33,14 @@ Counters
 Removal
 1x Snap (woc) 110
 1x Deadly Rollick
-1x Snuff Out
+1x Personal Tutor
 1x Cyclonic Rift
-1x Pongify
+1x Entomb
 
 Stax
 1x Opposition Agent
 1x Orcish Bowmasters
-1x Ledger Shredder
+1x Lim-Dûl's Vault
 1x Snapcaster Mage
 1x Sensei's Divining Top
 1x Thoughtseize
@@ -77,8 +77,8 @@ Tutor
 
 Ramp
 1x Baral, Chief of Compliance (aer) 28
-1x Geist of Saint Thalia (fra) 214
-1x Nightscape Familiar (dmr) 94
+1x Reanimate
+1x Dark Petition
 1x Bubbling Muck (plst) UDS-54
 1x Choked Estuary
 1x Cabal Ritual (tor) 51
@@ -118,23 +118,3 @@ Land
 1x Swamp
 1x Snow-Covered Swamp
 
-Maybeboard
-1x Ad Nauseam
-1x Lion's Eye Diamond
-1x Font of Magic
-1x Wizards of Thay
-1x Valley Floodcaller
-1x Steady Progress
-1x Flux Channeler
-1x Brain Freeze
-1x Karn's Bastion
-1x Dauthi Voidwalker (tdc) 176
-1x Mindcrank
-1x Duskmantle Guildmage
-1x Tekuthal, Inquiry Dominus
-1x Thrummingbird
-1x Jace, Wielder of Mysteries
-1x Windfall
-1x Ad Nauseam
-1x Lim-Dûl's Vault
-1x Contagion Engine
