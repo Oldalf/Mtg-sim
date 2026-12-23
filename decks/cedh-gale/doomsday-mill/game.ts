@@ -15,18 +15,13 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { CedhGaleGame } from '../shared/game';
-import { BASE_HOLD, DRAW_SPELLS } from '../shared/cards';
-import {
-  DOOMSDAY,
-  SAFE_DRAW_SPELLS,
-  THOUGHT_SCOUR,
-  cardsNamed,
-  pileNeed,
-} from './doomsday-pile';
+import { BASE_HOLD, COUNTERSPELLS, DRAW_SPELLS, TUTORS } from '../shared/cards';
+import { DOOMSDAY } from '../shared/line-search';
 import {
   doomsdayCandidates,
   doomsdayEndStepCandidates,
-  pilePlanFor,
+  pileCards,
+  pileNamesForNextTurn,
 } from './doomsday-line';
 import {
   HULLBREAKER_HORROR,
@@ -37,22 +32,25 @@ import {
 /** The win pieces are cast by the lines above, never as ordinary cards. */
 const WIN_PIECES_CAST_BY_THE_LINES = [DOOMSDAY, HULLBREAKER_HORROR];
 const COMBO_PIECE_DISCARD_VALUE = 500;
+/** A card the pile was built for: above any other card. */
+const PILE_CARD_VALUE = 1000;
 const HOLD: ReadonlySet<string> = new Set([
   ...BASE_HOLD,
   ...WIN_PIECES_CAST_BY_THE_LINES,
 ]);
-/** These shuffle or reorder the pile, or put it in the graveyard. */
+/** Draws that never look at or move the library: safe to cast with a pile in it. */
+const SAFE_DRAW_SPELLS = ['Gitaxian Probe', "Night's Whisper"];
+/** These shuffle or reorder the pile, or put it in the graveyard: only a winning line casts them. */
 const RUINS_THE_PILE = [
   ...DRAW_SPELLS.filter((name) => !SAFE_DRAW_SPELLS.includes(name)),
+  ...TUTORS,
+  'Thought Scour',
+  'Dark Petition',
+  'Diabolic Intent',
   'Timetwister',
   'Fact or Fiction',
-  'Gifts Ungiven',
-  'Intuition',
-  'Imperial Seal',
-  'Mystical Tutor',
   'Personal Tutor',
   "Lim-Dûl's Vault",
-  'Merchant Scroll',
 ];
 const HOLD_WITH_A_PILE: ReadonlySet<string> = new Set([
   ...HOLD,
@@ -61,15 +59,62 @@ const HOLD_WITH_A_PILE: ReadonlySet<string> = new Set([
 
 export class GaleDoomsdayMillGame extends CedhGaleGame {
   override holdNames = HOLD;
-  /** The pile the Doomsday line chose, while its card resolves (doomsdayPile reads it). */
+  /** The pile to make when Doomsday is cast for next turn (names, top first), while it resolves. */
   plannedDoomsdayPile: string[] | null = null;
-  /** Doomsday resolved: the library is the pile (until it is used up). */
-  private hasDoomsdayResolved = false;
+  /** Doomsday's pile as we made it, from the top: what is left of it is our library. Empty before Doomsday, and once
+   *  the library was shuffled. */
+  private doomsdayPileInOrder: CardDef[] = [];
+  /** The cards the pile was built for (not the fillers). */
+  private namesThePileNeeds: string[] = [];
   /** The Hullbreaker loop is being played (hullbreaker-loop.ts): its trigger returns our rocks. */
   isHullbreakerLoopActive = false;
 
   isDoomsdayPileInLibrary(): boolean {
-    return this.hasDoomsdayResolved && this.library.length > 0;
+    return this.doomsdayPileInOrder.length > 0 && this.library.length > 0;
+  }
+
+  private isNeededFromThePile(card: CardDef): boolean {
+    return (
+      this.isDoomsdayPileInLibrary() &&
+      this.namesThePileNeeds.includes(card.name)
+    );
+  }
+
+  /** The planner's copies shuffle the library so as not to peek; we made the pile, so we know its order. */
+  override orderedCandidates(main2: boolean): Candidate[] {
+    if (this.inRollout && this.isDoomsdayPileInLibrary())
+      this.library = this.doomsdayPileInOrder.filter((card) =>
+        this.library.includes(card),
+      );
+    return super.orderedCandidates(main2);
+  }
+
+  override shuffle(): void {
+    this.doomsdayPileInOrder = [];
+    this.holdNames = HOLD;
+    super.shuffle();
+  }
+
+  /** A search shuffles the pile: only a winning line does that (a fetch land is not cracked). */
+  override avoidsSearchingLibrary(): boolean {
+    return (
+      (this.isDoomsdayPileInLibrary() && !this.plannedChoices) ||
+      super.avoidsSearchingLibrary()
+    );
+  }
+
+  /** With a pile everything stays in order, but Consider bins the top card when the line says so. */
+  override scry(count: number, surveil = false): void {
+    if (!this.isDoomsdayPileInLibrary()) {
+      super.scry(count, surveil);
+      return;
+    }
+    const bin = this.plannedChoices?.find((choice) => choice.kind === 'bin');
+    if (!surveil || !bin) return;
+    this.plannedChoices = this.plannedChoices!.filter(
+      (choice) => choice !== bin,
+    );
+    this.millOurselves(1);
   }
 
   // ================================================================ choices
@@ -84,31 +129,60 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     ];
   }
 
+  override cardValue(card: CardDef): number {
+    return this.isNeededFromThePile(card)
+      ? PILE_CARD_VALUE
+      : super.cardValue(card);
+  }
+
   override discardValue(card: CardDef): number {
     return WIN_PIECES_CAST_BY_THE_LINES.includes(card.name)
       ? COMBO_PIECE_DISCARD_VALUE
       : super.discardValue(card);
   }
 
-  /** The pile the line planned (filled up to five by the engine when short). */
+  /** The pile the winning line planned (its 'pile' choices), else the one that wins next turn. */
   override doomsdayPile(candidates: CardDef[]): CardDef[] {
-    this.hasDoomsdayResolved = true;
+    const names = this.takePlannedPile() ??
+      this.plannedDoomsdayPile ??
+      pileNamesForNextTurn(this) ?? [THASSAS_ORACLE];
+    const pile = pileCards(names, candidates, (card) => this.fillerValue(card));
+    this.doomsdayPileInOrder = pile;
+    this.namesThePileNeeds = names;
     this.holdNames = HOLD_WITH_A_PILE;
-    return this.plannedDoomsdayPile
-      ? cardsNamed(this.plannedDoomsdayPile, candidates)
-      : cardsNamed(pilePlanFor(this)?.pile ?? [], candidates);
+    return pile;
   }
 
-  /** Scion with a pile in the library: the card the pile needs least goes (a filler, else the later draw). */
+  private takePlannedPile(): string[] | null {
+    const planned = this.plannedChoices?.filter(
+      (choice) => choice.kind === 'pile',
+    );
+    if (!planned?.length) return null;
+    this.plannedChoices = this.plannedChoices!.filter(
+      (choice) => choice.kind !== 'pile',
+    );
+    return planned.map((choice) => choice.card);
+  }
+
+  /** Counterspells fill the pile first; never a land a fetch land could find. */
+  private fillerValue(card: CardDef): number {
+    if (card.land !== null) return 0;
+    return COUNTERSPELLS.includes(card.name)
+      ? PILE_CARD_VALUE - COUNTERSPELLS.indexOf(card.name)
+      : this.cardValue(card);
+  }
+
+  /** Scion with a pile in the library: the card the pile doesn't need goes (the top one when it needs neither). */
   override cardToPutInGraveyardWithScion(
     topTwoCards: [CardDef, CardDef],
   ): CardDef {
     if (!this.isDoomsdayPileInLibrary())
       return super.cardToPutInGraveyardWithScion(topTwoCards);
     const [topCard, secondCard] = topTwoCards;
-    return pileNeed(topCard.name) <= pileNeed(secondCard.name)
-      ? topCard
-      : secondCard;
+    return this.isNeededFromThePile(topCard) &&
+      !this.isNeededFromThePile(secondCard)
+      ? secondCard
+      : topCard;
   }
 
   /** With a pile in the library only the draws that leave it alone are worth a recast (Opt would scry a card away). */

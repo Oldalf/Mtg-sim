@@ -4,7 +4,8 @@ import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE_CONFIG } from '../../shared/config';
 import { GALE } from '../../shared/cards';
-import { planDoomsdayPile } from '../doomsday-pile';
+import { LineCardName, LineState } from '../../shared/line-cards';
+import { searchWinningLine } from '../../shared/line-search';
 import { GaleDoomsdayMillGame } from '../game';
 
 const ORACLE = "Thassa's Oracle";
@@ -40,12 +41,56 @@ function board(
   return game;
 }
 
-/** The best candidate of the extra lines (score 100), played; true when the game is won. */
+/** Plays the win lines (score 98 and up) as long as there is one; true when the game is won. */
 function playWinLine(game: GaleDoomsdayMillGame): boolean {
-  const line = game
-    .extraCandidates()
-    .find((candidate) => candidate.score >= 100);
-  return !!line && line.action() !== false && game.hasWon();
+  for (let step = 0; step < 10 && !game.hasWon(); step++) {
+    const line = game
+      .orderedCandidates(false)
+      .find((candidate) => candidate.score >= 98);
+    if (!line || line.action() === false) return false;
+  }
+  return game.hasWon();
+}
+
+/** The line the search finds with Gale out and 10 mana, as text (null for none). */
+function wordsOfLine(position: Partial<LineState>): string[] | null {
+  const state: LineState = {
+    mana: { blue: 0, black: 0, either: 10, colourless: 0 },
+    life: 40,
+    hand: [],
+    graveyard: [],
+    library: ['Tainted Pact', 'Gitaxian Probe', "Night's Whisper"],
+    command: [],
+    creatures: [
+      {
+        name: GALE as LineCardName,
+        isToken: false,
+        isTapped: false,
+        isUndying: false,
+        hasPlusOneCounter: false,
+      },
+    ],
+    isHauntedOneOut: false,
+    canGaleAttack: false,
+    tapsForManaLeft: 0,
+    landsThatTapGaleLeft: 0,
+    graveyardSizeAtStart: 0,
+    isLibraryExiled: false,
+    topOfLibrary: null,
+    pile: null,
+    blueDevotion: 1,
+    isWon: false,
+    ...position,
+  };
+  const { moves } = searchWinningLine(state, 3000);
+  return (
+    moves?.map((move) =>
+      [
+        move.card,
+        ...move.choices.map((choice) => `[${choice.kind} ${choice.card}]`),
+      ].join(' '),
+    ) ?? null
+  );
 }
 
 export function runGaleDoomsdayMillTests(): boolean {
@@ -57,49 +102,13 @@ export function runGaleDoomsdayMillTests(): boolean {
     );
     if (!good) allPassed = false;
   };
-  const fillers = ['Force of Will', 'Swan Song', 'Island', 'Swamp', 'Island'];
-  const situation = (hand: string[], candidates: string[], scion = false) => ({
-    handNames: hand,
-    candidateNames: candidates,
-    devotionWithOracle: 2,
-    isScionDrawActive: scion,
-  });
-
-  // ---- the pile
+  // ---- the search
   {
-    const plan = planDoomsdayPile(
-      situation([ORACLE, 'Thought Scour'], fillers),
-      fillers,
-    );
+    const withOpt = wordsOfLine({ hand: ['Doomsday', 'Opt', ORACLE] });
     check(
-      'Pile: Oracle and Thought Scour in hand win this turn with any five cards',
-      [plan?.winsThisTurn, plan?.pile.length],
-      [true, 5],
-    );
-  }
-  {
-    const candidates = [ORACLE, 'Thought Scour', ...fillers];
-    const plan = planDoomsdayPile(
-      situation(['Gitaxian Probe'], candidates),
-      candidates,
-    );
-    check(
-      'Pile: Probe in hand, the pile holds Oracle and Thought Scour and wins this turn',
-      [
-        plan?.winsThisTurn,
-        plan?.pile.includes(ORACLE),
-        plan?.pile.includes('Thought Scour'),
-      ],
-      [true, true, true],
-    );
-  }
-  {
-    const candidates = [ORACLE, 'Thought Scour', 'Gitaxian Probe', ...fillers];
-    const plan = planDoomsdayPile(situation([], candidates, true), candidates);
-    check(
-      'Pile: with Scion and Gale the draw step bins one of the top two, the pile still wins next turn',
-      [plan?.winsThisTurn, !!plan],
-      [false, true],
+      'Search: Doomsday and Opt win with Gale out: the pile is what the line draws',
+      withOpt,
+      ['Doomsday [pile Tainted Pact]', 'Opt', 'Tainted Pact', ORACLE],
     );
   }
   {
@@ -110,12 +119,6 @@ export function runGaleDoomsdayMillTests(): boolean {
       0,
     );
   }
-  check(
-    "Pile: no plan without Thassa's Oracle anywhere",
-    planDoomsdayPile(situation(['Thought Scour'], fillers), fillers),
-    null,
-  );
-
   // ---- the line
   {
     const game = board(['Doomsday', ORACLE, 'Thought Scour']);
