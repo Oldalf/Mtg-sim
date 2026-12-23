@@ -3755,6 +3755,10 @@ export abstract class GameCore<S = unknown> {
       ? [first, second]
       : [second, first];
   }
+  /** A pod: do we pay Mystic Remora's cumulative upkeep while it is small? A deck says no when it needs that mana. */
+  wantsToPayForRemora(): boolean {
+    return true;
+  }
   /** Do we draw a card for 1 life (Taborax)? By default while we have more than 5 life. */
   wantsToPayLifeForCard(_source: CardDef): boolean {
     return this.myLife > 5;
