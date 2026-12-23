@@ -10,6 +10,8 @@
  *   - Haunted One: when Gale becomes tapped, our creatures have undying this turn (the ones the lines use are Humans or
  *     Wizards). A creature that comes back is a new one: untapped, with a +1/+1 counter, without undying until Gale is
  *     tapped again.
+ *   - Doomsday: the pile starts as five open places. The line chooses a card as it draws it, and the pile Doomsday
+ *     makes is those cards in that order (withPilePlanned).
  */
 import {
   LINE_CARDS,
@@ -20,6 +22,7 @@ import {
   LineMana,
   LineMove,
   LineState,
+  PileSlot,
 } from './line-cards';
 
 /** A position a move leads to, and the choices made on the way. */
@@ -38,6 +41,10 @@ const GALE: LineCardName = 'Gale, Waterdeep Prodigy';
 const HAUNTED_ONE: LineCardName = 'Haunted One';
 const ORACLE: LineCardName = "Thassa's Oracle";
 const SPELLSEEKER: LineCardName = 'Spellseeker';
+export const DOOMSDAY: LineCardName = 'Doomsday';
+const LOTUS_PETAL: LineCardName = 'Lotus Petal';
+/** A card of the pile no line uses. */
+export const FILLER: LineCardName = 'Another card';
 const LIBRARY_EXILERS: LineCardName[] = [
   'Demonic Consultation',
   'Tainted Pact',
@@ -60,7 +67,28 @@ const NOT_WORTH_FINDING: LineCardName[] = [
   'Preordain',
   "Night's Whisper",
   'Gitaxian Probe',
+  // (Doomsday is never tutored for: with one more tutor in hand it won no more often)
+  'Doomsday',
+  'Thought Scour',
+  'Energybending',
+  'Lotus Petal',
+  'Another card',
 ];
+/** What a line draws off its pile: one of each group, the best we have. */
+const WORTH_DRAWING_FROM_A_PILE: LineCardName[][] = [
+  [ORACLE],
+  LIBRARY_EXILERS,
+  [LOTUS_PETAL],
+  ['Gitaxian Probe'],
+  ["Night's Whisper"],
+  ['Thought Scour', 'Consider', 'Opt', 'Brainstorm', 'Ponder', 'Preordain'],
+  ['Dark Ritual'],
+];
+const DOOMSDAY_PILE_SIZE = 5;
+const CARDS_DRAWN: Partial<Record<LineCardName, number>> = {
+  "Night's Whisper": 2,
+};
+const THOUGHT_SCOUR_MILLS = 2;
 const LIFE_PAID: Partial<Record<LineCardName, number>> = {
   'Gitaxian Probe': 2,
   'Vampiric Tutor': 2,
@@ -153,9 +181,15 @@ function enter(state: LineState, creature: LineCreature): Outcome[] {
   const entered: LineState = {
     ...state,
     creatures: [...state.creatures, creature],
+    blueDevotion: state.blueDevotion + cardOf(creature.name).blue,
   };
   if (creature.name === ORACLE)
-    return noChoice({ ...entered, isWon: state.isLibraryExiled });
+    return noChoice({
+      ...entered,
+      isWon:
+        state.isLibraryExiled ||
+        (state.pile !== null && entered.blueDevotion >= state.pile.length),
+    });
   if (creature.name !== SPELLSEEKER) return noChoice(entered);
   return findInLibrary(
     entered,
@@ -170,6 +204,7 @@ function dies(state: LineState, creature: LineCreature): Outcome[] {
   const after: LineState = {
     ...state,
     creatures: withoutOne(state.creatures, creature),
+    blueDevotion: state.blueDevotion - cardOf(creature.name).blue,
   };
   if (creature.isUndying && !creature.hasPlusOneCounter && !creature.isToken)
     return enter(
@@ -205,6 +240,7 @@ function findInLibrary(
   destination: Destination,
 ): Outcome[] {
   if (state.isLibraryExiled) return noChoice(state);
+  if (state.pile) return findInPile(state, state.pile, isAllowed, destination);
   const findable = differentCards(state.library).filter(
     (name) => !NOT_WORTH_FINDING.includes(name) && isAllowed(name),
   );
@@ -240,6 +276,132 @@ function drawTopCard(state: LineState): Outcome[] {
       ? moveFoundCard(state, state.topOfLibrary, 'hand')
       : state,
   );
+}
+
+// ================================================================ the Doomsday pile
+/** Doomsday: five cards from the library and graveyard are our library, half our life (rounded up) is lost. */
+function makePile(state: LineState): Outcome[] {
+  const life = Math.floor(state.life / 2);
+  if (state.pile || state.isLibraryExiled || life <= 0) return [];
+  return [
+    {
+      state: withNewPile({ ...state, life }),
+      choices: [{ kind: 'pile', card: DOOMSDAY }],
+    },
+  ];
+}
+
+export function withNewPile(state: LineState): LineState {
+  return {
+    ...state,
+    library: [...state.library, ...state.graveyard],
+    graveyard: [],
+    graveyardSizeAtStart: 0,
+    topOfLibrary: null,
+    pile: new Array<PileSlot>(DOOMSDAY_PILE_SIZE).fill(null),
+  };
+}
+
+function worthDrawingFrom(library: LineCardName[]): LineCardName[] {
+  return WORTH_DRAWING_FROM_A_PILE.map((group) =>
+    group.find((name) => library.includes(name)),
+  ).filter((name) => name !== undefined);
+}
+
+/** Draws the top card: the one that is there, or (an open place) any card worth drawing. None from an empty pile. */
+export function drawFromPile(state: LineState): Outcome[] {
+  if (!state.pile?.length) return [];
+  const [topSlot, ...pile] = state.pile;
+  const drawing = (name: LineCardName): LineState =>
+    name === FILLER
+      ? { ...state, pile }
+      : {
+          ...state,
+          pile,
+          library: withoutOne(state.library, name),
+          hand: [...state.hand, name],
+        };
+  if (topSlot !== null) return noChoice(drawing(topSlot));
+  return [...worthDrawingFrom(state.library), FILLER].map((name) => ({
+    state: drawing(name),
+    choices: [{ kind: 'draw', card: name }],
+  }));
+}
+
+/** The top card of the pile goes to the graveyard: an open place becomes a filler. */
+export function binTopOfPile(state: LineState): Outcome[] {
+  if (!state.pile?.length) return [];
+  const [topSlot, ...pile] = state.pile;
+  if (topSlot === null || topSlot === FILLER)
+    return [
+      {
+        state: { ...state, pile },
+        choices: topSlot === null ? [{ kind: 'draw', card: FILLER }] : [],
+      },
+    ];
+  return noChoice({
+    ...state,
+    pile,
+    library: withoutOne(state.library, topSlot),
+    graveyard: [...state.graveyard, topSlot],
+  });
+}
+
+/** A spell that draws, with a pile in the library (the order is as we want it, so nothing is moved to the bottom). */
+function drawOffThePile(state: LineState, spell: LineCardName): Outcome[] {
+  let outcomes = noChoice(state);
+  if (spell === 'Consider')
+    outcomes.push(
+      ...choosing({ kind: 'bin', card: FILLER }, binTopOfPile(state)),
+    );
+  if (spell === 'Thought Scour')
+    for (let i = 0; i < THOUGHT_SCOUR_MILLS; i++)
+      outcomes = andThen(outcomes, binTopOfPile);
+  for (let i = 0; i < (CARDS_DRAWN[spell] ?? 1); i++)
+    outcomes = andThen(outcomes, drawFromPile);
+  return outcomes;
+}
+
+/** A tutor takes a card out of the pile and shuffles the rest: we no longer know their order. */
+function findInPile(
+  state: LineState,
+  pile: PileSlot[],
+  isAllowed: (name: LineCardName) => boolean,
+  destination: Destination,
+): Outcome[] {
+  if (destination !== 'hand') return [];
+  const inPile = pile.includes(null)
+    ? state.library
+    : pile.filter((slot) => slot !== null);
+  return differentCards(inPile)
+    .filter((name) => !NOT_WORTH_FINDING.includes(name) && isAllowed(name))
+    .map((name) => ({
+      state: {
+        ...state,
+        library: withoutOne(state.library, name),
+        hand: [...state.hand, name],
+        pile: new Array<PileSlot>(pile.length - 1).fill(FILLER),
+      },
+      choices: [{ kind: 'find', card: name }],
+    }));
+}
+
+/** The cards drawn and found after Doomsday, in order, become its pile: 'pile' choices of the move that casts it. */
+function withPilePlanned(moves: LineMove[]): LineMove[] {
+  let doomsdayChoices: LineChoice[] | null = null;
+  return moves.map((move) => {
+    const choices: LineChoice[] = [];
+    for (const choice of move.choices) {
+      if (choice.kind === 'pile') {
+        doomsdayChoices = choices;
+        continue;
+      }
+      if (choice.kind !== 'draw' || !doomsdayChoices) choices.push(choice);
+      if (choice.kind === 'draw' || choice.kind === 'find')
+        doomsdayChoices?.push({ kind: 'pile', card: choice.card });
+    }
+    return { ...move, choices };
+  });
 }
 
 function reanimate(
@@ -304,7 +466,10 @@ function resolveSpell(
         isLibraryExiled: true,
         library: [],
         topOfLibrary: null,
+        pile: null,
       });
+    case 'Doomsday':
+      return makePile(state);
     case 'Culling the Weak':
       return noChoice(addMana(state, 'black', 4));
     case 'Dark Ritual':
@@ -363,7 +528,7 @@ function resolveSpell(
     case 'Saw in Half':
       return sawInHalf(state, stateAtCast);
     default:
-      return drawTopCard(state);
+      return state.pile ? drawOffThePile(state, name) : drawTopCard(state);
   }
 }
 
@@ -419,6 +584,7 @@ function galeRecasts(state: LineState, castName: LineCardName): Outcome[] {
 
 function castFromHand(state: LineState, name: LineCardName): Outcome[] {
   const onTheStack = { ...state, hand: withoutOne(state.hand, name) };
+  if (name === LOTUS_PETAL) return noChoice(addMana(onTheStack, 'either', 1));
   if (!isInstantOrSorcery(name)) {
     const mana = manaAfterPaying(state.mana, name);
     return mana ? enter({ ...onTheStack, mana }, arrivingCreature(name)) : [];
@@ -549,8 +715,16 @@ export function lineStateKey(state: LineState): string {
     state.landsThatTapGaleLeft,
     +state.isLibraryExiled,
     state.topOfLibrary,
+    ...(state.pile ? pileKey(state, state.pile) : []),
   ].join('|');
 }
+
+/** (With a pile the library doesn't follow from the other zones: a card may have been drawn or milled as a filler.) */
+const pileKey = (state: LineState, pile: PileSlot[]): string[] => [
+  pile.map((slot) => slot ?? 'open').join(),
+  state.library.slice().sort().join(),
+  `${state.blueDevotion}`,
+];
 
 /** With the library exiled and no Oracle within reach we have only lost the game. */
 function isLost(state: LineState): boolean {
@@ -561,6 +735,9 @@ function isLost(state: LineState): boolean {
     !state.graveyard.includes(ORACLE)
   );
 }
+
+/** Doomsday costs three mana and a card, and a card drawn off its pile is the one we want. */
+const PROMISE_OF_A_PILE = 6;
 
 /** How near the win a position looks: the pieces within reach, then mana and cards. */
 function promise(state: LineState): number {
@@ -576,7 +753,8 @@ function promise(state: LineState): number {
     (hasExiler ? 8 : 0) +
     Math.min(manaTotal, 12) +
     state.hand.length +
-    state.creatures.length
+    state.creatures.length +
+    (state.pile ? PROMISE_OF_A_PILE : 0)
   );
 }
 
@@ -603,5 +781,6 @@ export function searchWinningLine(
     }
     return null;
   };
-  return { moves: search(start), positionsTried };
+  const moves = search(start);
+  return { moves: moves && withPilePlanned(moves), positionsTried };
 }

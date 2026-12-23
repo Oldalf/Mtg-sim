@@ -172,7 +172,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   }
 
   /** Rhystic Study and the like are paid for when that stops no play of ours this turn. */
-  override paysForOpponentsTrigger(amount: number): boolean {
+  override wantsToPayOpponentsTax(amount: number): boolean {
     const tax = new Cost(amount);
     const isPlayLost = this.hand.some((card) => {
       if (card.land !== null || this.counterspellNames.includes(card.name))
@@ -186,7 +186,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return (
       !isPlayLost &&
       this.openMana() - amount >= this.manaHeldForEndStep() &&
-      super.paysForOpponentsTrigger(amount)
+      super.wantsToPayOpponentsTax(amount)
     );
   }
 

@@ -19,9 +19,11 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { sortDesc } from '../../../engine/util/lists';
+import { devotionToBlue } from '../../../engine/card-rules/library-combo';
 import { GALE } from './cards';
 import type { CedhGaleGame } from './game';
 import {
+  DOOMSDAY_LINE_CARDS,
   isLineCard,
   LINE_CARDS,
   LineCardName,
@@ -30,7 +32,15 @@ import {
   LineMove,
   LineState,
 } from './line-cards';
-import { lineStateKey, searchWinningLine } from './line-search';
+import {
+  binTopOfPile,
+  DOOMSDAY,
+  drawFromPile,
+  FILLER,
+  lineStateKey,
+  searchWinningLine,
+  withNewPile,
+} from './line-search';
 
 const HAUNTED_ONE = 'Haunted One';
 const SPRINGLEAF_DRUM = 'Springleaf Drum';
@@ -51,8 +61,16 @@ const MOST_LINES_REMEMBERED = 20000;
 const rememberedLines = new Map<string, LineMove[] | null>();
 
 // ================================================================ our position, for the search
-const lineCardsAmong = (cards: CardDef[]): LineCardName[] =>
-  cards.map((card) => card.name).filter(isLineCard);
+const isDoomsdayLineCard = (name: string): boolean =>
+  (DOOMSDAY_LINE_CARDS as string[]).includes(name);
+const lineCardsAmong = (
+  cards: CardDef[],
+  isDoomsdayLine: boolean,
+): LineCardName[] =>
+  cards
+    .map((card) => card.name)
+    .filter(isLineCard)
+    .filter((name) => isDoomsdayLine || !isDoomsdayLineCard(name));
 
 /** The most of something we can pay for. */
 function mostPayable(
@@ -142,15 +160,19 @@ function keeping<Result>(kept: Permanent[], action: () => Result): Result {
   }
 }
 
-function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
+function lineStateOf(
+  game: CedhGaleGame,
+  main2: boolean,
+  isDoomsdayLine = false,
+): LineState {
   const tapOutlets = tapOutletsForGale(game);
   const landCount = tapOutlets.filter(isLandThatTapsACreature).length;
   return {
     mana: keeping(tapOutlets, () => manaAvailable(game)),
     life: game.myLife,
-    hand: lineCardsAmong(game.hand),
-    graveyard: lineCardsAmong(game.graveyard),
-    library: lineCardsAmong(game.library),
+    hand: lineCardsAmong(game.hand, isDoomsdayLine),
+    graveyard: lineCardsAmong(game.graveyard, isDoomsdayLine),
+    library: lineCardsAmong(game.library, isDoomsdayLine),
     command: commandersWithoutTax(game),
     creatures: game.creatures().map((creature) => lineCreature(game, creature)),
     isHauntedOneOut: game.isOnBattlefield(HAUNTED_ONE),
@@ -160,6 +182,8 @@ function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
     graveyardSizeAtStart: game.graveyard.length,
     isLibraryExiled: game.library.length === 0,
     topOfLibrary: null,
+    pile: null,
+    blueDevotion: devotionToBlue(game),
     isWon: false,
   };
 }
@@ -168,13 +192,21 @@ function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
 /** A card in hand that can start a line: any spell of the lines (a creature or a draw spell alone starts none). */
 const canStartALine = (state: LineState): boolean =>
   state.hand.some((name) => LINE_CARDS[name].black > 0) ||
-  state.hand.includes('Spellseeker');
+  state.hand.includes('Spellseeker') ||
+  state.pile !== null;
 
+/** Can we cast Doomsday now: from hand, or from the graveyard with Gale's trigger? */
+const canCastDoomsday = (game: CedhGaleGame): boolean =>
+  game.hand.some((card) => card.name === DOOMSDAY) ||
+  (game.isGaleOut() && game.graveyard.some((card) => card.name === DOOMSDAY));
+
+/** A line without Doomsday first: it costs half our life, and all of the library when the win is stopped. */
 function winningLine(game: CedhGaleGame, main2: boolean): LineMove[] | null {
-  return rememberedSearch(
-    lineStateOf(game, main2),
-    game.config.line_search_positions as number,
-  );
+  const mostPositions = game.config.line_search_positions as number;
+  const line = rememberedSearch(lineStateOf(game, main2), mostPositions);
+  return line || !canCastDoomsday(game)
+    ? line
+    : rememberedSearch(lineStateOf(game, main2, true), mostPositions);
 }
 
 function rememberedSearch(
@@ -185,7 +217,7 @@ function rememberedSearch(
   const { blue, black, either, colourless } = state.mana;
   if (blue + black + either + colourless < LEAST_MANA_FOR_A_LINE) return null;
   if (!canStartALine(state)) return null;
-  const key = `${lineStateKey(state)}|${state.library.slice().sort().join()}|${state.graveyardSizeAtStart >= 7}|${mostPositions}`;
+  const key = `${lineStateKey(state)}|${state.library.slice().sort().join()}|${state.graveyardSizeAtStart >= 7}|${mostPositions}${doomsdayKey(state)}`;
   const remembered = rememberedLines.get(key);
   if (remembered !== undefined) return remembered;
   if (rememberedLines.size >= MOST_LINES_REMEMBERED) rememberedLines.clear();
@@ -193,6 +225,12 @@ function rememberedSearch(
   rememberedLines.set(key, moves);
   return moves;
 }
+
+/** What only a line with Doomsday depends on. */
+const doomsdayKey = (state: LineState): string =>
+  state.pile || [...state.hand, ...state.graveyard].includes(DOOMSDAY)
+    ? `|Doomsday${state.blueDevotion}`
+    : '';
 
 const isExiler = (move: LineMove): boolean =>
   LIBRARY_EXILERS.includes(move.card);
@@ -209,7 +247,26 @@ export function winningLineCandidates(
   game: CedhGaleGame,
   main2: boolean,
 ): Candidate[] {
-  const moves = winningLine(game, main2);
+  return lineCandidates(game, winningLine(game, main2));
+}
+
+/** The same with a Doomsday pile in the library, whose cards we know (from the top). */
+export function winningLineCandidatesWithPile(
+  game: CedhGaleGame,
+  pile: CardDef[],
+): Candidate[] {
+  const state: LineState = {
+    ...lineStateOf(game, true, true),
+    pile: pile.map((card) => (isLineCard(card.name) ? card.name : FILLER)),
+  };
+  const mostPositions = game.config.line_search_positions as number;
+  return lineCandidates(game, rememberedSearch(state, mostPositions));
+}
+
+function lineCandidates(
+  game: CedhGaleGame,
+  moves: LineMove[] | null,
+): Candidate[] {
   if (!moves?.length || isEngineOracleLine(moves)) return [];
   return [
     {
@@ -225,15 +282,21 @@ export function winningLineCandidates(
 
 // ================================================================ looking ahead: is a line within reach?
 /** Our position as our next turn begins, if nothing changes but one more land (when we hold one). */
-function lineStateNextTurn(game: CedhGaleGame): LineState {
+function lineStateNextTurn(
+  game: CedhGaleGame,
+  isDoomsdayLine = false,
+): LineState {
   const tappedNow = game.battlefield.filter((permanent) => permanent.tapped);
   for (const permanent of tappedNow) permanent.tapped = false;
   const poolNow = game.pool;
   game.pool = emptyPool();
-  const state = lineStateOf(game, false);
+  const state = lineStateOf(game, false, isDoomsdayLine);
   game.pool = poolNow;
   for (const permanent of tappedNow) permanent.tapped = true;
-  if (game.hand.some((card) => card.land !== null)) state.mana.either += 1;
+  // (a fetch land finds nothing in a Doomsday pile)
+  const givesMana = (card: CardDef) =>
+    card.land !== null && !(isDoomsdayLine && card.land.special === 'fetch');
+  if (game.hand.some(givesMana)) state.mana.either += 1;
   state.canGaleAttack = game.isGaleOut();
   for (const creature of state.creatures) creature.isUndying = false;
   return state;
@@ -245,6 +308,52 @@ export function hasLineNextTurn(game: CedhGaleGame): boolean {
   return !!rememberedSearch(lineStateNextTurn(game), mostPositions)?.length;
 }
 
+/** The pile (top first) for a Doomsday we cast now to win next turn, by the line that casts the least mana then; null
+ *  when none wins. With Scion of Halaster's draw one of the top two cards is binned: a filler goes on top for it. */
+export function pileToWinNextTurn(
+  game: CedhGaleGame,
+  isScionDrawActive: boolean,
+): LineCardName[] | null {
+  const now = lineStateNextTurn(game, true);
+  const life = Math.floor(now.life / 2);
+  if (life <= 0) return null;
+  const hand = now.hand.filter((name) => name !== DOOMSDAY);
+  const withPile = withNewPile({ ...now, life, hand });
+  const mostPositions = game.config.line_look_ahead_positions as number;
+  let best: { pile: LineCardName[]; mana: number } | null = null;
+  const atDrawStep = isScionDrawActive
+    ? binTopOfPile(withPile).map((outcome) => outcome.state)
+    : [withPile];
+  for (const drawn of atDrawStep.flatMap(drawFromPile)) {
+    const moves = rememberedSearch(drawn.state, mostPositions);
+    if (!moves) continue;
+    const mana = moves.reduce(
+      (total, move) => total + manaSpentOn(move.card),
+      0,
+    );
+    if (best && best.mana <= mana) continue;
+    best = {
+      pile: [
+        ...(isScionDrawActive ? [FILLER] : []),
+        ...drawn.choices.map((choice) => choice.card),
+        ...cardsTakenFromThePile(moves),
+      ],
+      mana,
+    };
+  }
+  return best?.pile ?? null;
+}
+
+/** The cards the line draws or finds, in order (they are still in its moves: it has no Doomsday to plan them for). */
+const cardsTakenFromThePile = (moves: LineMove[]): LineCardName[] =>
+  moves
+    .flatMap((move) => move.choices)
+    .filter((choice) => choice.kind === 'draw' || choice.kind === 'find')
+    .map((choice) => choice.card);
+
+const manaSpentOn = (name: LineCardName): number =>
+  LINE_CARDS[name].generic + LINE_CARDS[name].blue + LINE_CARDS[name].black;
+
 /** The card among these that a tutor should take because it wins this turn, else next turn; null when none does. A
  *  missing piece of the win comes first: with another tutor in hand any card at all seems to win next turn. */
 export function cardThatMakesALine(
@@ -255,7 +364,9 @@ export function cardThatMakesALine(
   if (!mostPositions) return null;
   const missingPieces = game.oracleLinePiecesMissing();
   const lineCards = sortDesc(
-    candidates.filter((card) => isLineCard(card.name)),
+    candidates.filter(
+      (card) => isLineCard(card.name) && !isDoomsdayLineCard(card.name),
+    ),
     (card) => (missingPieces.includes(card.name) ? 1 : 0),
   );
   for (const state of [lineStateOf(game, true), lineStateNextTurn(game)]) {

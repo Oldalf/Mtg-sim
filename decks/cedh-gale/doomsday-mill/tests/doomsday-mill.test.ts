@@ -3,8 +3,9 @@ import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE_CONFIG } from '../../shared/config';
-import { GALE } from '../../shared/cards';
-import { planDoomsdayPile } from '../doomsday-pile';
+import { DEMONIC_TUTOR, GALE } from '../../shared/cards';
+import { LineCardName, LineState } from '../../shared/line-cards';
+import { searchWinningLine } from '../../shared/line-search';
 import { GaleDoomsdayMillGame } from '../game';
 
 const ORACLE = "Thassa's Oracle";
@@ -40,12 +41,56 @@ function board(
   return game;
 }
 
-/** The best candidate of the extra lines (score 100), played; true when the game is won. */
+/** Plays the win lines (score 98 and up) as long as there is one; true when the game is won. */
 function playWinLine(game: GaleDoomsdayMillGame): boolean {
-  const line = game
-    .extraCandidates()
-    .find((candidate) => candidate.score >= 100);
-  return !!line && line.action() !== false && game.hasWon();
+  for (let step = 0; step < 10 && !game.hasWon(); step++) {
+    const line = game
+      .orderedCandidates(false)
+      .find((candidate) => candidate.score >= 98);
+    if (!line || line.action() === false) return false;
+  }
+  return game.hasWon();
+}
+
+/** The line the search finds with Gale out and 10 mana, as text (null for none). */
+function wordsOfLine(position: Partial<LineState>): string[] | null {
+  const state: LineState = {
+    mana: { blue: 0, black: 0, either: 10, colourless: 0 },
+    life: 40,
+    hand: [],
+    graveyard: [],
+    library: ['Tainted Pact', 'Gitaxian Probe', "Night's Whisper"],
+    command: [],
+    creatures: [
+      {
+        name: GALE as LineCardName,
+        isToken: false,
+        isTapped: false,
+        isUndying: false,
+        hasPlusOneCounter: false,
+      },
+    ],
+    isHauntedOneOut: false,
+    canGaleAttack: false,
+    tapsForManaLeft: 0,
+    landsThatTapGaleLeft: 0,
+    graveyardSizeAtStart: 0,
+    isLibraryExiled: false,
+    topOfLibrary: null,
+    pile: null,
+    blueDevotion: 1,
+    isWon: false,
+    ...position,
+  };
+  const { moves } = searchWinningLine(state, 3000);
+  return (
+    moves?.map((move) =>
+      [
+        move.card,
+        ...move.choices.map((choice) => `[${choice.kind} ${choice.card}]`),
+      ].join(' '),
+    ) ?? null
+  );
 }
 
 export function runGaleDoomsdayMillTests(): boolean {
@@ -57,49 +102,13 @@ export function runGaleDoomsdayMillTests(): boolean {
     );
     if (!good) allPassed = false;
   };
-  const fillers = ['Force of Will', 'Swan Song', 'Island', 'Swamp', 'Island'];
-  const situation = (hand: string[], candidates: string[], scion = false) => ({
-    handNames: hand,
-    candidateNames: candidates,
-    devotionWithOracle: 2,
-    isScionDrawActive: scion,
-  });
-
-  // ---- the pile
+  // ---- the search
   {
-    const plan = planDoomsdayPile(
-      situation([ORACLE, 'Thought Scour'], fillers),
-      fillers,
-    );
+    const withOpt = wordsOfLine({ hand: ['Doomsday', 'Opt', ORACLE] });
     check(
-      'Pile: Oracle and Thought Scour in hand win this turn with any five cards',
-      [plan?.winsThisTurn, plan?.pile.length],
-      [true, 5],
-    );
-  }
-  {
-    const candidates = [ORACLE, 'Thought Scour', ...fillers];
-    const plan = planDoomsdayPile(
-      situation(['Gitaxian Probe'], candidates),
-      candidates,
-    );
-    check(
-      'Pile: Probe in hand, the pile holds Oracle and Thought Scour and wins this turn',
-      [
-        plan?.winsThisTurn,
-        plan?.pile.includes(ORACLE),
-        plan?.pile.includes('Thought Scour'),
-      ],
-      [true, true, true],
-    );
-  }
-  {
-    const candidates = [ORACLE, 'Thought Scour', 'Gitaxian Probe', ...fillers];
-    const plan = planDoomsdayPile(situation([], candidates, true), candidates);
-    check(
-      'Pile: with Scion and Gale the draw step bins one of the top two, the pile still wins next turn',
-      [plan?.winsThisTurn, !!plan],
-      [false, true],
+      'Search: Doomsday and Opt win with Gale out: the pile is what the line draws',
+      withOpt,
+      ['Doomsday [pile Tainted Pact]', 'Opt', 'Tainted Pact', ORACLE],
     );
   }
   {
@@ -110,11 +119,102 @@ export function runGaleDoomsdayMillTests(): boolean {
       0,
     );
   }
-  check(
-    "Pile: no plan without Thassa's Oracle anywhere",
-    planDoomsdayPile(situation(['Thought Scour'], fillers), fillers),
-    null,
-  );
+  // ---- cards held, fetched and tutored for
+  {
+    const game = board(['Deadly Rollick', ORACLE], [GALE]);
+    game.commanderNames = [GALE];
+    const isCast = game.podCast(C.get('Deadly Rollick'));
+    check(
+      'Deadly Rollick is free with Gale out: no other card leaves our hand',
+      [isCast, game.hand.map((card) => card.name)],
+      [true, [ORACLE]],
+    );
+  }
+  {
+    const library = ['Undercity Sewers', 'Underground Sea'].map(C.get);
+    const game = board(['Mox Diamond', 'Ponder']);
+    game.candidates(false);
+    check(
+      'A fetch land takes the untapped land; Mox Diamond waits for a land to discard',
+      [
+        game.chooseLandToFetch(library, false).name,
+        game.holdNames.has('Mox Diamond'),
+      ],
+      ['Underground Sea', true],
+    );
+  }
+  {
+    const library = ['Swan Song', DEMONIC_TUTOR, 'Island', ORACLE];
+    const game = board(['Tainted Pact'], [], library);
+    game.doTutor((card) => card.isInstantOrSorcery, true);
+    game.candidates(false);
+    check(
+      'Mystical Tutor without Oracle takes Demonic Tutor; the next tutor waits until we draw it',
+      [game.library[0].name, game.holdNames.has('Vampiric Tutor')],
+      [DEMONIC_TUTOR, true],
+    );
+  }
+  {
+    const library = [...new Array(20).fill('Island'), ORACLE];
+    const game = board(['Doomsday'], ['Necropotence'], library);
+    game.orderedCandidates(false)[0].action();
+    check(
+      'Doomsday with Necropotence out: the whole pile is paid for',
+      [game.library[0].name, game.lifeToPayForNecropotence()],
+      [ORACLE, 5],
+    );
+  }
+
+  {
+    const library = ['Swan Song', 'Tainted Pact', DEMONIC_TUTOR];
+    const game = board(['Muddle the Mixture', 'Daze', ORACLE], [], library);
+    game.orderedCandidates(false)[0].action();
+    check(
+      'Muddle the Mixture is transmuted for Tainted Pact, Daze is kept',
+      game.hand.map((card) => card.name),
+      ['Daze', ORACLE, 'Tainted Pact'],
+    );
+  }
+
+  {
+    const library = [
+      ...['Island', 'Swamp', 'Island', 'Swamp', 'Island'],
+      ...['Island', 'Swamp', 'Swan Song', ORACLE, 'Island'],
+      ...new Array(10).fill('Island'),
+    ];
+    const game = board(["Lim-Dûl's Vault", 'Tainted Pact']);
+    game.library = library.map(C.get);
+    game.castInstantOrSorcery(C.get("Lim-Dûl's Vault"));
+    check(
+      "Lim-Dûl's Vault pays 1 life for the five cards with Oracle, Oracle on top",
+      [game.library[0].name, game.myLife],
+      [ORACLE, 39],
+    );
+  }
+  {
+    const library = ['Swamp', ORACLE, 'Reanimate', 'Doomsday', 'Opt'];
+    const game = board(['Intuition', 'Tainted Pact'], [], library);
+    game.castInstantOrSorcery(C.get('Intuition'));
+    check(
+      'Intuition without Oracle: Oracle, Reanimate and Doomsday, we get Doomsday',
+      [game.hand[1].name, game.graveyard.map((card) => card.name)],
+      ['Doomsday', [ORACLE, 'Reanimate', 'Intuition']],
+    );
+  }
+
+  {
+    const game = board(['Doomsday']);
+    const paysWithManaToSpare = game.wantsToPayOpponentsTax(1);
+    game.winCommittedOnTurn = game.turn;
+    const paysDuringALine = game.wantsToPayOpponentsTax(1);
+    game.winCommittedOnTurn = 0;
+    game.hand = [C.get('Dark Petition'), C.get('Swamp')];
+    check(
+      "Rhystic Study's {1} is paid with mana to spare, not during a winning line or when it costs us a spell",
+      [paysWithManaToSpare, paysDuringALine, game.wantsToPayOpponentsTax(3)],
+      [true, false, false],
+    );
+  }
 
   // ---- the line
   {
@@ -159,6 +259,7 @@ export function runGaleDoomsdayMillTests(): boolean {
     game.library = ['Island', ORACLE].map(C.get);
     const isPonderHeldBefore = game.holdNames.has('Ponder');
     game.doomsdayPile(game.library); // (marks the pile as resolved)
+    game.candidates(false);
     check(
       'With a pile in the library Ponder is held (it would reorder the pile), Probe is not',
       [
@@ -231,6 +332,20 @@ export function runGaleDoomsdayMillTests(): boolean {
       'Hullbreaker loop: not offered without Mana Vault',
       game.extraCandidates().length,
       0,
+    );
+  }
+  {
+    const game = board([ORACLE], [], ['Island', 'Demonic Consultation']);
+    const anyCard = () => true;
+    game.battlefield = game.battlefield.filter(
+      (permanent) => permanent.name === 'Underground Sea',
+    );
+    const stuckOnOneLand = game.tutorTarget(anyCard, true)?.name;
+    game.hand.push(C.get('Swamp'));
+    check(
+      'a tutor finds a land with one land in play and none in hand, else the missing piece',
+      [stuckOnOneLand, game.tutorTarget(anyCard, true)?.name],
+      ['Island', 'Demonic Consultation'],
     );
   }
   return allPassed;

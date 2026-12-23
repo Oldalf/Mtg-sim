@@ -12,11 +12,13 @@ Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consu
 3. Entomb + Reanimate + Consultation: BBB. Entomb Oracle, Consultation, Reanimate Oracle.
 
 4. Doomsday (BBB, half your life).
-Put Oracle on top, then card draw and counters. Draw Oracle with Gitaxian Probe or on your next turn. Oracle wins if your library is no larger than your devotion to blue, and Oracle itself gives two. So keep drawing (Probe, Night's Whisper) until two or fewer cards are left. Laboratory Maniac or Jace wins from an empty library instead.
+Put Oracle on top, then card draw and counters. Draw Oracle with Gitaxian Probe or on your next turn. Oracle wins if your library is no larger than your devotion to blue, and Oracle itself gives two. So keep drawing (Probe, Night's Whisper, Thought Scour, Energybending) until two or fewer cards are left. With Necropotence out, put Oracle and four counterspells in the pile and pay 5 life for all of it.
 
 HOW TO PLAY
 
-Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana. Personal Tutor finds Doomsday or Demonic Tutor. Keep Entomb and Reanimate for the winning turn.
+Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana. Personal Tutor finds Doomsday or Demonic Tutor. A tutor that cannot find the missing piece finds a better tutor. Muddle the Mixture can be transmuted for Tainted Pact, Oracle or Demonic Tutor. Diabolic Intent and Culling the Weak sacrifice a creature: Gale, or another one whose work is done (Scion is an enchantment). Keep Entomb and Reanimate for the winning turn.
+
+Do not pay for Rhystic Study, Mystic Remora or Esper Sentinel with mana the winning turn needs. Do not cast Oracle as a blocker, or shuffle after a tutor has put a card on top.
 
 With Gale out, Scion turns your first draw each turn into: look at two, one in the graveyard, draw the other. In a Doomsday pile that uses two cards, not one, so build the pile for it.
 

@@ -1,176 +1,118 @@
 /**
- * The Doomsday win line: cast Doomsday with a pile chosen for the hand (doomsday-pile.ts), then finish with the draws,
- * Thought Scour and Thassa's Oracle (primer win line 4). The finish is played on a copy of the game first; it is
- * played for real only when the copy wins. In a pod it is held for a counterspell like the other win lines
- * (go_unprotected_turn). With Valley Floodcaller or Wizards of Thay out, Doomsday is also cast in the end step of the
- * opponent before us, and the finish is our next turn.
+ * Doomsday (primer: PRIMER.txt, win line 4). A Doomsday that wins this turn is a line of the shared search
+ * (../shared/line-search.ts), and so is the finish once a pile is our library. This file adds the Doomsday that wins
+ * next turn: cast now, with the pile the same search finds for our next turn (pileToWinNextTurn). With Valley
+ * Floodcaller or Wizards of Thay out it is also cast in the end step of the opponent before us.
  */
+import { CardDef } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
-import { devotionToBlue } from '../../../engine/card-rules/library-combo';
+import { mayCastWithFlash } from '../../../engine/game/instant-speed';
 import {
   COMBO_SCORE,
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
-import { Cost } from '../../../engine/cards/cards';
-import { mayCastWithFlash } from '../../../engine/game/instant-speed';
+import { sortDesc } from '../../../engine/util/lists';
 import {
-  DOOMSDAY,
-  PilePlan,
-  cardsNamed,
-  nextFinishSpell,
-  planDoomsdayPile,
-} from './doomsday-pile';
+  hasLineNextTurn,
+  pileToWinNextTurn,
+  winningLineCandidatesWithPile,
+} from '../shared/line-player';
+import { DOOMSDAY } from '../shared/line-search';
 import type { GaleDoomsdayMillGame } from './game';
 
-/** Life Doomsday leaves us above this: the finish pays 2 life for Gitaxian Probe and Night's Whisper. */
-const LIFE_NEEDED_AFTER_DOOMSDAY = 4;
-const MOST_FINISH_STEPS = 12;
+/** Below every line that wins this turn. */
+const DOOMSDAY_FOR_NEXT_TURN_SCORE = COMBO_SCORE - 2;
+const PILE_SIZE = 5;
+/** What the opponents may still do to us before the turn we win. */
+const LIFE_KEPT_WITH_NECROPOTENCE = 5;
 
-/** The pile for the hand we hold (Doomsday cast from hand, or from anywhere else: pilePlanFor), or null. */
-export function doomsdayPlanFor(game: GaleDoomsdayMillGame): PilePlan | null {
-  const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
-  return doomsday ? pilePlanFor(game) : null;
-}
-
-export function pilePlanFor(game: GaleDoomsdayMillGame): PilePlan | null {
-  if (Math.ceil(game.myLife / 2) < LIFE_NEEDED_AFTER_DOOMSDAY) return null;
-  const candidates = [...game.library, ...game.graveyard];
-  const oracle = candidates.find((card) => card.name === THASSAS_ORACLE);
-  const oracleInHand = game.oracleInHand();
-  const oracleCard = oracleInHand ?? oracle;
-  if (!oracleCard) return null;
+export function pileNamesForNextTurn(
+  game: GaleDoomsdayMillGame,
+): string[] | null {
+  if (game.skipsOurDrawStep()) return pileForNecropotence(game);
   const isScionDrawActive =
     game.isGaleOut() && game.isOnBattlefield('Scion of Halaster');
-  return planDoomsdayPile(
-    {
-      handNames: game.hand.map((card) => card.name),
-      candidateNames: candidates.map((card) => card.name),
-      devotionWithOracle: devotionToBlue(game) + oracleCard.cost.blue,
-      isScionDrawActive,
-    },
-    candidates
-      .slice()
-      .sort((first, second) => game.cardValue(second) - game.cardValue(first))
-      .map((card) => card.name),
+  return pileToWinNextTurn(game, isScionDrawActive);
+}
+
+/** Necropotence skips our draw step, but at the end of this turn we pay 5 life for the whole pile: Thassa's Oracle wins
+ *  next turn from an empty library, and the other four cards (counterspells) protect it. */
+function pileForNecropotence(game: GaleDoomsdayMillGame): string[] | null {
+  const lifeAfterDoomsday = Math.floor(game.myLife / 2);
+  if (lifeAfterDoomsday - PILE_SIZE < LIFE_KEPT_WITH_NECROPOTENCE) return null;
+  return game.oracleInHand() ? [] : [THASSAS_ORACLE];
+}
+
+/** The five cards of the pile: the ones named, and in the other places the best of the rest as fillers. */
+export function pileCards(
+  names: string[],
+  candidates: CardDef[],
+  fillerValue: (card: CardDef) => number,
+): CardDef[] {
+  const left = candidates.slice();
+  const take = (card: CardDef | undefined): CardDef | null =>
+    card ? left.splice(left.indexOf(card), 1)[0] : null;
+  const named = names.map((name) =>
+    take(left.find((card) => card.name === name)),
   );
+  const fillers = sortDesc(left, fillerValue);
+  const pile = named.map((card) => card ?? fillers.shift());
+  while (pile.length < PILE_SIZE && fillers.length) pile.push(fillers.shift());
+  return pile.filter((card) => card !== undefined);
 }
 
-/** The finish for real: Oracle when the library is small enough, else the next draw spell. True when we have won. */
-export function playDoomsdayFinish(game: GaleDoomsdayMillGame): boolean {
-  for (let step = 0; step < MOST_FINISH_STEPS && !game.died; step++) {
-    const oracle = game.oracleInHand();
-    if (
-      oracle &&
-      devotionToBlue(game) + oracle.cost.blue >= game.library.length &&
-      game.canPay(game.effectiveCost(oracle))
-    ) {
-      game.oracleCameBy = 'cast';
-      return game.castPermanent(oracle) && game.hasWon();
-    }
-    const payableHandNames = game.hand
-      .filter((card) => game.canPay(game.effectiveCost(card), true))
-      .map((card) => card.name);
-    const spellName = nextFinishSpell(payableHandNames, game.library.length);
-    const spell = game.hand.find((card) => card.name === spellName);
-    if (!spell || !game.castInstantOrSorcery(spell)) return false;
-    if (game.hasWon()) return true;
-  }
-  return false;
+/** One card of each name, as far as they are among `cards`. */
+export function cardsNamed(names: string[], cards: CardDef[]): CardDef[] {
+  return names
+    .map((name) => cards.find((card) => card.name === name))
+    .filter((card) => card !== undefined);
 }
 
-function finishWinsOnACopy(game: GaleDoomsdayMillGame): boolean {
-  const copy = game.clone();
-  copy.verbose = false;
-  copy.inRollout = true;
-  return playDoomsdayFinish(copy) && copy.hasWon();
-}
-
-function castDoomsday(game: GaleDoomsdayMillGame, plan: PilePlan): boolean {
+function castDoomsday(game: GaleDoomsdayMillGame, pile: string[]): boolean {
   const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
   if (!doomsday) return false;
-  game.plannedDoomsdayPile = plan.pile;
-  const isCast = game.castInstantOrSorcery(doomsday);
-  game.plannedDoomsdayPile = null;
-  // (in the opponent's end step there is no mana: the finish is our next turn's)
-  if (isCast && game.isDoomsdayPileInLibrary() && finishWinsOnACopy(game))
-    playDoomsdayFinish(game);
-  return isCast;
+  game.plannedDoomsdayPile = pile;
+  try {
+    return game.castInstantOrSorcery(doomsday);
+  } finally {
+    game.plannedDoomsdayPile = null;
+  }
 }
 
-/** Main phase: Doomsday and the finish (this turn when the pile wins now and we can pay for all of it), and the
- *  finish alone when the pile is already in the library. */
-export function doomsdayCandidates(game: GaleDoomsdayMillGame): Candidate[] {
-  if (!game.isWinAllowedNow()) return [];
-  if (game.isDoomsdayPileInLibrary())
-    return [
-      {
-        score: COMBO_SCORE,
-        cost: new Cost(),
-        isInstantOrSorcery: false,
-        isPaidInItsAction: true,
-        action: () => finishWinsOnACopy(game) && playDoomsdayFinish(game),
-      },
-    ];
-  const plan = doomsdayPlanFor(game);
+/** Doomsday now, to win next turn (none when we can already win next turn without it). */
+function doomsdayForNextTurnCandidates(
+  game: GaleDoomsdayMillGame,
+): Candidate[] {
   const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
-  if (!plan || !doomsday) return [];
-  const doomsdayCost = game.effectiveCost(doomsday);
-  // (not payable together now: Doomsday alone, the finish is next turn's)
-  const isFinishNow =
-    plan.winsThisTurn && isFinishAffordableNow(game, plan, doomsdayCost);
-  if (!isFinishNow && !plan.winsNextTurn) return [];
+  if (!doomsday || !game.isWinAllowedNow() || hasLineNextTurn(game)) return [];
+  const pile = pileNamesForNextTurn(game);
+  if (!pile) return [];
   return [
     {
-      score: COMBO_SCORE,
-      cost: doomsdayCost,
-      isInstantOrSorcery: false,
+      score: DOOMSDAY_FOR_NEXT_TURN_SCORE,
+      cost: game.effectiveCost(doomsday),
+      isInstantOrSorcery: true,
       isPaidInItsAction: true,
-      action: () => castDoomsday(game, plan),
+      action: () => castDoomsday(game, pile),
     },
   ];
 }
 
-/** Can Doomsday, the spells of the finish and Oracle all be paid for now? */
-function isFinishAffordableNow(
-  game: GaleDoomsdayMillGame,
-  plan: PilePlan,
-  doomsdayCost: Cost,
-): boolean {
-  const finishCost = plan.spellsCast
-    .map((name) => cardsNamed([name], [...game.hand, ...game.library])[0])
-    .filter((card) => card !== undefined)
-    .reduce((total, card) => total.plus(game.effectiveCost(card)), new Cost());
-  return game.canPay(
-    doomsdayCost.plus(finishCost).plus(game.effectiveCost(oracleOf(game))),
-    true,
-  );
-}
-
-function oracleOf(game: GaleDoomsdayMillGame) {
-  return (
-    game.oracleInHand() ??
-    [...game.library, ...game.graveyard].find(
-      (card) => card.name === THASSAS_ORACLE,
-    )!
-  );
+/** Main phase: the finish when a pile is our library, else Doomsday for next turn. */
+export function doomsdayCandidates(game: GaleDoomsdayMillGame): Candidate[] {
+  if (!game.isDoomsdayPileInLibrary())
+    return doomsdayForNextTurnCandidates(game);
+  return game.isWinAllowedNow()
+    ? winningLineCandidatesWithPile(game, game.library)
+    : [];
 }
 
 /** The end step of the opponent before us: with a flash enabler out, Doomsday now and the finish on our turn. */
 export function doomsdayEndStepCandidates(
   game: GaleDoomsdayMillGame,
 ): Candidate[] {
-  if (game.isDoomsdayPileInLibrary() || !game.isWinAllowedNow()) return [];
-  const plan = doomsdayPlanFor(game);
   const doomsday = game.hand.find((card) => card.name === DOOMSDAY);
-  if (!plan?.winsNextTurn || !doomsday || !mayCastWithFlash(game, doomsday))
-    return [];
-  return [
-    {
-      score: COMBO_SCORE,
-      cost: game.effectiveCost(doomsday),
-      isInstantOrSorcery: true,
-      isPaidInItsAction: true,
-      action: () => castDoomsday(game, plan),
-    },
-  ];
+  return doomsday && mayCastWithFlash(game, doomsday)
+    ? doomsdayForNextTurnCandidates(game)
+    : [];
 }

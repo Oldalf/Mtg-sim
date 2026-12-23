@@ -102,14 +102,6 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
   /** The choices still to come in the move being played, or null when no line is being played. */
   plannedChoices: LineChoice[] | null = null;
 
-  /** While we play a winning line its mana is the win's: the opponents draw. */
-  override paysForOpponentsTrigger(amount: number): boolean {
-    return (
-      this.winCommittedOnTurn !== this.turn &&
-      super.paysForOpponentsTrigger(amount)
-    );
-  }
-
   /** A shock land enters untapped: every turn may be the one that wins, and life matters little. */
   override paysLifeForUntappedLand(_card: CardDef): boolean {
     return this.myLife > LIFE_KEPT_FROM_SHOCK_LANDS;

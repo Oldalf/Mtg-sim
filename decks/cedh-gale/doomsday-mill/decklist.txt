@@ -1,5 +1,5 @@
-# cEDH Gale as a turbo Doomsday deck (2026-12-22, proxied, theorycraft, not modelled). Win: Doomsday (5-card pile) into Thassa's Oracle; backups Consultation/Pact + Oracle or Lab Maniac, Hullbreaker Horror loop + Brain Freeze.
-# Gale's instants and sorceries recast the cantrips (Probe, Thought Scour, Dark Ritual). Pass 2: Tainted Pact snow-basics fix, Wizards of Thay/Valley Floodcaller. Scion of Halaster is the Background (see primer). Pontus's cards keep their printings.
+# Gale + Scion of Halaster, Doomsday beside Thassa's Oracle (cEDH, proxied). Win: Oracle + Demonic Consultation / Tainted Pact, or Doomsday (5-card pile) into Oracle.
+# Gale recasts the tutors and rituals. Pass 3 (2026-12-23): more mana and tutors, see PLAN.md. Scion of Halaster is the Background. Pontus's cards keep their printings.
 Commander
 1x Gale, Waterdeep Prodigy (sld) 2488
 1x Scion of Halaster (clb) 145
@@ -9,10 +9,9 @@ Win
 1x Doomsday
 1x Demonic Consultation (ice) 121
 1x Tainted Pact (ody) 164
-1x Brain Freeze
-1x Laboratory Maniac
-1x Jace, Wielder of Mysteries
-
+1x Thought Scour
+1x Culling the Weak
+1x Beseech the Mirror
 Counters
 1x An Offer You Can't Refuse (fic) 267
 1x Fierce Guardianship (cmm) 94
@@ -22,7 +21,7 @@ Counters
 1x Swan Song (eoc) 46
 1x Flusterstorm
 1x Counterspell
-1x Daze
+1x Mental Misstep
 1x Pact of Negation
 1x City of Brass
 Removal
@@ -34,13 +33,12 @@ Removal
 
 Stax
 1x Opposition Agent
-1x Valley Floodcaller
+1x Diabolic Intent
 1x Entomb
 1x Reanimate
 1x Gemstone Caverns
 1x Tarnished Citadel
-1x Toxic Deluge
-
+1x Wishclaw Talisman
 Draw
 1x Energybending (tla) 2
 1x Gitaxian Probe (plst) NPH-35
@@ -74,8 +72,8 @@ Tutor
 Ramp
 1x Baral, Chief of Compliance (aer) 28
 1x Grim Tutor
-1x Bubbling Muck (plst) UDS-54
-1x High Tide (dmr) 286
+1x Mox Amber
+1x Fellwar Stone
 1x Cabal Ritual (tor) 51
 1x Dark Ritual (msc) 793
 1x Sol Ring (trc) 499

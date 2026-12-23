@@ -3,24 +3,25 @@
 Primer: PRIMER.txt. Base: ../shared/game.ts (Oracle + Consultation/Pact, Lab Maniac, Gale's recasts).
 
 ## Modelled
-- Doomsday line (doomsday-line.ts, doomsday-pile.ts): the pile is chosen for the hand by playing the finish on names
-  (draws, Thought Scour, Oracle) for this turn and for after our next draw step; Scion + Gale bins one of the top two
-  cards (allowed for in the pile, and the bin takes the least needed card). Finish is tried on a copy first. Also cast
-  in the end step of the opponent before us with Wizards of Thay / Valley Floodcaller out (`opponents_end_step`).
-  Held in a pod like the other win lines (counterspell, or go_unprotected_turn).
+- Doomsday: the shared line search (../shared/line-search.ts) builds the pile card by card as the line draws it, for a
+  win this turn or after our next draw step (Scion's bin allowed for); doomsday-line.ts plays it (also in the end step
+  of the opponent before us with Valley Floodcaller out, now cut) and makes the Necropotence pile (Oracle + counterspells, 5
+  life for all of it). Not cast for next turn when the hand already wins next turn without it.
+- Held: cards that ruin a pile or a tutored top card, Muddle the Mixture (transmuted), Daze, Brain Freeze.
 - Hullbreaker Horror loop (hullbreaker-loop.ts): Sol Ring + Mana Vault returned and recast (engine hook
   `ownPermanentToReturnWithHullbreaker`), Brain Freeze mills us (Oracle in hand) or every opponent. Tried on a copy.
-- Tutors look for Oracle, then an exiler or Doomsday. Gale value lines: Dark Ritual twice (also Doomsday from hand
+- Tutors look for a land when we have one land and none in hand, else Oracle, then an exiler or Doomsday. Gale value lines: Dark Ritual twice (also Doomsday from hand
   recasts the Ritual), instant tutor then Demonic Tutor, cantrip doubling (shared galeRecastValue); with a pile in the
   library only draws that leave it alone are recast.
 
 ## Left
-- Hullbreaker is not cast in the opponent's end step (uncounterable, loop on our turn); loop uses only Sol Ring and
+- Diabolic Intent and Culling the Weak are not cards of the line search (cast only as ordinary cards).
+- Hullbreaker (not in the list) is not cast in the opponent's end step (uncounterable, loop on our turn); loop uses only Sol Ring and
   Mana Vault (not Grim Monolith / Mox Amber / Lotus Petal as rocks).
 - Brainstorm, Ponder, Preordain, Opt, Consider are not used in a pile (they move the library).
-- Archmage Emeritus, Snapcaster + Gale lines and Valley Floodcaller / Thay as a plan (cast only as normal permanents).
+- A second exiler is not cast when the first is countered with Oracle's trigger still on the stack (engine).
 - Hullbreaker still gets cast as a blocker when facing lethal (engine's flash-blocker rule).
-- Mulligan is the shared one; Duskmantle / Mindcrank (maybeboard) not modelled.
+- Duskmantle / Mindcrank (maybeboard) not modelled.
 
 ## Tuning (pod: gale-doomsday-mill vs bluefarm, etali, brigid; --eco; -n 2000, seeds 1-2000; noise about +/-2)
 Baseline 11.4% (first 1000 games 12.3%). Lists in lists/ (start.txt = the list before tuning).
@@ -58,4 +59,31 @@ Current list, 2,000 pods (bluefarm, etali, brigid; --eco): 422 wins. Doomsday wa
 After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
 decklist.txt **24.2%** (1,000 games; in: City of Brass, Gemstone Caverns, Tarnished Citadel, Mana Confluence; out: Dispel, Snapcaster Mage, Ledger Shredder, Merchant Scroll). lists/before-mana.txt 23.2% (1,000 games, within noise). Beseech the Mirror and Wishclaw Talisman on top: 24.2% (2,000), not taken.
 
-Next: Doomsday as a card of the line search (../shared/line-search.ts).
+## Pass 3 (2026-12-23)
+Pod A = bluefarm, etali, brigid; pod B = brigid, kefka, sisay. Win % in A / B. `before-pass-3.txt` is the old list.
+
+| Version | Games per pod | A | B | Kept |
+|---|---|---|---|---|
+| before | 2,000 | 23.9 | 20.7 | |
+| Doomsday in the shared line search | 2,000 | 25.6 | 22.3 | yes |
+| + first misplay and rule fixes | 1,000 | 27.5 | 24.3 | yes |
+| p1: High Tide, Bubbling Muck, Brain Freeze -> Fellwar Stone, Mox Amber, Thought Scour | 1,000 | 29.0 | 24.8 | yes |
+| p2: p1, Jace, Toxic Deluge -> Beseech the Mirror, Wishclaw Talisman | 1,000 | 30.6 | 25.3 | yes |
+| p3: p1, Daze, Valley Floodcaller -> Mind Stone, Thought Vessel | 1,000 | 28.6 | 23.8 | no |
+| p2 + taxes not paid with the win's mana, hand values, Lim-Dûl's Vault, plan mulligan | 1,000 | 35.0 | 31.2 | yes |
+| p5: p2, Daze, Valley Floodcaller -> Mental Misstep, Diabolic Intent | 1,000 | 38.5 | 31.2 | in p8 |
+| p6: p2, Laboratory Maniac, Energybending -> Culling the Weak, Diabolic Intent | 1,000 | 37.0 | 32.5 | in part |
+| p7: p2, Daze, Timetwister, Counterspell -> Mind Stone, Diabolic Intent, Thought Vessel | 1,000 | 36.4 | 31.8 | no |
+| p8: p5, Laboratory Maniac -> Culling the Weak | 1,000 | 39.2 | 32.2 | yes |
+| **decklist.txt (= p8), final code** | 2,000 | 37.9 | 33.0 | yes |
+
+No effect at 1,000 games on p2 (35.0 / 31.2): the shared mulligan instead of ours (35.3 / 30.3), Lotus Petal held for a
+big play (35.4 / 31.0 without; taken out), hold_from=99 (34.6 / 30.8), no one-land hands (35.5 / 31.6; not taken),
+a tutor for a land when stuck on one (35.2 / 31.8; kept as the right play).
+
+What the losses showed: wins lost by paying Rhystic Study and Mystic Remora in the middle of the line (16 of 110 lines),
+win pieces and tutors thrown away by scry and discards, Daze, Muddle and Brain Freeze cast for nothing. Left: games stuck
+on 0 or 1 land drops by turn 3 (46 of 600 games, 7 won), and wins answered by the table.
+Only the total is confirmed; the single steps had 1,000 games (noise about 3). p5 with the final code is as good as p8
+(38.9 / 31.9), so Laboratory Maniac is an even swap; without it and Jace there is no backup for Oracle. The engine fixes
+of this pass (Verge lands, Deadly Rollick, Beseech the Mirror) also touch the opponents, and the first row is from before them.
