@@ -7,7 +7,10 @@
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { mayCastWithFlash } from '../../../engine/game/instant-speed';
-import { COMBO_SCORE } from '../../../engine/game/oracle-combo-deck';
+import {
+  COMBO_SCORE,
+  THASSAS_ORACLE,
+} from '../../../engine/game/oracle-combo-deck';
 import { sortDesc } from '../../../engine/util/lists';
 import {
   hasLineNextTurn,
@@ -20,13 +23,24 @@ import type { GaleDoomsdayMillGame } from './game';
 /** Below every line that wins this turn. */
 const DOOMSDAY_FOR_NEXT_TURN_SCORE = COMBO_SCORE - 2;
 const PILE_SIZE = 5;
+/** What the opponents may still do to us before the turn we win. */
+const LIFE_KEPT_WITH_NECROPOTENCE = 5;
 
 export function pileNamesForNextTurn(
   game: GaleDoomsdayMillGame,
 ): string[] | null {
+  if (game.skipsOurDrawStep()) return pileForNecropotence(game);
   const isScionDrawActive =
     game.isGaleOut() && game.isOnBattlefield('Scion of Halaster');
   return pileToWinNextTurn(game, isScionDrawActive);
+}
+
+/** Necropotence skips our draw step, but at the end of this turn we pay 5 life for the whole pile: Thassa's Oracle wins
+ *  next turn from an empty library, and the other four cards (counterspells) protect it. */
+function pileForNecropotence(game: GaleDoomsdayMillGame): string[] | null {
+  const lifeAfterDoomsday = Math.floor(game.myLife / 2);
+  if (lifeAfterDoomsday - PILE_SIZE < LIFE_KEPT_WITH_NECROPOTENCE) return null;
+  return game.oracleInHand() ? [] : [THASSAS_ORACLE];
 }
 
 /** The five cards of the pile: the ones named, and in the other places the best of the rest as fillers. */

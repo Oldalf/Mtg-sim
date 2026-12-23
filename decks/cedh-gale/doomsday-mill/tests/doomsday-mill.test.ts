@@ -3,7 +3,7 @@ import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE_CONFIG } from '../../shared/config';
-import { GALE } from '../../shared/cards';
+import { DEMONIC_TUTOR, GALE } from '../../shared/cards';
 import { LineCardName, LineState } from '../../shared/line-cards';
 import { searchWinningLine } from '../../shared/line-search';
 import { GaleDoomsdayMillGame } from '../game';
@@ -119,6 +119,63 @@ export function runGaleDoomsdayMillTests(): boolean {
       0,
     );
   }
+  // ---- cards held, fetched and tutored for
+  {
+    const game = board(['Deadly Rollick', ORACLE], [GALE]);
+    game.commanderNames = [GALE];
+    const isCast = game.podCast(C.get('Deadly Rollick'));
+    check(
+      'Deadly Rollick is free with Gale out: no other card leaves our hand',
+      [isCast, game.hand.map((card) => card.name)],
+      [true, [ORACLE]],
+    );
+  }
+  {
+    const library = ['Undercity Sewers', 'Underground Sea'].map(C.get);
+    const game = board(['Mox Diamond', 'Ponder']);
+    game.candidates(false);
+    check(
+      'A fetch land takes the untapped land; Mox Diamond waits for a land to discard',
+      [
+        game.chooseLandToFetch(library, false).name,
+        game.holdNames.has('Mox Diamond'),
+      ],
+      ['Underground Sea', true],
+    );
+  }
+  {
+    const library = ['Swan Song', DEMONIC_TUTOR, 'Island', ORACLE];
+    const game = board(['Tainted Pact'], [], library);
+    game.doTutor((card) => card.isInstantOrSorcery, true);
+    game.candidates(false);
+    check(
+      'Mystical Tutor without Oracle takes Demonic Tutor; the next tutor waits until we draw it',
+      [game.library[0].name, game.holdNames.has('Vampiric Tutor')],
+      [DEMONIC_TUTOR, true],
+    );
+  }
+  {
+    const library = [...new Array(20).fill('Island'), ORACLE];
+    const game = board(['Doomsday'], ['Necropotence'], library);
+    game.orderedCandidates(false)[0].action();
+    check(
+      'Doomsday with Necropotence out: the whole pile is paid for',
+      [game.library[0].name, game.lifeToPayForNecropotence()],
+      [ORACLE, 5],
+    );
+  }
+
+  {
+    const library = ['Swan Song', 'Tainted Pact', DEMONIC_TUTOR];
+    const game = board(['Muddle the Mixture', 'Daze', ORACLE], [], library);
+    game.orderedCandidates(false)[0].action();
+    check(
+      'Muddle the Mixture is transmuted for Tainted Pact, Daze is kept',
+      game.hand.map((card) => card.name),
+      ['Daze', ORACLE, 'Tainted Pact'],
+    );
+  }
+
   // ---- the line
   {
     const game = board(['Doomsday', ORACLE, 'Thought Scour']);
@@ -162,6 +219,7 @@ export function runGaleDoomsdayMillTests(): boolean {
     game.library = ['Island', ORACLE].map(C.get);
     const isPonderHeldBefore = game.holdNames.has('Ponder');
     game.doomsdayPile(game.library); // (marks the pile as resolved)
+    game.candidates(false);
     check(
       'With a pile in the library Ponder is held (it would reorder the pile), Probe is not',
       [
