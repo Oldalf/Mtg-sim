@@ -7,6 +7,8 @@ import { GALE } from '../../shared/cards';
 import { COMMANDER_SCORE } from '../../shared/candidates';
 import { takePileOfFinders } from '../finding-cards';
 import { GaleOracleAlgorithmGame } from '../game';
+import { keepsHand } from '../../../../engine/game/mulligan';
+import { ORACLE_MULLIGAN } from '../mulligan';
 import { stubTable } from '../../../../engine/pod/stub-table';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -202,7 +204,7 @@ export function runGaleOracleAlgorithmTests(): boolean {
     const game = board(
       ["Thassa's Oracle", 'Tainted Pact'],
       [],
-      [],
+      ['Swamp'],
       ['Vampiric Tutor', 'Force of Will', 'Island'],
     );
     check(
@@ -347,6 +349,101 @@ export function runGaleOracleAlgorithmTests(): boolean {
         game.discardValue(game.hand[0]) > game.discardValue(game.hand[1]),
       ],
       ['Force of Will', true],
+    );
+  }
+  {
+    const bestPlay = (battlefield: string[]) => {
+      const game = board(
+        ["Thassa's Oracle", 'Demonic Consultation', 'Duress'],
+        [],
+        battlefield,
+      );
+      const [best] = game
+        .candidates(false)
+        .filter((play) => game.canPay(play.cost, true))
+        .sort((first, second) => second.score - first.score);
+      best.action();
+      return game.wonTheGameBy ?? game.graveyard[0].name;
+    };
+    check(
+      'Duress goes before the win when both can be paid for, else we just win',
+      [bestPlay(['Swamp']), bestPlay([])],
+      ['Duress', 'Oracle'],
+    );
+  }
+  {
+    const game = board(
+      ['Ad Nauseam'],
+      [],
+      ['Swamp', 'Island'],
+      new Array(60).fill('Dark Petition') as string[],
+    );
+    game.myLife = 40;
+    game.develop(false);
+    const manaHeld = game.manaHeldForEndStep();
+    game.opponentsEndStepCandidates()[0].action();
+    check(
+      'Ad Nauseam with five mana waits for the end step, and stops before the next card could kill us',
+      [manaHeld, game.myLife, game.hand.length],
+      [5, 5, 7],
+    );
+  }
+  {
+    const isKept = (hand: string[]) =>
+      keepsHand(
+        ORACLE_MULLIGAN,
+        0,
+        hand.map((name) => C.get(name)),
+      );
+    const lands = ['Island', 'Swamp', 'Underground Sea'];
+    check(
+      'Mulligan: a seven needs a piece of the win or a way to find one',
+      [
+        isKept([...lands, 'Force of Will', 'Swan Song', 'Snap', 'Sol Ring']),
+        isKept([...lands, 'Force of Will', 'Swan Song', 'Snap', 'Grim Tutor']),
+      ],
+      [false, true],
+    );
+  }
+  {
+    const library = ['Force of Will', 'Island', 'Command Tower', 'Opt'];
+    const game = board(["Thassa's Oracle", 'Tainted Pact'], [], [], library);
+    const withoutLand = game.tutorTarget(() => true, false)?.name;
+    game.hand.push(C.get('Flooded Strand'));
+    check(
+      'Both pieces but one mana short: a tutor takes a land, unless we hold one',
+      [withoutLand, game.tutorTarget(() => true, false)?.name],
+      ['Island', 'Force of Will'],
+    );
+  }
+  {
+    const game = board([], [], ['Necropotence']);
+    const drawn = [
+      'Opt',
+      'Snap',
+      'Island',
+      'Pact of Negation',
+      'Vampiric Tutor',
+      'Demonic Tutor',
+      'Sol Ring',
+      'Dark Ritual',
+      "Thassa's Oracle",
+      'Choked Estuary',
+      'Baral, Chief of Compliance',
+      'Ponder',
+    ];
+    game.hand = drawn.map((name) => C.get(name));
+    game.discardToMaximumHandSize();
+    check(
+      'The cleanup keeps the hand that wins next turn: Oracle, a tutor to hand, a land, mana, Pact',
+      [
+        "Thassa's Oracle",
+        'Demonic Tutor',
+        'Island',
+        'Dark Ritual',
+        'Pact of Negation',
+      ].every((name) => handNames(game).includes(name)),
+      true,
     );
   }
   {

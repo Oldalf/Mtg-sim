@@ -9,6 +9,7 @@ import { Candidate } from '../../../engine/game/game-types';
 import { LIBRARY_EXILERS } from '../../../engine/game/oracle-combo-deck';
 import { DRAW_SPELLS } from '../shared/cards';
 import type { GaleOracleAlgorithmGame } from './game';
+import { needsManaForTheWin } from './mana-for-the-win';
 
 export const MUDDLE_THE_MIXTURE = 'Muddle the Mixture';
 const LIM_DULS_VAULT = "Lim-Dûl's Vault";
@@ -50,6 +51,8 @@ const FINDERS_OF_PIECES_ONLY = [
 ];
 
 const MISSING_PIECE_VALUE = 120;
+/** Both pieces held, but not the mana for them. */
+const MISSING_MANA_VALUE = 110;
 const FINDER_VALUE = 100;
 const SPARE_FINDER_VALUE = 45;
 const COUNTERSPELL_VALUE = 55;
@@ -86,6 +89,8 @@ export function valueWhileDigging(
 ): number | null {
   if (game.oracleLinePiecesMissing().includes(card.name))
     return MISSING_PIECE_VALUE;
+  const isMana = card.land !== null || card.rock || RITUALS.has(card.name);
+  if (isMana && needsManaForTheWin(game)) return MISSING_MANA_VALUE;
   if (isFinder(card))
     return findsAMissingPiece(game, card) ? FINDER_VALUE : SPARE_FINDER_VALUE;
   if (game.counterspellNames.includes(card.name)) return COUNTERSPELL_VALUE;
@@ -228,10 +233,48 @@ export function finderCandidates(game: GaleOracleAlgorithmGame): Candidate[] {
   return candidates;
 }
 
-/** The end step before our turn: the best of the instants that put a card on top, one only. */
+export const AD_NAUSEAM = 'Ad Nauseam';
+/** Oracle and the exiler: what we want to have left when Ad Nauseam is cast on our own turn. */
+const MANA_FOR_THE_WIN = 3;
+/** Below this much life Ad Nauseam finds too little. */
+const LEAST_LIFE_FOR_AD_NAUSEAM = 22;
+
+/** Ad Nauseam for a missing piece, or null: it is not held, or we have too little life for it. */
+function adNauseamWorthCasting(game: GaleOracleAlgorithmGame): CardDef | null {
+  if (!game.isComboPieceMissing() || game.myLife < LEAST_LIFE_FOR_AD_NAUSEAM)
+    return null;
+  return game.hand.find((card) => card.name === AD_NAUSEAM) ?? null;
+}
+
+/** Ad Nauseam on our turn when mana for the win is left after it, else its mana is kept for the end step before our
+ *  turn (we untap right after). */
+export function adNauseamCandidates(
+  game: GaleOracleAlgorithmGame,
+): Candidate[] {
+  const adNauseam = adNauseamWorthCasting(game);
+  if (!adNauseam) return [];
+  const cost = game.effectiveCost(adNauseam);
+  const play = { score: FINDER_SCORE + 1, cost, isInstantOrSorcery: true };
+  if (game.canPay(cost.plus(new Cost(MANA_FOR_THE_WIN)), true))
+    return [{ ...play, action: () => game.castInstantOrSorcery(adNauseam) }];
+  if (game.manaHeldForEndStep() >= cost.manaValue) return [];
+  return [{ ...play, action: () => game.holdManaForEndStep(cost.manaValue) }];
+}
+
+/** The end step before our turn: Ad Nauseam, else the best of the instants that put a card on top (one only). */
 export function endStepFinderCandidates(
   game: GaleOracleAlgorithmGame,
 ): Candidate[] {
+  const adNauseam = adNauseamWorthCasting(game);
+  if (adNauseam && game.canPay(game.effectiveCost(adNauseam), true))
+    return [
+      {
+        score: FINDER_SCORE + 1,
+        cost: game.effectiveCost(adNauseam),
+        isInstantOrSorcery: true,
+        action: () => game.castInstantOrSorcery(adNauseam),
+      },
+    ];
   if (game.isTutoredCardOnTop()) return [];
   const finder = bestFinder(
     game,

@@ -10,15 +10,20 @@
 import './cards';
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import { Candidate, WinAttempt } from '../../../engine/game/game-types';
+import { MulliganRule } from '../../../engine/game/mulligan';
 import {
   LIBRARY_EXILERS,
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
+import { firstMax } from '../../../engine/util/lists';
 import { BASE_HOLD, LABORATORY_MANIAC } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
 import { CAVERN_CREATURE_TYPE, CAVERN_OF_SOULS } from './cards';
+import { discardBeforeWinCandidates, HAND_DISCARDS } from './discard-first';
 import {
+  AD_NAUSEAM,
+  adNauseamCandidates,
   bestFinder,
   endStepFinderCandidates,
   finderCandidates,
@@ -31,10 +36,14 @@ import {
   valueWhileDigging,
   vaultWindowWithAPiece,
 } from './finding-cards';
+import { cardsToKeep } from './hand-to-keep';
+import { mostNeededManaCard, needsManaForTheWin } from './mana-for-the-win';
+import { ORACLE_MULLIGAN } from './mulligan';
 
 const RECAST_EXILER_FOR_MANIAC = 100;
 /** As the shared recast of a tutor for a missing piece. */
 const RECAST_FINDER = 90;
+const LIFE_KEPT_FROM_AD_NAUSEAM = 8;
 
 export class GaleOracleAlgorithmGame extends CedhGaleGame {
   /** Cavern of Souls names Wizard: Thassa's Oracle, Laboratory Maniac and Gale can't be countered. */
@@ -44,15 +53,18 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       : super.chosenCreatureType(card);
   }
 
+  override readonly keepRule: MulliganRule = ORACLE_MULLIGAN;
+
   /** The tutors are cast from finding-cards.ts only. */
   override readonly holdNames: ReadonlySet<string> = new Set([
     ...BASE_HOLD,
     ...FINDERS,
+    AD_NAUSEAM,
   ]);
 
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
-    return finderCandidates(this);
+    return [...adNauseamCandidates(this), ...finderCandidates(this)];
   }
 
   override opponentsEndStepCandidates(): Candidate[] {
@@ -108,6 +120,19 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       toFillTheHand,
       Math.min(lifeToSpare, this.library.length - 1),
     );
+  }
+
+  /** The cleanup keeps the cards that win next turn (hand-to-keep.ts). */
+  override discardToMaximumHandSize(): void {
+    if (this.hand.length <= this.maximumHandSize()) return;
+    const kept = cardsToKeep(this, this.maximumHandSize());
+    for (const card of this.hand.filter((held) => !kept.includes(held)))
+      this.discardCard(card);
+  }
+
+  /** Ad Nauseam: we stop while the dearest card of the deck can still not kill us (the next card is not known). */
+  override keepsRevealingForAdNauseam(): boolean {
+    return this.myLife > LIFE_KEPT_FROM_AD_NAUSEAM;
   }
 
   /** Rhystic Study and the like are paid for when that stops no play of ours this turn. */
@@ -182,7 +207,11 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       const tutor = cardForALine ?? bestFinder(this, candidates);
       if (tutor) return tutor;
     }
-    return super.tutorTarget(allowed, toTop, spent, rampOk);
+    const isManaNeeded = !this.plannedChoices && needsManaForTheWin(this);
+    return (
+      (isManaNeeded ? mostNeededManaCard(this, candidates) : null) ??
+      super.tutorTarget(allowed, toTop, spent, rampOk)
+    );
   }
 
   /** A tutor we need is worth more than a counterspell in hand: never imprinted or binned before one. */
@@ -221,6 +250,31 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     if (isManiacOut && LIBRARY_EXILERS.includes(card.name))
       return RECAST_EXILER_FOR_MANIAC;
     return super.galeRecastValue(card);
+  }
+
+  // ================================================================ protecting the win
+  override candidates(main2: boolean): Candidate[] {
+    const candidates = super.candidates(main2);
+    return [...discardBeforeWinCandidates(this, candidates), ...candidates];
+  }
+
+  /** Thoughtseize and Duress look at the biggest hand: it holds the most answers. */
+  override targetOpponentFor(
+    sourceName: string,
+    lifeLoss: number,
+  ): number | null {
+    if (!HAND_DISCARDS.includes(sourceName))
+      return super.targetOpponentFor(sourceName, lifeLoss);
+    const livingSlots = this.life
+      .map((_life, slot) => slot)
+      .filter((slot) => this.isOpponentAlive(slot));
+    if (!livingSlots.length) return null;
+    const target = firstMax(livingSlots, (slot) =>
+      this.cardsInOpponentHand(slot),
+    );
+    return this.isTargetingCountered(target, sourceName, lifeLoss)
+      ? null
+      : target;
   }
 
   // ================================================================ a second try at the exiler
