@@ -2,7 +2,7 @@
 import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
-import { GALE_CONFIG } from '../../shared/config';
+import { ORACLE_CONFIG } from '../config';
 import { GALE } from '../../shared/cards';
 import { COMMANDER_SCORE } from '../../shared/candidates';
 import { takePileOfFinders } from '../finding-cards';
@@ -18,7 +18,7 @@ function board(
   library = new Array(40).fill('Island') as string[],
 ): GaleOracleAlgorithmGame {
   const game = new GaleOracleAlgorithmGame([], library, new Rng(1), {
-    ...GALE_CONFIG,
+    ...ORACLE_CONFIG,
   });
   game.startTurn();
   game.turn = 6;
@@ -295,6 +295,58 @@ export function runGaleOracleAlgorithmTests(): boolean {
       'Dark Ritual, Grim Tutor, Consultation, Oracle with two Islands, a Swamp and Sol Ring wins',
       [game.develop(false), game.wonTheGameBy],
       [true, 'Oracle'],
+    );
+  }
+  {
+    const library = ["Thassa's Oracle", 'Island', 'Island', 'Demonic Tutor'];
+    const game = board(['Vampiric Tutor', 'Tainted Pact'], [], [], library);
+    game.develop(false);
+    const heldOnOurTurn = [game.manaHeldForEndStep(), handNames(game)];
+    const [endStepPlay] = game.opponentsEndStepCandidates();
+    endStepPlay.action();
+    check(
+      'Vampiric Tutor waits for the end step before our turn, its mana kept',
+      [heldOnOurTurn, game.library[0].name],
+      [[1, ['Vampiric Tutor', 'Tainted Pact']], "Thassa's Oracle"],
+    );
+    game.hand.push(C.get('Demonic Tutor'));
+    check(
+      'With Oracle waiting on top, no tutor shuffles it away',
+      game.extraCandidates().length,
+      0,
+    );
+  }
+  {
+    const game = board(['Necropotence']);
+    game.myLife = 35;
+    const digging = game.lifeToPayForNecropotence();
+    game.hand = [C.get("Thassa's Oracle"), C.get('Tainted Pact')];
+    check(
+      'Necropotence pays the life we can spare for a missing piece, else up to seven cards',
+      [digging, game.lifeToPayForNecropotence()],
+      [23, 5],
+    );
+  }
+  {
+    const game = board(["Night's Whisper", 'Ponder']);
+    check(
+      'Rhystic Study is not paid for when that stops a play',
+      game.paysForOpponentsTrigger(2),
+      false,
+    );
+  }
+  {
+    const game = board(['Demonic Tutor', 'Spellseeker', 'Force of Will']);
+    const worst = game.hand.reduce((least, card) =>
+      game.discardValue(card) < game.discardValue(least) ? card : least,
+    );
+    check(
+      'Force of Will is discarded or imprinted before a tutor, Demonic Tutor last',
+      [
+        worst.name,
+        game.discardValue(game.hand[0]) > game.discardValue(game.hand[1]),
+      ],
+      ['Force of Will', true],
     );
   }
   {

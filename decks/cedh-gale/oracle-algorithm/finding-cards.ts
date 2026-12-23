@@ -1,11 +1,13 @@
 /**
  * How the Oracle deck finds its two pieces (Thassa's Oracle, and Demonic Consultation or Tainted Pact): what each card
- * is worth to it while it digs, which tutor another tutor takes, and the piles of Intuition and Gifts Ungiven.
+ * is worth to it while it digs, which tutor another tutor takes, the piles of Intuition and Gifts Ungiven, and when
+ * the tutors are cast.
  */
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import { RITUALS } from '../../../engine/cards/card-facts';
 import { Candidate } from '../../../engine/game/game-types';
 import { LIBRARY_EXILERS } from '../../../engine/game/oracle-combo-deck';
+import { DRAW_SPELLS } from '../shared/cards';
 import type { GaleOracleAlgorithmGame } from './game';
 
 export const MUDDLE_THE_MIXTURE = 'Muddle the Mixture';
@@ -15,7 +17,7 @@ const MYSTICAL_TUTOR = 'Mystical Tutor';
 const SPELLSEEKER = 'Spellseeker';
 
 /** The cards that find a piece, the one we like best first. */
-const FINDERS = [
+export const FINDERS = [
   'Demonic Tutor',
   'Vampiric Tutor',
   'Imperial Seal',
@@ -39,6 +41,14 @@ const FINDERS_NOT_FOR_A_PILE = [
   PERSONAL_TUTOR,
 ];
 
+const INSTANTS_TO_THE_TOP = ['Vampiric Tutor', MYSTICAL_TUTOR, LIM_DULS_VAULT];
+/** Cast for a missing piece only. */
+const FINDERS_OF_PIECES_ONLY = [
+  MUDDLE_THE_MIXTURE,
+  LIM_DULS_VAULT,
+  PERSONAL_TUTOR,
+];
+
 const MISSING_PIECE_VALUE = 120;
 const FINDER_VALUE = 100;
 const SPARE_FINDER_VALUE = 45;
@@ -46,10 +56,14 @@ const COUNTERSPELL_VALUE = 55;
 const RITUAL_VALUE = 50;
 /** As the shared candidates score a tutor while a piece is missing. */
 const FINDER_SCORE = 85;
+const SPARE_FINDER_SCORE = 35;
 const TRANSMUTE_COST = new Cost(1, 2);
 /** Lim-Dûl's Vault pays 1 life for the next five cards while we stay above this. */
 const LIFE_KEPT_FROM_THE_VAULT = 20;
 const VAULT_CARDS = 5;
+
+/** A finder we need is discarded after any counterspell, the one we like least first. */
+const NEEDED_FINDER_DISCARD_VALUE = 75;
 
 export const isFinder = (card: CardDef): boolean => FINDERS.includes(card.name);
 
@@ -78,6 +92,16 @@ export function valueWhileDigging(
   if (LIBRARY_EXILERS.includes(card.name)) return SPARE_FINDER_VALUE;
   if (RITUALS.has(card.name)) return RITUAL_VALUE;
   return null;
+}
+
+/** What a finder is worth to us in hand (discards, Chrome Mox's imprint). */
+export function finderDiscardValue(
+  game: GaleOracleAlgorithmGame,
+  card: CardDef,
+): number {
+  return findsAMissingPiece(game, card)
+    ? NEEDED_FINDER_DISCARD_VALUE + FINDERS.length - FINDERS.indexOf(card.name)
+    : SPARE_FINDER_VALUE;
 }
 
 /** The best of these cards that finds a missing piece, or null. */
@@ -137,28 +161,85 @@ export function vaultWindowWithAPiece(game: GaleOracleAlgorithmGame): number {
   return mostPaid;
 }
 
-/** The tutors the shared candidates don't know as tutors (they would wait behind Ponder), and Muddle the Mixture's
- *  transmute: every piece but Demonic Consultation has mana value 2, and so has Demonic Tutor. */
-export function finderCandidates(game: GaleOracleAlgorithmGame): Candidate[] {
-  if (!game.isComboPieceMissing()) return [];
-  const candidates: Candidate[] = [];
-  for (const name of [PERSONAL_TUTOR, LIM_DULS_VAULT, 'Dark Petition']) {
-    const card = game.hand.find((held) => held.name === name);
-    if (!card) continue;
-    candidates.push({
-      score: FINDER_SCORE,
-      cost: game.effectiveCost(card),
-      isInstantOrSorcery: true,
-      action: () => game.castInstantOrSorcery(card),
-    });
-  }
-  const muddle = game.hand.find((card) => card.name === MUDDLE_THE_MIXTURE);
-  if (muddle)
-    candidates.push({
-      score: FINDER_SCORE,
+// ================================================================ when to cast them
+/** A tutor held for the end step before our turn: its card is on top for our draw, and no opponent's turn (Etali's
+ *  attack exiles the top card) comes in between. */
+const isHeldForTheEndStep = (
+  game: GaleOracleAlgorithmGame,
+  card: CardDef,
+): boolean =>
+  game.config.opponents_end_step === true &&
+  INSTANTS_TO_THE_TOP.includes(card.name) &&
+  !canDrawTheTopCardAfter(game, card);
+
+/** Can we also pay for a cantrip that draws the card this tutor puts on top? */
+function canDrawTheTopCardAfter(
+  game: GaleOracleAlgorithmGame,
+  tutor: CardDef,
+): boolean {
+  const tutorCost = game.effectiveCost(tutor);
+  return game.hand.some(
+    (card) =>
+      DRAW_SPELLS.includes(card.name) &&
+      game.canPay(tutorCost.plus(game.effectiveCost(card)), true),
+  );
+}
+
+/** What casting (or transmuting) this finder takes. */
+const castFinder = (
+  game: GaleOracleAlgorithmGame,
+  card: CardDef,
+): Pick<Candidate, 'cost' | 'isInstantOrSorcery' | 'action'> => {
+  if (card.name === MUDDLE_THE_MIXTURE)
+    return {
       cost: TRANSMUTE_COST,
       isInstantOrSorcery: false,
-      action: () => game.transmute(muddle),
-    });
+      action: () => game.transmute(card),
+    };
+  return {
+    cost: game.effectiveCost(card),
+    isInstantOrSorcery: card.isInstantOrSorcery,
+    action: () =>
+      card.isInstantOrSorcery
+        ? game.castInstantOrSorcery(card)
+        : game.castPermanent(card),
+  };
+};
+
+/** The tutors in hand, on our turn. While a card we tutored for waits on top of the library nothing may shuffle it
+ *  away. With both pieces held a tutor still finds a counterspell or mana, but Muddle the Mixture stays one. */
+export function finderCandidates(game: GaleOracleAlgorithmGame): Candidate[] {
+  if (game.isTutoredCardOnTop()) return [];
+  const isPieceMissing = game.oracleLinePiecesMissing().length > 0;
+  const candidates: Candidate[] = [];
+  for (const card of game.hand.filter(isFinder)) {
+    if (isPieceMissing && !findsAMissingPiece(game, card)) continue;
+    if (!isPieceMissing && FINDERS_OF_PIECES_ONLY.includes(card.name)) continue;
+    const score = isPieceMissing ? FINDER_SCORE : SPARE_FINDER_SCORE;
+    const cast = castFinder(game, card);
+    if (!isHeldForTheEndStep(game, card)) candidates.push({ ...cast, score });
+    else if (game.manaHeldForEndStep() === 0)
+      candidates.push({
+        ...cast,
+        score,
+        action: () => game.holdManaForEndStep(cast.cost.manaValue),
+      });
+  }
   return candidates;
+}
+
+/** The end step before our turn: the best of the instants that put a card on top, one only. */
+export function endStepFinderCandidates(
+  game: GaleOracleAlgorithmGame,
+): Candidate[] {
+  if (game.isTutoredCardOnTop()) return [];
+  const finder = bestFinder(
+    game,
+    game.hand.filter(
+      (card) =>
+        INSTANTS_TO_THE_TOP.includes(card.name) &&
+        game.canPay(game.effectiveCost(card), true),
+    ),
+  );
+  return finder ? [{ ...castFinder(game, finder), score: FINDER_SCORE }] : [];
 }

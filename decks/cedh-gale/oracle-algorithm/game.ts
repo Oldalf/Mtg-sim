@@ -8,7 +8,7 @@
  *   - Gale's recast of an exiler once Laboratory Maniac is out.
  */
 import './cards';
-import { CardDef } from '../../../engine/cards/cards';
+import { CardDef, Cost } from '../../../engine/cards/cards';
 import { Candidate, WinAttempt } from '../../../engine/game/game-types';
 import {
   LIBRARY_EXILERS,
@@ -20,7 +20,10 @@ import { cardThatMakesALine } from '../shared/line-player';
 import { CAVERN_CREATURE_TYPE, CAVERN_OF_SOULS } from './cards';
 import {
   bestFinder,
+  endStepFinderCandidates,
   finderCandidates,
+  finderDiscardValue,
+  FINDERS,
   findsAMissingPiece,
   isFinder,
   MUDDLE_THE_MIXTURE,
@@ -32,7 +35,6 @@ import {
 const RECAST_EXILER_FOR_MANIAC = 100;
 /** As the shared recast of a tutor for a missing piece. */
 const RECAST_FINDER = 90;
-const TUTOR_DISCARD_VALUE = 75;
 
 export class GaleOracleAlgorithmGame extends CedhGaleGame {
   /** Cavern of Souls names Wizard: Thassa's Oracle, Laboratory Maniac and Gale can't be countered. */
@@ -42,15 +44,89 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       : super.chosenCreatureType(card);
   }
 
-  /** Muddle the Mixture is transmuted or kept as a counterspell (cast on our own turn it counters nothing). */
+  /** The tutors are cast from finding-cards.ts only. */
   override readonly holdNames: ReadonlySet<string> = new Set([
     ...BASE_HOLD,
-    MUDDLE_THE_MIXTURE,
+    ...FINDERS,
   ]);
 
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
     return finderCandidates(this);
+  }
+
+  override opponentsEndStepCandidates(): Candidate[] {
+    return endStepFinderCandidates(this);
+  }
+
+  private endStepMana = { turn: 0, amount: 0 };
+
+  /** The mana kept this turn for an instant tutor in the end step before our next turn. */
+  manaHeldForEndStep(): number {
+    return this.endStepMana.turn === this.turn ? this.endStepMana.amount : 0;
+  }
+
+  holdManaForEndStep(amount: number): boolean {
+    this.endStepMana = { turn: this.turn, amount };
+    return true;
+  }
+
+  override podReserve(): number {
+    return super.podReserve() + this.manaHeldForEndStep();
+  }
+
+  /** The card a tutor (or Lim-Dûl's Vault) put on top of the library. */
+  private cardPutOnTop: CardDef | null = null;
+
+  override putCardsOnTopOfLibrary(cards: CardDef[]): void {
+    super.putCardsOnTopOfLibrary(cards);
+    if (cards.length) this.cardPutOnTop = cards[0];
+  }
+
+  override shuffle(): void {
+    super.shuffle();
+    this.cardPutOnTop = null;
+  }
+
+  /** Does a card worth drawing wait on top of the library? */
+  isTutoredCardOnTop(): boolean {
+    return (
+      this.cardPutOnTop !== null &&
+      this.library[0] === this.cardPutOnTop &&
+      (isFinder(this.cardPutOnTop) ||
+        this.oracleLinePiecesMissing().includes(this.cardPutOnTop.name))
+    );
+  }
+
+  /** Necropotence digs for the win: all the life we can spare, and the cleanup keeps the best seven cards. */
+  override lifeToPayForNecropotence(fullHand?: number): number {
+    const toFillTheHand = super.lifeToPayForNecropotence(fullHand);
+    if (!this.isComboPieceMissing()) return toFillTheHand;
+    const lifeToSpare =
+      this.myLife - (this.config.necropotence_life_kept as number);
+    return Math.max(
+      toFillTheHand,
+      Math.min(lifeToSpare, this.library.length - 1),
+    );
+  }
+
+  /** Rhystic Study and the like are paid for when that stops no play of ours this turn. */
+  override paysForOpponentsTrigger(amount: number): boolean {
+    const tax = new Cost(amount);
+    const isPlayLost = this.hand.some((card) => {
+      if (card.land !== null || this.counterspellNames.includes(card.name))
+        return false;
+      const cost = this.effectiveCost(card);
+      return (
+        this.canPay(cost, card.isInstantOrSorcery) &&
+        !this.canPay(cost.plus(tax), card.isInstantOrSorcery)
+      );
+    });
+    return (
+      !isPlayLost &&
+      this.openMana() - amount >= this.manaHeldForEndStep() &&
+      super.paysForOpponentsTrigger(amount)
+    );
   }
 
   /** An Oracle on the battlefield has had its trigger: it is no longer a piece. */
@@ -109,9 +185,11 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     return super.tutorTarget(allowed, toTop, spent, rampOk);
   }
 
-  /** Tutors are worth more than a counterspell in hand: never imprinted or binned before one. */
+  /** A tutor we need is worth more than a counterspell in hand: never imprinted or binned before one. */
   override discardValue(card: CardDef): number {
-    return isFinder(card) ? TUTOR_DISCARD_VALUE : super.discardValue(card);
+    return isFinder(card)
+      ? finderDiscardValue(this, card)
+      : super.discardValue(card);
   }
 
   override limDulsVaultWindow(): number {
