@@ -5,6 +5,7 @@
  *
  * A line that needs Gale to attack stops there: we attack with Gale, and the second main phase searches again.
  */
+import { rulesOf } from '../../../engine/card-rules/card-rules';
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import {
   Candidate,
@@ -287,13 +288,62 @@ function playLine(game: CedhGaleGame, moves: LineMove[]): boolean {
         game.attackWithGaleOnTurn = game.turn;
         return;
       }
-      if (isEngineOracleLine(moves.slice(i))) return;
+      if (isEngineOracleLine(moves.slice(i))) {
+        // (the engine's candidate casts these two, but only when both can be paid)
+        isAsPlanned = canPayForOracleAndExiler(game, moves[i].card);
+        return;
+      }
+      tapColourlessSourcesFor(game, moves.slice(i));
       isAsPlanned = playMove(game, moves[i], moves.slice(i + 1), tapOutlets);
       if (!isAsPlanned || game.died || game.hasWon()) return;
     }
   });
   // (a copy of the game that tries the line: nobody answers there, so the plan was wrong)
   return isAsPlanned || !game.inRollout;
+}
+
+function canPayForOracleAndExiler(
+  game: CedhGaleGame,
+  exilerName: LineCardName,
+): boolean {
+  const oracle = game.oracleInHand();
+  const exiler = game.hand.find((card) => card.name === exilerName);
+  return (
+    !!oracle &&
+    !!exiler &&
+    game.canPay(
+      game.effectiveCost(exiler).plus(game.effectiveCost(oracle)),
+      true,
+    )
+  );
+}
+
+/** A payment takes what floats in the pool first: Grim Tutor's {1} would take a ritual's {B} while Sol Ring stands
+ *  untapped, and the line runs out of black. So with a ritual's mana in the pool, the sources that make only {C} are
+ *  tapped for the generic costs still to come. */
+function tapColourlessSourcesFor(
+  game: CedhGaleGame,
+  movesLeft: LineMove[],
+): void {
+  if (game.pool.B + game.pool.U === 0) return;
+  let genericLeft = 0;
+  for (const move of movesLeft) {
+    if (move.kind === 'attack with Gale') break;
+    if (move.kind !== 'cast') continue;
+    genericLeft += LINE_CARDS[move.card].generic;
+    for (const choice of move.choices)
+      if (choice.kind === 'recast')
+        genericLeft += LINE_CARDS[choice.card].generic;
+  }
+  for (const source of game.battlefield) {
+    if (game.pool.C >= genericLeft) return;
+    const makesColourlessOnly = /^C\d*$/.test(
+      game.manaSourceKind(source) ?? '',
+    );
+    if (source.tapped || !makesColourlessOnly) continue;
+    game.tap(source, 'N');
+    rulesOf(source.card)?.onTappedForMana?.(game, source); // (Ancient Tomb's damage)
+  }
 }
 
 const describeMove = (move: LineMove): string =>

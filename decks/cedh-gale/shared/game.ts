@@ -85,6 +85,14 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
   /** The choices still to come in the move being played, or null when no line is being played. */
   plannedChoices: LineChoice[] | null = null;
 
+  /** While we play a winning line its mana is the win's: the opponents draw. */
+  override paysForOpponentsTrigger(amount: number): boolean {
+    return (
+      this.winCommittedOnTurn !== this.turn &&
+      super.paysForOpponentsTrigger(amount)
+    );
+  }
+
   /** A shock land enters untapped: every turn may be the one that wins, and life matters little. */
   override paysLifeForUntappedLand(_card: CardDef): boolean {
     return this.myLife > LIFE_KEPT_FROM_SHOCK_LANDS;
@@ -241,12 +249,25 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
   }
 
   // ================================================================ Gale's value
+  /** Can we pay for this library exiler and for Oracle after it? (An Oracle on the battlefield has had its trigger:
+   *  with the library gone we would lose at our next draw.) */
+  private canWinAfterExiling(exiler: CardDef): boolean {
+    const oracle = this.oracleInHand() ?? this.reanimateForOracle();
+    return (
+      !!oracle &&
+      this.canPay(
+        this.effectiveCost(exiler).plus(this.effectiveCost(oracle)),
+        true,
+      )
+    );
+  }
+
   /** How much Gale recasting this card (from the graveyard, now) is worth. Counterspells are never recast: there is
    *  nothing to counter while the trigger resolves. */
   galeRecastValue(card: CardDef): number {
     if (this.counterspellNames.includes(card.name)) return 0;
     if (LIBRARY_EXILERS.includes(card.name))
-      return this.hasOracle() ? RECAST_SECOND_TRY_AT_EXILER : 0;
+      return this.canWinAfterExiling(card) ? RECAST_SECOND_TRY_AT_EXILER : 0;
     if (TUTORS.includes(card.name))
       return this.oracleLinePiecesMissing().length > 0
         ? RECAST_TUTOR_FOR_MISSING_PIECE
