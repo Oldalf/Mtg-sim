@@ -42,7 +42,7 @@ Stax
 1x Orcish Bowmasters
 1x Lim-Dûl's Vault
 1x Gemstone Caverns
-1x Spell Pierce
+1x Sensei's Divining Top
 1x Thoughtseize
 
 Draw
@@ -76,7 +76,7 @@ Tutor
 1x Spellseeker
 
 Ramp
-1x Flusterstorm
+1x Baral, Chief of Compliance (aer) 28
 1x Reanimate
 1x Dark Petition
 1x Bubbling Muck (plst) UDS-54

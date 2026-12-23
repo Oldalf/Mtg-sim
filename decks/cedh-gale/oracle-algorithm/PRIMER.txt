@@ -1,6 +1,6 @@
 Gale, Oracle (cEDH, Gale + Scion of Halaster)
 
-A Dimir Thassa's Oracle deck. It digs and tutors with cheap spells, holds free counters and wins with Oracle plus a card that exiles the library. Expansion Algorithm was cut: it was never cast in the simulator.
+A Dimir Thassa's Oracle deck. It digs and tutors with cheap spells, holds free counters and wins with Oracle plus a card that exiles the library.
 
 HOW IT WINS
 
@@ -17,8 +17,20 @@ Cast Dark Ritual. Cast Demonic Tutor, Gale casts Ritual again. Tutor finds Consu
 
 HOW TO PLAY
 
-Mulligan for two or three mana sources and a tutor or cantrip, best with a free counter. Get Gale out when you have spare mana: he nearly triples the chance to win on the spot. Keep Entomb and Reanimate for the winning turn. Name Wizard with Cavern of Souls to protect Oracle.
+Mulligan for two or three mana sources and a plan: a piece, a tutor, Necropotence or Rhystic Study. A hand of lands and counters is too slow.
 
-Gale picks his card when you cast the spell, so it must already be in the graveyard. He casts an instant when you cast a sorcery and a sorcery when you cast an instant, and you pay its cost.
+Dig for the missing piece first. Tutors and cantrips come before Gale, and he comes down when mana is left over. Games won fast are often won without him.
 
-If Consultation is countered, a sorcery with Gale out casts it again.
+Cast Vampiric Tutor, Mystical Tutor and Lim-Dul's Vault at the end of the turn before yours. Let Intuition and Gifts Ungiven find a pile of tutors: with the pieces in it the opponent bins them. Transmute Muddle the Mixture for Oracle or Tainted Pact (mana value 2).
+
+With both pieces in hand, everything goes to mana: play rocks and lands before you hold up a counter. Don't pay for Rhystic Study with the mana of the win.
+
+Necropotence: go deep, then keep the pieces or a tutor for each, a land, a ritual and free counters.
+
+Just before the win cast Vexing Bauble, Defense Grid, Duress or Thoughtseize if you can still pay for the win. Two in three wins that fail are stopped by a free counterspell. Cast your own moxes and Petal before the Bauble.
+
+If the exiler is countered, Oracle has had its trigger. Snap returns it to hand and untaps two lands, so keep Snap for that. Otherwise find Laboratory Maniac.
+
+Keep Entomb and Reanimate for the winning turn. Name Wizard with Cavern of Souls to protect Oracle.
+
+Gale picks his card when you cast the spell, so it must already be in the graveyard. He casts an instant when you cast a sorcery and a sorcery when you cast an instant, and you pay its cost. If Consultation is countered while Oracle is still in hand, a sorcery with Gale out casts it again.

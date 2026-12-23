@@ -1,31 +1,46 @@
-# Gale Oracle / Algorithm (gale-oracle-algorithm)
+# Gale Oracle (gale-oracle-algorithm)
 
 Pod-only cEDH. List: decklist.txt (= ../lists/oracle-algorithm.txt), primer: PRIMER.txt. Shared base: ../shared/.
+("Algorithm" in the name: Expansion Algorithm, a poison win cut long ago.)
 
 ## Modelled
-- Oracle + Consultation / Tainted Pact, Laboratory Maniac + exiler + draw, Gale recasts (shared base game).
-- Poison backup (poison-plan.ts): Prologue to Phyresis is cast early as a cantrip; Expansion Algorithm is held and cast
-  with exactly the lethal X (10 - fewest poison among living opponents) when payable. In a pod it waits for a
-  counterspell or go_unprotected_turn, and is declared as a win (the others may counter it).
-- Gale never recasts anything for that Algorithm (the mana is the X). Prologue recast = 2 mana for 1 poison: only as value.
-- Cavern of Souls names Wizard (Oracle, Maniac, Snapcaster, Gale uncounterable).
-- A second try when the exiler is answered (game.ts): the other exiler in hand, then Snapcaster Mage flashing back the
-  first. Each affordable try counts as one backup answer in winAttempt; podBurnCounters pays for it.
-- Gale also recasts an exiler once Laboratory Maniac is out (Probe's draw then wins).
-- Tainted Pact: the deck has no repeated name (four differently named basics), tested on decklist.txt.
-- Snapcaster Mage and Expansion Algorithm are never cast outside those lines.
+- Oracle + Consultation / Tainted Pact, Laboratory Maniac + exiler + draw, Gale recasts, the line search (shared).
+- Finding the pieces (finding-cards.ts): cantrips keep tutors and pieces, Intuition / Gifts Ungiven take piles of tutors, Lim-Dûl's Vault pays life until a piece shows, Muddle the Mixture is transmuted. Vampiric, Mystical and the Vault wait for the end step before our turn.
+- Necropotence digs down to `necropotence_life_kept`; the cleanup keeps the hand that wins next turn (hand-to-keep.ts).
+- Both pieces in hand but not the mana: tutors, cantrips and moxes look for mana (mana-for-the-win.ts).
+- Just before the win (before-the-win.ts): Thoughtseize / Duress on the biggest hand, Vexing Bauble / Defense Grid.
+- After a stopped win: the other exiler in hand at once; Snap returns the spent Oracle (oracle-again.ts), else Laboratory Maniac takes its place.
+- Mulligan (mulligan.ts): a hand needs mana and a plan (a piece, a tutor, Necropotence or Rhystic Study).
+- Cavern of Souls names Wizard. No repeated card name, so Tainted Pact empties the library (tested on decklist.txt).
 
-## Facts
-- Primer says X = 8 / 12 mana with a Gale recast of Prologue. Without the recast it is X = 9 for 11 mana: Gale's recast
-  costs 2 to save 1, so the AI casts Algorithm straight.
-- 300-game pod (vs bluefarm etali brigid, eco, seed 1): 16.3% wins, avg win turn 5.5, 0.04 s/game. No Algorithm cast seen.
+## Pass 3 (2026-12-23)
+Pod A = bluefarm etali brigid, pod B = brigid kefka sisay. The gain is in how the AI plays, not in the list.
 
-## Left
-- Algorithm is not tutored for; the tutors only look for Oracle / exiler / counterspell.
-- Maniac + Prologue as the draw (shared DRAW_SPELLS lacks it).
-- Snapcaster retry is a backup count, not a real second resolution; no Snapcaster-as-creature value play.
-- No pod scenario test for the Algorithm kill (unit test goldfish only).
-- Test list from the primer: with/without Algorithm, 4 vs 6 basics, Gale cast or not.
+| Version (cumulative) | Games per pod | A | B |
+|---|---|---|---|
+| Before | 2,000 | 22.4% | 18.1% |
+| Digs for its pieces, piles of tutors, Vault, Muddle | 2,000 | 26.1% | 24.5% |
+| Winning line keeps its mana, end-step tutors, Necropotence digs, taxes | 2,000 | 29.4% | 25.1% |
+| Mulligan needs a plan, discard before the win | 2,000 | 31.3% | 25.8% |
+| Mana for held pieces, Snap on the spent Oracle, lands drawn in the main phase are played, Gloomlake Verge taps for {U} | 2,000 | 33.6% | 29.2% |
+| **decklist.txt**: -Baral, -Sensei's Divining Top, +Vexing Bauble, +Defense Grid | 2,000 | **34.0%** | **29.6%** |
+
+The last row's list change is within the noise (+0.4 in both pods). The engine fix for Verges and Spire of Industry also helps Blue Farm and Brigid. List before: lists/before-pass-3.txt.
+
+No gain (1,000 games per pod, against 36.3 / 29.5 or 35.8 / 29.3 of the same build):
+| Tried | A | B |
+|---|---|---|
+| Vexing Bauble only (for Baral) | 35.5% | 29.4% |
+| Also Ad Nauseam and Flusterstorm for Timetwister and Energybending | 35.8% | 28.8% |
+| Never casting Scion of Halaster | 35.2% | 30.4% |
+| Gale from turn 5 | 34.5% | 29.2% |
+
+`hold_from=99` (never hold mana for answers): 33.1% in A against 33.5%, B not run.
+
+What the losses show: mostly killed first (turns 4-6), and 24% (A) / 36% (B) of the win attempts are stopped, two in three by a free counterspell on the exiler.
+
+Left: Pact of Negation and other cards coloured by an indicator count as colourless for Chrome Mox and pitching (engine).
+
 
 ## Tuning (pod vs bluefarm etali brigid, eco, -n 2000; `--seed` does not change pod batches, so one 2000 run each)
 Baseline 11.6% (1000 games: 12.3%). Start list: lists/start.txt.
@@ -39,7 +54,7 @@ Baseline 11.6% (1000 games: 12.3%). Start list: lists/start.txt.
 | -Mana Sculpt -Miscalculation -Spell Pierce, +Arcane Signet, Fellwar Stone, Mind Stone | 14.3 | yes |
 | -Remora -Opposition Agent +Coalition Relic, Coldsteel Heart | 13.2 | no |
 | -High Tide -Energy Tap +Choked Estuary, Fetid Pools (25 lands) | 15.3 | yes |
-Final 15.3%. Finding: mana (rocks, lands) beats counters; 8 counters left (was 16), Algorithm never fired. Poison now only Prologue as a cantrip (poison-plan.ts stays, unused without Algorithm).
+Final 15.3%. Finding: mana (rocks, lands) beats counters; 8 counters left (was 16), Algorithm never fired.
 
 ## Shared line search (2026-12-23)
 The search in `../shared/line-search.ts` finds and plays the winning turn (Gale recasting Demonic Tutor off Demonic Consultation, for example). With it, out Pongify, Geist of Saint Thalia, Nightscape Familiar, Snuff Out, Ledger Shredder; in Entomb, Reanimate, Dark Petition, Personal Tutor, Lim-Dûl's Vault: 17.8 -> 20.1% (1,000 games each). Confirmed at 18.4% over 2,000 games. The list before: `lists/before-line-search.txt`.

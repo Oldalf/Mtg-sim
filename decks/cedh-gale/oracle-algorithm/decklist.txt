@@ -1,5 +1,5 @@
-# cEDH Gale + Scion of Halaster, Oracle build, second pass (2026-12-22, proxied, no budget). Not modelled. Main win: Demonic Consultation or Tainted Pact (4 differently named basics, so Pact empties the library) + Thassa's Oracle / Laboratory Maniac.
-# Backup win without the library: Prologue to Phyresis + Expansion Algorithm (poison). Gale is a value engine (Dark Ritual and tutor rebuys, a second try at Consultation), not the plan.
+# cEDH Gale + Scion of Halaster, Oracle build, third pass (2026-12-23, proxied, no budget). Main win: Demonic Consultation or Tainted Pact (4 differently named basics, so Pact empties the library) + Thassa's Oracle / Laboratory Maniac.
+# Gale is a value engine (Dark Ritual and tutor rebuys, a second try at Consultation), not the plan. Vexing Bauble and Defense Grid come down just before the win.
 Commander
 1x Gale, Waterdeep Prodigy (sld) 2488
 1x Scion of Halaster (clb) 145
@@ -42,7 +42,7 @@ Stax
 1x Orcish Bowmasters
 1x Lim-Dûl's Vault
 1x Gemstone Caverns
-1x Sensei's Divining Top
+1x Defense Grid
 1x Thoughtseize
 
 Draw
@@ -76,7 +76,7 @@ Tutor
 1x Spellseeker
 
 Ramp
-1x Baral, Chief of Compliance (aer) 28
+1x Vexing Bauble
 1x Reanimate
 1x Dark Petition
 1x Bubbling Muck (plst) UDS-54
