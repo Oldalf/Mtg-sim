@@ -25,7 +25,7 @@ Two pods, eco. A: bluefarm, etali, brigid. B: brigid, kefka, sisay. An even shar
 | Intuition and Gifts piles, bargained Beseech, Diabolic Intent as a plain tutor | 1,000 | 34.3% | 27.1% |
 | Defense Grid, Personal Tutor, Lim-Dul's Vault for Brain Freeze, Scholar, Laboratory Maniac | 1,000 | 34.6% | 28.9% |
 | Also Mystic Remora, Consider for Viscera Seer, Saw in Half = decklist.txt | 1,000 | 34.3% | 29.7% |
-| decklist.txt, confirmed | 2,000 | @A | @B |
+| decklist.txt, confirmed | 2,000 | **33.5%** | **29.8%** |
 
 - What the losses showed (600 games): 26 announced winning lines came to nothing, 23 of them after paying for Rhystic Study or Esper Sentinel; tutors took a random line card with the win already in hand; Preordain and Ponder threw tutors away; Oracle was cast as a blocker.
 - The Archaeomancer loop was never finished in 600 games (Brain Freeze cast 0 times), so its cards went. `archaeomancer-loop.ts` stays for lists that play it.
