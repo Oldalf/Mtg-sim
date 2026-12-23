@@ -5,12 +5,14 @@
  *
  * A line that needs Gale to attack stops there: we attack with Gale, and the second main phase searches again.
  */
+import * as C from '../../../engine/cards/cards';
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import {
   Candidate,
   emptyPool,
   Permanent,
 } from '../../../engine/game/game-types';
+import { isCastingOnlyFromHand } from '../../../engine/game/stax-effects';
 import { playLandCard } from '../../../engine/game/land-play';
 import {
   COMBO_SCORE,
@@ -140,6 +142,12 @@ function keeping<Result>(kept: Permanent[], action: () => Result): Result {
   }
 }
 
+/** The generic mana this spell costs more or less than printed now. (Both have {2} in their cost to take off.) */
+const costChangeOf = (game: CedhGaleGame, cardName: string): number => {
+  const spell = C.get(cardName);
+  return game.effectiveCost(spell).generic - spell.cost.generic;
+};
+
 function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
   const tapOutlets = tapOutletsForGale(game);
   const landCount = tapOutlets.filter(isLandThatTapsACreature).length;
@@ -148,7 +156,8 @@ function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
     life: game.myLife,
     hand: lineCardsAmong(game.hand),
     graveyard: lineCardsAmong(game.graveyard),
-    library: lineCardsAmong(game.library),
+    // (an opponent's Opposition Agent takes what we find: no tutor helps)
+    library: game.isSearchTakenByOpponent() ? [] : lineCardsAmong(game.library),
     command: commandersWithoutTax(game),
     creatures: game.creatures().map((creature) => lineCreature(game, creature)),
     isHauntedOneOut: game.isOnBattlefield(HAUNTED_ONE),
@@ -156,6 +165,9 @@ function lineStateOf(game: CedhGaleGame, main2: boolean): LineState {
     tapsForManaLeft: tapOutlets.length - landCount,
     landsThatTapGaleLeft: landCount,
     graveyardSizeAtStart: game.graveyard.length,
+    instantOrSorceryCostChange: costChangeOf(game, 'Saw in Half'),
+    otherSpellCostChange: costChangeOf(game, 'Spellseeker'),
+    isCastingOnlyFromHand: game.mayFaceStax && isCastingOnlyFromHand(game),
     isLibraryExiled: game.library.length === 0,
     topOfLibrary: null,
     isWon: false,
@@ -243,24 +255,48 @@ export function hasLineNextTurn(game: CedhGaleGame): boolean {
   return !!rememberedSearch(lineStateNextTurn(game), mostPositions)?.length;
 }
 
-/** The card among these that a tutor should take because it wins this turn, else next turn; null when none does. */
+/** The card among these that a tutor should take because it wins this turn, else next turn; null when none does, or
+ *  when we win without it (the tutor then finds protection). A missing piece of the Oracle line goes first: it makes
+ *  the shortest line. */
 export function cardThatMakesALine(
   game: CedhGaleGame,
   candidates: CardDef[],
+  toTop: boolean,
 ): CardDef | null {
   const mostPositions = game.config.line_look_ahead_positions as number;
   if (!mostPositions) return null;
-  const lineCards = candidates.filter((card) => isLineCard(card.name));
-  for (const state of [lineStateOf(game, true), lineStateNextTurn(game)]) {
-    const winner = lineCards.find((card) => {
-      const name = card.name as LineCardName;
-      const library = state.library.filter((other) => other !== name);
-      const withCard = { ...state, hand: [...state.hand, name], library };
-      return !!rememberedSearch(withCard, mostPositions)?.length;
-    });
-    if (winner) return winner;
-  }
-  return null;
+  const missingPieces = game.oracleLinePiecesMissing();
+  const isMissingPiece = (card: CardDef) => missingPieces.includes(card.name);
+  const lineCards = [
+    ...candidates.filter(isMissingPiece),
+    ...candidates.filter(
+      (card) => isLineCard(card.name) && !isMissingPiece(card),
+    ),
+  ];
+  const wins = (state: LineState) =>
+    !!rememberedSearch(state, mostPositions)?.length;
+  const winnerFrom = (state: LineState, isDrawnByThen: boolean) =>
+    lineCards.find((card) =>
+      wins(withCardFound(state, card.name as LineCardName, isDrawnByThen)),
+    ) ?? null;
+
+  const now = lineStateOf(game, true);
+  if (wins(now)) return null;
+  const winnerNow = winnerFrom(now, !toTop);
+  if (winnerNow) return winnerNow;
+  const nextTurn = lineStateNextTurn(game);
+  return wins(nextTurn) ? null : winnerFrom(nextTurn, true);
+}
+
+/** The position with this card found: in hand, or still on top of the library for a spell that draws. */
+function withCardFound(
+  state: LineState,
+  name: LineCardName,
+  isInHand: boolean,
+): LineState {
+  if (!isInHand) return { ...state, topOfLibrary: name };
+  const library = state.library.filter((other) => other !== name);
+  return { ...state, hand: [...state.hand, name], library };
 }
 
 /** Would playing this land (now) let us win this turn? */
