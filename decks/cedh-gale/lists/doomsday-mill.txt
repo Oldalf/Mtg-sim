@@ -1,117 +1,108 @@
-# Gale + Scion of Halaster, Doomsday beside Thassa's Oracle (cEDH, proxied). Win: Oracle + Demonic Consultation / Tainted Pact, or Doomsday (5-card pile) into Oracle.
-# Gale recasts the tutors and rituals. Pass 3 (2026-12-23): more mana and tutors, see PLAN.md. Scion of Halaster is the Background. Pontus's cards keep their printings.
-Commander
-1x Gale, Waterdeep Prodigy (sld) 2488
-1x Scion of Halaster (clb) 145
-
-Win
-1x Thassa's Oracle (thb) 73
-1x Doomsday
-1x Demonic Consultation (ice) 121
-1x Tainted Pact (ody) 164
-1x Thought Scour
-1x Culling the Weak
-1x Beseech the Mirror
-Counters
-1x An Offer You Can't Refuse (fic) 267
-1x Fierce Guardianship (cmm) 94
-1x Force of Negation (2x2) 50
-1x Force of Will (dmr) 284
-1x Mana Drain (2x2) 57
-1x Swan Song (eoc) 46
-1x Flusterstorm
-1x Counterspell
-1x Mental Misstep
-1x Pact of Negation
-1x City of Brass
-Removal
-1x Snap (woc) 110
-1x Deadly Rollick
-1x Snuff Out
-1x Cyclonic Rift
-1x Orcish Bowmasters
-
-Stax
-1x Opposition Agent
-1x Diabolic Intent
-1x Entomb
-1x Reanimate
-1x Gemstone Caverns
-1x Tarnished Citadel
-1x Wishclaw Talisman
-Draw
-1x Energybending (tla) 2
-1x Gitaxian Probe (plst) NPH-35
-1x Rhystic Study (j22) 114
-1x Mystic Remora
-1x Brainstorm
-1x Ponder
-1x Preordain
-1x Consider
-1x Opt
-1x Dark Petition
-1x Frantic Search
-1x Night's Whisper
-1x Necropotence
-1x Timetwister
-1x Fact or Fiction
-
-Tutor
-1x Demonic Tutor (cmm) 150
-1x Vampiric Tutor
-1x Imperial Seal
-1x Mystical Tutor
-1x Muddle the Mixture
-1x Mana Confluence
-1x Intuition
-1x Gifts Ungiven
-1x Lim-Dûl's Vault
-1x Spellseeker
-1x Personal Tutor
-
-Ramp
-1x Baral, Chief of Compliance (aer) 28
-1x Grim Tutor
-1x Mox Amber
-1x Fellwar Stone
-1x Cabal Ritual (tor) 51
-1x Dark Ritual (msc) 793
-1x Sol Ring (trc) 499
-1x Mana Vault
-1x Grim Monolith
-1x Chrome Mox
-1x Mox Diamond
-1x Lotus Petal
-1x Mishra's Bauble
-1x Arcane Signet
-1x Talisman of Dominance
-1x Dimir Signet
-
-Land
-1x Underground Sea
-1x Watery Grave
-1x Undercity Sewers
-1x Polluted Delta
-1x Flooded Strand
-1x Scalding Tarn
-1x Misty Rainforest
-1x Marsh Flats
-1x Verdant Catacombs
-1x Bloodstained Mire
-1x Command Tower
-1x Otawara, Soaring City
-1x Darkslick Shores
-1x Drowned Catacomb
-1x Morphic Pool
-1x Ancient Tomb
-1x Island
-1x Snow-Covered Island
-1x Swamp
-1x Snow-Covered Swamp
-1x Underground River
-1x Gloomlake Verge
-1x Choked Estuary
-1x Sunken Hollow
-1x Fetid Pools
-1x Shipwreck Marsh
-
+1x Gale, Waterdeep Prodigy (sld) 2488 [Commander]
+1x Scion of Halaster (clb) 145 [Commander]
+1x Demonic Consultation (ice) 121 [Win]
+1x Doomsday [Win]
+1x Tainted Pact (ody) 164 [Win]
+1x Thassa's Oracle (thb) 73 [Win]
+1x Entomb [Reanimation]
+1x Reanimate [Reanimation]
+1x An Offer You Can't Refuse (fic) 267 [Protection]
+1x Counterspell [Protection]
+1x Fierce Guardianship (cmm) 94 [Protection]
+1x Flusterstorm [Protection]
+1x Force of Negation (2x2) 50 [Protection]
+1x Force of Will (dmr) 284 [Protection]
+1x Mana Drain (2x2) 57 [Protection]
+1x Mental Misstep [Protection]
+1x Pact of Negation [Protection]
+1x Swan Song (eoc) 46 [Protection]
+1x Cyclonic Rift [Interaction]
+1x Deadly Rollick [Interaction]
+1x Opposition Agent [Interaction]
+1x Orcish Bowmasters [Interaction]
+1x Snap (woc) 110 [Interaction]
+1x Snuff Out [Interaction]
+1x Beseech the Mirror [Tutor]
+1x Dark Petition [Tutor]
+1x Demonic Tutor (cmm) 150 [Tutor]
+1x Diabolic Intent [Tutor]
+1x Gifts Ungiven [Tutor]
+1x Grim Tutor [Tutor]
+1x Imperial Seal [Tutor]
+1x Intuition [Tutor]
+1x Lim-Dûl's Vault [Tutor]
+1x Muddle the Mixture [Tutor]
+1x Mystical Tutor [Tutor]
+1x Personal Tutor [Tutor]
+1x Spellseeker [Tutor]
+1x Vampiric Tutor [Tutor]
+1x Wishclaw Talisman [Tutor]
+1x Brainstorm [Draw]
+1x Consider [Draw]
+1x Energybending (tla) 2 [Draw]
+1x Fact or Fiction [Draw]
+1x Frantic Search [Draw]
+1x Gitaxian Probe (plst) NPH-35 [Draw]
+1x Mishra's Bauble [Draw]
+1x Mystic Remora [Draw]
+1x Necropotence [Draw]
+1x Night's Whisper [Draw]
+1x Opt [Draw]
+1x Ponder [Draw]
+1x Preordain [Draw]
+1x Rhystic Study (j22) 114 [Draw]
+1x Thought Scour [Draw]
+1x Timetwister [Draw]
+1x Arcane Signet [Ramp]
+1x Baral, Chief of Compliance (aer) 28 [Ramp]
+1x Cabal Ritual (tor) 51 [Ramp]
+1x Chrome Mox [Ramp]
+1x Culling the Weak [Ramp]
+1x Dark Ritual (msc) 793 [Ramp]
+1x Dimir Signet [Ramp]
+1x Fellwar Stone [Ramp]
+1x Grim Monolith [Ramp]
+1x Lotus Petal [Ramp]
+1x Mana Vault [Ramp]
+1x Mox Amber [Ramp]
+1x Mox Diamond [Ramp]
+1x Sol Ring (trc) 499 [Ramp]
+1x Talisman of Dominance [Ramp]
+1x Ancient Tomb [Land]
+1x Bloodstained Mire [Land]
+1x Choked Estuary [Land]
+1x City of Brass [Land]
+1x Command Tower [Land]
+1x Darkslick Shores [Land]
+1x Drowned Catacomb [Land]
+1x Fetid Pools [Land]
+1x Flooded Strand [Land]
+1x Gemstone Caverns [Land]
+1x Gloomlake Verge [Land]
+1x Island [Land]
+1x Mana Confluence [Land]
+1x Marsh Flats [Land]
+1x Misty Rainforest [Land]
+1x Morphic Pool [Land]
+1x Otawara, Soaring City [Land]
+1x Polluted Delta [Land]
+1x Scalding Tarn [Land]
+1x Shipwreck Marsh [Land]
+1x Snow-Covered Island [Land]
+1x Snow-Covered Swamp [Land]
+1x Sunken Hollow [Land]
+1x Swamp [Land]
+1x Tarnished Citadel [Land]
+1x Undercity Sewers [Land]
+1x Underground River [Land]
+1x Underground Sea [Land]
+1x Verdant Catacombs [Land]
+1x Watery Grave [Land]
+1x Laboratory Maniac [Maybeboard{noDeck}{noPrice}]
+1x Jace, Wielder of Mysteries [Maybeboard{noDeck}{noPrice}]
+1x Defense Grid [Maybeboard{noDeck}{noPrice}]
+1x Mind Stone [Maybeboard{noDeck}{noPrice}]
+1x Thought Vessel [Maybeboard{noDeck}{noPrice}]
+1x Daze [Maybeboard{noDeck}{noPrice}]
+1x Toxic Deluge [Maybeboard{noDeck}{noPrice}]
+1x Valley Floodcaller [Maybeboard{noDeck}{noPrice}]

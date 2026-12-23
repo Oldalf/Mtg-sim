@@ -1,5 +1,5 @@
 /**
- * Gale + Scion of Halaster, Oracle build (primer: PRIMER.txt). The shared base game (../shared/game.ts) plays the
+ * Gale + Scion of Halaster, Oracle build (primer: primer.md). The shared base game (../shared/game.ts) plays the
  * Thassa's Oracle line with Demonic Consultation / Tainted Pact, Laboratory Maniac and Gale's recasts. This deck adds:
  *   - how it finds its pieces: card values for the cantrips, piles, Lim-Dûl's Vault, transmute (finding-cards.ts),
  *   - Cavern of Souls naming Wizard,

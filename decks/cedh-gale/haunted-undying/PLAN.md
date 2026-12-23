@@ -1,6 +1,6 @@
 # gale-haunted-undying
 
-Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's "Gale, Undying" (`../lists/haunted-moxfield.txt`; Mana Crypt and Jeweled Lotus are banned now), rebuilt 2026-12-23. List: `decklist.txt`, primer: `PRIMER.txt`.
+Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's "Gale, Undying" (`../lists/haunted-moxfield.txt`; Mana Crypt and Jeweled Lotus are banned now), rebuilt 2026-12-23. List: `decklist.txt`, primer: `primer.md`.
 
 ## How it plays
 - The wins come from the shared line search (`../shared/line-search.ts`, played by `line-player.ts`), which all the Gale decks use. This deck adds undying, ways to tap Gale and sacrifice spells.

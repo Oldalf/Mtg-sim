@@ -1,6 +1,6 @@
 # Gale Doomsday / mill (gale-doomsday-mill, pod-only)
 
-Primer: PRIMER.txt. Base: ../shared/game.ts (Oracle + Consultation/Pact, Lab Maniac, Gale's recasts).
+Primer: primer.md. Base: ../shared/game.ts (Oracle + Consultation/Pact, Lab Maniac, Gale's recasts).
 
 ## Modelled
 - Doomsday: the shared line search (../shared/line-search.ts) builds the pile card by card as the line draws it, for a

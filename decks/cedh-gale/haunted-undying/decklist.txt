@@ -118,3 +118,13 @@ Land
 1x Snow-Covered Island
 1x Swamp
 1x Snow-Covered Swamp
+
+Maybeboard
+1x Vexing Bauble
+1x Defense Grid
+1x Saw in Half
+1x Unearth
+1x Orcish Bowmasters
+1x Opposition Agent
+1x Snap
+1x Toxic Deluge

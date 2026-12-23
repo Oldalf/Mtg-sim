@@ -1,4 +1,4 @@
-# cEDH Gale + Haunted One, reanimator (pass 3, 2026-12-23, proxied). Plan and results: PLAN.md, how to play: PRIMER.txt.
+# cEDH Gale + Haunted One, reanimator (pass 3, 2026-12-23, proxied). Plan and results: PLAN.md, how to play: primer.md.
 # Win: Thassa's Oracle + Demonic Consultation or Tainted Pact (4 differently named basics). Entomb with Reanimate, Unearth, Persist or Animate Dead brings Oracle in too.
 
 Commander
@@ -118,3 +118,12 @@ Land
 1x Swamp
 1x Snow-Covered Swamp
 
+Maybeboard
+1x Dark Petition
+1x Solve the Equation
+1x Step Through
+1x Shred Memory
+1x Vexing Bauble
+1x Laboratory Maniac
+1x Saw in Half
+1x Toxic Deluge

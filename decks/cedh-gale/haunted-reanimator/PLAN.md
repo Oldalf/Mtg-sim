@@ -1,6 +1,6 @@
 # gale-haunted-reanimator
 
-Gale + Haunted One (background), Dimir 99 with a Wizard engine and a small reanimator package. Pod-only cEDH. List: `decklist.txt` (= `../lists/haunted-reanimator.txt`), primer: `PRIMER.txt`. Shared base: `../shared/` (Oracle + Consultation / Tainted Pact win, Gale recasts).
+Gale + Haunted One (background), Dimir 99 with a Wizard engine and a small reanimator package. Pod-only cEDH. List: `decklist.txt` (= `../lists/haunted-reanimator.txt`), primer: `primer.md`. Shared base: `../shared/` (Oracle + Consultation / Tainted Pact win, Gale recasts).
 
 ## Modelled
 - Haunted One cast after Gale (`candidates.ts`); Springleaf Drum taps Gale (`permanentToTapForCost`), so the engine's Haunted One rule gives Wizards +2/+0 and undying.

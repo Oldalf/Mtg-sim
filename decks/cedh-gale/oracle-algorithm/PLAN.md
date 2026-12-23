@@ -1,6 +1,6 @@
 # Gale Oracle (gale-oracle-algorithm)
 
-Pod-only cEDH. List: decklist.txt (= ../lists/oracle-algorithm.txt), primer: PRIMER.txt. Shared base: ../shared/.
+Pod-only cEDH. List: decklist.txt (= ../lists/oracle-algorithm.txt), primer: primer.md. Shared base: ../shared/.
 ("Algorithm" in the name: Expansion Algorithm, a poison win cut long ago.)
 
 ## Modelled

@@ -1,5 +1,5 @@
 /**
- * Gale + Haunted One, reanimator / Archaeomancer build (primer: ./PRIMER.txt). On top of the shared base game
+ * Gale + Haunted One, reanimator / Archaeomancer build (primer: ./primer.md). On top of the shared base game
  * (../shared/game.ts: the Thassa's Oracle line, Gale's recasts) it models:
  *   - Haunted One as the background: cast after Gale; Springleaf Drum taps Gale, so the Wizards get +2/+0 and undying
  *     (the engine's rule, GameCore.becameTapped), and Saw in Half on an undying Wizard tutors three times;

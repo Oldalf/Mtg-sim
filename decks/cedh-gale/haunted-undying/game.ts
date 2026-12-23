@@ -1,5 +1,5 @@
 /**
- * Gale + Haunted One, undying Spellseeker lines (primer: ./PRIMER.txt). The winning lines are found by the shared
+ * Gale + Haunted One, undying Spellseeker lines (primer: ./primer.md). The winning lines are found by the shared
  * search (../shared/line-search.ts): this deck gives it more to work with (undying, ways to tap Gale, sacrifice
  * spells), and holds those cards for it. Otherwise it plays like the other cEDH Gale decks (../shared/game.ts), with
  * Haunted One as the background, its own plays (candidates.ts), more ways to pay for the win (oracle-lines.ts) and

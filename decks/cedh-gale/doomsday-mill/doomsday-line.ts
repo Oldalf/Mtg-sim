@@ -1,5 +1,5 @@
 /**
- * Doomsday (primer: PRIMER.txt, win line 4). A Doomsday that wins this turn is a line of the shared search
+ * Doomsday (primer: primer.md, win line 4). A Doomsday that wins this turn is a line of the shared search
  * (../shared/line-search.ts), and so is the finish once a pile is our library. This file adds the Doomsday that wins
  * next turn: cast now, with the pile the same search finds for our next turn (pileToWinNextTurn). With Valley
  * Floodcaller or Wizards of Thay out it is also cast in the end step of the opponent before us.

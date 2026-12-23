@@ -1,5 +1,5 @@
 /**
- * Gale + Scion of Halaster, Doomsday / mill build (primer: PRIMER.txt). On top of the shared Gale game
+ * Gale + Scion of Halaster, Doomsday / mill build (primer: primer.md). On top of the shared Gale game
  * (../shared/game.ts: the Oracle line with Demonic Consultation / Tainted Pact, Laboratory Maniac, Gale's recasts):
  *   - Doomsday (doomsday-line.ts): a pile chosen for the hand, Scion's bin allowed for, the finish
  *     with Thought Scour and the draws into Thassa's Oracle; also in the end step of the opponent before us with
