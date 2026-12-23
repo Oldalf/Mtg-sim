@@ -43,6 +43,7 @@ const TOXIC_DELUGE = 'Toxic Deluge';
 const GALE_NAME = 'Gale, Waterdeep Prodigy';
 /** Thassa's Oracle and Demonic Consultation. */
 const ORACLE_LINE_MANA = 3;
+const LIFE_KEPT_FROM_THE_VAULT = 10;
 /** They answer a counterspell for one or two mana. */
 const CHEAP_COUNTERSPELLS = [
   'Swan Song',
@@ -293,6 +294,16 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
       (first, second) => this.cardValue(second) - this.cardValue(first),
     );
     return { searched, toGraveyard: searched.slice(0, 2) };
+  }
+
+  /** Lim-Dûl's Vault: we stop at the first five cards with a piece we miss (looking further costs 1 life each). */
+  override limDulsVaultWindow(): number {
+    const missingPieces = this.oracleLinePiecesMissing();
+    const position = this.library.findIndex((card) =>
+      missingPieces.includes(card.name),
+    );
+    const window = Math.floor(Math.max(0, position) / 5);
+    return window < this.myLife - LIFE_KEPT_FROM_THE_VAULT ? window : 0;
   }
 
   isTutorForBrainFreeze(card: CardDef): boolean {

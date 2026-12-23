@@ -2,6 +2,7 @@
  *  Saw in Half on an undying Wizard, the Archaeomancer loop. */
 import * as C from '../../../engine/cards/cards';
 import { Candidate, Permanent } from '../../../engine/game/game-types';
+import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
 import { COMMANDER_SCORE } from '../shared/candidates';
 import { GALE } from '../shared/cards';
 import { beseechLineCandidates } from './beseech-line';
@@ -10,18 +11,28 @@ import {
   playArchaeomancerLoop,
 } from './archaeomancer-loop';
 import {
+  BESEECH_THE_MIRROR,
   BRAIN_FREEZE,
   CULLING_THE_WEAK,
   ENTOMB,
   HAUNTED_ONE,
   REANIMATION_SPELLS,
   SAW_IN_HALF,
+  SPARE_CREATURES,
+  SPELLS_THAT_BRING_ORACLE_BACK,
   SPRINGLEAF_DRUM,
 } from './card-names';
 import type { GaleHauntedReanimatorGame } from './game';
 
 /** Before any spell, a win included: the mana may pay for a counterspell behind it. */
 const LAND_SCORE = 120;
+const TUTOR_FOR_MISSING_PIECE_SCORE = 84;
+const DIABOLIC_INTENT = 'Diabolic Intent';
+const TUTORS_CAST_FOR_A_PIECE = [
+  BESEECH_THE_MIRROR,
+  'Personal Tutor',
+  "Lim-Dûl's Vault",
+];
 const LOOP_SCORE = 88;
 const ENTOMB_FOR_REANIMATION_SCORE = 72;
 const REANIMATION_SCORE = 66;
@@ -44,6 +55,7 @@ export function buildHauntedOneCandidates(
 ): Candidate[] {
   return [
     ...landCandidates(game),
+    ...tutorCandidates(game),
     ...hauntedOneCandidates(game),
     ...entombCandidates(game),
     ...reanimationCandidates(game),
@@ -71,6 +83,28 @@ function landCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
   ];
 }
 
+// ================================================================ tutors
+/** The tutors the shared candidates do not treat as such, while a piece of the win is missing. Diabolic Intent takes a
+ *  creature whose work is done, never Gale. */
+function tutorCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
+  if (!game.oracleLinePiecesMissing().length) return [];
+  const isCreatureToSpare = game
+    .creatures()
+    .some((creature) => SPARE_CREATURES.includes(creature.card.name));
+  return game.hand
+    .filter(
+      (card) =>
+        TUTORS_CAST_FOR_A_PIECE.includes(card.name) ||
+        (card.name === DIABOLIC_INTENT && isCreatureToSpare),
+    )
+    .map((tutor) => ({
+      score: TUTOR_FOR_MISSING_PIECE_SCORE,
+      cost: game.effectiveCost(tutor),
+      isInstantOrSorcery: true,
+      action: () => game.castInstantOrSorcery(tutor),
+    }));
+}
+
 // ================================================================ the background
 /** Haunted One once Gale is out (the shared candidates cast Gale), when the turn or a counterspell allows it. */
 function hauntedOneCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
@@ -92,7 +126,18 @@ function hauntedOneCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
 
 // ================================================================ Entomb and reanimation
 const hasReanimationSpellInHand = (game: GaleHauntedReanimatorGame) =>
-  game.hand.some((card) => REANIMATION_SPELLS.includes(card.name));
+  game.hand.some((card) => SPELLS_THAT_BRING_ORACLE_BACK.includes(card.name));
+
+/** The last spell that can bring a binned Thassa's Oracle back waits for the win. */
+function isReanimationKeptForOracle(game: GaleHauntedReanimatorGame): boolean {
+  const spellsHeld = game.hand.filter((card) =>
+    SPELLS_THAT_BRING_ORACLE_BACK.includes(card.name),
+  );
+  const isOracleInGraveyard = game.graveyard.some(
+    (card) => card.name === THASSAS_ORACLE,
+  );
+  return isOracleInGraveyard && !game.oracleInHand() && spellsHeld.length < 2;
+}
 
 /** Entomb while a reanimation spell waits in hand and nothing worth bringing back is in the graveyard yet. */
 function entombCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
@@ -119,7 +164,7 @@ function reanimationCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
   const target = game.bestCreatureInGraveyard(
     (card) => game.reanimationValue(card) >= WORTH_REANIMATING,
   );
-  if (!target) return [];
+  if (!target || isReanimationKeptForOracle(game)) return [];
   const candidates: Candidate[] = [];
   for (const name of REANIMATION_SPELLS) {
     const spell = game.hand.find((card) => card.name === name);

@@ -157,6 +157,7 @@ export function runHauntedReanimatorTests(): boolean {
   runHandTests(check);
   runBeseechTests(check);
   runPileTests(check);
+  runDevelopmentTests(check);
   return allPassed;
 }
 
@@ -222,6 +223,33 @@ function runBeseechTests(check: Check): void {
     ["Thassa's Oracle"],
   );
   check('no Beseech line without a bargain', winLines(game).length, 0);
+}
+
+/** Diabolic Intent as a plain tutor, and the reanimation spell that waits for Thassa's Oracle. */
+function runDevelopmentTests(check: Check): void {
+  const tutorOffers = (creature: string) =>
+    board(['Diabolic Intent'], [creature])
+      .candidates(false)
+      .filter((candidate) => candidate.score === 84).length;
+  check(
+    'Diabolic Intent may take Viscera Seer',
+    tutorOffers('Viscera Seer'),
+    1,
+  );
+  check('but never Gale', tutorOffers(GALE), 0);
+
+  const reanimationOffers = (hand: string[]) =>
+    board(hand, [], ["Thassa's Oracle", 'Spellseeker'])
+      .candidates(false)
+      .filter((candidate) => candidate.score === 66).length;
+  check(
+    'the last reanimation spell waits for Oracle in the graveyard',
+    [
+      reanimationOffers(['Reanimate']),
+      reanimationOffers(['Reanimate', 'Unearth']),
+    ],
+    [0, 1],
+  );
 }
 
 /** Whatever the opponent leaves us of the pile gives the missing piece. */

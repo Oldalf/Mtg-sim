@@ -35,6 +35,18 @@ export const REANIMATION_TARGETS = [
   GRISELBRAND,
 ];
 
+/** Creatures whose enter trigger was their work, or that do little: the ones Diabolic Intent may take. */
+export const SPARE_CREATURES = [
+  'Viscera Seer',
+  SPELLSEEKER,
+  'Snapcaster Mage',
+  ARCHAEOMANCER,
+  SCHOLAR_OF_THE_AGES,
+  'Orcish Bowmasters',
+  'Orc Army',
+  "Thassa's Oracle",
+];
+
 export const HAUNTED_ONE_KNOWN_CARDS = [
   HAUNTED_ONE,
   SPELLSEEKER,
