@@ -69,3 +69,15 @@ The last three card steps are each within the noise; the whole is not.
 - Energy Tap stays; it was not tested on its own.
 - Open: in pod B 38% of the win attempts are still stopped, mostly by free counterspells on the exiler. The line search does not know transmute, Beseech, Wishclaw or Lim-Dûl's Vault. Exotic Orchard makes any colour in the engine (a simplification).
 - Engine bug, not fixed here (every deck has it): a fetched land enters untapped even when it should be tapped (Undercity Sewers, Sunken Hollow; `crackFetchLand` in `engine/game/land-play.ts`). With a trial fix this list won 43.2 / 34.5%, without it 43.3 / 34.1% (same 1,000 seeds).
+
+## Lands and mulligans (2026-12-25)
+Pontus: other cEDH lists run under 30 lands; is it the mulligan? Win rate in pod A / pod B, 1,000 games each, same seeds:
+
+| List | Rule now | Looser | Fast mana (first seven) | Fast mana (first two hands) |
+|---|---|---|---|---|
+| 32 lands (`decklist.txt`) | 44.4 / 36.0 | 43.2 / 36.4 | 44.0 / 36.9 | 42.8 / 35.7 |
+| 28, for Mox Opal, Rain of Filth, Chain of Vapor, Orcish Bowmasters | 40.0 / 33.8 | 38.1 / 32.7 | 38.9 / 33.1 | 37.6 / 31.5 |
+| 28, for Mox Opal, Rain of Filth, Coldsteel Heart, Coalition Relic | 40.4 / 34.3 | - | 39.4 / 33.7 | - |
+| 26, also for Opposition Agent, Into the Flood Maw | 36.7 / 31.8 | 35.2 / 30.7 | 36.1 / 31.6 | 35.2 / 29.7 |
+
+Looser: a seven with two mana sources and a plan is kept. Fast mana: a hand must make three mana by turn 2. No rule closes the gap, and mana cards do not replace the lands. Limits: the cards that came in were my picks, and the AI digs and mulligans less cleverly than a person. gale-scepter-mill plays the same with 28 and 31 lands.

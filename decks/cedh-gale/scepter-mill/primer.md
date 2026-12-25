@@ -16,7 +16,7 @@ THE SCEPTER LOOP
 - With 3 or more mana from rocks you also get endless mana.
 - After about 90 spells cast Brain Freeze. Each copy mills 3, enough for three libraries. Opponents lose when they next draw.
 - No Brain Freeze? With endless mana Demonic Tutor, Grim Tutor, Spellseeker, Solve the Equation or Muddle the Mixture finds it. The One Ring draws your deck, as Reversal untaps it too.
-- A counterspell on Brain Freeze does not stop the copies.
+- A counterspell on Brain Freeze does not stop the copies. Mindbreak Trap does.
 
 THE BETRAYAL PLAY
 
