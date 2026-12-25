@@ -121,7 +121,7 @@ const hasCreatureToSpare = (game: GaleHauntedUndyingGame): boolean =>
     );
 
 function tutors(game: GaleHauntedUndyingGame): Candidate[] {
-  const isPieceMissing = game.oracleLinePiecesMissing().length > 0;
+  const isPieceMissing = game.winPiecesMissing().length > 0;
   const score = isPieceMissing
     ? TUTOR_FOR_MISSING_PIECE_SCORE
     : SPARE_TUTOR_SCORE;

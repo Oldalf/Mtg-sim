@@ -31,6 +31,7 @@ export const FINDERS = [
   'Gifts Ungiven',
   LIM_DULS_VAULT,
   PERSONAL_TUTOR,
+  'Solve the Equation',
 ];
 /** These find an instant or sorcery only, so never Thassa's Oracle itself. */
 const FINDERS_OF_AN_EXILER_ONLY = [SPELLSEEKER, MYSTICAL_TUTOR];
@@ -71,21 +72,24 @@ const NEEDED_FINDER_DISCARD_VALUE = 75;
 export const isFinder = (card: CardDef): boolean => FINDERS.includes(card.name);
 
 /** Can this card find one of the pieces we miss (itself, or by finding another tutor)? */
-export function findsAMissingPiece(
+export const findsAMissingPiece = (
+  game: GaleOracleAlgorithmGame,
+  card: CardDef,
+): boolean => isFinder(card) && game.canFinderFindAMissingPiece(card);
+
+/** The same for the Oracle line (GaleOracleAlgorithmGame.canFinderFindAMissingPiece). */
+export function findsAPieceOfTheOracleLine(
   game: GaleOracleAlgorithmGame,
   card: CardDef,
 ): boolean {
-  if (!isFinder(card)) return false;
   return FINDERS_OF_AN_EXILER_ONLY.includes(card.name)
     ? !game.libraryExilerInHand()
-    : game.oracleLinePiecesMissing().length > 0;
+    : game.winPiecesMissing().length > 0;
 }
 
 /** A piece of the win we miss, or the one we hold (Brainstorm and Chrome Mox leave it alone). */
 const isPieceWeNeed = (game: GaleOracleAlgorithmGame, card: CardDef): boolean =>
-  game.oracleLinePiecesMissing().includes(card.name) ||
-  card === game.oracleInHand() ||
-  card === game.libraryExilerInHand();
+  game.winPiecesMissing().includes(card.name) || game.isHeldPieceOfOurWin(card);
 
 /** What a card is worth to a cantrip, a pile or a discard, or null when the shared value will do. The shared table
  *  knows permanents only, so without this Opt puts Demonic Tutor on the bottom. */
@@ -152,7 +156,7 @@ export function takePileOfFinders(
 
 /** Lim-Dûl's Vault: we stop at the first five cards that hold a missing piece, or when life runs low. */
 export function vaultWindowWithAPiece(game: GaleOracleAlgorithmGame): number {
-  const missingPieces = game.oracleLinePiecesMissing();
+  const missingPieces = game.winPiecesMissing();
   const mostPaid = Math.max(
     0,
     Math.min(
@@ -220,7 +224,7 @@ const castFinder = (
  *  away. With both pieces held a tutor still finds a counterspell or mana, but Muddle the Mixture stays one. */
 export function finderCandidates(game: GaleOracleAlgorithmGame): Candidate[] {
   if (game.isTutoredCardOnTop()) return [];
-  const isPieceMissing = game.oracleLinePiecesMissing().length > 0;
+  const isPieceMissing = game.winPiecesMissing().length > 0;
   const candidates: Candidate[] = [];
   for (const card of game.hand.filter(isFinder)) {
     if (isPieceMissing && !findsAMissingPiece(game, card)) continue;

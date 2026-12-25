@@ -332,12 +332,7 @@ export function runGaleOracleAlgorithmTests(): boolean {
   }
   {
     const missingWith = (hand: string[], library: string[]) =>
-      board(
-        hand,
-        [],
-        ["Thassa's Oracle"],
-        library,
-      ).oracleLinePiecesMissing()[0];
+      board(hand, [], ["Thassa's Oracle"], library).winPiecesMissing()[0];
     check(
       "With Oracle's trigger spent, Snap is the missing piece, else Laboratory Maniac",
       [

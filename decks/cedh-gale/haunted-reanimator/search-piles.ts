@@ -27,7 +27,7 @@ const PROTECTION = [
 
 /** The cards the pile should hold, best first; the ones not in the library are skipped. */
 function wantedForPile(game: GaleHauntedReanimatorGame): string[] {
-  const missing = game.oracleLinePiecesMissing();
+  const missing = game.winPiecesMissing();
   const isOracleMissing = missing.includes(THASSAS_ORACLE);
   const isExilerMissing = missing.some((name) =>
     LIBRARY_EXILERS.includes(name),

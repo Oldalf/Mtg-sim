@@ -40,6 +40,7 @@ import { runCodieCardTests } from '../engine/card-rules/codie-cards.test';
 import { runManaSourceTests } from '../engine/card-rules/mana-sources.test';
 import { runLandAndManaTests } from '../engine/card-rules/lands-and-mana.test';
 import { runCheapArtifactAndLandTests } from '../engine/card-rules/cheap-artifacts.test';
+import { runIsochronScepterTests } from '../engine/card-rules/isochron-scepter.test';
 import { runComboLineTests } from '../engine/game/combo-line.test';
 import { runTutorsOntoBattlefieldTests } from '../engine/card-rules/tutors-onto-battlefield.test';
 import { runUntapperTests } from '../engine/card-rules/untappers.test';
@@ -144,6 +145,7 @@ export async function runPodCommand(
     const areManaSourcesRight = runManaSourceTests(decks);
     const areLandsAndManaRight = runLandAndManaTests(decks);
     const areCheapArtifactsAndLandsRight = runCheapArtifactAndLandTests(decks);
+    const isIsochronScepterRight = runIsochronScepterTests(decks);
     const areComboLinesRight = runComboLineTests(decks);
     const areTutorsRight = runTutorsOntoBattlefieldTests(decks);
     const areUntappersRight = runUntapperTests(decks);
@@ -168,6 +170,7 @@ export async function runPodCommand(
         areOpponentDrawsRight &&
         areLandsAndManaRight &&
         areCheapArtifactsAndLandsRight &&
+        isIsochronScepterRight &&
         areComboLinesRight &&
         isImposterMechRight &&
         areAlternativeCostsRight &&

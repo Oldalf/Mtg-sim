@@ -377,7 +377,7 @@ export function cardThatMakesALine(
 ): CardDef | null {
   const mostPositions = game.config.line_look_ahead_positions as number;
   if (!mostPositions) return null;
-  const missingPieces = game.oracleLinePiecesMissing();
+  const missingPieces = game.winPiecesMissing();
   const isMissingPiece = (card: CardDef) => missingPieces.includes(card.name);
   const known = candidates.filter(
     (card) => isLineCard(card.name) && !isDoomsdayLineCard(card.name),

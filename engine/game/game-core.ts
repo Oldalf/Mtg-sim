@@ -1613,6 +1613,12 @@ export abstract class GameCore<S = unknown> {
     return sortDesc(cards.slice(), (card) => this.cardValue(card));
   }
 
+  /** Isochron Scepter enters: which of these instants (never empty) it exiles, or null for none. Default: the one we
+   *  value most. */
+  cardToExileWithIsochronScepter(options: CardDef[]): CardDef | null {
+    return firstMax(options, (card) => this.cardValue(card));
+  }
+
   /** A cost that taps an untapped permanent we control (Springleaf Drum, Jaspera Sentinel): which one of
    *  `candidates` (never null or empty here)? Default: the one we value least. */
   permanentToTapForCost(

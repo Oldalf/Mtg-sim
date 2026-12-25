@@ -238,7 +238,7 @@ export function manaHeldForAdNauseam(game: BlueFarmGame): number {
 function tutorScore(game: BlueFarmGame): number {
   const isPieceMissing =
     game.breachLoopPiecesMissing().length > 0 ||
-    game.oracleLinePiecesMissing().length > 0;
+    game.winPiecesMissing().length > 0;
   return isPieceMissing ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE;
 }
 

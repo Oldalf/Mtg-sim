@@ -69,7 +69,7 @@ export function buildHauntedOneCandidates(
 /** The tutors the shared candidates do not treat as such, while a piece of the win is missing. Diabolic Intent takes a
  *  creature whose work is done, never Gale. */
 function tutorCandidates(game: GaleHauntedReanimatorGame): Candidate[] {
-  if (!game.oracleLinePiecesMissing().length) return [];
+  if (!game.winPiecesMissing().length) return [];
   const isCreatureToSpare = game
     .creatures()
     .some((creature) => SPARE_CREATURES.includes(creature.card.name));

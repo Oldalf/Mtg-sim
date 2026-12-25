@@ -121,7 +121,7 @@ export class GaleScionReanimatorGame extends CedhGaleGame {
    *  draws. One draw per call: the candidate (candidates.ts) repeats while this says so. */
   isGriselbrandDrawWanted(): boolean {
     if (this.myLife < MIN_LIFE_TO_DRAW) return false;
-    if (this.oracleLinePiecesMissing().length > 0) return true;
+    if (this.winPiecesMissing().length > 0) return true;
     const isUnprotected =
       this.isPodGame() && this.counterspellsWeCanCast().length === 0;
     return isUnprotected && this.myLife > 3 * GRISELBRAND_LIFE_COST;

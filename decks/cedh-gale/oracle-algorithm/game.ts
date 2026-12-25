@@ -36,6 +36,7 @@ import {
   finderDiscardValue,
   FINDERS,
   findsAMissingPiece,
+  findsAPieceOfTheOracleLine,
   isFinder,
   MUDDLE_THE_MIXTURE,
   takePileOfFinders,
@@ -61,6 +62,14 @@ const RECAST_EXILER_FOR_MANIAC = 100;
 const RECAST_FINDER = 90;
 const LIFE_KEPT_FROM_AD_NAUSEAM = 8;
 
+export const ORACLE_HOLD: ReadonlySet<string> = new Set([
+  ...BASE_HOLD,
+  ...FINDERS,
+  AD_NAUSEAM,
+  ...MOXES_WITH_A_COST,
+  ...SHIELDS_OF_THE_WIN,
+]);
+
 export class GaleOracleAlgorithmGame extends CedhGaleGame {
   /** Cavern of Souls names Wizard: Thassa's Oracle, Laboratory Maniac and Gale can't be countered. */
   override chosenCreatureType(card: CardDef): string | null {
@@ -72,13 +81,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   override readonly keepRule: MulliganRule = ORACLE_MULLIGAN;
 
   /** The tutors are cast from finding-cards.ts only, the moxes from mana-for-the-win.ts. */
-  override readonly holdNames: ReadonlySet<string> = new Set([
-    ...BASE_HOLD,
-    ...FINDERS,
-    AD_NAUSEAM,
-    ...MOXES_WITH_A_COST,
-    ...SHIELDS_OF_THE_WIN,
-  ]);
+  override holdNames: ReadonlySet<string> = ORACLE_HOLD;
 
   // ================================================================ finding the pieces (finding-cards.ts)
   override extraCandidates(): Candidate[] {
@@ -93,6 +96,21 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
 
   override opponentsEndStepCandidates(): Candidate[] {
     return endStepFinderCandidates(this);
+  }
+
+  /** Can this tutor find a piece we miss (itself, or by finding another tutor)? */
+  canFinderFindAMissingPiece(finder: CardDef): boolean {
+    return findsAPieceOfTheOracleLine(this, finder);
+  }
+
+  /** A piece of the win in our hand: never pitched, imprinted or put back. */
+  isHeldPieceOfOurWin(card: CardDef): boolean {
+    return card === this.oracleInHand() || card === this.libraryExilerInHand();
+  }
+
+  /** What the cleanup keeps before the Oracle line's pieces (a deck with another win names its pieces). */
+  piecesToKeepFirst(): string[] {
+    return [];
   }
 
   private endStepMana = { turn: 0, amount: 0 };
@@ -142,7 +160,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
       this.cardPutOnTop !== null &&
       this.library[0] === this.cardPutOnTop &&
       (isFinder(this.cardPutOnTop) ||
-        this.oracleLinePiecesMissing().includes(this.cardPutOnTop.name))
+        this.winPiecesMissing().includes(this.cardPutOnTop.name))
     );
   }
 
@@ -205,8 +223,8 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
   }
 
   /** With Oracle spent on the battlefield, Snap or Laboratory Maniac is the piece (oracle-again.ts). */
-  override oracleLinePiecesMissing(): string[] {
-    const missingPieces = super.oracleLinePiecesMissing();
+  override winPiecesMissing(): string[] {
+    const missingPieces = super.winPiecesMissing();
     if (!this.isOnBattlefield(THASSAS_ORACLE)) return missingPieces;
     const standIn = this.isOracleTriggerOnStack
       ? null
@@ -237,7 +255,7 @@ export class GaleOracleAlgorithmGame extends CedhGaleGame {
     rampOk = false,
   ): CardDef | null {
     const candidates = this.library.filter(allowed);
-    const missingPieces = this.oracleLinePiecesMissing();
+    const missingPieces = this.winPiecesMissing();
     const isTutorNeeded =
       !this.plannedChoices &&
       missingPieces.length > 0 &&

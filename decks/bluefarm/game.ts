@@ -43,7 +43,7 @@ export class BlueFarmGame extends OracleComboDeckGame {
   }
 
   /** The pieces the Thassa's Oracle line misses: the Oracle, the exiler. */
-  oracleLinePiecesMissing(): string[] {
+  winPiecesMissing(): string[] {
     return [
       ...(this.hasOracle() ? [] : [THASSAS_ORACLE]),
       ...(this.libraryExilerInHand() ? [] : LIBRARY_EXILERS),
@@ -64,7 +64,7 @@ export class BlueFarmGame extends OracleComboDeckGame {
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
     const breachMissing = this.breachLoopPiecesMissing();
-    const oracleMissing = this.oracleLinePiecesMissing();
+    const oracleMissing = this.winPiecesMissing();
     // (the exiler counts as one piece: either one does)
     const oracleMissingCount =
       (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);

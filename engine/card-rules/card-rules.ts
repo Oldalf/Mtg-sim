@@ -86,6 +86,7 @@ import { MANA_SOURCES } from './mana-sources';
 import { ALTERNATIVE_COSTS } from './alternative-costs';
 import { MANA_CREATURE_RULES } from './mana-creatures';
 import { CHEAP_ARTIFACTS, drawCardsWaitingForUpkeep } from './cheap-artifacts';
+import { ISOCHRON_SCEPTER_RULES } from './isochron-scepter';
 import { LAND_CHANNELS } from './land-channels';
 import { TUTORS_ONTO_BATTLEFIELD } from './tutors-onto-battlefield';
 import { LIBRARY_DIGS } from './library-digs';
@@ -761,6 +762,7 @@ for (const rules of [
   ...ALTERNATIVE_COSTS,
   ...MANA_CREATURE_RULES,
   ...CHEAP_ARTIFACTS,
+  ...ISOCHRON_SCEPTER_RULES,
   ...LAND_CHANNELS,
   ...TUTORS_ONTO_BATTLEFIELD,
   ...LIBRARY_DIGS,

@@ -218,7 +218,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
 
   /** The Oracle line's pieces: Oracle (Laboratory Maniac once Oracle is used up), and the exiler or Doomsday (the
    *  exiler first: three mana to win). */
-  override oracleLinePiecesMissing(): string[] {
+  override winPiecesMissing(): string[] {
     const winner = this.isOracleWithinReach()
       ? THASSAS_ORACLE
       : LABORATORY_MANIAC;
@@ -248,7 +248,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     const lands = findable.filter((card) => card.land !== null);
     if (canChoose && this.isStuckOnLands() && lands.length)
       return this.chooseLandToFetch(lands, !toTop);
-    const missing = this.oracleLinePiecesMissing();
+    const missing = this.winPiecesMissing();
     const needsAnotherTutor =
       canChoose &&
       missing.length > 0 &&
@@ -286,7 +286,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   private valueInHand(card: CardDef): number | null {
     if (WIN_PIECES.includes(card.name)) return WIN_PIECE_VALUE;
     if (EVERY_TUTOR.includes(card.name))
-      return this.oracleLinePiecesMissing().length > 0
+      return this.winPiecesMissing().length > 0
         ? TUTOR_VALUE
         : SPARE_TUTOR_VALUE;
     if (COUNTERSPELLS.includes(card.name)) return COUNTERSPELL_VALUE;
@@ -319,7 +319,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
       Math.floor(this.library.length / VAULT_WINDOW_SIZE),
       Math.max(0, this.myLife - LIFE_KEPT_FROM_THE_VAULT),
     );
-    const missing = this.oracleLinePiecesMissing();
+    const missing = this.winPiecesMissing();
     const wanted = missing.length ? missing : COUNTERSPELLS;
     for (let i = 0; i < windowCount; i++) {
       const start = i * VAULT_WINDOW_SIZE;
@@ -332,7 +332,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
   /** Intuition for three cards that each win with what we hold; the opponent gives us the slowest, Doomsday (its pile
    *  takes the other two back from the graveyard). */
   override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
-    const missing = this.oracleLinePiecesMissing();
+    const missing = this.winPiecesMissing();
     const names = !missing.includes(THASSAS_ORACLE)
       ? [...LIBRARY_EXILERS, DOOMSDAY]
       : missing.length === 1
@@ -421,7 +421,7 @@ export class GaleDoomsdayMillGame extends CedhGaleGame {
     const muddle = this.hand.find((card) => card.name === MUDDLE_THE_MIXTURE);
     if (
       !muddle ||
-      !this.oracleLinePiecesMissing().length ||
+      !this.winPiecesMissing().length ||
       this.isDoomsdayPileInLibrary()
     )
       return [];

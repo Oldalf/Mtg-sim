@@ -60,6 +60,7 @@ export function cardsToKeep(
         .find((card) => card !== undefined),
     );
 
+  for (const name of game.piecesToKeepFirst()) keepFirstOf([name]);
   const isOracleHeld = keepFirstOf([THASSAS_ORACLE]);
   const isExilerHeld = keepFirstOf(LIBRARY_EXILERS);
   const isPactTheExiler = kept.some((card) => card.name === TAINTED_PACT);

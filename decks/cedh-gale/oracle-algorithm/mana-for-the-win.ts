@@ -99,8 +99,7 @@ function isMoxWorthCasting(game: GaleOracleAlgorithmGame, mox: CardDef) {
       card.land === null &&
       !card.types.has('artifact') &&
       coloursOf(card).length > 0 &&
-      card !== game.oracleInHand() &&
-      card !== game.libraryExilerInHand(),
+      !game.isHeldPieceOfOurWin(card),
   );
 }
 

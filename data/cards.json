@@ -17609,5 +17609,33 @@
   "layout": "normal",
   "oracle_id": "7de04284-dcaa-4b63-a734-fcfe2698f83c",
   "scryfall_id": "6e0db10d-fb6d-44df-9ff2-6f1e0e8f8209"
+ },
+ "Dramatic Reversal": {
+  "name": "Dramatic Reversal",
+  "full_name": "Dramatic Reversal",
+  "mana_cost": "{1}{U}",
+  "type_line": "Instant",
+  "oracle": "Untap all nonland permanents you control.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "da46904c-8fb8-44c2-b2ab-775a1cc12ec3",
+  "scryfall_id": "2ad14406-4504-4951-83f0-82c298964d6c"
+ },
+ "Isochron Scepter": {
+  "name": "Isochron Scepter",
+  "full_name": "Isochron Scepter",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle": "Imprint — When this artifact enters, you may exile an instant card with mana value 2 or less from your hand.\n{2}, {T}: You may copy the exiled card. If you do, you may cast the copy without paying its mana cost.",
+  "power": null,
+  "toughness": null,
+  "keywords": [
+   "Imprint"
+  ],
+  "layout": "normal",
+  "oracle_id": "ddd649f4-dbaf-48ec-8ff7-95581257772d",
+  "scryfall_id": "2aa24fe0-e275-4307-b26c-2a656068a451"
  }
 }

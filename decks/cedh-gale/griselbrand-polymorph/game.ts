@@ -74,7 +74,7 @@ export class GaleGriselbrandPolymorphGame extends CedhGaleGame {
     const isLifeEnough =
       this.myLife - GRISELBRAND_LIFE_COST >= LIFE_KEPT_AFTER_DRAWING;
     const isLibraryEnough = this.library.length > 2 * 7;
-    return this.oracleLinePiecesMissing().length > 0 &&
+    return this.winPiecesMissing().length > 0 &&
       !this.areTutorsInHandEnoughForTheWin() &&
       isLifeEnough &&
       isLibraryEnough

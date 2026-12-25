@@ -21,6 +21,7 @@ import { deck as kefka } from './kefka/index';
 import { deck as kinnan } from './kinnan/index';
 import { deck as bluefarm } from './bluefarm/index';
 import { deck as galeOracleAlgorithm } from './cedh-gale/oracle-algorithm/index';
+import { deck as galeScepterMill } from './cedh-gale/scepter-mill/index';
 import { deck as galeHauntedReanimator } from './cedh-gale/haunted-reanimator/index';
 import { deck as galeHauntedUndying } from './cedh-gale/haunted-undying/index';
 import { deck as galeDoomsdayMill } from './cedh-gale/doomsday-mill/index';
@@ -50,6 +51,7 @@ export const DECKS: Record<string, Deck> = {
   kinnan,
   bluefarm,
   'gale-oracle-algorithm': galeOracleAlgorithm,
+  'gale-scepter-mill': galeScepterMill,
   'gale-haunted-reanimator': galeHauntedReanimator,
   'gale-haunted-undying': galeHauntedUndying,
   'gale-doomsday-mill': galeDoomsdayMill,

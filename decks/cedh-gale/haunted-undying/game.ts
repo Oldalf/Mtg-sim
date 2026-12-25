@@ -113,7 +113,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
   /** Necropotence digs for the missing pieces: more cards than the hand holds, the worst are discarded again. */
   override lifeToPayForNecropotence(fullHand?: number): number {
     const lifeToFillHand = super.lifeToPayForNecropotence(fullHand);
-    if (!this.oracleLinePiecesMissing().length) return lifeToFillHand;
+    if (!this.winPiecesMissing().length) return lifeToFillHand;
     const lifeToSpare = Math.min(
       this.myLife - LIFE_KEPT_FROM_NECROPOTENCE,
       this.library.length,
@@ -326,7 +326,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     const isOnePieceShort = this.hasOracle() !== !!this.libraryExilerInHand();
     if (!isOnePieceShort) return null;
     const findable = this.library.filter(allowed);
-    const pieces = this.oracleLinePiecesMissing().map((name) =>
+    const pieces = this.winPiecesMissing().map((name) =>
       findable.find((card) => card.name === name),
     );
     return pieces.find((card) => card !== undefined) ?? null;
@@ -348,7 +348,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     toTop: boolean,
   ): CardDef | null {
     if (
-      this.oracleLinePiecesMissing().length > 0 ||
+      this.winPiecesMissing().length > 0 ||
       this.manaSources() >= MANA_FOR_THE_WIN
     )
       return null;
@@ -369,7 +369,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
       : this.libraryExilerInHand()
         ? [THASSAS_ORACLE, REANIMATE, 'Unearth', DEMONIC_TUTOR]
         : [DEMONIC_TUTOR, 'Grim Tutor', 'Vampiric Tutor', 'Spellseeker'];
-    const isPieceMissing = this.oracleLinePiecesMissing().length > 0;
+    const isPieceMissing = this.winPiecesMissing().length > 0;
     const searched = wantedNames
       .map((name) => this.library.find((card) => card.name === name))
       .filter((card): card is CardDef => card !== undefined)
@@ -384,7 +384,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
 
   /** Lim-Dûl's Vault: pay life until five cards with a missing piece come by. */
   override limDulsVaultWindow(): number {
-    const missingNames = this.oracleLinePiecesMissing();
+    const missingNames = this.winPiecesMissing();
     if (!missingNames.length) return 0;
     const lastWindow = Math.min(
       Math.floor((this.library.length - 1) / CARDS_IN_A_VAULT_WINDOW),

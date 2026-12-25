@@ -256,7 +256,7 @@ export class GaleHauntedReanimatorGame extends CedhGaleGame {
 
   /** Lim-Dûl's Vault: we stop at the first five cards with a piece we miss (looking further costs 1 life each). */
   override limDulsVaultWindow(): number {
-    const missingPieces = this.oracleLinePiecesMissing();
+    const missingPieces = this.winPiecesMissing();
     const position = this.library.findIndex((card) =>
       missingPieces.includes(card.name),
     );

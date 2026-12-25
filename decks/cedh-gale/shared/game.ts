@@ -56,7 +56,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
   readonly values: Record<string, number> = BASE_VALUE;
   readonly counterspellNames: readonly string[] = COUNTERSPELLS;
   /** Cards never cast in a goldfish game; a deck replaces it with its own set. */
-  readonly holdNames: ReadonlySet<string> = BASE_HOLD;
+  holdNames: ReadonlySet<string> = BASE_HOLD;
   /** The deck's mulligan rule; a deck replaces it. */
   readonly keepRule: MulliganRule = GALE_MULLIGAN;
 
@@ -240,7 +240,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
 
   // ================================================================ the win line
   /** The pieces the Oracle line misses: Oracle, the exiler (either one). */
-  oracleLinePiecesMissing(): string[] {
+  winPiecesMissing(): string[] {
     return [
       ...(this.hasOracle() ? [] : [THASSAS_ORACLE]),
       ...(this.libraryExilerInHand() ? [] : LIBRARY_EXILERS),
@@ -265,7 +265,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
       names
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
-    const missingPiece = findable(this.oracleLinePiecesMissing());
+    const missingPiece = findable(this.winPiecesMissing());
     if (missingPiece) return missingPiece;
     if (!this.hand.some((card) => COUNTERSPELLS.includes(card.name))) {
       const protection = findable(COUNTERSPELLS);
@@ -297,7 +297,7 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     if (LIBRARY_EXILERS.includes(card.name))
       return this.canWinAfterExiling(card) ? RECAST_SECOND_TRY_AT_EXILER : 0;
     if (TUTORS.includes(card.name))
-      return this.oracleLinePiecesMissing().length > 0
+      return this.winPiecesMissing().length > 0
         ? RECAST_TUTOR_FOR_MISSING_PIECE
         : 0;
     if (RITUALS.has(card.name)) return RECAST_RITUAL;

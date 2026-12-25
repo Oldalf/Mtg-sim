@@ -45,7 +45,7 @@ export function spellValueInHand(
   card: CardDef,
 ): number | null {
   const { name } = card;
-  const missingPieces = game.oracleLinePiecesMissing();
+  const missingPieces = game.winPiecesMissing();
   if (missingPieces.includes(name)) return MISSING_PIECE;
   if (LIBRARY_EXILERS.includes(name)) return SPARE_EXILER;
   if (ORACLE_COMBO_PIECES.includes(name)) return MISSING_PIECE;

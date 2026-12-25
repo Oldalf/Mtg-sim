@@ -194,7 +194,7 @@ function handCardCandidate(game: CedhGaleGame, card: CardDef): Candidate {
   if (TUTORS.includes(card.name))
     return {
       score:
-        game.oracleLinePiecesMissing().length > 0
+        game.winPiecesMissing().length > 0
           ? TUTOR_FOR_MISSING_PIECE_SCORE
           : TUTOR_SCORE,
       cost,
