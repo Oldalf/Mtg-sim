@@ -117,3 +117,13 @@ Land
 1x Island
 1x Snow-Covered Island
 1x Swamp
+
+Maybeboard
+1x Commandeer
+1x Merchant Scroll
+1x Counterspell
+1x Laboratory Maniac
+1x Hullbreaker Horror
+1x Snap
+1x Expansion Algorithm
+1x Yawgmoth's Will
