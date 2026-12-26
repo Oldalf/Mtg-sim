@@ -120,6 +120,22 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
     },
   },
   {
+    // As an additional cost, sacrifice a creature: add {B} equal to its mana value.
+    names: ['Sacrifice'],
+    additionalCost: {
+      isPaidAfterMana: true,
+      canPay: (game, spell) => game.creatureToSacrificeForSpell(spell) !== null,
+      pay(game, spell) {
+        const creature = game.creatureToSacrificeForSpell(spell)!;
+        game.manaValueSacrificedForSpell = creature.card.manaValue;
+        game.sacrifice(creature);
+      },
+    },
+    resolve(game) {
+      game.pool.B += game.manaValueSacrificedForSpell;
+    },
+  },
+  {
     names: ['Metamorphosis'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: the mana is red (Etali's), and its "creature spells only" is not tracked (Etali
     // casts it just before a creature spell). The creature sacrificed: GameCore.creatureToSacrificeForSpell.

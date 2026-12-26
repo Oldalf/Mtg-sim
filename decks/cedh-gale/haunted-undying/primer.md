@@ -34,8 +34,9 @@ A card Gale casts from the graveyard is exiled afterwards, so plan each reuse on
 
 SCHOLAR VARIANT (swap categories Scholar IN and Scholar OUT)
 
-A win without Oracle: endless black mana, then Torment of Hailfire. Not tested in the simulator.
+A win without Oracle: endless black mana, then Torment of Hailfire. In the simulator the deck wins as often with it as without. It is a backup: under 1% of wins, about 6% if you tutor for it first.
 Start, 4 mana (BBB and 1): Entomb Scholar of the Ages. Cast Persist on her: she returns Persist and Entomb to your hand. Cast Sacrifice, sacrificing her, for seven black mana.
 Cast Entomb for Torment. Cast Persist on Scholar again: she returns Persist and Sacrifice. Each round of Sacrifice and Persist now nets four mana. Culling the Weak instead of Sacrifice nets one.
 When you have enough mana, let Scholar's last trigger return Torment and cast it with a huge X.
+Reanimate works in place of Persist, but costs 7 life each time.
 Graveyard hate stops all of it.

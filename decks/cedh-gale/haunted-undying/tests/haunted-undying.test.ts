@@ -142,6 +142,7 @@ export function runHauntedUndyingTests(): boolean {
     true,
   );
   runPlayTests(check);
+  runScholarLoopTests(check);
   return allPassed;
 }
 
@@ -286,4 +287,67 @@ function runPlayTests(check: Check): void {
 function withStax(game: GaleHauntedUndyingGame): GaleHauntedUndyingGame {
   game.mayFaceStax = true;
   return game;
+}
+
+/** The Scholar variant (lists/scholar.txt): endless black mana, then Torment of Hailfire. */
+function runScholarLoopTests(check: Check): void {
+  const swamps = (count: number) => new Array<string>(count).fill('Swamp');
+  const withoutOracle = (
+    hand: string[],
+    battlefield: string[],
+    loopCardsInLibrary = ['Scholar of the Ages', 'Torment of Hailfire'],
+  ) => {
+    const game = board(hand, battlefield);
+    game.library = [
+      ...loopCardsInLibrary,
+      ...new Array<string>(30).fill('Mind Stone'),
+    ].map(C.get);
+    return game;
+  };
+  const start = ['Entomb', 'Persist', 'Sacrifice'];
+  check(
+    'Entomb, Persist and Sacrifice win for four mana, with an Oracle nowhere',
+    playTurn(withoutOracle(start, swamps(4))),
+    true,
+  );
+  check('and not for three', playTurn(withoutOracle(start, swamps(3))), false);
+  check(
+    'nor without Torment of Hailfire',
+    playTurn(withoutOracle(start, swamps(4), ['Scholar of the Ages'])),
+    false,
+  );
+  check(
+    'Culling the Weak does it too, a mana a round',
+    playTurn(
+      withoutOracle(['Entomb', 'Persist', 'Culling the Weak'], swamps(4)),
+    ),
+    true,
+  );
+  check(
+    'and Gale exiles no piece of the loop',
+    playTurn(withoutOracle(start, [GALE, ...swamps(4)])),
+    true,
+  );
+  const lowOnLife = withoutOracle(
+    ['Entomb', 'Reanimate', 'Sacrifice'],
+    swamps(4),
+  );
+  lowOnLife.myLife = 20;
+  const hasWonOnReanimate = playTurn(lowOnLife);
+  check(
+    'with Reanimate, seven life a round, it is not started without the life',
+    [hasWonOnReanimate, lowOnLife.myLife],
+    [false, 20],
+  );
+  const twoPieces = withoutOracle(
+    ['Entomb', 'Persist', 'Demonic Tutor'],
+    swamps(2),
+    ['Mana Vault', 'Sacrifice', 'Scholar of the Ages', 'Torment of Hailfire'],
+  );
+  playTurn(twoPieces);
+  check(
+    'a tutor takes the last piece of the loop',
+    twoPieces.hand.map((card) => card.name),
+    ['Entomb', 'Persist', 'Sacrifice'],
+  );
 }

@@ -89,6 +89,24 @@ export function runBlueAndBlackCreatureTests(
   }
   {
     const game = newGame(allDecks);
+    game.pool.B = 3;
+    game.hand = [C.get('Persist'), C.get('Sacrifice')];
+    game.graveyard = [C.get('Scholar of the Ages')];
+    game.castInstantOrSorcery(C.get('Persist'));
+    check(
+      'Scholar of the Ages: Persist is in the graveyard as her trigger resolves, so it returns itself',
+      names(game.hand),
+      ['Sacrifice', 'Persist'],
+    );
+    game.castInstantOrSorcery(C.get('Sacrifice'));
+    check(
+      'Sacrifice: seven black mana for Scholar of the Ages',
+      [game.pool.B, game.isOnBattlefield('Scholar of the Ages')],
+      [7, false],
+    );
+  }
+  {
+    const game = newGame(allDecks);
     putOnBattlefield(game, 'Island');
     game.graveyard = [C.get('Ponder'), C.get('Birds of Paradise')];
     game.enter(C.get('Snapcaster Mage'), 'hand');

@@ -17,6 +17,14 @@ export const STEP_THROUGH = 'Step Through';
 export const LIM_DULS_VAULT = "Lim-Dûl's Vault";
 export const TIMETWISTER = 'Timetwister';
 
+/** The Scholar variant's own cards (lists/scholar.txt), cast by scholar-loop.ts only. */
+export const SCHOLAR_LOOP_CARDS = [
+  'Scholar of the Ages',
+  'Persist',
+  'Sacrifice',
+  'Torment of Hailfire',
+];
+
 /** Permanents that tap an untapped creature of ours for a mana of any colour. */
 export const CREATURE_TAPPERS = [
   SPRINGLEAF_DRUM,
@@ -34,4 +42,5 @@ C.registerKnown([
   STEP_THROUGH,
   LIM_DULS_VAULT,
   TIMETWISTER,
+  ...SCHOLAR_LOOP_CARDS,
 ]);

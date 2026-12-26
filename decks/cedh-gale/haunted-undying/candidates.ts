@@ -13,6 +13,7 @@ import {
   BESEECH_THE_MIRROR,
   HAUNTED_ONE,
   LIM_DULS_VAULT,
+  SCHOLAR_LOOP_CARDS,
   STEP_THROUGH,
   TIMETWISTER,
   TRANSMUTE_CARDS,
@@ -20,6 +21,7 @@ import {
 } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
 import { oracleLineCandidates } from './oracle-lines';
+import { scholarLoopCandidates } from './scholar-loop';
 
 export const BACKGROUND_SCORE = COMMANDER_SCORE - 5;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 84;
@@ -48,6 +50,7 @@ export const HOLD: ReadonlySet<string> = new Set([
   ...TRANSMUTE_CARDS,
   STEP_THROUGH,
   TIMETWISTER,
+  ...SCHOLAR_LOOP_CARDS,
 ]);
 /** While we know the top card: nothing that shuffles it away, and the draw spells are played by this file. */
 export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
@@ -60,6 +63,7 @@ export function ownCandidates(game: GaleHauntedUndyingGame): Candidate[] {
   const knowsTopCard = game.knownTopCards > 0;
   return [
     ...oracleLineCandidates(game),
+    ...scholarLoopCandidates(game),
     ...snapOnOracle(game),
     ...hauntedOne(game),
     ...(knowsTopCard

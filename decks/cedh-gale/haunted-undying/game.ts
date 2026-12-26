@@ -9,7 +9,11 @@ import './cards';
 import { devotionToBlue } from '../../../engine/card-rules/library-combo';
 import { CardDef } from '../../../engine/cards/cards';
 import { Answer } from '../../../engine/game/answers';
-import { Candidate } from '../../../engine/game/game-types';
+import {
+  Candidate,
+  Permanent,
+  WinAttempt,
+} from '../../../engine/game/game-types';
 import { MulliganRule } from '../../../engine/game/mulligan';
 import {
   DEMONIC_CONSULTATION,
@@ -39,6 +43,13 @@ import {
   TIMETWISTER,
 } from './cards';
 import { HAUNTED_UNDYING_MULLIGAN } from './mulligan';
+import {
+  cardToEntombForTheLoop,
+  SCHOLAR,
+  scholarPieceToFind,
+  scholarPieceValue,
+  scholarReturnValue,
+} from './scholar-loop';
 
 const CHROME_MOX = 'Chrome Mox';
 const MOX_DIAMOND = 'Mox Diamond';
@@ -58,6 +69,8 @@ const LIFE_KEPT_FROM_NECROPOTENCE = 18;
 /** The missing pieces and the tutors that find them are worth more (card-values.ts). */
 const VALUE_TOO_GOOD_TO_EXILE = 80;
 const CARDS_IN_A_VAULT_WINDOW = 5;
+/** Persist and Sacrifice: what the next round of the Scholar loop costs. */
+const MANA_KEPT_FOR_THE_LOOP = 3;
 
 export class GaleHauntedUndyingGame extends CedhGaleGame {
   override readonly values: Record<string, number> = {
@@ -142,6 +155,10 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
 
   override podLose(name: string, how: string, answer?: Answer): void {
     this.isOracleTriggerWaiting = this.libraryExiledForOracle?.exiler === name;
+    if (this.scholarLoop === 'declared' && this.scholarLoopStarter) {
+      this.loseScholarLoopStarter(this.scholarLoopStarter);
+      return;
+    }
     super.podLose(name, how, answer);
   }
 
@@ -158,6 +175,62 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     this.exilerForOracleTrigger = exiler;
     super.respondToOracleTrigger();
     if (devotionToBlue(this) >= this.library.length) this.winTheGame('Oracle');
+  }
+
+  // ================================================================ the Scholar of the Ages loop (scholar-loop.ts)
+  /** 'declared': the others may answer it now. 'stands': they could not, and it goes on to the end. */
+  scholarLoop: 'none' | 'playing' | 'declared' | 'stands' = 'none';
+  /** The X of Torment of Hailfire that kills every opponent. */
+  tormentRepeatsNeeded = 0;
+  /** The spell the others may counter to stop the loop. */
+  scholarLoopStarter: CardDef | null = null;
+
+  /** Countered: its mana is spent, and it is in the graveyard. */
+  private loseScholarLoopStarter(spell: CardDef): void {
+    this.pay(this.effectiveCost(spell), true);
+    this.takeCard(spell, 'hand');
+    this.putCard(spell, 'graveyard');
+  }
+
+  override winAttempt(): WinAttempt | null {
+    if (this.scholarLoop !== 'declared' || !this.scholarLoopStarter)
+      return super.winAttempt();
+    return {
+      spells: [this.scholarLoopStarter.name],
+      perms: [],
+      backup: this.counterspellsWeCanCast().length,
+    };
+  }
+
+  /** (the others had their answer when the loop was declared) */
+  override podCounters(card: CardDef): boolean {
+    return this.scholarLoop !== 'stands' && super.podCounters(card);
+  }
+
+  override returnToHandValue(card: CardDef): number {
+    return this.scholarLoop === 'none'
+      ? super.returnToHandValue(card)
+      : scholarReturnValue(this, card);
+  }
+
+  override cardToPutInGraveyard(candidates: CardDef[]): CardDef {
+    const card =
+      this.scholarLoop !== 'none' && cardToEntombForTheLoop(this, candidates);
+    return card || super.cardToPutInGraveyard(candidates);
+  }
+
+  override bestCreatureInGraveyard(
+    isWanted?: (card: CardDef) => boolean,
+  ): CardDef | null {
+    const scholar =
+      this.scholarLoop !== 'none' &&
+      this.graveyard.find((card) => card.name === SCHOLAR);
+    return scholar || super.bestCreatureInGraveyard(isWanted);
+  }
+
+  override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
+    const scholar = this.scholarLoop !== 'none' && this.findPermanent(SCHOLAR);
+    return scholar || super.creatureToSacrificeForSpell(spell);
   }
 
   /** Oracle is no blocker while she can still win, unless we would die without one. */
@@ -195,6 +268,13 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
   }
 
   /** With both pieces in hand the mana is for the win. */
+  /** (the loop makes more mana than the taxes take, but only once it runs) */
+  override wantsToPayOpponentsTax(amount: number): boolean {
+    return this.scholarLoop === 'stands'
+      ? this.pool.B >= amount + MANA_KEPT_FOR_THE_LOOP
+      : super.wantsToPayOpponentsTax(amount);
+  }
+
   override wantsToPayForRemora(): boolean {
     return !this.oracleInHand() || !this.libraryExilerInHand();
   }
@@ -264,7 +344,11 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
             },
             this.counterspellNames,
           );
-    return comboValue ?? super.cardValue(card);
+    return (
+      (this.isScoringPosition ? null : scholarPieceValue(this, card)) ??
+      comboValue ??
+      super.cardValue(card)
+    );
   }
 
   isHandWorthShufflingAway(mostCards: number): boolean {
@@ -289,6 +373,8 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     spellCastFromHand: CardDef,
     options: CardDef[],
   ): CardDef | null {
+    // (Gale would exile a piece of the loop)
+    if (this.scholarLoop !== 'none') return null;
     const useful = TUTORS.includes(spellCastFromHand.name)
       ? options.filter((card) => !TUTORS_TO_THE_TOP.includes(card.name))
       : options;
@@ -309,7 +395,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
     if (this.plannedChoices)
       return super.tutorTarget(allowed, toTop, spent, rampOk);
     return (
-      this.pieceToFind(allowed) ??
+      this.pieceOfAWinToFind(allowed) ??
       this.manaToFind(allowed, toTop) ??
       super.tutorTarget(
         this.withoutPactBesideConsultation(allowed),
@@ -318,6 +404,16 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
         rampOk,
       )
     );
+  }
+
+  /** A piece of the Oracle win, else of the Scholar loop (the other way round with scholar_loop_first). */
+  private pieceOfAWinToFind(
+    allowed: (card: CardDef) => boolean,
+  ): CardDef | null {
+    if (!this.winPiecesMissing().length) return null;
+    return this.config.scholar_loop_first
+      ? (scholarPieceToFind(this, allowed) ?? this.pieceToFind(allowed))
+      : (this.pieceToFind(allowed) ?? scholarPieceToFind(this, allowed));
   }
 
   /** One piece short: the other piece, which wins with three mana next turn at the latest. The shared choice

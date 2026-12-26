@@ -59,8 +59,14 @@ export const BLUE_CREATURES: CardRules[] = [
   {
     names: ['Scholar of the Ages'],
     onEnter(game) {
-      for (let i = 0; i < SCHOLAR_CARDS_RETURNED; i++)
-        returnBestCardToHand(game, (card) => card.isInstantOrSorcery);
+      const returnCards = () => {
+        for (let i = 0; i < SCHOLAR_CARDS_RETURNED; i++)
+          returnBestCardToHand(game, (card) => card.isInstantOrSorcery);
+      };
+      // (the spell that brought her is in the graveyard before her trigger picks its targets: Persist returns itself)
+      if (game.instantOrSorceryBeingCast)
+        game.afterSpellResolves.push(returnCards);
+      else returnCards();
     },
   },
   {
