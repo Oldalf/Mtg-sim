@@ -15,7 +15,7 @@ Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's 
 | Spellseeker, Springleaf Drum | 5 (4 with a deeper search) |
 | Spellseeker, Gale attacks | 6 (5 with a deeper search) |
 
-- The original's ending (Scholar of the Ages, Persist, Sacrifice, Torment of Hailfire) saves about 1 mana for about 8 slots: left out of `decklist.txt`; tested in `lists/scholar.txt` (see The Scholar loop).
+- The original's ending (Scholar of the Ages, Persist, Sacrifice, Torment of Hailfire) saves about 1 mana for about 8 slots: left out at first, in `decklist.txt` since 2026-12-26 (see The Scholar loop).
 - Three random line cards, 7 mana: 12% win with no Gale, 33% with Gale, 40% with Haunted One too.
 
 ## Results (pod vs bluefarm, etali, brigid, eco)
@@ -83,19 +83,19 @@ Pontus: other cEDH lists run under 30 lands; is it the mulligan? Win rate in pod
 Looser: a seven with two mana sources and a plan is kept. Fast mana: a hand must make three mana by turn 2. No rule closes the gap, and mana cards do not replace the lands. Limits: the cards that came in were my picks, and the AI digs and mulligans less cleverly than a person. gale-scepter-mill plays the same with 28 and 31 lands.
 
 ## A closer look (2026-12-26)
-1,000 games per pod with `decklist.txt`: 44.4 / 36.0%.
+1,000 games per pod with `lists/before-scholar.txt`: 44.4 / 36.0%.
 
 - Every win is Oracle. Haunted One was cast in 15% (pod A) and 11% (pod B) of the wins, Gale in 35% and 31%; the Spellseeker undying line is about 1%.
 - Lost games without a win attempt (442 / 430 of 1,000): 137 / 119 ended with both pieces in hand, a turn or some mana short; 118 / 118 with one piece and a tutor; 104 / 115 with one piece and no tutor.
 - 16 lost or odd games read: no clear misplay. Turns that end with a tutor we could pay for are few (about 200 of 4,000, mostly turn 1 with a tapped land).
 
 ## The Scholar loop (2026-12-26)
-`scholar-loop.ts`, list `lists/scholar.txt`: Scholar of the Ages, Persist, Sacrifice, Torment of Hailfire for Misdirection, Snuff Out, Timetwister, Thought Vessel (the Scholar IN / OUT categories of the import list). 1,000 games per pod, same seeds:
+`scholar-loop.ts`. Pontus took it into `decklist.txt` the same day; the list without it is `lists/before-scholar.txt`: Scholar of the Ages, Persist, Sacrifice, Torment of Hailfire for Misdirection, Snuff Out, Timetwister, Thought Vessel (the Scholar IN / OUT categories of the import list). 1,000 games per pod, same seeds:
 
 | Version | Pod A | Pod B | Wins by Torment (A / B) |
 |---|---|---|---|
-| `decklist.txt` | 44.4% | 36.0% | - |
-| `lists/scholar.txt` | 44.0% | 36.3% | 0.7 / 0.8% |
+| `lists/before-scholar.txt` | 44.4% | 36.0% | - |
+| `decklist.txt` | 44.0% | 36.3% | 0.7 / 0.8% |
 | the same, `--set scholar_loop_first=1` | 44.2% | 33.8% | 6.1 / 5.0% |
 
 - The package costs nothing, and seldom wins: it needs three cards and four mana, Oracle two cards and three mana.
@@ -103,7 +103,7 @@ Looser: a seven with two mana sources and a plan is kept. Fast mana: a hand must
 - The others may answer the loop once, as Persist or Reanimate is cast. They have no graveyard hate in the simulator, which flatters the loop.
 
 ## Another background (2026-12-26)
-Scion of Halaster for Haunted One, nothing else changed, 1,000 games per pod, same seeds: 45.2 / 36.1% (against 44.4 / 36.0%); with the Scholar cards too 44.5 / 36.3%. No measurable difference, so the background is a matter of taste. Passionate Archaeologist does nothing here: Gale casts from the graveyard, not from exile, and red without black loses Demonic Consultation, Tainted Pact and the black tutors.
+Scion of Halaster for Haunted One in `lists/before-scholar.txt`, nothing else changed, 1,000 games per pod, same seeds: 45.2 / 36.1% (against 44.4 / 36.0%); in today's list with the Scholar cards 44.5 / 36.3%. No measurable difference, so the background is a matter of taste. Passionate Archaeologist does nothing here: Gale casts from the graveyard, not from exile, and red without black loses Demonic Consultation, Tainted Pact and the black tutors.
 
 With Scion, Springleaf Drum, Energy Tap, Holdout Settlement and Survivors' Encampment out for Mox Opal, Rain of Filth, Cavern of Souls and Shipwreck Marsh (`lists/scion-fast.txt`): 43.3 / 34.6%, with the Scholar cards too 42.3 / 34.7%. No gain, rather a small loss: those four cards also pay for the Oracle win.
 

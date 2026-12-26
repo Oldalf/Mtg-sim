@@ -289,7 +289,7 @@ function withStax(game: GaleHauntedUndyingGame): GaleHauntedUndyingGame {
   return game;
 }
 
-/** The Scholar variant (lists/scholar.txt): endless black mana, then Torment of Hailfire. */
+/** The Scholar of the Ages loop: endless black mana, then Torment of Hailfire. */
 function runScholarLoopTests(check: Check): void {
   const swamps = (count: number) => new Array<string>(count).fill('Swamp');
   const withoutOracle = (

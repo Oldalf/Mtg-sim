@@ -1,11 +1,11 @@
 GALE, UNDYING SPELLSEEKER (cEDH, Gale + Haunted One)
 
-A fast Dimir combo deck packed with tutors. It wins with Thassa's Oracle and a spell that exiles your library. Haunted One and Spellseeker add a line that wins from one card, but it is a backup.
+A fast Dimir combo deck packed with tutors. It wins with Thassa's Oracle and a spell that exiles your library. Haunted One and Spellseeker add a line that wins from one card, and Scholar of the Ages a win without Oracle. Both are backups.
 
 HOW IT WINS (share of wins in the simulator)
 
 Oracle + Demonic Consultation, 77%. Cast Oracle (UU). With her trigger on the stack cast Consultation (B) and name a card you don't play. 3 mana.
-Oracle + Tainted Pact, 23%. Same, 4 mana. Decline every card. No two cards share a name, so the whole library goes.
+Oracle + Tainted Pact, 22%. Same, 4 mana. Decline every card. No two cards share a name, so the whole library goes.
 
 Ways to get there:
 Ritual line, Gale out, BUU. Dark Ritual, then Demonic Tutor: Gale casts Ritual again. Find Consultation. Cast it: Gale casts Tutor again and finds Oracle before your library is exiled. Cast Oracle.
@@ -23,7 +23,7 @@ With one piece in hand, every tutor takes the other. Demonic Consultation comes 
 Cast Gale early if it doesn't slow you down. Haunted One only with spare mana. Tap Gale by attacking, or with Springleaf Drum, Energy Tap, Holdout Settlement or Survivors' Encampment.
 Cheap tutors: transmute Muddle the Mixture or Shred Memory for Oracle, Pact or Demonic Tutor. Transmute Dizzy Spell for Consultation. Wizardcycle Step Through for Oracle or Spellseeker. Normal counterspells can't stop these.
 Look for the win before you hold up mana. The free counterspells protect you.
-Never exile a piece or a tutor to Force of Will, Misdirection or Chrome Mox.
+Never exile a piece or a tutor to Force of Will or Chrome Mox.
 
 ON THE WINNING TURN
 
@@ -32,9 +32,9 @@ Expect a free counterspell aimed at the exiler. Hold your own, or a second exile
 In the Ritual and Entomb lines your library is gone before Oracle arrives. If she is countered then, you lose.
 A card Gale casts from the graveyard is exiled afterwards, so plan each reuse once.
 
-SCHOLAR VARIANT (swap categories Scholar IN and Scholar OUT)
+WINNING WITHOUT ORACLE: THE SCHOLAR LOOP
 
-A win without Oracle: endless black mana, then Torment of Hailfire. In the simulator the deck wins as often with it as without. It is a backup: under 1% of wins, about 6% if you tutor for it first.
+Endless black mana, then Torment of Hailfire. It is a backup: under 1% of wins in the simulator, about 6% if you tutor for it first. Use it when Oracle is gone or the table is ready for her. Spellseeker finds Entomb, Persist or Sacrifice.
 Start, 4 mana (BBB and 1): Entomb Scholar of the Ages. Cast Persist on her: she returns Persist and Entomb to your hand. Cast Sacrifice, sacrificing her, for seven black mana.
 Cast Entomb for Torment. Cast Persist on Scholar again: she returns Persist and Sacrifice. Each round of Sacrifice and Persist now nets four mana. Culling the Weak instead of Sacrifice nets one.
 When you have enough mana, let Scholar's last trigger return Torment and cast it with a huge X.

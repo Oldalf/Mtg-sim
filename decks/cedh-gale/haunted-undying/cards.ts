@@ -17,7 +17,7 @@ export const STEP_THROUGH = 'Step Through';
 export const LIM_DULS_VAULT = "Lim-Dûl's Vault";
 export const TIMETWISTER = 'Timetwister';
 
-/** The Scholar variant's own cards (lists/scholar.txt), cast by scholar-loop.ts only. */
+/** The cards of the Scholar of the Ages loop, cast by scholar-loop.ts only. */
 export const SCHOLAR_LOOP_CARDS = [
   'Scholar of the Ages',
   'Persist',

@@ -1,4 +1,4 @@
-# The Scholar variant of decklist.txt (test list): the Scholar IN and OUT categories of ../../lists/haunted-undying.txt. Out: Misdirection, Snuff Out, Timetwister, Thought Vessel.
+# cEDH Gale + Haunted One, undying Spellseeker lines (2026-12-23, pass 3, proxied). From HappyNap's "Gale, Undying" (../lists/haunted-moxfield.txt), rebuilt around the lines the search finds.
 Commander
 1x Gale, Waterdeep Prodigy
 1x Haunted One
@@ -46,7 +46,7 @@ Counters
 
 Removal
 1x Deadly Rollick
-1x Sacrifice
+1x Snuff Out
 1x Cyclonic Rift
 1x Gloomlake Verge
 1x Shred Memory
@@ -64,7 +64,7 @@ Draw
 1x Rhystic Study
 1x Mystic Remora
 1x Tarnished Citadel
-1x Scholar of the Ages
+1x Timetwister
 1x Starting Town
 
 Creatures
@@ -72,7 +72,7 @@ Creatures
 1x Step Through
 1x Baral, Chief of Compliance
 1x Gemstone Caverns
-1x Persist
+1x Misdirection
 
 Ramp
 1x Dark Ritual
@@ -89,7 +89,7 @@ Ramp
 1x Dimir Signet
 1x Fellwar Stone
 1x Mind Stone
-1x Torment of Hailfire
+1x Thought Vessel
 
 Land
 1x Underground Sea

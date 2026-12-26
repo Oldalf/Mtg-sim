@@ -15,7 +15,7 @@ export const deck = {
   settingDescriptions: {
     ...GALE_SETTING_DESCRIPTIONS,
     scholar_loop_first:
-      'AI choice, for lists/scholar.txt. 1: tutors look for the Scholar of the Ages loop before the Oracle win, and the loop goes first.',
+      'AI choice. 1: tutors look for the Scholar of the Ages loop before the Oracle win, and the loop goes first.',
   },
   // a pod: every other player must be dead (Thassa's Oracle wins the game outright)
   podConfig: (players: number) => ({ win_dead: players - 1 }),
