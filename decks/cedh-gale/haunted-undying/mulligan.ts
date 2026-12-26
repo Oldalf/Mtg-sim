@@ -22,6 +22,7 @@ export const HAUNTED_UNDYING_MULLIGAN: MulliganRule = {
       'Dark Petition',
       'Intuition',
       'Step Through',
+      'Vedalken Aethermage',
       'Beseech the Mirror',
       'Wishclaw Talisman',
       'Muddle the Mixture',

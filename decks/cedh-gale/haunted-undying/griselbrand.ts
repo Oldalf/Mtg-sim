@@ -27,6 +27,8 @@ import type { GaleHauntedUndyingGame } from './game';
 /** Above the tutors: he finds more than one card. */
 export const GRISELBRAND_REANIMATION_SCORE = 88;
 const DRAW_SCORE = 95;
+/** Before the tutors, which his mana pays for. */
+const SACRIFICE_SCORE = 94;
 const LIFE_FOR_REANIMATE = 8;
 /** Oracle and Demonic Consultation, or Tainted Pact with a land to spare. */
 const MANA_SOURCES_FOR_THE_WIN = 4;
@@ -49,6 +51,8 @@ export function griselbrandCandidates(
   game: GaleHauntedUndyingGame,
 ): Candidate[] {
   if (game.timesToPayLifeForGriselbrand() > 0) return [drawSeven(game)];
+  if (game.isOnBattlefield(GRISELBRAND) && !game.isInOpponentsTurn)
+    return sacrificeForMana(game);
   const spells = spellsThatBringHimBack(game);
   if (!spells) return [];
   const flashCost = sorceryFlashCost(game); // (none in our own main phase)
@@ -62,6 +66,37 @@ export function griselbrandCandidates(
       action: () =>
         gainSorceryFlash(game, spells.cost) &&
         bringGriselbrandBack(game, spells.reanimate, spells.entomb),
+    },
+  ];
+}
+
+/** Each makes at least four black mana from him, once he has drawn what he can. */
+const SPELLS_THAT_SACRIFICE_HIM = ['Sacrifice', 'Culling the Weak'];
+
+const spellThatSacrificesHim = (
+  game: GaleHauntedUndyingGame,
+): CardDef | undefined =>
+  SPELLS_THAT_SACRIFICE_HIM.map((name) => cardInHand(game, name)).find(
+    (card) => card !== undefined,
+  );
+
+/** The cards he drew need mana this turn: he pays for them, unless the win is paid for already. */
+function sacrificeForMana(game: GaleHauntedUndyingGame): Candidate[] {
+  const spell = spellThatSacrificesHim(game);
+  if (!spell || game.canPayForTheOracleWin()) return [];
+  return [
+    {
+      score: SACRIFICE_SCORE,
+      cost: game.effectiveCost(spell),
+      isInstantOrSorcery: true,
+      action: () => {
+        game.isSacrificingGriselbrand = true;
+        try {
+          return game.castInstantOrSorcery(spell);
+        } finally {
+          game.isSacrificingGriselbrand = false;
+        }
+      },
     },
   ];
 }
@@ -139,9 +174,11 @@ export function timesToDrawWithGriselbrand(
       ? canPayAfterUntapping(game)
       : game.canPayForTheOracleWin());
   // (in the window our turn comes next: no opponent can attack us in between)
-  const lifeKept = game.isInOpponentsTurn
-    ? 1
-    : Number(game.config.griselbrand_life_kept);
+  // (nor when he pays for the win this turn)
+  const lifeKept =
+    game.isInOpponentsTurn || spellThatSacrificesHim(game)
+      ? 1
+      : Number(game.config.griselbrand_life_kept);
   const canDraw =
     game.isOnBattlefield(GRISELBRAND) &&
     game.myLife - GRISELBRAND_LIFE_COST >= lifeKept &&

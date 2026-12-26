@@ -51,6 +51,7 @@ const LIBRARY_EXILERS: LineCardName[] = [
 ];
 const SACRIFICE_A_CREATURE: LineCardName[] = [
   'Culling the Weak',
+  'Sacrifice',
   'Diabolic Intent',
 ];
 /** Cards a tutor never takes for a line: they only pass on a card, or are no card of ours. */
@@ -463,7 +464,19 @@ function payFor(state: LineState, name: LineCardName): PaidSpell[] {
     choosing(
       { kind: 'sacrifice', card: creature.name, creature },
       dies(paid, creature),
-    ).map((outcome) => ({ ...outcome, sacrificed: creature.name })),
+    ).map((outcome) => ({
+      ...outcome,
+      state:
+        name === 'Sacrifice'
+          ? {
+              ...outcome.state,
+              manaValueSacrificed: creature.isToken
+                ? 0
+                : manaValueOf(creature.name),
+            }
+          : outcome.state,
+      sacrificed: creature.name,
+    })),
   );
 }
 
@@ -486,6 +499,11 @@ function resolveSpell(
       return makePile(state);
     case 'Culling the Weak':
       return noChoice(addMana(state, 'black', 4));
+    case 'Sacrifice':
+      return noChoice({
+        ...addMana(state, 'black', state.manaValueSacrificed),
+        manaValueSacrificed: 0,
+      });
     case 'Dark Ritual':
       return noChoice(addMana(state, 'black', 3));
     case 'Cabal Ritual':

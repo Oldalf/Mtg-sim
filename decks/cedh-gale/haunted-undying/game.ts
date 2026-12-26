@@ -61,7 +61,7 @@ import {
   MUDDLE_THE_MIXTURE,
   PHYREXIAN_ALTAR,
   SPRINGLEAF_DRUM,
-  STEP_THROUGH,
+  WIZARDCYCLING_CARDS,
   TIMETWISTER,
 } from './cards';
 import { opponentsEndStepCandidates, ourEndStepCandidates } from './flash';
@@ -309,6 +309,7 @@ export class GaleHauntedUndyingGame
   // ================================================================ Griselbrand (griselbrand.ts)
   /** Entomb and Reanimate are cast for Griselbrand, not for another creature. */
   isReanimatingGriselbrand = false;
+  isSacrificingGriselbrand = false;
 
   canPayForTheOracleWin(): boolean {
     const oracle = this.oracleInHand();
@@ -415,6 +416,7 @@ export class GaleHauntedUndyingGame
   }
 
   override creatureToSacrificeForSpell(spell: CardDef): Permanent | null {
+    if (this.isSacrificingGriselbrand) return this.findPermanent(GRISELBRAND);
     const scholar = this.scholarLoop !== 'none' && this.findPermanent(SCHOLAR);
     return scholar || super.creatureToSacrificeForSpell(spell);
   }
@@ -552,7 +554,7 @@ export class GaleHauntedUndyingGame
     const isHarmful =
       LIBRARY_EXILERS.includes(card.name) ||
       card.name === MUDDLE_THE_MIXTURE ||
-      card.name === STEP_THROUGH ||
+      WIZARDCYCLING_CARDS.includes(card.name) ||
       (card.name === TIMETWISTER && !this.isHandWorthShufflingAway(2));
     return isHarmful ? 0 : super.galeRecastValue(card);
   }

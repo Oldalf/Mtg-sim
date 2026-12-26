@@ -17721,5 +17721,23 @@
   "layout": "normal",
   "oracle_id": "6dfb50d7-359b-4644-90e3-7ecdacee7c12",
   "scryfall_id": "01acc50b-856d-442d-9880-1a892b40643b"
+ },
+ "Vedalken Aethermage": {
+  "name": "Vedalken Aethermage",
+  "full_name": "Vedalken Aethermage",
+  "mana_cost": "{1}{U}",
+  "type_line": "Creature — Vedalken Wizard",
+  "oracle": "Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, return target Sliver to its owner's hand.\nWizardcycling {3} ({3}, Discard this card: Search your library for a Wizard card, reveal it, put it into your hand, then shuffle.)",
+  "power": "1",
+  "toughness": "2",
+  "keywords": [
+   "Wizardcycling",
+   "Typecycling",
+   "Flash",
+   "Cycling"
+  ],
+  "layout": "normal",
+  "oracle_id": "271b37b6-b60b-4687-bd82-ecacf3b66cb3",
+  "scryfall_id": "496eb37d-5c8f-4dd7-a0a7-3ed1bd2210d6"
  }
 }

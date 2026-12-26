@@ -37,6 +37,7 @@ const TUTOR_VALUES: Record<string, number> = {
   'Wishclaw Talisman': 90,
   "Lim-Dûl's Vault": 88,
   'Step Through': 89,
+  'Vedalken Aethermage': 87,
   'Beseech the Mirror': 87,
   'Solve the Equation': 85,
   'Shred Memory': 84,

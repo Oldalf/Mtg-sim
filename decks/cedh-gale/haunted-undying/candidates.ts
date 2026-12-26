@@ -22,7 +22,7 @@ import {
   HAUNTED_ONE,
   LIM_DULS_VAULT,
   SCHOLAR_LOOP_CARDS,
-  STEP_THROUGH,
+  WIZARDCYCLING_CARDS,
   TIMETWISTER,
   TRANSMUTE_CARDS,
   WISHCLAW_TALISMAN,
@@ -67,7 +67,7 @@ export const HOLD: ReadonlySet<string> = new Set([
   ...OWN_TUTORS,
   WISHCLAW_TALISMAN,
   ...TRANSMUTE_CARDS,
-  STEP_THROUGH,
+  ...WIZARDCYCLING_CARDS,
   TIMETWISTER,
   ...SCHOLAR_LOOP_CARDS,
   GRISELBRAND,
@@ -194,7 +194,7 @@ function tutors(game: GaleHauntedUndyingGame): Candidate[] {
   return candidates;
 }
 
-/** Transmute (a card of the same mana value: Oracle, Tainted Pact, Demonic Tutor) and Step Through's wizardcycling
+/** Transmute (a card of the same mana value: Oracle, Tainted Pact, Demonic Tutor) and the wizardcycling cards
  *  (Oracle, Spellseeker). */
 function discardedTutors(
   game: GaleHauntedUndyingGame,
@@ -208,7 +208,7 @@ function discardedTutors(
       isInstantOrSorcery: false,
       action: () => game.transmute(card),
     });
-  for (const card of cardsInHand(game, [STEP_THROUGH]))
+  for (const card of cardsInHand(game, WIZARDCYCLING_CARDS))
     candidates.push({
       score,
       cost: wizardcyclingCost(card)!,

@@ -192,6 +192,7 @@ function lineStateOf(
     graveyardSizeAtStart: game.graveyard.length,
     instantOrSorceryCostChange: costChangeOf(game, 'Saw in Half'),
     otherSpellCostChange: costChangeOf(game, 'Spellseeker'),
+    manaValueSacrificed: 0,
     isCastingOnlyFromHand: game.mayFaceStax && isCastingOnlyFromHand(game),
     isLibraryExiled: game.library.length === 0,
     topOfLibrary: null,

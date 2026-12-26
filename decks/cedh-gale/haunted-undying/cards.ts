@@ -23,6 +23,8 @@ export const TRANSMUTE_CARDS = [
   'Dizzy Spell',
 ];
 export const STEP_THROUGH = 'Step Through';
+/** Discarded for their wizardcycling: they find Oracle or Spellseeker. */
+export const WIZARDCYCLING_CARDS = [STEP_THROUGH, 'Vedalken Aethermage'];
 export const LIM_DULS_VAULT = "Lim-Dûl's Vault";
 export const TIMETWISTER = 'Timetwister';
 
@@ -48,7 +50,7 @@ C.registerKnown([
   BESEECH_THE_MIRROR,
   WISHCLAW_TALISMAN,
   ...TRANSMUTE_CARDS,
-  STEP_THROUGH,
+  ...WIZARDCYCLING_CARDS,
   LIM_DULS_VAULT,
   TIMETWISTER,
   ...SCHOLAR_LOOP_CARDS,

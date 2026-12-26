@@ -409,6 +409,26 @@ function runGriselbrandTests(check: Check): void {
     low.isOnBattlefield('Griselbrand'),
     false,
   );
+  const withSacrifice = griselbrandGame(40);
+  withSacrifice.hand.push(C.get('Sacrifice'));
+  // (three lands: two bring him back, one casts Sacrifice)
+  withSacrifice.battlefield = withSacrifice.battlefield.slice(0, 3);
+  playTurn(withSacrifice);
+  check(
+    'with Sacrifice in hand he draws, then pays for the cards',
+    withSacrifice.isOnBattlefield('Griselbrand'),
+    false,
+  );
+  const aethermage = board(
+    ['Vedalken Aethermage', 'Demonic Consultation'],
+    ['Ancient Tomb', 'Underground Sea', 'Underground Sea'],
+  );
+  playTurn(aethermage);
+  check(
+    'Vedalken Aethermage is wizardcycled for Oracle',
+    aethermage.hasOracle(),
+    true,
+  );
   const withZone = griselbrandGame(40);
   withZone.battlefield.pop();
   withZone.enter(C.get('Emergence Zone'), 'hand');

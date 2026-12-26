@@ -167,3 +167,20 @@ Win rate, 2,000 games per list and pod, eco (pod A: bluefarm, etali, brigid; pod
 - The lists from `structure-haunted` on were run after two fixes: the AI keeps its bounce spells and Toxic Deluge as answers, and casts Betrayal from hand only without a win in hand and with enough to take. The rows above them were not rerun.
 - The simulator undervalues the flash enablers: it looks for no win on an opponent's turn.
 - Not tried: Urza's Saga (7 of the lists Pontus sent; not in the simulator) and Lion's Eye Diamond (6; the AI has no play for it here).
+
+## One-card swaps (2026-12-26)
+Pontus: Sacrifice, another wizardcycling card, the cost reducers of the bracket 4 deck, and are the transmute-only cards worth it? One card in the same slot of `decklist.txt`, same seeds, 2,000 games per pod (A: bluefarm, etali, brigid; B: brigid, kefka, sisay), eco. The last column is the change over both pods with its noise.
+
+| Swap | Pod A | Pod B | Change |
+|---|---|---|---|
+| `decklist.txt` | 41.5% | 35.4% | |
+| Diabolic Intent for Dizzy Spell | 41.5% | 35.6% | +0.1 ± 0.6 |
+| Vedalken Aethermage for Dizzy Spell | 41.5% | 35.5% | +0.1 ± 0.5 |
+| Geist of Saint Thalia for Dizzy Spell | 40.8% | 35.0% | -0.6 ± 0.5 |
+| Sacrifice for Dizzy Spell | 40.2% | 35.2% | -0.7 ± 0.6 |
+| Mind Stone for Dizzy Spell | 40.6% | 34.6% | -0.8 ± 0.6 |
+| Nightscape Familiar for Dizzy Spell | 40.4% | 34.8% | -0.9 ± 0.5 |
+| Geist of Saint Thalia for Shred Memory | 40.6% | 35.0% | -0.6 ± 0.6 |
+
+- A card that finds a piece of the win beats ramp and cost reduction here. Diabolic Intent and Vedalken Aethermage are as good as Dizzy Spell.
+- For the test the line search learned Sacrifice, the AI sacrifices Griselbrand for mana once he has drawn, and it wizardcycles Vedalken Aethermage.
