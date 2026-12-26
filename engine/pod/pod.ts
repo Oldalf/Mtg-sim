@@ -73,7 +73,10 @@ export function seatPlayers(
     const mayFaceStax = table.games.some((game) => game.mayFaceStax);
     for (const game of table.games) game.mayFaceStax = mayFaceStax;
   }
-  for (const game of table.games) game.setup();
+  for (const [player, game] of table.games.entries()) {
+    game.isStartingPlayer = player === table.turnOrder[0];
+    game.setup();
+  }
   table.logOpeningHands();
   return table;
 }

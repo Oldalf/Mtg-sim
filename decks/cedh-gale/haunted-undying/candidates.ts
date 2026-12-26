@@ -6,12 +6,10 @@ import {
   wizardcyclingCost,
 } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
-import { COMMANDER_SCORE } from '../shared/candidates';
 import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
 import { BASE_HOLD, DRAW_SPELLS, GALE, TUTORS } from '../shared/cards';
 import {
   BESEECH_THE_MIRROR,
-  HAUNTED_ONE,
   LIM_DULS_VAULT,
   SCHOLAR_LOOP_CARDS,
   STEP_THROUGH,
@@ -23,7 +21,6 @@ import type { GaleHauntedUndyingGame } from './game';
 import { oracleLineCandidates } from './oracle-lines';
 import { scholarLoopCandidates } from './scholar-loop';
 
-export const BACKGROUND_SCORE = COMMANDER_SCORE - 5;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 84;
 const SPARE_TUTOR_SCORE = 34;
 /** Above the tutors: a draw spell takes the card we know is on top. */
@@ -65,24 +62,9 @@ export function ownCandidates(game: GaleHauntedUndyingGame): Candidate[] {
     ...oracleLineCandidates(game),
     ...scholarLoopCandidates(game),
     ...snapOnOracle(game),
-    ...hauntedOne(game),
     ...(knowsTopCard
       ? drawKnownCard(game)
       : [...tutors(game), ...timetwister(game)]),
-  ];
-}
-
-/** Haunted One once Gale is out (the shared candidates cast Gale). */
-function hauntedOne(game: GaleHauntedUndyingGame): Candidate[] {
-  const background = game.command.find((card) => card.name === HAUNTED_ONE);
-  if (!background || !game.isGaleOut()) return [];
-  return [
-    {
-      score: BACKGROUND_SCORE,
-      cost: game.commanderCost(background, game.effectiveCost(background)),
-      isInstantOrSorcery: false,
-      action: () => game.castPermanent(background, true),
-    },
   ];
 }
 

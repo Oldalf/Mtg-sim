@@ -17663,5 +17663,50 @@
   "layout": "normal",
   "oracle_id": "068b3692-411b-44d4-a7e9-005262760cfc",
   "scryfall_id": "652bd781-1a48-42c1-9aff-f9050a9285d6"
+ },
+ "Clearwater Pathway": {
+  "name": "Clearwater Pathway",
+  "full_name": "Clearwater Pathway // Murkwater Pathway",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}: Add {U}.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "modal_dfc",
+  "oracle_id": "144119bc-7fd1-45c5-9e29-f742e7c255ac",
+  "scryfall_id": "b4b99ebb-0d54-4fe5-a495-979aaa564aa8",
+  "back": {
+   "name": "Murkwater Pathway",
+   "mana_cost": "",
+   "type_line": "Land",
+   "oracle": "{T}: Add {B}."
+  }
+ },
+ "Prismatic Vista": {
+  "name": "Prismatic Vista",
+  "full_name": "Prismatic Vista",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "{T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield, then shuffle.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "032b8a0d-491a-4a12-ab9f-689010054d5b",
+  "scryfall_id": "e37da81e-be12-45a2-9128-376f1ad7b3e8"
+ },
+ "Multiversal Passage": {
+  "name": "Multiversal Passage",
+  "full_name": "Multiversal Passage",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle": "As this land enters, choose a basic land type. Then you may pay 2 life. If you don't, it enters tapped.\nThis land is the chosen type.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "17770eeb-ecbf-4510-af2d-acececfbe146",
+  "scryfall_id": "f5fb426a-5618-4dd4-9c51-0cc847be8c1d"
  }
 }

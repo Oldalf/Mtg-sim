@@ -12,7 +12,7 @@ import {
   THASSAS_ORACLE,
 } from '../../../engine/game/oracle-combo-deck';
 import { firstMin } from '../../../engine/util/lists';
-import { BESEECH_THE_MIRROR, CREATURE_TAPPERS, HAUNTED_ONE } from './cards';
+import { BESEECH_THE_MIRROR, CREATURE_TAPPERS } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
 
 /** Pays for several spells at once and keeps the mana in the pool: one after the other, the first could take the
@@ -70,7 +70,6 @@ function winsWithACounterspellPaidFor(
 function bargainFodder(game: GaleHauntedUndyingGame): Permanent | null {
   const fodder = game.battlefield.filter(
     (permanent) =>
-      permanent.card.name !== HAUNTED_ONE &&
       permanent.land === null &&
       (permanent.token ||
         permanent.card.types.has('artifact') ||

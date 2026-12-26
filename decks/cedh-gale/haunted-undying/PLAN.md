@@ -116,3 +116,27 @@ Mana to win with Spellseeker in hand and Gale out, the cheapest the search found
 | Entomb | 8 | 4 |
 
 The Scholar loop needs no background, and Spellseeker finds each of Entomb, Persist and Sacrifice.
+
+## The land base (2026-12-26)
+Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. The deck's code no longer plays Haunted One, so `decklist.txt` needs Scion of Halaster to have a background. `lists/proposed.txt` waits for his yes.
+
+Rules added first: Gemstone Caverns starts on the battlefield for a player who doesn't go first; Sink into Stupor and Sea Gate Restoration may enter untapped for 3 life; Clearwater Pathway, Prismatic Vista, Multiversal Passage.
+
+What 4,000 logged games said about the 32 lands:
+- About a third of the turn-1 lands enter tapped. On turns 1 and 2: Drowned Catacomb 96%, Choked Estuary 88%, Sunken Hollow 50%, Undercity Sewers always (but it is fetched, and surveils).
+- With three lands out after turn 3 the deck wins 41 / 34%, with two 35 / 29%, with one 15 / 16%. Lost games that end with both pieces in hand mostly lack mana, seldom a colour. Few lands are left over in hand.
+
+2,000 games per pod, same seeds, all with Scion (noise about 2):
+
+| Lands | Pod A | Pod B |
+|---|---|---|
+| Today's 32 | 42.4% | 37.1% |
+| Clearwater Pathway, Forbidden Orchard for Holdout Settlement, Survivors' Encampment | 41.9% | 37.3% |
+| also Multiversal Passage, Prismatic Vista, Cavern of Souls for Choked Estuary, Drowned Catacomb, Sunken Hollow | 43.2% | 37.9% |
+| the same, 34 lands (Shipwreck Marsh, Urborg for Energy Tap, Springleaf Drum) | 43.4% | 37.1% |
+| the same, 30 lands (Misdirection, Thought Vessel for Pathway, Orchard) | 42.1% | 36.5% |
+| the 32, and Sink into Stupor for Cyclonic Rift: `lists/proposed.txt` | 43.3% | 37.9% |
+
+The first and the last again, more games (6,000 in pod A, 4,000 in pod B, noise about 1.3 and 1.5): 41.8 / 35.8% against **43.5 / 37.2%**. A small gain, in both pods.
+
+Limits: Forbidden Orchard's Spirit tokens for an opponent are not modelled; the lands were not tested one by one (too small to measure).

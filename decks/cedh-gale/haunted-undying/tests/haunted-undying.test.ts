@@ -4,7 +4,6 @@ import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE } from '../../shared/cards';
 import { GALE_CONFIG } from '../../shared/config';
-import { HAUNTED_ONE } from '../cards';
 import { GaleHauntedUndyingGame } from '../game';
 
 const LINE_LIBRARY = [
@@ -13,11 +12,9 @@ const LINE_LIBRARY = [
   'Demonic Tutor',
   'Culling the Weak',
   'Dark Ritual',
-  'Saw in Half',
   'Entomb',
   'Reanimate',
   'Diabolic Intent',
-  'Unearth',
 ];
 
 function board(hand: string[], battlefield: string[]): GaleHauntedUndyingGame {
@@ -71,46 +68,6 @@ export function runHauntedUndyingTests(): boolean {
     'and not for two',
     playTurn(board(['Dark Ritual', 'Demonic Tutor'], [GALE, ...seas(2)])),
     false,
-  );
-  check(
-    'Spellseeker alone wins for five mana with Springleaf Drum tapping Gale',
-    playTurn(
-      board(
-        ['Spellseeker'],
-        [GALE, HAUNTED_ONE, 'Springleaf Drum', ...seas(5)],
-      ),
-    ),
-    true,
-  );
-  check(
-    "Survivors' Encampment taps Gale as well",
-    playTurn(
-      board(
-        ['Spellseeker'],
-        [GALE, HAUNTED_ONE, "Survivors' Encampment", ...seas(5)],
-      ),
-    ),
-    true,
-  );
-  check(
-    'Spellseeker alone wins for six mana when Gale attacks',
-    playTurn(board(['Spellseeker'], [GALE, HAUNTED_ONE, ...seas(6)])),
-    true,
-  );
-  check(
-    'without Haunted One it does not',
-    playTurn(board(['Spellseeker'], [GALE, ...seas(6)])),
-    false,
-  );
-  const energyTap = board(['Energy Tap'], [GALE, HAUNTED_ONE, sea]);
-  energyTap.castInstantOrSorcery(energyTap.hand[0]);
-  check(
-    'Energy Tap on Gale: three mana and undying',
-    [
-      energyTap.pool.C,
-      energyTap.hasOwnKeyword(energyTap.findPermanent(GALE)!, 'undying'),
-    ],
-    [3, true],
   );
   const manaFromDarkPetition = (graveyard: string[]) => {
     const game = board(['Dark Petition'], [GALE, ...seas(5)]);
@@ -226,7 +183,7 @@ function runPlayTests(check: Check): void {
 
   const onePieceShort = board(
     ['Wishclaw Talisman', 'Demonic Consultation'],
-    [GALE, HAUNTED_ONE, sea, sea, sea],
+    [GALE, 'Scion of Halaster', sea, sea, sea],
   );
   onePieceShort.library.reverse(); // (other line cards come first in it)
   playTurn(onePieceShort);

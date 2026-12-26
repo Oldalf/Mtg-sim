@@ -52,6 +52,7 @@ import { runCedhSpellTests } from '../engine/card-rules/cedh-spells.test';
 import { runCedhMeasureTests } from '../engine/game/cedh-measures.test';
 import { runSearchManaTests } from '../engine/game/search-mana.test';
 import { runBlinkAnswerTests } from '../engine/pod/pod-blink-answer.test';
+import { runGemstoneCavernsTests } from '../engine/pod/pod-gemstone-caverns.test';
 import { runAnswerCardTests } from '../engine/pod/pod-answer-cards.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
@@ -120,6 +121,7 @@ export async function runPodCommand(
     const areStaxPiecesRight = runStaxTests(decks);
     const areLibraryDigsRight = runLibraryDigTests(decks);
     const areBlinkAnswersRight = runBlinkAnswerTests(decks);
+    const isGemstoneCavernsRight = runGemstoneCavernsTests(decks);
     const areAnswerCardsRight = runAnswerCardTests(decks);
     const isEdgarRemovalRight = runEdgarRemovalTests(decks);
     const isSearchManaRight = runSearchManaTests();
@@ -187,6 +189,7 @@ export async function runPodCommand(
         areStaxPiecesRight &&
         areLibraryDigsRight &&
         areBlinkAnswersRight &&
+        isGemstoneCavernsRight &&
         areAnswerCardsRight &&
         isEdgarRemovalRight &&
         isSearchManaRight &&

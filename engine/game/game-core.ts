@@ -231,6 +231,7 @@ import {
   landEnterTrigger,
   needsManaThisTurn,
   playBestLand,
+  putOpeningHandGemstoneCavernsOntoBattlefield,
 } from './land-play';
 import {
   developTurn,
@@ -3558,6 +3559,9 @@ export abstract class GameCore<S = unknown> {
     return false;
   }
 
+  /** Do we take the first turn of the game? The pod says so for each player; a goldfish game always starts. */
+  isStartingPlayer = true;
+
   /** Before the first turn: the opening hand and mulligans. */
   setup(): void {
     this.isEnergybendingActive = false;
@@ -3566,6 +3570,7 @@ export abstract class GameCore<S = unknown> {
     this.mulligan();
     this.say('opening hand', formatList(this.hand.map((card) => card.name)));
     putOpeningHandLeylineOntoBattlefield(this);
+    putOpeningHandGemstoneCavernsOntoBattlefield(this);
   }
 
   /** One full turn of ours. Returns true when the game ended in it (a win, or we lost). A pod plays the decks' turns in seat order. */

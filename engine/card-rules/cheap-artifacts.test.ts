@@ -122,6 +122,43 @@ export function runCheapArtifactAndLandTests(
     );
   }
   {
+    // (no lands yet, a black card in hand: black is the colour we need)
+    const landsAfterPlaying = (landName: string) => {
+      const game = putBlueAndBlackGame(allDecks);
+      const lifeBefore = game.myLife;
+      game.battlefield = [];
+      game.paysLifeForUntappedLand = () => true;
+      game.library = ['Watery Grave', 'Swamp', 'Island'].map(C.get);
+      game.hand = [landName, 'Dark Ritual'].map(C.get);
+      playLandCard(game, game.hand[0], 'hand');
+      const [land] = game.landsOnBattlefield();
+      return [
+        land.card.name,
+        game.manaSourceKind(land),
+        land.tapped,
+        lifeBefore - game.myLife,
+      ];
+    };
+    check(
+      'Clearwater Pathway: its black face; Multiversal Passage: a Swamp for 2 life; Prismatic Vista: a basic',
+      [
+        landsAfterPlaying('Clearwater Pathway'),
+        landsAfterPlaying('Multiversal Passage'),
+        landsAfterPlaying('Prismatic Vista'),
+      ],
+      [
+        ['Clearwater Pathway', 'B', false, 0],
+        ['Multiversal Passage', 'B', false, 2],
+        ['Swamp', 'B', false, 1],
+      ],
+    );
+    check(
+      'Sink into Stupor as a land: untapped for 3 life',
+      landsAfterPlaying('Sink into Stupor'),
+      ['Sink into Stupor', 'U', false, 3],
+    );
+  }
+  {
     const game = putBlueAndBlackGame(allDecks);
     putOnBattlefield(game, 'Springleaf Drum');
     const withoutCreature = game.canPay(Cost.parse('{U}'));

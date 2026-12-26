@@ -1,4 +1,4 @@
-/** The undying deck's mulligan: the shared one, with a way to find or make the win required in a seven or a six. */
+/** This deck's mulligan: the shared one, with a way to find or make the win required in a seven or a six. */
 import { MulliganRule } from '../../../engine/game/mulligan';
 import { GALE_MULLIGAN } from '../shared/mulligan';
 

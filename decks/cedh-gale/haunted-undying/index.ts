@@ -1,4 +1,4 @@
-/** Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). See ./game.ts. */
+/** Gale + Scion of Halaster, Oracle and the Scholar of the Ages loop (cEDH, pod-only). See ./game.ts. */
 import * as path from 'path';
 import { ROOT } from '../../../engine/cards/cards';
 import { GALE_CONFIG, GALE_SETTING_DESCRIPTIONS } from '../shared/config';

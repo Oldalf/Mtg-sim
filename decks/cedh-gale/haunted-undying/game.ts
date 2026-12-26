@@ -1,9 +1,9 @@
 /**
- * Gale + Haunted One, undying Spellseeker lines (primer: ./primer.md). The winning lines are found by the shared
- * search (../shared/line-search.ts): this deck gives it more to work with (undying, ways to tap Gale, sacrifice
- * spells), and holds those cards for it. Otherwise it plays like the other cEDH Gale decks (../shared/game.ts), with
- * Haunted One as the background, its own plays (candidates.ts), more ways to pay for the win (oracle-lines.ts) and
- * its own card values (card-values.ts).
+ * Gale + Scion of Halaster, Thassa's Oracle with the Scholar of the Ages loop as the second win (primer:
+ * ./primer.md; the folder keeps its first name). The Oracle lines are found by the shared search
+ * (../shared/line-search.ts), the loop is in scholar-loop.ts. Otherwise it plays like the other cEDH Gale decks
+ * (../shared/game.ts), with its own plays (candidates.ts), more ways to pay for the win (oracle-lines.ts) and its own
+ * card values (card-values.ts).
  */
 import './cards';
 import { devotionToBlue } from '../../../engine/card-rules/library-combo';
@@ -28,15 +28,9 @@ import { BASE_VALUE, DEMONIC_TUTOR, TUTORS } from '../shared/cards';
 import { CedhGaleGame } from '../shared/game';
 import { cardThatMakesALine } from '../shared/line-player';
 import { COMMANDER_SCORE } from '../shared/candidates';
-import {
-  BACKGROUND_SCORE,
-  HOLD,
-  HOLD_WITH_KNOWN_TOP_CARD,
-  ownCandidates,
-} from './candidates';
+import { HOLD, HOLD_WITH_KNOWN_TOP_CARD, ownCandidates } from './candidates';
 import { comboCardValue, ROCK_VALUES } from './card-values';
 import {
-  HAUNTED_ONE,
   MUDDLE_THE_MIXTURE,
   SPRINGLEAF_DRUM,
   STEP_THROUGH,
@@ -76,7 +70,6 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
   override readonly values: Record<string, number> = {
     ...BASE_VALUE,
     ...ROCK_VALUES,
-    [HAUNTED_ONE]: 50,
     [SPRINGLEAF_DRUM]: 68,
   };
 
@@ -115,10 +108,7 @@ export class GaleHauntedUndyingGame extends CedhGaleGame {
   override ritualCandidates(candidates: Candidate[]): Candidate[] {
     return super.ritualCandidates(
       candidates.filter(
-        (candidate) =>
-          !candidate.rock &&
-          candidate.score !== COMMANDER_SCORE &&
-          candidate.score !== BACKGROUND_SCORE,
+        (candidate) => !candidate.rock && candidate.score !== COMMANDER_SCORE,
       ),
     );
   }

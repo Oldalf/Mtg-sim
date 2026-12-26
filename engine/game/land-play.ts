@@ -26,13 +26,32 @@ export function landEnterTrigger(
   if (land.land?.scry && !isGone) game.scry(1);
   if (land.land?.surveil && !isGone) game.scry(1, true);
   if (land.land?.etb === 'shock' && !land.tapped && !isGone) {
-    game.loseLife(SHOCK_LAND_LIFE);
-    game.say(
-      `  ${land.card.name}: pay ${SHOCK_LAND_LIFE} life, it enters untapped`,
-    );
+    const lifePaid = land.land.lifeToEnterUntapped ?? SHOCK_LAND_LIFE;
+    game.loseLife(lifePaid);
+    game.say(`  ${land.card.name}: pay ${lifePaid} life, it enters untapped`);
   }
   if (startsYourEngines(land.card) && !isGone) startYourEngines(game);
 }
+
+/** Gemstone Caverns in the opening hand of a player who doesn't go first: it starts on the battlefield with a luck
+ *  counter (any colour instead of {C}), and the least valued other card in hand is exiled. */
+export function putOpeningHandGemstoneCavernsOntoBattlefield(
+  game: GameCore,
+): void {
+  if (game.isStartingPlayer) return;
+  const caverns = game.hand.find((card) => card.name === GEMSTONE_CAVERNS);
+  if (!caverns || game.hand.length < 2) return;
+  game.takeCard(caverns, 'hand');
+  const permanent = new Permanent(caverns, LUCKY_GEMSTONE_CAVERNS);
+  permanent.sick = false;
+  game.putOntoBattlefield(permanent);
+  const exiled = game.cardToBottomOfOpeningHand();
+  game.moveCard(exiled, 'hand', 'exile');
+  game.say('Gemstone Caverns starts on the battlefield, exiling', exiled);
+}
+
+const GEMSTONE_CAVERNS = 'Gemstone Caverns';
+const LUCKY_GEMSTONE_CAVERNS: LandInfo = { mana: 'A' };
 
 /** The life a shock land (Stomping Ground) takes to enter untapped. */
 const SHOCK_LAND_LIFE = 2;
@@ -160,6 +179,7 @@ export function playLandCard(
   for (const permanent of game.battlefield.slice())
     rulesOf(permanent.card)?.onWePlayAnotherLand?.(game, permanent);
   const landInfo = { ...landInfoOf(land) };
+  if (landInfo.oneColourOf) chooseColourOfLand(game, landInfo);
   if (landInfo.special === 'wilds') {
     crackEvolvingWilds(game, land, landInfo);
     return;
@@ -380,6 +400,13 @@ function crackEvolvingWilds(
   game.sayEvent('land', 'play Evolving Wilds -> crack for', basic ?? 'None');
 }
 
+/** The land makes only the colour we need most (a Pathway's face, Multiversal Passage's basic land type). */
+function chooseColourOfLand(game: GameCore, landInfo: LandInfo): void {
+  const colours = landInfo.oneColourOf!;
+  const colourNeeded = colourNeededFromNewLand(game);
+  landInfo.mana = colours.includes(colourNeeded) ? colourNeeded : colours[0];
+}
+
 /** A fetch land: pay 1 life, sacrifice it, and put a land card with one of its basic land types onto the
  *  battlefield untapped (the deck picks: chooseLandToFetch). Cracked as it is played. */
 function crackFetchLand(
@@ -396,6 +423,7 @@ function crackFetchLand(
   const landTypes = fetchInfo.fetches ?? [];
   const hasType = (card: CardDef) =>
     card.land !== null &&
+    (card.land.basic || !fetchInfo.fetchesOnlyBasics) &&
     landTypes.some(
       (landType) =>
         (card.land as unknown as Record<string, boolean>)[landType] === true,

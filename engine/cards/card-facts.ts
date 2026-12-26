@@ -40,6 +40,12 @@ export interface LandInfo {
   colourIf?: string[];
   /** What it taps for without that: C (Tainted Wood), or the colour of its first ability (Gloomlake Verge: U). */
   manaWithoutCondition?: string;
+  /** The life it takes to enter untapped (etb: shock), when not 2 (the modal double-faced lands: 3). */
+  lifeToEnterUntapped?: number;
+  /** It makes only one of these colours, chosen as it enters ("UB": a Pathway's two faces). */
+  oneColourOf?: string;
+  /** Its search finds only basic lands (Prismatic Vista). */
+  fetchesOnlyBasics?: boolean;
   /** "When this land enters, scry 1." */
   scry?: boolean;
   /** "When this land enters, surveil 1." (Undercity Sewers) */
@@ -129,6 +135,7 @@ export const LANDS: Record<string, LandInfo> = {
     cycling: 3,
   },
   'Field of the Dead': { mana: 'C', etb: 'tapped' },
+  // (from the opening hand of a player who goes later: any colour, engine/game/land-play.ts)
   'Gemstone Caverns': { mana: 'C' },
   'Horizon of Progress': { mana: 'A', pain: 'WUBRG' }, // one mana of any type a land you control could produce, 1 life
   "Minamo, School at Water's Edge": { mana: 'U' },
@@ -148,6 +155,16 @@ export const LANDS: Record<string, LandInfo> = {
   'Verdant Catacombs': fetchLand('swamp', 'forest'),
   'Arid Mesa': fetchLand('mountain', 'plains'),
   'Misty Rainforest': fetchLand('forest', 'island'),
+  'Prismatic Vista': {
+    mana: '',
+    special: 'fetch',
+    fetches: ['plains', 'island', 'swamp', 'mountain', 'forest'],
+    fetchesOnlyBasics: true,
+  },
+  // one of its two faces is played
+  'Clearwater Pathway': { mana: 'A', oneColourOf: 'UB' },
+  // the basic land type we choose, untapped for 2 life
+  'Multiversal Passage': { mana: 'A', etb: 'shock', oneColourOf: 'WUBRG' },
   // {T}: Add {C}{C}; it deals 2 damage to us (its rule, card-rules/mana-sources.ts)
   'Ancient Tomb': { mana: 'C2' },
   // {T}: Add {C}{C}; sacrificed when we play another land (its rule, card-rules/mana-sources.ts)
@@ -186,9 +203,8 @@ function fetchLand(firstType: string, secondType: string): LandInfo {
 /** Modal double-faced spells that may be played as a land instead. */
 export const MDFC_LAND_BACK: Record<string, LandInfo> = {
   'Waterlogged Teachings': { mana: 'A', etb: 'tapped' },
-  // (or untapped for 3 life: not modelled)
-  'Sink into Stupor': { mana: 'U', etb: 'tapped' },
-  'Sea Gate Restoration': { mana: 'U', etb: 'tapped' },
+  'Sink into Stupor': { mana: 'U', etb: 'shock', lifeToEnterUntapped: 3 },
+  'Sea Gate Restoration': { mana: 'U', etb: 'shock', lifeToEnterUntapped: 3 },
 };
 /** card name: [spell name, cost, effect key] */
 export const ADVENTURE: Record<string, [string, string, string]> = {
