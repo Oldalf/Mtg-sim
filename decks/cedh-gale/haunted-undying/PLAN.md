@@ -101,3 +101,6 @@ Looser: a seven with two mana sources and a plan is kept. Fast mana: a hand must
 - The package costs nothing, and seldom wins: it needs three cards and four mana, Oracle two cards and three mana.
 - Looking for it first is worse in pod B (36 games lost, 11 won, on the same seeds).
 - The others may answer the loop once, as Persist or Reanimate is cast. They have no graveyard hate in the simulator, which flatters the loop.
+
+## Another background (2026-12-26)
+Scion of Halaster for Haunted One, nothing else changed, 1,000 games per pod, same seeds: 45.2 / 36.1% (against 44.4 / 36.0%); with the Scholar cards too 44.5 / 36.3%. No measurable difference, so the background is a matter of taste. Passionate Archaeologist does nothing here: Gale casts from the graveyard, not from exile, and red without black loses Demonic Consultation, Tainted Pact and the black tutors.
