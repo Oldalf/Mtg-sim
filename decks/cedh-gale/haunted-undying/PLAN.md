@@ -1,6 +1,6 @@
 # gale-haunted-undying
 
-Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). From HappyNap's "Gale, Undying" (`../lists/haunted-moxfield.txt`; Mana Crypt and Jeweled Lotus are banned now), rebuilt 2026-12-23. List: `decklist.txt`, primer: `primer.md`.
+Gale + Haunted One, undying Spellseeker lines (cEDH, pod-only). First from HappyNap's "Gale, Undying" (`../lists/haunted-moxfield.txt`; Mana Crypt and Jeweled Lotus are banned now), rebuilt 2026-12-23. List: `decklist.txt`, primer: `primer.md`.
 
 ## How it plays
 - The wins come from the shared line search (`../shared/line-search.ts`, played by `line-player.ts`), which all the Gale decks use. This deck adds undying, ways to tap Gale and sacrifice spells.
@@ -148,7 +148,7 @@ Win rate, 2,000 games per list and pod, eco (pod A: bluefarm, etali, brigid; pod
 
 | List | Pod A | Pod B |
 |---|---|---|
-| `decklist.txt` | 41.9% | 36.5% |
+| The main list before (the Scholar loop, 32 lands) | 41.9% | 36.5% |
 | `lists/proposed.txt` (Scion, 32 lands) | 43.3% | 37.9% |
 | Flash enablers and 28 lands (`lists/flash-haunted.txt` without the next row's cards) | 40.0% | 34.1% |
 | and Hullbreaker, Brain Freeze, Betrayal, Phyrexian Altar (`lists/flash-haunted.txt`) | 37.6% | 33.1% |
@@ -161,7 +161,7 @@ Win rate, 2,000 games per list and pod, eco (pod A: bluefarm, etali, brigid; pod
 | 30 lands (Tarnished Citadel, Prismatic Vista for Mindbreak Trap, Toxic Deluge) | 37.8% | 34.3% |
 | **Both, and Dizzy Spell for The One Ring (`lists/structure-tuned.txt`)** | 41.5% | 35.5% |
 
-- The tuned list is level with `decklist.txt`. Its wins are still Oracle: 2 of 433 were the Hullbreaker mill (pod A, 1,000 games).
+- `decklist.txt` is the tuned list since 2026-12-26 (Pontus). It is level with the list before it. Its wins are still Oracle: 2 of 433 were the Hullbreaker mill (pod A, 1,000 games).
 - Scion or Haunted One, and Griselbrand or Diabolic Intent: no measurable difference.
 - Griselbrand (`griselbrand.ts`): Entomb, Reanimate and a flash enabler in the end step before our turn came together in 2 or 3 of 1,000 games. In our own main phase he draws while 15 life stays.
 - The lists from `structure-haunted` on were run after two fixes: the AI keeps its bounce spells and Toxic Deluge as answers, and casts Betrayal from hand only without a win in hand and with enough to take. The rows above them were not rerun.
