@@ -4,9 +4,9 @@
  * lets Gale cast it, but only for a creature that is there already (his trigger resolves before Entomb does).
  * Entomb also finds Banishing Knack, for Gale to cast.
  */
-import { CardDef } from '../../../engine/cards/cards';
-import { Candidate } from '../../../engine/game/game-types';
-import { REANIMATE } from '../../../engine/game/oracle-combo-deck';
+import { CardDef } from '../../../../engine/cards/cards';
+import { Candidate } from '../../../../engine/game/game-types';
+import { REANIMATE } from '../../../../engine/game/oracle-combo-deck';
 import {
   ENTOMB,
   HULLBREAKER_HORROR,
@@ -14,7 +14,7 @@ import {
   VALLEY_FLOODCALLER,
 } from './cards';
 import { cardInHand } from './gale-casts';
-import type { GaleFloodcallerMillGame } from './game';
+import type { GameWithMillLoops } from './game-with-mill-loops';
 import { loopRocksAtHand } from './rock-rounds';
 
 /** Reanimate costs life equal to the creature's mana value (7); we keep some. */
@@ -22,23 +22,31 @@ const LEAST_LIFE_TO_REANIMATE = 13;
 const ROCKS_FOR_THE_LOOP = 2;
 /** With the tutors: the loop may go right after. */
 const REANIMATION_SCORE = 86;
+/** Persist costs a mana more and no life. */
+const PERSIST = 'Persist';
 
-export const isHullbreakerInGraveyard = (
-  game: GaleFloodcallerMillGame,
-): boolean => game.graveyard.some((card) => card.name === HULLBREAKER_HORROR);
+export const isHullbreakerInGraveyard = (game: GameWithMillLoops): boolean =>
+  game.graveyard.some((card) => card.name === HULLBREAKER_HORROR);
 
 export const canAffordTheLifeForHullbreaker = (
-  game: GaleFloodcallerMillGame,
-): boolean => game.myLife >= LEAST_LIFE_TO_REANIMATE;
+  game: GameWithMillLoops,
+): boolean =>
+  game.myLife >= LEAST_LIFE_TO_REANIMATE || !!cardInHand(game, PERSIST);
+
+/** The spell in hand that brings Hullbreaker Horror back: Reanimate while we have the life for it. */
+const reanimationSpellInHand = (game: GameWithMillLoops): CardDef | undefined =>
+  (game.myLife >= LEAST_LIFE_TO_REANIMATE
+    ? cardInHand(game, REANIMATE)
+    : undefined) ?? cardInHand(game, PERSIST);
 
 /** Do we want Hullbreaker Horror back now: the artifacts for its loop are there, and the life? */
-export const isHullbreakerWanted = (game: GaleFloodcallerMillGame): boolean =>
+export const isHullbreakerWanted = (game: GameWithMillLoops): boolean =>
   !game.isOnBattlefield(HULLBREAKER_HORROR) &&
   canAffordTheLifeForHullbreaker(game) &&
   loopRocksAtHand(game).length >= ROCKS_FOR_THE_LOOP;
 
 /** Gale can cast Banishing Knack from the graveyard next turn at the latest: a Floodcaller and a sorcery are there. */
-const isKnackWantedInGraveyard = (game: GaleFloodcallerMillGame): boolean =>
+const isKnackWantedInGraveyard = (game: GameWithMillLoops): boolean =>
   game.isGaleOut() &&
   game.isOnBattlefield(VALLEY_FLOODCALLER) &&
   game.hand.some((card) => card.isSorcery) &&
@@ -48,13 +56,13 @@ const isKnackWantedInGraveyard = (game: GaleFloodcallerMillGame): boolean =>
 
 /** What Entomb should put into our graveyard now, or null when it should wait. */
 export function entombTarget(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   library: CardDef[],
 ): CardDef | null {
   const find = (names: string[]) =>
     library.find((card) => names.includes(card.name)) ?? null;
   const isForHullbreaker =
-    !!cardInHand(game, REANIMATE) &&
+    !!reanimationSpellInHand(game) &&
     !isHullbreakerInGraveyard(game) &&
     isHullbreakerWanted(game);
   const hullbreaker = isForHullbreaker ? find([HULLBREAKER_HORROR]) : null;
@@ -63,7 +71,7 @@ export function entombTarget(
 }
 
 export function hullbreakerReanimationCandidates(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
 ): Candidate[] {
   const candidates: Candidate[] = [];
   const cast = (card: CardDef, action: () => boolean) =>
@@ -76,7 +84,7 @@ export function hullbreakerReanimationCandidates(
   const entomb = cardInHand(game, ENTOMB);
   if (entomb && entombTarget(game, game.library))
     cast(entomb, () => game.castInstantOrSorcery(entomb));
-  const reanimate = cardInHand(game, REANIMATE);
+  const reanimate = reanimationSpellInHand(game);
   if (reanimate && isHullbreakerInGraveyard(game) && isHullbreakerWanted(game))
     cast(reanimate, () => {
       game.isReanimatingHullbreaker = true;

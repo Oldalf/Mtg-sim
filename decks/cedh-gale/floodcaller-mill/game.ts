@@ -25,9 +25,10 @@ import {
 } from '../../../engine/game/oracle-combo-deck';
 import { GaleOracleAlgorithmGame, ORACLE_HOLD } from '../oracle-algorithm/game';
 import {
+  BETRAYAL_RECAST_VALUE,
   brainFreezeForBetrayalCandidates,
   isBetrayalWorthRecasting,
-} from './betrayal-recast';
+} from '../shared/mill-loops/betrayal-recast';
 import {
   ENTOMB,
   FLOODCALLER_PIECES,
@@ -51,10 +52,13 @@ import {
   hullbreakerReanimationCandidates,
   isHullbreakerInGraveyard,
   isHullbreakerWanted,
-} from './hullbreaker-reanimation';
-import { canLoopWinNow, millLoopCandidates } from './mill-loop';
+} from '../shared/mill-loops/hullbreaker-reanimation';
+import {
+  canLoopWinNow,
+  millLoopCandidates,
+} from '../shared/mill-loops/mill-loop';
 import { FLOODCALLER_MULLIGAN } from './mulligan';
-import { RockLoop } from './rock-rounds';
+import { RockLoop } from '../shared/mill-loops/rock-rounds';
 import {
   canFindOneOf,
   closerLoopPlan,
@@ -64,7 +68,6 @@ import {
   WinPlan,
 } from './win-plans';
 
-const RECAST_BETRAYAL = 95;
 const RECAST_FOR_HULLBREAKER = 92;
 /** Binned gladly: Gale casts it from there, or Reanimate brings it back. */
 const BETTER_IN_THE_GRAVEYARD_DISCARD_VALUE = 1;
@@ -381,7 +384,7 @@ export class GaleFloodcallerMillGame extends GaleOracleAlgorithmGame {
   override galeRecastValue(card: CardDef): number {
     if (FLOODCALLER_PIECES.includes(card.name)) return 0; // (the loop casts them: gale-casts.ts)
     if (card.name === MNEMONIC_BETRAYAL)
-      return isBetrayalWorthRecasting(this, card) ? RECAST_BETRAYAL : 0;
+      return isBetrayalWorthRecasting(this, card) ? BETRAYAL_RECAST_VALUE : 0;
     if (card.name === ENTOMB)
       return entombTarget(this, this.library) ? RECAST_FOR_HULLBREAKER : 0;
     if (card.name === REANIMATE)

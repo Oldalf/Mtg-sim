@@ -7,9 +7,19 @@ import {
 } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { THASSAS_ORACLE } from '../../../engine/game/oracle-combo-deck';
+import { MNEMONIC_BETRAYAL } from '../../../engine/card-rules/mnemonic-betrayal';
+import { BORNE_UPON_A_WIND } from '../../../engine/game/instant-speed';
+import { BRAIN_FREEZE } from '../../../engine/game/oracle-combo-deck';
+import { COMMANDER_SCORE } from '../shared/candidates';
 import { BASE_HOLD, DRAW_SPELLS, GALE, TUTORS } from '../shared/cards';
+import { brainFreezeForBetrayalCandidates } from '../shared/mill-loops/betrayal-recast';
+import { VALLEY_FLOODCALLER } from '../shared/mill-loops/cards';
+import { hullbreakerReanimationCandidates } from '../shared/mill-loops/hullbreaker-reanimation';
+import { millLoopCandidates } from '../shared/mill-loops/mill-loop';
 import {
   BESEECH_THE_MIRROR,
+  GRISELBRAND,
+  HAUNTED_ONE,
   LIM_DULS_VAULT,
   SCHOLAR_LOOP_CARDS,
   STEP_THROUGH,
@@ -18,9 +28,12 @@ import {
   WISHCLAW_TALISMAN,
 } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
+import { ourEndStepCandidates } from './flash';
+import { griselbrandCandidates } from './griselbrand';
 import { oracleLineCandidates } from './oracle-lines';
 import { scholarLoopCandidates } from './scholar-loop';
 
+export const BACKGROUND_SCORE = COMMANDER_SCORE - 5;
 const TUTOR_FOR_MISSING_PIECE_SCORE = 84;
 const SPARE_TUTOR_SCORE = 34;
 /** Above the tutors: a draw spell takes the card we know is on top. */
@@ -39,15 +52,29 @@ const OWN_TUTORS = [
   'Solve the Equation',
 ];
 
+/** Kept for an opponent's win or a threat: cast in our own turn they do nothing for us. */
+const ANSWERS_TO_HOLD = [
+  'Into the Flood Maw',
+  'Chain of Vapor',
+  'Toxic Deluge',
+  'Sink into Stupor',
+];
+
 /** Played by this file instead of the shared candidates. */
 export const HOLD: ReadonlySet<string> = new Set([
   ...BASE_HOLD,
+  ...ANSWERS_TO_HOLD,
   ...OWN_TUTORS,
   WISHCLAW_TALISMAN,
   ...TRANSMUTE_CARDS,
   STEP_THROUGH,
   TIMETWISTER,
   ...SCHOLAR_LOOP_CARDS,
+  GRISELBRAND,
+  BRAIN_FREEZE,
+  MNEMONIC_BETRAYAL,
+  BORNE_UPON_A_WIND,
+  VALLEY_FLOODCALLER,
 ]);
 /** While we know the top card: nothing that shuffles it away, and the draw spells are played by this file. */
 export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
@@ -57,14 +84,43 @@ export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
 ]);
 
 export function ownCandidates(game: GaleHauntedUndyingGame): Candidate[] {
+  if (game.isInOurEndStep) return ourEndStepCandidates(game);
   const knowsTopCard = game.knownTopCards > 0;
   return [
     ...oracleLineCandidates(game),
     ...scholarLoopCandidates(game),
+    ...millLoops(game),
+    ...griselbrandCandidates(game),
+    ...brainFreezeForBetrayalCandidates(game),
     ...snapOnOracle(game),
+    ...hauntedOne(game),
     ...(knowsTopCard
       ? drawKnownCard(game)
       : [...tutors(game), ...timetwister(game)]),
+  ];
+}
+
+/** Haunted One once Gale is out (the shared candidates cast Gale, and Scion of Halaster). */
+function hauntedOne(game: GaleHauntedUndyingGame): Candidate[] {
+  const background = game.command.find((card) => card.name === HAUNTED_ONE);
+  if (!background || !game.isGaleOut()) return [];
+  return [
+    {
+      score: BACKGROUND_SCORE,
+      cost: game.commanderCost(background, game.effectiveCost(background)),
+      isInstantOrSorcery: false,
+      action: () => game.castPermanent(background, true),
+    },
+  ];
+}
+
+/** The loop that mills the table, and the reanimation of Hullbreaker Horror while Brain Freeze is within reach. */
+function millLoops(game: GaleHauntedUndyingGame): Candidate[] {
+  return [
+    ...millLoopCandidates(game),
+    ...(game.isBrainFreezeWithinReach()
+      ? hullbreakerReanimationCandidates(game)
+      : []),
   ];
 }
 

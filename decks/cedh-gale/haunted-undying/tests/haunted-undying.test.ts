@@ -1,6 +1,10 @@
 /** Tests of the winning lines (npm run sim -- gale-haunted-undying --test): found by the search and played to the win. */
 import * as C from '../../../../engine/cards/cards';
 import { Permanent } from '../../../../engine/game/game-types';
+import {
+  playOpponentsEndStep,
+  playOurEndStep,
+} from '../../../../engine/game/instant-speed';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE } from '../../shared/cards';
 import { GALE_CONFIG } from '../../shared/config';
@@ -23,7 +27,12 @@ function board(hand: string[], battlefield: string[]): GaleHauntedUndyingGame {
     [GALE],
     [...library, ...new Array(30).fill('Mind Stone')],
     new Rng(1),
-    { ...GALE_CONFIG, line_search_positions: 20000 },
+    {
+      ...GALE_CONFIG,
+      line_search_positions: 20000,
+      opponents_end_step: true,
+      griselbrand_life_kept: 1,
+    },
   );
   game.startTurn();
   game.turn = 5;
@@ -100,6 +109,8 @@ export function runHauntedUndyingTests(): boolean {
   );
   runPlayTests(check);
   runScholarLoopTests(check);
+  runMillAndFlashTests(check);
+  runGriselbrandTests(check);
   return allPassed;
 }
 
@@ -285,6 +296,16 @@ function runScholarLoopTests(check: Check): void {
     playTurn(withoutOracle(start, [GALE, ...swamps(4)])),
     true,
   );
+  check(
+    'Phyrexian Altar and Dark Ritual do it without a sacrifice spell',
+    playTurn(
+      withoutOracle(
+        ['Entomb', 'Persist', 'Dark Ritual'],
+        ['Phyrexian Altar', ...swamps(4)],
+      ),
+    ),
+    true,
+  );
   const lowOnLife = withoutOracle(
     ['Entomb', 'Reanimate', 'Sacrifice'],
     swamps(4),
@@ -306,5 +327,104 @@ function runScholarLoopTests(check: Check): void {
     'a tutor takes the last piece of the loop',
     twoPieces.hand.map((card) => card.name),
     ['Entomb', 'Persist', 'Sacrifice'],
+  );
+}
+
+/** Hullbreaker Horror with two artifacts and Brain Freeze, and the flash enablers. */
+function runMillAndFlashTests(check: Check): void {
+  const seas = (count: number) =>
+    new Array<string>(count).fill('Underground Sea');
+  const withoutOracle = (hand: string[], battlefield: string[]) => {
+    const game = board(hand, battlefield);
+    game.library = [
+      'Hullbreaker Horror',
+      ...new Array<string>(40).fill('Mind Stone'),
+    ].map(C.get);
+    return game;
+  };
+  const mill = withoutOracle(
+    ['Entomb', 'Persist', 'Brain Freeze', 'Ponder'],
+    ['Sol Ring', 'Lotus Petal', ...seas(5)],
+  );
+  check(
+    'Entomb and Persist bring Hullbreaker Horror, which loops Sol Ring and Lotus Petal for Brain Freeze',
+    [playTurn(mill), mill.hasMilledOpponentsOut],
+    [true, true],
+  );
+  const noFinisher = withoutOracle(
+    ['Entomb', 'Persist'],
+    ['Sol Ring', 'Lotus Petal', ...seas(5)],
+  );
+  playTurn(noFinisher);
+  check(
+    'and it stays in the library with no Brain Freeze within reach',
+    noFinisher.library.some((card) => card.name === 'Hullbreaker Horror'),
+    true,
+  );
+
+  const pieces = ["Thassa's Oracle", 'Demonic Consultation'];
+  const winsInOurEndStep = (hand: string[], battlefield: string[]) => {
+    const game = board(hand, battlefield);
+    game.config.our_end_step = true;
+    return playOurEndStep(game) && game.hasWon();
+  };
+  check(
+    'our end step: Borne Upon a Wind or Emergence Zone, then the Oracle win; nothing with Valley Floodcaller',
+    [
+      winsInOurEndStep([...pieces, 'Borne Upon a Wind'], seas(5)),
+      winsInOurEndStep(pieces, ['Emergence Zone', ...seas(4)]),
+      winsInOurEndStep(pieces, ['Valley Floodcaller', ...seas(4)]),
+    ],
+    [true, true, false],
+  );
+}
+
+/** Entomb and Reanimate for Griselbrand, who draws until the win is there. */
+function runGriselbrandTests(check: Check): void {
+  const griselbrandGame = (life: number) => {
+    const game = board(
+      ['Entomb', 'Reanimate'],
+      new Array<string>(5).fill('Underground Sea'),
+    );
+    // (Entomb shuffles: enough of each piece to be sure of drawing one)
+    game.library = [
+      'Griselbrand',
+      ...new Array<string>(15).fill("Thassa's Oracle"),
+      ...new Array<string>(15).fill('Demonic Consultation'),
+      ...new Array<string>(10).fill('Mind Stone'),
+    ].map(C.get);
+    game.myLife = life;
+    return game;
+  };
+  const healthy = griselbrandGame(40);
+  check(
+    'Entomb and Reanimate bring Griselbrand, who draws the win',
+    playTurn(healthy),
+    true,
+  );
+  const low = griselbrandGame(15);
+  playTurn(low);
+  check(
+    'but not when the life is too low',
+    low.isOnBattlefield('Griselbrand'),
+    false,
+  );
+  const withZone = griselbrandGame(40);
+  withZone.battlefield.pop();
+  withZone.enter(C.get('Emergence Zone'), 'hand');
+  const isWonAtOnce = playTurn(withZone);
+  check(
+    'with Emergence Zone the mana waits for the end step before our turn',
+    [isWonAtOnce, withZone.isOnBattlefield('Griselbrand')],
+    [false, false],
+  );
+  playOpponentsEndStep(withZone);
+  check(
+    'and there he comes back and draws the win',
+    [
+      withZone.isOnBattlefield('Griselbrand'),
+      withZone.winPiecesMissing().length,
+    ],
+    [true, 0],
   );
 }

@@ -5,12 +5,16 @@
  * mana of her, Persist brings her back again: four mana more each round. With four mana (Entomb, Persist and Sacrifice
  * in hand) the first Persist returns Entomb, which then puts Torment in the graveyard for her last trigger.
  *
+ * Phyrexian Altar does it without a sacrifice spell: a ritual, then Scholar for a black mana, and she returns the ritual
+ * with Persist.
+ *
  * The loop is tried on a copy of the game and played for real only when the copy wins. In a pod the others may answer
  * it once, as the first spell that brings Scholar back is cast (as gale-floodcaller-mill does with its loop).
  */
 import { CardDef, Cost } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { COMBO_SCORE } from '../../../engine/game/oracle-combo-deck';
+import { PHYREXIAN_ALTAR } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
 
 export const SCHOLAR = 'Scholar of the Ages';
@@ -19,6 +23,8 @@ const ENTOMB = 'Entomb';
 /** The best of each first: Persist costs no life, Sacrifice makes seven mana where Culling the Weak makes four. */
 export const REANIMATION_SPELLS_FOR_SCHOLAR = ['Persist', 'Reanimate'];
 export const SACRIFICE_SPELLS = ['Sacrifice', 'Culling the Weak'];
+/** They pay for the next round when Phyrexian Altar sacrifices Scholar. */
+const RITUALS_WITH_THE_ALTAR = ['Dark Ritual', 'Cabal Ritual'];
 /** Just below the Oracle win, which needs fewer spells to resolve; above it with scholar_loop_first. */
 const SCHOLAR_LOOP_SCORE = COMBO_SCORE - 2;
 const SCHOLAR_LOOP_FIRST_SCORE = COMBO_SCORE + 2;
@@ -60,6 +66,12 @@ export function scholarLoopCandidates(
   ];
 }
 
+/** The spells that make mana of Scholar: with Phyrexian Altar out the rituals too. */
+const spellsThatPayForARound = (game: GaleHauntedUndyingGame): string[] =>
+  game.isOnBattlefield(PHYREXIAN_ALTAR)
+    ? [...SACRIFICE_SPELLS, ...RITUALS_WITH_THE_ALTAR]
+    : SACRIFICE_SPELLS;
+
 /** Every card the loop needs is where it can be used (the mana is tried on a copy). */
 function mayHaveTheLoop(game: GaleHauntedUndyingGame): boolean {
   const hasEntomb = !!namedCard(game.hand, ENTOMB);
@@ -69,8 +81,8 @@ function mayHaveTheLoop(game: GaleHauntedUndyingGame): boolean {
   return (
     !!firstNamed(game.hand, REANIMATION_SPELLS_FOR_SCHOLAR) &&
     (game.isOnBattlefield(SCHOLAR) || isWithinReach([SCHOLAR])) &&
-    (!!firstNamed(game.hand, SACRIFICE_SPELLS) ||
-      isWithinReach(SACRIFICE_SPELLS)) &&
+    (!!firstNamed(game.hand, spellsThatPayForARound(game)) ||
+      isWithinReach(spellsThatPayForARound(game))) &&
     (!!namedCard(game.hand, TORMENT) || isWithinReach([TORMENT]))
   );
 }
@@ -82,6 +94,7 @@ function playScholarLoop(game: GaleHauntedUndyingGame): boolean {
   try {
     for (let i = 0; i < MOST_SPELLS_IN_THE_LOOP; i++) {
       if (canCastFinalTorment(game)) return castFinalTorment(game);
+      if (sacrificesScholarToTheAltar(game)) continue;
       const spell = nextSpell(game);
       if (!spell) return false;
       if (isAnswered(game, spell)) return true;
@@ -111,9 +124,18 @@ function isAnswered(game: GaleHauntedUndyingGame, spell: CardDef): boolean {
   return false;
 }
 
+/** With no spell left that makes mana, the Altar takes Scholar for a black one. */
+function sacrificesScholarToTheAltar(game: GaleHauntedUndyingGame): boolean {
+  const scholar = game.findPermanent(SCHOLAR);
+  const altar = game.findPermanent(PHYREXIAN_ALTAR);
+  if (!scholar || !altar) return false;
+  if (firstNamed(game.hand, spellsThatPayForARound(game))) return false;
+  return game.activateAbility(altar, 'mana', [scholar]);
+}
+
 function nextSpell(game: GaleHauntedUndyingGame): CardDef | null {
   if (game.isOnBattlefield(SCHOLAR))
-    return firstNamed(game.hand, SACRIFICE_SPELLS) ?? null;
+    return firstNamed(game.hand, spellsThatPayForARound(game)) ?? null;
   const entomb = namedCard(game.hand, ENTOMB);
   const reanimation = firstNamed(game.hand, REANIMATION_SPELLS_FOR_SCHOLAR);
   if (!namedCard(game.graveyard, SCHOLAR)) return entomb ?? null;
@@ -139,7 +161,7 @@ export function cardToEntombForTheLoop(
     ...(isScholarMissing ? [SCHOLAR] : []),
     TORMENT,
     ...REANIMATION_SPELLS_FOR_SCHOLAR.slice(0, 1),
-    ...SACRIFICE_SPELLS,
+    ...spellsThatPayForARound(game),
   ]);
 }
 
@@ -154,10 +176,9 @@ export function scholarReturnValue(
     return holdsOneOf(REANIMATION_SPELLS_FOR_SCHOLAR)
       ? 10
       : 90 - REANIMATION_SPELLS_FOR_SCHOLAR.indexOf(card.name);
-  if (SACRIFICE_SPELLS.includes(card.name))
-    return holdsOneOf(SACRIFICE_SPELLS)
-      ? 20
-      : 80 - SACRIFICE_SPELLS.indexOf(card.name);
+  const payingSpells = spellsThatPayForARound(game);
+  if (payingSpells.includes(card.name))
+    return holdsOneOf(payingSpells) ? 20 : 80 - payingSpells.indexOf(card.name);
   if (card.name === ENTOMB)
     return namedCard(game.library, TORMENT) && !holdsOneOf([ENTOMB]) ? 70 : 5;
   return 1;
@@ -167,9 +188,11 @@ export function scholarReturnValue(
 /** Entomb (or Scholar in the graveyard), a spell that brings her back, a spell that sacrifices her: the names that
  *  fill each place we still miss. (Entomb finds Torment.) */
 function missingPieces(game: GaleHauntedUndyingGame): string[][] {
-  return [[ENTOMB], REANIMATION_SPELLS_FOR_SCHOLAR, SACRIFICE_SPELLS].filter(
-    (names) => !firstNamed(game.hand, names),
-  );
+  return [
+    [ENTOMB],
+    REANIMATION_SPELLS_FOR_SCHOLAR,
+    spellsThatPayForARound(game),
+  ].filter((names) => !firstNamed(game.hand, names));
 }
 
 /** Is the loop in this list, with Scholar where Entomb or a reanimation spell reaches her? */

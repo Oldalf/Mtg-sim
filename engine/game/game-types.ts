@@ -610,6 +610,8 @@ export interface Arena {
   cardsDrawnThisTurnBy(game: Game<unknown>, slot: number): number;
   /** Opponent `slot` draws cards (Gleaming Splendor's target). */
   opponentDraws(game: Game<unknown>, slot: number, count: number): void;
+  /** The opponent whose next turn comes last searches for a card and puts it on top (Scheming Symmetry). */
+  lastOpponentTutorsToTop(game: Game<unknown>): void;
   /** Opponent `slot` exiles its whole graveyard (Mnemonic Betrayal). Returns the cards, now in its exile. */
   exileGraveyard(
     game: Game<unknown>,

@@ -32,7 +32,7 @@ const VALUE_SPELLS = new Set([
   'Gamble',
   'Diabolic Intent',
   'Intuition',
-  "Lim-D�l's Vault",
+  "Lim-Dûl's Vault",
   "Jeska's Will",
   'Wheel of Fortune',
   'Windfall',
@@ -89,7 +89,7 @@ function livingOpponentSlots(game: GameCore): number[] {
 export function castMnemonicBetrayalIfWorthIt(game: GameCore): void {
   if (!game.inArena() || !game.canCastSpells()) return;
   const betrayal = game.hand.find((card) => card.name === MNEMONIC_BETRAYAL);
-  if (!betrayal) return;
+  if (!betrayal || !game.wantsToCastMnemonicBetrayal(betrayal)) return;
   const cost = game.effectiveCost(betrayal);
   // (the stolen spells cost mana of any type: generic on top of Betrayal's cost)
   const canCastAfterBetrayal = (card: CardDef) =>

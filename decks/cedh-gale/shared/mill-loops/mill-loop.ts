@@ -6,15 +6,15 @@
  * The loop is played on a copy of the game first; it is played for real only when the copy wins. The others may counter
  * Banishing Knack as it is cast, and answer the loop once: a counterspell on the artifact or removal on the creature.
  */
-import { CardDef, Cost } from '../../../engine/cards/cards';
-import { Candidate } from '../../../engine/game/game-types';
+import { CardDef, Cost } from '../../../../engine/cards/cards';
+import { Candidate } from '../../../../engine/game/game-types';
 import {
   BRAIN_FREEZE,
   COMBO_SCORE,
-} from '../../../engine/game/oracle-combo-deck';
+} from '../../../../engine/game/oracle-combo-deck';
 import { HULLBREAKER_HORROR, RETURN_SPELLS, VALLEY_FLOODCALLER } from './cards';
 import { cardInHand, castInstantAtHand, isInstantAtHand } from './gale-casts';
-import type { GaleFloodcallerMillGame } from './game';
+import type { GameWithMillLoops } from './game-with-mill-loops';
 import {
   ColouredMana,
   floodcallerWithKnack,
@@ -48,7 +48,7 @@ const TUTORS_FOR_BRAIN_FREEZE = [
 
 /** The tutor in hand that finds Brain Freeze in our library, or undefined. */
 export function tutorForBrainFreeze(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
 ): CardDef | undefined {
   if (!game.library.some((card) => card.name === BRAIN_FREEZE))
     return undefined;
@@ -57,10 +57,10 @@ export function tutorForBrainFreeze(
   );
 }
 
-const hasFinisher = (game: GaleFloodcallerMillGame): boolean =>
+const hasFinisher = (game: GameWithMillLoops): boolean =>
   isInstantAtHand(game, BRAIN_FREEZE) || !!tutorForBrainFreeze(game);
 
-const canFloodcallerStart = (game: GaleFloodcallerMillGame): boolean =>
+const canFloodcallerStart = (game: GameWithMillLoops): boolean =>
   !!floodcallerWithKnack(game) ||
   (game.battlefield.some(
     (permanent) =>
@@ -69,7 +69,7 @@ const canFloodcallerStart = (game: GaleFloodcallerMillGame): boolean =>
     RETURN_SPELLS.some((name) => isInstantAtHand(game, name)));
 
 /** Every loop our cards allow now; whether it has the mana is tried on a copy. */
-export function possibleLoops(game: GaleFloodcallerMillGame): RockLoop[] {
+export function possibleLoops(game: GameWithMillLoops): RockLoop[] {
   const rocks = loopRocksAtHand(game);
   const loops: RockLoop[] = [];
   if (game.isOnBattlefield(HULLBREAKER_HORROR) && rocks.length >= 2) {
@@ -85,16 +85,14 @@ export function possibleLoops(game: GaleFloodcallerMillGame): RockLoop[] {
 }
 
 /** A copy of the game to try a loop on. */
-export function copyToTryOn(
-  game: GaleFloodcallerMillGame,
-): GaleFloodcallerMillGame {
+export function copyToTryOn<Game extends GameWithMillLoops>(game: Game): Game {
   const copy = game.clone();
   copy.verbose = false;
   copy.inRollout = true;
   return copy;
 }
 
-export function millLoopCandidates(game: GaleFloodcallerMillGame): Candidate[] {
+export function millLoopCandidates(game: GameWithMillLoops): Candidate[] {
   if (
     !hasFinisher(game) ||
     !game.isWinAllowedNow() ||
@@ -119,12 +117,12 @@ export function millLoopCandidates(game: GaleFloodcallerMillGame): Candidate[] {
 }
 
 /** Does a loop win now, tried on a copy of the game? */
-export const canLoopWinNow = (game: GaleFloodcallerMillGame): boolean =>
+export const canLoopWinNow = (game: GameWithMillLoops): boolean =>
   hasFinisher(game) && loopThatWins(game) !== null;
 
 /** The first loop that wins on a copy, and how many blue lands it keeps untapped for Brain Freeze. */
 function loopThatWins(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
 ): { loop: RockLoop; blueLands: number } | null {
   for (const loop of possibleLoops(game))
     for (const blueLands of [0, 1]) {
@@ -137,7 +135,7 @@ function loopThatWins(
 
 /** Runs the loop and mills the table. True when we started it (it may have been answered). */
 function playMillLoop(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   loop: RockLoop,
   blueLandsKept: number,
 ): boolean {
@@ -164,7 +162,7 @@ function playMillLoop(
 
 /** Casts Banishing Knack when the loop needs it still; then the others may answer the loop. */
 export function startLoop(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   loop: RockLoop,
 ): 'runs' | 'answered' | 'not started' {
   if (loop.creature === VALLEY_FLOODCALLER && !floodcallerWithKnack(game)) {
@@ -179,7 +177,7 @@ export function startLoop(
 }
 
 /** The real game: the others may stop the loop now (once: when it stands it goes on all turn). */
-function isLoopStopped(game: GaleFloodcallerMillGame, loop: RockLoop): boolean {
+function isLoopStopped(game: GameWithMillLoops, loop: RockLoop): boolean {
   if (game.loopThisTurn === 'stands') return false;
   if (game.inRollout) {
     game.loopThisTurn = 'stands';
@@ -193,7 +191,7 @@ function isLoopStopped(game: GaleFloodcallerMillGame, loop: RockLoop): boolean {
 }
 
 /** Round after round until enough spells were cast and the finisher can be paid. */
-function runRounds(game: GaleFloodcallerMillGame, loop: RockLoop): boolean {
+function runRounds(game: GameWithMillLoops, loop: RockLoop): boolean {
   const copiesNeeded = game.opponentLibrarySizes.reduce(
     (total, size, slot) =>
       total +
@@ -217,7 +215,7 @@ function runRounds(game: GaleFloodcallerMillGame, loop: RockLoop): boolean {
   return false;
 }
 
-function canPayForFinisher(game: GaleFloodcallerMillGame): boolean {
+function canPayForFinisher(game: GameWithMillLoops): boolean {
   const brainFreeze = cardInHand(game, BRAIN_FREEZE);
   if (brainFreeze) return game.canPay(game.effectiveCost(brainFreeze), true);
   if (isInstantAtHand(game, BRAIN_FREEZE)) return true; // (through Gale: its mana was checked)
@@ -234,7 +232,7 @@ function canPayForFinisher(game: GaleFloodcallerMillGame): boolean {
   );
 }
 
-function castTutorForBrainFreeze(game: GaleFloodcallerMillGame): void {
+function castTutorForBrainFreeze(game: GameWithMillLoops): void {
   const tutor = tutorForBrainFreeze(game);
   if (!tutor) return;
   game.isLookingForBrainFreeze = true;
@@ -247,7 +245,7 @@ function castTutorForBrainFreeze(game: GaleFloodcallerMillGame): void {
   }
 }
 
-function millTheTable(game: GaleFloodcallerMillGame): boolean {
+function millTheTable(game: GameWithMillLoops): boolean {
   if (!isInstantAtHand(game, BRAIN_FREEZE)) castTutorForBrainFreeze(game);
   if (!isInstantAtHand(game, BRAIN_FREEZE)) return true; // (the tutor was countered)
   if (!castInstantAtHand(game, BRAIN_FREEZE)) return false;

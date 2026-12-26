@@ -4,9 +4,9 @@
  *   - Hullbreaker Horror: casting one artifact returns the other.
  * The artifact is tapped for its mana before it is returned, so some gain mana each round (LOOP_ROCKS).
  */
-import { CardDef } from '../../../engine/cards/cards';
-import { RETURN_NONLAND_PERMANENT } from '../../../engine/card-rules/banishing-knack';
-import { Permanent } from '../../../engine/game/game-types';
+import { CardDef } from '../../../../engine/cards/cards';
+import { RETURN_NONLAND_PERMANENT } from '../../../../engine/card-rules/banishing-knack';
+import { Permanent } from '../../../../engine/game/game-types';
 import {
   COLOURING_ROCKS,
   FLOODCALLER_PIECES,
@@ -14,7 +14,7 @@ import {
   LOOP_ROCKS,
   VALLEY_FLOODCALLER,
 } from './cards';
-import type { GaleFloodcallerMillGame } from './game';
+import type { GameWithMillLoops } from './game-with-mill-loops';
 import { cardInHand } from './gale-casts';
 
 const MANA_TO_CAST_A_COLOURING_ROCK = 3;
@@ -35,7 +35,7 @@ export interface ColouredMana {
 
 /** Our Floodcaller with the ability to return a permanent, able to use it, or undefined. */
 export const floodcallerWithKnack = (
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
 ): Permanent | undefined =>
   game.battlefield.find(
     (permanent) =>
@@ -46,18 +46,18 @@ export const floodcallerWithKnack = (
       ),
   );
 
-const isReachable = (game: GaleFloodcallerMillGame, name: string): boolean =>
+const isReachable = (game: GameWithMillLoops, name: string): boolean =>
   !!cardInHand(game, name) || game.isOnBattlefield(name);
 
 /** The artifacts for a loop on our battlefield or in our hand, the best first. */
-export const loopRocksAtHand = (game: GaleFloodcallerMillGame): string[] =>
+export const loopRocksAtHand = (game: GameWithMillLoops): string[] =>
   LOOP_ROCKS.filter((name) => isReachable(game, name));
 
-export const manaInPool = (game: GaleFloodcallerMillGame): number =>
+export const manaInPool = (game: GameWithMillLoops): number =>
   Object.values(game.pool).reduce((total, amount) => total + amount, 0);
 
 const makesColour = (
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   permanent: Permanent,
   colour: 'U' | 'B',
 ): boolean => {
@@ -66,12 +66,12 @@ const makesColour = (
 };
 
 export const makesBlue = (
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   permanent: Permanent,
 ): boolean => makesColour(game, permanent, 'U');
 
 function tapForItsMana(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   rock: Permanent,
   wanted: ColouredMana,
 ): void {
@@ -88,14 +88,14 @@ function tapForItsMana(
   game.tap(rock, isBlue ? 'U' : isBlackWanted ? 'B' : 'N');
 }
 
-function castRock(game: GaleFloodcallerMillGame, name: string): boolean {
+function castRock(game: GameWithMillLoops, name: string): boolean {
   const card = cardInHand(game, name);
   return !!card && game.castPermanent(card) && game.isOnBattlefield(card.name);
 }
 
 /** The Floodcaller taps to return this permanent; we cast it again, which untaps the Floodcaller. */
 export function recastWithFloodcaller(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   name: string,
   wanted: ColouredMana,
 ): boolean {
@@ -112,7 +112,7 @@ export function recastWithFloodcaller(
 
 /** The cheapest card in hand that no win needs: Hullbreaker Horror's trigger needs a spell when both artifacts are
  *  out. */
-function castAnySpell(game: GaleFloodcallerMillGame): boolean {
+function castAnySpell(game: GameWithMillLoops): boolean {
   const isNeeded = (card: CardDef) =>
     FLOODCALLER_PIECES.includes(card.name) || game.isHeldPieceOfOurWin(card);
   const [starter] = game.hand
@@ -134,7 +134,7 @@ function castAnySpell(game: GaleFloodcallerMillGame): boolean {
 }
 
 function recastWithHullbreaker(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   rocks: string[],
   wanted: ColouredMana,
 ): boolean {
@@ -149,7 +149,7 @@ function recastWithHullbreaker(
 
 /** One more round of the loop. False when it can't go on. */
 export const playRound = (
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   loop: RockLoop,
   wanted: ColouredMana,
 ): boolean =>
@@ -159,7 +159,7 @@ export const playRound = (
 
 /** The pool's colourless mana becomes blue or black, a mana at a time. False when we can't, or need no more. */
 export function makeColouredMana(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   loop: RockLoop,
   wanted: ColouredMana,
 ): boolean {

@@ -1368,6 +1368,14 @@ export abstract class GameCore<S = unknown> {
   opponentCardsDrawnThisTurn(slot: number): number {
     return this.goldfishOpponentCardsDrawnThisTurn[slot] ?? 0;
   }
+  /** May the engine cast Mnemonic Betrayal from our hand as our turn starts, for what the opponents' graveyards hold
+   *  (castMnemonicBetrayalIfWorthIt)? A deck that needs the mana for its own win says no. */
+  wantsToCastMnemonicBetrayal(_betrayal: CardDef): boolean {
+    return true;
+  }
+  /** The opponent whose next turn comes last searches for a card and puts it on top (Scheming Symmetry): nothing to a
+   *  goldfish opponent, a real search in a pod (Game). */
+  lastOpponentTutorsToTop(): void {}
   /** Opponent `slot` draws cards (Gleaming Splendor's target): a goldfish opponent's draws are counted for our
    *  triggers; a pod's are real (Game). */
   opponentDraws(slot: number, count: number): void {

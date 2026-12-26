@@ -12,14 +12,14 @@ import {
 } from '../../../engine/game/oracle-combo-deck';
 import { FINDERS } from '../oracle-algorithm/finding-cards';
 import { DRAW_SPELLS } from '../shared/cards';
-import { cardInHand } from './gale-casts';
+import { cardInHand } from '../shared/mill-loops/gale-casts';
 import type { GaleFloodcallerMillGame } from './game';
 import {
   canLoopWinNow,
   copyToTryOn,
   possibleLoops,
   startLoop,
-} from './mill-loop';
+} from '../shared/mill-loops/mill-loop';
 import {
   ColouredMana,
   floodcallerWithKnack,
@@ -28,7 +28,7 @@ import {
   playRound,
   recastWithFloodcaller,
   RockLoop,
-} from './rock-rounds';
+} from '../shared/mill-loops/rock-rounds';
 
 const THE_ONE_RING = 'The One Ring';
 const FAERIE_MASTERMIND = 'Faerie Mastermind';

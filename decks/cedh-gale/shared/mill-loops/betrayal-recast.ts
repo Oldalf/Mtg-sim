@@ -4,15 +4,17 @@
  * trigger, so the cards they mill are there to take. Only in the real pod game (a planner's copy can't see the other
  * players' cards).
  */
-import { CardDef, Cost } from '../../../engine/cards/cards';
-import { COUNTERS } from '../../../engine/cards/card-facts';
-import { MNEMONIC_BETRAYAL } from '../../../engine/card-rules/mnemonic-betrayal';
-import { ANSWERS } from '../../../engine/game/answers';
-import { Candidate } from '../../../engine/game/game-types';
-import { BRAIN_FREEZE } from '../../../engine/game/oracle-combo-deck';
-import { canCastAnotherPlayersCard } from '../../../engine/game/stolen-cards';
-import type { GaleFloodcallerMillGame } from './game';
+import { CardDef, Cost } from '../../../../engine/cards/cards';
+import { COUNTERS } from '../../../../engine/cards/card-facts';
+import { MNEMONIC_BETRAYAL } from '../../../../engine/card-rules/mnemonic-betrayal';
+import { ANSWERS } from '../../../../engine/game/answers';
+import { Candidate } from '../../../../engine/game/game-types';
+import { BRAIN_FREEZE } from '../../../../engine/game/oracle-combo-deck';
+import { canCastAnotherPlayersCard } from '../../../../engine/game/stolen-cards';
+import type { GameWithMillLoops } from './game-with-mill-loops';
 
+/** What Gale's recast of Betrayal is worth when it is worth it (CedhGaleGame.galeRecastValue). */
+export const BETRAYAL_RECAST_VALUE = 95;
 /** Mana to cast stolen spells with, after Betrayal. */
 const MANA_FOR_STOLEN_SPELLS = 2;
 const MOST_MANA_VALUE_WORTH_STEALING = 4;
@@ -29,7 +31,7 @@ const isWorthStealing = (card: CardDef): boolean =>
   card.manaValue <= MOST_MANA_VALUE_WORTH_STEALING &&
   canCastAnotherPlayersCard(card.name);
 
-function spellsWorthStealing(game: GaleFloodcallerMillGame): number {
+function spellsWorthStealing(game: GameWithMillLoops): number {
   return game.life
     .map((_life, slot) => slot)
     .filter((slot) => game.isOpponentAlive(slot))
@@ -40,7 +42,7 @@ function spellsWorthStealing(game: GaleFloodcallerMillGame): number {
 /** Is Gale's recast of Betrayal worth it now, when `cardsMilledFirst` more cards will be in those graveyards, and with
  *  `costBefore` still to pay? */
 export function isBetrayalWorthRecasting(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   betrayal: CardDef,
   cardsMilledFirst = 0,
   costBefore = new Cost(0),
@@ -58,7 +60,7 @@ export function isBetrayalWorthRecasting(
 
 /** Brain Freeze from hand while no loop is close, for Gale's Betrayal. */
 export function brainFreezeForBetrayalCandidates(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
 ): Candidate[] {
   const brainFreeze = game.hand.find((card) => card.name === BRAIN_FREEZE);
   const betrayal = game.graveyard.find(

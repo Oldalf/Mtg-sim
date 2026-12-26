@@ -412,6 +412,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (this.inArena()) this.arena!.opponentDraws(this, slot, count);
     else if (!this.isPodGame()) super.opponentDraws(slot, count);
   }
+  override lastOpponentTutorsToTop(): void {
+    if (this.inArena()) this.arena!.lastOpponentTutorsToTop(this);
+  }
   override podAnnounceCast(card: CardDef): void {
     if (this.inArena()) this.arena!.announceCast(this, card);
   }

@@ -17708,5 +17708,18 @@
   "layout": "normal",
   "oracle_id": "17770eeb-ecbf-4510-af2d-acececfbe146",
   "scryfall_id": "f5fb426a-5618-4dd4-9c51-0cc847be8c1d"
+ },
+ "Scheming Symmetry": {
+  "name": "Scheming Symmetry",
+  "full_name": "Scheming Symmetry",
+  "mana_cost": "{B}",
+  "type_line": "Sorcery",
+  "oracle": "Choose two target players. Each of them searches their library for a card, then shuffles and puts that card on top.",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6dfb50d7-359b-4644-90e3-7ecdacee7c12",
+  "scryfall_id": "01acc50b-856d-442d-9880-1a892b40643b"
  }
 }

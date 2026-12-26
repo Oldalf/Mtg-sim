@@ -30,6 +30,7 @@ const TUTOR_VALUES: Record<string, number> = {
   Spellseeker: 94,
   'Vampiric Tutor': 94,
   'Imperial Seal': 93,
+  'Scheming Symmetry': 91,
   'Mystical Tutor': 92,
   'Grim Tutor': 91,
   Intuition: 90,

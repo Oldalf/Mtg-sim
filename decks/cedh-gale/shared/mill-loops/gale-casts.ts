@@ -2,16 +2,16 @@
  * A piece of the loop in our graveyard (binned by Scion of Halaster, Entomb or Intuition): with Gale out, a sorcery cast
  * from hand lets us cast that instant. Gale's trigger resolves before the sorcery does.
  */
-import { CardDef } from '../../../engine/cards/cards';
+import { CardDef } from '../../../../engine/cards/cards';
 import { WHEELS } from './cards';
-import type { GaleFloodcallerMillGame } from './game';
+import type { GameWithMillLoops } from './game-with-mill-loops';
 
-export const cardInHand = (game: GaleFloodcallerMillGame, name: string) =>
+export const cardInHand = (game: GameWithMillLoops, name: string) =>
   game.hand.find((card) => card.name === name);
 
 /** The cheapest sorcery in hand that lets Gale cast this instant from our graveyard, both paid, or undefined. */
 function sorceryForGale(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   instant: CardDef,
 ): CardDef | undefined {
   const instantCost = game.effectiveCost(instant, null, true);
@@ -29,7 +29,7 @@ function sorceryForGale(
     )[0];
 }
 
-const instantInGraveyard = (game: GaleFloodcallerMillGame, name: string) =>
+const instantInGraveyard = (game: GameWithMillLoops, name: string) =>
   game.isGaleOut()
     ? game.graveyard.find((card) => card.name === name)
     : undefined;
@@ -37,7 +37,7 @@ const instantInGraveyard = (game: GaleFloodcallerMillGame, name: string) =>
 /** Could we cast this instant now: from hand, or from our graveyard through Gale? (Its mana from hand is not
  *  checked.) */
 export function isInstantAtHand(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   name: string,
 ): boolean {
   if (cardInHand(game, name)) return true;
@@ -47,7 +47,7 @@ export function isInstantAtHand(
 
 /** Casts the instant from hand, or a sorcery for which Gale casts it from the graveyard. False when we can't. */
 export function castInstantAtHand(
-  game: GaleFloodcallerMillGame,
+  game: GameWithMillLoops,
   name: string,
 ): boolean {
   const inHand = cardInHand(game, name);

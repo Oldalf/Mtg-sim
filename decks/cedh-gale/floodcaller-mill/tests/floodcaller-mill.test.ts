@@ -23,8 +23,8 @@ import {
   keepManaForFloodcallerCandidates,
 } from '../floodcaller-ahead';
 import { GaleFloodcallerMillGame } from '../game';
-import { hullbreakerReanimationCandidates } from '../hullbreaker-reanimation';
-import { millLoopCandidates } from '../mill-loop';
+import { hullbreakerReanimationCandidates } from '../../shared/mill-loops/hullbreaker-reanimation';
+import { millLoopCandidates } from '../../shared/mill-loops/mill-loop';
 
 const WHOLE_LIBRARY = [
   VALLEY_FLOODCALLER,

@@ -1,7 +1,17 @@
 /** Gale + Scion of Halaster, Oracle and the Scholar loop: the cards known to this deck (the shared ones: ../shared/cards.ts). */
 import * as C from '../../../engine/cards/cards';
+import { MNEMONIC_BETRAYAL } from '../../../engine/card-rules/mnemonic-betrayal';
+import { BORNE_UPON_A_WIND } from '../../../engine/game/instant-speed';
+import { BRAIN_FREEZE } from '../../../engine/game/oracle-combo-deck';
 import { SHARED_KNOWN_CARDS } from '../shared/cards';
+import {
+  HULLBREAKER_HORROR,
+  VALLEY_FLOODCALLER,
+} from '../shared/mill-loops/cards';
 
+export const HAUNTED_ONE = 'Haunted One';
+export const GRISELBRAND = 'Griselbrand';
+export const PHYREXIAN_ALTAR = 'Phyrexian Altar';
 export const SPRINGLEAF_DRUM = 'Springleaf Drum';
 export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
@@ -33,6 +43,7 @@ export const CREATURE_TAPPERS = [
 
 C.registerKnown([
   ...SHARED_KNOWN_CARDS,
+  HAUNTED_ONE,
   SPRINGLEAF_DRUM,
   BESEECH_THE_MIRROR,
   WISHCLAW_TALISMAN,
@@ -41,4 +52,11 @@ C.registerKnown([
   LIM_DULS_VAULT,
   TIMETWISTER,
   ...SCHOLAR_LOOP_CARDS,
+  PHYREXIAN_ALTAR,
+  GRISELBRAND,
+  VALLEY_FLOODCALLER,
+  HULLBREAKER_HORROR,
+  BRAIN_FREEZE,
+  MNEMONIC_BETRAYAL,
+  BORNE_UPON_A_WIND,
 ]);

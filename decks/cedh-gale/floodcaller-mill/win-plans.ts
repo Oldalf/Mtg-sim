@@ -14,14 +14,17 @@ import {
   RETURN_SPELLS,
   VALLEY_FLOODCALLER,
 } from './cards';
-import { cardInHand, isInstantAtHand } from './gale-casts';
+import { cardInHand, isInstantAtHand } from '../shared/mill-loops/gale-casts';
 import type { GaleFloodcallerMillGame } from './game';
 import {
   canAffordTheLifeForHullbreaker,
   isHullbreakerInGraveyard,
-} from './hullbreaker-reanimation';
-import { tutorForBrainFreeze } from './mill-loop';
-import { floodcallerWithKnack, loopRocksAtHand } from './rock-rounds';
+} from '../shared/mill-loops/hullbreaker-reanimation';
+import { tutorForBrainFreeze } from '../shared/mill-loops/mill-loop';
+import {
+  floodcallerWithKnack,
+  loopRocksAtHand,
+} from '../shared/mill-loops/rock-rounds';
 
 /** The artifacts a tutor takes for a loop, the best first. */
 const ROCKS_TO_FIND = ['Sol Ring', 'Mana Vault', 'Lotus Petal', 'Chrome Mox'];

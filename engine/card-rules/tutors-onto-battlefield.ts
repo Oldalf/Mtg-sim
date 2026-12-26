@@ -238,6 +238,14 @@ export const TUTORS_ONTO_BATTLEFIELD: CardRules[] = [
     },
   },
   {
+    // us and one opponent: each puts a card on top. We choose the opponent whose turn comes last.
+    names: ['Scheming Symmetry'],
+    resolve(game) {
+      game.doTutor(() => true, true);
+      game.lastOpponentTutorsToTop();
+    },
+  },
+  {
     // a green creature card to hand; at our next upkeep pay {2}{G}{G} or lose the game
     names: ["Summoner's Pact"],
     resolve(game) {

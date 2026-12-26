@@ -17,6 +17,7 @@ export const TUTORS = [
   'Vampiric Tutor',
   'Mystical Tutor',
   'Imperial Seal',
+  'Scheming Symmetry',
   'Grim Tutor',
   'Muddle the Mixture',
   'Merchant Scroll',

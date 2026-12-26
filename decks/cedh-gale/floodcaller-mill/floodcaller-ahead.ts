@@ -5,7 +5,7 @@
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import { VALLEY_FLOODCALLER } from './cards';
-import { cardInHand } from './gale-casts';
+import { cardInHand } from '../shared/mill-loops/gale-casts';
 import type { GaleFloodcallerMillGame } from './game';
 import { floodcallerPlan } from './win-plans';
 

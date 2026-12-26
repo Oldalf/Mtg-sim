@@ -59,6 +59,7 @@ const NOT_WORTH_FINDING: LineCardName[] = [
   'Vampiric Tutor',
   'Mystical Tutor',
   'Imperial Seal',
+  'Scheming Symmetry',
   'Personal Tutor',
   'Opt',
   'Consider',
@@ -499,6 +500,7 @@ function resolveSpell(
       return findInLibrary(state, () => true, 'graveyard');
     case 'Vampiric Tutor':
     case 'Imperial Seal':
+    case 'Scheming Symmetry':
       return findInLibrary(state, () => true, 'top');
     case 'Mystical Tutor':
       return findInLibrary(state, isInstantOrSorcery, 'top');

@@ -118,7 +118,7 @@ Mana to win with Spellseeker in hand and Gale out, the cheapest the search found
 The Scholar loop needs no background, and Spellseeker finds each of Entomb, Persist and Sacrifice.
 
 ## The land base (2026-12-26)
-Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. The deck's code no longer plays Haunted One, so `decklist.txt` needs Scion of Halaster to have a background. `lists/proposed.txt` waits for his yes.
+Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. (The code plays both backgrounds again since Pontus's structure, below.) `lists/proposed.txt` waits for his yes.
 
 Rules added first: Gemstone Caverns starts on the battlefield for a player who doesn't go first; Sink into Stupor and Sea Gate Restoration may enter untapped for 3 life; Clearwater Pathway, Prismatic Vista, Multiversal Passage.
 
@@ -140,3 +140,30 @@ What 4,000 logged games said about the 32 lands:
 The first and the last again, more games (6,000 in pod A, 4,000 in pod B, noise about 1.3 and 1.5): 41.8 / 35.8% against **43.5 / 37.2%**. A small gain, in both pods.
 
 Limits: Forbidden Orchard's Spirit tokens for an opponent are not modelled; the lands were not tested one by one (too small to measure).
+
+## Pontus's structure (2026-12-26)
+Pontus: the Oracle package, the Spellseeker package, Hullbreaker Horror with our rocks, Brain Freeze, Mnemonic Betrayal, Griselbrand reanimated for cards, the three flash enablers (Borne Upon a Wind, Emergence Zone, Valley Floodcaller), and the rest from the top Dimir decks. 28 to 30 lands, none that enters tapped, no Rain of Filth.
+
+Win rate, 2,000 games per list and pod, eco (pod A: bluefarm, etali, brigid; pod B: brigid, kefka, sisay). Noise about 2 points.
+
+| List | Pod A | Pod B |
+|---|---|---|
+| `decklist.txt` | 41.9% | 36.5% |
+| `lists/proposed.txt` (Scion, 32 lands) | 43.3% | 37.9% |
+| Flash enablers and 28 lands (`lists/flash-haunted.txt` without the next row's cards) | 40.0% | 34.1% |
+| and Hullbreaker, Brain Freeze, Betrayal, Phyrexian Altar (`lists/flash-haunted.txt`) | 37.6% | 33.1% |
+| the same with Scion | 37.1% | 33.5% |
+| and Griselbrand for Diabolic Intent, Haunted One / Scion | 36.4 / 36.1% | 33.3 / 33.6% |
+| The structure with 13 Dimir staples for the Scholar loop and our own cards (`lists/structure-haunted.txt`) | 35.6% | 32.8% |
+| the same with Scion | 36.5% | 33.1% |
+| without Griselbrand (Diabolic Intent) | 35.9% | 32.3% |
+| Shred Memory, Step Through, Baral, Preordain for Toxic Deluge, Wan Shi Tong, Faerie Mastermind, Snuff Out | 38.2% | 33.8% |
+| 30 lands (Tarnished Citadel, Prismatic Vista for Mindbreak Trap, Toxic Deluge) | 37.8% | 34.3% |
+| **Both, and Dizzy Spell for The One Ring (`lists/structure-tuned.txt`)** | 41.5% | 35.5% |
+
+- The tuned list is level with `decklist.txt`. Its wins are still Oracle: 2 of 433 were the Hullbreaker mill (pod A, 1,000 games).
+- Scion or Haunted One, and Griselbrand or Diabolic Intent: no measurable difference.
+- Griselbrand (`griselbrand.ts`): Entomb, Reanimate and a flash enabler in the end step before our turn came together in 2 or 3 of 1,000 games. In our own main phase he draws while 15 life stays.
+- The lists from `structure-haunted` on were run after two fixes: the AI keeps its bounce spells and Toxic Deluge as answers, and casts Betrayal from hand only without a win in hand and with enough to take. The rows above them were not rerun.
+- The simulator undervalues the flash enablers: it looks for no win on an opponent's turn.
+- Not tried: Urza's Saga (7 of the lists Pontus sent; not in the simulator) and Lion's Eye Diamond (6; the AI has no play for it here).

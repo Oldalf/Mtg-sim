@@ -42,6 +42,7 @@ export const LINE_CARDS = {
   'Grim Tutor': card('sorcery', 1, 0, 2),
   'Diabolic Intent': card('sorcery', 1, 0, 1),
   'Imperial Seal': card('sorcery', 0, 0, 1),
+  'Scheming Symmetry': card('sorcery', 0, 0, 1),
   'Personal Tutor': card('sorcery', 0, 1, 0),
   Reanimate: card('sorcery', 0, 0, 1),
   Unearth: card('sorcery', 0, 0, 1),

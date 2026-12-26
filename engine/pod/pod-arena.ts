@@ -347,6 +347,17 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         table.games[table.opponentsOf[table.playerOf(game)][slot]].draw(count),
       ),
+    lastOpponentTutorsToTop: (game) => {
+      const { turnOrder, isAlive } = table;
+      const ourSeat = turnOrder.indexOf(table.playerOf(game));
+      const playersAfterUs = [
+        ...turnOrder.slice(ourSeat + 1),
+        ...turnOrder.slice(0, ourSeat),
+      ].filter((player) => isAlive[player]);
+      const lastPlayer = playersAfterUs[playersAfterUs.length - 1];
+      if (lastPlayer === undefined) return;
+      table.runOffTurn(() => table.games[lastPlayer].doTutor(() => true, true));
+    },
     exileGraveyard: (game, slot, sourceName) =>
       table.runOffTurn(() => exileGraveyard(table, game, slot, sourceName)),
     returnExiledCardToGraveyard: (game, slot, card) =>

@@ -16,6 +16,7 @@ export const HAUNTED_UNDYING_MULLIGAN: MulliganRule = {
       'Diabolic Intent',
       'Vampiric Tutor',
       'Imperial Seal',
+      'Scheming Symmetry',
       'Mystical Tutor',
       'Personal Tutor',
       'Dark Petition',

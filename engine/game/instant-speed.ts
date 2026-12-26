@@ -85,6 +85,14 @@ export function mayCastWithFlash(
  *  enabler we have. Null when there is none. */
 export function sorceryFlashCost(game: GameCore<unknown>): Cost | null {
   if (canCastSorceriesNow(game)) return new Cost();
+  return sorceryFlashCostOnOpponentsTurn(game);
+}
+
+/** The same for the coming window on the opponents' turns, asked in our main phase (what to keep mana for). */
+export function sorceryFlashCostOnOpponentsTurn(
+  game: GameCore<unknown>,
+): Cost | null {
+  if (doPermanentsGiveSorceriesFlash(game)) return new Cost();
   const options = flashEnablers(game).map((enabler) => enabler.cost);
   if (!options.length) return null;
   return options.reduce((cheapest, cost) =>
