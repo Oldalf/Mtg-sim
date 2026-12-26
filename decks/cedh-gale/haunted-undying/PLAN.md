@@ -104,3 +104,15 @@ Looser: a seven with two mana sources and a plan is kept. Fast mana: a hand must
 
 ## Another background (2026-12-26)
 Scion of Halaster for Haunted One, nothing else changed, 1,000 games per pod, same seeds: 45.2 / 36.1% (against 44.4 / 36.0%); with the Scholar cards too 44.5 / 36.3%. No measurable difference, so the background is a matter of taste. Passionate Archaeologist does nothing here: Gale casts from the graveyard, not from exile, and red without black loses Demonic Consultation, Tainted Pact and the black tutors.
+
+With Scion, Springleaf Drum, Energy Tap, Holdout Settlement and Survivors' Encampment out for Mox Opal, Rain of Filth, Cavern of Souls and Shipwreck Marsh (`lists/scion-fast.txt`): 43.3 / 34.6%, with the Scholar cards too 42.3 / 34.7%. No gain, rather a small loss: those four cards also pay for the Oracle win.
+
+Mana to win with Spellseeker in hand and Gale out, the cheapest the search found (30,000 positions). With Haunted One, Gale also attacks:
+
+| Spellseeker and | With Scion | With Haunted One |
+|---|---|---|
+| nothing else | 10 | 6 |
+| Culling the Weak, Reanimate, Dark Ritual or Diabolic Intent | 6 | 4 |
+| Entomb | 8 | 4 |
+
+The Scholar loop needs no background, and Spellseeker finds each of Entomb, Persist and Sacrifice.
