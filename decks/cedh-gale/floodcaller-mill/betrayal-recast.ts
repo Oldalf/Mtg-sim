@@ -11,7 +11,7 @@ import { ANSWERS } from '../../../engine/game/answers';
 import { Candidate } from '../../../engine/game/game-types';
 import { BRAIN_FREEZE } from '../../../engine/game/oracle-combo-deck';
 import { canCastAnotherPlayersCard } from '../../../engine/game/stolen-cards';
-import type { GaleScepterMillGame } from './game';
+import type { GaleFloodcallerMillGame } from './game';
 
 /** Mana to cast stolen spells with, after Betrayal. */
 const MANA_FOR_STOLEN_SPELLS = 2;
@@ -29,7 +29,7 @@ const isWorthStealing = (card: CardDef): boolean =>
   card.manaValue <= MOST_MANA_VALUE_WORTH_STEALING &&
   canCastAnotherPlayersCard(card.name);
 
-function spellsWorthStealing(game: GaleScepterMillGame): number {
+function spellsWorthStealing(game: GaleFloodcallerMillGame): number {
   return game.life
     .map((_life, slot) => slot)
     .filter((slot) => game.isOpponentAlive(slot))
@@ -40,7 +40,7 @@ function spellsWorthStealing(game: GaleScepterMillGame): number {
 /** Is Gale's recast of Betrayal worth it now, when `cardsMilledFirst` more cards will be in those graveyards, and with
  *  `costBefore` still to pay? */
 export function isBetrayalWorthRecasting(
-  game: GaleScepterMillGame,
+  game: GaleFloodcallerMillGame,
   betrayal: CardDef,
   cardsMilledFirst = 0,
   costBefore = new Cost(0),
@@ -56,16 +56,16 @@ export function isBetrayalWorthRecasting(
   );
 }
 
-/** Brain Freeze from hand while the Scepter loop is not close, for Gale's Betrayal. */
+/** Brain Freeze from hand while no loop is close, for Gale's Betrayal. */
 export function brainFreezeForBetrayalCandidates(
-  game: GaleScepterMillGame,
+  game: GaleFloodcallerMillGame,
 ): Candidate[] {
   const brainFreeze = game.hand.find((card) => card.name === BRAIN_FREEZE);
   const betrayal = game.graveyard.find(
     (card) => card.name === MNEMONIC_BETRAYAL,
   );
   if (!brainFreeze || !betrayal || !game.isGaleOut()) return [];
-  if (game.isScepterLoopClose()) return [];
+  if (game.isLoopClose()) return [];
   const cost = game.effectiveCost(brainFreeze);
   const cardsMilled = game.spellsCast * MILL_PER_COPY;
   if (!isBetrayalWorthRecasting(game, betrayal, cardsMilled, cost)) return [];

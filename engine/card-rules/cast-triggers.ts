@@ -15,7 +15,7 @@ import { rulesOf } from './card-rules';
 import type { CardRules } from './card-rules';
 
 /** Hullbreaker Horror's "return target nonland permanent to its owner's hand" (an opponent's, in a pod). */
-const BOUNCE_NONLAND_PERMANENT: Answer = {
+export const BOUNCE_NONLAND_PERMANENT: Answer = {
   kind: 'removal',
   instant: false,
   hits: ['creature', 'artifact', 'enchantment', 'planeswalker'],

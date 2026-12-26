@@ -152,6 +152,7 @@ export const MANA_SOURCES: CardRules[] = [
     // imprint: the card in hand we want least that has a colour; it makes one mana of the card's colours
     names: ['Chrome Mox'],
     onEnter(game, mox) {
+      if (!game.wantsToImprintOnChromeMox()) return;
       const colouredCards = game.hand.filter(
         (card) =>
           card.land === null &&

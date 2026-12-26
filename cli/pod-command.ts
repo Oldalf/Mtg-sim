@@ -41,6 +41,7 @@ import { runManaSourceTests } from '../engine/card-rules/mana-sources.test';
 import { runLandAndManaTests } from '../engine/card-rules/lands-and-mana.test';
 import { runCheapArtifactAndLandTests } from '../engine/card-rules/cheap-artifacts.test';
 import { runIsochronScepterTests } from '../engine/card-rules/isochron-scepter.test';
+import { runBanishingKnackTests } from '../engine/card-rules/banishing-knack.test';
 import { runComboLineTests } from '../engine/game/combo-line.test';
 import { runTutorsOntoBattlefieldTests } from '../engine/card-rules/tutors-onto-battlefield.test';
 import { runUntapperTests } from '../engine/card-rules/untappers.test';
@@ -146,6 +147,7 @@ export async function runPodCommand(
     const areLandsAndManaRight = runLandAndManaTests(decks);
     const areCheapArtifactsAndLandsRight = runCheapArtifactAndLandTests(decks);
     const isIsochronScepterRight = runIsochronScepterTests(decks);
+    const isBanishingKnackRight = runBanishingKnackTests(decks);
     const areComboLinesRight = runComboLineTests(decks);
     const areTutorsRight = runTutorsOntoBattlefieldTests(decks);
     const areUntappersRight = runUntapperTests(decks);
@@ -171,6 +173,7 @@ export async function runPodCommand(
         areLandsAndManaRight &&
         areCheapArtifactsAndLandsRight &&
         isIsochronScepterRight &&
+        isBanishingKnackRight &&
         areComboLinesRight &&
         isImposterMechRight &&
         areAlternativeCostsRight &&

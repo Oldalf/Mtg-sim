@@ -17637,5 +17637,18 @@
   "layout": "normal",
   "oracle_id": "ddd649f4-dbaf-48ec-8ff7-95581257772d",
   "scryfall_id": "2aa24fe0-e275-4307-b26c-2a656068a451"
+ },
+ "Banishing Knack": {
+  "name": "Banishing Knack",
+  "full_name": "Banishing Knack",
+  "mana_cost": "{U}",
+  "type_line": "Instant",
+  "oracle": "Until end of turn, target creature gains \"{T}: Return target nonland permanent to its owner's hand.\"",
+  "power": null,
+  "toughness": null,
+  "keywords": [],
+  "layout": "normal",
+  "oracle_id": "6f23621e-eceb-402e-a8d3-8e2b734762b3",
+  "scryfall_id": "371a769a-ddae-47f6-b2c2-957de5c18417"
  }
 }

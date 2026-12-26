@@ -1,17 +1,20 @@
-# cEDH Gale + Scion of Halaster, Scepter mill (2026-12-25, proxied, no budget). Main win: Isochron Scepter with Dramatic Reversal and two mana from rocks, then Brain Freeze mills the whole table.
-# Second plan: Gale casts Mnemonic Betrayal from our graveyard. Third: Thassa's Oracle with Demonic Consultation or Tainted Pact. No Vexing Bauble: it would counter the Scepter's free copies.
+# cEDH Gale + Scion of Halaster, Floodcaller mill (2026-12-26, proxied, no budget). Main win: Valley Floodcaller with Banishing Knack returns and recasts a cheap artifact, then Brain Freeze mills the whole table.
+# Backup: Hullbreaker Horror (Entomb, Reanimate) with two cheap artifacts. Pivot: Thassa's Oracle with Demonic Consultation or Tainted Pact.
 Commander
 1x Gale, Waterdeep Prodigy (sld) 2488
 1x Scion of Halaster (clb) 145
 
 Win
-1x Isochron Scepter
-1x Dramatic Reversal
+1x Valley Floodcaller
+1x Banishing Knack
+1x Hullbreaker Horror
+1x Entomb
+1x Reanimate
 1x Brain Freeze
 1x Mnemonic Betrayal
-1x Thassa's Oracle (thb) 73
-1x Demonic Consultation (ice) 121
-1x Tainted Pact (ody) 164
+1x Merchant Scroll
+1x Counterspell
+1x Spell Pierce
 
 Counters
 1x Force of Will (dmr) 284
@@ -30,12 +33,11 @@ Removal
 1x Into the Flood Maw
 1x Chain of Vapor
 1x Cyclonic Rift
-1x Snow-Covered Swamp
+1x Deadly Rollick
 
 Stax
 1x Opposition Agent
 1x Orcish Bowmasters
-1x Defense Grid
 1x Thoughtseize
 1x Duress
 
@@ -44,14 +46,14 @@ Draw
 1x Mystic Remora
 1x Necropotence
 1x The One Ring
-1x Sunken Hollow
+1x Faerie Mastermind
 1x Brainstorm
 1x Ponder
 1x Preordain
 1x Consider
 1x Opt
 1x Gitaxian Probe (plst) NPH-35
-1x Exotic Orchard
+1x Night's Whisper
 1x Frantic Search
 1x Gush
 1x Timetwister
@@ -83,8 +85,6 @@ Ramp
 1x Dimir Signet
 1x Talisman of Dominance
 1x Fellwar Stone
-1x Mind Stone
-1x Thought Vessel
 1x Dark Ritual (msc) 793
 1x Cabal Ritual (tor) 51
 
@@ -117,13 +117,3 @@ Land
 1x Island
 1x Snow-Covered Island
 1x Swamp
-
-Maybeboard
-1x Commandeer
-1x Merchant Scroll
-1x Counterspell
-1x Laboratory Maniac
-1x Hullbreaker Horror
-1x Snap
-1x Expansion Algorithm
-1x Yawgmoth's Will

@@ -1619,6 +1619,12 @@ export abstract class GameCore<S = unknown> {
     return firstMax(options, (card) => this.cardValue(card));
   }
 
+  /** Chrome Mox enters: do we exile a card from our hand with it? Default yes. A loop that casts it again and again
+   *  must not. */
+  wantsToImprintOnChromeMox(): boolean {
+    return true;
+  }
+
   /** A cost that taps an untapped permanent we control (Springleaf Drum, Jaspera Sentinel): which one of
    *  `candidates` (never null or empty here)? Default: the one we value least. */
   permanentToTapForCost(
@@ -2039,6 +2045,8 @@ export abstract class GameCore<S = unknown> {
     given.firebending += gift.firebending ?? 0;
     for (const keyword of gift.keywords ?? [])
       if (!given.keywords.includes(keyword)) given.keywords.push(keyword);
+    if (gift.abilities)
+      given.abilities = [...(given.abilities ?? []), ...gift.abilities];
   }
 
   /** The cleanup step of a turn (ours, or in a pod another player's): the until-end-of-turn effects end. */
@@ -2444,7 +2452,8 @@ export abstract class GameCore<S = unknown> {
     )
       this.firstOpponentDeadTurn = this.turn;
   }
-  /** Who Brain Freeze mills: 'us' or an opponent's slot. By default the living opponent with the fewest cards left. */
+  /** Who Brain Freeze mills: 'us' or an opponent's slot. By default the living opponent with the fewest cards left; the
+   *  storm copies left over once every opponent is milled out still target an opponent, never us. */
   brainFreezeTarget(): 'us' | number {
     let target = -1;
     for (let i = 0; i < this.life.length; i++)
@@ -2454,7 +2463,7 @@ export abstract class GameCore<S = unknown> {
           this.opponentLibrarySizes[i] < this.opponentLibrarySizes[target])
       )
         target = i;
-    return target < 0 ? 'us' : target;
+    return Math.max(target, 0);
   }
   /** Each opponent mills cards (Breach the Multiverse). A goldfish game counts their libraries only. */
   millEachOpponent(count: number): void {

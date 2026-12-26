@@ -21,14 +21,14 @@ export function abilityNamed(
   );
 }
 
-/** The activated abilities our permanents give this creature: with a +1/+1 counter, those of the creature cards
- *  exiled with Agatha's Soul Cauldron (loyalty abilities aside). */
+/** The activated abilities this permanent was given: those until end of turn (Banishing Knack), and for a creature with
+ *  a +1/+1 counter those of the creature cards exiled with Agatha's Soul Cauldron (loyalty abilities aside). */
 function grantedAbilities(
   game: GameCore,
   permanent: Permanent,
 ): ActivatedAbility[] {
-  if (!permanent.isCreature || permanent.counters <= 0) return [];
-  const abilities: ActivatedAbility[] = [];
+  const abilities = permanent.untilEndOfTurn?.abilities?.slice() ?? [];
+  if (!permanent.isCreature || permanent.counters <= 0) return abilities;
   for (const source of game.battlefield) {
     if (!rulesOf(source.card)?.givesAbilitiesOfExiledCreatureCards) continue;
     for (const card of source.cardsExiledWithIt ?? [])

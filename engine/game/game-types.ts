@@ -4,7 +4,10 @@ import { LandInfo } from '../cards/card-facts';
 import { Answer } from './answers';
 import type { Game } from './game';
 import type { GameCore } from './game-core';
-import type { PermanentOfAnotherPlayer } from '../card-rules/card-rules';
+import type {
+  ActivatedAbility,
+  PermanentOfAnotherPlayer,
+} from '../card-rules/card-rules';
 import type { Config } from '../../shared/run-types';
 
 /** An opponent's library as a card that searches it sees it (Praetor's Grasp): opponent `slot`, its combo pieces
@@ -27,6 +30,8 @@ export interface UntilEndOfTurn {
   firebending: number;
   /** It is a creature until end of turn (Life's lands); unset otherwise. */
   isCreature?: boolean;
+  /** Activated abilities it gained (Banishing Knack); unset otherwise. */
+  abilities?: ActivatedAbility[];
 }
 
 /** Can't it be blocked this turn (Rogue's Passage: GameCore.giveUntilEndOfTurn's 'unblockable')? */
@@ -165,6 +170,7 @@ export class Permanent {
       permanent.untilEndOfTurn = {
         ...this.untilEndOfTurn,
         keywords: this.untilEndOfTurn.keywords.slice(),
+        abilities: this.untilEndOfTurn.abilities?.slice(),
       };
     permanent.marks = this.marks;
     permanent.isPrepared = this.isPrepared;
