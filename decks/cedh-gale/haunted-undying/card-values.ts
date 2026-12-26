@@ -1,4 +1,5 @@
 /** How much this deck wants each card in hand: what the draw spells keep, what is discarded or put back last. */
+import type { CardDef } from '../../../engine/cards/cards';
 import {
   DEMONIC_CONSULTATION,
   LIBRARY_EXILERS,
@@ -48,6 +49,10 @@ const TUTOR_VALUES: Record<string, number> = {
   'Diabolic Intent': 60,
 };
 const SPARE_TUTOR_VALUE = 42;
+
+export const isTutorForAPiece = (card: CardDef): boolean =>
+  card.name in TUTOR_VALUES;
+
 const RITUAL_VALUE = 58;
 const COUNTERSPELL_VALUE = 50;
 

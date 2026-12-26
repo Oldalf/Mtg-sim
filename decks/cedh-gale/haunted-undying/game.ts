@@ -55,6 +55,7 @@ import {
   ownCandidates,
 } from './candidates';
 import { comboCardValue, ROCK_VALUES } from './card-values';
+import { cardsToDiscardAtCleanup } from './cleanup-hand';
 import {
   GRISELBRAND,
   HAUNTED_ONE,
@@ -93,11 +94,12 @@ const TUTORS_TO_THE_TOP = [
 ];
 /** Oracle and Demonic Consultation together. */
 const MANA_FOR_THE_WIN = 3;
+const BLUE_MANA_FOR_ORACLE = 2;
 /** With both pieces and too little mana, a tutor takes one of these: the first is played at once. */
 const MANA_TO_FIND = ['Lotus Petal', 'Underground Sea', 'Command Tower'];
 /** Lim-Dûl's Vault looks five cards further for 1 life each time, down to this much life. */
 const LIFE_KEPT_FROM_VAULT = 20;
-const LIFE_KEPT_FROM_NECROPOTENCE = 18;
+const LIFE_KEPT_FROM_NECROPOTENCE = 26;
 /** The Oracle win, the searched lines and the loops score this much or more. */
 const LEAST_SCORE_OF_A_WIN = COMBO_SCORE - 2;
 /** The missing pieces and the tutors that find them are worth more (card-values.ts). */
@@ -192,6 +194,14 @@ export class GaleHauntedUndyingGame
       this.library.length,
     );
     return Math.max(lifeToFillHand, lifeToSpare);
+  }
+
+  /** One hand that can win, not the seven cards worth most one by one (cleanup-hand.ts). */
+  override discardToMaximumHandSize(): void {
+    const maximumHandSize = this.maximumHandSize();
+    if (this.hand.length <= maximumHandSize) return;
+    for (const card of cardsToDiscardAtCleanup(this, maximumHandSize))
+      this.discardCard(card);
   }
 
   /** The exiler that Oracle, tapped as her trigger waits, pays for (oracle-lines.ts). */
@@ -406,6 +416,11 @@ export class GaleHauntedUndyingGame
     const wantedName = this.creatureOfThePlan();
     const creature = this.graveyard.find((card) => card.name === wantedName);
     return creature ?? super.bestCreatureInGraveyard(isWanted);
+  }
+
+  /** Blue for Oracle first: Rain of Filth's own mana is black. */
+  override colourFromLandsUnderRainOfFilth(): 'B' | 'U' {
+    return this.pool.U < BLUE_MANA_FOR_ORACLE ? 'U' : 'B';
   }
 
   /** The Altar's mana pays for Persist. */

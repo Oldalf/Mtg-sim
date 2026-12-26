@@ -118,7 +118,7 @@ Mana to win with Spellseeker in hand and Gale out, the cheapest the search found
 The Scholar loop needs no background, and Spellseeker finds each of Entomb, Persist and Sacrifice.
 
 ## The land base (2026-12-26)
-Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. (The code plays both backgrounds again since Pontus's structure, below.) `lists/proposed.txt` waits for his yes.
+Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. (The code plays both backgrounds again since Pontus's structure, below.) `lists/proposed.txt` as of commit e12e5f1 waits for his yes.
 
 Rules added first: Gemstone Caverns starts on the battlefield for a player who doesn't go first; Sink into Stupor and Sea Gate Restoration may enter untapped for 3 life; Clearwater Pathway, Prismatic Vista, Multiversal Passage.
 
@@ -135,7 +135,7 @@ What 4,000 logged games said about the 32 lands:
 | also Multiversal Passage, Prismatic Vista, Cavern of Souls for Choked Estuary, Drowned Catacomb, Sunken Hollow | 43.2% | 37.9% |
 | the same, 34 lands (Shipwreck Marsh, Urborg for Energy Tap, Springleaf Drum) | 43.4% | 37.1% |
 | the same, 30 lands (Misdirection, Thought Vessel for Pathway, Orchard) | 42.1% | 36.5% |
-| the 32, and Sink into Stupor for Cyclonic Rift: `lists/proposed.txt` | 43.3% | 37.9% |
+| the 32, and Sink into Stupor for Cyclonic Rift: `lists/proposed.txt` as of commit e12e5f1 | 43.3% | 37.9% |
 
 The first and the last again, more games (6,000 in pod A, 4,000 in pod B, noise about 1.3 and 1.5): 41.8 / 35.8% against **43.5 / 37.2%**. A small gain, in both pods.
 
@@ -149,7 +149,7 @@ Win rate, 2,000 games per list and pod, eco (pod A: bluefarm, etali, brigid; pod
 | List | Pod A | Pod B |
 |---|---|---|
 | The main list before (the Scholar loop, 32 lands) | 41.9% | 36.5% |
-| `lists/proposed.txt` (Scion, 32 lands) | 43.3% | 37.9% |
+| `lists/proposed.txt` as of commit e12e5f1 (Scion, 32 lands) | 43.3% | 37.9% |
 | Flash enablers and 28 lands (`lists/flash-haunted.txt` without the next row's cards) | 40.0% | 34.1% |
 | and Hullbreaker, Brain Freeze, Betrayal, Phyrexian Altar (`lists/flash-haunted.txt`) | 37.6% | 33.1% |
 | the same with Scion | 37.1% | 33.5% |
@@ -184,3 +184,35 @@ Pontus: Sacrifice, another wizardcycling card, the cost reducers of the bracket 
 
 - A card that finds a piece of the win beats ramp and cost reduction here. Diabolic Intent and Vedalken Aethermage are as good as Dizzy Spell.
 - For the test the line search learned Sacrifice, the AI sacrifices Griselbrand for mana once he has drawn, and it wizardcycles Vedalken Aethermage.
+
+### Second round: which slots are weakest?
+Diabolic Intent in each suspect's slot (change over both pods; the noise is about ±0.6, so the order is rough): Necropotence +0.9, Borne Upon a Wind +0.9, Mox Opal +0.8, Valley Floodcaller +0.7, Praetor's Grasp +0.7, Grim Monolith +0.6, Deadly Rollick +0.6, Orcish Bowmasters +0.5, Brainstorm +0.5, Swan Song +0.4, Springleaf Drum +0.4, Griselbrand +0.3. The flash enablers stay (Pontus): the simulator does not play a win in the opponents' end step.
+
+The other cards in the weak slots:
+
+| Swap | Change |
+|---|---|
+| Vedalken Aethermage for Mox Opal | +1.1 ± 0.6 |
+| Vedalken Aethermage for Necropotence | +0.7 ± 0.6 |
+| Rain of Filth for Necropotence | +0.5 ± 0.6 |
+| Rain of Filth for Mox Opal | +0.4 ± 0.5 |
+| Geist of Saint Thalia for Mox Opal | +0.2 ± 0.5 |
+| Geist of Saint Thalia for Grim Monolith | +0.2 ± 0.4 |
+| Sacrifice for Mox Opal | +0.2 ± 0.5 |
+| Sacrifice for Grim Monolith | -0.1 ± 0.5 |
+| Nightscape Familiar for Mox Opal | -0.1 ± 0.5 |
+| Rain of Filth for Dizzy Spell | -0.8 ± 0.6 |
+
+Necropotence was misplayed: at cleanup the AI threw away every land and counterspell and kept seven tutors, and it paid down to 18 life. Now it keeps a hand that can win (`cleanup-hand.ts`) and 26 life: `decklist.txt` +0.7 ± 0.5, games with Necropotence cast won 25% -> 37%. Keeping 30 life is worse (-0.5 ± 0.4). The Necropotence rows above are from before this fix.
+
+Two or three swaps together, with the fixed AI:
+
+| List | Pod A | Pod B | Change |
+|---|---|---|---|
+| `decklist.txt` | 41.9% | 36.2% | |
+| Diabolic Intent for Mox Opal, Vedalken Aethermage for Praetor's Grasp (`lists/proposed.txt`) | 43.0% | 37.5% | +1.2 ± 0.8 |
+| the same, Aethermage for Dizzy Spell, Rain of Filth for Grim Monolith | 42.5% | 37.8% | +1.1 ± 0.9 |
+| the same, Aethermage for Dizzy Spell | 42.8% | 37.1% | +0.9 ± 0.8 |
+| the same, Aethermage for Necropotence | 42.7% | 37.1% | +0.9 ± 0.8 |
+
+- The four lists are equal within the noise; all beat `decklist.txt`. The first one keeps Necropotence and Dizzy Spell.

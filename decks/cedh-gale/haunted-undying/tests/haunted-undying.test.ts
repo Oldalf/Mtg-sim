@@ -419,6 +419,26 @@ function runGriselbrandTests(check: Check): void {
     withSacrifice.isOnBattlefield('Griselbrand'),
     false,
   );
+  check(
+    'Rain of Filth does not pay for the win with two lands',
+    playTurn(
+      board(
+        ["Thassa's Oracle", 'Demonic Consultation', 'Rain of Filth'],
+        ['Underground Sea', 'Underground Sea'],
+      ),
+    ),
+    false,
+  );
+  check(
+    'with three it does: two blue, and black for Demonic Tutor and Consultation',
+    playTurn(
+      board(
+        ["Thassa's Oracle", 'Demonic Tutor', 'Rain of Filth'],
+        ['Underground Sea', 'Underground Sea', 'Swamp'],
+      ),
+    ),
+    true,
+  );
   const aethermage = board(
     ['Vedalken Aethermage', 'Demonic Consultation'],
     ['Ancient Tomb', 'Underground Sea', 'Underground Sea'],
@@ -428,6 +448,35 @@ function runGriselbrandTests(check: Check): void {
     'Vedalken Aethermage is wizardcycled for Oracle',
     aethermage.hasOracle(),
     true,
+  );
+  const afterNecropotence = board(
+    [
+      'Demonic Tutor',
+      'Vampiric Tutor',
+      'Imperial Seal',
+      'Mystical Tutor',
+      'Grim Tutor',
+      'Intuition',
+      'Scheming Symmetry',
+      'Spellseeker',
+      'Force of Will',
+      'Sol Ring',
+      'Swamp',
+      'Swamp',
+    ],
+    [],
+  );
+  afterNecropotence.discardToMaximumHandSize();
+  const namesKept = afterNecropotence.hand.map((card) => card.name);
+  check(
+    'a big hand is cut to seven with a land, fast mana and an answer',
+    [
+      namesKept.length,
+      ...['Swamp', 'Sol Ring', 'Force of Will', 'Demonic Tutor'].map((name) =>
+        namesKept.includes(name),
+      ),
+    ],
+    [7, true, true, true, true],
   );
   const withZone = griselbrandGame(40);
   withZone.battlefield.pop();

@@ -402,7 +402,7 @@ export const MANA_SPELLS_AND_TUTORS: CardRules[] = [
   },
 ];
 
-/** Rain of Filth: tap each untapped land for its mana, then sacrifice every land for {B}. */
+/** Rain of Filth: tap each untapped land for its mana (black, or the colour the deck wants), then sacrifice every land for {B}. */
 function sacrificeAllLandsForMana(game: GameCore): void {
   const lands = game.landsOnBattlefield();
   const filterKindOf = (land: Permanent): string | null => {
@@ -410,7 +410,8 @@ function sacrificeAllLandsForMana(game: GameCore): void {
     return Facts.isFilterKind(kind) ? kind : null;
   };
   for (const land of lands)
-    if (!land.tapped && filterKindOf(land) === null) game.tap(land, 'B');
+    if (!land.tapped && filterKindOf(land) === null)
+      game.tap(land, game.colourFromLandsUnderRainOfFilth());
   // a filter land last, fed a mana the others made (colourless, then its second colour, as the kill search counts)
   for (const land of lands) {
     const filterKind = filterKindOf(land);

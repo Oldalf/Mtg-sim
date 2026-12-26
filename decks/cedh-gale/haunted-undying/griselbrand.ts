@@ -15,7 +15,7 @@ import { Candidate } from '../../../engine/game/game-types';
 import { REANIMATE } from '../../../engine/game/oracle-combo-deck';
 import { ENTOMB } from '../shared/mill-loops/cards';
 import { cardInHand } from '../shared/mill-loops/gale-casts';
-import { GRISELBRAND } from './cards';
+import { GRISELBRAND, RAIN_OF_FILTH } from './cards';
 import {
   gainSorceryFlash,
   sorceryFlashCost,
@@ -52,7 +52,7 @@ export function griselbrandCandidates(
 ): Candidate[] {
   if (game.timesToPayLifeForGriselbrand() > 0) return [drawSeven(game)];
   if (game.isOnBattlefield(GRISELBRAND) && !game.isInOpponentsTurn)
-    return sacrificeForMana(game);
+    return payForHisCards(game);
   const spells = spellsThatBringHimBack(game);
   if (!spells) return [];
   const flashCost = sorceryFlashCost(game); // (none in our own main phase)
@@ -72,17 +72,22 @@ export function griselbrandCandidates(
 
 /** Each makes at least four black mana from him, once he has drawn what he can. */
 const SPELLS_THAT_SACRIFICE_HIM = ['Sacrifice', 'Culling the Weak'];
+/** Rain of Filth makes as much with this many lands, and he stays. */
+const LANDS_FOR_RAIN_OF_FILTH = 4;
 
-const spellThatSacrificesHim = (
+const spellThatPaysForHisCards = (
   game: GaleHauntedUndyingGame,
 ): CardDef | undefined =>
+  (game.landsOnBattlefield().length >= LANDS_FOR_RAIN_OF_FILTH
+    ? cardInHand(game, RAIN_OF_FILTH)
+    : undefined) ??
   SPELLS_THAT_SACRIFICE_HIM.map((name) => cardInHand(game, name)).find(
     (card) => card !== undefined,
   );
 
 /** The cards he drew need mana this turn: he pays for them, unless the win is paid for already. */
-function sacrificeForMana(game: GaleHauntedUndyingGame): Candidate[] {
-  const spell = spellThatSacrificesHim(game);
+function payForHisCards(game: GaleHauntedUndyingGame): Candidate[] {
+  const spell = spellThatPaysForHisCards(game);
   if (!spell || game.canPayForTheOracleWin()) return [];
   return [
     {
@@ -176,7 +181,7 @@ export function timesToDrawWithGriselbrand(
   // (in the window our turn comes next: no opponent can attack us in between)
   // (nor when he pays for the win this turn)
   const lifeKept =
-    game.isInOpponentsTurn || spellThatSacrificesHim(game)
+    game.isInOpponentsTurn || spellThatPaysForHisCards(game)
       ? 1
       : Number(game.config.griselbrand_life_kept);
   const canDraw =

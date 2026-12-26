@@ -28,6 +28,7 @@ export const LINE_CARDS = {
   'Tainted Pact': card('instant', 1, 0, 1),
   'Culling the Weak': card('instant', 0, 0, 1),
   Sacrifice: card('instant', 0, 0, 1),
+  'Rain of Filth': card('instant', 0, 0, 1),
   'Dark Ritual': card('instant', 0, 0, 1),
   'Cabal Ritual': card('instant', 1, 0, 1),
   Entomb: card('instant', 0, 0, 1),
@@ -117,6 +118,8 @@ export interface LineState {
   /** Generic mana our instants and sorceries cost more (Tax Collector) or less (Baral), and our other spells. */
   instantOrSorceryCostChange: number;
   otherSpellCostChange: number;
+  /** Our lands, tapped or not: {B} each under Rain of Filth, once. */
+  landsToSacrifice: number;
   /** The mana value of the creature a Sacrifice on the stack was paid with. */
   manaValueSacrificed: number;
   /** An opponent's Drannith Magistrate: no commander, and Gale recasts nothing. */

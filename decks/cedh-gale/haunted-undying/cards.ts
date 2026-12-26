@@ -23,6 +23,7 @@ export const TRANSMUTE_CARDS = [
   'Dizzy Spell',
 ];
 export const STEP_THROUGH = 'Step Through';
+export const RAIN_OF_FILTH = 'Rain of Filth';
 /** Discarded for their wizardcycling: they find Oracle or Spellseeker. */
 export const WIZARDCYCLING_CARDS = [STEP_THROUGH, 'Vedalken Aethermage'];
 export const LIM_DULS_VAULT = "Lim-Dûl's Vault";
@@ -51,6 +52,7 @@ C.registerKnown([
   WISHCLAW_TALISMAN,
   ...TRANSMUTE_CARDS,
   ...WIZARDCYCLING_CARDS,
+  RAIN_OF_FILTH,
   LIM_DULS_VAULT,
   TIMETWISTER,
   ...SCHOLAR_LOOP_CARDS,

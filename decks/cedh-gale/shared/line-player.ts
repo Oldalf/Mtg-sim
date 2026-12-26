@@ -193,6 +193,7 @@ function lineStateOf(
     instantOrSorceryCostChange: costChangeOf(game, 'Saw in Half'),
     otherSpellCostChange: costChangeOf(game, 'Spellseeker'),
     manaValueSacrificed: 0,
+    landsToSacrifice: game.landsOnBattlefield().length,
     isCastingOnlyFromHand: game.mayFaceStax && isCastingOnlyFromHand(game),
     isLibraryExiled: game.library.length === 0,
     topOfLibrary: null,

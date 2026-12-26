@@ -1368,6 +1368,10 @@ export abstract class GameCore<S = unknown> {
   opponentCardsDrawnThisTurn(slot: number): number {
     return this.goldfishOpponentCardsDrawnThisTurn[slot] ?? 0;
   }
+  /** The colour the next untapped land makes under Rain of Filth, before it is sacrificed for {B}. */
+  colourFromLandsUnderRainOfFilth(): 'B' | 'U' {
+    return 'B';
+  }
   /** May the engine cast Mnemonic Betrayal from our hand as our turn starts, for what the opponents' graveyards hold
    *  (castMnemonicBetrayalIfWorthIt)? A deck that needs the mana for its own win says no. */
   wantsToCastMnemonicBetrayal(_betrayal: CardDef): boolean {

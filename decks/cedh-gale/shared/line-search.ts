@@ -499,6 +499,11 @@ function resolveSpell(
       return makePile(state);
     case 'Culling the Weak':
       return noChoice(addMana(state, 'black', 4));
+    case 'Rain of Filth':
+      return noChoice({
+        ...addMana(state, 'black', state.landsToSacrifice),
+        landsToSacrifice: 0,
+      });
     case 'Sacrifice':
       return noChoice({
         ...addMana(state, 'black', state.manaValueSacrificed),
@@ -758,6 +763,7 @@ export function lineStateKey(state: LineState): string {
     state.topOfLibrary,
     state.instantOrSorceryCostChange,
     state.otherSpellCostChange,
+    state.landsToSacrifice,
     +state.isCastingOnlyFromHand,
     ...(state.pile ? pileKey(state, state.pile) : []),
   ].join('|');

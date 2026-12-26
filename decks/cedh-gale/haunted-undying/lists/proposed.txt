@@ -1,7 +1,7 @@
-# Proposed (2026-12-26): Scion of Halaster as the background (no undying); five weak lands and Cyclonic Rift replaced. See PLAN.md, The land base.
+# Proposed (2026-12-26): decklist.txt with Diabolic Intent for Mox Opal and Vedalken Aethermage for Praetor's Grasp. See PLAN.md, One-card swaps.
 Commander
 1x Gale, Waterdeep Prodigy
-1x Scion of Halaster
+1x Haunted One
 
 Win
 1x Thassa's Oracle
@@ -11,12 +11,12 @@ Win
 Undying lines
 1x Spellseeker
 1x Culling the Weak
-1x Diabolic Intent
-1x Energy Tap
+1x Griselbrand
+1x Dizzy Spell
 1x Solve the Equation
 1x Entomb
 1x Reanimate
-1x Dizzy Spell
+1x Scheming Symmetry
 1x Springleaf Drum
 
 Tutor
@@ -27,7 +27,7 @@ Tutor
 1x Mystical Tutor
 1x Personal Tutor
 1x Cavern of Souls
-1x Dark Petition
+1x Mnemonic Betrayal
 1x Intuition
 1x Muddle the Mixture
 1x Lim-Dûl's Vault
@@ -46,33 +46,33 @@ Counters
 
 Removal
 1x Deadly Rollick
-1x Sacrifice
+1x Preordain
 1x Sink into Stupor
 1x Gloomlake Verge
-1x Shred Memory
+1x Prismatic Vista
 
 Draw
 1x Gitaxian Probe
 1x Brainstorm
 1x Ponder
-1x Preordain
-1x Opt
-1x Consider
-1x Night's Whisper
+1x Vedalken Aethermage
+1x Baral, Chief of Compliance
+1x Chain of Vapor
+1x Diabolic Intent
 1x Beseech the Mirror
 1x Necropotence
 1x Rhystic Study
 1x Mystic Remora
-1x Tarnished Citadel
-1x Scholar of the Ages
-1x Starting Town
+1x Brain Freeze
+1x Opposition Agent
+1x Hullbreaker Horror
 
 Creatures
 1x Exotic Orchard
+1x Orcish Bowmasters
 1x Step Through
-1x Baral, Chief of Compliance
 1x Gemstone Caverns
-1x Persist
+1x Shred Memory
 
 Ramp
 1x Dark Ritual
@@ -88,13 +88,13 @@ Ramp
 1x Talisman of Dominance
 1x Dimir Signet
 1x Fellwar Stone
-1x Mind Stone
-1x Torment of Hailfire
+1x Misdirection
+1x Tarnished Citadel
 
 Land
 1x Underground Sea
 1x Watery Grave
-1x Undercity Sewers
+1x Borne Upon a Wind
 1x Underground River
 1x Polluted Delta
 1x Flooded Strand
@@ -107,10 +107,10 @@ Land
 1x Mana Confluence
 1x City of Brass
 1x Otawara, Soaring City
-1x Darkslick Shores
+1x Valley Floodcaller
 1x Morphic Pool
-1x Prismatic Vista
-1x Multiversal Passage
+1x Emergence Zone
+1x City of Traitors
 1x Ancient Tomb
 1x Clearwater Pathway
 1x Forbidden Orchard
@@ -124,7 +124,4 @@ Maybeboard
 1x Defense Grid
 1x Saw in Half
 1x Unearth
-1x Orcish Bowmasters
-1x Opposition Agent
 1x Snap
-1x Toxic Deluge
