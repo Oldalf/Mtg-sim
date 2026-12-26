@@ -92,12 +92,12 @@ export function runHauntedReanimatorTests(): boolean {
     const candidate = game.candidates(false).find((line) => line.score === 66);
     candidate?.action();
     check(
-      'Reanimate brings back Scholar of the Ages, which returns two spells',
+      'Reanimate brings back Scholar of the Ages, which returns two spells (Reanimate itself is one it may take)',
       [
         game.isOnBattlefield('Scholar of the Ages'),
         game.hand.map((card) => card.name).sort(),
       ],
-      [true, ['Ponder', 'Saw in Half']],
+      [true, ['Ponder', 'Reanimate']],
     );
   }
   {
