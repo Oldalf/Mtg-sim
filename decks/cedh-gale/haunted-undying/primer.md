@@ -46,7 +46,8 @@ HOW TO PLAY
 
 - With one piece in hand, every tutor takes the other. Consultation comes before Tainted Pact.
 - Cast Gale early if it doesn't slow you down. Haunted One only with spare mana.
-- Transmute Muddle the Mixture or Shred Memory for Oracle, Pact, Demonic Tutor or Brain Freeze. Transmute Dizzy Spell for Consultation. Wizardcycle Step Through for Oracle or Spellseeker. Normal counterspells can't stop these.
+- Transmute Muddle the Mixture or Shred Memory for Oracle, Pact, Demonic Tutor or Brain Freeze. Wizardcycle Step Through or Vedalken Aethermage for Oracle or Spellseeker. Normal counterspells can't stop these.
+- Diabolic Intent needs a creature. Sacrifice Spellseeker once she has found a card, or Aethermage cast for 2 mana.
 - Scheming Symmetry also gives an opponent a card. Choose the one whose turn comes last.
 - Never exile a piece or a tutor to Force of Will or Chrome Mox.
 

@@ -12,7 +12,7 @@ Undying lines
 1x Spellseeker
 1x Culling the Weak
 1x Griselbrand
-1x Dizzy Spell
+1x Vedalken Aethermage
 1x Solve the Equation
 1x Entomb
 1x Reanimate
@@ -58,7 +58,7 @@ Draw
 1x Praetor's Grasp
 1x Baral, Chief of Compliance
 1x Chain of Vapor
-1x Mox Opal
+1x Diabolic Intent
 1x Beseech the Mirror
 1x Necropotence
 1x Rhystic Study

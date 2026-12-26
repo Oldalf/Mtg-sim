@@ -210,9 +210,9 @@ Two or three swaps together, with the fixed AI:
 | List | Pod A | Pod B | Change |
 |---|---|---|---|
 | `decklist.txt` | 41.9% | 36.2% | |
-| Diabolic Intent for Mox Opal, Vedalken Aethermage for Praetor's Grasp (`lists/proposed.txt`) | 43.0% | 37.5% | +1.2 ± 0.8 |
+| Diabolic Intent for Mox Opal, Vedalken Aethermage for Praetor's Grasp | 43.0% | 37.5% | +1.2 ± 0.8 |
 | the same, Aethermage for Dizzy Spell, Rain of Filth for Grim Monolith | 42.5% | 37.8% | +1.1 ± 0.9 |
 | the same, Aethermage for Dizzy Spell | 42.8% | 37.1% | +0.9 ± 0.8 |
 | the same, Aethermage for Necropotence | 42.7% | 37.1% | +0.9 ± 0.8 |
 
-- The four lists are equal within the noise; all beat `decklist.txt`. The first one keeps Necropotence and Dizzy Spell.
+- The four lists are equal within the noise; all beat `decklist.txt`. Pontus chose Diabolic Intent for Mox Opal and Aethermage for Dizzy Spell (2026-12-27): it keeps Praetor's Grasp, and it is `decklist.txt` now (the rows above are against the list before).
