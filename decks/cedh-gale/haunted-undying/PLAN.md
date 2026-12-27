@@ -247,3 +247,15 @@ Same seeds, 2,000 games per pod, eco:
 
 - Muddle the Mixture on turn 4 with Gale out and 7 mana next turn: Demonic Tutor, not Thassa's Oracle (Consultation, Gale recasts the Tutor for Oracle).
 - Transmute is only at sorcery speed, also after Borne Upon a Wind.
+
+Pontus wants both. Holdout Settlement for Tarnished Citadel, and Energy Tap for:
+
+| Energy Tap's slot | Pod A | Pod B | Change |
+|---|---|---|---|
+| Deadly Rollick | 39.9% | 35.7% | +0.7 ± 0.5 |
+| Orcish Bowmasters | 39.6% | 35.6% | +0.5 ± 0.5 |
+| Baral, Chief of Compliance | 39.2% | 35.8% | +0.4 ± 0.5 |
+| Praetor's Grasp | 39.5% | 35.4% | +0.4 ± 0.5 |
+| Mox Amber | 39.5% | 35.0% | +0.1 ± 0.6 |
+| Cabal Ritual | 39.0% | 35.2% | 0.0 ± 0.7 |
+| Fellwar Stone | 39.0% | 33.9% | -0.7 ± 0.6 |
