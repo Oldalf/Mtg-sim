@@ -832,8 +832,9 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     winAttempt: WinAttempt,
     need: number,
     owner: Game<unknown>,
+    isLastResort = false,
   ): AnswerUsed[] {
-    return answerWinAttempt(this, winAttempt, need, owner);
+    return answerWinAttempt(this, winAttempt, need, owner, isLastResort);
   }
   /** Our permanents whose counter ability (BOARD_COUNTERS) can counter this spell now. */
   boardCountersAgainst(spell: CardDef): Permanent[] {

@@ -9,7 +9,7 @@ import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
-import { answerWin } from './pod-win-answers';
+import { answerWin, counterSpell } from './pod-win-answers';
 
 const CODIE_SEAT = 0;
 const GALE_SEAT = 2;
@@ -58,6 +58,28 @@ export function runProtectionTests(allDecks: Record<string, Deck>): boolean {
     "Codie's Exsanguinate is countered by Gale's Counterspell",
     wasStopped([], ['Counterspell']),
     true,
+  );
+  check(
+    'With no other answer Gale casts Pact of Negation, also when it cannot be paid for next turn',
+    wasStopped([], ['Pact of Negation']),
+    true,
+  );
+  const isOracleCountered = (galeHand: string[]) => {
+    const table = tableWithWinAttempt(allDecks, [], galeHand);
+    putOnBattlefield(table.games[GALE_SEAT], 'Mountain');
+    return counterSpell(
+      table,
+      table.games[CODIE_SEAT],
+      C.get("Thassa's Oracle"),
+    );
+  };
+  check(
+    "Red Elemental Blast counters Thassa's Oracle as she is cast; one Counterspell waits for the spell that wins",
+    [
+      isOracleCountered(['Red Elemental Blast']),
+      isOracleCountered(['Counterspell']),
+    ],
+    [true, false],
   );
   check(
     'Silence: no one can cast spells, the win stands',

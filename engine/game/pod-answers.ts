@@ -232,14 +232,15 @@ export function answerWinAttempt(
   winAttempt: WinAttempt,
   need: number,
   owner: Game<unknown>,
+  isLastResort: boolean,
 ): AnswerUsed[] {
   const out: AnswerUsed[] = [];
   const counterableSpells = counterableSpellsOf(owner, winAttempt);
   for (const card of game.hand.slice()) {
     if (out.filter((x) => !x.shield).length >= need) break;
     const answer = game.answer(card);
-    if (!answer || !canAnswerAWin(answer) || !dareWeCastAnswer(game, card))
-      continue;
+    if (!answer || !canAnswerAWin(answer)) continue;
+    if (!isLastResort && !dareWeCastAnswer(game, card)) continue;
     const isStoppedByVeil =
       (PROTECTIONS[winAttempt.protect ?? '']?.stops === 'blue-black-cards' ||
         owner.areBlueAndBlackAnswersStopped()) &&

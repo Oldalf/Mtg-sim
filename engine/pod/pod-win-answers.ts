@@ -8,6 +8,7 @@ import { CardDef } from '../cards/cards';
 import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
 import { winOnOpponentsTurn } from '../game/instant-speed';
+import { THASSAS_ORACLE } from '../game/oracle-combo-deck';
 import { PodTable } from './pod-table';
 
 /** One answer an opponent used against a win attempt. */
@@ -67,20 +68,23 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
   const used: UsedAnswer[] = [];
   const answersStanding = () =>
     used.filter((usedAnswer) => !usedAnswer.shield).length;
-  for (const opponent of table.opponentsOf[player]) {
-    if (
-      !table.isAlive[opponent] ||
-      opponent === silencedOpponent ||
-      answersStanding() >= answersNeeded
-    )
-      continue;
-    for (const response of table.games[opponent].podRespond(
-      attempt,
-      answersNeeded - answersStanding(),
-      game,
-    ))
-      used.push({ owner: opponent, ...response });
-  }
+  // (when that is not enough: a Pact of Negation nobody can pay for next turn, since the game is lost otherwise)
+  for (const isLastResort of [false, true])
+    for (const opponent of table.opponentsOf[player]) {
+      if (
+        !table.isAlive[opponent] ||
+        opponent === silencedOpponent ||
+        answersStanding() >= answersNeeded
+      )
+        continue;
+      for (const response of table.games[opponent].podRespond(
+        attempt,
+        answersNeeded - answersStanding(),
+        game,
+        isLastResort,
+      ))
+        used.push({ owner: opponent, ...response });
+    }
   for (const answer of used) {
     table.stats.answers[answer.owner]++;
     if (answer.shield) {
@@ -244,7 +248,15 @@ export function counterSpell(
       opponentGame.hand.filter(
         (card) => opponentGame.answer(card)?.kind === 'counter',
       ).length + boardCounters.length;
+    // Red Elemental Blast can't counter the black spell that wins with Thassa's Oracle: it is now or never
+    const blueOnlyCounter =
+      spell.name === THASSAS_ORACLE
+        ? possibleCounters.find(
+            (card) => opponentGame.answer(card)?.colour === 'blue',
+          )
+        : undefined;
     if (
+      !blueOnlyCounter &&
       !opponentGame.podWantsToCounter(
         spell,
         weight,
@@ -269,7 +281,7 @@ export function counterSpell(
       );
       return true;
     }
-    const counter = possibleCounters[0];
+    const counter = blueOnlyCounter ?? possibleCounters[0];
     opponentGame.podCast(counter);
     table.stats.answers[opponent]++;
     const backupCounter = hasSplitSecond(opponentGame, counter)

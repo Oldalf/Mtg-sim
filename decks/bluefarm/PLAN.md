@@ -55,6 +55,12 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 - Pod `sisay brigid etali bluefarm` (2,000): Blue Farm 20.8% (was 20.9%), its win attempts stopped 14.2 -> 12.2%. It loses on speed, not to answers.
 - The other pods (2,000 each): with Sisay, Kefka, Etali 19.6%; with Sisay, Brigid, Kefka 18.1%; with Brigid, Kefka, Etali 23.9%.
 
+## Pod answers and speed (2026-12-27)
+
+- Fixed in the engine: Red Elemental Blast and Pyroblast always counter Thassa's Oracle as she is cast (they can't hit the black exile spell after her), and a Pact of Negation that can't be paid for is still cast when the game is lost otherwise. Against haunted-undying (2,000 games a pod) Gale falls from 42.8 / 37.1% to 39.1 / 34.5%; Blue Farm wins 16.7%.
+- Tested, not adopted: `hold_from` 3 for Blue Farm and Sisay (mana kept open for an answer from round 3). Blue Farm 16.7 -> 15.3%, Sisay 22.2 -> 21.3%.
+- Still too slow: 500 goldfish games won by turn 4: haunted-undying 47.6%, Brigid 20.8%, Kefka 9.6%, Blue Farm 9.4%, Sisay 2.4%. Blue Farm and Kefka have the same Oracle combo as the Gale decks but not their line search (a difference, not a proven cause).
+
 ## Not modelled (held, or played by type and cost)
 
 - Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
