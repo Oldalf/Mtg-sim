@@ -55,7 +55,7 @@ Draw
 1x Gitaxian Probe
 1x Brainstorm
 1x Ponder
-1x Praetor's Grasp
+1x Unearth
 1x Baral, Chief of Compliance
 1x Chain of Vapor
 1x Diabolic Intent
@@ -80,7 +80,7 @@ Ramp
 1x Lotus Petal
 1x Sol Ring
 1x Mana Vault
-1x Grim Monolith
+1x Rain of Filth
 1x Chrome Mox
 1x Mox Diamond
 1x Mox Amber
@@ -120,8 +120,8 @@ Land
 1x Snow-Covered Swamp
 
 Maybeboard
-1x Vexing Bauble
-1x Defense Grid
-1x Saw in Half
-1x Unearth
+1x Praetor's Grasp
+1x Grim Monolith
 1x Snap
+1x Toxic Deluge
+1x Snuff Out

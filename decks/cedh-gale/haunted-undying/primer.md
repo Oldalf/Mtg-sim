@@ -12,6 +12,7 @@ WAYS TO GET THERE
 
 - Ritual line, Gale out, BUU. Dark Ritual, then Demonic Tutor: Gale casts Ritual again. Find Consultation. Cast it: Gale casts Tutor again and finds Oracle before your library is exiled. Cast Oracle.
 - Entomb line, BBB. Entomb Oracle, cast Consultation, then Reanimate Oracle.
+- Unearth, B, also brings back Oracle or Spellseeker, but not Griselbrand or Hullbreaker.
 - Beseech the Mirror. Sacrifice a spare artifact and cast Oracle for free. Keep an exiler in hand.
 - Spellseeker line, Gale and Haunted One out, about 5 or 6 mana. Spellseeker finds Culling the Weak. Tap Gale by attacking or with Springleaf Drum, Holdout Settlement or Energy Tap, so your Wizards get undying. Culling, sacrificing Spellseeker: she returns and finds Demonic Tutor. Tutor for Consultation while Gale casts Culling again, sacrificing himself. Then finish like the Ritual line.
 
@@ -48,6 +49,7 @@ HOW TO PLAY
 - Cast Gale early if it doesn't slow you down. Haunted One only with spare mana.
 - Transmute Muddle the Mixture or Shred Memory for Oracle, Pact, Demonic Tutor or Brain Freeze. Wizardcycle Step Through or Vedalken Aethermage for Oracle or Spellseeker. Normal counterspells can't stop these. Transmute works only in your own main phase, even after Borne Upon a Wind.
 - Diabolic Intent needs a creature. Sacrifice Spellseeker once she has found a card, or Aethermage cast for 2 mana.
+- Rain of Filth turns each land into an extra B, but you lose those lands. Save it for the turn you win.
 - Scheming Symmetry also gives an opponent a card. Choose the one whose turn comes last.
 - Never exile a piece or a tutor to Force of Will or Chrome Mox.
 

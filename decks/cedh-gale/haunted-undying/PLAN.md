@@ -117,6 +117,8 @@ Mana to win with Spellseeker in hand and Gale out, the cheapest the search found
 
 The Scholar loop needs no background, and Spellseeker finds each of Entomb, Persist and Sacrifice.
 
+Again on `decklist.txt` of 2026-12-27, only the background changed, 4,000 games per pod, same seeds, eco: Haunted One 37.4 / 33.9%, Scion 37.4 / 33.9%. Still no difference.
+
 ## The land base (2026-12-26)
 Pontus: skip the undying lines (four cards), keep the Scholar loop, look at the lands. (The code plays both backgrounds again since Pontus's structure, below.) `lists/proposed.txt` as of commit e12e5f1 waits for his yes.
 
@@ -261,3 +263,38 @@ Pontus wants both. Holdout Settlement for Tarnished Citadel, and Energy Tap for:
 | Fellwar Stone | 39.0% | 33.9% | -0.7 ± 0.6 |
 
 In `decklist.txt` and on Archidekt since 2026-12-27: Holdout Settlement for Tarnished Citadel, Energy Tap for Deadly Rollick.
+
+## The maybeboard and a card ranking (2026-12-27)
+Each maybeboard card for Praetor's Grasp (the slot is only a measuring stick), same seeds, 2,000 games per pod, eco:
+
+| Swap | Pod A | Pod B | Change |
+|---|---|---|---|
+| `decklist.txt` | 38.5% | 35.7% | |
+| Unearth | 39.4% | 36.3% | +0.7 ± 0.5 |
+| Snap | 38.3% | 35.9% | 0.0 ± 0.4 |
+| Saw in Half | 38.2% | 35.9% | -0.1 ± 0.4 |
+| Defense Grid | 37.8% | 35.8% | -0.3 ± 0.4 |
+| Vexing Bauble | 37.8% | 35.4% | -0.5 ± 0.4 |
+
+- Unearth on 6,000 new seeds per pod: 36.5% -> 37.1% and 32.7% -> 33.3%, +0.6 ± 0.3. A small, real gain.
+- Snap is only played on a spent Oracle or as an answer, so it is undervalued.
+- `--rank` in the pod leaves out games that ended before our turn 4, so the fastest wins don't count and fast cards rank too low. Ranked by the cards seen by the end of turn 1 instead (16,000 games, about ±2.7 per card):
+  - Best: Demonic Consultation +10.9, Thassa's Oracle +7.6, Demonic Tutor +7.6, Step Through +7.3, Rhystic Study +6.3.
+  - Worst: Grim Monolith -7.4, Orcish Bowmasters -7.3, Valley Floodcaller -7.0, Emergence Zone -5.6, Entomb -5.0, Mana Drain -5.0, Hullbreaker Horror -4.9, Griselbrand -4.8. It rates opening-hand cards: late cards and answers rank low.
+
+## Rain of Filth, Unearth and the weak early cards (2026-12-27)
+Pontus: test Rain of Filth and Unearth; are the cards that rank low early also bad when tutored or reanimated; is another Entomb effect worth it? Same seeds, eco, both pods, change over both.
+
+| Swap | Games per pod | Pod A | Pod B | Change |
+|---|---|---|---|---|
+| `decklist.txt` | 6,000 | 37.1% | 33.5% | |
+| **Rain of Filth for Grim Monolith, Unearth for Orcish Bowmasters** | 6,000 | 38.5% | 34.9% | +1.4 ± 0.4 |
+| Rain of Filth for Grim Monolith, Unearth for Praetor's Grasp | 6,000 | 38.1% | 34.5% | +0.9 ± 0.4 |
+| Rain of Filth for Grim Monolith | 2,000 | 38.8% | 36.8% | +0.7 ± 0.6 (base 38.5 / 35.7%) |
+
+On the 4,000 new seeds per pod only: +1.5 ± 0.5 and +0.9 ± 0.5. Bowmasters' slot against Grasp's: +0.5 ± 0.4.
+
+- Unearth in one slot, 2,000 games per pod (± 0.6): Praetor's Grasp +0.7, Orcish Bowmasters +0.6, Hullbreaker Horror +0.5, Grim Monolith +0.4, Mana Drain +0.2, Griselbrand +0.1, Entomb -0.3. So Griselbrand and Entomb hold their slots over the whole game.
+- 3,000 logged games (36.7% won): Griselbrand reanimated in 109 (38% won), Hullbreaker cast in 17 and never reanimated, Reanimate on Oracle in 158 (62%) and on Spellseeker in 18 (72%). Grim Monolith cast in rounds 1-3 won 29%, the lowest of the mana rocks (Sol Ring 43%, Fellwar Stone 42%).
+- A second Entomb for Praetor's Grasp, the best such card could be: +0.1 ± 0.5. So Unmarked Grave and Buried Alive are not worth a slot. (Tainted Pact stops at a second copy, -4.7 points; the test ignored that.)
+- In `decklist.txt` since 2026-12-27: Rain of Filth for Grim Monolith, Unearth for Praetor's Grasp. Pontus keeps Orcish Bowmasters: the slots are close, and a person plays it at flash speed better than the AI.
