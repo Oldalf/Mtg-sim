@@ -279,6 +279,115 @@ export function runBlueFarmTests(): boolean {
       ['Oracle', 'escape'],
     );
   }
+  // ---- winning lines of several steps (win-line.ts, beseech.ts)
+  const comboLibrary = [
+    "Thassa's Oracle",
+    'Demonic Consultation',
+    'Underworld Breach',
+    "Lion's Eye Diamond",
+    'Brain Freeze',
+    ...repeatName('Forest', 40),
+  ];
+  {
+    const game = board(
+      [],
+      ['Demonic Tutor', "Thassa's Oracle", 'Lotus Petal'],
+      ['Underground Sea', 'Underground Sea', 'Volcanic Island', 'Swamp'],
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      "A line: Lotus Petal and four lands pay for Demonic Tutor, which finds Demonic Consultation for Thassa's Oracle",
+      game.wonTheGameBy,
+      'Oracle',
+    );
+  }
+  {
+    // (five mana, no blue)
+    const game = board(
+      ['Mox Amber'],
+      ['Beseech the Mirror', 'Demonic Consultation'],
+      repeatName('Swamp', 5),
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      "Beseech the Mirror, bargained with a mana rock, casts Thassa's Oracle for free",
+      [game.wonTheGameBy, game.isOnBattlefield('Mox Amber')],
+      ['Oracle', false],
+    );
+  }
+  {
+    const game = board(
+      [],
+      ['Demonic Tutor', "Thassa's Oracle"],
+      ['Underground Sea', 'Swamp', 'Swamp'],
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      'No line without the mana for it: the tutor is still cast, no win',
+      [
+        game.wonTheGameBy,
+        game.hand.some((card) => card.name === 'Demonic Consultation'),
+      ],
+      [null, true],
+    );
+  }
+  {
+    const game = board(
+      [],
+      [
+        "Thassa's Oracle",
+        'Demonic Consultation',
+        'Underworld Breach',
+        "Lion's Eye Diamond",
+        'Island',
+        'Dark Ritual',
+        'Sol Ring',
+        'Force of Will',
+        'Rhystic Study',
+        'Smothering Tithe',
+      ],
+    );
+    game.discardToMaximumHandSize();
+    const handKept = game.hand.map((card) => card.name);
+    check(
+      'The hand kept after a big draw: the Oracle line with a land, mana and a counterspell, not the Breach pieces',
+      [
+        handKept.length,
+        ["Thassa's Oracle", 'Demonic Consultation', 'Island'].every((name) =>
+          handKept.includes(name),
+        ),
+        ['Dark Ritual', 'Sol Ring', 'Force of Will'].every((name) =>
+          handKept.includes(name),
+        ),
+        handKept.includes('Underworld Breach'),
+      ],
+      [7, true, true, false],
+    );
+  }
+
+  // ---- mana and cards kept for the win (game.ts)
+  {
+    const game = board([], ["Thassa's Oracle", 'Rhystic Study']);
+    const paysWithoutTheWin = [
+      game.wantsToPayForRemora(),
+      game.wantsToPayOpponentsTax(1),
+      game.wantsToPayOpponentsTax(4),
+    ];
+    const pitched = game.blueCardToPitch(C.get('Force of Will'))?.name;
+    game.hand.push(C.get('Demonic Consultation'));
+    check(
+      "Mystic Remora and taxes aren't paid with a win in hand, never {4}; Force of Will exiles Rhystic Study, not Thassa's Oracle",
+      [
+        paysWithoutTheWin,
+        [game.wantsToPayForRemora(), game.wantsToPayOpponentsTax(1)],
+        pitched,
+      ],
+      [[true, true, false], [false, false], 'Rhystic Study'],
+    );
+  }
   // ---- Culling the Weak (engine: mana-spells-and-tutors.ts)
   {
     const game = board(

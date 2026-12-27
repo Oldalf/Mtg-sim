@@ -18,6 +18,8 @@ import {
   isEndStepWinInReach,
   manaHeldForAdNauseam,
 } from './candidates';
+import { cardsToDiscardAtCleanup } from './cleanup-hand';
+import type { RememberedWinLine } from './win-line';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
@@ -33,6 +35,9 @@ const LIFE_KEPT_FROM_NECROPOTENCE = 22;
 /** Necropotence going for the end-step win keeps this much life. */
 const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
 
+/** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
+const MOST_PAID_TO_STOP_A_DRAW = 2;
+
 export class BlueFarmGame extends OracleComboDeckGame {
   // (blue first: the any-colour mana, Lion's Eye Diamond's in the Breach loop, is blue)
   override colors = ['U', 'B', 'R', 'W'];
@@ -43,6 +48,13 @@ export class BlueFarmGame extends OracleComboDeckGame {
     fastManaNames: FAST_MANA,
     isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
   };
+
+  /** The winning line found for a position (win-line.ts). */
+  rememberedWinLine: RememberedWinLine | null = null;
+  /** A winning line may sacrifice a commander (Diabolic Intent): the game ends this turn. */
+  isPlayingWinLine = false;
+  /** The card the tutor being cast is for (win-line.ts, beseech.ts), or null: tutorTarget chooses. */
+  cardToTutorFor: string | null = null;
 
   /** Cavern of Souls names Human, the type most of our creatures have (seven, Tymna among them; Pontus 2026-12-20). */
   override chosenCreatureType(_card: CardDef): string | null {
@@ -57,6 +69,11 @@ export class BlueFarmGame extends OracleComboDeckGame {
     ];
   }
 
+  /** The same as a count: the exiler is one piece, either one does. */
+  countOraclePiecesMissing(): number {
+    return (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);
+  }
+
   /** The primer: a missing piece of the line closer to done (the Breach line on a tie, it is the centrepiece);
    *  protection when both lines are done or out of reach and we hold no counterspell; else the card we want most. */
   override tutorTarget(
@@ -66,15 +83,17 @@ export class BlueFarmGame extends OracleComboDeckGame {
     rampOk = false,
   ): CardDef | null {
     const candidates = this.library.filter(allowed);
+    const plannedCard = candidates.find(
+      (card) => card.name === this.cardToTutorFor,
+    );
+    if (plannedCard) return plannedCard;
     const findable = (names: string[]) =>
       names
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
     const breachMissing = this.breachLoopPiecesMissing();
     const oracleMissing = this.winPiecesMissing();
-    // (the exiler counts as one piece: either one does)
-    const oracleMissingCount =
-      (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);
+    const oracleMissingCount = this.countOraclePiecesMissing();
     const isBreachLineCloser =
       breachMissing.length > 0 &&
       (oracleMissingCount === 0 || breachMissing.length <= oracleMissingCount);
@@ -117,10 +136,49 @@ export class BlueFarmGame extends OracleComboDeckGame {
     return { searched, toHand };
   }
 
-  /** Culling the Weak and the like sacrifice the creature we want least, never a commander (they draw our cards). */
+  /** Every piece of a win line at hand: our mana is for the win. */
+  private holdsAWin(): boolean {
+    return (
+      (!!this.oracleInHand() && !!this.libraryExilerInHand()) ||
+      this.breachLoopPiecesMissing().length === 0
+    );
+  }
+
+  override wantsToPayForRemora(): boolean {
+    return !this.holdsAWin();
+  }
+
+  override wantsToPayOpponentsTax(amount: number): boolean {
+    const isWinning = this.holdsAWin() || this.exilerForOracleTrigger !== null;
+    return !isWinning && amount <= MOST_PAID_TO_STOP_A_DRAW;
+  }
+
+  /** Force of Will exiles the card we would discard first: never a combo piece while there is another card. */
+  override leastWantedCardToExile(
+    pitchSpell: CardDef,
+    isAllowed: (card: CardDef) => boolean = () => true,
+  ): CardDef | null {
+    const cards = this.hand.filter(
+      (card) => card !== pitchSpell && isAllowed(card),
+    );
+    return cards.length
+      ? firstMin(cards, (card) => this.discardValue(card))
+      : null;
+  }
+
+  /** One hand that can win (cleanup-hand.ts), not the cards worth most one by one. */
+  override discardToMaximumHandSize(): void {
+    const maximumHandSize = this.maximumHandSize();
+    if (this.hand.length <= maximumHandSize) return;
+    for (const card of cardsToDiscardAtCleanup(this, maximumHandSize))
+      this.discardCard(card);
+  }
+
+  /** Culling the Weak and the like sacrifice the creature we want least, never a commander (they draw our cards)
+   *  except in a line that wins this turn. */
   override creatureToSacrificeForSpell(_spell: CardDef): Permanent | null {
     const creatures = this.creatures().filter(
-      (creature) => !this.isCommander(creature),
+      (creature) => this.isPlayingWinLine || !this.isCommander(creature),
     );
     return creatures.length
       ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))

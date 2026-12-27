@@ -7,7 +7,9 @@ import {
   TUTORS,
   WISHCLAW_TALISMAN,
 } from './cards';
+import { bargainedBeseechCandidates } from './beseech';
 import type { BlueFarmGame } from './game';
+import { winLineCandidates } from './win-line';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
 import { BORNE_UPON_A_WIND } from '../../engine/game/instant-speed';
@@ -64,6 +66,10 @@ export function buildCandidates(
   candidates.push(
     ...comboCandidates,
     ...withProtectionFirst(game, comboCandidates),
+  );
+  candidates.push(
+    ...winLineCandidates(game),
+    ...bargainedBeseechCandidates(game),
   );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {

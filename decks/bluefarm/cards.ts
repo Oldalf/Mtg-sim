@@ -11,6 +11,8 @@ export const KRAUM = "Kraum, Ludevic's Opus";
 export const INTUITION = 'Intuition';
 /** Exiles what would go to our graveyard: never cast while the Breach line is live (candidates.ts). */
 export const NECRODOMINANCE = 'Necrodominance';
+export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
+export const NECROPOTENCE = 'Necropotence';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 
 /** Tutors, aimed at the closer win line (game.ts: tutorTarget). */
@@ -24,6 +26,17 @@ export const TUTORS = [
   'Gamble',
   'Beseech the Mirror',
   INTUITION,
+];
+
+export const JESKAS_WILL = "Jeska's Will";
+
+/** The tutors whose card we can cast the same turn (win-line.ts). */
+export const TUTORS_TO_HAND = [
+  'Demonic Tutor',
+  'Diabolic Intent',
+  BESEECH_THE_MIRROR,
+  WISHCLAW_TALISMAN,
+  'Gamble',
 ];
 
 /** Mana that costs 0 or 1 to put out: a hand kept after Necropotence holds some (combo-cleanup-hand.ts). */

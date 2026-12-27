@@ -5,7 +5,7 @@ A cEDH turbo / midrange deck (bracket 5), Kinnan's player's deck from 2026-12-16
 ## Files
 
 - `decklist.txt`: the list as given. `primer.md`: Tremnek's primer, trimmed (no changelog, results or exclusions).
-- `cards.ts`: names, VALUE, HOLD, the tutors and counterspells. `game.ts`: the tutor targets. `candidates.ts`: what the AI may do now.
+- `cards.ts`: names, VALUE, HOLD, the tutors and counterspells. `game.ts`: the tutor targets. `candidates.ts`: what the AI may do now. `win-line.ts`: the search for this turn's winning line. `beseech.ts`: Beseech the Mirror, bargained. `cleanup-hand.ts`: the hand kept after a big draw.
 - `tests/bluefarm.test.ts`: Tymna, the tutor targets, the Oracle win.
 - The combo is the engine's: `engine/game/oracle-combo-deck.ts` (shared with Kefka) and `engine/game/breach-loop.ts`. Tymna: `engine/card-rules/attack-triggers.ts`; Kraum: `engine/card-rules/opponent-spell-triggers.ts`.
 
@@ -75,6 +75,26 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 
 - Pods (2,000 games, noise about 2 points): Blue Farm 16.7 -> 17.7% with Gale, 20.1 -> 21.6% in `sisay brigid etali bluefarm`; Kefka 18.2 -> 17.6%; haunted-undying 39.1% as before. Within noise.
 - Tested, not adopted (4,000 goldfish): four mulligan rules by mana sources or fast mana (-2.7 to +0.2 by turn 6, 2 to 5 lands stays), Necropotence before the commanders (-0.4), a tutor and the win planned together (+0.2: the planner finds it already), Ad Nauseam down to 6 life (+0.1).
+
+## Why it won too little: it drew the cards but found no line (2026-12-27)
+
+The AI chose one card at a time. After Ad Nauseam it held 12 to 23 cards with its lands untapped, cast one tutor and discarded to seven. A test turn with five lands and 18 random cards in hand was won 34% of the time; now 49%.
+
+- `win-line.ts`: searches mana, tutors to hand and Underworld Breach with escaped tutors, on copies of the game, until a known win can be paid for. It does not know what we would draw.
+- `beseech.ts`: Beseech the Mirror was never bargained. Now it casts Thassa's Oracle (no blue mana), Breach or Necropotence for free.
+- `cleanup-hand.ts`: one win line, a land, mana and a counterspell, not all six combo pieces.
+- `game.ts`: no Mystic Remora upkeep or tax with a win in hand, never {4}; Force of Will no longer exiles Thassa's Oracle before Rhystic Study.
+
+| | Goldfish T4 / T6 (3,000) | `bluefarm etali brigid sisay` (1,000) | `bluefarm brigid kefka sisay` (1,000) |
+|---|---|---|---|
+| before | 12.8 / 49.7% | 20.3% | 19.7% |
+| win line, Beseech, cleanup hand | 15.6 / 54.4% | 23.5% | 22.8% |
+| and Remora, taxes, Force of Will | not run | 24.3% | 23.8% |
+| seeds 1001-2000, before -> after | | 21.2% -> 25.1% | 22.7% -> 26.0% |
+
+- Tested, not adopted (goldfish 3,000, or 1,000 a pod; all within noise): lands and fetches chosen for {U}{U}{B}, tutors for Sol Ring when short of mana, Ad Nauseam or Necropotence before the commanders, Necropotence down to 16 or 11 life, countering more combo pieces and commanders.
+- Not a cause: unused counterspells. At 296 win attempts of the others it held a counterspell 169 times, but one that was legal and payable only 12 times: they win with creatures and abilities.
+- Next: Intuition without Breach (held with 6 or more mana in 33 of 500 games, 25 lost), Ad Nauseam held with 5 or more mana and not cast (37 games, 35 lost), a line played behind Silence or Grand Abolisher, the same search for Kefka.
 
 ## Not modelled (held, or played by type and cost)
 
