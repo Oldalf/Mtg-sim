@@ -29,7 +29,7 @@ import {
   WISHCLAW_TALISMAN,
 } from './cards';
 import type { GaleHauntedUndyingGame } from './game';
-import { ourEndStepCandidates } from './flash';
+import { instantSpeedWinCandidates } from './flash';
 import { griselbrandCandidates } from './griselbrand';
 import { oracleLineCandidates } from './oracle-lines';
 import { scholarLoopCandidates } from './scholar-loop';
@@ -86,7 +86,8 @@ export const HOLD_WITH_KNOWN_TOP_CARD: ReadonlySet<string> = new Set([
 ]);
 
 export function ownCandidates(game: GaleHauntedUndyingGame): Candidate[] {
-  if (game.isInOurEndStep) return ourEndStepCandidates(game);
+  if (game.isInOurEndStep || game.isInWinWindowOnOpponentsTurn)
+    return instantSpeedWinCandidates(game);
   const knowsTopCard = game.knownTopCards > 0;
   return [
     ...oracleLineCandidates(game),

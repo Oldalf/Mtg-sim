@@ -32,6 +32,7 @@ import { useRemovalAfterTurn } from './pod-interaction';
 import {
   playOpponentsEndStep,
   playsInOpponentsEndStep,
+  winOnOpponentsTurn,
 } from '../game/instant-speed';
 import { PodTable } from './pod-table';
 import { PodGame, PodJob, PodJobResult, PodSpec } from '../../shared/pod-types';
@@ -124,6 +125,7 @@ function playTurn(table: PodTable, player: number): PodGame | null {
       }
   });
   table.prepareTurn(player);
+  table.winnerOnAnotherTurn = null;
   const waitsBefore = game.podWaits;
   table.startTurnLog(player);
   const declaredWin = game.takeTurn();
@@ -131,6 +133,9 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   table.flushCurrentPlayerLog();
   table.currentPlayer = -1;
   if (game.podWaits > waitsBefore) table.stats.waited[player]++;
+
+  if (table.winnerOnAnotherTurn !== null)
+    return winsOnAnotherTurn(table, table.winnerOnAnotherTurn);
 
   // what this turn did to the others
   table.applyChangesFrom(player);
@@ -166,6 +171,14 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   const leftAfterEndStep = table.livingPlayers();
   if (leftAfterEndStep.length === 1)
     return lastStandingWins(table, leftAfterEndStep[0]);
+  // a win in this end step, with the mana left from the winner's own turn (only decks with wins_on_opponents_turns on)
+  for (const other of table.opponentsOf[player])
+    if (
+      table.isAlive[other] &&
+      table.runOffTurn(() => winOnOpponentsTurn(table.games[other]))
+    )
+      return winsOnAnotherTurn(table, other);
+  table.eliminateLosers();
   // the next player's window at the end of this turn: instant speed with the mana left from its own turn
   // (engine/game/instant-speed.ts; only decks with opponents_end_step on use it)
   const nextPlayer = table.opponentsOf[player].find(
@@ -179,7 +192,15 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   // this turn's cleanup ends the until-end-of-turn effects on the others' permanents too
   for (const [other, otherGame] of table.games.entries())
     if (other !== player) otherGame.endUntilEndOfTurnEffects();
+  for (const otherGame of table.games)
+    otherGame.sorceriesHaveFlashThisTurn = false; // ("this turn", also when cast in the turn that ends now)
   return null;
+}
+
+function winsOnAnotherTurn(table: PodTable, winner: number): PodGame {
+  table.sayAs(winner, "WINS (declared, on another player's turn)", 'win');
+  table.logRemainingCardMoves();
+  return table.result(winner, table.round, 'declared');
 }
 
 function lastStandingWins(table: PodTable, winner: number): PodGame {

@@ -7,6 +7,7 @@ import * as C from '../cards/cards';
 import { CardDef } from '../cards/cards';
 import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
+import { winOnOpponentsTurn } from '../game/instant-speed';
 import { PodTable } from './pod-table';
 
 /** One answer an opponent used against a win attempt. */
@@ -57,6 +58,11 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
         ? `${table.playerName(silencedOpponent)} can't cast spells`
         : "blue and black spells can't stop it",
     );
+  const responder = opponentWhoWinsInResponse(table, player, silencedOpponent);
+  if (responder !== null) {
+    table.winnerOnAnotherTurn = responder;
+    return false; // (the turn ends here: pod.ts gives the game to the responder)
+  }
   const answersNeeded = attempt.backup + 1; // the winner may hold counterspells as backup
   const used: UsedAnswer[] = [];
   const answersStanding = () =>
@@ -142,6 +148,24 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
     [stopper.card, stopper.target],
   );
   return true;
+}
+
+/** The first opponent who wins at instant speed with the attempt still on the stack: its own spells resolve first. (An
+ *  attempt made in response is answered with counterspells only.) */
+function opponentWhoWinsInResponse(
+  table: PodTable,
+  player: number,
+  silencedOpponent: number,
+): number | null {
+  if (table.games[player].isInWinWindowOnOpponentsTurn) return null;
+  for (const opponent of table.opponentsOf[player])
+    if (
+      table.isAlive[opponent] &&
+      opponent !== silencedOpponent &&
+      winOnOpponentsTurn(table.games[opponent])
+    )
+      return opponent;
+  return null;
 }
 
 function sayProtection(

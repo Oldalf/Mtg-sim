@@ -186,7 +186,7 @@ Pontus: Sacrifice, another wizardcycling card, the cost reducers of the bracket 
 - For the test the line search learned Sacrifice, the AI sacrifices Griselbrand for mana once he has drawn, and it wizardcycles Vedalken Aethermage.
 
 ### Second round: which slots are weakest?
-Diabolic Intent in each suspect's slot (change over both pods; the noise is about ±0.6, so the order is rough): Necropotence +0.9, Borne Upon a Wind +0.9, Mox Opal +0.8, Valley Floodcaller +0.7, Praetor's Grasp +0.7, Grim Monolith +0.6, Deadly Rollick +0.6, Orcish Bowmasters +0.5, Brainstorm +0.5, Swan Song +0.4, Springleaf Drum +0.4, Griselbrand +0.3. The flash enablers stay (Pontus): the simulator does not play a win in the opponents' end step.
+Diabolic Intent in each suspect's slot (change over both pods; the noise is about ±0.6, so the order is rough): Necropotence +0.9, Borne Upon a Wind +0.9, Mox Opal +0.8, Valley Floodcaller +0.7, Praetor's Grasp +0.7, Grim Monolith +0.6, Deadly Rollick +0.6, Orcish Bowmasters +0.5, Brainstorm +0.5, Swan Song +0.4, Springleaf Drum +0.4, Griselbrand +0.3. The flash enablers stay (Pontus): at the time the simulator played no win on an opponent's turn; see the last section.
 
 The other cards in the weak slots:
 
@@ -217,3 +217,9 @@ Two or three swaps together, with the fixed AI:
 
 - The four lists are equal within the noise; all beat `decklist.txt`. Pontus chose Diabolic Intent for Mox Opal and Aethermage for Dizzy Spell (2026-12-27): it keeps Praetor's Grasp, and it is `decklist.txt` now (the rows above are against the list before).
 - Rain of Filth for Grim Monolith in that list, 6,000 games per pod (2026-12-27): 41.2% -> 41.5% and 36.4% -> 36.8%, +0.4 ± 0.3. Barely above the noise.
+
+## Wins on the opponents' turns (2026-12-27)
+Built (`wins_on_opponents_turns`, `engine/game/instant-speed.ts`): the Oracle win with Borne Upon a Wind or Emergence Zone in any opponent's end step, or in response to an opponent's win attempt. 2,000 games per pod, same seeds: 42.8% -> 42.8% and 37.1% -> 37.2%, 3 games more in 4,000.
+
+- Why so little: at 2,550 win attempts of the others we had held Oracle and an exiler at the end of our last turn 606 times, but Borne with them only 38 times, and it takes five mana left over. With both pieces and three mana the deck has already won in its own turn.
+- So the simulator does not undervalue the flash enablers by much. Not played: keeping mana open for the window, tutors or rituals inside it.

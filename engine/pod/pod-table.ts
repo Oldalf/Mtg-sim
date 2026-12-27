@@ -100,6 +100,8 @@ export class PodTable {
 
   /** The player whose turn it is (-1 between turns). */
   currentPlayer = -1;
+  /** The player who won on another player's turn, in response to its win attempt (pod-win-answers.ts), else null. */
+  winnerOnAnotherTurn: number | null = null;
   /** The cards each player has drawn in the current turn, whoever's turn it is ("their second card each turn":
    *  Faerie Mastermind, Gleaming Splendor). pod.ts sets them to 0 as each turn starts. */
   cardsDrawnThisTurn: number[] = [];

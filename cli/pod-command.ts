@@ -8,6 +8,7 @@ import * as Pod from '../engine/pod/pod';
 import { buildPodReport, printPod } from '../engine/pod/pod-report';
 import { runPodTests } from '../engine/pod/pod.test';
 import { runProtectionTests } from '../engine/pod/pod-protection.test';
+import { runInstantSpeedWinTests } from '../engine/pod/pod-instant-speed-wins.test';
 import { runStolenRemovalTests } from '../engine/pod/pod-stolen-removal.test';
 import { runMnemonicBetrayalTests } from '../engine/pod/pod-mnemonic-betrayal.test';
 import { runOpponentDrawTests } from '../engine/pod/pod-opponent-draws.test';
@@ -161,6 +162,7 @@ export async function runPodCommand(
     const isPodRankRight = runPodRankTests();
     const areEldraziRight = runEldraziTests(decks);
     const isProtectionRight = runProtectionTests(decks);
+    const areInstantSpeedWinsRight = runInstantSpeedWinTests(decks);
     const isStolenRemovalRight = runStolenRemovalTests(decks);
     const isMnemonicBetrayalRight = runMnemonicBetrayalTests(decks);
     const areOpponentDrawsRight = runOpponentDrawTests(decks);
@@ -169,6 +171,7 @@ export async function runPodCommand(
     process.exit(
       podTestsPassed &&
         arePodCardsRight &&
+        areInstantSpeedWinsRight &&
         areExtraTurnSpellsRight &&
         isMnemonicBetrayalRight &&
         areOpponentDrawsRight &&

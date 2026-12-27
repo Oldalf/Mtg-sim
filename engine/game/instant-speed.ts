@@ -5,7 +5,7 @@
  * One window per round: the end step of the player just before us (in a goldfish game after our own turn; in a pod the
  * pod calls it after that player's turn). We use the lands and rocks still untapped from our turn, which untap right
  * after. The deck says what it would cast there (`opponentsEndStepCandidates`): instants, and sorceries when something
- * gives them flash. No kill is looked for in the window: a combo goes off on our own turn, with the new untap and draw.
+ * gives them flash. This window looks for no win (the third one below does).
  *
  * Flash for sorceries (rule 702.8): the permanents whose card rule has `flashFor` (Wizards of Thay, Leyline of
  * Anticipation, Vedalken Orrery, High Fae Trickster, Valley Floodcaller: engine/card-rules/flash.ts) while on the
@@ -16,6 +16,9 @@
  * A second window, in our own end step (`our_end_step: true`, playOurEndStep): after the end step's triggers, so the
  * cards Necropotence brings can be used, with a win looked for there (the turbo decks' end-step win: Borne Upon a
  * Wind, then Thassa's Oracle and the exiler).
+ * A third window, a pod only (`wins_on_opponents_turns: true`, winOnOpponentsTurn): a win in the end step of any
+ * opponent (cards may have come since our turn: Rhystic Study), or in response to a win attempt of an opponent
+ * (pod-win-answers.ts), with the mana left from our turn.
  * `mayCastWithFlash` answers for one card (a deck casting in combat: Azula).
  */
 import * as C from '../cards/cards';
@@ -23,6 +26,7 @@ import { CardDef, Cost } from '../cards/cards';
 import { rulesOf } from '../card-rules/card-rules';
 import { HORIZON_LANDS } from '../card-rules/abilities';
 import type { GameCore } from './game-core';
+import { firstMin } from '../util/lists';
 import { Permanent, emptyPool } from './game-types';
 
 export const QUICKEN = 'Quicken';
@@ -107,7 +111,15 @@ export function gainSorceryFlash(
   sorceryCost: Cost,
 ): boolean {
   if (canCastSorceriesNow(game)) return true;
-  const enablers = flashEnablers(game).sort(
+  return useCheapestEnabler(game, flashEnablers(game), sorceryCost);
+}
+
+function useCheapestEnabler(
+  game: GameCore<unknown>,
+  enablers: FlashEnabler[],
+  sorceryCost: Cost,
+): boolean {
+  enablers.sort(
     (first, second) => first.cost.manaValue - second.cost.manaValue,
   );
   const keptSources = sourcesForColouredMana(game, sorceryCost);
@@ -154,7 +166,30 @@ function sourcesForColouredMana(
   return kept;
 }
 
+/** What it costs to give every spell flash, creatures too: Borne Upon a Wind or Emergence Zone (not Quicken, nor the
+ *  permanents that cover only some spells). Null when we have neither. */
+export function costOfFlashForEverySpell(game: GameCore<unknown>): Cost | null {
+  const costs = flashForEverySpellEnablers(game).map(({ cost }) => cost);
+  return costs.length ? firstMin(costs, (cost) => cost.manaValue) : null;
+}
+
+/** Uses the cheaper of the two, keeping the sources the next spells need for their coloured mana. */
+export function gainFlashForEverySpell(
+  game: GameCore<unknown>,
+  costOfNextSpells: Cost,
+): boolean {
+  return useCheapestEnabler(
+    game,
+    flashForEverySpellEnablers(game),
+    costOfNextSpells,
+  );
+}
+
+const flashForEverySpellEnablers = (game: GameCore<unknown>): FlashEnabler[] =>
+  flashEnablers(game).filter(({ coversEverySpell }) => coversEverySpell);
+
 interface FlashEnabler {
+  coversEverySpell: boolean;
   cost: Cost;
   use: () => boolean;
 }
@@ -166,6 +201,7 @@ function flashEnablers(game: GameCore<unknown>): FlashEnabler[] {
     const card = game.hand.find((handCard) => handCard.name === name);
     if (card)
       enablers.push({
+        coversEverySpell: name === BORNE_UPON_A_WIND,
         cost: game.effectiveCost(card),
         use: () => game.castInstantOrSorcery(card),
       });
@@ -175,6 +211,7 @@ function flashEnablers(game: GameCore<unknown>): FlashEnabler[] {
   );
   if (zone)
     enablers.push({
+      coversEverySpell: true,
       cost: EMERGENCE_ZONE_COST,
       use: () => {
         zone.tapped = true; // {T} is part of the cost, so the Zone can't pay the {1}
@@ -299,6 +336,22 @@ export function playOurEndStep(game: GameCore<unknown>): boolean {
     return game.developWin(true);
   } finally {
     game.isInOurEndStep = false;
+  }
+}
+
+/** A win on another player's turn: the deck's candidates at instant speed (it checks isInWinWindowOnOpponentsTurn),
+ *  answered as a main-phase win is. Returns true when the game is won. */
+export function winOnOpponentsTurn(game: GameCore<unknown>): boolean {
+  if (game.config.wins_on_opponents_turns !== true || game.turn === 0)
+    return false;
+  const wasInOpponentsTurn = game.isInOpponentsTurn;
+  game.isInOpponentsTurn = game.isInWinWindowOnOpponentsTurn = true;
+  try {
+    return game.developWin(true) && !game.died;
+  } finally {
+    game.isInOpponentsTurn = wasInOpponentsTurn;
+    game.isInWinWindowOnOpponentsTurn = false;
+    game.pool = emptyPool();
   }
 }
 

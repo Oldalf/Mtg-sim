@@ -65,7 +65,7 @@ import {
   WIZARDCYCLING_CARDS,
   TIMETWISTER,
 } from './cards';
-import { opponentsEndStepCandidates, ourEndStepCandidates } from './flash';
+import { instantSpeedWinCandidates, opponentsEndStepCandidates } from './flash';
 import {
   GRISELBRAND_REANIMATION_SCORE,
   griselbrandCandidates,
@@ -127,7 +127,8 @@ export class GaleHauntedUndyingGame
 
   // ================================================================ the plays
   override candidates(main2: boolean): Candidate[] {
-    if (this.isInOurEndStep) return ourEndStepCandidates(this);
+    if (this.isInOurEndStep || this.isInWinWindowOnOpponentsTurn)
+      return instantSpeedWinCandidates(this);
     // (Griselbrand's cards first: the mana is for the win he finds)
     if (this.winPiecesMissing().length && this.timesToPayLifeForGriselbrand())
       return griselbrandCandidates(this);

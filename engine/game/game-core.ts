@@ -410,6 +410,8 @@ export abstract class GameCore<S = unknown> {
    *  have flash this turn (Borne Upon a Wind, Emergence Zone), the next sorcery has flash (Quicken), and how many
    *  spells the windows cast in this game (for --diag). */
   isInOpponentsTurn = false;
+  /** True while we look for a win on another player's turn (engine/game/instant-speed.ts: winOnOpponentsTurn). */
+  isInWinWindowOnOpponentsTurn = false;
   /** True during the window in our own end step (engine/game/instant-speed.ts: playOurEndStep). */
   isInOurEndStep = false;
   /** The game was won in that window this turn. */

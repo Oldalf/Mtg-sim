@@ -17,6 +17,7 @@ export const deck = {
     scholar_loop_first: 0,
     opponents_end_step: true,
     our_end_step: true,
+    wins_on_opponents_turns: true,
     betrayal_least_cards: 4,
     griselbrand_life_kept: 15,
   },

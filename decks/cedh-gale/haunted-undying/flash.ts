@@ -2,14 +2,14 @@
  * What the flash enablers do here:
  *   - our own end step, after Necropotence's cards came: Borne Upon a Wind or Emergence Zone, then the Oracle win;
  *   - the end step before our turn: Griselbrand (griselbrand.ts), or with the mana left over Valley Floodcaller, or Borne Upon a Wind for its card.
- * A win on an opponent's turn is not played: the simulator's window there looks for none (engine/game/instant-speed.ts).
+ *   - an opponent's end step, or in response to its win attempt: the same Oracle win (instant-speed.ts, wins_on_opponents_turns).
  */
 import { CardDef } from '../../../engine/cards/cards';
 import { Candidate } from '../../../engine/game/game-types';
 import {
   BORNE_UPON_A_WIND,
-  gainSorceryFlash,
-  sorceryFlashCost,
+  costOfFlashForEverySpell,
+  gainFlashForEverySpell,
 } from '../../../engine/game/instant-speed';
 import {
   COMBO_SCORE,
@@ -23,15 +23,17 @@ import type { GaleHauntedUndyingGame } from './game';
 const FLOODCALLER_SCORE = 60;
 const BORNE_FOR_A_CARD_SCORE = 50;
 
-/** (Valley Floodcaller gives a creature no flash, so Oracle needs one of the two spells that cover every card.) */
-export function ourEndStepCandidates(
+/** Oracle in hand needs a card that gives creatures flash too. Oracle in the graveyard comes back with Reanimate, so
+ *  Valley Floodcaller is enough. */
+export function instantSpeedWinCandidates(
   game: GaleHauntedUndyingGame,
 ): Candidate[] {
   const winLines = oracleComboCandidates(game);
-  if (game.sorceriesHaveFlashThisTurn) return winLines;
-  const flashCost = game.isOnBattlefield(VALLEY_FLOODCALLER)
-    ? null
-    : sorceryFlashCost(game);
+  const isFlashThere =
+    game.sorceriesHaveFlashThisTurn ||
+    (game.isOnBattlefield(VALLEY_FLOODCALLER) && !game.oracleInHand());
+  if (isFlashThere) return winLines;
+  const flashCost = costOfFlashForEverySpell(game);
   if (!flashCost) return [];
   const line = winLines.find(({ cost }) =>
     game.canPay(cost.plus(flashCost), true),
@@ -43,7 +45,7 @@ export function ourEndStepCandidates(
       cost: flashCost,
       isInstantOrSorcery: true,
       isPaidInItsAction: true,
-      action: () => gainSorceryFlash(game, line.cost),
+      action: () => gainFlashForEverySpell(game, line.cost),
     },
   ];
 }
