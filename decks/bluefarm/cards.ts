@@ -39,6 +39,13 @@ export const TUTORS_TO_HAND = [
   'Gamble',
 ];
 
+/** The tutors that put a card on top of the library at instant speed (upkeep-tutor.ts). */
+export const INSTANT_TUTORS_TO_TOP = [
+  'Vampiric Tutor',
+  'Mystical Tutor',
+  'Enlightened Tutor',
+];
+
 /** Mana that costs 0 or 1 to put out: a hand kept after Necropotence holds some (combo-cleanup-hand.ts). */
 export const FAST_MANA = [
   'Sol Ring',

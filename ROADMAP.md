@@ -14,6 +14,12 @@ Steps 1 to 14 are done (2026-11-12 to 2026-12-22): the coding standards, Scryfal
 
 What is left, from the roadmap and from step 13, is in `PLAN.md`: watching Witherbloom with Pontus, Pontus's own cEDH decks, Sisay's board search into the engine (when another deck needs it), and the app's last command-line-only commands. New big steps are added here when Pontus picks them.
 
+**Three power modes: regular, eco, super eco** (Pontus, 2026-12-27). His grid fee follows the hour with the highest use, so what counts is low, even power, not the total energy: a run that takes longer at a lower load is better.
+
+- Super eco: `--super-eco` on `sim`, `pod` and `verify`: one worker, one check at a time, lowest priority. Same results as the other modes, only slower.
+- After that: the third choice in the app (`powerSave` is on or off today).
+- Tested 2026-12-27: Windows' efficiency mode on the process does nothing on this machine (same speed with and without). The processor's energy counters can't be read here.
+
 ## Ideas not decided (Pontus picks)
 
 1. **Azula plays its combos like a pilot** (Opus): task B7 in `decks/azula/PLAN.md`, parked until Pontus wants Azula in the pod.

@@ -94,7 +94,24 @@ The AI chose one card at a time. After Ad Nauseam it held 12 to 23 cards with it
 
 - Tested, not adopted (goldfish 3,000, or 1,000 a pod; all within noise): lands and fetches chosen for {U}{U}{B}, tutors for Sol Ring when short of mana, Ad Nauseam or Necropotence before the commanders, Necropotence down to 16 or 11 life, countering more combo pieces and commanders.
 - Not a cause: unused counterspells. At 296 win attempts of the others it held a counterspell 169 times, but one that was legal and payable only 12 times: they win with creatures and abilities.
-- Next: Intuition without Breach (held with 6 or more mana in 33 of 500 games, 25 lost), Ad Nauseam held with 5 or more mana and not cast (37 games, 35 lost), a line played behind Silence or Grand Abolisher, the same search for Kefka.
+- Next: Intuition without Breach (held with 6 or more mana in 33 of 500 games, 25 lost), a line played behind Silence or Grand Abolisher, the same search for Kefka.
+
+## Ad Nauseam: discarded, waited for five real mana, tutored too late (2026-12-28)
+
+The "held and not cast, 35 of 37 lost" above counted a tapped Mana Vault as mana; the real count is lower. Ad Nauseam comes up in about 25 of 500 games, so it was tested with Ad Nauseam on top of the library in our turn 3 upkeep (300 seeds a pod, the same seeds, pods A `bluefarm etali brigid sisay` and B `bluefarm brigid kefka sisay`).
+
+| Change (each on top of the first) | Wins A / B of 300 | Change over both |
+|---|---|---|
+| before | 68 / 69 | |
+| `discardValue`: kept over counterspells (Kefka made us discard it in 45 of 100 games) | 67 / 77 | +1.2 +/- 0.8 |
+| and `ad-nauseam.ts`: instant rituals help pay for it at the end of the opponents' turns | 71 / 77 | +1.8 +/- 1.1 |
+| and `upkeep-tutor.ts`, without the rituals: an instant tutor in our upkeep, when its card wins this turn | 74 / 79 | +2.7 +/- 0.9 |
+| all three | 79 / 81 | +3.8 +/- 1.2 |
+
+- Normal pods, seeds 1-1000: A 24.7 -> 24.5%, B 23.8 -> 24.8%; together +0.4 +/- 0.3. A rare card moves little.
+- Tested, not adopted (no change): revealing down to 5 life, 4 mana to spare in the main phase, only at the end of the opponents' turns, not below 18 life.
+- Ad Nauseam for free on turn 3 wins about 27%, little over a normal game: tutoring for it is not worth trying.
+- It wins when it leaves a big hand: 14 of 24 games with 14 or more cards, 1 of 12 with fewer (150 games of pod A).
 
 ## Not modelled (held, or played by type and cost)
 

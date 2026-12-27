@@ -5,7 +5,8 @@
  * engine/game/breach-loop.ts). The rules of its cards are the engine's (Tymna: engine/card-rules/attack-triggers.ts,
  * Kraum: engine/card-rules/opponent-spell-triggers.ts).
  *
- * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now).
+ * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now),
+ * ad-nauseam.ts, upkeep-tutor.ts, win-line.ts, beseech.ts, cleanup-hand.ts (one play each).
  *
  * How the deck wins (primer.md): Underworld Breach + Lion's Eye Diamond + Brain Freeze, finished with Thassa's
  * Oracle or by milling the opponents (the centrepiece); Thassa's Oracle + Demonic Consultation / Tainted Pact. The
@@ -13,12 +14,13 @@
  */
 import { COUNTERSPELLS, FAST_MANA, TUTORS, VALUE } from './cards';
 import {
-  buildCandidates,
+  AD_NAUSEAM,
   buildOpponentsEndStepCandidates,
-  isEndStepWinInReach,
   manaHeldForAdNauseam,
-} from './candidates';
+} from './ad-nauseam';
+import { buildCandidates, isEndStepWinInReach } from './candidates';
 import { cardsToDiscardAtCleanup } from './cleanup-hand';
+import { castUpkeepTutorForTheWin } from './upkeep-tutor';
 import type { RememberedWinLine } from './win-line';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -34,6 +36,8 @@ import {
 const LIFE_KEPT_FROM_NECROPOTENCE = 22;
 /** Necropotence going for the end-step win keeps this much life. */
 const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
+/** Ad Nauseam is discarded after everything but the combo pieces (Kefka makes us discard every round). */
+const AD_NAUSEAM_DISCARD_VALUE = 90;
 
 /** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
 const MOST_PAID_TO_STOP_A_DRAW = 2;
@@ -134,6 +138,18 @@ export class BlueFarmGame extends OracleComboDeckGame {
         )
       : null;
     return { searched, toHand };
+  }
+
+  override discardValue(card: CardDef): number {
+    return card.name === AD_NAUSEAM
+      ? AD_NAUSEAM_DISCARD_VALUE
+      : super.discardValue(card);
+  }
+
+  override upkeep(): void {
+    super.upkeep();
+    // (the planner's copies look one play ahead: a search in each would be far too slow)
+    if (!this.inRollout) castUpkeepTutorForTheWin(this);
   }
 
   /** Every piece of a win line at hand: our mana is for the win. */

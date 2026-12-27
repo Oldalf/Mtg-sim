@@ -139,6 +139,60 @@ export function runBlueFarmTests(): boolean {
   }
 
   {
+    // three lands and Dark Ritual pay for Ad Nauseam at the end of the opponents' turns: the lands stay untapped
+    const threeLands = ['Underground Sea', 'Underground Sea', 'Island'];
+    const hand = ['Ad Nauseam', 'Dark Ritual', 'Arcane Signet'];
+    const game = board([], hand, threeLands);
+    game.develop();
+    const cardsHeld = game.hand.length;
+    playOpponentsEndStep(game);
+    check(
+      "Ad Nauseam with 3 lands and Dark Ritual: held on our turn, cast at the end of the opponents' turns",
+      [cardsHeld, game.graveyard.map((card) => card.name).sort()],
+      [3, ['Ad Nauseam', 'Dark Ritual']],
+    );
+  }
+
+  {
+    // Kefka makes us discard: a counterspell goes before Ad Nauseam, Ad Nauseam before a combo piece
+    const game = board();
+    const valueOf = (name: string) => game.discardValue(C.get(name));
+    check(
+      'Discards: a counterspell before Ad Nauseam, Ad Nauseam before a combo piece',
+      [
+        valueOf('Red Elemental Blast') < valueOf('Ad Nauseam'),
+        valueOf('Ad Nauseam') < valueOf("Thassa's Oracle"),
+      ],
+      [true, true],
+    );
+  }
+
+  {
+    // Vampiric Tutor in the upkeep finds the card that wins this turn; without the mana for the win it waits
+    const playUpkeep = (lands: string[]) => {
+      const game = board(
+        [],
+        ['Vampiric Tutor', 'Demonic Consultation'],
+        lands,
+        [...repeatName('Forest', 40), "Thassa's Oracle"],
+      );
+      game.upkeep();
+      return game.library[0].name;
+    };
+    const fourLands = [
+      'Underground Sea',
+      'Underground Sea',
+      'Underground Sea',
+      'Underground Sea',
+    ];
+    check(
+      "Upkeep: Vampiric Tutor puts Thassa's Oracle on top when the win can be paid for this turn, else it is held",
+      [playUpkeep(fourLands), playUpkeep(fourLands.slice(1))],
+      ["Thassa's Oracle", 'Forest'],
+    );
+  }
+
+  {
     // Necropotence's end-step win: its cards come in our end step, then Borne Upon a Wind, Thassa's Oracle and
     // Demonic Consultation in that end step
     const game = board(

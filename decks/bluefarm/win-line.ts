@@ -110,7 +110,8 @@ function playLine(game: BlueFarmGame, moves: WinLineMove[]): boolean {
   }
 }
 
-function findWinLine(game: BlueFarmGame): WinLineMove[] | null {
+/** The moves that win this turn from here, or null when the search finds none. */
+export function findWinLine(game: BlueFarmGame): WinLineMove[] | null {
   if (!isAWinWithinReach(game)) return null;
   const start = game.copyForSearch();
   start.isPlayingWinLine = true;
@@ -210,7 +211,8 @@ function putOutFreeMana(game: BlueFarmGame): boolean {
   return hasCastOne;
 }
 
-function piecesWorthFinding(game: BlueFarmGame): string[] {
+/** The pieces of both win lines we miss and can still find in the library. */
+export function piecesWorthFinding(game: BlueFarmGame): string[] {
   const missing = [
     ...game.winPiecesMissing(),
     ...game.breachLoopPiecesMissing(),
