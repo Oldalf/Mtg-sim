@@ -3,10 +3,11 @@
  *
  *   npm run verify                 the checks the change needs, at full power
  *   npm run verify -- --eco        the simulations in power-save mode (slower, same results)
+ *   npm run verify -- --super-eco  one worker and one check at a time: the lowest, most even load (slowest)
  *   npm run verify -- --full       every check, whatever changed
  *   npm run verify -- --quick      for the edit-test loop: regress on seeds 1-100 only and no pod run; run the
  *                                  plain verify before a commit
- *   npm run verify -- --jobs N     how many checks run at once (default 4, 2 with --eco)
+ *   npm run verify -- --jobs N     how many checks run at once (default 4, 2 with --eco, 1 with --super-eco)
  *   npm run verify -- --record-pod save the pod report as the new baseline (after a change that is meant to alter it)
  *
  * The checks: the type-check, the formatting, and for every deck `--regress check` (must print IDENTICAL) and
@@ -56,12 +57,17 @@ const SHARED_SIMULATOR_PATHS = [
 ];
 
 const options = process.argv.slice(2);
-const powerSaveOptions = options.includes('--eco') ? ['--eco'] : [];
+const powerSaveOptions = options.includes('--super-eco')
+  ? ['--super-eco']
+  : options.includes('--eco')
+    ? ['--eco']
+    : [];
+const CHECKS_AT_ONCE = { '--super-eco': 1, '--eco': 2 };
 const isRecordingPod = options.includes('--record-pod');
 const isFullRun = options.includes('--full');
 const isQuickRun = options.includes('--quick') && !isFullRun;
 const verifyStartTime = Date.now();
-/** How many checks run at once: --jobs N, else 4 (2 with --eco), never more than the cores. */
+/** How many checks run at once: --jobs N, else 4 (2 with --eco, 1 with --super-eco), never more than the cores. */
 const jobsOption = options.indexOf('--jobs');
 const checksAtOnce = Math.max(
   1,
@@ -69,9 +75,7 @@ const checksAtOnce = Math.max(
     os.cpus().length,
     jobsOption >= 0
       ? Number(options[jobsOption + 1])
-      : options.includes('--eco')
-        ? 2
-        : 4,
+      : (CHECKS_AT_ONCE[powerSaveOptions[0]] ?? 4),
   ),
 );
 

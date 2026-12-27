@@ -9,6 +9,7 @@ export interface Args {
   workers: number; // -w: worker threads
   workersGiven: boolean;
   eco: boolean; // power-save mode
+  superEco: boolean; // power-save mode with a single worker
   dutyPercent: number | null; // --duty: how much of the time the workers are busy (eco mode)
   turns: number | null; // --turns: turns to play
   settings: string[]; // --set key=value, as typed
@@ -48,6 +49,7 @@ export function parseArgs(argv: string[], deckNames: string[]): Args {
     workers: defaultWorkers(),
     workersGiven: false,
     eco: false,
+    superEco: false,
     dutyPercent: null,
     turns: null,
     settings: [],
@@ -92,6 +94,7 @@ export function parseArgs(argv: string[], deckNames: string[]): Args {
       args.workers = nextNumber();
       args.workersGiven = true;
     } else if (option === '--eco') args.eco = true;
+    else if (option === '--super-eco') args.superEco = true;
     else if (option === '--duty') args.dutyPercent = nextNumber();
     else if (option === '--turns') args.turns = nextNumber();
     else if (option === '--set') args.settings.push(nextValue());
@@ -142,7 +145,7 @@ export function parseArgs(argv: string[], deckNames: string[]): Args {
   return args;
 }
 
-/** Is power-save mode asked for (--eco, or --duty on its own)? */
+/** Is power-save mode asked for (--eco, --super-eco, or --duty on its own)? */
 export function wantsEcoMode(args: Args): boolean {
-  return args.eco || args.dutyPercent !== null;
+  return args.eco || args.superEco || args.dutyPercent !== null;
 }

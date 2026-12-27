@@ -13,6 +13,9 @@ export function powerSaveWorkers(): number {
   return Math.max(1, Math.floor(cpuCores() / 4));
 }
 
+/** Super eco: the lowest even load, for a grid fee that follows the hour with the highest use. */
+export const SUPER_ECO_WORKERS = 1;
+
 /** Below-normal priority for this process and its worker threads in power-save mode, normal otherwise. */
 export function setLowPriority(isLow: boolean): void {
   try {

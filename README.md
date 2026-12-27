@@ -50,13 +50,15 @@ npm run pod -- meren helga edgar teval -n 16000 --rank  # also ranks the first d
 npm run app -- --test                                # the app's server tests (API calls on a free port; no run is left in session-logs/)
 npm test --prefix app/web -- --watch=false           # the page's tests (Angular, Vitest)
 npm run check                                        # type-check the code
-npm run verify                                       # every check a change must pass (must end with VERIFY OK; -- --eco for power-save)
+npm run verify                                       # every check a change must pass (must end with VERIFY OK; -- --eco or --super-eco for power-save)
 npm run verify -- --quick                            # while editing: regress on seeds 1-100, no pod run (the plain verify before a commit)
 ```
 
 `npm run sim` bundles the code with esbuild (a few milliseconds) and runs it. Games run in parallel on all cores but one (`-w N` to change).
 
 **Power-save mode (`--eco`, or `npm run eco -- <deck> ...`):** for long runs while you do something else. It lowers the process priority, uses a quarter of the cores and makes each worker rest between chunks, so it is busy about 70% of the time (`--duty N` changes that, `-w N` the worker count). Results are identical, only slower: on a 16-core machine a run takes about 3 times as long and keeps about 3 of 16 cores busy on average (instead of nearly all), and it prints the average at the end. Lists and logs are looked up as given, then inside the deck's folder.
+
+**Super eco (`--super-eco` on `sim`, `pod` and `verify`):** one worker instead of a quarter of the cores (and `verify` runs one check at a time), with the same results. On a 16-core machine about a third of eco's load and 2 to 4 times as long. For a grid fee that follows the hour with the highest use: it spreads the work out.
 
 **Testing a change:** copy `decks/gale/decklist.txt` to `decks/gale/lists/test.txt`, edit it, then run `npm run sim -- gale decklist.txt lists/test.txt -n 3000`. A card that is not in `data/cards.json` yet is added from the downloaded Scryfall data automatically (no network; if the card is from a newer set, run `npm run cards -- update` first). New cards are played generically (by type and mana cost) until rules are added: card facts that hold in any deck go in `engine/cards/cards.ts` / `engine/game/game-core.ts`, deck-specific behaviour in the deck's folder. The full steps (what to ask first, games to run, the table and the verdict) are in the `/test-swap` skill, `.claude/skills/test-swap/SKILL.md`.
 

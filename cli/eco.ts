@@ -1,22 +1,24 @@
-/** Power-save mode (--eco): the simulation runs in the background without loading the machine. */
+/** Power-save mode (--eco, --super-eco): the simulation runs in the background without loading the machine. */
 import {
   POWER_SAVE_BUSY_PERCENT,
   powerSaveWorkers,
   setLowPriority,
+  SUPER_ECO_WORKERS,
 } from '../engine/run/power-save';
 import { cpuCores } from '../engine/run/runner';
 import { Args } from './args';
 
-/** A quarter of the cores (at least 1) unless -w is given, below-normal priority, and the workers rest between chunks. */
+/** A quarter of the cores (super eco: one worker) unless -w is given, below-normal priority, and the workers rest between chunks. */
 export function enableEcoMode(args: Args): {
   workers: number;
   dutyPercent: number;
 } {
-  const workers = args.workersGiven ? args.workers : powerSaveWorkers();
+  const workersOfMode = args.superEco ? SUPER_ECO_WORKERS : powerSaveWorkers();
+  const workers = args.workersGiven ? args.workers : workersOfMode;
   const dutyPercent = args.dutyPercent ?? POWER_SAVE_BUSY_PERCENT;
   setLowPriority(true);
   console.log(
-    `eco mode: ${workers} worker(s), below-normal priority, busy about ${dutyPercent}% of the time`,
+    `eco mode: ${args.superEco ? 'super eco, ' : ''}${workers} worker(s), below-normal priority, busy about ${dutyPercent}% of the time`,
   );
   return { workers, dutyPercent };
 }

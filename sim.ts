@@ -12,6 +12,7 @@
  *   npm run cards -- update                              download Scryfall's bulk data (only when new sets are out); cards a list
  *                                                         needs are then added to data/cards.json automatically
  *   npm run sim -- gale --eco                             power-save mode: runs in the background without loading the machine
+ *   npm run sim -- gale --super-eco                       the same with one worker: the lowest, most even load
  *                                                         (below-normal priority, a quarter of the cores, resting between chunks;
  *                                                         --duty N sets the busy percentage, -w N the worker count)
  *   npm run sim -- aesi lists/proposed.txt --diag        the deck's own consistency measures per list (same seeds)

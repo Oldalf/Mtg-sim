@@ -16,8 +16,8 @@ What is left, from the roadmap and from step 13, is in `PLAN.md`: watching Withe
 
 **Three power modes: regular, eco, super eco** (Pontus, 2026-12-27). His grid fee follows the hour with the highest use, so what counts is low, even power, not the total energy: a run that takes longer at a lower load is better.
 
-- Super eco: `--super-eco` on `sim`, `pod` and `verify`: one worker, one check at a time, lowest priority. Same results as the other modes, only slower.
-- After that: the third choice in the app (`powerSave` is on or off today).
+- Done 2026-12-28: `--super-eco` on `sim`, `pod` and `verify` (one worker, one check at a time; same results, slower).
+- Left: the third choice in the app (`powerSave` is on or off today).
 - Tested 2026-12-27: Windows' efficiency mode on the process does nothing on this machine (same speed with and without). The processor's energy counters can't be read here.
 
 ## Ideas not decided (Pontus picks)
