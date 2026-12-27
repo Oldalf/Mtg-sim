@@ -3,7 +3,6 @@
  * puts creatures from hand onto the battlefield), Culling Ritual (a wipe of small permanents that pays mana) and
  * Wandering Archaic (copies an opponent's instant or sorcery in a pod). When to cast them is the deck's choice.
  */
-import { Cost } from '../cards/cards';
 import type { CardDef } from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import type { GameCore } from '../game/game-core';

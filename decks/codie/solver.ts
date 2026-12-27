@@ -29,7 +29,6 @@ import {
   castTutor,
   castUntapSpell,
   castVault,
-  exileFromHand,
   flashbackCast,
   flashbackTutor,
   tryReiterateLoop,

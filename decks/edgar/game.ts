@@ -15,27 +15,20 @@
  * (engine/game/creature-deck.ts).
  * The game itself (mana, zones, casting, turns) is the shared engine in engine/game/game-core.ts.
  */
-import { TREASURE } from '../../engine/cards/tokens';
 import {
-  BLOODLINE_KEEPER,
   EDGAR,
   ELDRAZI_MONUMENT,
   EVERETH,
   HERALDS_HORN,
-  OKETRAS_MONUMENT,
-  SORIN,
-  TWILIGHT_PROPHET,
   PITILESS_PONTIFF,
-  TOKENS,
   VALUE,
-  VANQUISHERS_BANNER,
   YAHENNI,
   isVampire,
   MASTER_OF_DARK_RITES,
 } from './cards';
 import { buildCandidates } from './candidates';
 import { findOutlets, sacrificeCost, spareFodder } from './actions';
-import { CardDef, Cost } from '../../engine/cards/cards';
+import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { Answer } from '../../engine/game/answers';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
@@ -149,13 +142,6 @@ export class EdgarGame extends CreatureDeckGame {
   // ================================================================ Vampires
   vampires(): Permanent[] {
     return this.creatures().filter((permanent) => isVampire(permanent.card));
-  }
-
-  isEdgarAvailable(): boolean {
-    return (
-      this.isOnBattlefield(EDGAR) ||
-      this.command.some((card) => card.name === EDGAR)
-    );
   }
 
   // ================================================================ indestructible by sacrifice

@@ -17,7 +17,6 @@ import {
   BIOMANCERS_FAMILIAR,
   BLINK_LOOP_PIECES,
   areBlinkLoopPiecesOut,
-  blinkCost,
   blinkLoopMakesEndlessMana,
 } from '../../engine/card-rules/deadeye-and-great-oak';
 import type { KinnanGame } from './game';

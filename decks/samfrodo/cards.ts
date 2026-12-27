@@ -8,7 +8,6 @@ import {
   HALFLING,
   LIFELINK_SOLDIER,
   SERVO,
-  TREASURE,
 } from '../../engine/cards/tokens';
 import * as C from '../../engine/cards/cards';
 import { CardDef } from '../../engine/cards/cards';
@@ -33,7 +32,6 @@ export const TOK = {
   bird: GREAT_BIRD,
   servo: SERVO,
 };
-export const ART_TOKENS = new Set([FOOD, TREASURE, CLUE]);
 
 /** How much we want each card on the battlefield (casting order, discards, the planner's score). */
 export const VALUE: Record<string, number> = {
@@ -120,7 +118,7 @@ export const RAMP_EARLY = new Set([
   'Prosperous Innkeeper',
   'Tireless Provisioner',
 ]);
-export const SAGA = 'Of Herbs and Stewed Rabbit';
+
 /** Removal we point at our own Rapacious Guest (it drains its power when it leaves), best first:
  *  Swords gains us that much life, Path gives a basic land (landfall), Anguished Unmaking costs 3 life. */
 export const OWN_KILL = [

@@ -2,6 +2,7 @@
 import { rulesOf } from '../../../engine/card-rules/card-rules';
 import * as C from '../../../engine/cards/cards';
 import { CardDef } from '../../../engine/cards/cards';
+import { playBreachLoop } from '../../../engine/game/breach-loop';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
 import {
@@ -423,6 +424,24 @@ export function runKefkaTests(): boolean {
       'The Breach loop is not started when it cannot win (no {R} for Underworld Breach)',
       game.hand.map((card) => card.name).sort(),
       breachLoopHand.slice().sort(),
+    );
+  }
+
+  {
+    const game = board([], ['Underworld Breach', 'Dark Ritual'], ['Swamp']);
+    const castInstantOrSorcery = game.castInstantOrSorcery.bind(game);
+    game.castInstantOrSorcery = (...castArguments) => {
+      game.discardCard(C.get('Underworld Breach')); // (as when Displacer Kitten blinks Kefka)
+      return castInstantOrSorcery(...castArguments);
+    };
+    playBreachLoop(game, true);
+    check(
+      'Underworld Breach discarded while we cast a ritual for it: the loop ends there',
+      [
+        game.isOnBattlefield('Underworld Breach'),
+        game.graveyard.some((card) => card.name === 'Underworld Breach'),
+      ],
+      [false, true],
     );
   }
 

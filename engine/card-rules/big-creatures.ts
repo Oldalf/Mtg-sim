@@ -3,7 +3,6 @@
  * Terastodon, Koma. Which permanents the removal takes in a pod is the pod's choice (podSnipeUpTo); which card a free
  * cast picks is the deck's (battlefieldValue).
  */
-import type { CardDef } from '../cards/cards';
 import { ELDRAZI, ELEPHANT, FLYING_ANGEL, KOMAS_COIL } from '../cards/tokens';
 import { coloursOf } from '../cards/cards';
 import type { Answer } from '../game/answers';
@@ -32,11 +31,6 @@ const DESTROY_NONCREATURE_PERMANENT: Answer = {
 
 /** Terastodon only blows up a permanent worth this much: the owner gets a 3/3 for it. */
 const TERASTODON_MINIMUM_TARGET_VALUE = 45;
-
-/** Ulamog, the Defiler enters with counters equal to the greatest mana value in exile, after an opponent exiles the
- *  top half of their library. We do not look at that library: with about 50 cards exiled it is nearly always a
- *  6-drop or bigger. */
-const DEFILER_COUNTERS_IN_A_POD = 6;
 
 export const BIG_CREATURES: CardRules[] = [
   {

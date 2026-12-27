@@ -13,7 +13,6 @@ import {
   KINNAN,
   MARVIN,
   SELVALA,
-  SHANG_CHI,
 } from '../fetch-order';
 import {
   CHATTERFANG,

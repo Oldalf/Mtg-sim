@@ -5,12 +5,7 @@
  * modes, too (creatureToSacrificeFor, blackMarketModes).
  */
 import * as C from '../cards/cards';
-import {
-  SHAPESHIFTER,
-  TREASURE,
-  VAMPIRE,
-  VIGILANT_WARRIOR,
-} from '../cards/tokens';
+import { SHAPESHIFTER, TREASURE, VIGILANT_WARRIOR } from '../cards/tokens';
 import type { GameCore } from '../game/game-core';
 import type { Permanent } from '../game/game-types';
 import { firstMax } from '../util/lists';

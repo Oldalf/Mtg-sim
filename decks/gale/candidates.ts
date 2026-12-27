@@ -10,7 +10,6 @@ import {
   SELF_COUNTER_DEV,
   permanentScore,
 } from './roles';
-import { OPPONENT_EVENT } from './kill-state';
 import type { GaleGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';

@@ -216,3 +216,4 @@ Two or three swaps together, with the fixed AI:
 | the same, Aethermage for Necropotence | 42.7% | 37.1% | +0.9 ± 0.8 |
 
 - The four lists are equal within the noise; all beat `decklist.txt`. Pontus chose Diabolic Intent for Mox Opal and Aethermage for Dizzy Spell (2026-12-27): it keeps Praetor's Grasp, and it is `decklist.txt` now (the rows above are against the list before).
+- Rain of Filth for Grim Monolith in that list, 6,000 games per pod (2026-12-27): 41.2% -> 41.5% and 36.4% -> 36.8%, +0.4 ± 0.3. Barely above the noise.

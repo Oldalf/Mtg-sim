@@ -237,14 +237,6 @@ export class PodTable {
     return player >= 0 ? player : game.playerInLog;
   }
 
-  /** The total power of a player's creatures. */
-  boardPower(player: number): number {
-    const game = this.games[player];
-    return game
-      .creatures()
-      .reduce((total, creature) => total + game.power(creature), 0);
-  }
-
   /** The finished game, as the report wants it. */
   result(winner: number | null, turn: number, how: string): PodGame {
     return {

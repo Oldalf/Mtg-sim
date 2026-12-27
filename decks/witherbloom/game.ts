@@ -229,9 +229,4 @@ export class WitherbloomGame extends CreatureDeckGame {
   candidates(main2: boolean): Candidate[] {
     return buildCandidates(this, main2);
   }
-
-  /** The commander on the battlefield, if it is out. */
-  commanderPermanent(): Permanent | null {
-    return this.findPermanent(WITHERBLOOM);
-  }
 }

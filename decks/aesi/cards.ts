@@ -1,7 +1,7 @@
 /** The cards of the Aesi deck that have rules of their own, and the facts about them. */
 import * as C from '../../engine/cards/cards';
 import { AWAKENED_SKYCLAVE } from '../../engine/card-rules/battles';
-import { CardDef, makeToken } from '../../engine/cards/cards';
+import { makeToken } from '../../engine/cards/cards';
 import { FLYING_ILLUSION } from '../../engine/cards/tokens';
 
 export const AESI = 'Aesi, Tyrant of Gyre Strait';

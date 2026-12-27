@@ -10,9 +10,7 @@ import type {
   AnalyzeRunRequest,
   CutRunRequest,
   GoldfishRunRequest,
-  HandsRunRequest,
   PodRunRequest,
-  RankRunRequest,
   RegressRunRequest,
   RunRequest,
 } from '../api-types';

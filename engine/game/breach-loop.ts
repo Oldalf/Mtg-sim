@@ -67,15 +67,16 @@ export function playBreachLoop(
   game: OracleComboDeckGame,
   millsUsFirst: boolean,
 ): boolean {
-  const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
   // (rituals first: their colour may be the one Breach's payment would use up)
   while (castRitualFromHand(game, RITUALS_FOR_THE_LOOP));
+  // (looked for only now: casting a ritual can make us discard it, as when Displacer Kitten blinks Kefka)
+  const breachInHand = findIn(game.hand, UNDERWORLD_BREACH);
   if (
     breachInHand &&
     !game.castAsTheStartOfOurWin(() => game.castPermanent(breachInHand))
   )
     return false;
-  if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return true; // countered: the cards are spent
+  if (!game.isOnBattlefield(UNDERWORLD_BREACH)) return true; // countered or discarded: the cards are spent
   game.breachLoopMillsUs = millsUsFirst;
   try {
     for (let round = 0; round < MOST_ROUNDS; round++) {

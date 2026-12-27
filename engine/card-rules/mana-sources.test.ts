@@ -5,7 +5,7 @@
  */
 import * as C from '../cards/cards';
 import { Cost } from '../cards/cards';
-import { FOOD, HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
+import { HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
 import { playGoldfishOpponentsTurns } from '../game/turn';
 import { Deck } from '../run/runner';
 import { enterTriggerOfCommonCard, rulesOf } from './card-rules';

@@ -26,9 +26,6 @@ export const TUTORS = [
   'Spellseeker',
 ];
 
-/** Instant tutors: cast from hand with Gale out, they let Gale recast Demonic Tutor from the graveyard. */
-export const INSTANT_TUTORS = ['Vampiric Tutor', 'Mystical Tutor', 'Intuition'];
-
 /** Cheap spells that draw: the draw that wins with Laboratory Maniac once the library is gone. */
 export const DRAW_SPELLS = [
   'Brainstorm',

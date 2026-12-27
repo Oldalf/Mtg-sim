@@ -1837,25 +1837,6 @@ export abstract class GameCore<S = unknown> {
     permanentSpellCastTriggers(this, chosen, 0);
   }
 
-  castFreePermanentFromHand(maxManaValue: number): void {
-    const choices = this.hand.filter(
-      (card) =>
-        card.land === null &&
-        !card.isInstantOrSorcery &&
-        card.manaValue <= maxManaValue,
-    );
-    if (!choices.length) return;
-    const best = choices.reduce((first, second) =>
-      this.battlefieldValue(second) > this.battlefieldValue(first)
-        ? second
-        : first,
-    );
-    this.takeCard(best, 'hand');
-    this.say('cast for free:', best);
-    this.enter(best);
-    permanentSpellCastTriggers(this, best, 0);
-  }
-
   /** Reveals cards from the top of the library until a creature card and takes it out; the rest go to the bottom in a
    *  random order. Null (nothing changes) if there is no creature card. */
   revealUntilCreature(): CardDef | null {

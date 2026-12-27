@@ -12,7 +12,6 @@
  * combat and values come from the engine's CreatureDeckGame.
  */
 import {
-  COUNTERSPELLS,
   BIOMANCERS_FAMILIAR,
   DEADEYE_NAVIGATOR,
   GREAT_OAK_GUARDIAN,

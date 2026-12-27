@@ -17,7 +17,7 @@ import {
 } from './cards';
 import type { DndGame } from './game';
 import { CardDef, Cost, hasCreatureType } from '../../engine/cards/cards';
-import { Candidate, Permanent } from '../../engine/game/game-types';
+import { Candidate } from '../../engine/game/game-types';
 import {
   BLINK_SPELLS,
   BlinkSpell,

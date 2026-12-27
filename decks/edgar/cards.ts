@@ -1,10 +1,6 @@
 /** The cards of the Edgar Markov deck that have rules of their own, and the facts about them. */
 import * as C from '../../engine/cards/cards';
-import {
-  CardDef,
-  makeArtifactToken,
-  makeToken,
-} from '../../engine/cards/cards';
+import { CardDef, makeArtifactToken } from '../../engine/cards/cards';
 import {
   FLYING_VAMPIRE,
   LIFELINK_VAMPIRE,

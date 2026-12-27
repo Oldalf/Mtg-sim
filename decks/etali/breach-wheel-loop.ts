@@ -14,7 +14,6 @@
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   UNDERWORLD_BREACH,
-  canEscapeWithBreach,
   castWithBreachEscape,
 } from '../../engine/game/alternative-casts';
 import {

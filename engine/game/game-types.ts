@@ -34,11 +34,6 @@ export interface UntilEndOfTurn {
   abilities?: ActivatedAbility[];
 }
 
-/** Can't it be blocked this turn (Rogue's Passage: GameCore.giveUntilEndOfTurn's 'unblockable')? */
-export function isUnblockableThisTurn(permanent: Permanent): boolean {
-  return permanent.untilEndOfTurn?.keywords.includes('unblockable') ?? false;
-}
-
 /** A delayed trigger (rule 603.7: "at the beginning of the next end step"): the card whose rule made it, and the
  *  card it acts on (GameCore.atBeginningOfNextEndStep). */
 export interface DelayedTrigger {

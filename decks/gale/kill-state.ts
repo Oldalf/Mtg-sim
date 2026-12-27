@@ -31,7 +31,6 @@ export const RELEVANT = new Set([
   ...Object.keys(SINGLE_MILL),
   'Overture',
 ]);
-export const relevantSpell = (name: string): boolean => RELEVANT.has(name);
 
 /** The spells the search lets Thunderclap Drake copy: a copy resolves exactly as the spell does here, with the same
  *  variant (a kicked Cacophony's copy is kicked too). Not casualty (a copy pays no extra cost), not a spell with a

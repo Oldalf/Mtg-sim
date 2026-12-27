@@ -41,7 +41,6 @@ import {
   TORMENT_OF_HAILFIRE,
   VALUE,
   JESKAS_WILL,
-  PROFANE_TUTOR,
 } from './cards';
 import { buildCandidates, buildPlayableExileCandidates } from './candidates';
 import {
@@ -57,7 +56,6 @@ import {
   manaPerLoopCopy,
   orderVaultWindow,
 } from './solver-actions';
-import * as C from '../../engine/cards/cards';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import {
   Candidate,
@@ -280,9 +278,7 @@ export class CodieGame extends Game<CodieGame> {
   override chooseLandToFetch(candidates: CardDef[], toHand: boolean): CardDef {
     return chooseCodieLand(this, candidates, toHand);
   }
-  isStillAlive(): boolean {
-    return !this.died;
-  }
+
   override castPermanent(card: CardDef, fromCommand = false): boolean {
     if (!fromCommand && card.name !== CODIE) return false; // Codie: no permanent spells (the Spirit Guides are only ever exiled)
     return super.castPermanent(card, fromCommand);

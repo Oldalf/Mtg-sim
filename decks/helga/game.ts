@@ -67,10 +67,6 @@ export class HelgaGame extends CreatureDeckGame {
     ];
   }
 
-  hasCreatureWithPower(power: number): boolean {
-    return this.creatures().some((permanent) => this.power(permanent) >= power);
-  }
-
   // ================================================================ the planner and the pod
   override positionValue(): number {
     let value = super.positionValue();

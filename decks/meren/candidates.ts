@@ -7,7 +7,6 @@ import {
   MANA_ELVES,
   MEREN,
   RISE_MIN_CREATURES,
-  TOKENS,
 } from './cards';
 import {
   castWithEscape,
