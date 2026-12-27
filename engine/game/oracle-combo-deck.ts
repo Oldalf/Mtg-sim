@@ -13,6 +13,10 @@ import { CreatureDeckGame } from './creature-deck';
 import { Answer } from './answers';
 import { UNDERWORLD_BREACH } from './alternative-casts';
 import { devotionToBlue } from '../card-rules/library-combo';
+import {
+  cardsToDiscardForAComboHand,
+  type ComboHandCards,
+} from './combo-cleanup-hand';
 import { MOCKINGBIRD } from '../card-rules/copies';
 import {
   breachLoopThatWins,
@@ -53,6 +57,10 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     ...ORACLE_COMBO_PIECES,
     ...BREACH_LOOP_PIECES,
   ];
+  /** Necropotence digs for the missing pieces down to this much life; null: it only fills our hand. The cards the hand
+   *  is then chosen by (combo-cleanup-hand.ts) come with it. */
+  readonly necropotenceDig: (ComboHandCards & { lifeKept: number }) | null =
+    null;
   /** How the winning Thassa's Oracle entered: cast from hand, Reanimate, or escaped with Underworld Breach. A pod
    *  counters that spell (winAttempt). */
   oracleCameBy: 'cast' | 'reanimate' | 'escape' | 'mockingbird' = 'cast';
@@ -165,6 +173,32 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     return others
       .sort((first, second) => this.cardValue(first) - this.cardValue(second))
       .slice(0, count);
+  }
+
+  // ================================================================ Necropotence's dig
+  /** More cards than the hand holds: the worst are discarded again. */
+  override lifeToPayForNecropotence(fullHand?: number): number {
+    const lifeToFillTheHand = super.lifeToPayForNecropotence(fullHand);
+    if (!this.necropotenceDig || !this.isComboPieceMissing())
+      return lifeToFillTheHand;
+    const lifeToSpare = Math.min(
+      this.myLife - this.necropotenceDig.lifeKept,
+      this.library.length,
+    );
+    return Math.max(lifeToFillTheHand, lifeToSpare);
+  }
+
+  /** One hand that can win, not the seven cards worth most one by one. */
+  override discardToMaximumHandSize(): void {
+    if (!this.necropotenceDig) return super.discardToMaximumHandSize();
+    const maximumHandSize = this.maximumHandSize();
+    if (this.hand.length <= maximumHandSize) return;
+    const cardsToDiscard = cardsToDiscardForAComboHand(
+      this,
+      maximumHandSize,
+      this.necropotenceDig,
+    );
+    for (const card of cardsToDiscard) this.discardCard(card);
   }
 
   // ================================================================ the win

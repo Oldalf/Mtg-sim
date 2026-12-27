@@ -11,7 +11,7 @@
  * Oracle or by milling the opponents (the centrepiece); Thassa's Oracle + Demonic Consultation / Tainted Pact. The
  * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md task 10 says what is done.
  */
-import { COUNTERSPELLS, VALUE } from './cards';
+import { COUNTERSPELLS, FAST_MANA, TUTORS, VALUE } from './cards';
 import {
   buildCandidates,
   buildOpponentsEndStepCandidates,
@@ -28,6 +28,8 @@ import {
   THASSAS_ORACLE,
 } from '../../engine/game/oracle-combo-deck';
 
+/** Necropotence digs for a missing piece down to this much life (4,000 goldfish games: 26 and 15 win less). */
+const LIFE_KEPT_FROM_NECROPOTENCE = 22;
 /** Necropotence going for the end-step win keeps this much life. */
 const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
 
@@ -36,6 +38,11 @@ export class BlueFarmGame extends OracleComboDeckGame {
   override colors = ['U', 'B', 'R', 'W'];
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
+  override readonly necropotenceDig = {
+    lifeKept: LIFE_KEPT_FROM_NECROPOTENCE,
+    fastManaNames: FAST_MANA,
+    isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
+  };
 
   /** Cavern of Souls names Human, the type most of our creatures have (seven, Tymna among them; Pontus 2026-12-20). */
   override chosenCreatureType(_card: CardDef): string | null {
@@ -122,13 +129,13 @@ export class BlueFarmGame extends OracleComboDeckGame {
 
   /** Necropotence and Necrodominance: with Borne Upon a Wind and the mana for the win open (the end-step win: the
    *  cards come in our end step), most of our life, down to 10, for the best chance at Thassa's Oracle and an
-   *  exiler; else up to a full hand (life feeds Tymna's draws and Ad Nauseam). */
+   *  exiler; else the engine's dig for a missing piece (necropotenceDig). */
   override lifeToPayForNecropotence(fullHand?: number): number {
-    const toFillTheHand = super.lifeToPayForNecropotence(fullHand);
+    const lifeToDig = super.lifeToPayForNecropotence(fullHand);
     if (!this.config.our_end_step || !isEndStepWinInReach(this))
-      return toFillTheHand;
+      return lifeToDig;
     return Math.max(
-      toFillTheHand,
+      lifeToDig,
       Math.min(
         this.myLife - LIFE_KEPT_FOR_THE_END_STEP_WIN,
         this.library.length,

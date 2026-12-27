@@ -131,6 +131,9 @@ export abstract class CedhGaleGame extends OracleComboDeckGame {
     return land.land?.special === 'fetch' && this.avoidsSearchingLibrary();
   }
 
+  /** Our candidates play it (candidates.ts: landDrawnThisTurnCandidates), so a line can keep it. */
+  override playLandDrawnLater(): void {}
+
   isWaitingToAttackWithGale(main2: boolean): boolean {
     return !main2 && this.attackWithGaleOnTurn === this.turn;
   }

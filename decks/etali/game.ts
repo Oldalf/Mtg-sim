@@ -248,6 +248,11 @@ export class EtaliGame extends CreatureDeckGame {
     if (!this.etaliPlan) super.playLand();
   }
 
+  /** A plan plays or keeps the land drop itself. */
+  override playLandDrawnLater(): void {
+    if (!this.etaliPlan) super.playLandDrawnLater();
+  }
+
   /** The land drop after a plan to cast Etali now that used none (its plays don't spend a land). */
   playLandDropAfterPlan(): void {
     super.playLand();

@@ -7,7 +7,7 @@ import { Permanent } from '../../../engine/game/game-types';
 import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
-import { TYMNA } from '../cards';
+import { TUTORS, TYMNA } from '../cards';
 import { BlueFarmGame } from '../game';
 
 const repeatName = (cardName: string, count: number) =>
@@ -299,7 +299,11 @@ export function runBlueFarmTests(): boolean {
   }
   // ---- Necrodominance and Intuition (engine rules: life-loss.ts, mana-spells-and-tutors.ts)
   {
-    const game = board(['Necrodominance'], ['Island', 'Island']);
+    // (both pieces held: it doesn't dig for one)
+    const game = board(
+      ['Necrodominance'],
+      ['Island', 'Island', "Thassa's Oracle", 'Demonic Consultation'],
+    );
     game.toGraveyard(C.get('Dark Ritual'));
     game.endStep();
     check(
@@ -311,7 +315,7 @@ export function runBlueFarmTests(): boolean {
         game.myLife,
         game.maximumHandSize(),
       ],
-      [0, ['Dark Ritual'], 5, 37, 5],
+      [0, ['Dark Ritual'], 5, 39, 5],
     );
   }
   {
@@ -383,6 +387,56 @@ export function runBlueFarmTests(): boolean {
       "Hexing Squelcher: our spells can't be countered",
       game.podCounters(C.get('Demonic Consultation')),
       false,
+    );
+  }
+  {
+    // (no land drop used yet: a land drawn in combat or by a spell is still played)
+    const game = board([], ['Swamp']);
+    const landsBefore = game.landsOnBattlefield().length;
+    game.develop(true);
+    const landsAfterOne = game.landsOnBattlefield().length;
+    game.hand.push(C.get('Swamp'));
+    game.develop(true);
+    check(
+      'A land drawn after the land drop was offered is played in the second main phase, but only one a turn',
+      [landsAfterOne, game.landsOnBattlefield().length],
+      [landsBefore + 1, landsBefore + 1],
+    );
+  }
+  {
+    const digging = board(['Necropotence'], ["Thassa's Oracle"]);
+    const complete = board(
+      ['Necropotence'],
+      ["Thassa's Oracle", 'Demonic Consultation'],
+    );
+    check(
+      'Necropotence digs down to 22 life while a piece is missing, else it only fills the hand',
+      [digging.lifeToPayForNecropotence(), complete.lifeToPayForNecropotence()],
+      [18, 5],
+    );
+  }
+  {
+    const game = board(
+      ['Necropotence'],
+      [
+        ...["Thassa's Oracle", 'Demonic Tutor', 'Vampiric Tutor'],
+        ...['Imperial Seal', 'Mystical Tutor', 'Enlightened Tutor'],
+        ...['Gamble', 'Smothering Tithe', 'Island', 'Sol Ring'],
+        ...['Force of Will', 'Rhystic Study', 'Flusterstorm'],
+      ],
+    );
+    game.discardToMaximumHandSize();
+    const kept = game.hand.map((card) => card.name);
+    check(
+      'The hand kept after a big draw can win: the piece, a tutor, a land and fast mana',
+      [
+        kept.length,
+        kept.includes("Thassa's Oracle"),
+        kept.some((name) => TUTORS.includes(name)),
+        kept.includes('Island'),
+        kept.includes('Sol Ring'),
+      ],
+      [7, true, true, true, true],
     );
   }
   return allPassed;

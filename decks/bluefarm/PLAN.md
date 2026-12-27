@@ -61,6 +61,21 @@ Pod `sisay brigid etali bluefarm` (2,000 games, noise about 2 points): Sisay 36.
 - Tested, not adopted: `hold_from` 3 for Blue Farm and Sisay (mana kept open for an answer from round 3). Blue Farm 16.7 -> 15.3%, Sisay 22.2 -> 21.3%.
 - Still too slow: 500 goldfish games won by turn 4: haunted-undying 47.6%, Brigid 20.8%, Kefka 9.6%, Blue Farm 9.4%, Sisay 2.4%. Blue Farm and Kefka have the same Oracle combo as the Gale decks but not their line search (a difference, not a proven cause).
 
+### Two misplays fixed (2026-12-27)
+
+- Lands drawn after the turn's land drop was offered (Tymna, a draw spell) stayed in hand. The engine now plays them (`playLandDrawnLater`), in every deck.
+- Necropotence only filled the hand (3.6 life on average). Blue Farm and Kefka now dig down to 22 life while a combo piece is missing, and keep a hand that can win (`engine/game/combo-cleanup-hand.ts`, shared with haunted-undying).
+
+| (1,500 goldfish) | by turn 4 | by turn 6 | by turn 8 |
+|---|---|---|---|
+| Blue Farm before | 11.3% | 44.6% | 71.9% |
+| Blue Farm after | 12.2% | 49.5% | 76.7% |
+| Kefka before | 11.2% | 44.3% | 77.1% |
+| Kefka after | 11.5% | 48.1% | 78.3% |
+
+- Pods (2,000 games, noise about 2 points): Blue Farm 16.7 -> 17.7% with Gale, 20.1 -> 21.6% in `sisay brigid etali bluefarm`; Kefka 18.2 -> 17.6%; haunted-undying 39.1% as before. Within noise.
+- Tested, not adopted (4,000 goldfish): four mulligan rules by mana sources or fast mana (-2.7 to +0.2 by turn 6, 2 to 5 lands stays), Necropotence before the commanders (-0.4), a tutor and the win planned together (+0.2: the planner finds it already), Ad Nauseam down to 6 life (+0.1).
+
 ## Not modelled (held, or played by type and cost)
 
 - Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).

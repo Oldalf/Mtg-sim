@@ -344,6 +344,7 @@ export function runKefkaTests(): boolean {
   }
   {
     const game = board(['The One Ring'], []);
+    game.landDropsUsed = 1; // (the land it draws stays in hand)
     game.develop();
     check(
       'The AI taps The One Ring to draw (a burden counter, one card)',

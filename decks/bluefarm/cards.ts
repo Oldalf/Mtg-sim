@@ -26,6 +26,21 @@ export const TUTORS = [
   INTUITION,
 ];
 
+/** Mana that costs 0 or 1 to put out: a hand kept after Necropotence holds some (combo-cleanup-hand.ts). */
+export const FAST_MANA = [
+  'Sol Ring',
+  'Mana Vault',
+  'Lotus Petal',
+  'Chrome Mox',
+  'Mox Diamond',
+  'Mox Opal',
+  'Mox Amber',
+  'Simian Spirit Guide',
+  'Dark Ritual',
+  'Cabal Ritual',
+  'Rite of Flame',
+];
+
 /** The counterspells: the backup of a win attempt. */
 export const COUNTERSPELLS = [
   'Force of Will',

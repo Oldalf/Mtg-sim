@@ -366,6 +366,8 @@ export class AesiGame extends Game<AesiGame> {
     this.caseTop();
     this.playLandVia();
   }
+  /** (our candidates play it: candidates.ts) */
+  override playLandDrawnLater(): void {}
   override develop(main2 = false): boolean {
     this.caseTop();
     return super.develop(main2);

@@ -13,8 +13,10 @@
 import {
   COMBO_PIECES,
   COUNTERSPELLS,
+  FAST_MANA,
   KEFKA,
   THASSAS_ORACLE,
+  TUTORS,
   VALUE,
 } from './cards';
 import { buildCandidates } from './candidates';
@@ -27,10 +29,18 @@ import {
   OracleComboDeckGame,
 } from '../../engine/game/oracle-combo-deck';
 
+/** Necropotence digs for a missing piece down to this much life (as Blue Farm). */
+const LIFE_KEPT_FROM_NECROPOTENCE = 22;
+
 export class KefkaGame extends OracleComboDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
+  override readonly necropotenceDig = {
+    lifeKept: LIFE_KEPT_FROM_NECROPOTENCE,
+    fastManaNames: FAST_MANA,
+    isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
+  };
 
   /** Cavern of Souls names Wizard, the type most of our creatures have (six: Kefka and Thassa's Oracle among them;
    *  Pontus 2026-12-20). */

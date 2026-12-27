@@ -3198,6 +3198,11 @@ export abstract class GameCore<S = unknown> {
   playLand(): void {
     while (playBestLand(this));
   }
+  /** A land drawn after that (an attack trigger, a draw spell) is played too, while the land drop is unused. Called
+   *  before each choice of a main phase; a deck that plans its land drop replaces it. */
+  playLandDrawnLater(): void {
+    while (playBestLand(this));
+  }
 
   /** A land entered the battlefield under our control (landfall). gone = it was sacrificed right away (Evolving Wilds). */
   onLandEnter(permanent: Permanent, gone: boolean): void {

@@ -360,6 +360,7 @@ function hasLostACard(game: GameCore, zonesBefore: CardDef[][]): boolean {
 export function developTurn(game: GameCore, main2: boolean): boolean {
   for (let step = 0; step < 40; step++) {
     game.logCardMovesSoFar();
+    game.playLandDrawnLater();
     if (game.checkKill() === 2) return true;
     const candidates = game.orderedCandidates(main2);
     const afford: number[] = [];

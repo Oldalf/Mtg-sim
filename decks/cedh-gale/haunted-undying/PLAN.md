@@ -223,3 +223,27 @@ Built (`wins_on_opponents_turns`, `engine/game/instant-speed.ts`): the Oracle wi
 
 - Why so little: at 2,550 win attempts of the others we had held Oracle and an exiler at the end of our last turn 606 times, but Borne with them only 38 times, and it takes five mana left over. With both pieces and three mana the deck has already won in its own turn.
 - So the simulator does not undervalue the flash enablers by much. Not played: keeping mana open for the window, tutors or rituals inside it.
+
+## Ways to tap Gale without attacking (2026-12-27)
+
+Pontus's game: Necropotence on turn 6, then no win found in the end step. Gale can't attack there, so nothing gives undying. Mana needed for a win, Gale and Haunted One out, no attack possible (line search):
+
+| Hand | nothing | Energy Tap in hand | Springleaf Drum out |
+|---|---|---|---|
+| Spellseeker | 10 | 5 | 5 |
+| Diabolic Intent | no win to 10 | 6 | 6 |
+| Spellseeker, Diabolic Intent | 6 | 5 | 3 |
+| Demonic Tutor | 7 | 6 | 6 |
+
+Same seeds, 2,000 games per pod, eco:
+
+| Swap | Pod A | Pod B | Change |
+|---|---|---|---|
+| `decklist.txt` | 39.1% | 35.1% | |
+| Energy Tap for Praetor's Grasp | 39.1% | 35.0% | -0.1 ± 0.4 |
+| Energy Tap for Brainstorm | 38.5% | 35.1% | -0.3 ± 0.5 |
+| Holdout Settlement for Tarnished Citadel | 39.6% | 35.4% | +0.4 ± 0.3 |
+| Holdout Settlement and Energy Tap (Praetor's Grasp) | 39.5% | 35.4% | +0.4 ± 0.5 |
+
+- Muddle the Mixture on turn 4 with Gale out and 7 mana next turn: Demonic Tutor, not Thassa's Oracle (Consultation, Gale recasts the Tutor for Oracle).
+- Transmute is only at sorcery speed, also after Borne Upon a Wind.

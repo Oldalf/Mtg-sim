@@ -341,6 +341,9 @@ export class CodieGame extends Game<CodieGame> {
     super.playLand();
     this.putCards(parked, 'hand');
   }
+  override playLandDrawnLater(): void {
+    this.playLand();
+  }
   override landBias(card: CardDef): number {
     if (card.name === 'Vesuva') return -2;
     if (card.name === 'Volatile Fault') return -3;
