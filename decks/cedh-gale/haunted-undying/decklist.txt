@@ -45,7 +45,7 @@ Counters
 1x Wishclaw Talisman
 
 Removal
-1x Deadly Rollick
+1x Energy Tap
 1x Preordain
 1x Sink into Stupor
 1x Gloomlake Verge
@@ -89,7 +89,7 @@ Ramp
 1x Dimir Signet
 1x Fellwar Stone
 1x Misdirection
-1x Tarnished Citadel
+1x Holdout Settlement
 
 Land
 1x Underground Sea

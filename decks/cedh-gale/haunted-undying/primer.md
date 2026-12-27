@@ -13,7 +13,7 @@ WAYS TO GET THERE
 - Ritual line, Gale out, BUU. Dark Ritual, then Demonic Tutor: Gale casts Ritual again. Find Consultation. Cast it: Gale casts Tutor again and finds Oracle before your library is exiled. Cast Oracle.
 - Entomb line, BBB. Entomb Oracle, cast Consultation, then Reanimate Oracle.
 - Beseech the Mirror. Sacrifice a spare artifact and cast Oracle for free. Keep an exiler in hand.
-- Spellseeker line, Gale and Haunted One out, about 5 or 6 mana. Spellseeker finds Culling the Weak. Tap Gale by attacking or with Springleaf Drum, so your Wizards get undying. Culling, sacrificing Spellseeker: she returns and finds Demonic Tutor. Tutor for Consultation while Gale casts Culling again, sacrificing himself. Then finish like the Ritual line.
+- Spellseeker line, Gale and Haunted One out, about 5 or 6 mana. Spellseeker finds Culling the Weak. Tap Gale by attacking or with Springleaf Drum, Holdout Settlement or Energy Tap, so your Wizards get undying. Culling, sacrificing Spellseeker: she returns and finds Demonic Tutor. Tutor for Consultation while Gale casts Culling again, sacrificing himself. Then finish like the Ritual line.
 
 HULLBREAKER HORROR AND BRAIN FREEZE
 
@@ -36,7 +36,7 @@ GRISELBRAND FOR CARDS
 FLASH ENABLERS
 
 - Borne Upon a Wind and Emergence Zone give every spell flash. Valley Floodcaller covers noncreature spells only, so not Oracle.
-- Use them to win when the others are tapped out, or in your own end step after Necropotence fills your hand.
+- Use them to win when the others are tapped out, or in your own end step after Necropotence fills your hand. Gale can't attack then, so tap him another way: Holdout Settlement or Springleaf Drum for a mana, Energy Tap (once spells have flash) for three.
 
 MULLIGAN
 
@@ -46,7 +46,7 @@ HOW TO PLAY
 
 - With one piece in hand, every tutor takes the other. Consultation comes before Tainted Pact.
 - Cast Gale early if it doesn't slow you down. Haunted One only with spare mana.
-- Transmute Muddle the Mixture or Shred Memory for Oracle, Pact, Demonic Tutor or Brain Freeze. Wizardcycle Step Through or Vedalken Aethermage for Oracle or Spellseeker. Normal counterspells can't stop these.
+- Transmute Muddle the Mixture or Shred Memory for Oracle, Pact, Demonic Tutor or Brain Freeze. Wizardcycle Step Through or Vedalken Aethermage for Oracle or Spellseeker. Normal counterspells can't stop these. Transmute works only in your own main phase, even after Borne Upon a Wind.
 - Diabolic Intent needs a creature. Sacrifice Spellseeker once she has found a card, or Aethermage cast for 2 mana.
 - Scheming Symmetry also gives an opponent a card. Choose the one whose turn comes last.
 - Never exile a piece or a tutor to Force of Will or Chrome Mox.

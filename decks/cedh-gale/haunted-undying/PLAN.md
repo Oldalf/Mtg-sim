@@ -259,3 +259,5 @@ Pontus wants both. Holdout Settlement for Tarnished Citadel, and Energy Tap for:
 | Mox Amber | 39.5% | 35.0% | +0.1 ± 0.6 |
 | Cabal Ritual | 39.0% | 35.2% | 0.0 ± 0.7 |
 | Fellwar Stone | 39.0% | 33.9% | -0.7 ± 0.6 |
+
+In `decklist.txt` and on Archidekt since 2026-12-27: Holdout Settlement for Tarnished Citadel, Energy Tap for Deadly Rollick.
