@@ -2,12 +2,18 @@
  * In our upkeep: an instant tutor puts the missing piece on top of the library, we draw it in the draw step and win
  * this turn. Only for a win found on a copy of the game: otherwise the tutor waits for the main phase.
  */
-import { INSTANT_TUTORS_TO_TOP } from './cards';
-import type { BlueFarmGame } from './game';
+import type { WinLineDeckGame } from './win-line-deck';
 import { findWinLine, piecesWorthFinding } from './win-line';
-import { CardDef } from '../../engine/cards/cards';
+import { CardDef } from '../cards/cards';
 
-export function castUpkeepTutorForTheWin(game: BlueFarmGame): void {
+/** The tutors that put a card on top of the library at instant speed. */
+const INSTANT_TUTORS_TO_TOP = [
+  'Vampiric Tutor',
+  'Mystical Tutor',
+  'Enlightened Tutor',
+];
+
+export function castUpkeepTutorForTheWin(game: WinLineDeckGame): void {
   if (game.skipsOurDrawStep()) return;
   const tutors = game.hand.filter((card) =>
     INSTANT_TUTORS_TO_TOP.includes(card.name),
@@ -25,7 +31,7 @@ export function castUpkeepTutorForTheWin(game: BlueFarmGame): void {
     }
 }
 
-function canWinWithoutTheTutor(game: BlueFarmGame): boolean {
+function canWinWithoutTheTutor(game: WinLineDeckGame): boolean {
   const copy = game.copyForSearch();
   copy.playLand();
   return findWinLine(copy) !== null;
@@ -33,7 +39,7 @@ function canWinWithoutTheTutor(game: BlueFarmGame): boolean {
 
 /** False when the tutor could not be cast or did not put the piece on top. */
 function tutorToTop(
-  game: BlueFarmGame,
+  game: WinLineDeckGame,
   tutor: CardDef,
   piece: string,
 ): boolean {

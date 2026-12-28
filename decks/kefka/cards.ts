@@ -3,6 +3,7 @@ import * as C from '../../engine/cards/cards';
 
 export const KEFKA = 'Kefka, Court Mage';
 export const THE_ONE_RING = 'The One Ring';
+export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 export {
   BRAIN_FREEZE,
   BREACH_LOOP_PIECES,
@@ -30,6 +31,15 @@ export const TUTORS = [
   'Mystical Tutor',
   'Gamble',
   'Beseech the Mirror',
+];
+
+/** The tutors whose card we can cast the same turn (engine/game/win-line.ts). */
+export const TUTORS_TO_HAND = [
+  'Demonic Tutor',
+  'Diabolic Intent',
+  'Beseech the Mirror',
+  WISHCLAW_TALISMAN,
+  'Gamble',
 ];
 
 /** Mana that costs 0 or 1 to put out: a hand kept after Necropotence holds some (combo-cleanup-hand.ts). */
@@ -119,4 +129,5 @@ C.registerKnown([
   'Gamble',
   'Necropotence',
   'Samut, Tyrant of Naktamun',
+  WISHCLAW_TALISMAN,
 ]);

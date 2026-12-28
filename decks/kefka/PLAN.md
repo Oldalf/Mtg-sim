@@ -9,7 +9,7 @@ A friend's bracket 5 Izzet-Dimir-Rakdos (UBR) combo deck, pod-only (no goldfish 
 - `cards.ts`: names, `VALUE`, `HOLD` (cards never cast), the combo pieces, tutors and counterspells.
 - `game.ts`: `KefkaGame` (extends `CreatureDeckGame`): the combo helpers, `tutorTarget`, `discardValue`, `winAttempt`, `podLose`, `podClose`.
 - `candidates.ts`: what the AI may do now.
-- `breach-loop.ts`: win line 2 (Underworld Breach, Lion's Eye Diamond, Brain Freeze).
+- Engine, shared with Blue Farm: `engine/game/breach-loop.ts` (win line 2: Underworld Breach, Lion's Eye Diamond, Brain Freeze) and `engine/game/win-line-deck.ts` (the search for this turn's winning line).
 - `primer.md`: Pontus's quick primer.
 - `tests/kefka.test.ts`: one check per card rule.
 - Engine: `engine/card-rules/discard-draws.ts` (Kefka), `engine/card-rules/library-combo.ts` (Thassa's Oracle, Demonic Consultation, Tainted Pact, Mystical Tutor, Gamble, Underworld Breach, Brain Freeze), `engine/game/alternative-casts.ts` (Breach's escape: `castWithBreachEscape`), storm in `engine/game/casting.ts`, Harmonic Prodigy in `engine/game/trigger-doublers.ts`.
@@ -77,6 +77,21 @@ What the pod logs showed:
 - Necropotence (engine, `life-loss.ts`): no draw step; a discarded card is exiled (every discard path, now through `discardedCardTriggers`; Windfall, Wheel of Fortune and Lion's Eye Diamond share `discardHand`); at the end of our turn it pays life for a hand of seven, keeping 10 life (`lifeToPayForNecropotence`), the cards coming at the end step before the cleanup. Out of `HOLD`. Goldfish 500: by turn 10 92.6% -> 92.6%, average 6.53 -> 6.52. Pod 1,000 by the life kept: 10: Kefka 25.7%, 20: 25.9%, 30: 25.0% (all noise; 10 kept).
 - Storm-Kiln Artist: already the engine's (`spell-copies.ts`): a Treasure for each instant or sorcery cast or copied, Brain Freeze escaped in the Breach loop too. Nothing to add.
 - Samut, Tyrant of Naktamun (engine, `permanents.ts`; split second in ENGINE.md): our instants and sorceries have split second, so Demonic Consultation, Tainted Pact, Reanimate and Brain Freeze can't be countered, at the cast or in the win attempt; the Oracle (a creature) still can. In `VALUE` (72) and known. Goldfish 500: by turn 10 92.0% -> 91.4%, average 6.50 -> 6.50 (noise). Pod `kefka sisay etali brigid -n 1000`: Kefka 26.0% -> 25.9%: these three hold few counterspells (Kefka's spells countered 0.00 a game either way), so it matters against blue tables (task 6).
+
+## The line search (2026-12-28)
+
+Kefka chose one card at a time. It now has Blue Farm's search (`win-line.ts`: mana, tutors to hand, Underworld Breach with escaped tutors), Beseech the Mirror bargained (`bargained-beseech.ts`) and Vampiric or Mystical Tutor in the upkeep for a win this turn (`upkeep-tutor.ts`). For Kefka the search also finds Reanimate for a binned Thassa's Oracle, puts out Grim Monolith and knows when Vivi's mana is used. Wishclaw Talisman is cast and activated at once as a tutor (it was only a permanent).
+
+| Kefka's wins, 1,000 pods each | `bluefarm brigid kefka sisay` | `kefka etali brigid sisay` |
+|---|---|---|
+| before (seeds 1001-2000) | 16.8% | 20.7% |
+| line search and Beseech | 18.7% | 23.0% |
+| and the upkeep tutor | 19.2% | 23.1% |
+| and Wishclaw as a tutor (in the deck) | 19.8% (+3.0 +/- 0.8) | 23.6% (+2.9 +/- 0.8) |
+| seeds 2001-3000, before -> in the deck | 18.3 -> 19.3% (+1.0 +/- 0.7) | 25.3 -> 27.6% (+2.3 +/- 0.7) |
+
+- A line found was won in about 77% of the tries; the rest were stopped by an opponent or by a tax the search can't foresee.
+- Next: Gifts Ungiven with Underworld Breach in hand (the loop's missing pieces work from hand and graveyard).
 
 ## Open
 

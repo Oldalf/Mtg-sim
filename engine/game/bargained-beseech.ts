@@ -3,26 +3,24 @@
  * free when its mana value is 4 or less. Without a bargain it is a plain tutor (candidates.ts). Bargained for:
  *   - Thassa's Oracle with a library exiler in hand: the win without the Oracle's two blue mana;
  *   - Underworld Breach with the rest of its loop at hand: the loop starts with Breach already out;
- *   - Intuition, in a line that wins this turn (win-line.ts);
+ *   - a card of the deck's own (castBeseechFor: Blue Farm's Intuition);
  *   - Necropotence while both win lines still miss two pieces.
  */
-import { BESEECH_THE_MIRROR, INTUITION, NECROPOTENCE } from './cards';
-import type { BlueFarmGame } from './game';
-import { CardDef, Cost, get as getCard } from '../../engine/cards/cards';
-import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
-import { Candidate, Permanent } from '../../engine/game/game-types';
-import {
-  COMBO_SCORE,
-  THASSAS_ORACLE,
-} from '../../engine/game/oracle-combo-deck';
-import { firstMin } from '../../engine/util/lists';
+import type { WinLineDeckGame } from './win-line-deck';
+import { CardDef, Cost, get as getCard } from '../cards/cards';
+import { UNDERWORLD_BREACH } from './alternative-casts';
+import { Candidate, Permanent } from './game-types';
+import { COMBO_SCORE, THASSAS_ORACLE } from './oracle-combo-deck';
+import { firstMin } from '../util/lists';
 
+export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
+const NECROPOTENCE = 'Necropotence';
 const BESEECH_FOR_BREACH_SCORE = 98;
 const BESEECH_FOR_NECROPOTENCE_SCORE = 86;
 /** Added to the value of an untapped permanent: a tapped mana rock is the cheapest bargain. */
 const UNTAPPED_FODDER_VALUE = 1000;
 
-export function bargainedBeseechCandidates(game: BlueFarmGame): Candidate[] {
+export function bargainedBeseechCandidates(game: WinLineDeckGame): Candidate[] {
   const beseech = game.hand.find((card) => card.name === BESEECH_THE_MIRROR);
   if (!beseech || !bargainFodder(game)) return [];
   const isInLibrary = (name: string) =>
@@ -63,7 +61,7 @@ export function bargainedBeseechCandidates(game: BlueFarmGame): Candidate[] {
 }
 
 function bargainFor(
-  game: BlueFarmGame,
+  game: WinLineDeckGame,
   beseech: CardDef,
   cardToFind: string,
   score: number,
@@ -80,28 +78,33 @@ function bargainFor(
   };
 }
 
-/** Without Underworld Breach: with it, Intuition's pieces are found one by one. */
-export function canBeseechForIntuition(game: BlueFarmGame): boolean {
+/** Can a bargained Beseech the Mirror find this card (the mana is not checked)? */
+export function canBeseechFor(
+  game: WinLineDeckGame,
+  cardToFind: string,
+): boolean {
   return (
-    !game.hasBreach() &&
     game.hand.some((card) => card.name === BESEECH_THE_MIRROR) &&
-    game.library.some((card) => card.name === INTUITION) &&
+    game.library.some((card) => card.name === cardToFind) &&
     bargainFodder(game) !== null
   );
 }
 
-export function castBeseechForIntuition(game: BlueFarmGame): boolean {
-  if (!canBeseechForIntuition(game)) return false;
+export function castBeseechFor(
+  game: WinLineDeckGame,
+  cardToFind: string,
+): boolean {
+  if (!canBeseechFor(game, cardToFind)) return false;
   const beseech = game.hand.find((card) => card.name === BESEECH_THE_MIRROR)!;
   return (
-    isFreeCastAllowed(game, INTUITION) &&
+    isFreeCastAllowed(game, cardToFind) &&
     game.pay(game.effectiveCost(beseech), true) &&
-    castPaidBeseech(game, beseech, INTUITION)
+    castPaidBeseech(game, beseech, cardToFind)
   );
 }
 
 function winWithBeseech(
-  game: BlueFarmGame,
+  game: WinLineDeckGame,
   beseech: CardDef,
   exiler: CardDef,
 ): boolean {
@@ -120,7 +123,7 @@ function winWithBeseech(
 
 /** Casts Beseech the Mirror with its mana already paid. The fodder is chosen now: a rock tapped for the mana first. */
 function castPaidBeseech(
-  game: BlueFarmGame,
+  game: WinLineDeckGame,
   beseech: CardDef,
   cardToFind: string,
 ): boolean {
@@ -138,11 +141,11 @@ function castPaidBeseech(
 }
 
 /** Cast with no mana spent: a Vexing Bauble would counter it. */
-function isFreeCastAllowed(game: BlueFarmGame, cardName: string): boolean {
+function isFreeCastAllowed(game: WinLineDeckGame, cardName: string): boolean {
   return game.isSpellAllowedByStax(getCard(cardName), new Cost(), true);
 }
 
-function bargainFodder(game: BlueFarmGame): Permanent | null {
+function bargainFodder(game: WinLineDeckGame): Permanent | null {
   const fodder = game.battlefield.filter(
     (permanent) =>
       permanent.land === null &&

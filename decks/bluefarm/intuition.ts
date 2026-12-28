@@ -9,7 +9,7 @@ import {
   castIntuitionFor,
   intuitionPiles,
 } from './intuition-piles';
-import { describePosition, findWinLine } from './win-line';
+import { describePosition, findWinLine } from '../../engine/game/win-line';
 import { Cost } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 

@@ -1,10 +1,19 @@
 /** Everything Kefka's AI may do now, with a score each (higher first). */
-import { COMBO_PIECES, HOLD, KEFKA, THE_ONE_RING, TUTORS } from './cards';
+import {
+  COMBO_PIECES,
+  HOLD,
+  KEFKA,
+  THE_ONE_RING,
+  TUTORS,
+  WISHCLAW_TALISMAN,
+} from './cards';
 import type { KefkaGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { REANIMATION_SPELLS, RITUALS } from '../../engine/cards/card-facts';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
+import { bargainedBeseechCandidates } from '../../engine/game/bargained-beseech';
+import { winLineCandidates } from '../../engine/game/win-line';
 import { oracleComboCandidates } from '../../engine/game/oracle-combo-deck';
 import {
   creatureForImposterMechToCopy,
@@ -61,7 +70,11 @@ export function buildCandidates(game: KefkaGame, main2: boolean): Candidate[] {
       false,
       () => game.castPermanent(commander, true),
     );
-  candidates.push(...oracleComboCandidates(game));
+  candidates.push(
+    ...oracleComboCandidates(game),
+    ...winLineCandidates(game),
+    ...bargainedBeseechCandidates(game),
+  );
   addImposterMechCandidate(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -102,16 +115,19 @@ function addHandCardCandidate(
     card.isInstantOrSorcery
       ? game.castInstantOrSorcery(card)
       : game.castPermanent(card);
+  const tutorScore = game.isComboPieceMissing()
+    ? TUTOR_FOR_MISSING_PIECE_SCORE
+    : TUTOR_SCORE;
+  if (card.name === WISHCLAW_TALISMAN) {
+    // cast and activated at once ({1} more): a tutor, then an opponent has it
+    add(tutorScore, cost.plus(new Cost(1)), false, () => game.wishclaw(card));
+    return;
+  }
   if (TUTORS.includes(card.name)) {
     if (card.name === 'Diabolic Intent' && !hasCreatureToSacrifice(game))
       return;
     if (card.name === 'Gamble' && !isGambleSafe(game)) return;
-    add(
-      game.isComboPieceMissing() ? TUTOR_FOR_MISSING_PIECE_SCORE : TUTOR_SCORE,
-      cost,
-      true,
-      cast,
-    );
+    add(tutorScore, cost, true, cast);
     return;
   }
   // reanimation: only with a creature card in the graveyard worth it

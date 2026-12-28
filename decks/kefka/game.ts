@@ -8,7 +8,8 @@
  * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now).
  *
  * How the deck wins: Demonic Consultation or Tainted Pact exiles the library, then Thassa's Oracle wins the game
- * (cast in that order, with the mana for both). The tutors fetch the missing piece first, protection second.
+ * (cast in that order, with the mana for both). The tutors fetch the missing piece first, protection second. The
+ * search for this turn's winning line is the engine's (engine/game/win-line-deck.ts).
  */
 import {
   COMBO_PIECES,
@@ -17,6 +18,7 @@ import {
   KEFKA,
   THASSAS_ORACLE,
   TUTORS,
+  TUTORS_TO_HAND,
   VALUE,
 } from './cards';
 import { buildCandidates } from './candidates';
@@ -26,13 +28,14 @@ import { firstMax } from '../../engine/util/lists';
 import {
   COMBO_PIECE_DISCARD_VALUE,
   LIBRARY_EXILERS,
-  OracleComboDeckGame,
 } from '../../engine/game/oracle-combo-deck';
+import { castUpkeepTutorForTheWin } from '../../engine/game/upkeep-tutor';
+import { WinLineDeckGame } from '../../engine/game/win-line-deck';
 
 /** Necropotence digs for a missing piece down to this much life (as Blue Farm). */
 const LIFE_KEPT_FROM_NECROPOTENCE = 22;
 
-export class KefkaGame extends OracleComboDeckGame {
+export class KefkaGame extends WinLineDeckGame {
   override colors = ['U', 'B', 'R'];
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
@@ -41,6 +44,17 @@ export class KefkaGame extends OracleComboDeckGame {
     fastManaNames: FAST_MANA,
     isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
   };
+
+  readonly winLineCards = {
+    tutorsToHand: TUTORS_TO_HAND,
+    manaCards: FAST_MANA,
+  };
+
+  override upkeep(): void {
+    super.upkeep();
+    // (the planner's copies look one play ahead: a search in each would be far too slow)
+    if (!this.inRollout) castUpkeepTutorForTheWin(this);
+  }
 
   /** Cavern of Souls names Wizard, the type most of our creatures have (six: Kefka and Thassa's Oracle among them;
    *  Pontus 2026-12-20). */
@@ -95,6 +109,8 @@ export class KefkaGame extends OracleComboDeckGame {
     spent: string | null = null,
     rampOk = false,
   ): CardDef | null {
+    const plannedCard = this.plannedTutorTarget(allowed);
+    if (plannedCard) return plannedCard;
     const candidates = this.library.filter(allowed);
     const findable = (names: string[]) =>
       names

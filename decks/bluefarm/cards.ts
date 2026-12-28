@@ -14,7 +14,6 @@ export const SEVINNES_RECLAMATION = "Sevinne's Reclamation";
 /** Exiles what would go to our graveyard: never cast while the Breach line is live (candidates.ts). */
 export const NECRODOMINANCE = 'Necrodominance';
 export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
-export const NECROPOTENCE = 'Necropotence';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 
 /** Tutors, aimed at the closer win line (game.ts: tutorTarget). */
@@ -39,13 +38,6 @@ export const TUTORS_TO_HAND = [
   BESEECH_THE_MIRROR,
   WISHCLAW_TALISMAN,
   'Gamble',
-];
-
-/** The tutors that put a card on top of the library at instant speed (upkeep-tutor.ts). */
-export const INSTANT_TUTORS_TO_TOP = [
-  'Vampiric Tutor',
-  'Mystical Tutor',
-  'Enlightened Tutor',
 ];
 
 /** Mana that costs 0 or 1 to put out: a hand kept after Necropotence holds some (combo-cleanup-hand.ts). */

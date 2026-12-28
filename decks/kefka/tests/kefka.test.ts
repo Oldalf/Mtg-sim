@@ -11,6 +11,7 @@ import {
   REANIMATE,
   TAINTED_PACT,
   THASSAS_ORACLE,
+  WISHCLAW_TALISMAN,
 } from '../cards';
 import { CFG } from '../config';
 import { KefkaGame } from '../game';
@@ -498,6 +499,88 @@ export function runKefkaTests(): boolean {
       'Kefka is not blinked when his discard would take a combo piece',
       game.blinkValue(kefka),
       -1,
+    );
+  }
+  // ---- winning lines of several steps (engine/game/win-line.ts)
+  const comboLibrary = [
+    THASSAS_ORACLE,
+    DEMONIC_CONSULTATION,
+    REANIMATE,
+    ...repeatName('Forest', 40),
+  ];
+  {
+    const game = board(
+      [],
+      ['Demonic Tutor', THASSAS_ORACLE, 'Lotus Petal'],
+      ['Swamp', 'Swamp', 'Island', 'Island'],
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      "A line: Lotus Petal and four lands pay for Demonic Tutor, which finds Demonic Consultation for Thassa's Oracle",
+      game.wonTheGameBy,
+      'Oracle',
+    );
+  }
+  {
+    // (five mana, no blue)
+    const game = board(
+      ['Arcane Signet'],
+      ['Beseech the Mirror', DEMONIC_CONSULTATION],
+      repeatName('Swamp', 5),
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      "Beseech the Mirror, bargained with a mana rock, casts Thassa's Oracle for free",
+      [game.wonTheGameBy, game.isOnBattlefield('Arcane Signet')],
+      ['Oracle', false],
+    );
+  }
+  {
+    const game = board(
+      [],
+      ['Demonic Tutor', DEMONIC_CONSULTATION],
+      repeatName('Swamp', 4),
+      comboLibrary.slice(1),
+    );
+    game.putCard(C.get(THASSAS_ORACLE), 'graveyard');
+    game.develop();
+    check(
+      "With Thassa's Oracle in the graveyard and only black mana, Demonic Tutor finds Reanimate and wins",
+      game.wonTheGameBy,
+      'Oracle',
+    );
+  }
+  {
+    const game = board(
+      [],
+      ['Vampiric Tutor', THASSAS_ORACLE],
+      ['Swamp', 'Swamp', 'Island', 'Island'],
+      comboLibrary,
+    );
+    game.upkeep();
+    check(
+      'Vampiric Tutor in the upkeep puts Demonic Consultation on top when it wins this turn',
+      game.library[0].name,
+      DEMONIC_CONSULTATION,
+    );
+  }
+  {
+    const game = board(
+      [],
+      [WISHCLAW_TALISMAN],
+      ['Swamp', 'Swamp', 'Island'],
+      comboLibrary,
+    );
+    game.develop();
+    check(
+      "Wishclaw Talisman is a tutor: it finds Thassa's Oracle and is gone",
+      [
+        game.hand.map((card) => card.name),
+        game.isOnBattlefield(WISHCLAW_TALISMAN),
+      ],
+      [[THASSAS_ORACLE], false],
     );
   }
   return allPassed;

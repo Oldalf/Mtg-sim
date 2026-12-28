@@ -8,11 +8,11 @@ import {
   WISHCLAW_TALISMAN,
 } from './cards';
 import { AD_NAUSEAM, isAdNauseamWorthCastingNow } from './ad-nauseam';
-import { bargainedBeseechCandidates } from './beseech';
 import type { BlueFarmGame } from './game';
-import { winLineCandidates } from './win-line';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
+import { bargainedBeseechCandidates } from '../../engine/game/bargained-beseech';
+import { winLineCandidates } from '../../engine/game/win-line';
 import { BORNE_UPON_A_WIND } from '../../engine/game/instant-speed';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';

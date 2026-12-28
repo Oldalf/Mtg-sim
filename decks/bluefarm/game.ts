@@ -6,14 +6,22 @@
  * Kraum: engine/card-rules/opponent-spell-triggers.ts).
  *
  * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now),
- * ad-nauseam.ts, intuition.ts (intuition-piles.ts), upkeep-tutor.ts, win-line.ts, beseech.ts, cleanup-hand.ts (one
- * play each).
+ * ad-nauseam.ts, intuition.ts (intuition-piles.ts, intuition-line.ts), cleanup-hand.ts (one play each). The search for
+ * this turn's winning line is the engine's (engine/game/win-line-deck.ts).
  *
  * How the deck wins (primer.md): Underworld Breach + Lion's Eye Diamond + Brain Freeze, finished with Thassa's
  * Oracle or by milling the opponents (the centrepiece); Thassa's Oracle + Demonic Consultation / Tainted Pact. The
  * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md task 10 says what is done.
  */
-import { COUNTERSPELLS, FAST_MANA, INTUITION, TUTORS, VALUE } from './cards';
+import {
+  COUNTERSPELLS,
+  FAST_MANA,
+  INTUITION,
+  JESKAS_WILL,
+  TUTORS,
+  TUTORS_TO_HAND,
+  VALUE,
+} from './cards';
 import {
   AD_NAUSEAM,
   buildOpponentsEndStepCandidates,
@@ -21,7 +29,6 @@ import {
 } from './ad-nauseam';
 import { buildCandidates, isEndStepWinInReach } from './candidates';
 import { cardsToDiscardAtCleanup } from './cleanup-hand';
-import { castUpkeepTutorForTheWin } from './upkeep-tutor';
 import {
   intuitionBeforeOurTurnCandidates,
   manaHeldForIntuition,
@@ -29,7 +36,15 @@ import {
 import type { RememberedIntuition } from './intuition';
 import { intuitionPiles, isIntuitionWorthTutoring } from './intuition-piles';
 import type { PlannedIntuition } from './intuition-piles';
-import type { RememberedWinLine } from './win-line';
+import {
+  INTUITION_WIN_COST,
+  canCastIntuition,
+  canReturnBreach,
+  canTutorForIntuition,
+  intuitionMoves,
+  movesToReturnBreach,
+  playIntuitionLineMove,
+} from './intuition-line';
 import { CardDef } from '../../engine/cards/cards';
 import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
 import { Candidate, Permanent } from '../../engine/game/game-types';
@@ -37,11 +52,11 @@ import { firstMin } from '../../engine/util/lists';
 import { firstMax } from '../../engine/util/lists';
 import {
   COMBO_PIECE_DISCARD_VALUE,
-  LIBRARY_EXILERS,
   LIONS_EYE_DIAMOND,
-  OracleComboDeckGame,
-  THASSAS_ORACLE,
 } from '../../engine/game/oracle-combo-deck';
+import { castUpkeepTutorForTheWin } from '../../engine/game/upkeep-tutor';
+import { WinLineDeckGame } from '../../engine/game/win-line-deck';
+import type { WinLineMove } from '../../engine/game/win-line';
 
 /** Necropotence digs for a missing piece down to this much life (4,000 goldfish games: 26 and 15 win less). */
 const LIFE_KEPT_FROM_NECROPOTENCE = 22;
@@ -55,7 +70,7 @@ const INTUITION_HELD_VALUE = 60;
 /** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
 const MOST_PAID_TO_STOP_A_DRAW = 2;
 
-export class BlueFarmGame extends OracleComboDeckGame {
+export class BlueFarmGame extends WinLineDeckGame {
   // (blue first: the any-colour mana, Lion's Eye Diamond's in the Breach loop, is blue)
   override colors = ['U', 'B', 'R', 'W'];
   readonly values = VALUE;
@@ -66,35 +81,45 @@ export class BlueFarmGame extends OracleComboDeckGame {
     isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
   };
 
-  /** The winning line found for a position (win-line.ts). */
-  rememberedWinLine: RememberedWinLine | null = null;
+  readonly winLineCards = {
+    tutorsToHand: TUTORS_TO_HAND,
+    manaCards: [...FAST_MANA, JESKAS_WILL],
+  };
+
   /** The Intuition found for the end of the opponents' turns (intuition.ts). */
   rememberedIntuition: RememberedIntuition | null = null;
   /** The pile of the Intuition being cast for a win, or null: intuitionPile chooses. */
   plannedIntuition: PlannedIntuition | null = null;
-  /** A winning line may sacrifice a commander (Diabolic Intent): the game ends this turn. */
-  isPlayingWinLine = false;
-  /** The card the tutor being cast is for (win-line.ts, beseech.ts), or null: tutorTarget chooses. */
-  cardToTutorFor: string | null = null;
-
   /** Cavern of Souls names Human, the type most of our creatures have (seven, Tymna among them; Pontus 2026-12-20). */
   override chosenCreatureType(_card: CardDef): string | null {
     return 'Human';
   }
 
-  /** The pieces the Thassa's Oracle line misses: the Oracle, the exiler. */
-  winPiecesMissing(): string[] {
-    return [
-      ...(this.hasOracle() ? [] : [THASSAS_ORACLE]),
-      ...(this.libraryExilerInHand() ? [] : LIBRARY_EXILERS),
-    ];
+  // ================================================================ Intuition in the line search (intuition-line.ts)
+  override isOwnWinLineInReach(tutorsInHand: number): boolean {
+    return (
+      canCastIntuition(this) ||
+      canReturnBreach(this) ||
+      (tutorsInHand > 0 && canTutorForIntuition(this))
+    );
+  }
+  override ownWinLineMoves(): WinLineMove[] {
+    return movesToReturnBreach(this);
+  }
+  override ownMovesOpponentsChoose(): WinLineMove[][] {
+    return intuitionMoves(this);
+  }
+  override ownTutorTargets(): string[] {
+    return canTutorForIntuition(this) ? [INTUITION] : [];
+  }
+  override winCostWithOwnTarget(target: string): string | null {
+    return target === INTUITION ? INTUITION_WIN_COST : null;
+  }
+  override playOwnWinLineMove(move: WinLineMove): boolean {
+    return playIntuitionLineMove(this, move);
   }
 
-  /** The same as a count: the exiler is one piece, either one does. */
-  countOraclePiecesMissing(): number {
-    return (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);
-  }
-
+  // ================================================================ choices
   /** Intuition while both lines miss more than our tutors can find (it is a win by itself); the primer: a missing
    *  piece of the line closer to done (the Breach line on a tie, it is the centrepiece);
    *  protection when both lines are done or out of reach and we hold no counterspell; else the card we want most. */
@@ -105,9 +130,7 @@ export class BlueFarmGame extends OracleComboDeckGame {
     rampOk = false,
   ): CardDef | null {
     const candidates = this.library.filter(allowed);
-    const plannedCard = candidates.find(
-      (card) => card.name === this.cardToTutorFor,
-    );
+    const plannedCard = this.plannedTutorTarget(allowed);
     if (plannedCard) return plannedCard;
     const findable = (names: string[]) =>
       names

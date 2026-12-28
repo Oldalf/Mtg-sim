@@ -1,15 +1,18 @@
 /**
- * The three cards Intuition searches for when it is part of a winning line (win-line.ts, intuition.ts). An opponent
+ * The three cards Intuition searches for when it is part of a winning line (intuition-line.ts, intuition.ts). An opponent
  * chooses the card we get, so a pile is played only when a line wins with each of the three.
  *
  * The primer's pile without Underworld Breach: Breach, Lion's Eye Diamond, Sevinne's Reclamation. Given Breach, we
  * escape the Diamond; given Reclamation, it returns Breach; given the Diamond, its mana pays for Reclamation's
  * flashback, which returns both. Then Intuition is escaped for Brain Freeze.
  */
-import { castBeseechForIntuition } from './beseech';
 import { INTUITION, SEVINNES_RECLAMATION, TUTORS } from './cards';
 import type { BlueFarmGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
+import {
+  canBeseechFor,
+  castBeseechFor,
+} from '../../engine/game/bargained-beseech';
 import {
   UNDERWORLD_BREACH,
   castWithBreachEscape,
@@ -87,6 +90,11 @@ export function isIntuitionWorthTutoring(game: BlueFarmGame): boolean {
   );
 }
 
+/** Without Underworld Breach: with it, the loop's pieces are found one by one. */
+export function canBeseechForIntuition(game: BlueFarmGame): boolean {
+  return !game.hasBreach() && canBeseechFor(game, INTUITION);
+}
+
 /** Casts Intuition from hand, escapes it, or casts it with a bargained Beseech the Mirror, for this pile. False when the gift did not reach our hand. */
 export function castIntuitionFor(
   game: BlueFarmGame,
@@ -101,7 +109,7 @@ export function castIntuitionFor(
       ? game.castInstantOrSorcery(inHand)
       : inGraveyard && game.isOnBattlefield(UNDERWORLD_BREACH)
         ? castWithBreachEscape(game, inGraveyard)
-        : castBeseechForIntuition(game);
+        : canBeseechForIntuition(game) && castBeseechFor(game, INTUITION);
     return wasCast && game.hand.some((card) => card.name === planned.gift);
   } finally {
     game.plannedIntuition = null;
