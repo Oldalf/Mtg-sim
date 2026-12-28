@@ -13,6 +13,8 @@ export interface CardOverride {
   toughness?: string;
   /** Without it, reminder text is hidden only when the rules text is too long */
   showReminderText?: boolean;
+  /** False leaves out the rules and flavor text and their box, for basic lands */
+  showTextBox?: boolean;
   frameColor?: FrameColor;
   /** 1 fills the card; 1.2 zooms in 20% */
   artZoom?: number;
@@ -34,6 +36,7 @@ const FIELD_TYPES: Record<keyof CardOverride, 'string' | 'number' | 'boolean'> =
     power: 'string',
     toughness: 'string',
     showReminderText: 'boolean',
+    showTextBox: 'boolean',
     frameColor: 'string',
     artZoom: 'number',
     artPosition: 'string',

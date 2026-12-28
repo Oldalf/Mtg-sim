@@ -68,6 +68,8 @@ const CROWN_SHAPE = `M31.5 2.3 Q28.6 2.35 26.1 3.6 L25.7 3 Q19 4.7 16.8 4.55 Q13
   Q43 10.6 55 11.4 H58.7 L58.9 10.3 Q59.1 9.2 60.85 9 L60.9 8.1 Q60.9 5.6 59.1 3.2 Q57 4.5 53 4.4 Q52.7 3.8 51.4 2.9
   Q49.2 4.3 46.2 4.55 Q44 4.7 37.3 3 L36.9 3.6 Q34.4 2.35 31.5 2.3 Z`;
 const TITLE_BAR_SHAPE = 'M5 4.9 H58 Q59.5 7.45 58 10 H5 Q3.5 7.45 5 4.9 Z';
+/** How far the type bar moves down on a card without a text box: to where the box would end */
+const TYPE_BAR_SHIFT_MM = 26.6;
 const OUTLINE_COLOR = 'rgb(12 11 16 / 0.45)';
 
 /** The lines and bars of the frame. Two colours merge in the middle, from left to right. */
@@ -103,6 +105,9 @@ function drawFrame(side: CardSide, cardIndex: number) {
     ? `<path d="M50.2 80.2 H58.6 Q59.2 82.6 58.6 85 H50.2 Q49.6 82.6 50.2 80.2 Z"
         fill="${bar}" stroke="${edge}" stroke-width="0.45"/>`
     : '';
+  const textBox = side.showTextBox
+    ? `<path d="M4.7 56.6 H58.3 V83.2 H4.7 Z" fill="#0c0b10" fill-opacity="0.68" stroke="${edge}" stroke-width="0.4"/>`
+    : '';
   return `<svg class="frame" viewBox="0 0 ${CARD_WIDTH_MM} ${CARD_HEIGHT_MM}">
     <defs>
       ${gradient('edge', first.edge, last.edge)}
@@ -117,8 +122,9 @@ function drawFrame(side: CardSide, cardIndex: number) {
     ${subtitleBar}
     ${crown}
     ${drawShiny(TITLE_BAR_SHAPE, bar, isLegendary ? OUTLINE_COLOR : edge)}
-    <path d="M4.7 56.6 H58.3 V83.2 H4.7 Z" fill="#0c0b10" fill-opacity="0.68" stroke="${edge}" stroke-width="0.4"/>
+    ${textBox}
     <path d="M4.6 51 H58.4 Q59.9 53.8 58.4 56.6 H4.6 Q3.1 53.8 4.6 51 Z"
+      transform="translate(0 ${side.showTextBox ? 0 : TYPE_BAR_SHIFT_MM})"
       fill="#0c0b10" fill-opacity="0.86" stroke="${edge}" stroke-width="0.45"/>
     ${powerToughnessBox}
   </svg>`;
@@ -131,7 +137,7 @@ function drawCard(side: CardSide, cardIndex: number, assets: CardAssets) {
       : side.showReminderText
         ? 'always'
         : 'never';
-  return `<section class="card" data-name="${escapeHtml(side.title)}" data-reminder-text="${reminderText}">
+  return `<section class="card${side.showTextBox ? '' : ' without-text'}" data-name="${escapeHtml(side.title)}" data-reminder-text="${reminderText}">
   <div class="art"><img src="${pathToFileURL(side.artFile)}"
     style="object-position:${escapeHtml(side.artPosition)};transform-origin:${escapeHtml(side.artPosition)};transform:scale(${side.artZoom})"></div>
   <div class="shade"></div>
@@ -141,8 +147,8 @@ function drawCard(side: CardSide, cardIndex: number, assets: CardAssets) {
     ${side.subtitle ? `<div class="subtitle">${escapeHtml(curlQuotes(side.subtitle))}</div>` : ''}
     <div class="type"><span class="one-line">${escapeHtml(side.typeLine)}</span></div>
     <div class="text${side.powerToughness ? ' above-power' : ''}">
-      ${drawParagraphs(side.rulesText, assets, 'rule')}
-      ${drawParagraphs(side.flavorText, assets, 'flavor')}
+      ${side.showTextBox ? drawParagraphs(side.rulesText, assets, 'rule') : ''}
+      ${side.showTextBox ? drawParagraphs(side.flavorText, assets, 'flavor') : ''}
     </div>
     ${side.powerToughness ? `<div class="power">${escapeHtml(side.powerToughness)}</div>` : ''}
     <div class="note">Custom proxy, not for sale</div>
@@ -203,6 +209,8 @@ body { background: #fff; -webkit-print-color-adjust: exact; }
 .title, .type, .subtitle, .power { font-family: 'Card title'; white-space: nowrap; font-variant-numeric: lining-nums; text-shadow: 0 0.2mm 0.3mm #000; }
 .title { left: 5.6mm; right: 5mm; top: 4.9mm; height: 5.1mm; font-size: 3.75mm; display: flex; align-items: center; gap: 1mm; }
 .type { left: 5.4mm; right: 5.4mm; top: 51mm; height: 5.6mm; font-size: 3.05mm; display: flex; align-items: center; }
+.without-text .type { top: ${51 + TYPE_BAR_SHIFT_MM}mm; }
+.without-text .shade { background: linear-gradient(transparent 80%, rgb(0 0 0 / 0.5)); }
 .one-line { flex: 1; min-width: 0; overflow: hidden; line-height: 1.5; }
 .cost { display: flex; gap: 0.3mm; }
 .cost .symbol { width: 3.3mm; height: 3.3mm; border-radius: 50%; box-shadow: -0.15mm 0.25mm 0 #000; }

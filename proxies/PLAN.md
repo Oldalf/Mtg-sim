@@ -103,6 +103,7 @@ The key is the real card name. Every field is optional; what is left out comes f
 | `flavorText` | The flavor text; `""` removes it |
 | `typeLine`, `rulesText`, `manaCost`, `power`, `toughness` | That part of the card |
 | `showReminderText` | `false` hides the text in brackets |
+| `showTextBox` | `false` leaves out all text except the name and type line, which moves to the bottom (for basic lands) |
 | `frameColor` | `white`, `blue`, `black`, `red`, `green`, `gold` or `colorless` |
 | `artZoom`, `artPosition` | How the picture is cropped |
 | `printing` | Which printing to take flavor text from, for example `"sld 2488"` |

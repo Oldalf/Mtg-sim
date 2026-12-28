@@ -3,7 +3,11 @@ import * as assert from 'node:assert/strict';
 import { curlQuotes } from './card-html';
 import { buildCardSide, sidesOf } from './card-side';
 import { chooseFrameColors, colorLettersIn } from './frame-colors';
-import { findOverrideProblems, type Overrides } from './overrides';
+import {
+  findOverrideProblems,
+  type CardOverride,
+  type Overrides,
+} from './overrides';
 import { readPictureName } from './pictures';
 import type { ScryfallCard } from './scryfall';
 import { placeOnSheets } from './sheets';
@@ -102,6 +106,12 @@ const TESTS: Record<string, () => void> = {
     assert.deepEqual(namesOnSheets(['ambush', 'brainstorm']), [
       ['ambush', 'brainstorm', '-', 'pathway_1', 'pathway_2'],
     ]);
+  },
+  'the text box is there unless an override hides it': () => {
+    const showsTextBox = (override: CardOverride) =>
+      buildCardSide(GALE, GALE, override, 'art.png').showTextBox;
+    assert.equal(showsTextBox({}), true);
+    assert.equal(showsTextBox({ showTextBox: false }), false);
   },
   'wrong override fields are reported': () => {
     const overrides = {

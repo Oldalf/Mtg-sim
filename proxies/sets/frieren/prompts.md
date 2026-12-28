@@ -10,7 +10,7 @@ and marks such as `,` and `'` are left out.
 
 ## 1. Test cards
 
-- [ ] **Gale, Waterdeep Prodigy**
+- [x] **Gale, Waterdeep Prodigy** (done)
 
 ```
 @dampad_skymningsanime Tall portrait 3:4. Frieren floats in the night sky, seen from slightly below, holding her glowing staff loosely at her side. Serene, confident face. Behind her one gigantic thin magic circle of pale blue light fills the sky. Clouds pushed outward, small rocks floating upward, wind in her hair.

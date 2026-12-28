@@ -25,6 +25,7 @@ export interface CardSide {
   frameColors: FrameColor[];
   /** Null: hidden only when the text is too long */
   showReminderText: boolean | null;
+  showTextBox: boolean;
   artFile: string;
   artZoom: number;
   artPosition: string;
@@ -82,6 +83,7 @@ export function buildCardSide(
       ? [override.frameColor]
       : frameColorsOf(card, side),
     showReminderText: override.showReminderText ?? null,
+    showTextBox: override.showTextBox ?? true,
     artFile,
     artZoom: override.artZoom ?? 1,
     artPosition: override.artPosition ?? '50% 50%',

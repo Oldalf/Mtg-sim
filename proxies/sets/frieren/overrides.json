@@ -56,5 +56,10 @@
   },
   "Mana Confluence": {
     "flavorText": "Once every fifty years. To an elf, that is soon."
-  }
+  },
+  "Island": { "showTextBox": false },
+  "Snow-Covered Island": { "showTextBox": false },
+  "Swamp": { "showTextBox": false },
+  "Snow-Covered Swamp": { "showTextBox": false },
+  "Underground Sea": { "showTextBox": false }
 }
