@@ -5,7 +5,8 @@
  * its cards are the engine's (Kefka: engine/card-rules/discard-draws.ts, Thassa's Oracle, Demonic Consultation and
  * Tainted Pact: engine/card-rules/library-combo.ts).
  *
- * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now).
+ * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now),
+ * gifts-piles.ts, gifts-line.ts, gifts-before-our-turn.ts (Gifts Ungiven).
  *
  * How the deck wins: Demonic Consultation or Tainted Pact exiles the library, then Thassa's Oracle wins the game
  * (cast in that order, with the mana for both). The tutors fetch the missing piece first, protection second. The
@@ -15,6 +16,7 @@ import {
   COMBO_PIECES,
   COUNTERSPELLS,
   FAST_MANA,
+  GIFTS_UNGIVEN,
   KEFKA,
   THASSAS_ORACLE,
   TUTORS,
@@ -22,6 +24,24 @@ import {
   VALUE,
 } from './cards';
 import { buildCandidates } from './candidates';
+import {
+  giftsBeforeOurTurnCandidates,
+  manaHeldForGifts,
+} from './gifts-before-our-turn';
+import type { RememberedGifts } from './gifts-before-our-turn';
+import {
+  GIFTS_WIN_COST,
+  canTutorForGifts,
+  giftsMoves,
+  playGiftsMove,
+} from './gifts-line';
+import {
+  canCastGifts,
+  cardsWantedFromGifts,
+  isSafeToOffer,
+  missingHalfOfGiftsAndBreach,
+} from './gifts-piles';
+import type { PlannedGifts } from './gifts-piles';
 import { CardDef } from '../../engine/cards/cards';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMax } from '../../engine/util/lists';
@@ -30,10 +50,14 @@ import {
   LIBRARY_EXILERS,
 } from '../../engine/game/oracle-combo-deck';
 import { castUpkeepTutorForTheWin } from '../../engine/game/upkeep-tutor';
+import type { WinLineMove } from '../../engine/game/win-line';
 import { WinLineDeckGame } from '../../engine/game/win-line-deck';
 
 /** Necropotence digs for a missing piece down to this much life (as Blue Farm). */
 const LIFE_KEPT_FROM_NECROPOTENCE = 22;
+
+/** Gifts Ungiven is discarded after everything but the combo pieces (Kefka makes us discard every round). */
+const GIFTS_DISCARD_VALUE = 90;
 
 export class KefkaGame extends WinLineDeckGame {
   override colors = ['U', 'B', 'R'];
@@ -49,6 +73,35 @@ export class KefkaGame extends WinLineDeckGame {
     tutorsToHand: TUTORS_TO_HAND,
     manaCards: FAST_MANA,
   };
+
+  /** The Gifts Ungiven found for the end of the opponents' turns (gifts-before-our-turn.ts). */
+  rememberedGifts: RememberedGifts | null = null;
+  /** The pile of the Gifts Ungiven being cast for a win, or null: giftsUngivenPile chooses. */
+  plannedGifts: PlannedGifts | null = null;
+
+  // ================================================================ Gifts Ungiven for a win
+  override isOwnWinLineInReach(tutorsInHand: number): boolean {
+    return canCastGifts(this) || (tutorsInHand > 0 && canTutorForGifts(this));
+  }
+  override ownMovesOpponentsChoose(): WinLineMove[][] {
+    return giftsMoves(this);
+  }
+  override ownTutorTargets(): string[] {
+    return canTutorForGifts(this) ? [GIFTS_UNGIVEN] : [];
+  }
+  override winCostWithOwnTarget(target: string): string | null {
+    return target === GIFTS_UNGIVEN ? GIFTS_WIN_COST : null;
+  }
+  override playOwnWinLineMove(move: WinLineMove): boolean {
+    return playGiftsMove(this, move);
+  }
+  override opponentsEndStepCandidates(): Candidate[] {
+    return giftsBeforeOurTurnCandidates(this);
+  }
+  /** Mana kept untapped on our turn: the pod's hold for answers, plus Gifts Ungiven's for the opponents' end step. */
+  override podReserve(): number {
+    return super.podReserve() + manaHeldForGifts(this);
+  }
 
   override upkeep(): void {
     super.upkeep();
@@ -75,30 +128,37 @@ export class KefkaGame extends WinLineDeckGame {
     return super.blinkValue(permanent);
   }
 
-  /** Gifts Ungiven: the opponent bins the two cards that hurt us most (the combo pieces first), so Thassa's Oracle is
-   *  one of the four only with Underworld Breach to escape it; the rest are the cards tutorTarget wants. */
+  /** Gifts Ungiven in a winning line: its planned pile. Else what gifts-piles.ts wants, and the opponent bins the two
+   *  we want most. */
   override giftsUngivenPile(): { searched: CardDef[]; toGraveyard: CardDef[] } {
+    const planned = this.plannedGifts;
     const searched: CardDef[] = [];
-    for (let i = 0; i < 4; i++) {
-      const pickedNames = new Set(searched.map((card) => card.name));
-      const isOracleSafeToBin = this.hasBreach();
+    const take = (card: CardDef) => {
+      searched.push(card);
+      this.takeCard(card, 'library');
+    };
+    // (a planned card can have left the library since: drawn or milled on the way)
+    for (const name of planned?.pile ?? cardsWantedFromGifts(this)) {
+      const card = this.library.find((other) => other.name === name);
+      if (card && searched.length < 4) take(card);
+    }
+    if (planned)
+      return {
+        searched,
+        toGraveyard: searched.filter(
+          (card) => !planned.keptCards.includes(card.name),
+        ),
+      };
+    while (searched.length < 4) {
+      const pickedNames = searched.map((card) => card.name);
       const target = this.tutorTarget(
-        (card) =>
-          (isOracleSafeToBin || card.name !== THASSAS_ORACLE) &&
-          !pickedNames.has(card.name),
+        (card) => isSafeToOffer(this, card) && !pickedNames.includes(card.name),
         false,
       );
       if (target === null) break;
-      searched.push(target);
-      this.takeCard(target, 'library');
+      take(target);
     }
-    const toGraveyard = searched
-      .slice()
-      .sort(
-        (first, second) => this.discardValue(second) - this.discardValue(first),
-      )
-      .slice(0, 2);
-    return { searched, toGraveyard };
+    return { searched, toGraveyard: searched.slice(0, 2) };
   }
 
   /** The missing piece of the combo first (Thassa's Oracle, then the cheaper exiler), protection second (a counterspell
@@ -116,6 +176,9 @@ export class KefkaGame extends WinLineDeckGame {
       names
         .map((name) => candidates.find((card) => card.name === name))
         .find((card) => card !== undefined);
+    const otherHalf = missingHalfOfGiftsAndBreach(this);
+    const otherHalfCard = otherHalf && findable([otherHalf]);
+    if (otherHalfCard) return otherHalfCard;
     // (when this search can't find Thassa's Oracle, the exiler is the missing piece it can find)
     const oracleLinePiece =
       (!this.hasOracle() ? findable([THASSAS_ORACLE]) : undefined) ??
@@ -141,6 +204,12 @@ export class KefkaGame extends WinLineDeckGame {
     return candidates.length
       ? firstMax(candidates, (card) => this.cardValue(card))
       : super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  override discardValue(card: CardDef): number {
+    return card.name === GIFTS_UNGIVEN
+      ? GIFTS_DISCARD_VALUE
+      : super.discardValue(card);
   }
 
   candidates(main2: boolean): Candidate[] {

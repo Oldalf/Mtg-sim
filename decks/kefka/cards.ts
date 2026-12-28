@@ -3,6 +3,7 @@ import * as C from '../../engine/cards/cards';
 
 export const KEFKA = 'Kefka, Court Mage';
 export const THE_ONE_RING = 'The One Ring';
+export const GIFTS_UNGIVEN = 'Gifts Ungiven';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 export {
   BRAIN_FREEZE,
@@ -26,7 +27,7 @@ export const TUTORS = [
   'Vampiric Tutor',
   'Imperial Seal',
   'Diabolic Intent',
-  'Gifts Ungiven',
+  GIFTS_UNGIVEN,
   "Lim-Dûl's Vault",
   'Mystical Tutor',
   'Gamble',

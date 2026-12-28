@@ -5,8 +5,12 @@ import { CardDef } from '../../../engine/cards/cards';
 import { playBreachLoop } from '../../../engine/game/breach-loop';
 import { Permanent } from '../../../engine/game/game-types';
 import { Rng } from '../../../engine/util/rng';
+import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
+import { findWinLine } from '../../../engine/game/win-line';
+import { castGiftsFor, waysToSplit } from '../gifts-piles';
 import {
   DEMONIC_CONSULTATION,
+  GIFTS_UNGIVEN,
   KEFKA,
   REANIMATE,
   TAINTED_PACT,
@@ -314,19 +318,28 @@ export function runKefkaTests(): boolean {
     );
   }
   {
-    const game = board([], [], undefined, [
-      THASSAS_ORACLE,
+    const game = board([], [THASSAS_ORACLE], undefined, [
       DEMONIC_CONSULTATION,
       TAINTED_PACT,
-      'Force of Will',
+      'Demonic Tutor',
+      'Vampiric Tutor',
+      'Imperial Seal',
       'Sol Ring',
     ]);
     const { searched, toGraveyard } = game.giftsUngivenPile();
-    const names = (cards: CardDef[]) => cards.map((card) => card.name).sort();
+    const names = (cards: CardDef[]) => cards.map((card) => card.name);
     check(
-      "Gifts Ungiven never offers Thassa's Oracle; the opponent bins the two exilers",
-      [names(searched).includes(THASSAS_ORACLE), names(toGraveyard)],
-      [false, [DEMONIC_CONSULTATION, TAINTED_PACT].sort()],
+      'Gifts Ungiven without a win offers one exiler: the other stays in the library for the tutor we are left with',
+      [names(searched), names(toGraveyard)],
+      [
+        [
+          DEMONIC_CONSULTATION,
+          'Demonic Tutor',
+          'Vampiric Tutor',
+          'Imperial Seal',
+        ],
+        [DEMONIC_CONSULTATION, 'Demonic Tutor'],
+      ],
     );
   }
   {
@@ -581,6 +594,103 @@ export function runKefkaTests(): boolean {
         game.isOnBattlefield(WISHCLAW_TALISMAN),
       ],
       [[THASSAS_ORACLE], false],
+    );
+  }
+  // ---- Gifts Ungiven for a win (gifts-piles.ts)
+  const giftsLibrary = [
+    "Lion's Eye Diamond",
+    'Brain Freeze',
+    THASSAS_ORACLE,
+    DEMONIC_CONSULTATION,
+    TAINTED_PACT,
+    'Demonic Tutor',
+    WISHCLAW_TALISMAN,
+    'Beseech the Mirror',
+    ...repeatName('Forest', 60),
+  ];
+  const giftsBoard = (
+    hand: string[],
+    lands: string[],
+    graveyardSize: number,
+    config = {},
+  ) => {
+    const game = board([], [GIFTS_UNGIVEN, ...hand], lands, giftsLibrary);
+    Object.assign(game.config, config);
+    for (let i = 0; i < graveyardSize; i++)
+      game.graveyard.push(C.get('Ponder'));
+    return game;
+  };
+  const sixLands = ['Volcanic Island', ...repeatName('Island', 5)];
+  {
+    const game = giftsBoard(['Underworld Breach'], sixLands, 12);
+    game.develop();
+    check(
+      "Gifts Ungiven with Underworld Breach: Lion's Eye Diamond and Brain Freeze go to the graveyard, the loop wins",
+      game.hasWon(),
+      true,
+    );
+  }
+  {
+    const game = giftsBoard(['Underworld Breach'], sixLands, 0);
+    check(
+      'With too few cards in the graveyard for the loop, no line is found',
+      findWinLine(game),
+      null,
+    );
+  }
+  {
+    check(
+      'The opponent bins two of four cards: six ways; of one or two cards all go to the graveyard',
+      [waysToSplit(['a', 'b', 'c', 'd']).length, waysToSplit(['a', 'b'])],
+      [6, [[]]],
+    );
+  }
+  {
+    const targetWith = (hand: string[]) =>
+      board([], hand, sixLands, [
+        ...giftsLibrary,
+        ...[GIFTS_UNGIVEN, 'Underworld Breach'].filter(
+          (name) => !hand.includes(name),
+        ),
+      ]).tutorTarget(() => true, false)?.name;
+    check(
+      'A tutor finds the other half: Gifts Ungiven for Underworld Breach, Breach for Gifts; with an exiler held, the Oracle',
+      [
+        targetWith(['Underworld Breach']),
+        targetWith([GIFTS_UNGIVEN]),
+        targetWith([GIFTS_UNGIVEN, DEMONIC_CONSULTATION]),
+      ],
+      [GIFTS_UNGIVEN, 'Underworld Breach', THASSAS_ORACLE],
+    );
+  }
+  {
+    // (pod games: an opponent exiled a planned card before Gifts Ungiven resolved)
+    const game = giftsBoard([], sixLands, 0);
+    const wasCast = castGiftsFor(game, {
+      pile: ['Sol Ring', 'Brain Freeze'],
+      keptCards: [],
+    });
+    check(
+      'A planned card that left the library is skipped',
+      [
+        wasCast,
+        game.graveyard.map((card) => card.name).includes('Brain Freeze'),
+      ],
+      [true, true],
+    );
+  }
+  {
+    const game = giftsBoard(
+      [DEMONIC_CONSULTATION, REANIMATE],
+      ['Underground Sea', 'Underground Sea', 'Swamp', 'Swamp'],
+      0,
+      { opponents_end_step: true },
+    );
+    playOpponentsEndStep(game);
+    check(
+      "At the end of the opponents' turns Gifts Ungiven bins Thassa's Oracle for the Reanimate in hand",
+      game.graveyard.map((card) => card.name).sort(),
+      [GIFTS_UNGIVEN, THASSAS_ORACLE],
     );
   }
   return allPassed;
