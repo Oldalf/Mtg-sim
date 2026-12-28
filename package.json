@@ -12,6 +12,8 @@
     "eco": "npm run -s build && node --enable-source-maps dist/sim.js --eco",
     "app": "npm run -s build && npm --prefix app/web run -s build && node --enable-source-maps dist/sim.js app",
     "app:dev": "npm run -s build && node scripts/app-dev.mjs",
+    "proxies": "esbuild proxies/proxies.ts --bundle --platform=node --format=cjs --target=node20 --sourcemap --log-level=warning --outfile=dist/proxies.js && node --enable-source-maps dist/proxies.js",
+    "proxies:pdf": "npm run -s proxies -- pdf",
     "check": "tsc --noEmit",
     "verify": "node scripts/verify.mjs",
     "format": "prettier --write \"**/*.ts\" \"scripts/**/*.mjs\" \"app/web/src/**/*.{html,scss}\"",

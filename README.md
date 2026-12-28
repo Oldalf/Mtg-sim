@@ -74,6 +74,7 @@ npm run verify -- --quick                            # while editing: regress on
 | `sim.ts`, `cli/` | The command line: `sim.ts` picks the command (and holds the code each worker thread runs), `cli/` has the options (`args.ts`), the deck report (`deck-command.ts`), the pod (`pod-command.ts`), the log viewer (`logs-command.ts`, `log-session.ts`), card data (`cards-command.ts`) and power-save mode (`eco.ts`). `decks/index.ts` lists the decks. |
 | `app/` | The app (roadmap step 4): `server/` (Node's own `http` server on 127.0.0.1, the `app` command and its routes), `web/` (the page: an Angular project with its own `package.json` and `CLAUDE.md`, built into `dist/web/`), `api-types.ts` (the shapes both sides share). The app's pages: Decks, Simulate, Pod, Games (the runs of the session and each deck's real logs, each with an Analyze page that runs `--analyze` in a worker) and the game viewer. The deck page edits a list as text and picks the print of a card (`1x Sol Ring (c21) 263` in the list file; one print per card for the whole deck). |
 | `shared/` | Plain code both the engine and the page import (the log's types, its board, the rules for reading its lines). No Node code, nothing from `engine/`. A change here counts as an engine change. |
+| `proxies/` | Makes proxy cards to print from your own pictures (see [Proxy cards](#proxy-cards)). Uses nothing from the simulator. |
 | `regress_baseline/` | Saved results for `--regress check`. |
 | `session-logs/` | The log of every game of the last `sim` or `pod` command, one folder per run (`engine/game-log/game-log-files.ts` describes it). Cleared when the next command starts a run; the app clears it once when it starts and keeps every run of its session. Not in git. Read it with `npm run logs`. |
 | `ENGINE.md` | Engine notes: rules for changing it, what it provides, history, ideas. |
@@ -104,6 +105,25 @@ Current decks:
 - `gale-haunted-undying`, `gale-haunted-reanimator`, `gale-doomsday-mill`, `gale-oracle-algorithm`, `gale-floodcaller-mill`: Gale, Waterdeep Prodigy with Haunted One or Scion of Halaster, five Dimir Thassa's Oracle builds (the last one also mills the table with Valley Floodcaller, Banishing Knack and Brain Freeze) (cEDH, Pontus's own, pod-only). A shared line search finds the winning turn: Gale casts the same tutor twice, and Spellseeker comes back with undying. Run `npm run pod -- gale-haunted-undying ...` (rules: `decks/cedh-gale/<build>/PLAN.md`).
 
 The phases (Meren, Sam & Frodo, Simic landfall, Mike, then Codie) and what each needed: in git (`ROADMAP.md` at commit `547a586`).
+
+## Proxy cards
+
+`proxies/` turns a folder of pictures into full-art proxy cards and an A4 PDF, for private play. It is separate from the simulator.
+
+```
+npm run proxies -- frieren                           # makes a card of every picture in proxies/sets/frieren/art, to look at in output/cards
+npm run proxies:pdf -- frieren                       # puts exactly the cards in output/cards on A4 sheets with cut marks: output/print.pdf
+npm run proxies -- --test                            # the tests
+```
+
+1. **Pictures:** save them in `proxies/sets/<theme>/art/` (portrait, 3:4; png, jpg or webp), named after the card: spaces become `_`, and marks such as `,` and `'` are left out (`thassas_oracle.png`). The two sides of a two-sided card end with `_1` and `_2`.
+2. **Your own text (optional):** `proxies/sets/<theme>/overrides.json` changes the name, flavor text and other parts of a card. With a new name, the real one stays in small print below it.
+   ```json
+   { "Gale, Waterdeep Prodigy": { "name": "Frieren, Beyond the Journey", "flavorText": "..." } }
+   ```
+3. **Print:** at 100% ("Actual size"). A card is 63 x 88 mm between its cut marks.
+
+A new theme is a new folder in `proxies/sets/` with an `art/` folder in it. The rest of the card comes from Scryfall and is fetched once. It needs Chrome or Edge. Pictures and finished cards are not in git. All override fields and the design: [proxies/PLAN.md](proxies/PLAN.md).
 
 ## Adding a deck
 

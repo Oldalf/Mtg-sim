@@ -1,0 +1,5 @@
+# Pictures, downloads and finished cards stay on this computer
+sets/*/art/
+sets/*/output/
+cache/
+fonts/
