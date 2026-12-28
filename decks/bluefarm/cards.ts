@@ -7,8 +7,10 @@ import {
 
 export const TYMNA = 'Tymna the Weaver';
 export const KRAUM = "Kraum, Ludevic's Opus";
-/** With Underworld Breach in hand or out, Intuition finds the loop's other pieces (game.ts: intuitionPile). */
+/** In a winning line (intuition-piles.ts), or with Underworld Breach for the loop's other pieces (game.ts: intuitionPile). */
 export const INTUITION = 'Intuition';
+/** Returns Underworld Breach in a winning line (win-line.ts), else held. */
+export const SEVINNES_RECLAMATION = "Sevinne's Reclamation";
 /** Exiles what would go to our graveyard: never cast while the Breach line is live (candidates.ts). */
 export const NECRODOMINANCE = 'Necrodominance';
 export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
@@ -126,7 +128,7 @@ export const HOLD = new Set<string>([
   'Rain of Filth',
   'Silence',
   'Borne Upon a Wind',
-  "Sevinne's Reclamation",
+  SEVINNES_RECLAMATION,
   'Mnemonic Betrayal',
   // the Breach line: cast only by its loop (engine/game/breach-loop.ts)
   ...BREACH_LOOP_PIECES,

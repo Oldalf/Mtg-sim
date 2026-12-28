@@ -9,6 +9,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { TUTORS, TYMNA } from '../cards';
 import { BlueFarmGame } from '../game';
+import { castIntuitionFor } from '../intuition-piles';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -369,6 +370,78 @@ export function runBlueFarmTests(): boolean {
       "Beseech the Mirror, bargained with a mana rock, casts Thassa's Oracle for free",
       [game.wonTheGameBy, game.isOnBattlefield('Mox Amber')],
       ['Oracle', false],
+    );
+  }
+  // ---- Intuition without Underworld Breach (win-line.ts, intuition-piles.ts, intuition.ts)
+  const intuitionLibrary = [
+    ...comboLibrary,
+    "Sevinne's Reclamation",
+    'Chain of Vapor',
+    'Snapback',
+  ];
+  const primerPile = [
+    'Underworld Breach',
+    "Lion's Eye Diamond",
+    "Sevinne's Reclamation",
+  ];
+  const smallGraveyard = ['Dark Ritual', 'Lotus Petal', 'Gamble'];
+  const intuitionBoard = (landCount: number, graveyard: string[]) => {
+    const game = board(
+      [],
+      ['Intuition', 'Force of Will', 'Mental Misstep', 'Pact of Negation'],
+      [
+        'Volcanic Island',
+        'Tundra',
+        'Plateau',
+        'Island',
+        'Island',
+        'Island',
+      ].slice(0, landCount),
+      intuitionLibrary,
+    );
+    for (const cardName of graveyard)
+      game.putCard(C.get(cardName), 'graveyard');
+    return game;
+  };
+  for (const gift of primerPile) {
+    const game = intuitionBoard(6, smallGraveyard);
+    castIntuitionFor(game, { pile: primerPile, gift });
+    game.beginNewTurn();
+    game.develop();
+    check(
+      `Intuition's pile wins when the opponent gives us ${gift}`,
+      game.hasWon(),
+      true,
+    );
+  }
+  {
+    const game = intuitionBoard(6, [...smallGraveyard, 'Ponder', 'Preordain']);
+    game.develop();
+    check('Intuition with six mana wins this turn', game.hasWon(), true);
+  }
+  {
+    const game = intuitionBoard(5, smallGraveyard);
+    game.develop();
+    game.takeCard(C.get('Brain Freeze'), 'library');
+    playOpponentsEndStep(game);
+    check(
+      "Intuition isn't cast at the end of the opponents' turns once Brain Freeze has been exiled from our library",
+      game.hand.some((card) => card.name === 'Intuition'),
+      true,
+    );
+  }
+  {
+    const game = intuitionBoard(5, smallGraveyard);
+    game.develop();
+    const isHeldOnOurTurn = game.hand.some((card) => card.name === 'Intuition');
+    playOpponentsEndStep(game);
+    const isCastInTheirs = !game.hand.some((card) => card.name === 'Intuition');
+    game.beginNewTurn();
+    game.develop();
+    check(
+      "Intuition with five mana waits for the end of the opponents' turns, and wins on our next turn",
+      [isHeldOnOurTurn, isCastInTheirs, game.hasWon()],
+      [true, true, true],
     );
   }
   {

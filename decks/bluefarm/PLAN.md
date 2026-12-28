@@ -36,7 +36,7 @@ Turbo first (rituals, fast mana, tutors, one-card wins), a midrange draw-engine 
 Pontus asked whether Necropotence is a one-card win: it is a draw engine; the primer calls it a win card because the cards it draws hold a combo and the mana for it. So it stays the engine's draw engine (at our end step, life for a hand of seven, keeping 10 life) and the combo candidates turn the draws into a win.
 
 - Necrodominance: an engine rule (`life-loss.ts`): no draw step, life for cards at our end step up to a hand of five, hand size five, and a card bound for our graveyard is exiled instead (GameCore `isGraveyardReplacedByExile`). It kills the Breach loop (nothing to escape), so the deck casts it only without Breach in hand or out.
-- Intuition: an engine rule (`mana-spells-and-tutors.ts`, the hook `intuitionPile`). Blue Farm casts it only with Breach in hand or out: the loop's missing pieces go in the pile, the opponent gives us the card we want least, the binned pieces are escaped.
+- Intuition: an engine rule (`mana-spells-and-tutors.ts`, the hook `intuitionPile`). With Breach in hand or out (without Breach: the section of 2026-12-28 below): the loop's missing pieces go in the pile, the opponent gives us the card we want least, the binned pieces are escaped.
 - Wishclaw Talisman: cast and activated at once as a tutor (its move to an opponent is now in the game log, an engine fix).
 - The Breach loop (engine, shared with Kefka) casts Dark Ritual, Cabal Ritual and Rite of Flame from hand, before Breach and before Lion's Eye Diamond discards them. Kefka (2,000 goldfish): 89.3 -> 89.4% by turn 10, unchanged.
 - Found in a trace: Lion's Eye Diamond made white (the deck's first colour); the colours are now listed blue first.
@@ -94,7 +94,7 @@ The AI chose one card at a time. After Ad Nauseam it held 12 to 23 cards with it
 
 - Tested, not adopted (goldfish 3,000, or 1,000 a pod; all within noise): lands and fetches chosen for {U}{U}{B}, tutors for Sol Ring when short of mana, Ad Nauseam or Necropotence before the commanders, Necropotence down to 16 or 11 life, countering more combo pieces and commanders.
 - Not a cause: unused counterspells. At 296 win attempts of the others it held a counterspell 169 times, but one that was legal and payable only 12 times: they win with creatures and abilities.
-- Next: Intuition without Breach (held with 6 or more mana in 33 of 500 games, 25 lost), a line played behind Silence or Grand Abolisher, the same search for Kefka.
+- Next: Intuition without Breach (done, below), a line played behind Silence or Grand Abolisher, the same search for Kefka.
 
 ## Ad Nauseam: discarded, waited for five real mana, tutored too late (2026-12-28)
 
@@ -113,12 +113,28 @@ The "held and not cast, 35 of 37 lost" above counted a tapped Mana Vault as mana
 - Ad Nauseam for free on turn 3 wins about 27%, little over a normal game: tutoring for it is not worth trying.
 - It wins when it leaves a big hand: 14 of 24 games with 14 or more cards, 1 of 12 with fewer (150 games of pod A).
 
+## Intuition without Breach (2026-12-28)
+
+Intuition was cast only with Breach in hand or out. Now it is a move of the line search (`win-line.ts`), played only when a line wins with each of the three cards the opponent may give us; the opponent gives the one with the longest way to the win.
+
+- `intuition-piles.ts`: Breach, Lion's Eye Diamond, Sevinne's Reclamation (Brain Freeze for one we have); with Breach, the missing pieces and cards to exile; with Thassa's Oracle in hand, the two exilers and Demonic Tutor.
+- `intuition.ts`: the primer's 3 + 3, cast at the end of the opponents' turns when it wins next turn whatever we draw. Three mana is held for it on our turn.
+- Sevinne's Reclamation returns Breach, then the Diamond; Intuition stays in the graveyard until the loop has its pieces.
+
+| Same seeds, pods A / B as above | Wins before | Wins after | Change over both |
+|---|---|---|---|
+| Intuition on top in our turn 3 upkeep (300 a pod) | 79 / 84 | 118 / 124 | +13.2 +/- 1.7 |
+| normal pods, seeds 1-1000 | 245 / 248 | 266 / 258 | +1.6 +/- 0.3 |
+
+- With six mana this turn the loop needs about eight spare cards in hand and graveyard; with three mana now and five lands next turn, six are enough.
+- Drawn on turn 3 it wins 40% of the pods, Ad Nauseam 27%: a tutor for Intuition may be worth a test.
+
 ## Not modelled (held, or played by type and cost)
 
-- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation, Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
+- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation (cast only to return Breach in a winning line: win-line.ts), Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
 - Gleaming Splendor and Faerie Mastermind as a win line (Pontus 2026-12-21 and 2026-12-22): loop their activations only when the loop draws every opponent out. Smothering Tithe and Splendor alone can't (about 3 free activations a turn, about 40 needed per library), so today they are only activated with mana left in an opponent's end step.
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
 
 ## Open
 
-- Speed (step 13 task 3, closed by Pontus 2026-12-17; goldfish T6 33.9% -> 41.1%): left for later, Valley Floodcaller and Final Fortune in the end-step window, Intuition without Breach (the primer's Sevinne's Reclamation pile), Rain of Filth late.
+- Speed (step 13 task 3, closed by Pontus 2026-12-17; goldfish T6 33.9% -> 41.1%): left for later, Valley Floodcaller and Final Fortune in the end-step window, Rain of Filth late.

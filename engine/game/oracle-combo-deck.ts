@@ -171,8 +171,16 @@ export abstract class OracleComboDeckGame extends CreatureDeckGame {
     const others = this.graveyard.filter((other) => !isKept(other));
     if (others.length < count) return null;
     return others
-      .sort((first, second) => this.cardValue(first) - this.cardValue(second))
+      .sort(
+        (first, second) =>
+          this.valueInGraveyard(first) - this.valueInGraveyard(second),
+      )
       .slice(0, count);
+  }
+
+  /** How much we want to keep this card in our graveyard when escape exiles others. */
+  valueInGraveyard(card: CardDef): number {
+    return this.cardValue(card);
   }
 
   // ================================================================ Necropotence's dig

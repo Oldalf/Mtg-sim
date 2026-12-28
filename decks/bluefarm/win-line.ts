@@ -2,7 +2,7 @@
  * Searches this turn's winning line: mana (fast mana, rituals), tutors for the missing pieces and Underworld Breach
  * with escaped tutors, until one of the wins the engine knows can be paid for (oracleComboCandidates, a bargained
  * Beseech the Mirror). The primer's one-card wins are such lines: Ad Nauseam and Necropotence draw the cards, a line
- * turns them into the win.
+ * turns them into the win. Intuition is one when each card the opponent may give us wins (intuition-piles.ts).
  *
  * Every move is played on a copy of the game, so the cards' rules, stax and payments are the engine's. The copy's
  * library is shuffled first: the search never knows what we would draw. Only tutors that put the card in hand count.
@@ -12,11 +12,14 @@ import { bargainedBeseechCandidates } from './beseech';
 import {
   BESEECH_THE_MIRROR,
   FAST_MANA,
+  INTUITION,
   JESKAS_WILL,
+  SEVINNES_RECLAMATION,
   TUTORS_TO_HAND,
   WISHCLAW_TALISMAN,
 } from './cards';
 import type { BlueFarmGame } from './game';
+import { castIntuitionFor, intuitionPiles } from './intuition-piles';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
 import {
@@ -28,6 +31,7 @@ import { Candidate } from '../../engine/game/game-types';
 import {
   BREACH_LOOP_PIECES,
   COMBO_SCORE,
+  DEMONIC_CONSULTATION,
   LIONS_EYE_DIAMOND,
   oracleComboCandidates,
 } from '../../engine/game/oracle-combo-deck';
@@ -46,6 +50,9 @@ const SHUFFLE_SEED = 1;
 const ORACLE_WIN_COST = '{U}{U}{B}';
 const BESEECH_WIN_COST = '{1}{B}{B}{B}{B}';
 const BREACH_WIN_COST = '{2}{R}{U}';
+/** After Intuition: Underworld Breach cast or returned by Sevinne's Reclamation. */
+const BREACH_OR_RECLAMATION_COST = '{1}{R}{W}';
+const RECLAMATION_FLASHBACK_COST = '{4}{W}';
 
 /** In the order they are put out: the lands and Sol Ring pay for the next ones, Mox Opal wants artifacts out. */
 const FREE_MANA = [
@@ -64,10 +71,14 @@ export interface WinLineMove {
     | 'tutor'
     | 'escape tutor'
     | 'crack the Diamond'
+    | 'Intuition'
+    | 'flashback Reclamation'
     | 'win';
   card: string;
-  /** The card a tutor finds. */
+  /** The card a tutor finds, or the one the opponent gives us from Intuition's pile. */
   target?: string;
+  /** The cards Intuition searches for. */
+  pile?: string[];
 }
 
 /** The line found for a position, or null when there is none. */
@@ -117,27 +128,71 @@ export function findWinLine(game: BlueFarmGame): WinLineMove[] | null {
   start.isPlayingWinLine = true;
   start.rng = new Rng(SHUFFLE_SEED);
   start.rng.shuffle(start.library);
-  const positionsSeen = new Set<string>();
+  /** The line found from each position (null: none, or still being searched). */
+  const linesFound = new Map<string, WinLineMove[] | null>();
   const search = (
     position: BlueFarmGame,
-    movesMade: WinLineMove[],
+    movesLeft: number,
   ): WinLineMove[] | null => {
     const description = describePosition(position);
-    if (positionsSeen.has(description)) return null;
-    if (positionsSeen.size >= MOST_POSITIONS) return null;
-    positionsSeen.add(description);
+    const known = linesFound.get(description);
+    if (known !== undefined) return known;
+    if (linesFound.size >= MOST_POSITIONS) return null;
+    linesFound.set(description, null);
+    const line = searchMoves(position, movesLeft);
+    linesFound.set(description, line);
+    return line;
+  };
+  const searchMoves = (
+    position: BlueFarmGame,
+    movesLeft: number,
+  ): WinLineMove[] | null => {
     const win = winNow(position);
-    if (win) return [...movesMade, win];
-    if (movesMade.length >= MOST_MOVES) return null;
+    if (win) return [win];
+    if (movesLeft === 0) return null;
     for (const move of possibleMoves(position)) {
-      const next = position.copyForSearch();
-      if (!playMove(next, move) || next.died) continue;
-      const line = search(next, [...movesMade, move]);
+      const line = lineStartingWith(position, move, movesLeft);
+      if (line) return line;
+    }
+    for (const pile of canCastIntuition(position)
+      ? intuitionPiles(position)
+      : []) {
+      const line = lineWithIntuition(position, pile, movesLeft);
       if (line) return line;
     }
     return null;
   };
-  return search(start, []);
+  const lineStartingWith = (
+    position: BlueFarmGame,
+    move: WinLineMove,
+    movesLeft: number,
+  ): WinLineMove[] | null => {
+    const next = position.copyForSearch();
+    if (!playMove(next, move) || next.died) return null;
+    const line = search(next, movesLeft - 1);
+    return line && [move, ...line];
+  };
+  /** The pile must win with each card the opponent may give us; it gives the one with the longest way to the win. */
+  const lineWithIntuition = (
+    position: BlueFarmGame,
+    pile: string[],
+    movesLeft: number,
+  ): WinLineMove[] | null => {
+    let longestLine: WinLineMove[] | null = null;
+    for (const target of pile) {
+      const move = {
+        kind: 'Intuition',
+        card: INTUITION,
+        target,
+        pile,
+      } as const;
+      const line = lineStartingWith(position, move, movesLeft);
+      if (!line) return null;
+      if (line.length > (longestLine?.length ?? 0)) longestLine = line;
+    }
+    return longestLine;
+  };
+  return search(start, MOST_MOVES);
 }
 
 /** Cheap check first: some win line misses no more pieces than we have tutors for it. */
@@ -150,7 +205,30 @@ function isAWinWithinReach(game: BlueFarmGame): boolean {
     game.countOraclePiecesMissing(),
     game.breachLoopPiecesMissing().length,
   );
-  return fewestMissing <= tutorsInHand + escapableTutors;
+  return (
+    fewestMissing <= tutorsInHand + escapableTutors ||
+    canCastIntuition(game) ||
+    canReturnBreach(game)
+  );
+}
+
+function canCastIntuition(game: BlueFarmGame): boolean {
+  const isIntuition = (card: CardDef) => card.name === INTUITION;
+  return (
+    game.hand.some(isIntuition) ||
+    (game.isOnBattlefield(UNDERWORLD_BREACH) &&
+      game.graveyard.some(isIntuition))
+  );
+}
+
+/** Underworld Breach in our graveyard, and Sevinne's Reclamation for it in hand or graveyard. */
+function canReturnBreach(game: BlueFarmGame): boolean {
+  return (
+    game.graveyard.some((card) => card.name === UNDERWORLD_BREACH) &&
+    [...game.hand, ...game.graveyard].some(
+      (card) => card.name === SEVINNES_RECLAMATION,
+    )
+  );
 }
 
 function isTutorToHand(card: CardDef): boolean {
@@ -177,6 +255,16 @@ function possibleMoves(game: BlueFarmGame): WinLineMove[] {
     game.graveyard.length + game.hand.length >= CARDS_FOR_BREACH
   )
     moves.push({ kind: 'cast', card: UNDERWORLD_BREACH });
+  if (!isBreachOut && canReturnBreach(game))
+    moves.push(
+      ...(namesInHand.has(SEVINNES_RECLAMATION)
+        ? [{ kind: 'cast', card: SEVINNES_RECLAMATION } as const]
+        : ([
+            { kind: 'flashback Reclamation', card: SEVINNES_RECLAMATION },
+            // (its mana pays for the flashback)
+            { kind: 'crack the Diamond', card: LIONS_EYE_DIAMOND },
+          ] as const)),
+    );
   if (isBreachOut) {
     const tutorsInGraveyard = new Set(
       game.graveyard.filter(isTutorToHand).map((card) => card.name),
@@ -230,6 +318,31 @@ function playMove(game: BlueFarmGame, move: WinLineMove): boolean {
       return putOutFreeMana(game);
     case 'crack the Diamond':
       return sacrificeDiamondForMana(game);
+    case 'Intuition':
+      if (!game.hasBreach())
+        setManaAside(
+          game,
+          game.hand.find((card) => card.name === INTUITION)!,
+          [
+            game.oracleInHand() && move.pile!.includes(DEMONIC_CONSULTATION)
+              ? ORACLE_WIN_COST
+              : BREACH_OR_RECLAMATION_COST,
+          ],
+        );
+      return castIntuitionFor(game, { pile: move.pile!, gift: move.target! });
+    case 'flashback Reclamation': {
+      const reclamation = game.graveyard.find(
+        (card) => card.name === SEVINNES_RECLAMATION,
+      );
+      return (
+        !!reclamation &&
+        game.castInstantOrSorcery(
+          reclamation,
+          true,
+          Cost.parse(RECLAMATION_FLASHBACK_COST),
+        )
+      );
+    }
     case 'escape tutor': {
       const tutor = game.graveyard.find((card) => card.name === move.card);
       return (
@@ -253,16 +366,12 @@ function playMove(game: BlueFarmGame, move: WinLineMove): boolean {
   }
 }
 
-/** Taps the tutor's mana and the win's at once and keeps both in the pool, when we have that much: paid one after the
- *  other, the tutor could take the colours the win needs. */
+/** The mana for the tutor and for the win with the card it finds. */
 function setManaAsideForTheWin(
   game: BlueFarmGame,
   tutor: CardDef,
   target: string,
 ): void {
-  const tutorCost = game
-    .effectiveCost(tutor)
-    .plus(new Cost(tutor.name === WISHCLAW_TALISMAN ? 1 : 0));
   const hasBeseechLeft = game.hand.some(
     (card) => card.name === BESEECH_THE_MIRROR && card !== tutor,
   );
@@ -271,6 +380,19 @@ function setManaAsideForTheWin(
     : hasBeseechLeft
       ? [BESEECH_WIN_COST, ORACLE_WIN_COST]
       : [ORACLE_WIN_COST];
+  setManaAside(game, tutor, winCosts);
+}
+
+/** Taps the tutor's mana and the win's at once and keeps both in the pool, for the first win we have that much for:
+ *  paid one after the other, the tutor could take the colours the win needs. */
+function setManaAside(
+  game: BlueFarmGame,
+  tutor: CardDef,
+  winCosts: string[],
+): void {
+  const tutorCost = game
+    .effectiveCost(tutor)
+    .plus(new Cost(tutor.name === WISHCLAW_TALISMAN ? 1 : 0));
   const totalCost = winCosts
     .map((winCost) => tutorCost.plus(Cost.parse(winCost)))
     .find((cost) => game.canPay(cost, true));
@@ -329,7 +451,7 @@ function playWin(game: BlueFarmGame): boolean {
   return false;
 }
 
-function describePosition(game: BlueFarmGame): string {
+export function describePosition(game: BlueFarmGame): string {
   const names = (cards: CardDef[]) =>
     cards
       .map((card) => card.name)
@@ -346,5 +468,7 @@ function describePosition(game: BlueFarmGame): string {
     names(game.hand),
     battlefield,
     names(game.graveyard),
+    // (an opponent can exile or mill a card that a remembered line searches for)
+    game.library.length,
   ].join('|');
 }

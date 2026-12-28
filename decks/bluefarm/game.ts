@@ -6,13 +6,14 @@
  * Kraum: engine/card-rules/opponent-spell-triggers.ts).
  *
  * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now),
- * ad-nauseam.ts, upkeep-tutor.ts, win-line.ts, beseech.ts, cleanup-hand.ts (one play each).
+ * ad-nauseam.ts, intuition.ts (intuition-piles.ts), upkeep-tutor.ts, win-line.ts, beseech.ts, cleanup-hand.ts (one
+ * play each).
  *
  * How the deck wins (primer.md): Underworld Breach + Lion's Eye Diamond + Brain Freeze, finished with Thassa's
  * Oracle or by milling the opponents (the centrepiece); Thassa's Oracle + Demonic Consultation / Tainted Pact. The
  * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md task 10 says what is done.
  */
-import { COUNTERSPELLS, FAST_MANA, TUTORS, VALUE } from './cards';
+import { COUNTERSPELLS, FAST_MANA, INTUITION, TUTORS, VALUE } from './cards';
 import {
   AD_NAUSEAM,
   buildOpponentsEndStepCandidates,
@@ -21,13 +22,22 @@ import {
 import { buildCandidates, isEndStepWinInReach } from './candidates';
 import { cardsToDiscardAtCleanup } from './cleanup-hand';
 import { castUpkeepTutorForTheWin } from './upkeep-tutor';
+import {
+  intuitionBeforeOurTurnCandidates,
+  manaHeldForIntuition,
+} from './intuition';
+import type { RememberedIntuition } from './intuition';
+import type { PlannedIntuition } from './intuition-piles';
 import type { RememberedWinLine } from './win-line';
 import { CardDef } from '../../engine/cards/cards';
+import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
 import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import { firstMax } from '../../engine/util/lists';
 import {
+  COMBO_PIECE_DISCARD_VALUE,
   LIBRARY_EXILERS,
+  LIONS_EYE_DIAMOND,
   OracleComboDeckGame,
   THASSAS_ORACLE,
 } from '../../engine/game/oracle-combo-deck';
@@ -55,6 +65,10 @@ export class BlueFarmGame extends OracleComboDeckGame {
 
   /** The winning line found for a position (win-line.ts). */
   rememberedWinLine: RememberedWinLine | null = null;
+  /** The Intuition found for the end of the opponents' turns (intuition.ts). */
+  rememberedIntuition: RememberedIntuition | null = null;
+  /** The pile of the Intuition being cast for a win, or null: intuitionPile chooses. */
+  plannedIntuition: PlannedIntuition | null = null;
   /** A winning line may sacrifice a commander (Diabolic Intent): the game ends this turn. */
   isPlayingWinLine = false;
   /** The card the tutor being cast is for (win-line.ts, beseech.ts), or null: tutorTarget chooses. */
@@ -114,7 +128,7 @@ export class BlueFarmGame extends OracleComboDeckGame {
       : super.tutorTarget(allowed, toTop, spent, rampOk);
   }
 
-  /** Intuition with Underworld Breach in hand or out (the only time candidates.ts casts it): the loop's missing pieces
+  /** Intuition in a winning line: its planned pile. Else, with Underworld Breach in hand or out: the loop's missing pieces
    *  first, so the two the opponent bins are escaped from the graveyard; the opponent gives us the card we value
    *  least (not a loop piece when the pile holds another). */
   override intuitionPile(): { searched: CardDef[]; toHand: CardDef | null } {
@@ -123,7 +137,9 @@ export class BlueFarmGame extends OracleComboDeckGame {
       searched.push(card);
       this.takeCard(card, 'library');
     };
-    for (const name of this.breachLoopPiecesMissing()) {
+    const planned = this.plannedIntuition;
+    // (a planned card can have left the library since: drawn or milled on the way)
+    for (const name of planned?.pile ?? this.breachLoopPiecesMissing()) {
       const piece = this.library.find((card) => card.name === name);
       if (piece && searched.length < 3) take(piece);
     }
@@ -132,12 +148,31 @@ export class BlueFarmGame extends OracleComboDeckGame {
       if (target === null) break;
       take(target);
     }
+    const plannedGift = searched.find((card) => card.name === planned?.gift);
+    if (plannedGift) return { searched, toHand: plannedGift };
     const toHand = searched.length
       ? searched.reduce((least, card) =>
           this.discardValue(card) < this.discardValue(least) ? card : least,
         )
       : null;
     return { searched, toHand };
+  }
+
+  /** Sevinne's Reclamation: Underworld Breach, then Lion's Eye Diamond, before anything else. */
+  override permanentCardToReturn(cards: CardDef[]): CardDef {
+    return (
+      [UNDERWORLD_BREACH, LIONS_EYE_DIAMOND]
+        .map((name) => cards.find((card) => card.name === name))
+        .find((card) => card !== undefined) ??
+      super.permanentCardToReturn(cards)
+    );
+  }
+
+  /** Intuition is escaped for the Breach loop's missing piece. */
+  override valueInGraveyard(card: CardDef): number {
+    return card.name === INTUITION && this.breachLoopPiecesMissing().length > 0
+      ? COMBO_PIECE_DISCARD_VALUE
+      : super.valueInGraveyard(card);
   }
 
   override discardValue(card: CardDef): number {
@@ -218,12 +253,19 @@ export class BlueFarmGame extends OracleComboDeckGame {
   }
 
   override opponentsEndStepCandidates(): Candidate[] {
-    return buildOpponentsEndStepCandidates(this);
+    return [
+      ...buildOpponentsEndStepCandidates(this),
+      ...intuitionBeforeOurTurnCandidates(this),
+    ];
   }
 
-  /** Mana kept untapped on our turn: the pod's hold for answers, plus Ad Nauseam's for the opponents' end step. */
+  /** Mana kept untapped on our turn: the pod's hold for answers, plus Ad Nauseam's or Intuition's for the opponents' end
+   *  step. */
   override podReserve(): number {
-    return super.podReserve() + manaHeldForAdNauseam(this);
+    return (
+      super.podReserve() +
+      Math.max(manaHeldForAdNauseam(this), manaHeldForIntuition(this))
+    );
   }
 
   candidates(main2: boolean): Candidate[] {

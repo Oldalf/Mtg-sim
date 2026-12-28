@@ -5,20 +5,16 @@
  */
 import type { CardDef } from '../cards/cards';
 import type { GameCore } from '../game/game-core';
-import { firstMax } from '../util/lists';
 import type { CardRules } from './card-rules';
 
 const RECLAMATION_MOST_MANA_VALUE = 3;
 
-/** The permanent card of our graveyard with mana value 3 or less that we most want on the battlefield, or null. */
 function bestSmallPermanentCardInGraveyard(game: GameCore): CardDef | null {
   const cards = game.graveyard.filter(
     (card) =>
       !card.isInstantOrSorcery && card.manaValue <= RECLAMATION_MOST_MANA_VALUE,
   );
-  return cards.length
-    ? firstMax(cards, (card) => game.battlefieldValue(card))
-    : null;
+  return cards.length ? game.permanentCardToReturn(cards) : null;
 }
 
 function returnSmallPermanentCard(game: GameCore): void {

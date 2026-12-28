@@ -4459,6 +4459,11 @@ export abstract class GameCore<S = unknown> {
       ? firstMax(cards, (card) => this.returnToHandValue(card))
       : null;
   }
+  /** Sevinne's Reclamation: the permanent card of our graveyard that returns. Default: the one we most want on the
+   *  battlefield. */
+  permanentCardToReturn(cards: CardDef[]): CardDef {
+    return firstMax(cards, (card) => this.battlefieldValue(card));
+  }
   /** Snapcaster Mage: the instant or sorcery card of our graveyard that gains flashback until end of turn (the deck
    *  casts it with castWithGrantedFlashback). Default: the one returnToHandValue likes most; null for none. */
   cardToGiveFlashback(cards: CardDef[]): CardDef | null {
