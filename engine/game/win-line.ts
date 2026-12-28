@@ -42,7 +42,7 @@ const SHUFFLE_SEED = 1;
  *  Freeze. */
 export const ORACLE_WIN_COST = '{U}{U}{B}';
 /** Demonic Consultation and Reanimate, with Thassa's Oracle in our graveyard. */
-const REANIMATE_WIN_COST = '{B}{B}';
+export const REANIMATE_WIN_COST = '{B}{B}';
 const BESEECH_WIN_COST = '{1}{B}{B}{B}{B}';
 const BREACH_WIN_COST = '{2}{R}{U}';
 
@@ -71,6 +71,8 @@ export interface WinLineMove {
   target?: string;
   /** The cards a pile is made of. */
   pile?: string[];
+  /** The cards of a pile the opponent leaves us, when it is not one card (target): Gifts Ungiven. */
+  keptCards?: string[];
 }
 
 /** The line found for a position, or null when there is none. */

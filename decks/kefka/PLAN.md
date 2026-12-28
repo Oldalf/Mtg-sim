@@ -9,6 +9,7 @@ A friend's bracket 5 Izzet-Dimir-Rakdos (UBR) combo deck, pod-only (no goldfish 
 - `cards.ts`: names, `VALUE`, `HOLD` (cards never cast), the combo pieces, tutors and counterspells.
 - `game.ts`: `KefkaGame` (extends `CreatureDeckGame`): the combo helpers, `tutorTarget`, `discardValue`, `winAttempt`, `podLose`, `podClose`.
 - `candidates.ts`: what the AI may do now.
+- `gifts-piles.ts`, `gifts-line.ts`, `gifts-before-our-turn.ts`: Gifts Ungiven (its piles, in the line search, in the opponents' end step).
 - Engine, shared with Blue Farm: `engine/game/breach-loop.ts` (win line 2: Underworld Breach, Lion's Eye Diamond, Brain Freeze) and `engine/game/win-line-deck.ts` (the search for this turn's winning line).
 - `primer.md`: Pontus's quick primer.
 - `tests/kefka.test.ts`: one check per card rule.
@@ -27,7 +28,7 @@ Kefka makes every player discard each time he enters or attacks and draws us a c
 - The kill order: one candidate casts the exiler and then Thassa's Oracle, planned with the mana for both ({B}{U}{U} or {1}{B}{U}{U}; rituals and rocks may help to pay). Oracle alone is cast when its devotion (its own {U}{U} too) covers the library. It goes as soon as it can, in a pod too (task 2 part d: waiting for the opponents' hands to shrink won less).
 - A pod answers the win at the declaration: `winAttempt()` names Thassa's Oracle as the spell to counter (removal does nothing: the trigger is already on the stack), backup = the counterspells we can still cast. A countered Oracle goes to the graveyard, the library stays exiled and we are decked at our next draw (that is the real risk of the line). A counter aimed at Consultation or Pact is not modelled separately.
 - Tutors: `tutorTarget` takes Thassa's Oracle if missing, then the cheaper exiler (also when the search can't find the Oracle: Mystical Tutor), then a counterspell if we hold none. Gamble is cast only from 5 cards in hand, Gamble counted (its random discard can hit the card found).
-- Gifts Ungiven: the opponent bins the two cards that hurt us most (the combo pieces first), so no pile of four can promise a piece; the AI never offers Thassa's Oracle and Gifts is a value card (`giftsUngivenPile`). Before this the opponent binned the Oracle in 33 of 500 games.
+- Gifts Ungiven (`gifts-piles.ts`): the opponent bins the two of four cards we want most. Without a win in sight the pile is one exiler at most (the other stays in the library) and tutors, never Thassa's Oracle without Underworld Breach. Of one or two cards the opponent has no choice: both go to our graveyard. For a win see "Gifts Ungiven for a win".
 - Reanimate: with Thassa's Oracle in our graveyard (binned, discarded), the exiler and then Reanimate on the Oracle wins (its enter trigger); Reanimate is kept for that and never discarded. A pod counters Reanimate then.
 - The One Ring: tapped to draw until 4 burden counters (as Etali).
 - The rituals (Dark Ritual, Cabal Ritual, Rite of Flame) are the engine's: cast only when they pay for a better play (Rite of Flame joined the engine's rituals).
@@ -91,13 +92,32 @@ Kefka chose one card at a time. It now has Blue Farm's search (`win-line.ts`: ma
 | seeds 2001-3000, before -> in the deck | 18.3 -> 19.3% (+1.0 +/- 0.7) | 25.3 -> 27.6% (+2.3 +/- 0.7) |
 
 - A line found was won in about 77% of the tries; the rest were stopped by an opponent or by a tax the search can't foresee.
-- Next: Gifts Ungiven with Underworld Breach in hand (the loop's missing pieces work from hand and graveyard).
+
+## Gifts Ungiven for a win (2026-12-28)
+
+- The ordinary pile offered both exilers and the opponent binned both. Now one exiler and tutors.
+- In the line search (`gifts-line.ts`), from hand, escaped or cast by Beseech the Mirror: with Breach the missing loop pieces (alone, or with two cheap spells); Thassa's Oracle for Reanimate; an exiler and tutors. Played only when every way to split the pile wins.
+- At the end of the opponents' turns (`gifts-before-our-turn.ts`, `opponents_end_step`), when it wins next turn whatever we draw; its four mana is kept.
+- Tutors find Gifts for Breach, and Breach for Gifts, when both win lines miss two pieces or more. Gifts is discarded last but for the combo pieces.
+
+| Kefka's wins | `bluefarm brigid kefka sisay` | `kefka etali brigid sisay` |
+|---|---|---|
+| Gifts drawn on turn 3 (600 pods), before | 16.2% | 21.2% |
+| the pile | 23.3% | 28.8% |
+| and the line search | 24.2% | 30.3% |
+| and the end step | 24.7% | 31.3% |
+| and the tutors | 25.8% | 32.7% |
+| and the discard value | 26.3% | 33.5% |
+| normal pods, seeds 1001-2000, before -> all | 19.8 -> 21.2% (+1.4 +/- 0.6) | 23.6 -> 26.8% (+3.2 +/- 0.7) |
+| seeds 3001-4000 | 19.8 -> 21.9% (+2.1 +/- 0.6) | 22.7 -> 25.6% (+2.9 +/- 0.7) |
+
+- Kefka cast Gifts in 7% of its games before, one time in seven with Breach in hand or out.
 
 ## Open
 
 What the primer adds for the rest of task 2 (2026-12-13):
 
-- (b) Underworld Breach gives every nonland card in the graveyard escape, Thassa's Oracle too: with Breach out (or findable) a binned Oracle is still a piece, so `giftsUngivenPile` may offer it then. Brain Freeze mills opponents out with the loop, or mills us for the Oracle.
+- (b) Underworld Breach gives every nonland card in the graveyard escape, Thassa's Oracle too: with Breach out (or findable) a binned Oracle is still a piece. Brain Freeze mills opponents out with the loop, or mills us for the Oracle.
 - (c) Vivi Ornitier taps for {U} or {R} equal to its power and pings with each noncreature spell (line 3 with the Breach loop); Storm-Kiln Artist's Treasures; Samut gives instants and sorceries split second (a pod can't counter the exiler, only the Oracle); Necropotence.
 - The mulligan: the primer keeps fast mana with a draw engine and protection, and goes down to 5 for a turn-2 Kefka. The tutor rule tried in (a) did nothing; a "Kefka on turn 2" rule (mana by turn 2, as Etali's) is worth one try, mostly for the pod (Kefka early is the grind plan, not the fastest goldfish).
 - The pod: Kefka early strips hands before the combo (`isSafeToGoForTheCombo` already waits for that); Cavern of Souls makes him uncounterable.
