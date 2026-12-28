@@ -3,9 +3,10 @@
  * free when its mana value is 4 or less. Without a bargain it is a plain tutor (candidates.ts). Bargained for:
  *   - Thassa's Oracle with a library exiler in hand: the win without the Oracle's two blue mana;
  *   - Underworld Breach with the rest of its loop at hand: the loop starts with Breach already out;
+ *   - Intuition, in a line that wins this turn (win-line.ts);
  *   - Necropotence while both win lines still miss two pieces.
  */
-import { BESEECH_THE_MIRROR, NECROPOTENCE } from './cards';
+import { BESEECH_THE_MIRROR, INTUITION, NECROPOTENCE } from './cards';
 import type { BlueFarmGame } from './game';
 import { CardDef, Cost, get as getCard } from '../../engine/cards/cards';
 import { UNDERWORLD_BREACH } from '../../engine/game/alternative-casts';
@@ -77,6 +78,26 @@ function bargainFor(
       game.pay(game.effectiveCost(beseech), true) &&
       castPaidBeseech(game, beseech, cardToFind),
   };
+}
+
+/** Without Underworld Breach: with it, Intuition's pieces are found one by one. */
+export function canBeseechForIntuition(game: BlueFarmGame): boolean {
+  return (
+    !game.hasBreach() &&
+    game.hand.some((card) => card.name === BESEECH_THE_MIRROR) &&
+    game.library.some((card) => card.name === INTUITION) &&
+    bargainFodder(game) !== null
+  );
+}
+
+export function castBeseechForIntuition(game: BlueFarmGame): boolean {
+  if (!canBeseechForIntuition(game)) return false;
+  const beseech = game.hand.find((card) => card.name === BESEECH_THE_MIRROR)!;
+  return (
+    isFreeCastAllowed(game, INTUITION) &&
+    game.pay(game.effectiveCost(beseech), true) &&
+    castPaidBeseech(game, beseech, INTUITION)
+  );
 }
 
 function winWithBeseech(

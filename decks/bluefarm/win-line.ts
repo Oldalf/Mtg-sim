@@ -8,7 +8,7 @@
  * library is shuffled first: the search never knows what we would draw. Only tutors that put the card in hand count.
  * The line found is kept on the game (BlueFarmGame.rememberedWinLine), so the planner's copies see the same candidate.
  */
-import { bargainedBeseechCandidates } from './beseech';
+import { bargainedBeseechCandidates, canBeseechForIntuition } from './beseech';
 import {
   BESEECH_THE_MIRROR,
   FAST_MANA,
@@ -39,7 +39,7 @@ import { Rng } from '../../engine/util/rng';
 
 /** Positions tried before the search gives up. */
 const MOST_POSITIONS = 250;
-const MOST_MOVES = 9;
+const MOST_MOVES = 11;
 /** Fewer cards than this in graveyard and hand can't pay for a line's escapes. */
 const CARDS_FOR_BREACH = 6;
 /** The search has its own shuffle, so it changes nothing in the game's random numbers. */
@@ -53,6 +53,12 @@ const BREACH_WIN_COST = '{2}{R}{U}';
 /** After Intuition: Underworld Breach cast or returned by Sevinne's Reclamation. */
 const BREACH_OR_RECLAMATION_COST = '{1}{R}{W}';
 const RECLAMATION_FLASHBACK_COST = '{4}{W}';
+/** Intuition and what follows. */
+const INTUITION_WIN_COST = '{3}{U}{R}{W}';
+/** A tutor for Intuition and that: with less mana the search doesn't try it. */
+const MANA_TO_TUTOR_FOR_INTUITION = 8;
+/** Roughly what a fast mana card or ritual in hand adds. */
+const MANA_FROM_A_MANA_CARD = 2;
 
 /** In the order they are put out: the lands and Sol Ring pay for the next ones, Mox Opal wants artifacts out. */
 const FREE_MANA = [
@@ -208,7 +214,23 @@ function isAWinWithinReach(game: BlueFarmGame): boolean {
   return (
     fewestMissing <= tutorsInHand + escapableTutors ||
     canCastIntuition(game) ||
-    canReturnBreach(game)
+    canReturnBreach(game) ||
+    (tutorsInHand > 0 && canTutorForIntuition(game))
+  );
+}
+
+/** Both win lines miss two pieces or more, and there may be mana for a tutor, Intuition and the win. */
+function canTutorForIntuition(game: BlueFarmGame): boolean {
+  const manaCardsInHand = game.hand.filter(
+    (card) => FAST_MANA.includes(card.name) || RITUALS.has(card.name),
+  ).length;
+  return (
+    !game.hasBreach() &&
+    game.countOraclePiecesMissing() >= 2 &&
+    game.breachLoopPiecesMissing().length >= 2 &&
+    game.library.some((card) => card.name === INTUITION) &&
+    game.openMana() + MANA_FROM_A_MANA_CARD * manaCardsInHand >=
+      MANA_TO_TUTOR_FOR_INTUITION
   );
 }
 
@@ -216,6 +238,7 @@ function canCastIntuition(game: BlueFarmGame): boolean {
   const isIntuition = (card: CardDef) => card.name === INTUITION;
   return (
     game.hand.some(isIntuition) ||
+    canBeseechForIntuition(game) ||
     (game.isOnBattlefield(UNDERWORLD_BREACH) &&
       game.graveyard.some(isIntuition))
   );
@@ -246,6 +269,7 @@ function possibleMoves(game: BlueFarmGame): WinLineMove[] {
     if (FAST_MANA.includes(name) || RITUALS.has(name) || name === JESKAS_WILL)
       moves.push({ kind: 'cast', card: name });
   const targets = piecesWorthFinding(game);
+  if (canTutorForIntuition(game)) targets.push(INTUITION);
   for (const name of namesInHand)
     if (TUTORS_TO_HAND.includes(name))
       for (const target of targets)
@@ -322,7 +346,8 @@ function playMove(game: BlueFarmGame, move: WinLineMove): boolean {
       if (!game.hasBreach())
         setManaAside(
           game,
-          game.hand.find((card) => card.name === INTUITION)!,
+          (game.hand.find((card) => card.name === INTUITION) ??
+            game.hand.find((card) => card.name === BESEECH_THE_MIRROR))!,
           [
             game.oracleInHand() && move.pile!.includes(DEMONIC_CONSULTATION)
               ? ORACLE_WIN_COST
@@ -375,11 +400,15 @@ function setManaAsideForTheWin(
   const hasBeseechLeft = game.hand.some(
     (card) => card.name === BESEECH_THE_MIRROR && card !== tutor,
   );
-  const winCosts = BREACH_LOOP_PIECES.includes(target)
-    ? [BREACH_WIN_COST]
-    : hasBeseechLeft
-      ? [BESEECH_WIN_COST, ORACLE_WIN_COST]
-      : [ORACLE_WIN_COST];
+  const oracleWinCosts = hasBeseechLeft
+    ? [BESEECH_WIN_COST, ORACLE_WIN_COST]
+    : [ORACLE_WIN_COST];
+  const winCosts =
+    target === INTUITION
+      ? [INTUITION_WIN_COST]
+      : BREACH_LOOP_PIECES.includes(target)
+        ? [BREACH_WIN_COST]
+        : oracleWinCosts;
   setManaAside(game, tutor, winCosts);
 }
 

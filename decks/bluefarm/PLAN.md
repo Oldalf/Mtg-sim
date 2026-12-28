@@ -127,7 +127,21 @@ Intuition was cast only with Breach in hand or out. Now it is a move of the line
 | normal pods, seeds 1-1000 | 245 / 248 | 266 / 258 | +1.6 +/- 0.3 |
 
 - With six mana this turn the loop needs about eight spare cards in hand and graveyard; with three mana now and five lands next turn, six are enough.
-- Drawn on turn 3 it wins 40% of the pods, Ad Nauseam 27%: a tutor for Intuition may be worth a test.
+- Drawn on turn 3 it wins 40% of the pods, Ad Nauseam 27%.
+
+### Tutors find Intuition (2026-12-28)
+
+`isIntuitionWorthTutoring`: a tutor (not Gamble) finds Intuition while both win lines miss more pieces than it and the other tutors in hand can find. A held Intuition is discarded or exiled to Force of Will late, as Ad Nauseam is. The line search also tries a tutor for Intuition and a bargained Beseech the Mirror that casts it for free.
+
+| Pods A / B, 1,000 each | Wins, seeds 1-1000 | Change | Wins, seeds 1001-2000 | Change |
+|---|---|---|---|---|
+| before | 266 / 258 | | 287 / 283 | |
+| only kept from discards | 268 / 268 | +0.6 +/- 0.2 | not run | |
+| only kept and in the line search | 273 / 277 | +1.3 +/- 0.3 | not run | |
+| kept and tutored for | 296 / 311 | +4.2 +/- 0.7 | 327 / 343 | +5.0 +/- 0.7 |
+| all three (in the deck) | not run | | 330 / 350 | +5.5 +/- 0.7 |
+
+- Not adopted: tutoring for it only with four mana sources out (+2.0), or also with other tutors in hand (no change).
 
 ## Not modelled (held, or played by type and cost)
 

@@ -6,7 +6,8 @@
  * escape the Diamond; given Reclamation, it returns Breach; given the Diamond, its mana pays for Reclamation's
  * flashback, which returns both. Then Intuition is escaped for Brain Freeze.
  */
-import { INTUITION, SEVINNES_RECLAMATION } from './cards';
+import { castBeseechForIntuition } from './beseech';
+import { INTUITION, SEVINNES_RECLAMATION, TUTORS } from './cards';
 import type { BlueFarmGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
 import {
@@ -67,7 +68,26 @@ function withCardsToExile(
   return [...missingPieces, ...leastWantedNames].slice(0, PILE_SIZE);
 }
 
-/** Casts Intuition from hand, or escapes it, for this pile. False when the gift did not reach our hand. */
+/** Is Intuition the card a tutor should find: both win lines miss more pieces than our tutors can find? Not with
+ *  Gamble, which may discard it. */
+export function isIntuitionWorthTutoring(game: BlueFarmGame): boolean {
+  const otherTutorsInHand = game.hand.filter((card) =>
+    TUTORS.includes(card.name),
+  ).length;
+  const fewestPiecesMissing = Math.min(
+    game.countOraclePiecesMissing(),
+    game.breachLoopPiecesMissing().length,
+  );
+  return (
+    fewestPiecesMissing > 1 + otherTutorsInHand &&
+    !game.hand.some((card) => card.name === INTUITION) &&
+    game.instantOrSorceryBeingCast?.card.name !== 'Gamble' &&
+    !game.isGraveyardReplacedByExile() &&
+    intuitionPiles(game).length > 0
+  );
+}
+
+/** Casts Intuition from hand, escapes it, or casts it with a bargained Beseech the Mirror, for this pile. False when the gift did not reach our hand. */
 export function castIntuitionFor(
   game: BlueFarmGame,
   planned: PlannedIntuition,
@@ -79,7 +99,9 @@ export function castIntuitionFor(
   try {
     const wasCast = inHand
       ? game.castInstantOrSorcery(inHand)
-      : !!inGraveyard && castWithBreachEscape(game, inGraveyard);
+      : inGraveyard && game.isOnBattlefield(UNDERWORLD_BREACH)
+        ? castWithBreachEscape(game, inGraveyard)
+        : castBeseechForIntuition(game);
     return wasCast && game.hand.some((card) => card.name === planned.gift);
   } finally {
     game.plannedIntuition = null;

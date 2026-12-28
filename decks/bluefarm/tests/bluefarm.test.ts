@@ -420,6 +420,48 @@ export function runBlueFarmTests(): boolean {
     check('Intuition with six mana wins this turn', game.hasWon(), true);
   }
   {
+    const findsIntuition = (otherCardsInHand: string[]) => {
+      const game = board(
+        [],
+        ['Demonic Tutor', ...otherCardsInHand],
+        ['Swamp', 'Swamp'],
+        ['Intuition', ...intuitionLibrary],
+      );
+      game.castInstantOrSorcery(game.hand[0]);
+      return game.hand.some((card) => card.name === 'Intuition');
+    };
+    check(
+      "A tutor finds Intuition when both win lines miss two pieces, not with Thassa's Oracle or a second tutor in hand",
+      [
+        findsIntuition([]),
+        findsIntuition(["Thassa's Oracle"]),
+        findsIntuition(['Vampiric Tutor']),
+      ],
+      [true, false, false],
+    );
+  }
+  {
+    const game = board(
+      ['Mox Amber'],
+      ['Beseech the Mirror', 'Force of Will', 'Mental Misstep'],
+      [...repeatName('Swamp', 4), 'Plateau', 'Volcanic Island', 'Tundra'],
+      ['Intuition', ...intuitionLibrary],
+    );
+    for (const cardName of [
+      ...smallGraveyard,
+      'Ponder',
+      'Preordain',
+      'Gitaxian Probe',
+    ])
+      game.putCard(C.get(cardName), 'graveyard');
+    game.develop();
+    check(
+      'Beseech the Mirror, bargained, casts Intuition for free and wins this turn',
+      game.hasWon(),
+      true,
+    );
+  }
+  {
     const game = intuitionBoard(5, smallGraveyard);
     game.develop();
     game.takeCard(C.get('Brain Freeze'), 'library');

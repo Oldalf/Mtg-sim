@@ -27,6 +27,7 @@ import {
   manaHeldForIntuition,
 } from './intuition';
 import type { RememberedIntuition } from './intuition';
+import { intuitionPiles, isIntuitionWorthTutoring } from './intuition-piles';
 import type { PlannedIntuition } from './intuition-piles';
 import type { RememberedWinLine } from './win-line';
 import { CardDef } from '../../engine/cards/cards';
@@ -46,8 +47,10 @@ import {
 const LIFE_KEPT_FROM_NECROPOTENCE = 22;
 /** Necropotence going for the end-step win keeps this much life. */
 const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
-/** Ad Nauseam is discarded after everything but the combo pieces (Kefka makes us discard every round). */
-const AD_NAUSEAM_DISCARD_VALUE = 90;
+/** Ad Nauseam and Intuition are discarded after everything but the combo pieces (Kefka makes us discard every round). */
+const ONE_CARD_WIN_DISCARD_VALUE = 90;
+/** The planner's score for Intuition held, as for a piece of the Oracle combo (oracle-combo-deck.ts). */
+const INTUITION_HELD_VALUE = 60;
 
 /** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
 const MOST_PAID_TO_STOP_A_DRAW = 2;
@@ -92,7 +95,8 @@ export class BlueFarmGame extends OracleComboDeckGame {
     return (this.hasOracle() ? 0 : 1) + (this.libraryExilerInHand() ? 0 : 1);
   }
 
-  /** The primer: a missing piece of the line closer to done (the Breach line on a tie, it is the centrepiece);
+  /** Intuition while both lines miss more than our tutors can find (it is a win by itself); the primer: a missing
+   *  piece of the line closer to done (the Breach line on a tie, it is the centrepiece);
    *  protection when both lines are done or out of reach and we hold no counterspell; else the card we want most. */
   override tutorTarget(
     allowed: (card: CardDef) => boolean,
@@ -118,6 +122,10 @@ export class BlueFarmGame extends OracleComboDeckGame {
     const missingPiece = isBreachLineCloser
       ? (findable(breachMissing) ?? findable(oracleMissing))
       : (findable(oracleMissing) ?? findable(breachMissing));
+    if (isIntuitionWorthTutoring(this)) {
+      const intuition = findable([INTUITION]);
+      if (intuition) return intuition;
+    }
     if (missingPiece) return missingPiece;
     if (!this.hand.some((card) => COUNTERSPELLS.includes(card.name))) {
       const protection = findable(COUNTERSPELLS);
@@ -175,9 +183,21 @@ export class BlueFarmGame extends OracleComboDeckGame {
       : super.valueInGraveyard(card);
   }
 
+  /** The planner sees Intuition as worth the tutor spent on it. */
+  override positionValue(): number {
+    const isIntuitionOurWin =
+      this.hand.some((card) => card.name === INTUITION) &&
+      this.countOraclePiecesMissing() >= 2 &&
+      this.breachLoopPiecesMissing().length >= 2 &&
+      intuitionPiles(this).length > 0;
+    return (
+      super.positionValue() + (isIntuitionOurWin ? INTUITION_HELD_VALUE : 0)
+    );
+  }
+
   override discardValue(card: CardDef): number {
-    return card.name === AD_NAUSEAM
-      ? AD_NAUSEAM_DISCARD_VALUE
+    return card.name === AD_NAUSEAM || card.name === INTUITION
+      ? ONE_CARD_WIN_DISCARD_VALUE
       : super.discardValue(card);
   }
 
