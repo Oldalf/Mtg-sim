@@ -1,665 +1,667 @@
 # Frieren proxies: card art tracker
 
 Tick a box with `[x]` when the art is saved. Use a new Gemini chat per card and paste the whole prompt.
-Save each picture full size in `D:\dev\magic\proxies\sets\frieren\art`, for example `force_of_will.png`: spaces become `_`,
-and marks such as `,` and `'` are left out.
+Save each picture full size in `D:\dev\magic\proxies\sets\frieren\art`, for example `force_of_will.png`: double-click the name above
+the prompt to copy it as the file name.
 
+- Start every prompt by typing `@dampad_skymningsanime` by hand and picking it from the list, so it turns bold. Then paste the
+  prompt after it. If the name is pasted, it may be read as plain text, without the style.
 - If the shape comes out landscape: start a new chat and paste again.
 - Accept small flaws. The card is only 63 mm wide.
 - Clearwater Pathway and Sink into Stupor have two sides, with one picture each: the front ends with `_1`, the back with `_2`.
 
 ## 1. Test cards
 
-- [x] **Gale, Waterdeep Prodigy** (done)
+- [x] **gale_waterdeep_prodigy** (done)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren floats in the night sky, seen from slightly below, holding her glowing staff loosely at her side. Serene, confident face. Behind her one gigantic thin magic circle of pale blue light fills the sky. Clouds pushed outward, small rocks floating upward, wind in her hair.
+Tall portrait 3:4. Frieren floats in the night sky, seen from slightly below, holding her glowing staff loosely at her side. Serene, confident face. Behind her one gigantic thin magic circle of pale blue light fills the sky. Clouds pushed outward, small rocks floating upward, wind in her hair.
 ```
 
-- [x] **Haunted One** (done)
+- [x] **haunted_one** (done)
 
-- [ ] **Demonic Consultation**
-
-```
-@dampad_skymningsanime Tall portrait 3:4. Aura, a demon sorceress with braided pink-purple hair, two curved horns and full dark ceremonial robes, holds up golden scales with two glowing soul flames, one side sinking. Empty suits of armour stand in the shadows behind her. Violet and gold light. Main subject in the upper middle, some empty space above.
-```
-
-- [ ] **Griselbrand**
+- [x] **demonic_consultation**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A colossal Demon King rises above a ruined castle, mostly in shadow, with huge curved horns, vast dark wings and glowing violet eyes. Seen from far below, so he fills the sky. Four tiny heroes stand on a broken wall beneath him, seen from behind as small silhouettes. Purple mist, blood-red sky. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Aura, a demon sorceress with braided pink-purple hair, two curved horns and full dark ceremonial robes, holds up golden scales with two glowing soul flames, one side sinking. Empty suits of armour stand in the shadows behind her. Violet and gold light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Force of Will**
+- [x] **griselbrand**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren holds out one open hand and calmly stops a huge black and violet beam coming down from the upper left. A glowing barrier of pale blue hexagons spreads out in front of her hand, sparks flying. Her staff rests in her other hand. Rocky mountain pass at sunset, orange and gold sky. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A colossal Demon King rises above a ruined castle, mostly in shadow, with huge curved horns, vast dark wings and glowing violet eyes. Seen from far below, so he fills the sky. Exactly four small heroes stand on a high broken wall at the middle height of the picture, in front of his chest, seen from behind: Himmel, a blue-haired swordsman in a long pale cloak; Heiter, a green-haired priest in a black robe; Eisen, a short, broad dwarf in a horned helmet and red cape with a large axe; and Frieren with her staff. No bows, no other people. Purple mist, blood-red sky. The demon's head and horns in the upper third with some empty space above, only dark rubble and mist in the lower 40 percent.
+```
+
+- [x] **force_of_will**
+
+```
+Tall portrait 3:4. Frieren holds out one open hand and calmly stops a huge black and violet beam coming down from the upper left. A glowing barrier of pale blue hexagons spreads out in front of her hand, sparks flying. Her staff rests in her other hand. Rocky mountain pass at sunset, orange and gold sky. Main subject in the upper middle, some empty space above.
 ```
 
 ## 2. Win cards and key permanents
 
-- [ ] **Thassa's Oracle**
+- [x] **thassas_oracle**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair, golden eyes, pointed ears and a long red cape lined with white fur over white clothes, sits on a stone throne and gazes down as if she already knows the future. Streams of water and starlight circle her. Vast silent hall, pale gold light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair, golden eyes, pointed ears and a long red cape lined with white fur over white clothes, sits on a stone throne and gazes down as if she already knows the future. Streams of water and starlight circle her. Vast silent hall, pale gold light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Tainted Pact**
+- [x] **tainted_pact**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A kind old village chief holds out his hand to a small demon child with two little horns and a ragged cloak. The child smiles sweetly, but its long shadow on the wall is a huge clawed monster. Village house at dusk, a single candle, violet shadows. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A small demon girl, not Frieren, with short messy dark violet hair, violet eyes, two little horns and a ragged dark cloak stands in a village house at night and smiles sweetly up at the viewer. An old man's hand reaches in from the left edge and she holds it with both hands, close to her face. Behind her, her shadow on the wall is a huge clawed, horned monster with glowing violet eyes. Cool blue moonlight, one warm candle, clean anime shading. Full scene painted all the way to the bottom edge, with her cloak and the wooden floor.
 ```
 
-- [ ] **Spellseeker**
+- [x] **spellseeker**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren is stuck head first in a treasure chest that is really a toothy mimic monster, only her white coat, waving legs and brown boots sticking out. Behind her Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, sighs and pulls at her coat. Dark dungeon corridor, warm lantern light, comic mood. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren is stuck head first in a treasure chest that is really a toothy mimic monster, only her white coat, waving legs and brown boots sticking out. Behind her Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, sighs and pulls at her coat. Dark dungeon corridor, warm lantern light, comic mood. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Hullbreaker Horror**
+- [x] **hullbreaker_horror** (? trying a new prompt)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A gigantic kraken with dark tentacles and pale eyes bursts out of a misty northern lake and lifts a small wooden ferry into the air. Stark, a young warrior with spiky red hair and a red coat, clings to the mast. Towering waves, deep green and black water. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Clean modern TV anime style with smooth cel shading and crisp thin lines, no realistic texture. A colossal sea monster rises out of a misty northern lake at night, a huge dark silhouette with glowing pale blue eyes and a few long smooth tentacles curling up into the fog. In front of it one tiny empty wooden ferry with a single lit lantern, so the monster looks enormous. Deep teal and black water, cold moonlight. No people. The monster's eyes in the upper third, the ferry at the middle height of the picture. Full scene painted all the way to the bottom edge, with waves and reflections of the lantern and the eyes in the water.
 ```
 
-- [ ] **Vedalken Aethermage**
+- [x] **vedalken_aethermage**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Lernen, a thin elderly mage with shoulder-length swept-back grey hair, a straight moustache and a long white robe over a navy uniform, stands in a tower study and draws a precise glowing spell diagram in the air. Teal light, floating brass instruments. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Lernen, a thin elderly mage with shoulder-length swept-back grey hair, a straight moustache and a long white robe over a navy uniform, stands in a tower study and draws a precise glowing spell diagram in the air. Teal light, floating brass instruments. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Necropotence**
+- [x] **necropotence**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Heiter as a very old priest with short grey hair, glasses and a grey turtleneck sits at a table, one hand on his cane, the other on a huge black grimoire about immortality. Thin streams of red light flow from his chest into its pages. Dark cottage study at night, crimson and black, his face calm. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Heiter as a very old priest with short grey hair, glasses and a grey turtleneck sits at a table, one hand on his cane, the other on a huge black grimoire about immortality. Thin streams of red light flow from his chest into its pages. Dark cottage study at night, crimson and black, his face calm. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Rhystic Study**
+- [x] **rhystic_study**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren sits cross-legged on a tall pile of books in a sunlit library, quietly reading, with a cup of tea beside her. Dozens of open books float around her. Dust in golden afternoon light, peaceful. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren sits cross-legged on a tall pile of books in a sunlit library, quietly reading, with a cup of tea beside her. Dozens of open books float around her. Dust in golden afternoon light, peaceful. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Mystic Remora**
+- [x] **mystic_remora**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A huge, graceful, translucent fish made of blue magic light glides through a dark underwater ruin, trailing glowing ribbons. Sunken pillars, beams of light from the surface, deep teal water.
+Tall portrait 3:4. A huge, graceful, translucent fish made of blue magic light glides through a dark underwater ruin, trailing glowing ribbons. Sunken pillars, beams of light from the surface, deep teal water.
 ```
 
-- [ ] **Brain Freeze**
+- [x] **brain_freeze**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Lawine, a young mage with waist-length grey hair, a ruffled blue dress and a blue capelet, sweeps out her hand and seals a hooded rival mage in a towering crystal of ice, glowing runes frozen in the air around his head. Snowy forest, pale blue light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Lawine, a young human mage, not Frieren, with small round human ears, waist-length grey hair worn loose, a ruffled blue dress and a blue capelet, sweeps out her hand and seals a hooded rival mage in a towering crystal of ice, glowing runes frozen in the air around his head. Snowy forest, pale blue light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Mnemonic Betrayal**
+- [x] **mnemonic_betrayal**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren faces a perfect mirror copy of herself in a dark dungeon hall. The copy has empty, expressionless eyes and a faint violet glow. Both raise the same staff. Cracked mirror shards float between them, blue light against violet. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren faces a perfect mirror copy of herself in a dark dungeon hall. The copy has empty, expressionless eyes and a faint violet glow. Both raise the same staff. Cracked mirror shards float between them, blue light against violet. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Opposition Agent**
+- [x] **opposition_agent**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Richter, a mage with short neat dark brown hair and a maroon knee-length coat with black lapels, coolly holds up a birdcage with a small sandy-orange bird that he has just stolen. Behind him two young mages, trapped between walls of raised earth, reach for it in vain. Dark forest, rain, long shadows. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Richter, a mage with short neat dark brown hair and a maroon knee-length coat with black lapels, coolly holds up a birdcage with a small sandy-orange bird that he has just stolen. Behind him two young mages, trapped between walls of raised earth, reach for it in vain. Dark forest, rain, long shadows. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Orcish Bowmasters**
+- [x] **orcish_bowmasters**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Three armoured horned demons step out of thick white fog between snowy pine trees and draw heavy black bows, arrowheads burning with orange fire. Seen from slightly below, embers in the cold air. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Three armoured horned demons step out of thick white fog between snowy pine trees and draw heavy black bows, arrowheads burning with orange fire. Seen from slightly below, embers in the cold air. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Baral, Chief of Compliance**
+- [x] **baral_chief_of_compliance**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Genau, a stern mage with short light-brown hair and a deep blue long coat edged in pale grey with a shoulder cape and white cravat, stands with arms crossed in front of a huge guild door. Great wings of dark metal feathers spread behind him. Cold morning light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Genau, a stern mage with short light-brown hair and a deep blue long coat edged in pale grey with a shoulder cape and white cravat, stands with arms crossed in front of a huge guild door. Great wings of dark metal feathers spread behind him. Cold morning light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Valley Floodcaller**
+- [x] **valley_floodcaller**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Kanne, a small cheerful young mage with short orange hair in pigtails, a white and green outfit and a tall staff with three crystal prongs, raises her staff in pouring rain. A great wave curls up from the river behind her in the shape of a magic circle. Green valley, sparkling water. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Kanne, a small cheerful young mage with short orange hair in pigtails, a white and green outfit and a tall staff with three crystal prongs, raises her staff in pouring rain. A great wave curls up from the river behind her in the shape of a magic circle. Green valley, sparkling water. Main subject in the upper middle, some empty space above.
 ```
 
 ## 3. Tutors
 
-- [ ] **Demonic Tutor**
+- [x] **demonic_tutor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Qual, a huge ancient demon with a blocky jaw, narrow eyes, pale mask-like markings, two tattered yellow horns, long pale hair and beard and a fur shoulder cape, gathers a black and violet killing spell between his clawed hands. Crumbling stone seal behind him, forest at dusk. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Qual, a huge ancient demon with a blocky jaw, narrow eyes, pale mask-like markings, two tattered yellow horns, long pale hair and beard and a fur shoulder cape, gathers a black and violet killing spell between his clawed hands. Crumbling stone seal behind him, forest at dusk. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Grim Tutor**
+- [x] **grim_tutor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Flamme, a great human mage with long orange hair in a heavy braid and a flowing white dress, sits wounded but unbeaten on a broken wall and looks sternly down at a young elf girl with white twin tails, who listens in silence. Burnt elf village at night, black dust of slain demons drifting away, red embers. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Flamme, a great human mage with long orange hair in a heavy braid and a flowing white dress, sits wounded but unbeaten on a broken wall and looks sternly down at a young elf girl with white twin tails, who listens in silence. Burnt elf village at night, black dust of slain demons drifting away, red embers. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Vampiric Tutor**
+- [x] **vampiric_tutor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two kinked horns, a frilled white cravat and a dark gold-trimmed overcoat, reads a crimson book beside a tall window while ribbons of dark red blood magic curl around his raised hand. Full red moon outside, candlelight, deep red and black. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two kinked horns, a frilled white cravat and a dark gold-trimmed overcoat, reads a crimson book beside a tall window while ribbons of dark red blood magic curl around his raised hand. Full red moon outside, candlelight, deep red and black. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Imperial Seal**
+- [x] **imperial_seal**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, proudly holds up a sealed document with a glowing golden wax seal at the gate of a northern fortress checkpoint. Two guards in armour bow and the huge gate opens behind them. Snowy mountains, warm gold light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, proudly holds up a sealed document with a glowing golden wax seal at the gate of a northern fortress checkpoint. Two guards in armour bow and the huge gate opens behind them. Snowy mountains, warm gold light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Mystical Tutor**
+- [x] **mystical_tutor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Flamme, a great human mage with long orange hair in a heavy braid and a flowing white dress, smiles as flowers of every colour burst into bloom from the small glowing magic circle above her palm. Endless flower meadow at dawn, soft golden light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Flamme, a great human mage with long orange hair in a heavy braid and a flowing white dress, smiles as flowers of every colour burst into bloom from the small glowing magic circle above her palm. Endless flower meadow at dawn, soft golden light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Personal Tutor**
+- [x] **personal_tutor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren teaches Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress. They stand side by side as Fern aims her staff at a distant boulder. Forest cliff, clear morning light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren teaches Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress. They stand side by side as Fern aims her staff at a distant boulder. Forest cliff, clear morning light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Intuition**
+- [x] **intuition**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren leans over a market jeweller's table and studies three glowing rings on dark blue velvet, unable to choose. Beside her stands Himmel, a young hero with blue hair, a blue tunic and a long pale cloak, watching her with a gentle smile. Evening light, soft reflections. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren leans over a market jeweller's table and studies three glowing rings on dark blue velvet, unable to choose. Beside her stands Himmel, a young hero with blue hair, a blue tunic and a long pale cloak, watching her with a gentle smile. Evening light, soft reflections. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Muddle the Mixture**
+- [x] **muddle_the_mixture**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A glass flask overflows with swirling blue and violet liquid on an alchemist's table, bubbles turning into tiny magic circles. Shelves of herbs and bottles, warm lamp and cool blue glow. No people.
+Tall portrait 3:4. A glass flask overflows with swirling blue and violet liquid on an alchemist's table, bubbles turning into tiny magic circles. Shelves of herbs and bottles, warm lamp and cool blue glow. No people.
 ```
 
-- [ ] **Lim-Dûl's Vault**
+- [x] **lim_duls_vault**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. An old dwarf with a long beard, seen from behind, stands before a heavy round cellar door sealed by a glowing barrier of violet runes. Through the barrier, endless dark shelves and one ancient wine barrel can be seen. Deep stone tunnel, green mist on the floor. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. An old dwarf with a long beard, seen from behind, stands before a heavy round cellar door sealed by a glowing barrier of violet runes. Through the barrier, endless dark shelves and one ancient wine barrel can be seen. Deep stone tunnel, green mist on the floor. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Solve the Equation**
+- [x] **solve_the_equation**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Denken, an old court mage with brown hair, a long dense beard, a monocle and a flowing black robe with a white collar, stands before a huge wall of glowing blue magic formulas and calmly draws the final line with one fingertip. The whole formula lights up. Dark stone chamber. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Denken, an old court mage with brown hair, a long dense beard, a monocle and a flowing black robe with a white collar, stands before a huge wall of glowing blue magic formulas and calmly draws the final line with one fingertip. The whole formula lights up. Dark stone chamber. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Scheming Symmetry**
+- [x] **scheming_symmetry**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Two very different mages sit opposite each other at a round table, perfectly mirrored, each sliding a glowing scroll forward. On the left Übel, a woman with a dark green side ponytail, purple eyes, black clothes and a sly smile. On the right Land, a reserved young man with blond hair, rectangular glasses and a white coat. Half the room lit in violet, half in gold. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Two very different mages sit opposite each other at a round table, perfectly mirrored, each sliding a glowing scroll forward. On the left Übel, a woman with a dark green side ponytail, purple eyes, black clothes and a sly smile. On the right Land, a reserved young man with blond hair, rectangular glasses and a white coat. Half the room lit in violet, half in gold. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Entomb**
+- [ ] **entomb**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A stone coffin covered in white flowers is lowered into the earth. Frieren stands at the edge of the grave, seen from behind, her head bowed, a small figure among dark-clothed mourners. Old hillside graveyard, grey sky, a single beam of pale light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **Diabolic Intent**
+- [x] **diabolic_intent**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Revolte, a tall demon with two large claw-shaped horns, pale hair, a mask over his eyes, golden pauldrons, four arms and a serpent body, raises four glowing swords. A lesser demon kneeling before him dissolves into black dust that streams into the blades. Snowy ruined town at night, violet light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Revolte, a tall demon with two large claw-shaped horns, pale hair, a mask over his eyes, golden pauldrons, four arms and a serpent body, raises four glowing swords. A lesser demon kneeling before him dissolves into black dust that streams into the blades. Snowy ruined town at night, violet light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Beseech the Mirror**
+- [x] **beseech_the_mirror**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A tall ornate black mirror stands in a dark hall. Frieren stands in front of it, seen from behind, one hand on the glass. In the mirror stands Himmel, a young hero with blue hair and a long pale cloak, smiling and reaching out from the other side. Silver and violet light, drifting blue petals. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A tall ornate black mirror stands in a dark hall. Frieren stands in front of it, seen from behind, one hand on the glass. In the mirror stands Himmel, a young hero with blue hair and a long pale cloak, smiling and reaching out from the other side. Silver and violet light, drifting blue petals. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Step Through**
+- [x] **step_through**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren steps through an old stone archway, out of a howling blizzard and into a sunny field of blue flowers, with Fern, a purple-haired young mage in a black coat, and Stark, a red-haired young warrior in a red coat, close behind in the snow. Petals mix with snowflakes in the arch. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren steps through an old stone archway, out of a howling blizzard and into a sunny field of blue flowers, with Fern, a purple-haired young mage in a black coat, and Stark, a red-haired young warrior in a red coat, close behind in the snow. Petals mix with snowflakes in the arch. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Shred Memory**
+- [x] **shred_memory**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. The pages of an old handwritten travel journal tear loose and fade into glowing strips in the wind, in front of a weathered, moss-covered statue of a forgotten hero. Abandoned monastery on a lake island, dusk, grey and violet sky. No people.
+Tall portrait 3:4. The pages of an old handwritten travel journal tear loose and fade into glowing strips in the wind, in front of a weathered, moss-covered statue of a forgotten hero. Abandoned monastery on a lake island, dusk, grey and violet sky. No people.
 ```
 
-- [ ] **Wishclaw Talisman**
+- [x] **wishclaw_talisman**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A dried black claw on a gold chain hangs in the air, holding a glowing violet gem between its talons. Smoke curls into faint wishing hands around it. Dark merchant's shop, warm lantern. No people.
+Tall portrait 3:4. A dried black claw on a gold chain hangs in the air, holding a glowing violet gem between its talons. Smoke curls into faint wishing hands around it. Dark merchant's shop, warm lantern. No people.
 ```
 
 ## 4. Counterspells
 
-- [ ] **Fierce Guardianship**
+- [x] **fierce_guardianship**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Stark, a young warrior with spiky red hair and a red coat, stands firmly in front of Frieren with his huge axe raised and blocks a wave of dark magic. Frieren stands calmly behind him. Dust, sparks, orange light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Stark, a young warrior with spiky red hair and a red coat, stands firmly in front of Frieren with his huge axe raised and blocks a wave of dark magic. Frieren stands calmly behind him. Dust, sparks, orange light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Force of Negation**
+- [x] **force_of_negation**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, fires a thin, perfectly straight beam of white light from her staff, and a giant fireball splits in two around her and falls apart into harmless blue petals. Night battlefield, blue against orange, her face calm. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, fires a thin, perfectly straight beam of white light from her staff, and a giant fireball splits in two around her and falls apart into harmless blue petals. Night battlefield, blue against orange, her face calm. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Pact of Negation**
+- [x] **pact_of_negation**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair and a red cape lined with white fur, holds out her hand with an offered spell of golden light. Before her stands Fern, a young mage with long purple hair and a black coat, who quietly shakes her head, and the contract circle between them shatters into sharp blue light. Cold dark hall. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair and a red cape lined with white fur, holds out her hand with an offered spell of golden light. Before her stands Fern, a young mage with long purple hair and a black coat, who quietly shakes her head, and the contract circle between them shatters into sharp blue light. Cold dark hall. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Mana Drain**
+- [x] **mana_drain**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren holds out her staff and pulls a stream of bright blue energy out of a huge collapsing spell, winding it into the red gem. Dark storm clouds, swirling light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren holds out her staff and pulls a stream of bright blue energy out of a huge collapsing spell, winding it into the red gem. Dark storm clouds, swirling light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **An Offer You Can't Refuse**
+- [ ] **an_offer_you_cant_refuse**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A smiling merchant in a fine dark suit slides a very long contract and two gold coins across a table. Frieren sits opposite with a completely blank face, a miner's pickaxe already leaning against her chair. Dim office, green lamp, slightly comic mood. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **Swan Song**
+- [x] **swan_song**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small, sleek bird with sandy-orange feathers shoots out of a shattering dark spell above a still moonlit lake, faster than sound, leaving rings in the air and feathers that turn into tiny blue sparks. Silver, navy and soft white. No people.
+Tall portrait 3:4. A small, sleek bird with sandy-orange feathers shoots out of a shattering dark spell above a still moonlit lake, faster than sound, leaving rings in the air and feathers that turn into tiny blue sparks. Silver, navy and soft white. No people.
 ```
 
-- [ ] **Flusterstorm**
+- [ ] **flusterstorm**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Two young mages quarrel and pull each other's cheeks in a sudden storm of wind and rain: Lawine, with long grey hair and a blue dress, and Kanne, with short orange pigtails and a white and green outfit. Spell scrolls fly everywhere around them. Forest clearing, grey-blue storm light, comic mood. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Two teenage mages, about sixteen, with tall slim teenage proportions, stand forehead to forehead and shout at each other in a sudden storm of wind and rain: Lawine, a human with small round ears, long loose grey hair and a long blue dress, and Kanne, with short orange pigtails, a white and green tunic and long trousers. Spell scrolls fly everywhere around them. Forest clearing, grey-blue storm light, comic mood. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **Mental Misstep**
+- [ ] **mental_misstep**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, clutches her head as her glowing hypnosis circle cracks and falls apart like glass. In front of her a woman with extremely long light-brown hair and empty, expressionless eyes stands unmoved. Violet and blue shards, dark dungeon hall. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **Misdirection**
+- [x] **misdirection**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A violet beam strikes Land, a young mage with blond hair, rectangular glasses and a white coat, but he is only a copy and dissolves into light. The real Land stands far behind on a tree branch, hands in his pockets, unbothered. Night forest, long streak of light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A violet beam strikes Land, a young mage with blond hair, rectangular glasses and a white coat, but he is only a copy and dissolves into light. The real Land stands far behind on a tree branch, hands in his pockets, unbothered. Night forest, long streak of light. Main subject in the upper middle, some empty space above.
 ```
 
 ## 5. Cheap spells
 
-- [ ] **Energy Tap**
+- [x] **energy_tap**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Glowing green and blue energy flows out of a giant sleeping stone golem through thin threads of light into a floating crystal. Mossy ruin, dim forest light. No people.
+Tall portrait 3:4. Glowing green and blue energy flows out of a giant sleeping stone golem through thin threads of light into a floating crystal. Mossy ruin, dim forest light. No people.
 ```
 
-- [ ] **Preordain**
+- [ ] **preordain**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. The Hero of the South, a middle-aged swordsman with a moustache and two swords, looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, a small campfire beside him. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **Sink into Stupor** (front: `sink_into_stupor_1`)
+- [x] **sink_into_stupor_1** (front)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Stark, a young warrior with spiky red hair and a red coat, and Fern, a young mage with long purple hair and a black coat, sleep back to back while they slowly sink into a dreamlike pool of dark blue mist. Peaceful faces, glowing bubbles and drifting white flowers. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Stark, a young warrior with spiky red hair and a red coat, and Fern, a young mage with long purple hair and a black coat, sleep back to back while they slowly sink into a dreamlike pool of dark blue mist. Peaceful faces, glowing bubbles and drifting white flowers. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Soporific Springs** (back of Sink into Stupor: `sink_into_stupor_2`)
+- [x] **sink_into_stupor_2** (back: Soporific Springs)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A hidden hot spring between dark mossy rocks high in the mountains at night, thick warm steam drifting over still blue water, glowing bubbles and white flowers floating on the surface. Snowy peaks and stars above, sleepy and dreamlike. No people.
+Tall portrait 3:4. A hidden hot spring between dark mossy rocks high in the mountains at night, thick warm steam drifting over still blue water, glowing bubbles and white flowers floating on the surface. Snowy peaks and stars above, sleepy and dreamlike. No people.
 ```
 
-- [ ] **Gitaxian Probe**
+- [x] **gitaxian_probe**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Extreme close-up of the purple eyes of Fern, a young mage with long purple hair. In her eyes is reflected a tiny distant figure on a throne, surrounded by a huge golden aura of magic with one faint flicker in it. Pale grey and cyan light, sharp and still. Her eyes in the upper half of the picture.
+Tall portrait 3:4. Extreme close-up of the purple eyes of Fern, a young mage with long purple hair. In her eyes is reflected a tiny distant figure on a throne, surrounded by a huge golden aura of magic with one faint flicker in it. Pale grey and cyan light, sharp and still. Her eyes in the upper half of the picture.
 ```
 
-- [ ] **Brainstorm**
+- [x] **brainstorm**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Four adventurers crowd around a map on a tavern table late at night: Himmel, a blue-haired hero, points one way; Heiter, a green-haired priest with glasses, points another with a cup in his hand; Eisen, a bearded dwarf in a horned helmet, frowns; Frieren has a small storm cloud of glowing runes above her head. One candle, warm light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Four adventurers crowd around a map on a tavern table late at night: Himmel, a blue-haired hero, points one way; Heiter, a green-haired priest with glasses, points another with a cup in his hand; Eisen, a bearded dwarf in a horned helmet, frowns; Frieren has a small storm cloud of glowing runes above her head. One candle, warm light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Ponder**
+- [x] **ponder**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Eisen, an old dwarf with a chest-long beard, a horned helmet and a red cape, sits on a cliff edge beside his resting double-bladed axe and gazes out over a wide valley, lost in thought. Early morning mist, soft green and silver light. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Eisen, an old dwarf with a chest-long beard, a horned helmet and a red cape, sits on a cliff edge beside his resting double-bladed axe and gazes out over a wide valley, lost in thought. Early morning mist, soft green and silver light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Unearth**
+- [x] **unearth**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A skeletal hand wrapped in blue flowers reaches up from soft earth towards a beam of pale light. Old battlefield overgrown with grass, rusted swords, dawn. No people.
+Tall portrait 3:4. A skeletal hand wrapped in blue flowers reaches up from soft earth towards a beam of pale light. Old battlefield overgrown with grass, rusted swords, dawn. No people.
 ```
 
-- [ ] **Chain of Vapor**
+- [ ] **chain_of_vapor**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Methode, a tall mage with wavy dirty-blonde hair, an indigo jacket with black fur trim and maroon trousers, raises her hand and winds a thick demon fog into one long twisting chain of white vapour that dissolves in the sky. Snowy pine forest, cool blue morning. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Methode, a tall mage with wavy dirty-blonde hair, an indigo jacket with black fur trim and maroon trousers, raises her hand and winds a thick demon fog into one long twisting chain of white vapour that dissolves in the sky. Snowy pine forest, cool blue morning. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Reanimate**
+- [ ] **reanimate**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A fallen headless suit of armour rises slowly to its knees as violet threads of magic pull it upward, more empty armour stirring in the mist behind it. Far away on a hill, the small silhouette of a horned demon woman holds up glowing golden scales. Battlefield at night, broken banners. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A fallen headless suit of armour rises slowly to its knees as violet threads of magic pull it upward, more empty armour stirring in the mist behind it. Far away on a hill, the small silhouette of a horned demon woman holds up glowing golden scales. Battlefield at night, broken banners. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Culling the Weak**
+- [ ] **culling_the_weak**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren walks slowly down a ruined street at night, her eyes cold and merciless in the shadow of her hair, while horned demons on both sides crumble into streams of black dust and red light that swirl around her staff. Stormy red sky. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren walks slowly down a ruined street at night, her eyes cold and merciless in the shadow of her hair, while horned demons on both sides crumble into streams of black dust and red light that swirl around her staff. Stormy red sky. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Borne Upon a Wind**
+- [ ] **borne_upon_a_wind**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, flies fast above the clouds with her staff in her hand. Bright blue sky, wind trails, feeling of freedom. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, flies fast above the clouds with her staff in her hand. Bright blue sky, wind trails, feeling of freedom. Main subject in the upper middle, some empty space above.
 ```
 
 ## 6. Mana
 
-- [ ] **Dark Ritual**
+- [ ] **dark_ritual**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Five black candles burn with violet flames around a glowing magic circle on a stone floor, black smoke rising into the shape of horns. Dark crypt. No people.
+Tall portrait 3:4. Five black candles burn with violet flames around a glowing magic circle on a stone floor, black smoke rising into the shape of horns. Dark crypt. No people.
 ```
 
-- [ ] **Cabal Ritual**
+- [ ] **cabal_ritual**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A ring of hooded demon cultists, seen from behind, raises their hands around a column of black and violet fire. Underground temple, huge shadows on the walls. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A ring of hooded demon cultists, seen from behind, raises their hands around a column of black and violet fire. Underground temple, huge shadows on the walls. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Lotus Petal**
+- [ ] **lotus_petal**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A single glowing pale blue flower petal comes to rest in the open palm of a weathered stone hero statue with a cloak and sword. Blue flowers at its feet, soft moonlight, very simple and quiet. No people.
+Tall portrait 3:4. A single glowing pale blue flower petal comes to rest in the open palm of a weathered stone hero statue with a cloak and sword. Blue flowers at its feet, soft moonlight, very simple and quiet. No people.
 ```
 
-- [ ] **Sol Ring**
+- [ ] **sol_ring**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small silver ring engraved with a lotus flower floats in the air and burns like a small sun, with thin rays of light around it. Riverside grass and dark blue sky at dawn. No people.
+Tall portrait 3:4. A small silver ring engraved with a lotus flower floats in the air and burns like a small sun, with thin rays of light around it. Riverside grass and dark blue sky at dawn. No people.
 ```
 
-- [ ] **Mana Vault**
+- [ ] **mana_vault**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A heavy iron and gold vault stands open on a stone platform, bursting with bright blue liquid light. Old dungeon treasure room, scattered coins. No people.
+Tall portrait 3:4. A heavy iron and gold vault stands open on a stone platform, bursting with bright blue liquid light. Old dungeon treasure room, scattered coins. No people.
 ```
 
-- [ ] **Rain of Filth**
+- [ ] **rain_of_filth**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Thick black rain falls over a dead marsh, and every drop that lands glows violet. Twisted bare trees, abandoned farmhouse, heavy dark clouds. No people.
+Tall portrait 3:4. Thick black rain falls over a dead marsh, and every drop that lands glows violet. Twisted bare trees, abandoned farmhouse, heavy dark clouds. No people.
 ```
 
-- [ ] **Chrome Mox**
+- [ ] **chrome_mox**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A polished silver gem in a delicate chrome setting floats in the air, reflecting a whole landscape in its surface. Pale grey clouds, cold light. No people.
+Tall portrait 3:4. A polished silver gem in a delicate chrome setting floats in the air, reflecting a whole landscape in its surface. Pale grey clouds, cold light. No people.
 ```
 
-- [ ] **Mox Diamond**
+- [ ] **mox_diamond**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A large flawless crystal of ice, clear as a diamond, stands on a snowy mountain ledge and scatters rainbow light in the very first rays of sunrise. Glittering snow crystals in the air. No people.
+Tall portrait 3:4. A large flawless crystal of ice, clear as a diamond, stands on a snowy mountain ledge and scatters rainbow light in the very first rays of sunrise. Glittering snow crystals in the air. No people.
 ```
 
-- [ ] **Mox Amber**
+- [ ] **mox_amber**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A glowing amber gem with a tiny pale blue flower inside it hangs from a tree branch. Golden autumn forest, warm evening light. No people.
+Tall portrait 3:4. A glowing amber gem with a tiny pale blue flower inside it hangs from a tree branch. Golden autumn forest, warm evening light. No people.
 ```
 
-- [ ] **Arcane Signet**
+- [ ] **arcane_signet**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A round gold and silver mage's badge with a blue gem lies on an open spellbook and projects a small magic circle of light. Dark wooden desk, candlelight. No people.
+Tall portrait 3:4. A round gold and silver mage's badge with a blue gem lies on an open spellbook and projects a small magic circle of light. Dark wooden desk, candlelight. No people.
 ```
 
-- [ ] **Talisman of Dominance**
+- [ ] **talisman_of_dominance**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A dark metal amulet split into a blue half and a black half hangs from a chain and glows from the crack in the middle. Stormy window behind it. No people.
+Tall portrait 3:4. A dark metal amulet split into a blue half and a black half hangs from a chain and glows from the crack in the middle. Stormy window behind it. No people.
 ```
 
-- [ ] **Dimir Signet**
+- [ ] **dimir_signet**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A dark blue and black metal emblem shaped like a closed eye lies on wet cobblestones, glowing faintly. Night alley, rain and reflections. No people.
+Tall portrait 3:4. A dark blue and black metal emblem shaped like a closed eye lies on wet cobblestones, glowing faintly. Night alley, rain and reflections. No people.
 ```
 
-- [ ] **Fellwar Stone**
+- [ ] **fellwar_stone**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A legendary hero's sword still stands stuck in a rough grey stone with faintly glowing runes, never pulled out. Sacred cave in the snowy north, one beam of light from above, small wildflowers around the stone. No people.
+Tall portrait 3:4. A legendary hero's sword still stands stuck in a rough grey stone with faintly glowing runes, never pulled out. Sacred cave in the snowy north, one beam of light from above, small wildflowers around the stone. No people.
 ```
 
-- [ ] **Springleaf Drum**
+- [ ] **springleaf_drum**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small wooden drum decorated with green leaves and ribbons stands on a tree stump at a village festival, sparkles of magic rising from it. Warm spring evening, lanterns in the background. No people.
+Tall portrait 3:4. A small wooden drum decorated with green leaves and ribbons stands on a tree stump at a village festival, sparkles of magic rising from it. Warm spring evening, lanterns in the background. No people.
 ```
 
 ## 7. Lands (almost no people, so these are the easiest)
 
-- [ ] **Cavern of Souls**
+- [ ] **cavern_of_souls**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A vast cave filled with floating soul lights in many colours, reflected in a still underground lake. A narrow stone path leads to a far opening with a peaceful field of flowers under stars. No people.
+Tall portrait 3:4. A vast cave filled with floating soul lights in many colours, reflected in a still underground lake. A narrow stone path leads to a far opening with a peaceful field of flowers under stars. No people.
 ```
 
-- [ ] **Gloomlake Verge**
+- [ ] **gloomlake_verge**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A dark lake at the edge of a gloomy forest, half deep blue water and half black marsh, with one crooked wooden pier. Fog and faint moonlight. No people.
+Tall portrait 3:4. A dark lake at the edge of a gloomy forest, half deep blue water and half black marsh, with one crooked wooden pier. Fog and faint moonlight. No people.
 ```
 
-- [ ] **Prismatic Vista**
+- [ ] **prismatic_vista**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A wide mountain valley under a huge rainbow after rain, with forest, river, snow, desert and marsh all visible in the distance. Clear bright air. No people.
+Tall portrait 3:4. A wide mountain valley under a huge rainbow after rain, with forest, river, snow, desert and marsh all visible in the distance. Clear bright air. No people.
 ```
 
-- [ ] **Exotic Orchard**
+- [ ] **exotic_orchard**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. An orchard of strange fruit trees with fruit in five glowing colours, on a green hillside. Soft evening sun, stone wall in front. No people.
+Tall portrait 3:4. An orchard of strange fruit trees with fruit in five glowing colours, on a green hillside. Soft evening sun, stone wall in front. No people.
 ```
 
-- [ ] **Gemstone Caverns**
+- [ ] **gemstone_caverns**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A deep cave where every wall is covered in huge blue-violet crystals that swallow magic, glowing from inside. A mage's staff lies on the ground, its gem gone dark. The shadow of a sleeping dragon in the distance. No people.
+Tall portrait 3:4. A deep cave where every wall is covered in huge blue-violet crystals that swallow magic, glowing from inside. A mage's staff lies on the ground, its gem gone dark. The shadow of a sleeping dragon in the distance. No people.
 ```
 
-- [ ] **Holdout Settlement**
+- [ ] **holdout_settlement**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small fortified village with wooden walls and watchtowers in a snowy northern valley. Warm lights in the windows, smoke from chimneys, blue dusk. No people.
+Tall portrait 3:4. A small fortified village with wooden walls and watchtowers in a snowy northern valley. Warm lights in the windows, smoke from chimneys, blue dusk. No people.
 ```
 
-- [ ] **Underground Sea**
+- [ ] **underground_sea**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. An endless dark sea inside a gigantic cavern, with one glowing hole in the roof high above sending a beam of light onto the water. Small empty boat. No people.
+Tall portrait 3:4. An endless dark sea inside a gigantic cavern, with one glowing hole in the roof high above sending a beam of light onto the water. Small empty boat. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **Watery Grave**
+- [ ] **watery_grave**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A flooded graveyard with leaning stone crosses reflected in dark blue water, pale blue flowers floating on the surface. Moonlight and mist. No people.
+Tall portrait 3:4. A flooded graveyard with leaning stone crosses reflected in dark blue water, pale blue flowers floating on the surface. Moonlight and mist. No people.
 ```
 
-- [ ] **Underground River**
+- [ ] **underground_river**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A fast dark river runs through a tall underground canyon, lit by glowing blue moss on the walls. No people.
+Tall portrait 3:4. A fast dark river runs through a tall underground canyon, lit by glowing blue moss on the walls. No people.
 ```
 
-- [ ] **Polluted Delta**
+- [ ] **polluted_delta**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A wide river delta seen from above, its channels running black and violet through grey marshland. Heavy sunset sky. No people.
+Tall portrait 3:4. A wide river delta seen from above, its channels running black and violet through grey marshland. Heavy sunset sky. No people.
 ```
 
-- [ ] **Flooded Strand**
+- [ ] **flooded_strand**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A cold northern beach at high tide with the wrecks of old wooden ships half sunk in gentle waves, at the very first sunrise of the new year. Clean sand, bright cool golden light. No people.
+Tall portrait 3:4. A cold northern beach at high tide with the wrecks of old wooden ships half sunk in gentle waves, at the very first sunrise of the new year. Clean sand, bright cool golden light. No people.
 ```
 
-- [ ] **Scalding Tarn**
+- [ ] **scalding_tarn**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A steaming mountain lake surrounded by red volcanic rock, with glowing orange cracks under the blue water. Evening sky. No people.
+Tall portrait 3:4. A steaming mountain lake surrounded by red volcanic rock, with glowing orange cracks under the blue water. Evening sky. No people.
 ```
 
-- [ ] **Misty Rainforest**
+- [ ] **misty_rainforest**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A deep green forest of giant ancient trees in thick morning mist, with a small clear stream and hanging moss. No people.
+Tall portrait 3:4. A deep green forest of giant ancient trees in thick morning mist, with a small clear stream and hanging moss. No people.
 ```
 
-- [ ] **Marsh Flats**
+- [ ] **marsh_flats**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A flat pale marsh with white reeds and dark still pools reaching to the horizon under a huge cloudy sky. A lonely stone marker. No people.
+Tall portrait 3:4. A flat pale marsh with white reeds and dark still pools reaching to the horizon under a huge cloudy sky. A lonely stone marker. No people.
 ```
 
-- [ ] **Verdant Catacombs**
+- [ ] **verdant_catacombs**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Old stone catacombs overgrown with bright green roots, ferns and small flowers, daylight falling through a broken ceiling. No people.
+Tall portrait 3:4. Old stone catacombs overgrown with bright green roots, ferns and small flowers, daylight falling through a broken ceiling. No people.
 ```
 
-- [ ] **Bloodstained Mire**
+- [ ] **bloodstained_mire**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A dark red swamp at sunset with rusted swords and broken shields sinking into the mud, thin smoke in the distance. No people.
+Tall portrait 3:4. A dark red swamp at sunset with rusted swords and broken shields sinking into the mud, thin smoke in the distance. No people.
 ```
 
-- [ ] **Command Tower**
+- [ ] **command_tower**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. The tall white tower of the mages' association rises above the large medieval city of Äußerst, its top glowing with blue light. Dramatic clouds, golden evening sun. No people.
+Tall portrait 3:4. The tall white tower of the mages' association rises above the large medieval city of Äußerst, its top glowing with blue light. Dramatic clouds, golden evening sun. No people.
 ```
 
-- [ ] **Mana Confluence**
+- [ ] **mana_confluence**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Five great meteors in white, blue, violet, red and green streak across a night sky full of falling stars, and their light flows together in one bright lake in the valley below. No people.
+Tall portrait 3:4. Five great meteors in white, blue, violet, red and green streak across a night sky full of falling stars, and their light flows together in one bright lake in the valley below. No people.
 ```
 
-- [ ] **City of Brass**
+- [ ] **city_of_brass**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Far away on a dark plain, a whole walled city gleams in solid gold, silent and lifeless under a pale sky. In front, an old mage in a black robe walks towards it on a lonely road, very small and seen from behind.
+Tall portrait 3:4. Far away on a dark plain, a whole walled city gleams in solid gold, silent and lifeless under a pale sky. In front, an old mage in a black robe walks towards it on a lonely road, very small and seen from behind.
 ```
 
-- [ ] **Otawara, Soaring City**
+- [ ] **otawara_soaring_city**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. An enormous ancient stone bridge with towers and small houses built on it spans a bottomless canyon, so high that it seems to float above the clouds. Waterfalls pour off the cliffs. Clear blue sky, morning sun. No people.
+Tall portrait 3:4. An enormous ancient stone bridge with towers and small houses built on it spans a bottomless canyon, so high that it seems to float above the clouds. Waterfalls pour off the cliffs. Clear blue sky, morning sun. No people.
 ```
 
-- [ ] **Morphic Pool**
+- [ ] **morphic_pool**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A round pool of shimmering liquid like a living mirror in the deepest chamber of an ancient royal tomb, its surface shifting between blue, silver and black. The reflections show things that are not in the room. No people.
+Tall portrait 3:4. A round pool of shimmering liquid like a living mirror in the deepest chamber of an ancient royal tomb, its surface shifting between blue, silver and black. The reflections show things that are not in the room. No people.
 ```
 
-- [ ] **Emergence Zone**
+- [ ] **emergence_zone**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A gigantic transparent magic dome over a wild forest cracks open at the top, a beam of light bursting out through the hole and rain pouring in through the glowing cracks. No people.
+Tall portrait 3:4. A gigantic transparent magic dome over a wild forest cracks open at the top, a beam of light bursting out through the hole and rain pouring in through the glowing cracks. No people.
 ```
 
-- [ ] **City of Traitors**
+- [ ] **city_of_traitors**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A walled medieval city at night under a fading magic barrier, its gate standing open from the inside. The long shadow of a horned figure falls across the empty street, one red lit window. Cold mist. No people.
+Tall portrait 3:4. A walled medieval city at night under a fading magic barrier, its gate standing open from the inside. The long shadow of a horned figure falls across the empty street, one red lit window. Cold mist. No people.
 ```
 
-- [ ] **Ancient Tomb**
+- [ ] **ancient_tomb**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. The huge stone entrance of an ancient king's tomb in a cliff, half buried in moss and roots, with two worn statues beside the door and pale light deep inside. No people.
+Tall portrait 3:4. The huge stone entrance of an ancient king's tomb in a cliff, half buried in moss and roots, with two worn statues beside the door and pale light deep inside. No people.
 ```
 
-- [ ] **Clearwater Pathway** (front: `clearwater_pathway_1`)
+- [ ] **clearwater_pathway_1** (front)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A path of stepping stones crosses a crystal clear shallow lake towards distant blue mountains. Bright calm morning. No people.
+Tall portrait 3:4. A path of stepping stones crosses a crystal clear shallow lake towards distant blue mountains. Bright calm morning. No people.
 ```
 
-- [ ] **Murkwater Pathway** (back of Clearwater Pathway: `clearwater_pathway_2`)
+- [ ] **clearwater_pathway_2** (back: Murkwater Pathway)
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. The same kind of stepping stone path crosses a black, murky swamp towards dark dead trees. Violet mist, dim moonlight, faint ripples in the water. No people.
+Tall portrait 3:4. The same kind of stepping stone path crosses a black, murky swamp towards dark dead trees. Violet mist, dim moonlight, faint ripples in the water. No people.
 ```
 
-- [ ] **Forbidden Orchard**
+- [ ] **forbidden_orchard**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A walled garden of pale white trees with glowing red fruit, small ghostly lights drifting between the branches. Purple twilight. No people.
+Tall portrait 3:4. A walled garden of pale white trees with glowing red fruit, small ghostly lights drifting between the branches. Purple twilight. No people.
 ```
 
 ## 8. Optional: basic lands (normal art saves attempts)
 
-- [ ] **Island**
+- [ ] **island**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small green island with an old stone monastery in the middle of a calm blue lake under big summer clouds. No people.
+Tall portrait 3:4. A small green island with an old stone monastery in the middle of a calm blue lake under big summer clouds. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **Snow-Covered Island**
+- [ ] **snow_covered_island**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A small snowy island with one pine tree in a dark icy sea, northern lights above. No people.
+Tall portrait 3:4. A small snowy island with one pine tree in a dark icy sea, northern lights above. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **Swamp**
+- [ ] **swamp**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A quiet dark swamp with twisted trees and glowing fireflies over black water at night. No people.
+Tall portrait 3:4. A quiet dark swamp with twisted trees and glowing fireflies over black water at night. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **Snow-Covered Swamp**
+- [ ] **snow_covered_swamp**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A frozen swamp with bare black trees, thin ice and falling snow, dim violet sky. No people.
+Tall portrait 3:4. A frozen swamp with bare black trees, thin ice and falling snow, dim violet sky. No people. Fill the whole image with scenery, including the bottom.
 ```
 
 ## 9. Optional: the five spares
 
-- [ ] **Praetor's Grasp**
+- [ ] **praetors_grasp**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A long pale clawed hand reaches out of a dark portal and closes around a glowing spellbook on a pedestal. Black and sickly green light. No people.
+Tall portrait 3:4. A long pale clawed hand reaches out of a dark portal and closes around a glowing spellbook on a pedestal. Black and sickly green light. No people.
 ```
 
-- [ ] **Grim Monolith**
+- [ ] **grim_monolith**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A tall black stone monolith covered in faint glowing runes stands alone on a barren plain under a dark sky. No people.
+Tall portrait 3:4. A tall black stone monolith covered in faint glowing runes stands alone on a barren plain under a dark sky. No people.
 ```
 
-- [ ] **Snap**
+- [ ] **snap**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. Frieren snaps her fingers, and a charging stone monster vanishes into a puff of blue light. Forest clearing, light and slightly comic mood. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. Frieren snaps her fingers, and a charging stone monster vanishes into a puff of blue light. Forest clearing, light and slightly comic mood. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **Toxic Deluge**
+- [ ] **toxic_deluge**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A tidal wave of violet and green poison crashes through an empty ruined city. Dark sky, glowing mist. No people.
+Tall portrait 3:4. A tidal wave of violet and green poison crashes through an empty ruined city. Dark sky, glowing mist. No people.
 ```
 
-- [ ] **Snuff Out**
+- [ ] **snuff_out**
 
 ```
-@dampad_skymningsanime Tall portrait 3:4. A pale hand pinches out the flame of a single candle, and the smoke forms a fading ghostly face. Almost completely dark room.
+Tall portrait 3:4. A pale hand pinches out the flame of a single candle, and the smoke forms a fading ghostly face. Almost completely dark room.
 ```

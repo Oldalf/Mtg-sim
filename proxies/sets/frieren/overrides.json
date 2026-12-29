@@ -19,7 +19,7 @@
     "flavorText": "Blue moon weed, the flower of Himmel's homeland."
   },
   "Mystical Tutor": {
-    "flavorText": "A spell for a field of flowers. Useless in battle, and the one she loved most."
+    "flavorText": "Frieren, my favorite magic is the one that creates a beautiful field of flowers. My parents taught it to me when I was little. It's what made me love magic."
   },
   "Grim Tutor": {
     "flavorText": "Hide your power for a lifetime, so that you only need to show it once."
@@ -28,7 +28,7 @@
     "flavorText": "A thousand years of magic, and one stubborn pupil."
   },
   "Entomb": {
-    "flavorText": "Ten years together. She had thought it was nothing."
+    "flavorText": "She cried for all the things she never thought to ask him."
   },
   "Shred Memory": {
     "flavorText": "In time, even the heroes who saved the world are forgotten."
@@ -37,7 +37,7 @@
     "flavorText": "His hands shake. His feet do not move."
   },
   "An Offer You Can't Refuse": {
-    "flavorText": "Only an elf could live long enough to work off the debt."
+    "flavorText": "She said no. Then she saw the book."
   },
   "Flusterstorm": {
     "flavorText": "Childhood friends. It shows."
@@ -61,5 +61,41 @@
   "Snow-Covered Island": { "showTextBox": false },
   "Swamp": { "showTextBox": false },
   "Snow-Covered Swamp": { "showTextBox": false },
-  "Underground Sea": { "showTextBox": false }
+  "Underground Sea": { "showTextBox": false },
+  "Griselbrand": {
+    "flavorText": "It took four heroes ten years to reach his castle."
+  },
+  "Rhystic Study": {
+    "flavorText": "Others count the years. She counts the books left to read."
+  },
+  "Force of Will": {
+    "flavorText": "She has had a thousand years to practice staying calm."
+  },
+  "Diabolic Intent": {
+    "flavorText": "To a demon, even loyalty is just another weapon."
+  },
+  "Solve the Equation": {
+    "flavorText": "An old man's patience is worth more than a young man's talent."
+  },
+  "Imperial Seal": {
+    "flavorText": "One small seal, and every gate in the north swings open."
+  },
+  "Scheming Symmetry": {
+    "flavorText": "She wants to understand him. He would rather she didn't."
+  },
+  "Intuition": {
+    "flavorText": "She took a long time to choose, and far longer to understand."
+  },
+  "Gitaxian Probe": {
+    "flavorText": "One flicker. Fern saw it."
+  },
+  "Mental Misstep": {
+    "flavorText": "You cannot hypnotize a mind that isn't there."
+  },
+  "Swan Song": {
+    "flavorText": "By the time you hear it, it is gone."
+  },
+  "Sink into Stupor": {
+    "flavorText": "Five more minutes."
+  }
 }
