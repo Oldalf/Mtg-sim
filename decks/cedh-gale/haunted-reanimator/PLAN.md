@@ -1,3 +1,6 @@
+> ARCHIVED 2026-12-29: not registered in decks/index.ts. Pontus plays gale-haunted-undying; this deck is no longer run and
+> its numbers go out of date. The code and lists are kept; add the deck back to decks/index.ts to run it again.
+
 # gale-haunted-reanimator
 
 Gale + Haunted One (background), Dimir 99 with a Wizard engine and a small reanimator package. Pod-only cEDH. List: `decklist.txt` (= `../lists/haunted-reanimator.txt`), primer: `primer.md`. Shared base: `../shared/` (Oracle + Consultation / Tainted Pact win, Gale recasts).

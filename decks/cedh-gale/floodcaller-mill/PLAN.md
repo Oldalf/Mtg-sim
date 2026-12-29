@@ -1,3 +1,6 @@
+> ARCHIVED 2026-12-29: not registered in decks/index.ts. Pontus plays gale-haunted-undying; this deck is no longer run and
+> its numbers go out of date. The code and lists are kept; add the deck back to decks/index.ts to run it again.
+
 # Gale Floodcaller mill (gale-floodcaller-mill)
 
 Pod-only cEDH, the fifth Gale deck (2026-12-26). It replaces the Scepter mill deck (Isochron Scepter is dated; that deck is in git at commit a72b637). Asked for by Pontus: mill as a real win next to Thassa's Oracle. List: decklist.txt (= ../lists/floodcaller-mill.txt), primer: primer.md. It extends the Oracle deck (../oracle-algorithm/).

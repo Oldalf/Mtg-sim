@@ -298,3 +298,12 @@ On the 4,000 new seeds per pod only: +1.5 ± 0.5 and +0.9 ± 0.5. Bowmasters' sl
 - 3,000 logged games (36.7% won): Griselbrand reanimated in 109 (38% won), Hullbreaker cast in 17 and never reanimated, Reanimate on Oracle in 158 (62%) and on Spellseeker in 18 (72%). Grim Monolith cast in rounds 1-3 won 29%, the lowest of the mana rocks (Sol Ring 43%, Fellwar Stone 42%).
 - A second Entomb for Praetor's Grasp, the best such card could be: +0.1 ± 0.5. So Unmarked Grave and Buried Alive are not worth a slot. (Tainted Pact stops at a second copy, -4.7 points; the test ignored that.)
 - In `decklist.txt` since 2026-12-27: Rain of Filth for Grim Monolith, Unearth for Praetor's Grasp. Pontus keeps Orcish Bowmasters: the slots are close, and a person plays it at flash speed better than the AI.
+
+## Against the better Blue Farm and Kefka (2026-12-28 and 29)
+
+`decklist.txt`, the opponents' AI before and after, same seeds. Blue Farm: Intuition and its tutors. Kefka: the line search and Gifts Ungiven.
+
+| Pod | games | this deck | the improved deck | the others |
+|---|---|---|---|---|
+| bluefarm, etali, brigid | 1,000 | 42.7 -> 39.2% | Blue Farm gains | |
+| brigid, kefka, sisay | 2,000 | 37.0 -> 35.9% (-1.1 +/- 0.5) | Kefka 16.9 -> 21.1% (+4.1 +/- 0.6) | Brigid 24.6 -> 24.0%, Sisay 21.4 -> 19.1% |
