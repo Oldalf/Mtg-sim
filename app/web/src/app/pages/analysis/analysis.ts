@@ -185,7 +185,7 @@ export class Analysis {
       logFile: this.file(),
       list: this.chosenList(),
       aiRuns: this.aiRuns(),
-      powerSave: false,
+      powerMode: 'regular',
     };
     await this.currentRun.start(request);
   }

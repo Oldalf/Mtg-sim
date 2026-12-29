@@ -25,6 +25,7 @@ import type {
   RunState,
   StartRunAnswer,
 } from '../api-types';
+import { machineUse } from './runs';
 import { startServer } from './server';
 
 const POLL_MILLISECONDS = 200;
@@ -78,7 +79,7 @@ function goldfishRequest(games: number, lists: string[]): RunRequest {
     games,
     settings: {},
     diag: false,
-    powerSave: false,
+    powerMode: 'regular',
   };
 }
 
@@ -144,7 +145,7 @@ async function checkPodRun(
     games,
     rounds: 17,
     settings: {},
-    powerSave: false,
+    powerMode: 'regular',
   } satisfies RunRequest);
   const state = await pollRunUntil(port, isOver);
   runFolders.push(...state.runFolders);
@@ -178,7 +179,7 @@ async function checkPodRankRuns(
       rounds: 17,
       settings: {},
       rank: true,
-      powerSave: false,
+      powerMode: 'regular',
     } satisfies RunRequest);
     const state = await pollRunUntil(port, isOver);
     runFolders.push(...state.runFolders);
@@ -223,12 +224,12 @@ async function checkRegressRun(port: number): Promise<boolean> {
   const podOnly = await callApi<ErrorAnswer>(port, '/api/runs', {
     mode: 'regress',
     deck: 'kefka',
-    powerSave: false,
+    powerMode: 'regular',
   } satisfies RunRequest);
   await callApi<StartRunAnswer>(port, '/api/runs', {
     mode: 'regress',
     deck: 'meren',
-    powerSave: false,
+    powerMode: 'regular',
   } satisfies RunRequest);
   const state = await pollRunUntil(port, isOver);
   const report = state.report;
@@ -306,7 +307,7 @@ async function checkWrongRequests(port: number): Promise<boolean> {
         games: 10,
         rounds: 17,
         settings: {},
-        powerSave: false,
+        powerMode: 'regular',
       },
     ],
     [
@@ -320,7 +321,7 @@ async function checkWrongRequests(port: number): Promise<boolean> {
         games: 10,
         rounds: 17,
         settings: { opponents: 5 },
-        powerSave: false,
+        powerMode: 'regular',
       },
     ],
     [
@@ -330,7 +331,7 @@ async function checkWrongRequests(port: number): Promise<boolean> {
         deck: 'meren',
         games: 10,
         settings: {},
-        powerSave: false,
+        powerMode: 'regular',
       },
     ],
   ];
@@ -340,7 +341,7 @@ async function checkWrongRequests(port: number): Promise<boolean> {
     list: DECKS.meren.defaultList,
     games: 10,
     settings: {},
-    powerSave: false,
+    powerMode: 'regular',
     cards: ['Sol Ring'],
     replacement: 'Swamp',
   };
@@ -350,9 +351,13 @@ async function checkWrongRequests(port: number): Promise<boolean> {
     logFile: 'game1_t9_gray_merchant.txt',
     list: DECKS.meren.defaultList,
     aiRuns: 20,
-    powerSave: false,
+    powerMode: 'regular',
   };
   wrongRequests.push(
+    [
+      'an unknown power mode',
+      { ...goldfishRequest(10, [DECKS.meren.defaultList]), powerMode: 'turbo' },
+    ],
     [
       'an analysis of a file outside the logs',
       { ...analyzeRequest, logFile: '../PLAN.md' },
@@ -403,7 +408,7 @@ async function checkRankAndHandsRuns(
       list: DECKS.meren.defaultList,
       games,
       settings: {},
-      powerSave: false,
+      powerMode: 'regular',
     });
     const state = await pollRunUntil(port, isOver);
     runFolders.push(...state.runFolders);
@@ -454,7 +459,7 @@ async function checkCutRun(
       list: DECKS.meren.defaultList,
       games,
       settings: {},
-      powerSave: false,
+      powerMode: 'regular',
       cards,
       replacement: 'Swamp',
     });
@@ -501,7 +506,7 @@ async function checkAnalyzeRuns(
     logFile,
     list: DECKS.codie.defaultList,
     aiRuns: 20,
-    powerSave: false,
+    powerMode: 'regular',
   };
   await callApi(port, '/api/runs', request);
   const state = await pollRunUntil(port, isOver);
@@ -555,12 +560,27 @@ async function checkAnalyzeRuns(
   return results.every(Boolean);
 }
 
+function checkPowerModes(): boolean {
+  const regular = machineUse('regular');
+  const eco = machineUse('eco');
+  const superEco = machineUse('super-eco');
+  return check(
+    `power modes: ${regular.workers}, ${eco.workers} and ${superEco.workers} workers, the eco modes with rests`,
+    regular.busyPercent === 100 &&
+      eco.workers <= regular.workers &&
+      eco.busyPercent < 100 &&
+      superEco.workers === 1 &&
+      superEco.busyPercent < 100,
+  );
+}
+
 export async function runRunsTests(): Promise<boolean> {
   const server = await startServer(0);
   const port = (server.address() as AddressInfo).port;
   const runFolders: string[] = [];
   try {
     const results = [
+      checkPowerModes(),
       await checkGoldfishRun(port, runFolders),
       await checkPodRun(port, runFolders),
       await checkPodRankRuns(port, runFolders),

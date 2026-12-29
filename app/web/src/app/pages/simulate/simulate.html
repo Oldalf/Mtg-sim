@@ -181,9 +181,7 @@
         The deck's own measures (<code>--diag</code>)
       </mat-checkbox>
     }
-    <mat-checkbox [formField]="simulateForm.powerSave">
-      Power save (slower, keeps the machine usable)
-    </mat-checkbox>
+    <app-power-mode-picker [formField]="simulateForm.powerMode" />
   </div>
 
   <div class="row">

@@ -92,6 +92,9 @@ export interface DecklistAnswer {
 
 // ================================================================ runs
 
+/** How much of the machine a run uses (`--eco`, `--super-eco`); the results are the same. */
+export type PowerMode = 'regular' | 'eco' | 'super-eco';
+
 /** POST /api/runs, a goldfish run: one deck, one or more lists (the first is the base the others are compared to). */
 export interface GoldfishRunRequest {
   mode: 'goldfish';
@@ -105,7 +108,7 @@ export interface GoldfishRunRequest {
   settings: Record<string, number | boolean>;
   /** The deck's own measures instead of the kill-turn table (`--diag`). */
   diag: boolean;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** POST /api/runs, a pod run: 3 to 6 decks play each other. */
@@ -124,7 +127,7 @@ export interface PodRunRequest {
   policy?: string;
   /** Also rank the first seat's cards by its pod win rate (`--rank`). */
   rank?: boolean;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** A run of one deck with one list: what `--rank` and `--hands` play. */
@@ -137,7 +140,7 @@ interface OneListRunRequest {
   turns?: number;
   /** Settings that differ from the deck's defaults (`--set`). */
   settings: Record<string, number | boolean>;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** POST /api/runs: which cards help most when seen early (`--rank`). */
@@ -155,7 +158,7 @@ export interface HandsRunRequest extends OneListRunRequest {
 export interface RegressRunRequest {
   mode: 'regress';
   deck: string;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** POST /api/runs: each card replaced in turn by a basic land and compared with the list as it is (`--cut`). */
@@ -251,7 +254,7 @@ export interface AnalyzeRunRequest {
   list: string;
   /** How many times the AI replays the log's draws. */
   aiRuns: number;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** An `--analyze` of a real log: the kill finder at every turn, then the AI playing the same draws. */

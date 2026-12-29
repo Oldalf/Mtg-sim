@@ -31,10 +31,15 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatOption, MatSelect } from '@angular/material/select';
-import type { DeckSummary, PodRunRequest } from '../../../../../api-types';
+import type {
+  DeckSummary,
+  PodRunRequest,
+  PowerMode,
+} from '../../../../../api-types';
 import { ApiService } from '../../core/api';
 import { CurrentRunService } from '../../core/current-run';
 import { HelpIcon } from '../../shared/help-icon/help-icon';
+import { PowerModePicker } from '../../shared/power-mode-picker/power-mode-picker';
 import { RunProgress } from '../../shared/run-progress/run-progress';
 import { podSettingHelp } from '../../shared/setting-help/setting-help';
 import { PodResult, podRunFolder } from './pod-result';
@@ -87,7 +92,7 @@ interface PodFormModel {
   switchSettings: { name: string; isOn: boolean }[];
   /** Rank the first seat's cards (`--rank`). */
   rank: boolean;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** A setting of the decks in the pod: one value applies to every deck that has a setting of this name. */
@@ -144,6 +149,7 @@ const POD_FORM_RULES = schema<PodFormModel>((path) => {
     MatProgressBar,
     MatSelect,
     PodResult,
+    PowerModePicker,
     RunProgress,
   ],
   templateUrl: './pod.html',
@@ -170,7 +176,7 @@ export class Pod {
     numberSettings: [],
     switchSettings: [],
     rank: false,
-    powerSave: false,
+    powerMode: 'regular',
   });
 
   /** `[formRoot]` in the template runs the submission action when the form is sent and valid. */
@@ -341,7 +347,7 @@ export class Pod {
           ? undefined
           : decksThatPlay.map((deck) => `${deck}:${model.policy}`).join(','),
       rank: model.rank || undefined,
-      powerSave: model.powerSave,
+      powerMode: model.powerMode,
     };
   }
 }

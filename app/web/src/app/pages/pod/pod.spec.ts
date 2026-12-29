@@ -4,6 +4,7 @@ import type { PodRunRequest } from '../../../../../api-types';
 import { FakeApi } from '../../../testing/fake-api';
 import {
   chooseOption,
+  choosePowerMode,
   fieldLabelled,
   helpOfField,
   submitForm,
@@ -59,9 +60,16 @@ describe('Pod form', () => {
         settings: {},
         threat: undefined,
         policy: undefined,
-        powerSave: false,
+        powerMode: 'regular',
       },
     ]);
+  });
+
+  it('sends the chosen power mode', async () => {
+    await fixture.whenStable();
+    await choosePowerMode(fixture, 'Super eco');
+    await submitForm(fixture);
+    expect(lastRequest().powerMode).toBe('super-eco');
   });
 
   it('sends a changed policy for every deck that plays, and a changed threat', async () => {

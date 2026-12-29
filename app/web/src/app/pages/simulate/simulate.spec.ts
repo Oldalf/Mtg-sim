@@ -4,6 +4,7 @@ import type { GoldfishRunRequest } from '../../../../../api-types';
 import { FakeApi } from '../../../testing/fake-api';
 import {
   chooseOption,
+  choosePowerMode,
   fieldLabelled,
   helpOfField,
   submitForm,
@@ -46,9 +47,16 @@ describe('Simulate form', () => {
         games: 5000,
         settings: {},
         diag: false,
-        powerSave: false,
+        powerMode: 'regular',
       },
     ]);
+  });
+
+  it('sends the chosen power mode', async () => {
+    await fixture.whenStable();
+    await choosePowerMode(fixture, 'Super eco');
+    await submitForm(fixture);
+    expect(lastRequest().powerMode).toBe('super-eco');
   });
 
   it('takes the deck and lists from the query string, and adds a list to compare with', async () => {
@@ -112,7 +120,7 @@ describe('Simulate form', () => {
         list: 'lists/beta-two.txt',
         games: 5000,
         settings: {},
-        powerSave: false,
+        powerMode: 'regular',
       },
     ]);
   });
@@ -149,7 +157,7 @@ describe('Simulate form', () => {
         list: 'decklist.txt',
         games: 5000,
         settings: {},
-        powerSave: false,
+        powerMode: 'regular',
         cards: ['Sol Ring'],
         replacement: 'Swamp',
       },

@@ -26,6 +26,7 @@ import {
   POWER_SAVE_BUSY_PERCENT,
   powerSaveWorkers,
   setLowPriority,
+  SUPER_ECO_WORKERS,
 } from '../../engine/run/power-save';
 import { analyzeInWorker } from '../../engine/run/analyze-worker';
 import { countLogTurns } from '../../engine/tools/analyze';
@@ -52,6 +53,7 @@ import type {
   GoldfishRunRequest,
   HandsRunRequest,
   PodRunRequest,
+  PowerMode,
   RankRunRequest,
   RecordBaselineAnswer,
   RegressRunRequest,
@@ -107,7 +109,7 @@ export function startRun(body: unknown): StartRunAnswer {
     stopper: new AbortController(),
   };
   currentRun = run;
-  void playRun(run, prepared, request.powerSave);
+  void playRun(run, prepared, request.powerMode);
   return { runId: run.state.runId };
 }
 
@@ -151,22 +153,33 @@ function prepareRun(request: RunRequest): PreparedRun {
   }
 }
 
-/** Workers and their busy share: all but one core, or what power-save mode (--eco) uses. */
-function machineUse(powerSave: boolean): {
+/** Workers and their busy share: all but one core, or what the command line's --eco and --super-eco use. */
+export function machineUse(powerMode: PowerMode): {
   workers: number;
   busyPercent: number;
 } {
-  return powerSave
-    ? { workers: powerSaveWorkers(), busyPercent: POWER_SAVE_BUSY_PERCENT }
-    : { workers: Runner.defaultWorkers(), busyPercent: 100 };
+  switch (powerMode) {
+    case 'regular':
+      return { workers: Runner.defaultWorkers(), busyPercent: 100 };
+    case 'eco':
+      return {
+        workers: powerSaveWorkers(),
+        busyPercent: POWER_SAVE_BUSY_PERCENT,
+      };
+    case 'super-eco':
+      return {
+        workers: SUPER_ECO_WORKERS,
+        busyPercent: POWER_SAVE_BUSY_PERCENT,
+      };
+  }
 }
 
 async function playRun(
   run: AppRun,
   prepared: PreparedRun,
-  powerSave: boolean,
+  powerMode: PowerMode,
 ): Promise<void> {
-  setLowPriority(powerSave);
+  setLowPriority(powerMode !== 'regular');
   try {
     const report = await prepared.play(run);
     if (report) saveReport(run, report);
@@ -266,7 +279,7 @@ function prepareGoldfishRun(request: GoldfishRunRequest): PreparedRun {
   return {
     gamesTotal: plays.length * request.games,
     play: async (run) => {
-      const { workers, busyPercent } = machineUse(request.powerSave);
+      const { workers, busyPercent } = machineUse(request.powerMode);
       Runner.setDuty(busyPercent);
       const results: Runner.JobResult[] = [];
       for (const listPlay of plays) {
@@ -382,7 +395,7 @@ async function playUnlogged(
   handSize = 7,
 ): Promise<Runner.JobResult> {
   const deck = DECKS[request.deck];
-  const { workers, busyPercent } = machineUse(request.powerSave);
+  const { workers, busyPercent } = machineUse(request.powerMode);
   Runner.setDuty(busyPercent);
   return Runner.simulate(
     deck,
@@ -561,7 +574,7 @@ function prepareRegressRun(request: RegressRunRequest): PreparedRun {
   return {
     gamesTotal: regressGameCount(spec),
     play: async (run) => {
-      const { workers, busyPercent } = machineUse(request.powerSave);
+      const { workers, busyPercent } = machineUse(request.powerMode);
       Runner.setDuty(busyPercent);
       lastRegressResults.delete(deck.name);
       const checked = await checkAgainstBaseline(deck, spec, workers, {
@@ -624,7 +637,7 @@ function preparePodRun(request: PodRunRequest): PreparedRun {
   return {
     gamesTotal: request.games,
     play: async (run) => {
-      const { workers, busyPercent } = machineUse(request.powerSave);
+      const { workers, busyPercent } = machineUse(request.powerMode);
       const runFolder = createPodRunFolder(podSpec, request.games);
       run.state.runFolders.push(path.basename(runFolder));
       const result = await Pod.simulatePod(
