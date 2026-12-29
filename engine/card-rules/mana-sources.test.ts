@@ -131,6 +131,75 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
+    /** Can we pay this at this much life, and how much is left? */
+    const paysAtLife = (life: number, sources: string[], cost: string) => {
+      const game = fiveColourGame();
+      for (const name of sources) putOnBattlefield(game, name);
+      game.myLife = life;
+      return [pays(game, cost), game.myLife];
+    };
+    check(
+      'a source whose damage would kill us is not tapped (Ancient Tomb, City of Brass, Talisman of Creativity)',
+      [
+        paysAtLife(3, ['Ancient Tomb'], '{2}'),
+        paysAtLife(2, ['Ancient Tomb'], '{2}'),
+        paysAtLife(2, ['City of Brass'], '{U}'),
+        paysAtLife(1, ['City of Brass'], '{U}'),
+        paysAtLife(1, ['Talisman of Creativity'], '{U}'),
+      ],
+      [
+        [true, 1],
+        [false, 2],
+        [true, 1],
+        [false, 1],
+        [false, 1],
+      ],
+    );
+    check(
+      'the damage of one payment adds up, and another source is found for it',
+      [
+        paysAtLife(3, ['Ancient Tomb', 'City of Brass'], '{2}{U}'),
+        paysAtLife(4, ['Ancient Tomb', 'City of Brass'], '{2}{U}'),
+        paysAtLife(1, ['City of Brass', 'Island'], '{U}'),
+      ],
+      [
+        [false, 3],
+        [true, 1],
+        [true, 1],
+      ],
+    );
+    check(
+      'a pain land still makes {C} at 1 life, but no colour',
+      [
+        paysAtLife(1, ['Underground River'], '{1}'),
+        paysAtLife(1, ['Underground River'], '{U}'),
+      ],
+      [
+        [true, 1],
+        [false, 1],
+      ],
+    );
+  }
+
+  {
+    const playsFetchAtLife = (life: number) => {
+      const game = fiveColourGame(['Island']);
+      game.myLife = life;
+      game.hand = [C.get('Polluted Delta')];
+      game.playLand();
+      return [game.myLife, game.hand.length];
+    };
+    check(
+      'a fetch land is not cracked for our last life',
+      [playsFetchAtLife(2), playsFetchAtLife(1)],
+      [
+        [1, 0],
+        [1, 1],
+      ],
+    );
+  }
+
+  {
     const game = fiveColourGame();
     putOnBattlefield(game, 'Tarnished Citadel');
     const paidRed = pays(game, '{R}');

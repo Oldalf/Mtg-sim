@@ -427,7 +427,8 @@ export abstract class GameCore<S = unknown> {
   landPlayed = false;
   /** The lands we played this turn (the land drops used). */
   landDropsUsed = 0;
-  /** Pain damage of the lands tapped by the payment in progress (dealt when pay() commits). */
+  /** The damage of the sources tapped by the payment in progress, and life paid for Phyrexian mana (dealt when pay()
+   *  commits). */
   painTaps = 0;
   /** What pacts cost at our next upkeep (Summoner's Pact: '{2}{G}{G}'); one we can't pay loses the game. */
   costsDueAtNextUpkeep: string[] = [];

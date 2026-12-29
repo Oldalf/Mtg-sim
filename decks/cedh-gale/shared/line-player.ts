@@ -505,7 +505,9 @@ function tapColourlessSourcesFor(
     );
     if (source.tapped || !makesColourlessOnly) continue;
     game.tap(source, 'N');
-    rulesOf(source.card)?.onTappedForMana?.(game, source); // (Ancient Tomb's damage)
+    game.loseLife(game.painTaps); // (Ancient Tomb's damage)
+    game.painTaps = 0;
+    rulesOf(source.card)?.onTappedForMana?.(game, source);
   }
 }
 

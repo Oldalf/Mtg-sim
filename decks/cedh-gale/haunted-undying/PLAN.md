@@ -34,7 +34,6 @@ An even share is 25%. Newest numbers: see Pass 3. This table is from before the 
 ## Open
 - The pod's opponents answer the final win, seldom a tutor in the middle of a line. A real table would stop more of the long lines, so the short ones (Ritual + Tutor) are worth more than the numbers say.
 - Not in the search: Lim-Dûl's Vault, a bargained Beseech the Mirror, Baral cast in the line, creatures cast to be sacrificed. Snapcaster Mage, Merchant Scroll, Yawgmoth's Will and Relic of Legends are not in the list.
-- The search does not count the damage of our own lands: with very little life left a line can kill us (2 of 2,000 games).
 
 ## More mana (2026-12-23)
 After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
@@ -330,4 +329,5 @@ The search knows Solve the Equation, Beseech the Mirror (without its bargain), W
 
 - Not adopted: Intuition for a pile that wins whatever we are given (this turn, or cast in the end step before our turn).
 - Taxes: a started line has paid none since 2026-12-23, and no line of 2,000 games fell short through one. Closed. Only the win that taps Oracle for the exiler's mana could still pay one: fixed.
-- About 1 line in 100 does not go as planned without a counterspell; not all of those are explained.
+- The lines that went wrong without a counterspell: our own lands killed us while paying (fixed 2026-12-29 in the engine: a source whose damage is lethal makes no mana, and no fetch land is cracked at 1 life), or Oracle or Gale was countered after all. On 2,000 games no line dies to its lands any more; the win rate stays the same (34.1 -> 34.3%, +0.1 +/- 0.2), and the deck kills itself in 24 games instead of 36.
+- What is left of "its own doing" is mostly Pact of Negation's upkeep: 11 of 12 looked at had stopped a win or protected ours.

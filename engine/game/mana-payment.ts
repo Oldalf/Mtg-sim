@@ -108,8 +108,32 @@ function extraRank(short: string, sourceKind: string): number | null {
   return null;
 }
 
-/** What kind of mana a permanent makes (see GameCore.manaSourceKind), or null if it makes none now. */
+/** The damage this source deals to us when it is tapped for mana (a pain land: for a colour). */
+function damageWhenTapped(permanent: Permanent): number {
+  if (permanent.land?.pain) return permanent.land.painAmount ?? 1;
+  return rulesOf(permanent.card)?.damageWhenTappedForMana ?? 0;
+}
+
+/** What kind of mana a permanent makes (see GameCore.manaSourceKind), or null if it makes none now. A source whose
+ *  damage would kill us, after what this payment has cost already, makes none (a pain land still makes {C}). */
 export function manaSourceKindOf(
+  game: GameCore,
+  permanent: Permanent,
+  ignoreSick: boolean,
+  ignoreEnergybending: boolean,
+): string | null {
+  const damage = damageWhenTapped(permanent);
+  if (damage > 0 && game.myLife - game.painTaps <= damage)
+    return permanent.land?.pain && permanent.land.colourless ? 'C' : null;
+  return manaSourceKindAtAnyLife(
+    game,
+    permanent,
+    ignoreSick,
+    ignoreEnergybending,
+  );
+}
+
+function manaSourceKindAtAnyLife(
   game: GameCore,
   permanent: Permanent,
   ignoreSick: boolean,
@@ -473,7 +497,12 @@ function tapPainLand(
   permanent: Permanent,
   short: string,
 ): void {
+  const isColourLethal = game.manaSourceKind(permanent) === 'C';
   permanent.tapped = true;
+  if (isColourLethal) {
+    game.pool.C += 1;
+    return;
+  }
   const land = permanent.land!;
   const pain = land.pain ?? '';
   // (with Urborg out it is a Swamp: {B} without pain)
@@ -515,6 +544,7 @@ export function tapForMana(
   }
   const sourceKind = game.manaSourceKind(permanent);
   markManaSourceUsed(permanent);
+  game.painTaps += damageWhenTapped(permanent);
   const pool = game.pool;
   if (sourceKind !== null && rulesOf(permanent.card)?.manaAbilityCostsGreen) {
     // Selvala: spend the {G} (her kind made sure one is in the pool), then add all she makes
