@@ -32,6 +32,8 @@ import {
   LineMana,
   LineMove,
   LineState,
+  TUTORS_ONLY_FROM_HAND,
+  WIZARDCYCLING_TUTORS,
 } from './line-cards';
 import {
   binTopOfPile,
@@ -204,10 +206,18 @@ function lineStateOf(
 }
 
 // ================================================================ the candidate
-/** A card in hand that can start a line: any spell of the lines (a creature or a draw spell alone starts none). */
+/** Blue and colourless cards that start a line (a draw spell or another creature alone starts none). */
+const STARTS_A_LINE_WITHOUT_BLACK: LineCardName[] = [
+  'Spellseeker',
+  'Mystical Tutor',
+  'Solve the Equation',
+  'Muddle the Mixture',
+  ...WIZARDCYCLING_TUTORS,
+];
+/** A card in hand that can start a line. */
 const canStartALine = (state: LineState): boolean =>
   state.hand.some((name) => LINE_CARDS[name].black > 0) ||
-  state.hand.includes('Spellseeker') ||
+  state.hand.some((name) => STARTS_A_LINE_WITHOUT_BLACK.includes(name)) ||
   state.pile !== null;
 
 /** Can we cast Doomsday now: from hand, or from the graveyard with Gale's trigger? */
@@ -382,7 +392,10 @@ export function cardThatMakesALine(
   const missingPieces = game.winPiecesMissing();
   const isMissingPiece = (card: CardDef) => missingPieces.includes(card.name);
   const known = candidates.filter(
-    (card) => isLineCard(card.name) && !isDoomsdayLineCard(card.name),
+    (card) =>
+      isLineCard(card.name) &&
+      !isDoomsdayLineCard(card.name) &&
+      !TUTORS_ONLY_FROM_HAND.includes(card.name),
   );
   const lineCards = [
     ...known.filter(isMissingPiece),
@@ -479,7 +492,7 @@ function tapColourlessSourcesFor(
   let genericLeft = 0;
   for (const move of movesLeft) {
     if (move.kind === 'attack with Gale') break;
-    if (move.kind !== 'cast') continue;
+    if (move.kind !== 'cast' && move.kind !== 'discard to find') continue;
     genericLeft += LINE_CARDS[move.card].generic;
     for (const choice of move.choices)
       if (choice.kind === 'recast')
@@ -497,7 +510,9 @@ function tapColourlessSourcesFor(
 }
 
 const describeMove = (move: LineMove): string =>
-  move.kind === 'cast' ? move.card : move.kind;
+  move.kind === 'cast' || move.kind === 'discard to find'
+    ? move.card
+    : move.kind;
 
 function playMove(
   game: CedhGaleGame,
@@ -505,15 +520,28 @@ function playMove(
   movesAfter: LineMove[],
   tapOutlets: Permanent[],
 ): boolean {
-  if (move.kind !== 'cast')
+  if (move.kind !== 'cast' && move.kind !== 'discard to find')
     return tapOutlet(game, move, movesAfter, tapOutlets);
   game.plannedChoices = move.choices.slice();
   try {
-    return castPlanned(game, move) && game.plannedChoices.length === 0;
+    const isDone =
+      move.kind === 'cast'
+        ? castPlanned(game, move)
+        : discardPlanned(game, move);
+    return isDone && game.plannedChoices.length === 0;
   } finally {
     game.plannedChoices = null;
     game.permanentChosenForSpell = null;
   }
+}
+
+/** Transmute or wizardcycling. */
+function discardPlanned(game: CedhGaleGame, move: LineMove): boolean {
+  const card = game.hand.find((held) => held.name === move.card);
+  if (!card) return false;
+  return WIZARDCYCLING_TUTORS.includes(move.card)
+    ? game.wizardcycle(card)
+    : game.transmute(card);
 }
 
 function castPlanned(game: CedhGaleGame, move: LineMove): boolean {
@@ -525,6 +553,7 @@ function castPlanned(game: CedhGaleGame, move: LineMove): boolean {
     (choice) => choice.kind === 'reanimate' && choice.card === THASSAS_ORACLE,
   );
   game.oracleCameBy = bringsOracle ? 'reanimate' : 'cast';
+  if (card.name === 'Wishclaw Talisman') return game.wishclaw(card);
   if (!card.isInstantOrSorcery) return game.castPermanent(card);
   if (card.name !== 'Saw in Half') return game.castInstantOrSorcery(card);
   const target = game.takePlannedCreature('sacrifice');

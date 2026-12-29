@@ -476,14 +476,16 @@ export class GaleHauntedUndyingGame
     return isTooGood && !this.isAnsweringAWin ? null : pitched;
   }
 
-  /** With both pieces in hand the mana is for the win. */
   /** (the loop makes more mana than the taxes take, but only once it runs) */
   override wantsToPayOpponentsTax(amount: number): boolean {
+    // (Oracle is being cast, and the rest of the mana is for the exiler)
+    if (this.exilerPaidForByTappingOracle) return false;
     return this.scholarLoop === 'stands'
       ? this.pool.B >= amount + MANA_KEPT_FOR_THE_LOOP
       : super.wantsToPayOpponentsTax(amount);
   }
 
+  /** With both pieces in hand the mana is for the win. */
   override wantsToPayForRemora(): boolean {
     return !this.oracleInHand() || !this.libraryExilerInHand();
   }

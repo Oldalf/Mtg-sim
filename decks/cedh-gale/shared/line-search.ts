@@ -23,6 +23,9 @@ import {
   LineMove,
   LineState,
   PileSlot,
+  TRANSMUTE_TUTORS,
+  TUTORS_ONLY_FROM_HAND,
+  WIZARDCYCLING_TUTORS,
 } from './line-cards';
 
 /** A position a move leads to, and the choices made on the way. */
@@ -75,6 +78,7 @@ const NOT_WORTH_FINDING: LineCardName[] = [
   'Energybending',
   'Lotus Petal',
   'Another card',
+  ...TUTORS_ONLY_FROM_HAND,
 ];
 /** What a line draws off its pile: one of each group, the best we have. */
 const WORTH_DRAWING_FROM_A_PILE: LineCardName[][] = [
@@ -98,6 +102,8 @@ const LIFE_PAID: Partial<Record<LineCardName, number>> = {
   "Night's Whisper": 2,
   'Grim Tutor': 3,
 };
+const TRANSMUTE_MANA_VALUE = 2;
+const WIZARDS: LineCardName[] = [ORACLE, SPELLSEEKER];
 const SPELLSEEKER_MANA_VALUE = 2;
 const UNEARTH_MANA_VALUE = 3;
 const THRESHOLD = 7;
@@ -140,6 +146,7 @@ const choosing = (choice: LineChoice, outcomes: Outcome[]): Outcome[] =>
 function manaAfterPaying(
   state: LineState,
   name: LineCardName,
+  isAbility = false,
 ): LineMana | null {
   const cost = cardOf(name);
   const left = { ...state.mana };
@@ -149,9 +156,10 @@ function manaAfterPaying(
   left.black -= cost.black - blackFromEither;
   left.either -= blueFromEither + blackFromEither;
   if (left.either < 0) return null;
-  const costChange = isInstantOrSorcery(name)
+  const spellCostChange = isInstantOrSorcery(name)
     ? state.instantOrSorceryCostChange
     : state.otherSpellCostChange;
+  const costChange = isAbility ? 0 : spellCostChange;
   let genericLeft = Math.max(0, cost.generic + costChange);
   for (const kind of ['colourless', 'black', 'blue', 'either'] as const) {
     const paid = Math.min(genericLeft, left[kind]);
@@ -536,7 +544,10 @@ function resolveSpell(
     case 'Demonic Tutor':
     case 'Grim Tutor':
     case 'Diabolic Intent':
+    case 'Beseech the Mirror':
       return findInLibrary(state, () => true, 'hand');
+    case 'Solve the Equation':
+      return findInLibrary(state, isInstantOrSorcery, 'hand');
     case 'Dark Petition': {
       const hasSpellMastery =
         state.graveyard.filter(isInstantOrSorcery).length >= SPELL_MASTERY;
@@ -631,6 +642,12 @@ function castFromHand(state: LineState, name: LineCardName): Outcome[] {
     const mana = manaAfterPaying(state, name);
     return mana ? reanimate({ ...onTheStack, mana }, name, state) : [];
   }
+  if (name === 'Wishclaw Talisman') {
+    const mana = manaAfterPaying(state, name);
+    return mana
+      ? findInLibrary({ ...onTheStack, mana }, () => true, 'hand')
+      : [];
+  }
   if (!isInstantOrSorcery(name)) {
     const mana = manaAfterPaying(state, name);
     return mana ? enter({ ...onTheStack, mana }, arrivingCreature(name)) : [];
@@ -651,6 +668,28 @@ function castFromHand(state: LineState, name: LineCardName): Outcome[] {
     }));
   });
 }
+
+/** Transmute and wizardcycling: abilities, so Gale has nothing to answer and no spell gets cheaper. */
+function discardToFind(state: LineState, name: LineCardName): Outcome[] {
+  const mana = manaAfterPaying(state, name, true);
+  if (!mana) return [];
+  const isAllowed = WIZARDCYCLING_TUTORS.includes(name)
+    ? (found: LineCardName) => WIZARDS.includes(found)
+    : (found: LineCardName) => manaValueOf(found) === TRANSMUTE_MANA_VALUE;
+  return findInLibrary(
+    {
+      ...state,
+      mana,
+      hand: withoutOne(state.hand, name),
+      graveyard: [...state.graveyard, name],
+    },
+    isAllowed,
+    'hand',
+  );
+}
+
+const isDiscardedToFind = (name: LineCardName): boolean =>
+  TRANSMUTE_TUTORS.includes(name) || WIZARDCYCLING_TUTORS.includes(name);
 
 /** Gale (sick: he can't attack this turn) or Haunted One from the command zone. */
 function castFromCommandZone(state: LineState, name: LineCardName): Outcome[] {
@@ -713,10 +752,14 @@ function tapGaleMoves(state: LineState): MoveOutcome[] {
 }
 
 function movesFrom(state: LineState): MoveOutcome[] {
-  const asMoves = (name: LineCardName, outcomes: Outcome[]): MoveOutcome[] =>
+  const asMoves = (
+    name: LineCardName,
+    outcomes: Outcome[],
+    kind: LineMove['kind'] = 'cast',
+  ): MoveOutcome[] =>
     outcomes.map((outcome) => ({
       state: outcome.state,
-      move: { kind: 'cast', card: name, choices: outcome.choices },
+      move: { kind, card: name, choices: outcome.choices },
     }));
   return [
     ...tapGaleMoves(state),
@@ -725,7 +768,9 @@ function movesFrom(state: LineState): MoveOutcome[] {
       asMoves(name, castFromCommandZone(state, name)),
     ),
     ...differentCards(state.hand).flatMap((name) =>
-      asMoves(name, castFromHand(state, name)),
+      isDiscardedToFind(name)
+        ? asMoves(name, discardToFind(state, name), 'discard to find')
+        : asMoves(name, castFromHand(state, name)),
     ),
   ];
 }

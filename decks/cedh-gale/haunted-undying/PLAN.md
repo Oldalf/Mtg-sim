@@ -33,8 +33,8 @@ An even share is 25%. Newest numbers: see Pass 3. This table is from before the 
 
 ## Open
 - The pod's opponents answer the final win, seldom a tutor in the middle of a line. A real table would stop more of the long lines, so the short ones (Ritual + Tutor) are worth more than the numbers say.
-- A tax (Wandering Archaic, Rhystic Study) is paid in the middle of a line, which can break it.
-- Not in the search: Snapcaster Mage, Merchant Scroll, Intuition, Yawgmoth's Will, Relic of Legends, cost reducers.
+- Not in the search: Lim-Dûl's Vault, a bargained Beseech the Mirror, Baral cast in the line, creatures cast to be sacrificed. Snapcaster Mage, Merchant Scroll, Yawgmoth's Will and Relic of Legends are not in the list.
+- The search does not count the damage of our own lands: with very little life left a line can kill us (2 of 2,000 games).
 
 ## More mana (2026-12-23)
 After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
@@ -315,3 +315,19 @@ On the 4,000 new seeds per pod only: +1.5 ± 0.5 and +0.9 ± 0.5. Bowmasters' sl
 - Opponents who also counter tutors change nothing (40.0 -> 40.1%).
 - With every deck's answers off it wins 53.3%.
 - Cavern of Souls names Wizard, so it makes Thassa's Oracle uncounterable (it named no useful type before).
+
+## More tutors in the line search, and the taxes (2026-12-29)
+
+The search knows Solve the Equation, Beseech the Mirror (without its bargain), Wishclaw Talisman, the transmute of Muddle the Mixture and Shred Memory, and the wizardcycling of Step Through and Vedalken Aethermage. It also starts from a hand of blue cards only (Oracle, Mystical Tutor, Brainstorm). Half the games against Blue Farm, Etali and Brigid, half against Brigid, Kefka and Sisay:
+
+| Version | Games | Before | After | Change |
+|---|---|---|---|---|
+| the tutors | 2,000 | 36.3% | 36.7% | +0.5 +/- 0.3 |
+| the tutors, fresh seeds | 3,000 | 33.0% | 33.8% | +0.8 +/- 0.3 |
+| the tutors and Intuition | 2,000 | 36.3% | 36.8% | +0.5 +/- 0.3 |
+| Intuition drawn on turn 3 in every game | 800 | 35.9% | 36.0% | +0.1 +/- 0.7 |
+| never paying a tax | 2,000 | 36.3% | 36.1% | -0.1 +/- 0.3 |
+
+- Not adopted: Intuition for a pile that wins whatever we are given (this turn, or cast in the end step before our turn).
+- Taxes: a started line has paid none since 2026-12-23, and no line of 2,000 games fell short through one. Closed. Only the win that taps Oracle for the exiler's mana could still pay one: fixed.
+- About 1 line in 100 does not go as planned without a counterspell; not all of those are explained.

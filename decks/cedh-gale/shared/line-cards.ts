@@ -41,6 +41,9 @@ export const LINE_CARDS = {
   'Dark Petition': card('sorcery', 3, 0, 2),
   'Energy Tap': card('sorcery', 0, 1, 0),
   'Demonic Tutor': card('sorcery', 1, 0, 1),
+  'Solve the Equation': card('sorcery', 2, 1, 0),
+  /** (cast without its bargain: the card found goes to our hand) */
+  'Beseech the Mirror': card('sorcery', 1, 0, 3),
   'Grim Tutor': card('sorcery', 1, 0, 2),
   'Diabolic Intent': card('sorcery', 1, 0, 1),
   'Imperial Seal': card('sorcery', 0, 0, 1),
@@ -55,6 +58,13 @@ export const LINE_CARDS = {
   Ponder: card('sorcery', 0, 1, 0),
   Preordain: card('sorcery', 0, 1, 0),
   "Night's Whisper": card('sorcery', 1, 0, 1),
+  /** (cast and used at once: the {1} of its ability is in the cost) */
+  'Wishclaw Talisman': card('other', 2, 0, 1),
+  // (discarded from hand for their transmute or wizardcycling: the cost of that ability, and no spell Gale could recast)
+  'Muddle the Mixture': card('other', 1, 2, 0),
+  'Shred Memory': card('other', 1, 0, 2),
+  'Step Through': card('other', 2, 0, 0),
+  'Vedalken Aethermage': card('other', 3, 0, 0),
   // (the names below are only used in a line with Doomsday: DOOMSDAY_LINE_CARDS)
   Doomsday: card('sorcery', 0, 0, 3),
   'Thought Scour': card('instant', 0, 1, 0),
@@ -75,6 +85,25 @@ export const DOOMSDAY_LINE_CARDS: LineCardName[] = [
   'Thought Scour',
   'Energybending',
   'Lotus Petal',
+];
+
+/** Discarded to find a card of their own mana value (2). */
+export const TRANSMUTE_TUTORS: LineCardName[] = [
+  'Muddle the Mixture',
+  'Shred Memory',
+];
+/** Discarded to find a Wizard. */
+export const WIZARDCYCLING_TUTORS: LineCardName[] = [
+  'Step Through',
+  'Vedalken Aethermage',
+];
+/** Tutors a line uses from hand; another tutor finds the card itself instead. */
+export const TUTORS_ONLY_FROM_HAND: LineCardName[] = [
+  'Solve the Equation',
+  'Beseech the Mirror',
+  'Wishclaw Talisman',
+  ...TRANSMUTE_TUTORS,
+  ...WIZARDCYCLING_TUTORS,
 ];
 
 /** A place in a Doomsday pile: the card there, or null while the line hasn't chosen it. */
@@ -153,6 +182,7 @@ export interface LineChoice {
 export interface LineMove {
   kind:
     | 'cast'
+    | 'discard to find' // transmute, wizardcycling
     | 'tap Gale'
     | 'tap Gale with a land'
     | 'tap that land for {C}'

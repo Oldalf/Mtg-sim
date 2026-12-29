@@ -8,6 +8,7 @@ import {
 import { Rng } from '../../../../engine/util/rng';
 import { GALE } from '../../shared/cards';
 import { GALE_CONFIG } from '../../shared/config';
+import { winningLineCandidates } from '../../shared/line-player';
 import { GaleHauntedUndyingGame } from '../game';
 
 const LINE_LIBRARY = [
@@ -107,6 +108,7 @@ export function runHauntedUndyingTests(): boolean {
     ),
     true,
   );
+  runTutorLineTests(check);
   runPlayTests(check);
   runScholarLoopTests(check);
   runMillAndFlashTests(check);
@@ -115,6 +117,36 @@ export function runHauntedUndyingTests(): boolean {
 }
 
 type Check = (label: string, got: unknown, expect: unknown) => void;
+
+/** The tutors of this list in a searched line: found with just enough mana, not with one less, and played to the win. */
+function runTutorLineTests(check: Check): void {
+  const winsByLine = (hand: string[], landCount: number): boolean => {
+    const game = board(hand, new Array(landCount).fill('Underground Sea'));
+    const [line] = winningLineCandidates(game, true);
+    if (!line) return false;
+    line.action();
+    // (the line leaves the last two spells to the engine's own candidate)
+    return playTurn(game);
+  };
+  const oracle = "Thassa's Oracle";
+  const consultation = 'Demonic Consultation';
+  const tutorHands: [string[], number][] = [
+    [[oracle, 'Solve the Equation'], 6],
+    [[oracle, 'Beseech the Mirror'], 7],
+    [[oracle, 'Wishclaw Talisman'], 6],
+    [[oracle, 'Mystical Tutor', 'Brainstorm'], 5],
+    [[consultation, 'Muddle the Mixture'], 6],
+    [[consultation, 'Shred Memory'], 6],
+    [[consultation, 'Step Through'], 5],
+    [[consultation, 'Vedalken Aethermage'], 6],
+  ];
+  for (const [hand, mana] of tutorHands)
+    check(
+      `a line with ${hand.join(' + ')} wins for ${mana} mana, not ${mana - 1}`,
+      [winsByLine(hand, mana), winsByLine(hand, mana - 1)],
+      [true, false],
+    );
+}
 
 /** The deck's own plays: other ways to pay for the win, and what it keeps, finds and refuses. */
 function runPlayTests(check: Check): void {
@@ -438,6 +470,15 @@ function runGriselbrandTests(check: Check): void {
       ),
     ),
     true,
+  );
+  const tappingOracle = board([], ['Island']);
+  const paysTax = () => tappingOracle.wantsToPayOpponentsTax(1);
+  const paysBefore = paysTax();
+  tappingOracle.exilerPaidForByTappingOracle = C.get('Tainted Pact');
+  check(
+    'no tax is paid while Oracle is cast to pay for the exiler',
+    [paysBefore, paysTax()],
+    [true, false],
   );
   const aethermage = board(
     ['Vedalken Aethermage', 'Demonic Consultation'],
