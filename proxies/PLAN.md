@@ -122,7 +122,7 @@ The ordinary Magic back is not printed: a real card sits behind the slip in the 
 ## Printing
 
 A4, 3 x 3, cards of 63 x 88 mm at 100%. Every card has 1 mm bleed and thin cut marks in the margin, so a slightly
-crooked cut doesn't show the neighbour. The sheet is 195 x 270 mm, which leaves over 7 mm of margin for the printer.
+crooked cut doesn't show the neighbour. The pictures in `output/cards/` include the bleed, so they are 65 x 90 mm. The sheet is 195 x 270 mm, which leaves over 7 mm of margin for the printer.
 
 Order: alphabetical. The two sides of a card always lie next to each other in one row, front to the left, so they can be cut
 out together. If a front would land in the last column, the next one-sided card moves ahead of it; if there is none left, the
