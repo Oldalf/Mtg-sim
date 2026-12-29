@@ -34,10 +34,15 @@ import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { Router } from '@angular/router';
-import type { DeckSummary, RunRequest } from '../../../../../api-types';
+import type {
+  DeckSummary,
+  PowerMode,
+  RunRequest,
+} from '../../../../../api-types';
 import { ApiService } from '../../core/api';
 import { CurrentRunService } from '../../core/current-run';
 import { HelpIcon } from '../../shared/help-icon/help-icon';
+import { PowerModePicker } from '../../shared/power-mode-picker/power-mode-picker';
 import { RunProgress } from '../../shared/run-progress/run-progress';
 import { goldfishSettingHelp } from '../../shared/setting-help/setting-help';
 import type { RunState } from '../../../../../api-types';
@@ -84,7 +89,7 @@ interface SimulateFormModel {
   /** --cut: the cards to cut and the basic land that replaces them. */
   cutCards: string[];
   replacement: string;
-  powerSave: boolean;
+  powerMode: PowerMode;
 }
 
 /** What the server accepts (app/server/run-requests.ts checks the same). */
@@ -153,6 +158,7 @@ const SIMULATE_FORM_RULES = schema<SimulateFormModel>((path) => {
     MatProgressBar,
     MatSelect,
     RankResult,
+    PowerModePicker,
     RunProgress,
   ],
   templateUrl: './simulate.html',
@@ -182,7 +188,7 @@ export class Simulate {
     diag: false,
     cutCards: [],
     replacement: '',
-    powerSave: false,
+    powerMode: 'regular',
   });
 
   /** `[formRoot]` in the template runs the submission action when the form is sent and valid. */
@@ -373,7 +379,7 @@ export class Simulate {
       games: model.games,
       ...(isDefaultTurns ? {} : { turns: model.turns }),
       settings,
-      powerSave: model.powerSave,
+      powerMode: model.powerMode,
     };
     if (model.mode === 'cut')
       return {

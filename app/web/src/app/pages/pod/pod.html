@@ -167,9 +167,7 @@
   </div>
 
   <div class="row">
-    <mat-checkbox [formField]="podForm.powerSave">
-      Power save (slower, keeps the machine usable)
-    </mat-checkbox>
+    <app-power-mode-picker [formField]="podForm.powerMode" />
   </div>
 
   <div class="row">

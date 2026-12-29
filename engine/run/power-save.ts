@@ -1,6 +1,6 @@
 /**
  * Power-save mode: a run in the background that leaves the machine usable. The command line's --eco (cli/eco.ts) and
- * the app's powerSave runs use the same numbers.
+ * the app's eco runs use the same numbers.
  */
 import * as os from 'os';
 import { cpuCores } from './runner';

@@ -1,13 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
-import type { RegressReport } from '../../../../../api-types';
+import type { PowerMode, RegressReport } from '../../../../../api-types';
 import { ApiService } from '../../core/api';
 import { CurrentRunService } from '../../core/current-run';
 import { describeHttpError, ErrorMessages } from '../../core/show-http-errors';
+import { PowerModePicker } from '../../shared/power-mode-picker/power-mode-picker';
 import { RunProgress } from '../../shared/run-progress/run-progress';
 import { ConfirmSave } from '../deck-edit/confirm-save';
 import { regressFindings } from './regress-findings';
@@ -18,7 +18,7 @@ import { regressFindings } from './regress-findings';
  */
 @Component({
   selector: 'app-regress-panel',
-  imports: [DecimalPipe, MatButton, MatCheckbox, RunProgress],
+  imports: [DecimalPipe, MatButton, PowerModePicker, RunProgress],
   template: `
     <h2>Regress check</h2>
     <p class="note">
@@ -35,12 +35,7 @@ import { regressFindings } from './regress-findings';
       >
         Check
       </button>
-      <mat-checkbox
-        [checked]="powerSave()"
-        (change)="powerSave.set($event.checked)"
-      >
-        Power save
-      </mat-checkbox>
+      <app-power-mode-picker [(value)]="powerMode" />
     </div>
     @if (regressRun(); as run) {
       <app-run-progress [run]="run" (stop)="currentRun.stop()" />
@@ -101,7 +96,7 @@ export class RegressPanel {
   private readonly errorMessages = inject(ErrorMessages);
   protected readonly currentRun = inject(CurrentRunService);
 
-  protected readonly powerSave = signal(true);
+  protected readonly powerMode = signal<PowerMode>('eco');
   protected readonly recordedFile = signal<string | undefined>(undefined);
 
   /** The server's run when it is (or was) a regress check of this deck. */
@@ -129,7 +124,7 @@ export class RegressPanel {
     await this.currentRun.start({
       mode: 'regress',
       deck: this.deck(),
-      powerSave: this.powerSave(),
+      powerMode: this.powerMode(),
     });
   }
 

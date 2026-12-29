@@ -76,7 +76,7 @@ describe('Analysis page', () => {
       logFile: 'game1.txt',
       list: 'decklist.txt',
       aiRuns: 200,
-      powerSave: false,
+      powerMode: 'regular',
     };
     expect(fakeApi.startedRuns).toEqual([expected]);
   });

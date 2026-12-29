@@ -11,6 +11,7 @@ import type {
   CutRunRequest,
   GoldfishRunRequest,
   PodRunRequest,
+  PowerMode,
   RegressRunRequest,
   RunRequest,
 } from '../api-types';
@@ -20,6 +21,7 @@ import { resolveRealLogFile } from './logs-routes';
 const MAX_GAMES = 50_000;
 const MAX_TURNS = 50;
 const MAX_AI_RUNS = 2000;
+const POWER_MODES: PowerMode[] = ['regular', 'eco', 'super-eco'];
 const MIN_POD_SEATS = 3;
 const MAX_POD_SEATS = 6;
 
@@ -53,6 +55,12 @@ function checkWholeNumber(
 function checkBoolean(value: unknown, name: string): boolean {
   if (typeof value !== 'boolean') refuse(`${name} must be true or false`);
   return value;
+}
+
+function checkPowerMode(value: unknown): PowerMode {
+  const powerMode = POWER_MODES.find((mode) => mode === value);
+  if (!powerMode) refuse(`powerMode must be one of ${POWER_MODES.join(', ')}`);
+  return powerMode;
 }
 
 function checkOptionalText(value: unknown, name: string): string | undefined {
@@ -131,7 +139,7 @@ function checkGoldfishRequest(
     turns: checkOptionalTurns(body.turns),
     settings: checkSettings(body.settings, [deck]),
     diag,
-    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+    powerMode: checkPowerMode(body.powerMode),
   };
 }
 
@@ -144,7 +152,7 @@ function checkOneListFields(body: Record<string, unknown>) {
     games: checkWholeNumber(body.games, 'games', 1, MAX_GAMES),
     turns: checkOptionalTurns(body.turns),
     settings: checkSettings(body.settings, [deck]),
-    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+    powerMode: checkPowerMode(body.powerMode),
   };
 }
 
@@ -194,7 +202,7 @@ function checkAnalyzeRequest(body: Record<string, unknown>): AnalyzeRunRequest {
     logFile: body.logFile,
     list: checkList(deck, body.list),
     aiRuns: checkWholeNumber(body.aiRuns, 'aiRuns', 1, MAX_AI_RUNS),
-    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+    powerMode: checkPowerMode(body.powerMode),
   };
 }
 
@@ -222,7 +230,7 @@ function checkPodRequest(body: Record<string, unknown>): PodRunRequest {
     threat: checkOptionalText(body.threat, 'threat'),
     policy: checkOptionalText(body.policy, 'policy'),
     rank: body.rank === undefined ? undefined : checkBoolean(body.rank, 'rank'),
-    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+    powerMode: checkPowerMode(body.powerMode),
   };
 }
 
@@ -233,7 +241,7 @@ function checkRegressRequest(body: Record<string, unknown>): RegressRunRequest {
   return {
     mode: 'regress',
     deck: deck.name,
-    powerSave: checkBoolean(body.powerSave, 'powerSave'),
+    powerMode: checkPowerMode(body.powerMode),
   };
 }
 

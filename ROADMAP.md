@@ -17,7 +17,7 @@ What is left, from the roadmap and from step 13, is in `PLAN.md`: Pontus's own c
 **Three power modes: regular, eco, super eco** (Pontus, 2026-12-27). His grid fee follows the hour with the highest use, so what counts is low, even power, not the total energy: a run that takes longer at a lower load is better.
 
 - Done 2026-12-28: `--super-eco` on `sim`, `pod` and `verify` (one worker, one check at a time; same results, slower).
-- Left: the third choice in the app (`powerSave` is on or off today).
+- Done 2026-12-29: the app has the three modes as well (Simulate, Pod and the regress check).
 - Tested 2026-12-27: Windows' efficiency mode on the process does nothing on this machine (same speed with and without). The processor's energy counters can't be read here.
 
 ## Ideas not decided (Pontus picks)

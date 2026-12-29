@@ -28,6 +28,20 @@ export async function chooseOption(
   await fixture.whenStable();
 }
 
+/** Clicks this choice of the page's power mode picker (Regular, Eco or Super eco). */
+export async function choosePowerMode(
+  fixture: ComponentFixture<unknown>,
+  choiceLabel: string,
+): Promise<void> {
+  const page = fixture.nativeElement as HTMLElement;
+  const choice = [
+    ...page.querySelectorAll<HTMLElement>('app-power-mode-picker button'),
+  ].find((button) => button.textContent?.trim() === choiceLabel);
+  if (!choice) throw new Error(`no power mode ${choiceLabel}`);
+  choice.click();
+  await fixture.whenStable();
+}
+
 /** Sends the form as the Run button would (a disabled button cannot be clicked, so this sends it anyway). */
 export async function submitForm(
   fixture: ComponentFixture<unknown>,

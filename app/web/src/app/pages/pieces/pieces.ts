@@ -41,7 +41,7 @@ const SAMPLE_RUN: RunState = {
     games: 2000,
     settings: {},
     diag: false,
-    powerSave: false,
+    powerMode: 'regular',
   },
   status: 'running',
   gamesPlayed: 1240,
