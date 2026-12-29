@@ -1,3 +1,6 @@
+> ARCHIVED 2026-12-29: not registered in decks/index.ts. Pontus plays gale-haunted-undying; this deck is no longer run and
+> its numbers go out of date. The code and lists are kept; add the deck back to decks/index.ts to run it again.
+
 # Gale Doomsday / mill (gale-doomsday-mill, pod-only)
 
 Primer: primer.md. Base: ../shared/game.ts (Oracle + Consultation/Pact, Lab Maniac, Gale's recasts).
