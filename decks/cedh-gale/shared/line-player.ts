@@ -13,7 +13,11 @@ import {
   emptyPool,
   Permanent,
 } from '../../../engine/game/game-types';
-import { isCastingOnlyFromHand } from '../../../engine/game/stax-effects';
+import {
+  areSpellsWithoutManaCountered,
+  isCastingOnlyFromHand,
+  isDearerThanOurLandsAllow,
+} from '../../../engine/game/stax-effects';
 import { playLandCard } from '../../../engine/game/land-play';
 import {
   COMBO_SCORE,
@@ -74,6 +78,19 @@ const lineCardsAmong = (
     .map((card) => card.name)
     .filter(isLineCard)
     .filter((name) => isDoomsdayLine || !isDoomsdayLineCard(name));
+
+/** Without the cards an opponent's Lavinia keeps us from casting now, and the free ones she or a Vexing Bauble
+ *  counters. (Creatures stay: a line may reanimate them.) */
+function cardsStaxAllows(game: CedhGaleGame, cards: CardDef[]): CardDef[] {
+  if (!game.mayFaceStax) return cards;
+  const areFreeSpellsCountered = areSpellsWithoutManaCountered(game);
+  return cards.filter(
+    (card) =>
+      card.isCreature ||
+      (!isDearerThanOurLandsAllow(game, card) &&
+        !(areFreeSpellsCountered && card.manaValue === 0)),
+  );
+}
 
 /** The most of something we can pay for. */
 function mostPayable(
@@ -179,12 +196,15 @@ function lineStateOf(
   return {
     mana: keeping(tapOutlets, () => manaAvailable(game)),
     life: game.myLife,
-    hand: lineCardsAmong(game.hand, isDoomsdayLine),
-    graveyard: lineCardsAmong(game.graveyard, isDoomsdayLine),
+    hand: lineCardsAmong(cardsStaxAllows(game, game.hand), isDoomsdayLine),
+    graveyard: lineCardsAmong(
+      cardsStaxAllows(game, game.graveyard),
+      isDoomsdayLine,
+    ),
     // (an opponent's Opposition Agent takes what we find: no tutor helps)
     library: game.isSearchTakenByOpponent()
       ? []
-      : lineCardsAmong(game.library, isDoomsdayLine),
+      : lineCardsAmong(cardsStaxAllows(game, game.library), isDoomsdayLine),
     command: commandersWithoutTax(game),
     creatures: game.creatures().map((creature) => lineCreature(game, creature)),
     isHauntedOneOut: game.isOnBattlefield(HAUNTED_ONE),
@@ -227,6 +247,7 @@ const canCastDoomsday = (game: CedhGaleGame): boolean =>
 
 /** A line without Doomsday first: it costs half our life, and all of the library when the win is stopped. */
 function winningLine(game: CedhGaleGame, main2: boolean): LineMove[] | null {
+  if (!game.canCastSpells()) return null; // (an opponent's Silence)
   const mostPositions = game.config.line_search_positions as number;
   const line = rememberedSearch(lineStateOf(game, main2), mostPositions);
   return line || !canCastDoomsday(game)

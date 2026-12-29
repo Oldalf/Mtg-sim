@@ -41,6 +41,17 @@ function coloursAmong(permanents: Permanent[]): Set<string> {
   return colours;
 }
 
+/** "Add one mana of any color that a land an opponent controls could produce": of our colours among those, {C} when
+ *  they are all colours we don't play, nothing when the opponents' lands make no colour. */
+function kindOfOpponentsLands(game: GameCore): string | null {
+  const colours = game.coloursOfOpponentsLands();
+  if (!colours) return 'A';
+  if (!colours.size) return null;
+  if (game.colors.every((colour) => colours.has(colour))) return 'A';
+  const ofOurs = game.colors.filter((colour) => colours.has(colour));
+  return oneManaOfColours(new Set(ofOurs)) ?? 'C';
+}
+
 const grantsAnyColour = { kind: 'A' };
 
 /** A card of ours that left the battlefield as it entered (Mox Diamond without a land to discard). */
@@ -51,6 +62,10 @@ function putIntoGraveyardInstead(game: GameCore, permanent: Permanent): void {
 
 export const MANA_SOURCES: CardRules[] = [
   // ---------------------------------------------------------------- lands
+  {
+    names: ['Exotic Orchard', 'Fellwar Stone'],
+    manaSourceKind: kindOfOpponentsLands,
+  },
   {
     names: ['Ancient Tomb'],
     damageWhenTappedForMana: 2,

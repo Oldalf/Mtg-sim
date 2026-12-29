@@ -51,6 +51,7 @@ interface PodSettings {
   fireChance: number; // chance a deck uses its last instant removal on its own turn
   counterAtWeight: number; // a spell this important may be countered when cast
   counterAnyWeight: number; // a spell this important is always countered if possible
+  silenceLeaderAt: number; // Silence in the upkeep of a player with this many times the next player's threat
   threatMode: string; // who attacks aim at: leader | spread | weakest | damage
 }
 
@@ -176,6 +177,7 @@ export class PodTable {
       fireChance: (set.fire_chance as number) ?? 0,
       counterAtWeight: (set.counter_at as number) ?? 60,
       counterAnyWeight: (set.counter_any as number) ?? 85,
+      silenceLeaderAt: (set.silence_leader_at as number) ?? 1.5,
       threatMode: spec.threat ?? 'leader',
     };
     this.random = new Rng(seed * 31 + 5);
@@ -662,10 +664,7 @@ export class PodTable {
     this.creaturesThatBlocked = new Set();
     this.endGoadsBy(player);
     this.endEffectsUntilNextTurnOf(player);
-    for (let other = 0; other < this.playerCount; other++)
-      this.threats[other] = this.isAlive[other]
-        ? this.games[other].threat()
-        : 0;
+    this.refreshThreats();
     for (const other of this.games) other.podShielded.clear();
     const policy = this.policyOf(player);
     if (this.isRealCombat)
@@ -674,5 +673,12 @@ export class PodTable {
         (policy === 'mixed' && this.round < this.settings.protectUntilRound)
           ? 'protected'
           : 'any';
+  }
+
+  refreshThreats(): void {
+    for (let player = 0; player < this.playerCount; player++)
+      this.threats[player] = this.isAlive[player]
+        ? this.games[player].threat()
+        : 0;
   }
 }

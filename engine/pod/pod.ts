@@ -34,6 +34,7 @@ import {
   playsInOpponentsEndStep,
   winOnOpponentsTurn,
 } from '../game/instant-speed';
+import { silenceTheLeaderInUpkeep } from './pod-line-stoppers';
 import { PodTable } from './pod-table';
 import { PodGame, PodJob, PodJobResult, PodSpec } from '../../shared/pod-types';
 import { Deck, resolveList } from '../run/runner';
@@ -104,7 +105,7 @@ export function playRounds(table: PodTable, spec: PodSpec): PodGame {
 }
 
 /** One player's turn. Returns the finished game if the turn ended it. */
-function playTurn(table: PodTable, player: number): PodGame | null {
+export function playTurn(table: PodTable, player: number): PodGame | null {
   const game = table.games[player];
   const round = table.round;
   if (game.library.length === 0 && !table.decks[player].ownsDecking) {
@@ -123,6 +124,9 @@ function playTurn(table: PodTable, player: number): PodGame | null {
         otherGame.startOfOtherPlayersTurn();
         otherGame.opponentUpkeep(table.opponentsOf[other].indexOf(player));
       }
+    // (before prepareTurn: runOffTurn between it and takeTurn would mill a card from each opponent)
+    table.refreshThreats();
+    silenceTheLeaderInUpkeep(table, player);
   });
   table.prepareTurn(player);
   table.winnerOnAnotherTurn = null;
@@ -192,8 +196,12 @@ function playTurn(table: PodTable, player: number): PodGame | null {
   // this turn's cleanup ends the until-end-of-turn effects on the others' permanents too
   for (const [other, otherGame] of table.games.entries())
     if (other !== player) otherGame.endUntilEndOfTurnEffects();
-  for (const otherGame of table.games)
-    otherGame.sorceriesHaveFlashThisTurn = false; // ("this turn", also when cast in the turn that ends now)
+  for (const otherGame of table.games) {
+    // ("this turn", also when cast in the turn that ends now)
+    otherGame.sorceriesHaveFlashThisTurn = false;
+    otherGame.turnWeCantCastSpells = -1;
+    otherGame.turnWeCantCastNoncreatureSpells = -1;
+  }
   return null;
 }
 

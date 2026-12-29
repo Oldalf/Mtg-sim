@@ -172,6 +172,13 @@ export abstract class Game<S = unknown> extends GameCore<S> {
     if (!this.isPodGame()) return super.isOurTurn();
     return this.arena!.isTurnOf(this);
   }
+  /** In a pod: the spells the player whose turn it is has cast this turn. */
+  spellsCastInThisTurn(): number {
+    return this.isPodGame() ? this.arena!.spellsCastInThisTurn() : 0;
+  }
+  override coloursOfOpponentsLands(): Set<string> | null {
+    return this.isPodGame() ? this.arena!.coloursOfOpponentsLands(this) : null;
+  }
   override podBecomeMonarch(): void {
     if (this.inArena()) this.arena!.becomeMonarch(this);
   }

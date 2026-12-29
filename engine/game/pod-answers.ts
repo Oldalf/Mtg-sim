@@ -74,6 +74,10 @@ function boardCounterAnswer(ability: BoardCounter): Answer {
   return { kind: 'counter', instant: true, spells: ability.spells };
 }
 
+/** "If an opponent cast three or more spells this turn, you may pay {0}" (Mindbreak Trap). */
+const MINDBREAK_TRAP = 'Mindbreak Trap';
+const SPELLS_THAT_SET_THE_TRAP = 3;
+
 const CARDS_WITH_OTHER_COST = [
   FIERCE_GUARDIANSHIP,
   FORCE_OF_WILL,
@@ -82,6 +86,7 @@ const CARDS_WITH_OTHER_COST = [
   FORCE_OF_NEGATION,
   SNUFF_OUT,
   DEADLY_ROLLICK,
+  MINDBREAK_TRAP,
 ];
 
 /** What casting this answer costs now: its own cost, or its other cost (alternativeCostOfAnswer). */
@@ -110,6 +115,12 @@ function alternativeCostOfAnswer(
   const taxOnly = new Cost(game.mayFaceStax ? spellTaxOf(game, card) : 0);
   if (!game.isSpellAllowedByStax(card, taxOnly, true)) return null;
   if (FREE_WITH_OUR_COMMANDER.includes(card.name) && game.controlsCommander())
+    return taxOnly;
+  if (
+    card.name === MINDBREAK_TRAP &&
+    !game.isOurTurn() &&
+    game.spellsCastInThisTurn() >= SPELLS_THAT_SET_THE_TRAP
+  )
     return taxOnly;
   if (game.canPay(ownCost, true)) return null;
   if (

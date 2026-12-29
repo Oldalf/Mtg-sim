@@ -54,6 +54,7 @@ import {
   stopBestCreatureAttackingUs,
   weakenBestCreature,
 } from './pod-card-effects';
+import { coloursOfOpponentsLands } from './pod-land-colours';
 import { PodTable } from './pod-table';
 
 export function buildArena(table: PodTable): Arena {
@@ -152,6 +153,9 @@ export function buildArena(table: PodTable): Arena {
       permanentsOfOtherPlayers(table, game, affectsOtherPlayers),
     creaturesOfOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, (card) => card.isCreature),
+    coloursOfOpponentsLands: (game) => coloursOfOpponentsLands(table, game),
+    spellsCastInThisTurn: () =>
+      table.games[table.currentPlayer]?.spellNamesCastThisTurn().length ?? 0,
     staxPermanentsOfOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, isStaxPiece),
     opponentLibraries: (game) => {
