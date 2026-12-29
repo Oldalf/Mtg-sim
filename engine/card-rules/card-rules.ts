@@ -604,6 +604,8 @@ export interface CardRules {
    *  it were the colour they need (Agatha's Soul Cauldron): their coloured mana counts as generic
    *  (activated-abilities.ts manaCostNow). */
   letsCreatureAbilitiesSpendAnyColour?: boolean;
+  /** The damage tapping it for mana deals to us (Ancient Tomb: 2). A pain land's is in its LandInfo (pain). */
+  damageWhenTappedForMana?: number;
   /** What tapping it for mana does besides the mana, once a payment that tapped it is made (Gilded Goose sacrifices
    *  a Food, Pristine Talisman gains 1 life). engine/game/mana-payment.ts runs it. */
   onTappedForMana?(game: GameCore, permanent: Permanent): void;

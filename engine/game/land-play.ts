@@ -220,12 +220,16 @@ function landsWeCouldPlay(game: GameCore): CardDef[] {
       )
       .map((entry) => entry.card),
     ...game.hand.filter((card) => card.land !== null),
-  ];
+  ].filter((land) => !wouldFetchingKillUs(game, land));
   const mdfcLands = game.hand.filter((card) => card.mdfcLand);
   if (!lands.length && mdfcLands.length && game.landsOnBattlefield().length < 5)
     return mdfcLands;
   return lands;
 }
+
+/** A fetch land is cracked as it is played, for 1 life. */
+const wouldFetchingKillUs = (game: GameCore, land: CardDef): boolean =>
+  land.land?.special === 'fetch' && game.myLife <= 1;
 
 function landEntersTapped(game: GameCore, land: CardDef): boolean {
   return game.entersTapped(land) || landInfoOf(land).special === 'wilds';

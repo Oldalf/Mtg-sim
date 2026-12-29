@@ -53,9 +53,7 @@ export const MANA_SOURCES: CardRules[] = [
   // ---------------------------------------------------------------- lands
   {
     names: ['Ancient Tomb'],
-    onTappedForMana(game) {
-      game.loseLife(2);
-    },
+    damageWhenTappedForMana: 2,
   },
   {
     // {T}: Add {C}{C} (card-facts.ts); "When you play another land, sacrifice City of Traitors": tapped for its mana
@@ -104,9 +102,7 @@ export const MANA_SOURCES: CardRules[] = [
       'Talisman of Impulse',
       'Elves of Deep Shadow',
     ],
-    onTappedForMana(game) {
-      game.loseLife(1);
-    },
+    damageWhenTappedForMana: 1,
   },
   {
     names: ['Lotus Petal'],
