@@ -12,6 +12,8 @@ export interface CardSide {
   frontName: string;
   /** 1 is the front, 2 the back; null for a one-sided card */
   sideNumber: number | null;
+  /** What the other side is, such as "Land {T}: Add {U}."; null for a one-sided card */
+  otherSideHint: string | null;
   /** The name on the real card */
   realName: string;
   title: string;
@@ -56,6 +58,19 @@ function frameColorsOf(card: ScryfallCard, side: ScryfallSide) {
   );
 }
 
+/** The type of the other side with its mana cost, or for a land with the mana it makes. */
+function describeOtherSide(card: ScryfallCard, side: ScryfallSide) {
+  const otherSide = card.card_faces?.find((face) => face !== side);
+  if (!otherSide) return null;
+  const cardType = (otherSide.type_line ?? '')
+    .split(' — ')[0]
+    .replace('Legendary ', '');
+  const manaAbility = otherSide.oracle_text
+    ?.split('\n')
+    .find((line) => line.startsWith('{T}: Add'));
+  return `${cardType} ${otherSide.mana_cost || manaAbility || ''}`.trim();
+}
+
 export function buildCardSide(
   card: ScryfallCard,
   side: ScryfallSide,
@@ -68,6 +83,7 @@ export function buildCardSide(
   return {
     frontName: card.card_faces?.[0].name ?? card.name,
     sideNumber: card.card_faces ? card.card_faces.indexOf(side) + 1 : null,
+    otherSideHint: describeOtherSide(card, side),
     realName: side.name,
     title: override.name || side.name,
     subtitle: hasOwnTitle ? side.name : null,

@@ -114,7 +114,9 @@ A misspelled card name or field stops the run with a clear message.
 
 Each side has its own picture, ending with `_1` (front) or `_2` (back); no ending means the front, and the name of the back
 (`soporific_springs.png`) works too. In `overrides.json` each side goes under its own name. The frame colour comes from the
-mana symbols on the side itself, because the colour identity covers both sides. Both slips go in the sleeve, one on each
+mana symbols on the side itself, because the colour identity covers both sides. As on real cards, the title bar starts with
+one black triangle on the front and two white ones on the back, and a tag below
+the text box says what the other side is. Both slips go in the sleeve, one on each
 side of the real card.
 
 The ordinary Magic back is not printed: a real card sits behind the slip in the sleeve.

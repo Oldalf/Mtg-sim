@@ -92,7 +92,13 @@ async function buildSideOfPicture(
 async function collectAssets(sides: CardSide[]): Promise<CardAssets> {
   const fontFolder = path.join(PROXIES_FOLDER, 'fonts');
   const allText = sides
-    .map((side) => side.manaCost + side.rulesText + side.flavorText)
+    .map(
+      (side) =>
+        side.manaCost +
+        side.rulesText +
+        side.flavorText +
+        (side.otherSideHint ?? ''),
+    )
     .join('');
   const symbols = new Map<string, string>();
   for (const symbol of new Set(allText.match(/\{[^}]+\}/g) ?? []))

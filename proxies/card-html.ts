@@ -68,9 +68,24 @@ const CROWN_SHAPE = `M31.5 2.3 Q28.6 2.35 26.1 3.6 L25.7 3 Q19 4.7 16.8 4.55 Q13
   Q43 10.6 55 11.4 H58.7 L58.9 10.3 Q59.1 9.2 60.85 9 L60.9 8.1 Q60.9 5.6 59.1 3.2 Q57 4.5 53 4.4 Q52.7 3.8 51.4 2.9
   Q49.2 4.3 46.2 4.55 Q44 4.7 37.3 3 L36.9 3.6 Q34.4 2.35 31.5 2.3 Z`;
 const TITLE_BAR_SHAPE = 'M5 4.9 H58 Q59.5 7.45 58 10 H5 Q3.5 7.45 5 4.9 Z';
+/** The drop at the left end of the title bar of a two-sided card, with its point to the left */
+const SIDE_ICON_SHAPE =
+  'M3 7.45 Q5.2 4.2 7.7 4.2 A3.25 3.25 0 0 1 7.7 10.7 Q5.2 10.7 3 7.45 Z';
 /** How far the type bar moves down on a card without a text box: to where the box would end */
 const TYPE_BAR_SHIFT_MM = 26.6;
 const OUTLINE_COLOR = 'rgb(12 11 16 / 0.45)';
+
+/** Shows which side this is, as on real cards: one black triangle on the front, two white ones on the back. */
+function drawSideIcon(sideNumber: number | null, bar: string, edge: string) {
+  if (!sideNumber) return '';
+  const isFront = sideNumber === 1;
+  const triangles = isFront
+    ? '<path d="M7.4 5.75 L9.2 8.85 H5.6 Z" fill="#000"/>'
+    : '<path d="M6.3 6.2 L7.75 8.7 H4.85 Z M7.15 6.2 H10.05 L8.6 8.7 Z" fill="#fff"/>';
+  return `<path d="${SIDE_ICON_SHAPE}" fill="${isFront ? '#d5dbe6' : bar}" stroke="${edge}" stroke-width="0.9"/>
+    <path d="${SIDE_ICON_SHAPE}" fill="none" stroke="#fff" stroke-width="0.25"/>
+    ${triangles}`;
+}
 
 /** The lines and bars of the frame. Two colours merge in the middle, from left to right. */
 function drawFrame(side: CardSide, cardIndex: number) {
@@ -122,6 +137,7 @@ function drawFrame(side: CardSide, cardIndex: number) {
     ${subtitleBar}
     ${crown}
     ${drawShiny(TITLE_BAR_SHAPE, bar, isLegendary ? OUTLINE_COLOR : edge)}
+    ${drawSideIcon(side.sideNumber, bar, edge)}
     ${textBox}
     <path d="M4.6 51 H58.4 Q59.9 53.8 58.4 56.6 H4.6 Q3.1 53.8 4.6 51 Z"
       transform="translate(0 ${side.showTextBox ? 0 : TYPE_BAR_SHIFT_MM})"
@@ -137,7 +153,7 @@ function drawCard(side: CardSide, cardIndex: number, assets: CardAssets) {
       : side.showReminderText
         ? 'always'
         : 'never';
-  return `<section class="card${side.showTextBox ? '' : ' without-text'}" data-name="${escapeHtml(side.title)}" data-reminder-text="${reminderText}">
+  return `<section class="card${side.showTextBox ? '' : ' without-text'}${side.sideNumber ? ' two-sided' : ''}" data-name="${escapeHtml(side.title)}" data-reminder-text="${reminderText}">
   <div class="art"><img src="${pathToFileURL(side.artFile)}"
     style="object-position:${escapeHtml(side.artPosition)};transform-origin:${escapeHtml(side.artPosition)};transform:scale(${side.artZoom})"></div>
   <div class="shade"></div>
@@ -151,6 +167,7 @@ function drawCard(side: CardSide, cardIndex: number, assets: CardAssets) {
       ${side.showTextBox ? drawParagraphs(side.flavorText, assets, 'flavor') : ''}
     </div>
     ${side.powerToughness ? `<div class="power">${escapeHtml(side.powerToughness)}</div>` : ''}
+    ${side.otherSideHint ? `<div class="other-side" style="border-color:${FRAME_COLORS[side.frameColors[0]].edge}">${drawSymbols(escapeHtml(side.otherSideHint), assets)}</div>` : ''}
     <div class="note">Custom proxy, not for sale</div>
   </div>
 </section>`;
@@ -208,6 +225,7 @@ body { background: #fff; -webkit-print-color-adjust: exact; }
 .frame { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0.3mm 0.4mm rgb(0 0 0 / 0.6)); }
 .title, .type, .subtitle, .power { font-family: 'Card title'; white-space: nowrap; font-variant-numeric: lining-nums; text-shadow: 0 0.2mm 0.3mm #000; }
 .title { left: 5.6mm; right: 5mm; top: 4.9mm; height: 5.1mm; font-size: 3.75mm; display: flex; align-items: center; gap: 1mm; }
+.two-sided .title { left: 12mm; }
 .type { left: 5.4mm; right: 5.4mm; top: 51mm; height: 5.6mm; font-size: 3.05mm; display: flex; align-items: center; }
 .without-text .type { top: ${51 + TYPE_BAR_SHIFT_MM}mm; }
 .without-text .shade { background: linear-gradient(transparent 80%, rgb(0 0 0 / 0.5)); }
@@ -226,6 +244,9 @@ body { background: #fff; -webkit-print-color-adjust: exact; }
 .text .symbol { height: 0.82em; width: 0.82em; margin: 0 0.05em; vertical-align: -0.08em; }
 .power { left: 50mm; width: 8.8mm; top: 80.2mm; height: 4.8mm; line-height: 4.7mm; font-size: 3.4mm; text-align: center; }
 .note { left: 5mm; top: 84mm; font: 1.5mm 'Card rules'; opacity: 0.75; }
+.two-sided .note { left: 34mm; }
+.other-side { left: 4.7mm; top: 83.7mm; padding: 0 1mm; border: 0.25mm solid; border-radius: 0.6mm; background: #0c0b10; font: 1.9mm/2.5mm 'Card title'; white-space: nowrap; }
+.other-side .symbol { width: 1.75mm; height: 1.75mm; margin: 0 0.1mm; vertical-align: -0.25mm; }
 `;
 
 function fontFace(family: string, style: string, file: string) {

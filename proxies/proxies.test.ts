@@ -77,6 +77,13 @@ const TESTS: Record<string, () => void> = {
     );
     assert.deepEqual(colors, [['blue'], ['black']]);
   },
+  'each side of a two-sided card says what the other side is': () => {
+    const hints = sidesOf(PATHWAY).map(
+      (side) => buildCardSide(PATHWAY, side, {}, 'art.png').otherSideHint,
+    );
+    assert.deepEqual(hints, ['Land {T}: Add {B}.', 'Land {T}: Add {U}.']);
+    assert.equal(buildCardSide(GALE, GALE, {}, 'art.png').otherSideHint, null);
+  },
   'an override name keeps the real name below it': () => {
     const side = buildCardSide(
       GALE,
