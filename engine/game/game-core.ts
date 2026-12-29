@@ -258,6 +258,7 @@ import {
   removePlayableExileEntry,
   resolveStolenRemoval,
 } from './playable-exile';
+import { costWithCavernOfSouls } from './spell-only-mana';
 import { exileFromGoldfishLibraryUntilNonland } from './goldfish-opponent-libraries';
 
 /** What a payment changes, to try one and undo it: the pool, which permanents are tapped, how many payments the log has
@@ -771,7 +772,10 @@ export abstract class GameCore<S = unknown> {
     const convoked = withConvoke
       ? Math.min(generic, this.convokersFor(card).length)
       : 0;
-    return cost.withGeneric(generic - convoked);
+    const costToPay = cost.withGeneric(generic - convoked);
+    return card.isCreature
+      ? costWithCavernOfSouls(this, card, costToPay)
+      : costToPay;
   }
 
   /** Convoke (rule 702.51): the creatures that could pay {1} each of this spell's cost now. A creature that can tap

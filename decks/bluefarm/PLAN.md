@@ -147,7 +147,7 @@ Intuition was cast only with Breach in hand or out. Now it is a move of the line
 
 - Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation (cast only to return Breach in a winning line: win-line.ts), Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
 - Gleaming Splendor and Faerie Mastermind as a win line (Pontus 2026-12-21 and 2026-12-22): loop their activations only when the loop draws every opponent out. Smothering Tithe and Splendor alone can't (about 3 free activations a turn, about 40 needed per library), so today they are only activated with mana left in an opponent's end step.
-- By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel, Cavern of Souls' uncounterable creature.
+- By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel.
 
 ## Open
 

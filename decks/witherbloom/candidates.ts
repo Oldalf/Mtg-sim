@@ -2,12 +2,18 @@
 import {
   CHORD_OF_CALLING,
   CORPSE_DANCE,
+  CROP_ROTATION,
   ENTOMB,
   FINALE_OF_DEVASTATION,
+  GAEAS_CRADLE,
   GREEN_SUNS_ZENITH,
   HOLD,
+  LAST_MARCH_OF_THE_ENTS,
   NATURES_RHYTHM,
+  OPPOSITION_AGENT,
   RAZAKETH,
+  STINGING_STUDY,
+  WITHERBLOOM,
 } from './cards';
 import type { WitherbloomGame } from './game';
 import {
@@ -16,7 +22,12 @@ import {
   missingLoopPieces,
   winningLine,
 } from './loops';
-import { Cost, CardDef, coloursOf } from '../../engine/cards/cards';
+import {
+  Cost,
+  CardDef,
+  coloursOf,
+  get as getCard,
+} from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
 import { RITUALS } from '../../engine/cards/card-facts';
 
@@ -60,6 +71,17 @@ const ENTOMB_SCORE = 64;
 /** Noxious Revival puts a lost loop piece on top of the library (drawn next turn). */
 const NOXIOUS_REVIVAL = 'Noxious Revival';
 const NOXIOUS_REVIVAL_SCORE = 62;
+/** Crop Rotation finds Gaea's Cradle once this many creatures are out. */
+const CREATURES_FOR_CRADLE = 3;
+const CROP_ROTATION_SCORE = 74;
+/** Stinging Study draws a card and costs a life for each mana value of our commander (8). */
+const STINGING_STUDY_SCORE = 75;
+const LIFE_KEPT_AFTER_STINGING_STUDY = 10;
+/** With more cards than this in hand, much of what it draws would be discarded at the end of the turn. */
+const MOST_CARDS_FOR_STINGING_STUDY = 5;
+/** Last March of the Ents draws for our greatest toughness, then puts the creatures in hand onto the battlefield. */
+const LAST_MARCH_SCORE = 78;
+const LEAST_CARDS_FROM_LAST_MARCH = 3;
 
 export function buildCandidates(
   game: WitherbloomGame,
@@ -97,11 +119,12 @@ export function buildCandidates(
 }
 
 /** A held card cast in a pod only (a goldfish game has no one it stops and no library to take from): Dauthi
- *  Voidwalker always (it exiles the opponents' graveyards), Praetor's Grasp when it finds a card to take, Collector
- *  Ouphe when no mana source of ours is an artifact (it would stop ours too). */
+ *  Voidwalker and Opposition Agent always (they stop the opponents' graveyards and searches), Praetor's Grasp when it
+ *  finds a card to take, Collector Ouphe when no mana source of ours is an artifact (it would stop ours too). */
 function isCastOnlyInAPod(game: WitherbloomGame, card: CardDef): boolean {
   if (!game.isPodGame()) return false;
-  if (card.name === DAUTHI_VOIDWALKER) return true;
+  if (card.name === DAUTHI_VOIDWALKER || card.name === OPPOSITION_AGENT)
+    return true;
   if (card.name === PRAETORS_GRASP)
     return game.cardToTakeFromOpponentsLibrary() !== null;
   return (
@@ -153,6 +176,27 @@ function addHandCardCandidate(
     if (lostLoopPiece(game)) add(NOXIOUS_REVIVAL_SCORE, cost, true, cast);
     return;
   }
+  if (card.name === CROP_ROTATION) {
+    const isCradleWorthIt =
+      game.creatures().length >= CREATURES_FOR_CRADLE &&
+      isInLibrary(game, GAEAS_CRADLE);
+    if (isCradleWorthIt) add(CROP_ROTATION_SCORE, cost, true, cast);
+    return;
+  }
+  if (card.name === STINGING_STUDY) {
+    if (isStingingStudyWorthIt(game))
+      add(STINGING_STUDY_SCORE, cost, true, cast);
+    return;
+  }
+  if (card.name === LAST_MARCH_OF_THE_ENTS) {
+    const cardsDrawn = Math.max(
+      0,
+      ...game.creatures().map((creature) => game.toughness(creature)),
+    );
+    if (cardsDrawn >= LEAST_CARDS_FROM_LAST_MARCH)
+      add(LAST_MARCH_SCORE, cost, true, cast);
+    return;
+  }
   if (card.name === ENTOMB) {
     if (isEntombUseful(game)) add(ENTOMB_SCORE, cost, true, cast);
     return;
@@ -169,6 +213,14 @@ function addHandCardCandidate(
     false,
     castFromGraveyard ?? (() => game.castPermanent(card)),
     card.rock ? card : undefined,
+  );
+}
+
+function isStingingStudyWorthIt(game: WitherbloomGame): boolean {
+  const cardsDrawn = getCard(WITHERBLOOM).manaValue;
+  return (
+    game.myLife - cardsDrawn >= LIFE_KEPT_AFTER_STINGING_STUDY &&
+    game.hand.length <= MOST_CARDS_FOR_STINGING_STUDY
   );
 }
 

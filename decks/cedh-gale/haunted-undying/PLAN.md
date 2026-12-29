@@ -307,3 +307,11 @@ On the 4,000 new seeds per pod only: +1.5 ± 0.5 and +0.9 ± 0.5. Bowmasters' sl
 |---|---|---|---|---|
 | bluefarm, etali, brigid | 1,000 | 42.7 -> 39.2% | Blue Farm gains | |
 | brigid, kefka, sisay | 2,000 | 37.0 -> 35.9% (-1.1 +/- 0.5) | Kefka 16.9 -> 21.1% (+4.1 +/- 0.6) | Brigid 24.6 -> 24.0%, Sisay 21.4 -> 19.1% |
+
+## Why its wins are stopped (2026-12-29)
+
+- 38.8% of its win attempts are stopped against Brigid, Kefka and Sisay (2,000 games), about 31% over its four cEDH pods. Without a counterspell it can still pay for, 38% are stopped; with one, 15%.
+- Waiting for that backup does not help: through turn 3 the deck wins 39.9% (40.0% without waiting), through turn 4 37.4%. Not adopted.
+- Opponents who also counter tutors change nothing (40.0 -> 40.1%).
+- With every deck's answers off it wins 53.3%.
+- Cavern of Souls names Wizard, so it makes Thassa's Oracle uncounterable (it named no useful type before).

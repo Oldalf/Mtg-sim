@@ -68,6 +68,15 @@ function tapsAnotherPermanentForMana(
 
 export const MANA_CREATURE_RULES: CardRules[] = [
   {
+    // "{T}: Add {C}", or "{T}, tap an untapped creature you control: Add one mana of any color"
+    ...tapsAnotherPermanentForMana(
+      ['Holdout Settlement', "Survivors' Encampment"],
+      true,
+    ),
+    manaSourceKind: (game, source) =>
+      permanentToTapAsCost(game, source, true) ? 'A' : 'C',
+  },
+  {
     // "{T}: Untap target Forest": a Forest tapped for {G} and untapped again is one {G} more, so it makes {G} while we
     // have a Forest (its own mana is not kept by the engine's payment: the Forest taps for itself)
     names: ['Arbor Elf'],

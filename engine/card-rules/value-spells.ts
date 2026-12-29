@@ -49,6 +49,8 @@ export const VALUE_SPELLS: CardRules[] = [
       );
       game.draw(greatestToughness, spell.name);
       for (const card of game.hand.slice()) {
+        // (one that entered may have made us discard it: Formidable Speaker)
+        if (!game.hand.includes(card)) continue;
         if (!card.isCreature || !mayPutOntoBattlefield(game, card)) continue;
         game.say(spell, `-> ${card.name} onto the battlefield`);
         game.takeCard(card, 'hand');

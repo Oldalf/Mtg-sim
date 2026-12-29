@@ -856,5 +856,88 @@ export function runWitherbloomTests(): boolean {
     );
   }
 
+  {
+    const game = board({ battlefield: ['Hoarding Broodlord'] });
+    const saw = C.get('Saw in Half');
+    game.exileAsPlayable([saw], {
+      owner: 'us',
+      playableBy: 'us',
+      cost: 'normal',
+      mayPlayLands: true,
+      duration: 'while it stays exiled',
+      source: 'Hoarding Broodlord',
+    });
+    const playableBefore = game.playableExile.length;
+    game.podLose('Saw in Half', 'countered');
+    check(
+      'Saw in Half countered as we play it from exile: it goes to the graveyard and is not cast again',
+      [
+        playableBefore,
+        game.playableExile.length,
+        game.graveyard.map((card) => card.name),
+        game.exile.length,
+      ],
+      [1, 0, ['Saw in Half'], 0],
+    );
+  }
+
+  {
+    const scoreOf = (contents: BoardContents, score: number) =>
+      buildCandidates(board(contents), false).some(
+        (candidate) => candidate.score === score,
+      );
+    const elves = ['Llanowar Elves', 'Elvish Mystic', 'Fyndhorn Elves'];
+    const library = ["Gaea's Cradle"];
+    const hand = ['Crop Rotation'];
+    const game = board({ battlefield: ['Forest', ...elves], hand, library });
+    buildCandidates(game, false)
+      .find((candidate) => candidate.score === 74)
+      ?.action();
+    check(
+      "Crop Rotation: Gaea's Cradle with three creatures out, not with two",
+      [
+        game.isOnBattlefield("Gaea's Cradle"),
+        scoreOf(
+          { battlefield: ['Forest', ...elves.slice(1)], hand, library },
+          74,
+        ),
+      ],
+      [true, false],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: repeatName('Swamp', 5),
+      hand: ['Stinging Study'],
+    });
+    game.command = [C.get(WITHERBLOOM)];
+    const isStudyOffered = () =>
+      buildCandidates(game, false).find((candidate) => candidate.score === 75);
+    game.myLife = 17;
+    const atLowLife = isStudyOffered() !== undefined;
+    game.myLife = 40;
+    isStudyOffered()?.action();
+    check(
+      'Stinging Study: eight cards for 8 life, not at 17 life',
+      [atLowLife, game.hand.length, game.myLife],
+      [false, 8, 32],
+    );
+  }
+
+  {
+    const game = board({
+      battlefield: [...repeatName('Forest', 8), 'Hoarding Broodlord'],
+      hand: ['Last March of the Ents', 'Formidable Speaker', 'Elvish Mystic'],
+      library: repeatName('Llanowar Elves', 12),
+    });
+    game.castInstantOrSorcery(game.hand[0]);
+    check(
+      'Last March of the Ents: a creature that enters may discard one still to come',
+      game.isOnBattlefield('Formidable Speaker'),
+      true,
+    );
+  }
+
   return allPassed;
 }

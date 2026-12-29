@@ -103,9 +103,11 @@ export function playIntuitionLineMove(
     const spellPaidFor = [INTUITION, BESEECH_THE_MIRROR]
       .map((name) => game.hand.find((card) => card.name === name))
       .find((card) => card !== undefined);
+    // (Gamble may have discarded it at random)
+    if (!spellPaidFor) return false;
     const isPileForAnExiler =
       !!game.oracleInHand() && move.pile!.includes(DEMONIC_CONSULTATION);
-    setManaAside(game, spellPaidFor!, [
+    setManaAside(game, spellPaidFor, [
       isPileForAnExiler ? ORACLE_WIN_COST : BREACH_OR_RECLAMATION_COST,
     ]);
   }

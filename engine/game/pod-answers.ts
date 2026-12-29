@@ -22,6 +22,7 @@ import {
   isOurSpellUncounterable,
   rulesOf,
 } from '../card-rules/card-rules';
+import { removePlayableExileEntry } from './playable-exile';
 import { spellTaxOf } from './stax-effects';
 import {
   CardListZone,
@@ -684,6 +685,16 @@ export function loseCardOurWinStoppedAt(
     game.takeCard(found, fromZone);
     return true;
   };
+  // cast from exile (Saw in Half, found by Hoarding Broodlord): countered, it is no longer there to cast
+  const entryInExile = game
+    .entriesPlayableFromExile()
+    .find((entry) => entry.card.name === name);
+  if (how === 'countered' && entryInExile) {
+    game.takeCard(entryInExile.card, 'exile');
+    game.putCard(entryInExile.card, 'graveyard');
+    removePlayableExileEntry(game, entryInExile);
+    return;
+  }
   if (take('command')) game.putCard(card, 'command');
   else if (take('hand'))
     game.putCard(

@@ -208,6 +208,11 @@ export const MANA_SOURCES: CardRules[] = [
       ),
   },
   {
+    // its coloured mana is for creature spells of the type named only (engine/game/spell-only-mana.ts)
+    names: ['Cavern of Souls'],
+    manaSourceKind: () => 'C',
+  },
+  {
     // metalcraft: three or more artifacts (itself too)
     names: ['Mox Opal'],
     manaSourceKind: (game) =>

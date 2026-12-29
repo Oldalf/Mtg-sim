@@ -459,6 +459,8 @@ function addRitualsThatLetUsCastEtali(
       isPaidInItsAction: true,
       action: () => {
         for (const step of subset) if (!step.use()) return false;
+        // (a ritual may bring Etali in by itself: Displacer Kitten blinks Hellkite Courser)
+        if (!game.command.includes(etali)) return true;
         return game.castPermanent(etali, true);
       },
     });

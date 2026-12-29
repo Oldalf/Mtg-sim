@@ -112,23 +112,49 @@ export function castWithSpellOnlyMana(game: GameCore, spell: CardDef): boolean {
 
 const CAVERN_OF_SOULS = 'Cavern of Souls';
 
-/** Cavern of Souls: an untapped one taps first for a creature spell of the type we named (the deck's
- *  chosenCreatureType, else our commander's), one mana of the colour the spell needs most, and the spell can't be
- *  countered (isOurSpellUncounterable). Returns whether it was tapped.
- *  CHECK WHEN ANOTHER DECK PLAYS IT: its coloured mana is still spent on any spell otherwise (the land reads as
- *  any colour). */
-export function tapCavernOfSoulsFor(game: GameCore, spell: CardDef): boolean {
-  game.spellCastWithCavernOfSouls = null;
-  if (!spell.isCreature || game.effectiveCost(spell).manaValue === 0)
-    return false;
+/** Our untapped Cavern of Souls when this is a creature spell of the type it names (the deck's chosenCreatureType,
+ *  else our commander's), or null. For any other spell it makes {C} (its rule in card-rules/mana-sources.ts). */
+function cavernOfSoulsFor(game: GameCore, spell: CardDef): Permanent | null {
+  if (!spell.isCreature) return null;
   const cavern = game.battlefield.find(
     (permanent) => permanent.card.name === CAVERN_OF_SOULS && !permanent.tapped,
   );
-  if (!cavern) return false;
+  if (!cavern) return null;
   const creatureType =
     game.chosenCreatureType(cavern.card) ?? game.commandersCreatureType();
-  if (creatureType === null || !hasCreatureType(spell, creatureType))
-    return false;
+  return creatureType !== null && hasCreatureType(spell, creatureType)
+    ? cavern
+    : null;
+}
+
+/** The cost of a spell Cavern of Souls can make coloured mana for: a payment sees the land as {C}, so one pip of the
+ *  colour it will make counts as generic. */
+export function costWithCavernOfSouls(
+  game: GameCore,
+  spell: CardDef,
+  cost: Cost,
+): Cost {
+  if (!cavernOfSoulsFor(game, spell)) return cost;
+  const colour = colourSpellNeedsMost(spell);
+  if (payableWith(cost, colour) === cost.generic) return cost; // no pip of it
+  const isColour = (other: Colour) => (other === colour ? 1 : 0);
+  return new Cost(
+    cost.generic + 1,
+    cost.blue - isColour('U'),
+    cost.black - isColour('B'),
+    cost.hybrid,
+    cost.white - isColour('W'),
+    cost.red - isColour('R'),
+    cost.green - isColour('G'),
+  );
+}
+
+/** Cavern of Souls: an untapped one taps first for a creature spell of the type we named, one mana of the colour the
+ *  spell needs most, and the spell can't be countered (isOurSpellUncounterable). Returns whether it was tapped. */
+export function tapCavernOfSoulsFor(game: GameCore, spell: CardDef): boolean {
+  game.spellCastWithCavernOfSouls = null;
+  const cavern = cavernOfSoulsFor(game, spell);
+  if (!cavern || game.effectiveCost(spell).manaValue === 0) return false;
   cavern.tapped = true;
   game.pool[colourSpellNeedsMost(spell)] += 1;
   game.spellCastWithCavernOfSouls = spell;

@@ -9,6 +9,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { TUTORS, TYMNA } from '../cards';
 import { BlueFarmGame } from '../game';
+import { playIntuitionLineMove } from '../intuition-line';
 import { castIntuitionFor } from '../intuition-piles';
 
 const repeatName = (cardName: string, count: number) =>
@@ -250,6 +251,20 @@ export function runBlueFarmTests(): boolean {
         game.hand.length,
       ],
       [['Demonic Consultation'], false, true, 7],
+    );
+  }
+
+  {
+    const game = board(['Swamp'], ["Thassa's Oracle"], undefined);
+    check(
+      'An Intuition line whose Intuition was discarded (Gamble) stops',
+      playIntuitionLineMove(game, {
+        kind: 'own move',
+        card: 'Intuition',
+        target: 'Demonic Tutor',
+        pile: ['Demonic Consultation', 'Tainted Pact', 'Demonic Tutor'],
+      }),
+      false,
     );
   }
 
