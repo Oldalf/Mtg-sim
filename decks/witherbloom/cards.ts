@@ -17,6 +17,11 @@ export const FINALE_OF_DEVASTATION = 'Finale of Devastation';
 export const RAZAKETH = 'Razaketh, the Foulblooded';
 export const HOARDING_BROODLORD = 'Hoarding Broodlord';
 export const SAW_IN_HALF = 'Saw in Half';
+export const CROP_ROTATION = 'Crop Rotation';
+export const GAEAS_CRADLE = "Gaea's Cradle";
+export const STINGING_STUDY = 'Stinging Study';
+export const LAST_MARCH_OF_THE_ENTS = 'Last March of the Ents';
+export const OPPOSITION_AGENT = 'Opposition Agent';
 
 /** The searches: the last cards to imprint on Chrome Mox or discard (they find the loop's pieces). */
 export const SEARCH_SPELLS = new Set([
@@ -63,18 +68,16 @@ export const VALUE: Record<string, number> = {
   'Arasta of the Endless Web': 60,
   'Springheart Nantuko': 60,
   'Lurking Predators': 50,
+  [OPPOSITION_AGENT]: 72,
 };
 
 /** Cards never cast in a goldfish game: the loops' spells (the win looks for them in hand), removal, protection and
- *  stax (no targets; a pod casts Dauthi Voidwalker and Collector Ouphe: candidates.ts), and the spells whose rules
+ *  stax (no targets; a pod casts Dauthi Voidwalker, Collector Ouphe and Opposition Agent: candidates.ts), and the spells whose rules
  *  are not written yet. */
 export const HOLD = new Set<string>([
   CORPSE_DANCE,
   SPROUT_SWARM,
-  'Crop Rotation',
   "Praetor's Grasp",
-  'Last March of the Ents',
-  'Stinging Study',
   'Abrupt Decay',
   'Deadly Rollick',
   'Dismember',
@@ -88,13 +91,16 @@ export const HOLD = new Set<string>([
   'Veil of Summer',
   'Collector Ouphe',
   'Dauthi Voidwalker',
-  'Opposition Agent',
+  OPPOSITION_AGENT,
 ]);
 
 // these have engine rules (recursion.ts plays Life // Death and Yawgmoth's Will)
 C.registerKnown([
   ...Object.keys(VALUE),
   ...HOLD,
+  CROP_ROTATION,
+  LAST_MARCH_OF_THE_ENTS,
+  STINGING_STUDY,
   'Life',
   "Yawgmoth's Will",
   'Braids, Arisen Nightmare',

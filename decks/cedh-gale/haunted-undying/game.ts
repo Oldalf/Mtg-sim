@@ -125,6 +125,11 @@ export class GaleHauntedUndyingGame
   override readonly keepRule: MulliganRule = HAUNTED_UNDYING_MULLIGAN;
   override holdNames: ReadonlySet<string> = HOLD;
 
+  /** Cavern of Souls names Wizard: Thassa's Oracle, Spellseeker, Baral and Gale can't be countered. */
+  override chosenCreatureType(_card: CardDef): string | null {
+    return 'Wizard';
+  }
+
   // ================================================================ the plays
   override candidates(main2: boolean): Candidate[] {
     if (this.isInOurEndStep || this.isInWinWindowOnOpponentsTurn)

@@ -50,6 +50,26 @@ Ten no-win logs (seeds 2-5, 8, 11, 15, 18-20), what went wrong:
 - Protection (2026-12-20): the win attempt names Veil of Summer when it can be paid; the engine shields a piece from removal with Legolas's Quick Reflexes, Sylvan Safekeeper (a land sacrificed) and Imp's Mischief (2 life), and Allosaurus Shepherd makes green spells uncounterable. Pod: 21.9 -> 22.2%, attempts stopped 10.1 -> 8.9% (noise): few attempts are stopped at all.
 - Interaction (2026-12-20): Abrupt Decay, Dismember (4 life), Krosan Grip and Lethal Scheme (paid with mana, no convoke) are in the engine's answer table now; Boseiju's channel stays a goldfish-only answer (a pod never holds a land as an answer). Pod: witherbloom/brigid/etali/bluefarm 22.2/28.6/22.7/26.3 -> 20.9/27.8/23.0/28.2% (noise); Witherbloom's answers used 0.01 -> 0.04, removal cast 0.09 -> 0.21 a game, Brigid's attempts stopped 7.4 -> 12.0%: it slows Brigid and Etali, and Blue Farm gains. Sisay's pod (Sisay plays Abrupt Decay, Dismember) within noise.
 
+## Cards it held and never cast (2026-12-29)
+
+In the seven cEDH pods (each deck in four, every pair twice) it won least, 9.9%. The bug fixes of that day took it to 8.4%. Cast now:
+
+- Crop Rotation for Gaea's Cradle with three creatures out; any fetch of a land takes Cradle first.
+- Stinging Study with at most five cards in hand, keeping 10 life.
+- Last March of the Ents when our greatest toughness is 3 or more.
+- Opposition Agent, in a pod only.
+- A pod's removal now sees its loop pieces (`podComboPieces`).
+
+| Its four pods, 1,000 games each | Bug fixes only | With the cards | Change |
+|---|---|---|---|
+| seeds 1-1000 | 8.4% | 11.1% | +2.7 +/- 0.3 |
+| seeds 2001-3000 | 7.5% | 10.4% | +2.8 +/- 0.3 |
+
+- Not adopted: Green Sun's Zenith for a mana creature early (-0.1 +/- 0.2).
+- Still held: Culling Ritual (it destroys our own small permanents, and the AI does not count the opponents'), and removal and protection, kept as answers.
+- Not modelled: K'rrik paying {B} with life outside a loop line.
+- Still the weakest of the seven: it tries to win in 10% of its games (Gale 55%), and its wins come around round 7.5, the others' around 4.5 to 6.
+
 ## Open
 
 - 2026-12-21: engine rules and tests for Braids, Arisen Nightmare (end step: sacrifices a creature token; each opponent with no creature loses 2 and we draw, one with a creature sacrifices it), Sheoldred, the Apocalypse (we gain 2 a draw; each opponent's draw step drains 2), Arasta (a Spider for each opponent's instant or sorcery), Springheart Nantuko (an Insect on landfall, no bestow) and Noxious Revival (a lost loop piece back on top of the library; no longer held). Lurking Predators' rule tested. Goldfish 3,000 wins by T10 58.2 -> 59.4% (noise); pod witherbloom/brigid/etali/bluefarm 2,000: 21.3/27.8/23.0/27.9 -> 22.9/27.9/22.2/26.7%. Holding Demonic Tutor for the tutor line when only black mana is short was tried: 59.4 -> 58.8% (noise, slightly worse), dropped.

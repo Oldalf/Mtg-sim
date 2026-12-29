@@ -174,6 +174,46 @@ export function runCheapArtifactAndLandTests(
   }
   {
     const game = putBlueAndBlackGame(allDecks);
+    putOnBattlefield(game, 'Holdout Settlement');
+    const colourlessAlone = game.canPay(Cost.parse('{1}'));
+    const blueAlone = game.canPay(Cost.parse('{U}'));
+    const creature = putOnBattlefield(game, 'Gran-Gran');
+    creature.sick = true;
+    const isPaid = game.pay(Cost.parse('{U}'));
+    check(
+      'Holdout Settlement: only {C} without an untapped creature; with one it taps it for {U}',
+      [colourlessAlone, blueAlone, isPaid, creature.tapped],
+      [true, false, true, true],
+    );
+  }
+  {
+    const game = putBlueAndBlackGame(allDecks);
+    game.chosenCreatureType = () => 'Wizard';
+    for (const name of ['Cavern of Souls', 'Island'])
+      putOnBattlefield(game, name);
+    const oracle = C.get("Thassa's Oracle");
+    game.hand.push(oracle);
+    const canPayForACounterspell = game.canPay(Cost.parse('{U}{U}'));
+    const isOracleCast = game.castPermanent(oracle);
+    check(
+      "Cavern of Souls: its {U} pays for Thassa's Oracle (a Wizard), not for a {U}{U} counterspell",
+      [canPayForACounterspell, isOracleCast],
+      [false, true],
+    );
+  }
+  {
+    const game = putBlueAndBlackGame(allDecks);
+    game.chosenCreatureType = () => 'Wizard';
+    for (const name of ['Cavern of Souls', 'Swamp'])
+      putOnBattlefield(game, name);
+    check(
+      "Cavern of Souls and a Swamp: Thassa's Oracle's second {U} is not paid",
+      game.canPay(game.effectiveCost(C.get("Thassa's Oracle"))),
+      false,
+    );
+  }
+  {
+    const game = putBlueAndBlackGame(allDecks);
     putOnBattlefield(game, 'Springleaf Drum');
     const cheapCreature = putOnBattlefield(game, 'Gran-Gran');
     const wantedCreature = putOnBattlefield(game, 'Gale, Waterdeep Prodigy');

@@ -11,15 +11,20 @@
  * CreatureDeckGame.
  */
 import {
+  CHATTERFANG,
   CORPSE_DANCE,
   ETERNAL_WITNESS,
+  GAEAS_CRADLE,
   HOARDING_BROODLORD,
   HOLD,
+  MARIONETTE_APPRENTICE,
   RAZAKETH,
   SAW_IN_HALF,
   SEARCH_SPELLS,
+  SEPHIROTH,
   SPROUT_SWARM,
   VALUE,
+  WARREN_SOULTRADER,
   WITHERBLOOM,
 } from './cards';
 import { WIN_SCORE, buildCandidates } from './candidates';
@@ -55,7 +60,14 @@ const TUTOR_CREATURE_BONUS: Record<string, number> = {
 export class WitherbloomGame extends CreatureDeckGame {
   override colors = ['B', 'G'];
   readonly values = VALUE;
-  override readonly podComboPieces: string[] = [];
+  override readonly podComboPieces = [
+    WARREN_SOULTRADER,
+    CHATTERFANG,
+    SEPHIROTH,
+    MARIONETTE_APPRENTICE,
+    HOARDING_BROODLORD,
+    RAZAKETH,
+  ];
 
   /** Praetor's Grasp takes a loop piece we still miss from an opponent's library (Pontus 2026-12-20). */
   override opponentsCardThatWorksWithUs(
@@ -161,6 +173,17 @@ export class WitherbloomGame extends CreatureDeckGame {
     return wanted.length
       ? firstMax(wanted, (card) => this.searchBonus(card))
       : super.tutorTarget(allowed, toTop, spent, rampOk);
+  }
+
+  /** Crop Rotation finds Gaea's Cradle. */
+  override chooseAnyLandToFetch(
+    candidates: CardDef[],
+    toHand: boolean,
+  ): CardDef {
+    return (
+      candidates.find((card) => card.name === GAEAS_CRADLE) ??
+      super.chooseAnyLandToFetch(candidates, toHand)
+    );
   }
 
   /** Entomb and Lively Dirge: a creature for Corpse Dance to bring back and Soultrader to sacrifice (Eternal Witness
