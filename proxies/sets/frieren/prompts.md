@@ -192,12 +192,6 @@ Tall portrait 3:4. Denken, an old court mage with brown hair, a long dense beard
 Tall portrait 3:4. Two very different mages sit opposite each other at a round table, perfectly mirrored, each sliding a glowing scroll forward. On the left Übel, a woman with a dark green side ponytail, purple eyes, black clothes and a sly smile. On the right Land, a reserved young man with blond hair, rectangular glasses and a white coat. Half the room lit in violet, half in gold. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **entomb**
-
-```
-Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
 - [x] **diabolic_intent**
 
 ```
@@ -254,28 +248,10 @@ Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair and a r
 Tall portrait 3:4. Frieren holds out her staff and pulls a stream of bright blue energy out of a huge collapsing spell, winding it into the red gem. Dark storm clouds, swirling light. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **an_offer_you_cant_refuse**
-
-```
-Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
 - [x] **swan_song**
 
 ```
 Tall portrait 3:4. A small, sleek bird with sandy-orange feathers shoots out of a shattering dark spell above a still moonlit lake, faster than sound, leaving rings in the air and feathers that turn into tiny blue sparks. Silver, navy and soft white. No people.
-```
-
-- [ ] **flusterstorm**
-
-```
-Tall portrait 3:4. Two teenage mages, about sixteen, with tall slim teenage proportions, stand forehead to forehead and shout at each other in a sudden storm of wind and rain: Lawine, a human with small round ears, long loose grey hair and a long blue dress, and Kanne, with short orange pigtails, a white and green tunic and long trousers. Spell scrolls fly everywhere around them. Forest clearing, grey-blue storm light, comic mood. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **mental_misstep**
-
-```
-Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [x] **misdirection**
@@ -290,12 +266,6 @@ Tall portrait 3:4. A violet beam strikes Land, a young mage with blond hair, rec
 
 ```
 Tall portrait 3:4. Glowing green and blue energy flows out of a giant sleeping stone golem through thin threads of light into a floating crystal. Mossy ruin, dim forest light. No people.
-```
-
-- [ ] **preordain**
-
-```
-Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [x] **sink_into_stupor_1** (front)
@@ -334,25 +304,25 @@ Tall portrait 3:4. Eisen, an old dwarf with a chest-long beard, a horned helmet 
 Tall portrait 3:4. A skeletal hand wrapped in blue flowers reaches up from soft earth towards a beam of pale light. Old battlefield overgrown with grass, rusted swords, dawn. No people.
 ```
 
-- [ ] **chain_of_vapor**
+- [x] **chain_of_vapor**
 
 ```
 Tall portrait 3:4. Methode, a tall mage with wavy dirty-blonde hair, an indigo jacket with black fur trim and maroon trousers, raises her hand and winds a thick demon fog into one long twisting chain of white vapour that dissolves in the sky. Snowy pine forest, cool blue morning. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **reanimate**
+- [x] **reanimate**
 
 ```
 Tall portrait 3:4. A fallen headless suit of armour rises slowly to its knees as violet threads of magic pull it upward, more empty armour stirring in the mist behind it. Far away on a hill, the small silhouette of a horned demon woman holds up glowing golden scales. Battlefield at night, broken banners. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **culling_the_weak**
+- [x] **culling_the_weak**
 
 ```
 Tall portrait 3:4. Frieren walks slowly down a ruined street at night, her eyes cold and merciless in the shadow of her hair, while horned demons on both sides crumble into streams of black dust and red light that swirl around her staff. Stormy red sky. Main subject in the upper middle, some empty space above.
 ```
 
-- [ ] **borne_upon_a_wind**
+- [x] **borne_upon_a_wind**
 
 ```
 Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, flies fast above the clouds with her staff in her hand. Bright blue sky, wind trails, feeling of freedom. Main subject in the upper middle, some empty space above.
@@ -360,85 +330,67 @@ Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a 
 
 ## 6. Mana
 
-- [ ] **dark_ritual**
+- [x] **dark_ritual**
 
 ```
 Tall portrait 3:4. Five black candles burn with violet flames around a glowing magic circle on a stone floor, black smoke rising into the shape of horns. Dark crypt. No people.
 ```
 
-- [ ] **cabal_ritual**
-
-```
-Tall portrait 3:4. A ring of hooded demon cultists, seen from behind, raises their hands around a column of black and violet fire. Underground temple, huge shadows on the walls. Main subject in the upper middle, some empty space above.
-```
-
-- [ ] **lotus_petal**
-
-```
-Tall portrait 3:4. A single glowing pale blue flower petal comes to rest in the open palm of a weathered stone hero statue with a cloak and sword. Blue flowers at its feet, soft moonlight, very simple and quiet. No people.
-```
-
-- [ ] **sol_ring**
+- [x] **sol_ring**
 
 ```
 Tall portrait 3:4. A small silver ring engraved with a lotus flower floats in the air and burns like a small sun, with thin rays of light around it. Riverside grass and dark blue sky at dawn. No people.
 ```
 
-- [ ] **mana_vault**
+- [x] **mana_vault**
 
 ```
 Tall portrait 3:4. A heavy iron and gold vault stands open on a stone platform, bursting with bright blue liquid light. Old dungeon treasure room, scattered coins. No people.
 ```
 
-- [ ] **rain_of_filth**
-
-```
-Tall portrait 3:4. Thick black rain falls over a dead marsh, and every drop that lands glows violet. Twisted bare trees, abandoned farmhouse, heavy dark clouds. No people.
-```
-
-- [ ] **chrome_mox**
+- [x] **chrome_mox**
 
 ```
 Tall portrait 3:4. A polished silver gem in a delicate chrome setting floats in the air, reflecting a whole landscape in its surface. Pale grey clouds, cold light. No people.
 ```
 
-- [ ] **mox_diamond**
+- [x] **mox_diamond**
 
 ```
 Tall portrait 3:4. A large flawless crystal of ice, clear as a diamond, stands on a snowy mountain ledge and scatters rainbow light in the very first rays of sunrise. Glittering snow crystals in the air. No people.
 ```
 
-- [ ] **mox_amber**
+- [x] **mox_amber**
 
 ```
 Tall portrait 3:4. A glowing amber gem with a tiny pale blue flower inside it hangs from a tree branch. Golden autumn forest, warm evening light. No people.
 ```
 
-- [ ] **arcane_signet**
+- [x] **arcane_signet**
 
 ```
 Tall portrait 3:4. A round gold and silver mage's badge with a blue gem lies on an open spellbook and projects a small magic circle of light. Dark wooden desk, candlelight. No people.
 ```
 
-- [ ] **talisman_of_dominance**
+- [x] **talisman_of_dominance**
 
 ```
 Tall portrait 3:4. A dark metal amulet split into a blue half and a black half hangs from a chain and glows from the crack in the middle. Stormy window behind it. No people.
 ```
 
-- [ ] **dimir_signet**
+- [x] **dimir_signet**
 
 ```
 Tall portrait 3:4. A dark blue and black metal emblem shaped like a closed eye lies on wet cobblestones, glowing faintly. Night alley, rain and reflections. No people.
 ```
 
-- [ ] **fellwar_stone**
+- [x] **fellwar_stone**
 
 ```
 Tall portrait 3:4. A legendary hero's sword still stands stuck in a rough grey stone with faintly glowing runes, never pulled out. Sacred cave in the snowy north, one beam of light from above, small wildflowers around the stone. No people.
 ```
 
-- [ ] **springleaf_drum**
+- [x] **springleaf_drum**
 
 ```
 Tall portrait 3:4. A small wooden drum decorated with green leaves and ribbons stands on a tree stump at a village festival, sparkles of magic rising from it. Warm spring evening, lanterns in the background. No people.
@@ -664,4 +616,57 @@ Tall portrait 3:4. A tidal wave of violet and green poison crashes through an em
 
 ```
 Tall portrait 3:4. A pale hand pinches out the flame of a single candle, and the smoke forms a fading ghostly face. Almost completely dark room.
+```
+
+## 10. Redo: these have a picture, but need a better one
+
+The new picture replaces the old one in `art`. For side characters (Methode, Lawine, Kanne, Edel, the Hero of the South), attach a
+screenshot from the anime and add "Draw them with exactly the same face, hair and outfit as in the attached picture."
+
+- [ ] **entomb**
+
+```
+Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **an_offer_you_cant_refuse**
+
+```
+Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **flusterstorm**
+
+```
+Tall portrait 3:4. Two teenage mages, about sixteen, with tall slim teenage proportions, stand forehead to forehead and shout at each other in a sudden storm of wind and rain: Lawine, a human with small round ears, long loose grey hair and a long blue dress, and Kanne, with short orange pigtails, a white and green tunic and long trousers. Spell scrolls fly everywhere around them. Forest clearing, grey-blue storm light, comic mood. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **mental_misstep**
+
+```
+Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **preordain**
+
+```
+Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **lotus_petal**
+
+```
+Tall portrait 3:4. A weathered stone statue of a young hero with a cloak and a sword, seen from the waist up, made entirely of the same grey mossy stone: hair, face and clothes, no colour on any part of it. A single glowing pale blue flower petal comes to rest in its open palm. Blue flowers in the foreground, soft moonlight, very simple and quiet. The whole head and the hand with the petal in the upper half of the picture, a wide band of empty night sky above the head. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **cabal_ritual**
+
+```
+Tall portrait 3:4. Three hooded demon cultists with curved horns, large and close, stand side by side on a high altar, seen from the waist up with raised hands. Red light from a huge blood-red moon behind them, and a column of black fire rises between them. Open ruined temple at night, crimson and black, no purple. Hoods, horns and hands in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **rain_of_filth**
+
+```
+Tall portrait 3:4. A large old stone well stands in a dead village square, close to the viewer, as thick, oily black rain pours down, runs over the stones and drips from the rim in long strands. A faint violet glow shines up from inside the well onto the falling drops. Muted grey-green colours, heavy low clouds, uneven hand-painted brushwork, few details in the background. No people. The well and its glow in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```

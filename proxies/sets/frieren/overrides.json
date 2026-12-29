@@ -100,5 +100,26 @@
   },
   "Soporific Springs": {
     "flavorText": "A hot spring at the end of a long road. Worth the detour."
+  },
+  "Reanimate": {
+    "flavorText": "Her soldiers never disobey. She took their heads first."
+  },
+  "Dark Ritual": {
+    "flavorText": "Five candles, and something answered."
+  },
+  "Cabal Ritual": {
+    "flavorText": "They prayed for power. They never asked whose."
+  },
+  "Rain of Filth": {
+    "flavorText": "Nothing has grown here since the demons passed through."
+  },
+  "Arcane Signet": {
+    "flavorText": "Proof of a mage's rank. Frieren keeps forgetting hers."
+  },
+  "Dimir Signet": {
+    "flavorText": "It opens only for those who already know what it hides."
+  },
+  "Springleaf Drum": {
+    "flavorText": "Another village, another festival. They stayed a week."
   }
 }
