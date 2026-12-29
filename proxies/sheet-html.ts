@@ -13,16 +13,15 @@ const CUT_MARK_LENGTH_MM = 3;
 const CUT_MARK_WIDTH_MM = 0.15;
 const GAP_BEFORE_CARDS_MM = 0.5;
 
-/** A place has the card picture twice: at its real size, and slightly larger behind it as the bleed. */
+/** A card picture includes its bleed, so it fills the whole place. The cut marks show where the card itself ends. */
 const SHEET_STYLES = `
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { -webkit-print-color-adjust: exact; }
 .sheet { position: relative; overflow: hidden; width: ${SHEET_WIDTH_MM}mm; height: ${SHEET_HEIGHT_MM}mm; }
 .sheet + .sheet { break-before: page; }
-.place, .place img, .cut-mark { position: absolute; }
-.place, .bleed { width: ${PLACE_WIDTH_MM}mm; height: ${PLACE_HEIGHT_MM}mm; }
-.card { left: ${BLEED_MM}mm; top: ${BLEED_MM}mm; width: ${CARD_WIDTH_MM}mm; height: ${CARD_HEIGHT_MM}mm; }
+.place, .cut-mark { position: absolute; }
+.place { width: ${PLACE_WIDTH_MM}mm; height: ${PLACE_HEIGHT_MM}mm; }
 .cut-mark { background: #000; }
 `;
 
@@ -76,7 +75,7 @@ function drawPlace(picture: Place, placeIndex: number) {
   const top =
     TOP_MARGIN_MM + Math.floor(placeIndex / COLUMNS) * PLACE_HEIGHT_MM;
   const source = pathToFileURL(picture.filePath);
-  return `<div class="place" style="left:${left}mm;top:${top}mm"><img class="bleed" src="${source}"><img class="card" src="${source}"></div>`;
+  return `<img class="place" style="left:${left}mm;top:${top}mm" src="${source}">`;
 }
 
 export function drawSheetsPage(sheets: Place[][]) {

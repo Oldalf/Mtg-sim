@@ -128,7 +128,7 @@ function warnAboutOldPictures(cardsFolder: string, newFileNames: string[]) {
     );
 }
 
-/** Saves each card, without the bleed, as a picture. */
+/** Saves each card as a picture, with the bleed that the PDF needs around it. */
 async function saveCardPictures(themeFolder: string) {
   const sides = await buildSides(themeFolder);
   const cardsFolder = path.join(themeFolder, 'output', 'cards');
@@ -139,15 +139,15 @@ async function saveCardPictures(themeFolder: string) {
     const cardsWithoutRoom = await page.evaluate<string[]>('fitText()');
     if (cardsWithoutRoom.length > 0)
       throw new Error(`The text does not fit: ${cardsWithoutRoom.join(', ')}`);
-    const cardHeightWithBleed = CARD_HEIGHT_MM + 2 * BLEED_MM;
+    const widthWithBleed = CARD_WIDTH_MM + 2 * BLEED_MM;
+    const heightWithBleed = CARD_HEIGHT_MM + 2 * BLEED_MM;
     for (const [index, side] of sides.entries()) {
-      const topMm = index * cardHeightWithBleed + BLEED_MM;
       const picture = await page.screenshot(
         {
-          x: BLEED_MM * PIXELS_PER_MM_IN_BROWSER,
-          y: topMm * PIXELS_PER_MM_IN_BROWSER,
-          width: CARD_WIDTH_MM * PIXELS_PER_MM_IN_BROWSER,
-          height: CARD_HEIGHT_MM * PIXELS_PER_MM_IN_BROWSER,
+          x: 0,
+          y: index * heightWithBleed * PIXELS_PER_MM_IN_BROWSER,
+          width: widthWithBleed * PIXELS_PER_MM_IN_BROWSER,
+          height: heightWithBleed * PIXELS_PER_MM_IN_BROWSER,
         },
         PICTURE_SCALE,
       );
