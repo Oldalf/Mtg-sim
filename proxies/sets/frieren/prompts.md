@@ -220,12 +220,6 @@ Tall portrait 3:4. A dried black claw on a gold chain hangs in the air, holding 
 Tall portrait 3:4. Stark, a young warrior with spiky red hair and a red coat, stands firmly in front of Frieren with his huge axe raised and blocks a wave of dark magic. Frieren stands calmly behind him. Dust, sparks, orange light. Main subject in the upper middle, some empty space above.
 ```
 
-- [x] **force_of_negation**
-
-```
-Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, fires a thin, perfectly straight beam of white light from her staff, and a giant fireball splits in two around her and falls apart into harmless blue petals. Night battlefield, blue against orange, her face calm. Main subject in the upper middle, some empty space above.
-```
-
 - [x] **pact_of_negation**
 
 ```
@@ -609,13 +603,13 @@ Tall portrait 3:4. Close-up of the golden scales of the demon Aura, held up by h
 The new picture replaces the old one in `art`. For side characters (Methode, Lawine, Kanne, Edel, the Hero of the South), attach a
 screenshot from the anime and add "Draw them with exactly the same face, hair and outfit as in the attached picture."
 
-- [ ] **entomb**
+- [x] **entomb**
 
 ```
 Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **an_offer_you_cant_refuse**
+- [x] **an_offer_you_cant_refuse**
 
 ```
 Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
@@ -623,8 +617,10 @@ Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair p
 
 - [ ] **flusterstorm**
 
+Attach: the serious version from Gemini (forehead to forehead, long blue dress and dark trousers).
+
 ```
-Tall portrait 3:4. Two teenage mages, about sixteen, with tall slim teenage proportions, stand forehead to forehead and shout at each other in a sudden storm of wind and rain: Lawine, a human with small round ears, long loose grey hair and a long blue dress, and Kanne, with short orange pigtails, a white and green tunic and long trousers. Spell scrolls fly everywhere around them. Forest clearing, grey-blue storm light, comic mood. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+Tall portrait 3:4. Redraw the attached picture with the same two girls, ages, bodies, clothes, pose, rain, scrolls and forest. Change only their faces, so it is a playful quarrel between best friends and not a real fight. The grey-haired girl looks away with closed eyes, puffed-out cheeks and a stubborn pout. The orange-haired girl leans her forehead against her with a cheeky, teasing grin, one eye closed, and sticks out the tip of her tongue. Light blush on both, relaxed eyebrows, no shouting. Orange hair in two short pigtails. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **mental_misstep**
@@ -677,14 +673,6 @@ Attach: season 1, episode 18: the wide shot of the city, cut down to the tower a
 Tall portrait 3:4. The tall white tower of Äußerst from the attached picture, seen from below and up close: slender and tapering, with long vertical ridges and a pointed top, rising behind a columned stone hall with a grey-blue dome. Keep the shape of the tower and the hall exactly as in the attached picture. Wide stone steps lead up towards them. Golden evening sun, large calm clouds. No people. The whole tower in the upper half of the picture with a wide band of empty sky above its top, the steps below. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **mana_confluence**
-
-Attach: Season 1, episode 1: the later meteor scene, where Himmel and Heiter are old.
-
-```
-Tall portrait 3:4. A great meteor shower fills a clear, deep blue night sky: dozens of long, thin, straight streaks of light, all falling in the same direction, mostly white and pale blue, a few with a soft tint of violet, rose, green or gold. On a high, open hilltop four old friends stand side by side with their backs to us and look up, small against the sky: a very old, short, bald man with a long white beard and a cape, a young elf girl with long white pigtails who has not aged at all, a tall elderly priest in a dark robe, and a short, broad dwarf with a horned helmet. Quiet, wide and nostalgic, a last journey together. The four friends just above the middle of the picture, dark grass slope below them. Full scene painted all the way to the bottom edge.
-```
-
 - [ ] **otawara_soaring_city**
 
 Attach: Season 1, episode 18: the wide shot of the whole city.
@@ -707,4 +695,20 @@ Attach: both screenshots, the one where the kraken holds Frieren and the one wit
 
 ```
 Tall portrait 3:4. A gigantic kraken rises out of a wide blue lake, and one of its long, thick, dark red tentacles has caught Frieren by her boots and lifts her high into the air. She hangs upside down with her arms and her two long white pigtails dangling, fully dressed in her white coat with gold trim, striped shirt and dark leggings, and looks completely calm and a little bored. Draw her exactly as in the first attached picture. Far below her floats the tiny wooden boat from the second attached picture, with Fern, a purple-haired young mage in a black coat, Stark, a red-haired young warrior in a red coat, and the ferryman, all staring up in shock. The kraken's huge dark head and glowing eyes loom behind her, so she looks very small. Pink and lilac evening sky, water drops in the air, deep blue water, slightly comic mood. Frieren and the kraken's eyes in the upper half of the picture, the boat just above the middle, some empty sky above. Full scene painted all the way to the bottom edge, only blue water and tentacles at the bottom.
+```
+
+- [ ] **mana_confluence**
+
+Attach: the current picture, `art/mana_confluence.webp`.
+
+```
+Tall portrait 3:4. Keep this picture exactly as it is, with the same sky, meteors, lake, four people and colours, but move the horizon, the lake and the four people much higher up. The four people stand just above the middle of the picture, with their feet no lower than the middle. Below them there is only dark grass with small flowers, all the way to the bottom edge. The meteors fill the sky above them.
+```
+
+- [ ] **force_of_negation**
+
+Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensive magic.
+
+```
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, holds her staff out in front of her and blocks an attack with defensive magic: a wall of many small, see-through, pale blue hexagons, exactly like the defensive magic in the show. A swarm of sharp, dark red spears of blood magic comes flying from the right and shatters against the hexagons into small red drops and blue sparks. Her face is calm and focused. Dark forest at night, cold moonlight, blue against red. No fire and no beam from her staff. Her face, the staff and the hexagons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
