@@ -63,8 +63,20 @@ function exileEveryPlayersNonlandCard(game: GameCore): ExiledCardOfPlayer[] {
   return exiled;
 }
 
-/** Food Chain's creature mana for casting Squee: the cheapest creatures of ours (Etali and Squee kept) whose mana
- *  values plus one add up to Squee's cost, or null when they fall short. */
+/** Squee, the Immortal where he can be cast from: our hand, our graveyard or exile; or null. */
+export function squeeToCast(
+  game: GameCore,
+): { card: CardDef; zone: 'hand' | 'graveyard' | 'exile' } | null {
+  for (const zone of ['hand', 'graveyard', 'exile'] as const) {
+    const card = game[zone].find((zoneCard) => zoneCard.name === SQUEE);
+    if (card) return { card, zone };
+  }
+  return null;
+}
+
+/** Food Chain's creature mana for casting Squee: creatures of ours whose mana values plus one add up to Squee's cost,
+ *  or null when they fall short. Our commander Etali only when the others don't pay for him: it goes to the command
+ *  zone, and the loop's mana casts it again. */
 export function creaturesToExileForSquee(game: GameCore): Permanent[] | null {
   const squeeCost = C.get(SQUEE).manaValue;
   const fodder = game
@@ -81,12 +93,18 @@ export function creaturesToExileForSquee(game: GameCore): Permanent[] | null {
     chosen.push(creature);
     mana += creature.card.manaValue + 1;
   }
-  return mana >= squeeCost ? chosen : null;
+  if (mana >= squeeCost) return chosen;
+  const etali = game
+    .creatures()
+    .find(
+      (creature) => creature.card.name === ETALI && game.isCommander(creature),
+    );
+  return etali ? [etali] : null;
 }
 
 /** Squee, the Immortal can be cast from our graveyard or from exile; is the loop with Food Chain there? Food Chain
  *  is on the battlefield, Etali is on the battlefield or in the command zone, and Squee is on the battlefield, or in
- *  the graveyard or hand and castable (real mana for {1}{R}{R}, or Food Chain's mana from other creatures). Then each
+ *  the graveyard, hand or exile and castable (real mana for {1}{R}{R}, or Food Chain's mana from our creatures). Then each
  *  time Squee goes to Food Chain (4 mana) he is cast again (3): endless creature mana, which pays Etali's cost and
  *  its commander tax again and again, so Etali enters again and again. */
 export function hasFoodChainSqueeLoop(game: GameCore): boolean {
@@ -95,13 +113,19 @@ export function hasFoodChainSqueeLoop(game: GameCore): boolean {
     game.isOnBattlefield(ETALI) ||
     game.command.some((card) => card.name === ETALI);
   if (!isEtaliAvailable) return false;
+  // the loop casts Etali from the command zone and Squee from exile (not under Drannith Magistrate)
+  const etaliCard = C.get(ETALI);
+  const etaliCost = game.effectiveCost(etaliCard);
+  if (
+    !game.canCastSpells() ||
+    !game.isSpellAllowedByStax(etaliCard, etaliCost, false)
+  )
+    return false;
   if (game.isOnBattlefield(SQUEE)) return true;
-  const squee = [...game.graveyard, ...game.hand].find(
-    (card) => card.name === SQUEE,
-  );
+  const squee = squeeToCast(game);
   return (
     !!squee &&
-    (game.canPay(game.effectiveCost(squee), false) ||
+    (game.canPay(game.effectiveCost(squee.card), false) ||
       creaturesToExileForSquee(game) !== null)
   );
 }

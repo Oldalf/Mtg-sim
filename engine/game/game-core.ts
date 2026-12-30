@@ -3650,6 +3650,15 @@ export abstract class GameCore<S = unknown> {
       ? firstMin(creatures, (creature) => this.battlefieldValue(creature.card))
       : null;
   }
+  /** Can this deck use another player's card that most decks skip (stolen-cards.ts SKIPPED_STOLEN_CARDS)? */
+  canUseSkippedStolenCard(_card: CardDef): boolean {
+    return false;
+  }
+  /** The card we name for Demonic Consultation; null names one that is not in the library, so all of it is exiled (the
+   *  Oracle decks, library-combo.ts). */
+  cardToNameForConsultation(): string | null {
+    return null;
+  }
   /** Tainted Pact: do we put this exiled card into our hand (and stop)? Default no: the Oracle decks exile the whole
    *  library (library-combo.ts). */
   keepsCardFromTaintedPact(_card: CardDef): boolean {

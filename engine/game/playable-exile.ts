@@ -214,7 +214,11 @@ export function canPlayFromExileNow(
     if (!game.podHasRemovalTarget(ANSWERS[card.name])) return false;
   } else if (COUNTERS.has(card.name) || (ANSWERS[card.name] && !isAnswerWeCast))
     return false;
-  if (isAnotherPlayersCard && !canCastAnotherPlayersCard(card.name))
+  if (
+    isAnotherPlayersCard &&
+    !canCastAnotherPlayersCard(card.name) &&
+    !game.canUseSkippedStolenCard(card)
+  )
     return false;
   const cost = costToPlayFromExile(game, entry);
   return (

@@ -51,6 +51,7 @@ export const OPEN_THE_OMENPATHS = 'Open the Omenpaths';
 export const METAMORPHOSIS = 'Metamorphosis';
 export const LIONS_EYE_DIAMOND = "Lion's Eye Diamond";
 export const WHEEL_OF_FORTUNE = 'Wheel of Fortune';
+export const MOX_DIAMOND = 'Mox Diamond';
 export const THE_ONE_RING = 'The One Ring';
 export const ETERNAL_WITNESS = 'Eternal Witness';
 
@@ -85,7 +86,7 @@ export const VALUE: Record<string, number> = {
   'Mana Vault': 94,
   'Grim Monolith': 90,
   'Chrome Mox': 88,
-  'Mox Diamond': 88,
+  [MOX_DIAMOND]: 88,
   'Mox Opal': 88,
   'Lotus Petal': 86,
   'Arcane Signet': 84,

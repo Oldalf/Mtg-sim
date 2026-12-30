@@ -6,6 +6,7 @@
 import { ELDRITCH_EVOLUTION, LOOP_PIECES, WHEEL_OF_FORTUNE } from './cards';
 import type { EtaliGame } from './game';
 import { CardDef } from '../../engine/cards/cards';
+import { EXTRA_TURN_SPELLS } from '../../engine/card-rules/extra-turn-spells';
 import { PROTECTION_CARDS } from '../../engine/card-rules/protection';
 import { isTutor } from '../../engine/game/cedh-measures';
 import { SKIPPED_STOLEN_CARDS } from '../../engine/game/stolen-cards';
@@ -93,7 +94,10 @@ export function isWorthPlayingFromExile(
     return (
       hasBreachWheelPieces(game) && !game.isOnBattlefield(UNDERWORLD_BREACH)
     );
-  if (SKIPPED_STOLEN_CARDS.has(card.name)) return false;
+  if (SKIPPED_STOLEN_CARDS.has(card.name))
+    return game.canUseSkippedStolenCard(card);
+  // Final Fortune and Last Chance lose the game: only when the extra turn wins (engine/game/extra-turns.ts)
+  if (EXTRA_TURN_SPELLS.has(card.name)) return false;
   if (card.name === ELDRITCH_EVOLUTION)
     return isEvolutionWorthCasting(game, card);
   if (card.name === WHEEL_OF_FORTUNE) return isWheelWorthCasting(game);

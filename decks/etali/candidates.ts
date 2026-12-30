@@ -21,11 +21,15 @@ import {
   METAMORPHOSIS,
   TUTORS,
   WHEEL_OF_FORTUNE,
+  MOX_DIAMOND,
 } from './cards';
 import type { EtaliGame } from './game';
 import { isEvolutionWorthCasting, isWheelWorthCasting } from './worth-casting';
 import { CardDef, Cost, backFaceOf } from '../../engine/cards/cards';
-import { hasFoodChainSqueeLoop } from '../../engine/card-rules/etali-and-food-chain';
+import {
+  hasFoodChainSqueeLoop,
+  squeeToCast,
+} from '../../engine/card-rules/etali-and-food-chain';
 import {
   DUALCASTER_MAGE,
   HASTY_CLONE_SPELLS,
@@ -110,7 +114,7 @@ export function buildCandidates(game: EtaliGame, main2: boolean): Candidate[] {
     );
   addEtaliPlan(game, candidates);
   addRitualsThatLetUsCastEtali(game, candidates);
-  addSqueeFromGraveyard(game, add);
+  addSqueeFromGraveyardOrExile(game, add);
   addJeskasWillWithEtaliOut(game, add);
   addTheOneRingDraw(game, add);
   addJaxisCopiesEtali(game, add);
@@ -158,14 +162,13 @@ function completesTheFoodChainLoop(game: EtaliGame, card: CardDef): boolean {
     game.isOnBattlefield(ETALI) ||
     game.command.some((commander) => commander.name === ETALI);
   const isSqueeInReach =
-    game.isOnBattlefield(SQUEE) ||
-    [...game.graveyard, ...game.hand].some((other) => other.name === SQUEE);
+    game.isOnBattlefield(SQUEE) || squeeToCast(game) !== null;
   return isEtaliAvailable && isSqueeInReach;
 }
 
 /** The cards the loop over the hand leaves alone: Birgi (addBirgiOrHarnfel), the answers held, the rituals (cast
- *  for Etali), the clone spells (cast on a creature of ours), and Eldritch Evolution and Wheel of Fortune when not
- *  worth it. */
+ *  for Etali), the clone spells (cast on a creature of ours), and Eldritch Evolution, Wheel of Fortune and Mox Diamond
+ *  when not worth it. */
 function isLeftToItsOwnCandidate(game: EtaliGame, card: CardDef): boolean {
   return (
     card.name === BIRGI ||
@@ -174,7 +177,10 @@ function isLeftToItsOwnCandidate(game: EtaliGame, card: CardDef): boolean {
     HASTY_CLONE_SPELLS.includes(card.name) ||
     (card.name === ELDRITCH_EVOLUTION &&
       !isEvolutionWorthCasting(game, card)) ||
-    (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game))
+    (card.name === WHEEL_OF_FORTUNE && !isWheelWorthCasting(game)) ||
+    // (nothing to discard: it would go to the graveyard, and use up our one spell under Deafening Silence)
+    (card.name === MOX_DIAMOND &&
+      game.hand.every((handCard) => handCard.land === null))
   );
 }
 
@@ -303,10 +309,15 @@ function addJeskasWillWithEtaliOut(game: EtaliGame, add: AddCandidate): void {
 }
 
 /** With Etali out, a clone spell copies it: the hasty copy's enter trigger casts more free spells, and it attacks.
- *  Not while Dualcaster Mage is in hand: the clone spell is kept for the loop. */
+ *  With Dualcaster Mage in hand one clone spell is kept for the loop. */
 function addCloneSpellOnEtali(game: EtaliGame, add: AddCandidate): void {
   const etali = game.etaliToCopy();
-  if (!etali || game.hand.some((card) => card.name === DUALCASTER_MAGE)) return;
+  if (!etali) return;
+  const isLoopInHand = game.hand.some((card) => card.name === DUALCASTER_MAGE);
+  const cloneSpellsInHand = game.hand.filter((card) =>
+    HASTY_CLONE_SPELLS.includes(card.name),
+  );
+  if (isLoopInHand && cloneSpellsInHand.length < 2) return;
   const cloneSpell = cloneSpellToCast(game);
   if (cloneSpell)
     add(CLONE_ETALI_SCORE, game.effectiveCost(cloneSpell), true, () =>
@@ -388,12 +399,18 @@ function addHarnfelDig(game: EtaliGame, add: AddCandidate): void {
   );
 }
 
-/** Squee in the graveyard (discarded or milled) may be cast from there. */
-function addSqueeFromGraveyard(game: EtaliGame, add: AddCandidate): void {
-  const squee = game.graveyard.find((card) => card.name === SQUEE);
-  if (squee)
-    add(game.battlefieldValue(squee), game.effectiveCost(squee), false, () =>
-      game.castPermanentFromGraveyard(squee),
+/** Squee in the graveyard or in exile may be cast from there. */
+function addSqueeFromGraveyardOrExile(
+  game: EtaliGame,
+  add: AddCandidate,
+): void {
+  const squee = squeeToCast(game);
+  if (squee && squee.zone !== 'hand')
+    add(
+      game.battlefieldValue(squee.card),
+      game.effectiveCost(squee.card),
+      false,
+      () => game.castSquee(),
     );
 }
 
