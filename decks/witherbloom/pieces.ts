@@ -6,6 +6,7 @@ export type LoopLine =
   | 'squirrels'
   | 'dance'
   | 'swarm'
+  | 'saprolings'
   | 'razaketh'
   | 'broodlord'
   | 'entomb'
@@ -44,6 +45,17 @@ export function isInLibrary(game: WitherbloomGame, name: string): boolean {
 /** Out, in hand, exiled for us to play, or still in the library (a search during the loop may find it). */
 export function isStillReachable(game: WitherbloomGame, name: string): boolean {
   return isOut(game, name) || isFound(game, name) || isInLibrary(game, name);
+}
+
+/** Marionette Apprentice's drain for each life paid (the creature, then the Treasure). */
+const MARIONETTE_DRAINS_PER_LIFE = 2;
+
+/** Does Marionette Apprentice drain the biggest opponent before we pay our last life (at 0 we lose first)? */
+export function doesMarionetteWin(
+  game: WitherbloomGame,
+  life: number,
+): boolean {
+  return (life - 1) * MARIONETTE_DRAINS_PER_LIFE >= biggestOpponentLife(game);
 }
 
 export function biggestOpponentLife(game: WitherbloomGame): number {

@@ -227,8 +227,10 @@ import {
   tapForMana,
   whatPoolIsShortOf,
 } from './mana-payment';
+import type { LandChoice } from './land-for-this-turn';
 import {
   entersTappedByItsText,
+  isLandCreature,
   landEnterTrigger,
   needsManaThisTurn,
   playBestLand,
@@ -2184,7 +2186,7 @@ export abstract class GameCore<S = unknown> {
       for (const card of lands) {
         this.takeCard(card, 'graveyard');
         const land = new Permanent(card, card.land, true);
-        land.sick = false;
+        land.sick = isLandCreature(card);
         this.putOntoBattlefield(land);
         this.onLandEnter(land, false);
       }
@@ -2408,7 +2410,7 @@ export abstract class GameCore<S = unknown> {
   putLandFromHand(card: CardDef): void {
     this.takeCard(card, 'hand');
     const permanent = new Permanent(card, card.land, this.entersTapped(card));
-    permanent.sick = false;
+    permanent.sick = isLandCreature(card);
     this.putOntoBattlefield(permanent);
     this.onLandEnter(permanent, false);
   }
@@ -3199,10 +3201,13 @@ export abstract class GameCore<S = unknown> {
   /** A shock land (Stomping Ground): do we pay 2 life for it to enter untapped? Default: when its mana lets us cast
    *  a spell we want this turn, with life to spare. */
   paysLifeForUntappedLand(_card: CardDef): boolean {
-    return (
-      this.myLife > LEAST_LIFE_TO_PAY_FOR_SHOCK_LAND && needsManaThisTurn(this)
-    );
+    return this.mayPayLifeForUntappedLand() && needsManaThisTurn(this);
   }
+  mayPayLifeForUntappedLand(): boolean {
+    return this.myLife > LEAST_LIFE_TO_PAY_FOR_SHOCK_LAND;
+  }
+  /** The land choice being played or tried (land-for-this-turn.ts), else null. */
+  landChoice: LandChoice | null = null;
 
   /** Plays the best lands from hand, as many as our land drops allow. */
   playLand(): void {
@@ -3730,7 +3735,7 @@ export abstract class GameCore<S = unknown> {
   putLandFromLibrary(land: CardDef, how: string): void {
     this.takeCard(land, 'library');
     const permanent = new Permanent(land, land.land, this.entersTapped(land));
-    permanent.sick = false;
+    permanent.sick = isLandCreature(land);
     this.putOntoBattlefield(permanent);
     this.say(how, '->', land);
     this.onLandEnter(permanent, false);
@@ -4691,7 +4696,7 @@ export abstract class GameCore<S = unknown> {
   putSearchedLand(land: CardDef, tapped: boolean): void {
     this.shuffle();
     const permanent = new Permanent(land, land.land, tapped);
-    permanent.sick = false;
+    permanent.sick = isLandCreature(land);
     this.putOntoBattlefield(permanent);
     this.onLandEnter(permanent, false);
   }

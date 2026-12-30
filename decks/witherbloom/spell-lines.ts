@@ -26,7 +26,7 @@ import type { WitherbloomGame } from './game';
 import {
   LoopLine,
   WinPlan,
-  biggestOpponentLife,
+  doesMarionetteWin,
   isInHand,
   isInLibrary,
   isOut,
@@ -69,7 +69,7 @@ function canPayBlack(game: WitherbloomGame, amount: number): boolean {
 function reachableDrain(game: WitherbloomGame): string | null {
   if (isStillReachable(game, SEPHIROTH)) return SEPHIROTH;
   const marionetteWorks =
-    game.myLife * 2 >= biggestOpponentLife(game) &&
+    doesMarionetteWin(game, game.myLife) &&
     isStillReachable(game, MARIONETTE_APPRENTICE);
   return marionetteWorks ? MARIONETTE_APPRENTICE : null;
 }

@@ -9,6 +9,7 @@ Golgari midrange, cEDH (bracket 5), Pontus's own deck (list: Archidekt 28866589 
 - `game.ts`: `WitherbloomGame`: what a search looks for (the cards the best line still needs), what Entomb and Lively Dirge put into the graveyard, the pod's win attempt.
 - `candidates.ts`: what the AI may do now (commander, hand cards, X searches with convoke and affinity, tutors, Entomb for Corpse Dance).
 - `loops.ts`: the win: the Soultrader loops and the Broodlord loop, declared when their pieces are ready; `spell-lines.ts`: the lines of spells (Entomb, Lively Dirge, Demonic Tutor); `pieces.ts`: where a piece is, the win's shape.
+- `saproling-line.ts`: the win with Witherbloom and Sprout Swarm alone.
 - `tests/witherbloom.test.ts`: one check per rule.
 - Engine rules written for it: affinity for creatures (`Facts.AFFINITY_FOR_CREATURES`, the commander's own and for our spells: `cost-and-mana.ts`), convoke (`GameCore.convokersFor`), buyback (`castInstantOrSorceryWithBuyback`), `engine/card-rules/graveyard-spells.ts` (Corpse Dance, Entomb, Lively Dirge) and `sacrifice-engines.ts` (Yawgmoth, Razaketh, Sephiroth, Sprout Swarm, Hoarding Broodlord, Beseech the Queen).
 
@@ -69,6 +70,23 @@ In the seven cEDH pods (each deck in four, every pair twice) it won least, 9.9%.
 - Still held: Culling Ritual (it destroys our own small permanents, and the AI does not count the opponents'), and removal and protection, kept as answers.
 - Not modelled: K'rrik paying {B} with life outside a loop line.
 - Still the weakest of the seven: it tries to win in 10% of its games (Gale 55%), and its wins come around round 7.5, the others' around 4.5 to 6.
+
+## Played right (2026-12-30)
+
+| Its four pods, 1,000 games each | Before | After |
+|---|---|---|
+| the usual seeds | 11.6% | 12.5% |
+| fresh seeds | 11.5% | 13.6% |
+
+Goldfish, 3,000 games, win by T5/T6/T8/T10: 12.0/26.1/49.1/65.5 -> 19.1/38.4/63.9/77.8%, average win turn 7.14 -> 6.79.
+
+- **saprolings** (`saproling-line.ts`, primer line 4): Witherbloom and Sprout Swarm alone. In the end step before our turn the rounds pay for themselves, and the Saprolings attack on our turn. Not into an opponent's Rhystic Study or Mystic Remora. Two or more cards short of a loop, a tutor finds Sprout Swarm.
+- Lands (`tries_each_land`, `engine/game/land-for-this-turn.ts`): a mana creature in hand on turn 1 stayed there in 46 of 110 games (tapped lands, shock lands not paid for), now in 22, most of them for good reasons.
+- Razaketh + Witherbloom + Sprout Swarm win with no spare mana (Lotus Petal and Culling the Weak pay for Soultrader), and Razaketh no longer sacrifices the creatures the line needs.
+- Rules: Marionette Apprentice needs more than half of the biggest opponent's life (we lost first at exactly half); Dryad Arbor is summoning sick when played as a land (engine). Mox Diamond is not cast without a land to discard.
+- Not adopted, no change: a search for a mana creature early, Necropotence valued higher.
+- Why it still loses (200 traced games): the commander is never cast in 113, and with it out and Sprout Swarm in hand it won 9 and lost 22, mostly to a counterspell on the first Sprout Swarm or an opponent who won first.
+- Not modelled: Yawgmoth + Sprout Swarm as a draw engine.
 
 ## Open
 

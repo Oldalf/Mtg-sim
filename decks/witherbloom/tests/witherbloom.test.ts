@@ -1,6 +1,7 @@
 /** Checks of Witherbloom's card rules and choices on hand-built boards. Run: npm run sim -- witherbloom --test */
 import * as C from '../../../engine/cards/cards';
 import { Permanent } from '../../../engine/game/game-types';
+import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { WitherbloomGame } from '../game';
@@ -936,6 +937,136 @@ export function runWitherbloomTests(): boolean {
       'Last March of the Ents: a creature that enters may discard one still to come',
       game.isOnBattlefield('Formidable Speaker'),
       true,
+    );
+  }
+
+  {
+    const endStepWith = (otherCreatures: string[], lands: string[] = []) => {
+      const game = board({
+        battlefield: [WITHERBLOOM, ...otherCreatures, ...lands],
+        hand: ['Sprout Swarm'],
+      });
+      playOpponentsEndStep(game);
+      return game;
+    };
+    const saprolingsOf = (game: WitherbloomGame) =>
+      game.creatures().filter(({ card }) => card.name === 'Saproling').length;
+    const threeOthers = [
+      'Eternal Witness',
+      'Orcish Bowmasters',
+      'Braids, Arisen Nightmare',
+    ];
+    const game = endStepWith(threeOthers);
+    const saprolings = saprolingsOf(game);
+    game.takeTurn();
+    check(
+      'Witherbloom, three creatures and Sprout Swarm, no mana: endless Saprolings in the end step before our turn, which win on it',
+      [saprolings >= 30, game.loopLine, game.hasWon()],
+      [true, 'saprolings', true],
+    );
+    check(
+      'With one other creature and no mana the rounds never pay for themselves; with three Forests they do',
+      [
+        saprolingsOf(endStepWith(['Orcish Bowmasters'])) >= 30,
+        saprolingsOf(
+          endStepWith(['Eternal Witness'], repeatName('Forest', 3)),
+        ) >= 30,
+      ],
+      [false, true],
+    );
+    const intoRhysticStudy = board({
+      battlefield: [WITHERBLOOM, ...threeOthers],
+      hand: ['Sprout Swarm'],
+    });
+    intoRhysticStudy.opponentControls = (name) => name === 'Rhystic Study';
+    playOpponentsEndStep(intoRhysticStudy);
+    check(
+      "Not into an opponent's Rhystic Study",
+      saprolingsOf(intoRhysticStudy),
+      0,
+    );
+  }
+
+  {
+    const razakethWithoutMana = (library: string[]) =>
+      board({
+        battlefield: [
+          WITHERBLOOM,
+          'Razaketh, the Foulblooded',
+          'Eternal Witness',
+          'Orcish Bowmasters',
+        ],
+        hand: ['Sprout Swarm'],
+        library: ['Warren Soultrader', 'Sephiroth, Fabled SOLDIER', ...library],
+      });
+    check(
+      'loop: with no mana Razaketh finds Lotus Petal and Culling the Weak for Soultrader; without them no win',
+      [
+        winningLine(razakethWithoutMana(['Lotus Petal', 'Culling the Weak'])),
+        winningLine(razakethWithoutMana([])),
+      ],
+      ['razaketh', null],
+    );
+    const marionetteAtLife = (life: number) => {
+      const game = board({
+        battlefield: [
+          'Warren Soultrader',
+          'Chatterfang, Squirrel General',
+          'Marionette Apprentice',
+        ],
+      });
+      game.myLife = life;
+      return winningLine(game);
+    };
+    check(
+      'loop: Marionette Apprentice drains 40 life at 21 life, not at 20 (we would be dead first)',
+      [marionetteAtLife(21), marionetteAtLife(20)],
+      ['squirrels', null],
+    );
+  }
+
+  {
+    const landPlayed = (hand: string[], library: string[] = []) => {
+      const game = board({ hand, library });
+      game.playLand();
+      const land = game.battlefield[0];
+      return [land.card.name, land.tapped, game.myLife];
+    };
+    check(
+      'With a mana creature in hand the untapped land is played, without one the tapped land',
+      [
+        landPlayed(['Underground Mortuary', 'Bayou', 'Llanowar Elves']),
+        landPlayed(['Underground Mortuary', 'Bayou']),
+      ],
+      [
+        ['Bayou', false, 40],
+        ['Underground Mortuary', true, 40],
+      ],
+    );
+    check(
+      'A fetch land finds a shock land untapped (2 life) for a mana creature',
+      landPlayed(
+        ['Verdant Catacombs', 'Llanowar Elves'],
+        ['Underground Mortuary', 'Overgrown Tomb'],
+      ),
+      ['Overgrown Tomb', false, 37],
+    );
+    const arborGame = board({ hand: ['Dryad Arbor'] });
+    arborGame.playLand();
+    check(
+      'Dryad Arbor is summoning sick when played as our land',
+      arborGame.battlefield[0].sick,
+      true,
+    );
+    const candidateCount = (hand: string[]) =>
+      buildCandidates(board({ hand }), false).length;
+    check(
+      'Mox Diamond is cast only with a land to discard',
+      [
+        candidateCount(['Mox Diamond', 'Swamp']),
+        candidateCount(['Mox Diamond']),
+      ],
+      [1, 0],
     );
   }
 

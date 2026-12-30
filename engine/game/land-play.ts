@@ -10,6 +10,7 @@ import type { GameCore } from './game-core';
 import { Permanent } from './game-types';
 import { COLOURS } from './mana-payment';
 import { firstMax } from '../util/lists';
+import { playLandForThisTurn } from './land-for-this-turn';
 import { startsYourEngines, startYourEngines } from './speed';
 import {
   landsPlayableFromGraveyard,
@@ -90,7 +91,8 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
   const landInfo = (card.land ?? card.mdfcLand)!;
   const etbRule = landInfo.etb ?? 'untapped';
   if (etbRule === 'tapped') return true;
-  if (etbRule === 'shock') return !game.paysLifeForUntappedLand(card);
+  if (etbRule === 'shock')
+    return !(game.landChoice?.paysLife ?? game.paysLifeForUntappedLand(card));
   const flag = (land: LandInfo | null, landType: string) =>
     !!(land && (land as unknown as Record<string, boolean>)[landType]);
   const lands = game.landsOnBattlefield();
@@ -148,6 +150,7 @@ export function entersTappedByItsText(game: GameCore, card: CardDef): boolean {
  *  whether it played one. */
 export function playBestLand(game: GameCore): boolean {
   if (game.landDropsUsed >= game.landDropsAllowed()) return false;
+  if (game.config.tries_each_land && playLandForThisTurn(game)) return true;
   const lands = landsWeCouldPlay(game);
   if (!lands.length) return false;
   const landsOnBattlefield = game.landsOnBattlefield().length;
@@ -189,7 +192,7 @@ export function playLandCard(
     return;
   }
   const permanent = new Permanent(land, landInfo, landEntersTapped(game, land));
-  permanent.sick = false;
+  permanent.sick = isLandCreature(land);
   game.sayEvent(
     'land',
     fromZone === 'hand'
@@ -207,7 +210,7 @@ export function playLandCard(
 
 /** The lands in our graveyard we may play (Muldrotha) and on the playable exile (first, so they win a tie and the
  *  hand keeps its card), then the lands in hand. A land-on-the-back-side card counts only when we have no real land and few lands out. */
-function landsWeCouldPlay(game: GameCore): CardDef[] {
+export function landsWeCouldPlay(game: GameCore): CardDef[] {
   const lands = [
     ...landsPlayableFromGraveyard(game),
     ...game
@@ -226,6 +229,10 @@ function landsWeCouldPlay(game: GameCore): CardDef[] {
     return mdfcLands;
   return lands;
 }
+
+/** Dryad Arbor: a land that is a creature can't tap for mana the turn it arrives. */
+export const isLandCreature = (card: CardDef): boolean =>
+  card.land !== null && card.isCreature;
 
 /** A fetch land is cracked as it is played, for 1 life. */
 const wouldFetchingKillUs = (game: GameCore, land: CardDef): boolean =>
@@ -411,6 +418,20 @@ function chooseColourOfLand(game: GameCore, landInfo: LandInfo): void {
   landInfo.mana = colours.includes(colourNeeded) ? colourNeeded : colours[0];
 }
 
+/** The lands in our library this fetch land may find. */
+export function fetchableLands(game: GameCore, fetchInfo: LandInfo): CardDef[] {
+  const landTypes = fetchInfo.fetches ?? [];
+  return game.library.filter(
+    (card) =>
+      card.land !== null &&
+      (card.land.basic || !fetchInfo.fetchesOnlyBasics) &&
+      landTypes.some(
+        (landType) =>
+          (card.land as unknown as Record<string, boolean>)[landType] === true,
+      ),
+  );
+}
+
 /** A fetch land: pay 1 life, sacrifice it, and put a land card with one of its basic land types onto the
  *  battlefield untapped (the deck picks: chooseLandToFetch). Cracked as it is played. */
 function crackFetchLand(
@@ -424,18 +445,11 @@ function crackFetchLand(
     game.sayEvent('land', 'play', fetch, '-> no search (Ob Nixilis)');
     return;
   }
-  const landTypes = fetchInfo.fetches ?? [];
-  const hasType = (card: CardDef) =>
-    card.land !== null &&
-    (card.land.basic || !fetchInfo.fetchesOnlyBasics) &&
-    landTypes.some(
-      (landType) =>
-        (card.land as unknown as Record<string, boolean>)[landType] === true,
-    );
   const found = game.searchLibrary(() => {
-    const candidates = game.library.filter(hasType);
+    const candidates = fetchableLands(game, fetchInfo);
     if (!candidates.length) return null;
-    const land = game.chooseLandToFetch(candidates, false);
+    const land =
+      game.landChoice?.fetched ?? game.chooseLandToFetch(candidates, false);
     if (game.opponentTakesFoundCard(land)) return null;
     game.takeCard(land, 'library');
     game.shuffle();
@@ -449,7 +463,7 @@ function crackFetchLand(
       found.land,
       landEntersTapped(game, found),
     );
-    permanent.sick = false;
+    permanent.sick = isLandCreature(found);
     game.putOntoBattlefield(permanent);
     game.onLandEnter(permanent, false);
   }
