@@ -60,12 +60,6 @@ Tall portrait 3:4. A small demon girl, not Frieren, with short messy dark violet
 Tall portrait 3:4. Frieren is stuck head first in a treasure chest that is really a toothy mimic monster, only her white coat, waving legs and brown boots sticking out. Behind her Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, sighs and pulls at her coat. Dark dungeon corridor, warm lantern light, comic mood. Main subject in the upper middle, some empty space above.
 ```
 
-- [x] **hullbreaker_horror** (? trying a new prompt)
-
-```
-Tall portrait 3:4. Clean modern TV anime style with smooth cel shading and crisp thin lines, no realistic texture. A colossal sea monster rises out of a misty northern lake at night, a huge dark silhouette with glowing pale blue eyes and a few long smooth tentacles curling up into the fog. In front of it one tiny empty wooden ferry with a single lit lantern, so the monster looks enormous. Deep teal and black water, cold moonlight. No people. The monster's eyes in the upper third, the ferry at the middle height of the picture. Full scene painted all the way to the bottom edge, with waves and reflections of the lantern and the eyes in the water.
-```
-
 - [x] **vedalken_aethermage**
 
 ```
@@ -106,6 +100,12 @@ Tall portrait 3:4. Frieren faces a perfect mirror copy of herself in a dark dung
 
 ```
 Tall portrait 3:4. Richter, a mage with short neat dark brown hair and a maroon knee-length coat with black lapels, coolly holds up a birdcage with a small sandy-orange bird that he has just stolen. Behind him two young mages, trapped between walls of raised earth, reach for it in vain. Dark forest, rain, long shadows. Main subject in the upper middle, some empty space above.
+```
+
+- [x] **orcish_bowmasters**
+
+```
+Tall portrait 3:4. Three armoured horned demons step out of thick white fog between snowy pine trees and draw heavy black bows, arrowheads burning with orange fire. Seen from slightly below, embers in the cold air. Main subject in the upper middle, some empty space above.
 ```
 
 - [x] **valley_floodcaller**
@@ -701,10 +701,10 @@ Attach: a clear screenshot of Fern.
 Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, stands straight and looks at us with a stern, slightly disapproving face, her staff held upright beside her. Behind her, a long row of small glowing white magic circles hangs ready in the air. Old stone hall of the mages' association, cold morning light through tall windows. Her face and the magic circles in the upper half of the picture, a wide band of empty space above the head. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **orcish_bowmasters**
+- [ ] **hullbreaker_horror**
 
-Attach: a clear screenshot of Stark with his axe.
+Attach: both screenshots, the one where the kraken holds Frieren and the one with the small boat on the lake.
 
 ```
-Tall portrait 3:4. Stark, a young warrior with spiky red hair that is dark at the roots, a scar over one eye and a red coat, leaps towards us with his huge axe raised over his shoulder, just before the blow lands. Determined face, teeth clenched. Snowy pine forest at dusk, snow and dust flying around him, warm orange light on the edge of the axe. His face and the axe in the upper half of the picture, a wide band of empty space above the head. Full scene painted all the way to the bottom edge.
+Tall portrait 3:4. A gigantic kraken rises out of a wide blue lake, and one of its long, thick, dark red tentacles has caught Frieren by her boots and lifts her high into the air. She hangs upside down with her arms and her two long white pigtails dangling, fully dressed in her white coat with gold trim, striped shirt and dark leggings, and looks completely calm and a little bored. Draw her exactly as in the first attached picture. Far below her floats the tiny wooden boat from the second attached picture, with Fern, a purple-haired young mage in a black coat, Stark, a red-haired young warrior in a red coat, and the ferryman, all staring up in shock. The kraken's huge dark head and glowing eyes loom behind her, so she looks very small. Pink and lilac evening sky, water drops in the air, deep blue water, slightly comic mood. Frieren and the kraken's eyes in the upper half of the picture, the boat just above the middle, some empty sky above. Full scene painted all the way to the bottom edge, only blue water and tentacles at the bottom.
 ```
