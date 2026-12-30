@@ -472,7 +472,7 @@ Tall portrait 3:4. Old stone catacombs overgrown with bright green roots, ferns 
 Tall portrait 3:4. A dark red swamp at sunset with rusted swords and broken shields sinking into the mud, thin smoke in the distance. No people.
 ```
 
-- [ ] **city_of_brass**
+- [x] **city_of_brass**
 
 Attach: Denken from season 1, and a manga panel of the golden city.
 
@@ -480,7 +480,7 @@ Attach: Denken from season 1, and a manga panel of the golden city.
 Tall portrait 3:4. Denken, a stern old mage with swept-back grey hair, a grey beard, a monocle and a long dark coat, no hat, stands on a hilltop road and looks out over his home city, which magic has turned entirely into solid gold. He is seen from the waist up, in three-quarter view from the side, his face visible and quietly sad. Behind him the whole city fills the picture: half-timbered houses, tiled roofs, church towers, city walls, trees and grass, all the same smooth, shining metallic gold, with sharp reflections and no other colour. The gold starts at the edge of the road, where green grass turns to metal. Cold pale grey-blue sky, silent and still. His head and the towers in the upper half, some empty sky above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **morphic_pool**
+- [x] **morphic_pool**
 
 Attach: Season 1, episodes 24-26: the deepest room of the King's Tomb.
 
@@ -488,7 +488,7 @@ Attach: Season 1, episodes 24-26: the deepest room of the King's Tomb.
 Tall portrait 3:4. Frieren and a perfect magical copy of her stand face to face, some distance apart, in the vast deepest hall of the King's Tomb from the attached picture. The copy has the same white pigtails, clothes and staff, but empty eyes and no expression. The smooth floor between them is like still, dark water and mirrors them both. Cold blue and silver light, tense and silent. Both figures in the upper half of the picture, some empty space above, only the mirroring floor below them. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **emergence_zone**
+- [x] **emergence_zone**
 
 Attach: Season 1, episode 21: Frieren breaks Serie's barrier.
 
@@ -496,7 +496,7 @@ Attach: Season 1, episode 21: Frieren breaks Serie's barrier.
 Tall portrait 3:4. The great transparent barrier over the forest and lake of the first mage exam breaks open, as in the attached picture. A single beam of light shoots up from the forest and through the barrier, and rain pours in through the glowing cracks. No people. The hole in the barrier in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **city_of_traitors**
+- [x] **city_of_traitors**
 
 Attach: Season 1, episode 7: the three demon envoys in the city.
 
@@ -504,7 +504,7 @@ Attach: Season 1, episode 7: the three demon envoys in the city.
 Tall portrait 3:4. Three demons who pretend to come in peace walk calmly through the main street of Graf Granat's walled city, just like in the attached picture: Lügner, a tall noble with ash-blonde hair, two horns and a dark gold-trimmed overcoat, in front, and the two younger horned demons Linie and Draht behind him. City guards along the street watch them with suspicion. Grey daylight, half-timbered houses, uneasy silence. The faces of the three demons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **ancient_tomb**
+- [x] **ancient_tomb**
 
 Attach: Season 1, episode 23: the entrance of the King's Tomb.
 
@@ -512,13 +512,13 @@ Attach: Season 1, episode 23: the entrance of the King's Tomb.
 Tall portrait 3:4. The huge stone entrance to the ruins of the King's Tomb exactly as in the attached picture, ancient and weathered, with moss and roots over the stones and darkness inside. Quiet daylight. No people. The entrance in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **clearwater_pathway_1** (front)
+- [x] **clearwater_pathway_1** (front)
 
 ```
 Tall portrait 3:4. Frieren, a small elf with white pigtails and a white coat, Fern, a young mage with long purple hair and a black coat, and Stark, a young warrior with red hair and a red coat, walk along a path beside a crystal clear mountain stream, small and seen from behind. Distant blue mountains, bright calm morning, wide open landscape. The three travellers and the mountains in the upper half of the picture, clear shallow water below. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **clearwater_pathway_2** (back: Murkwater Pathway)
+- [x] **clearwater_pathway_2** (back: Murkwater Pathway)
 
 Attach: Season 1, episode 13: Sein stuck in the swamp.
 
@@ -526,7 +526,7 @@ Attach: Season 1, episode 13: Sein stuck in the swamp.
 Tall portrait 3:4. Sein, the priest from the attached picture, is stuck up to his chest in a dark, murky swamp in the middle of a forest path and looks tired and resigned, as if this is just his luck. Old twisted trees, thin mist, dim greenish light, slightly comic mood. Sein in the upper half of the picture, some empty space above, only dark water and ripples below. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **forbidden_orchard**
+- [x] **forbidden_orchard**
 
 Attach: Season 1, episode 5: Himmel's phantom in the fog.
 
