@@ -108,18 +108,6 @@ Tall portrait 3:4. Frieren faces a perfect mirror copy of herself in a dark dung
 Tall portrait 3:4. Richter, a mage with short neat dark brown hair and a maroon knee-length coat with black lapels, coolly holds up a birdcage with a small sandy-orange bird that he has just stolen. Behind him two young mages, trapped between walls of raised earth, reach for it in vain. Dark forest, rain, long shadows. Main subject in the upper middle, some empty space above.
 ```
 
-- [x] **orcish_bowmasters**
-
-```
-Tall portrait 3:4. Three armoured horned demons step out of thick white fog between snowy pine trees and draw heavy black bows, arrowheads burning with orange fire. Seen from slightly below, embers in the cold air. Main subject in the upper middle, some empty space above.
-```
-
-- [x] **baral_chief_of_compliance**
-
-```
-Tall portrait 3:4. Genau, a stern mage with short light-brown hair and a deep blue long coat edged in pale grey with a shoulder cape and white cravat, stands with arms crossed in front of a huge guild door. Great wings of dark metal feathers spread behind him. Cold morning light. Main subject in the upper middle, some empty space above.
-```
-
 - [x] **valley_floodcaller**
 
 ```
@@ -484,28 +472,12 @@ Tall portrait 3:4. Old stone catacombs overgrown with bright green roots, ferns 
 Tall portrait 3:4. A dark red swamp at sunset with rusted swords and broken shields sinking into the mud, thin smoke in the distance. No people.
 ```
 
-- [ ] **mana_confluence**
-
-Attach: Season 1, episode 1: the later meteor scene, where Himmel and Heiter are old.
-
-```
-Tall portrait 3:4. A great meteor shower fills a clear, deep blue night sky: dozens of long, thin, straight streaks of light, all falling in the same direction, mostly white and pale blue, a few with a soft tint of violet, rose, green or gold. On a high, open hilltop four old friends stand side by side with their backs to us and look up, small against the sky: a very old, short, bald man with a long white beard and a cape, a young elf girl with long white pigtails who has not aged at all, a tall elderly priest in a dark robe, and a short, broad dwarf with a horned helmet. Quiet, wide and nostalgic, a last journey together. The four friends just above the middle of the picture, dark grass slope below them. Full scene painted all the way to the bottom edge.
-```
-
 - [ ] **city_of_brass**
 
 Attach: Denken from season 1, and a manga panel of the golden city.
 
 ```
 Tall portrait 3:4. Denken, a stern old mage with swept-back grey hair, a grey beard, a monocle and a long dark coat, no hat, stands on a hilltop road and looks out over his home city, which magic has turned entirely into solid gold. He is seen from the waist up, in three-quarter view from the side, his face visible and quietly sad. Behind him the whole city fills the picture: half-timbered houses, tiled roofs, church towers, city walls, trees and grass, all the same smooth, shining metallic gold, with sharp reflections and no other colour. The gold starts at the edge of the road, where green grass turns to metal. Cold pale grey-blue sky, silent and still. His head and the towers in the upper half, some empty sky above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **otawara_soaring_city**
-
-Attach: Season 1, episode 18: the wide shot of the whole city.
-
-```
-Tall portrait 3:4. The magic city of Äußerst exactly as in the attached picture, seen from high up in the air: a walled island city in a wide turquoise lake, small grey-roofed houses inside the pale stone walls, and on the hill a columned hall with domes and a tall, tapering white tower. A long stone bridge runs from the gate over the water towards us. Green hills on the far shore, bright morning light, a few thin clouds drifting past below us. No people. The white tower and the whole walled city in the upper half with some empty sky above, only the bridge and blue water below them. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **morphic_pool**
@@ -703,4 +675,36 @@ Attach: season 1, episode 18: the wide shot of the city, cut down to the tower a
 
 ```
 Tall portrait 3:4. The tall white tower of Äußerst from the attached picture, seen from below and up close: slender and tapering, with long vertical ridges and a pointed top, rising behind a columned stone hall with a grey-blue dome. Keep the shape of the tower and the hall exactly as in the attached picture. Wide stone steps lead up towards them. Golden evening sun, large calm clouds. No people. The whole tower in the upper half of the picture with a wide band of empty sky above its top, the steps below. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **mana_confluence**
+
+Attach: Season 1, episode 1: the later meteor scene, where Himmel and Heiter are old.
+
+```
+Tall portrait 3:4. A great meteor shower fills a clear, deep blue night sky: dozens of long, thin, straight streaks of light, all falling in the same direction, mostly white and pale blue, a few with a soft tint of violet, rose, green or gold. On a high, open hilltop four old friends stand side by side with their backs to us and look up, small against the sky: a very old, short, bald man with a long white beard and a cape, a young elf girl with long white pigtails who has not aged at all, a tall elderly priest in a dark robe, and a short, broad dwarf with a horned helmet. Quiet, wide and nostalgic, a last journey together. The four friends just above the middle of the picture, dark grass slope below them. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **otawara_soaring_city**
+
+Attach: Season 1, episode 18: the wide shot of the whole city.
+
+```
+Tall portrait 3:4. The magic city of Äußerst exactly as in the attached picture, seen from high up in the air: a walled island city in a wide turquoise lake, small grey-roofed houses inside the pale stone walls, and on the hill a columned hall with domes and a tall, tapering white tower. A long stone bridge runs from the gate over the water towards us. Green hills on the far shore, bright morning light, a few thin clouds drifting past below us. No people. The white tower and the whole walled city in the upper half with some empty sky above, only the bridge and blue water below them. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **baral_chief_of_compliance**
+
+Attach: a clear screenshot of Fern.
+
+```
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, stands straight and looks at us with a stern, slightly disapproving face, her staff held upright beside her. Behind her, a long row of small glowing white magic circles hangs ready in the air. Old stone hall of the mages' association, cold morning light through tall windows. Her face and the magic circles in the upper half of the picture, a wide band of empty space above the head. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **orcish_bowmasters**
+
+Attach: a clear screenshot of Stark with his axe.
+
+```
+Tall portrait 3:4. Stark, a young warrior with spiky red hair that is dark at the roots, a scar over one eye and a red coat, leaps towards us with his huge axe raised over his shoulder, just before the blow lands. Determined face, teeth clenched. Snowy pine forest at dusk, snow and dust flying around him, warm orange light on the edge of the axe. His face and the axe in the upper half of the picture, a wide band of empty space above the head. Full scene painted all the way to the bottom edge.
 ```

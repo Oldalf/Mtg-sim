@@ -54,6 +54,13 @@
   "Fellwar Stone": {
     "flavorText": "The hero never drew the sword. He saved the world anyway."
   },
+  "Baral, Chief of Compliance": {
+    "name": "Fern, First-Class Mage",
+    "flavorText": "Frieren has lived a thousand years. Someone still has to wake her up."
+  },
+  "Orcish Bowmasters": {
+    "name": "Stark, Eisen's Pupil"
+  },
   "Command Tower": {
     "flavorText": "Every mage in the north looks up at it. Few are ever let in."
   },
