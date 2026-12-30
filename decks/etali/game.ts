@@ -64,6 +64,7 @@ import { CardDef, Cost, ROOT } from '../../engine/cards/cards';
 import {
   creaturesToExileForSquee,
   hasFoodChainSqueeLoop,
+  squeeToCast,
 } from '../../engine/card-rules/etali-and-food-chain';
 import {
   DUALCASTER_MAGE,
@@ -115,6 +116,9 @@ const RETURN_FOOD_CHAIN_VALUE = 200;
 const RETURN_DUALCASTER_LINE_VALUE = 150;
 
 /** Etali itself, not a token copy of it. */
+/** Other players' cards that exile our library down to the card we want. */
+const EXILE_TUTORS = ['Tainted Pact', 'Demonic Consultation'];
+
 const isEtaliItself = (permanent: Permanent) =>
   permanent.card.name === ETALI && !permanent.card.isToken;
 
@@ -548,11 +552,36 @@ export class EtaliGame extends CreatureDeckGame {
     return this.etaliToCopy() ?? super.creatureForCursedMirrorToCopy(mirror);
   }
 
-  /** The Food Chain line's pieces we hold neither on the battlefield nor in hand. */
-  private missingFoodChainPieces(): ((card: CardDef) => boolean)[] {
-    return COMBO_PIECES.filter((name) => !this.hasPiece(name)).map(
-      (name) => (card: CardDef) => card.name === name,
+  /** Tainted Pact and Demonic Consultation off a flip (the primer: "go for Food Chain") are tutors for a loop piece:
+   *  our library holds no name twice, and Squee can be cast from exile. */
+  override canUseSkippedStolenCard(card: CardDef): boolean {
+    return (
+      EXILE_TUTORS.includes(card.name) && this.loopPieceToExileDownTo() !== null
     );
+  }
+
+  override keepsCardFromTaintedPact(card: CardDef): boolean {
+    return card === this.loopPieceToExileDownTo();
+  }
+
+  override cardToNameForConsultation(): string | null {
+    return this.loopPieceToExileDownTo()?.name ?? null;
+  }
+
+  private loopPieceToExileDownTo(): CardDef | null {
+    const piece = this.tutorTarget(
+      (card) => LOOP_PIECES.includes(card.name),
+      false,
+    );
+    return piece && LOOP_PIECES.includes(piece.name) ? piece : null;
+  }
+
+  /** The Food Chain line's pieces we hold neither on the battlefield nor in hand (Squee also counts in the graveyard
+   *  and in exile: he can be cast from there). */
+  private missingFoodChainPieces(): ((card: CardDef) => boolean)[] {
+    return COMBO_PIECES.filter(
+      (name) => !this.hasPiece(name) && !(name === SQUEE && squeeToCast(this)),
+    ).map((name) => (card: CardDef) => card.name === name);
   }
 
   /** The Dualcaster line's pieces not in hand. Eldritch Evolution puts its creature onto the battlefield, where
@@ -716,29 +745,38 @@ export class EtaliGame extends CreatureDeckGame {
         this.opponentLosesLife(slot, this.life[slot]);
   }
 
-  /** Squee is in the graveyard or the hand: cast it with mana, else with Food Chain's mana from other creatures
-   *  (exiled for it). */
+  /** Squee is in the hand, the graveyard or exile: cast him with mana, else with Food Chain's mana from our creatures
+   *  (exiled for it; Etali goes to the command zone). */
   private castSqueeForTheLoop(): boolean {
-    const inHand = this.hand.find((card) => card.name === SQUEE);
-    const squee = inHand ?? this.graveyard.find((card) => card.name === SQUEE);
-    if (!squee) return false;
+    const found = squeeToCast(this);
+    if (!found) return false;
+    const { card: squee, zone } = found;
     if (this.canPay(this.effectiveCost(squee), false))
-      return this.castAsTheStartOfOurWin(() =>
-        inHand
-          ? this.castPermanent(squee)
-          : this.castPermanentFromGraveyard(squee),
-      );
+      return this.castAsTheStartOfOurWin(() => this.castSquee());
     const fodder = creaturesToExileForSquee(this);
     if (!fodder) return false;
     for (const creature of fodder) {
       this.say('Food Chain: exile', creature.card, 'for creature mana');
       this.takeFromBattlefield(creature);
-      this.putCard(creature.card, 'exile');
+      this.putCard(
+        creature.card,
+        isEtaliItself(creature) ? 'command' : 'exile',
+      );
     }
-    this.takeCard(squee, inHand ? 'hand' : 'graveyard');
+    this.takeCard(squee, zone);
     this.sayEvent('cast', 'cast', squee, '(with Food Chain mana)');
-    this.enter(squee, inHand ? 'hand' : 'graveyard');
+    this.enter(squee, zone);
     return true;
+  }
+
+  /** Casts Squee with mana from wherever he is. */
+  castSquee(): boolean {
+    const squee = squeeToCast(this);
+    if (!squee) return false;
+    if (squee.zone === 'hand') return this.castPermanent(squee.card);
+    return squee.zone === 'graveyard'
+      ? this.castPermanentFromGraveyard(squee.card)
+      : this.castPermanentFromExile(squee.card, null);
   }
 
   override podWinStopped(): void {

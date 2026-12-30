@@ -1079,6 +1079,7 @@ export function runEtaliTests(): boolean {
     );
     etaliEnters(waitsForDualcaster);
     waitsForDualcaster.library.push(C.get(DUALCASTER_MAGE));
+    waitsForDualcaster.config.keep_clone_for_dualcaster = 1;
     const isCloneOnEtaliOffered = () =>
       buildCandidates(waitsForDualcaster, false).some(
         (candidate) => candidate.score === 75,
@@ -1086,7 +1087,7 @@ export function runEtaliTests(): boolean {
     const withOneCloneSpell = isCloneOnEtaliOffered();
     waitsForDualcaster.hand.push(C.get('Heat Shimmer'));
     check(
-      'Dualcaster Mage still in the library: the last clone spell waits for it, a second one may copy Etali',
+      'keep_clone_for_dualcaster 1, Dualcaster Mage still in the library: the last clone spell waits for it, a second one may copy Etali',
       [withOneCloneSpell, isCloneOnEtaliOffered()],
       [false, true],
     );
@@ -1520,6 +1521,136 @@ export function runEtaliTests(): boolean {
         (candidate) => candidate.score === 77,
       ),
       false,
+    );
+  }
+  {
+    const loopWithSqueeIn = (zone: 'hand' | 'graveyard' | 'exile') => {
+      const game = board([FOOD_CHAIN], [], [], []);
+      // (never cast from a flip)
+      putOnTopOfOpponentLibraries(
+        game,
+        repeatName('Force of Will', 3).map((name) => [name]),
+      );
+      etaliEnters(game);
+      game[zone].push(C.get(SQUEE));
+      return [
+        game.goForTheLoop(),
+        game.isOnBattlefield(SQUEE),
+        game.command.some((card) => card.name === ETALI),
+      ];
+    };
+    check(
+      'Food Chain and Etali out, no mana: Etali is exiled to cast Squee from hand, graveyard or exile, and waits in the command zone',
+      [
+        loopWithSqueeIn('hand'),
+        loopWithSqueeIn('graveyard'),
+        loopWithSqueeIn('exile'),
+      ],
+      repeatName('', 3).map(() => [true, true, true]),
+    );
+  }
+  {
+    const flip = (cardName: string, library: string[]) => {
+      const game = board([], [], [], []);
+      game.library = ['Sol Ring', ...library].map((name) => C.get(name));
+      putOnTopOfOpponentLibraries(game, [[cardName], [], []]);
+      etaliEnters(game);
+      return game;
+    };
+    const cardsAboveFoodChain = ['Taiga', SQUEE, 'Command Tower'];
+    const pact = flip('Tainted Pact', [
+      ...cardsAboveFoodChain,
+      FOOD_CHAIN,
+      'Stomping Ground',
+    ]);
+    const consultation = flip('Demonic Consultation', [
+      ...repeatName('Forest', 6),
+      ...cardsAboveFoodChain,
+      FOOD_CHAIN,
+      'Stomping Ground',
+    ]);
+    const namesOf = (cards: C.CardDef[]) => cards.map((card) => card.name);
+    check(
+      'Tainted Pact and Demonic Consultation off a flip find Food Chain; Squee, exiled on the way, can still be cast',
+      [
+        namesOf(pact.hand),
+        namesOf(pact.library),
+        namesOf(consultation.hand),
+        namesOf(consultation.library),
+        namesOf(consultation.exile).includes(SQUEE),
+      ],
+      [
+        [FOOD_CHAIN],
+        ['Stomping Ground'],
+        [FOOD_CHAIN],
+        ['Stomping Ground'],
+        true,
+      ],
+    );
+  }
+  {
+    const game = board([], [], [], []);
+    putOnTopOfOpponentLibraries(game, [['Last Chance'], ['Final Fortune'], []]);
+    etaliEnters(game);
+    check(
+      'Last Chance and Final Fortune off a flip are not cast: they lose the game',
+      game.pendingExtraTurns.length,
+      0,
+    );
+  }
+  {
+    const castFromHand = (hand: string[]) => {
+      const game = board([ETALI], hand, [], undefined, undefined, []);
+      return buildCandidates(game, false).length;
+    };
+    check(
+      'Mox Diamond waits for a land to discard; a clone spell copies Etali, but with Dualcaster Mage in hand only a spare one',
+      [
+        castFromHand(['Mox Diamond']),
+        castFromHand(['Mox Diamond', 'Forest']),
+        castFromHand(['Twinflame']),
+      ],
+      [0, 1, 1],
+    );
+    const copiesEtaliWith = (cloneSpells: string[]) => {
+      const game = board(
+        [ETALI],
+        [DUALCASTER_MAGE, ...cloneSpells],
+        [],
+        repeatName('Mountain', 3),
+        undefined,
+        [],
+      );
+      return buildCandidates(game, false).length;
+    };
+    check(
+      'Dualcaster Mage in hand, no mana for the loop: one clone spell is kept, the second may copy Etali',
+      [
+        copiesEtaliWith(['Twinflame']),
+        copiesEtaliWith(['Twinflame', 'Molten Duplication']),
+      ],
+      [0, 1],
+    );
+  }
+  {
+    const isLoopThereAgainst = (opponentsPermanent: string) => {
+      const game = board([FOOD_CHAIN, SQUEE]);
+      game.mayFaceStax = true;
+      game.otherPlayersStaxPermanents = () => [
+        {
+          controller: board(),
+          permanent: new Permanent(C.get(opponentsPermanent)),
+        },
+      ];
+      return hasFoodChainSqueeLoop(game);
+    };
+    check(
+      'Drannith Magistrate stops the Food Chain loop (Etali is cast from the command zone); Deafening Silence does not',
+      [
+        isLoopThereAgainst('Drannith Magistrate'),
+        isLoopThereAgainst('Deafening Silence'),
+      ],
+      [false, true],
     );
   }
   return allPassed;

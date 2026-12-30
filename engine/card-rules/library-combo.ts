@@ -44,6 +44,24 @@ function resolveTaintedPact(game: GameCore): void {
   exileLibrary(game);
 }
 
+const CARDS_CONSULTATION_EXILES_FIRST = 6;
+
+/** Demonic Consultation: name a card, exile the top six, then exile cards until the named one, which goes to our
+ *  hand. When it is not there (or was among the six), the whole library is exiled. */
+function resolveDemonicConsultation(game: GameCore): void {
+  const named = game.cardToNameForConsultation();
+  const index = game.library.findIndex(
+    (card, position) =>
+      position >= CARDS_CONSULTATION_EXILES_FIRST && card.name === named,
+  );
+  if (index < 0) return exileLibrary(game);
+  const card = game.library[index];
+  game.putCards(game.takeTopCardsOfLibrary(index), 'exile');
+  game.takeCard(card, 'library');
+  game.putCard(card, 'hand');
+  game.say(`Demonic Consultation: ${index} cards exiled, finds`, card);
+}
+
 export const LIBRARY_COMBO: CardRules[] = [
   {
     // each nonland card in our graveyard has escape (engine/game/alternative-casts.ts: castWithBreachEscape); the
@@ -93,7 +111,7 @@ export const LIBRARY_COMBO: CardRules[] = [
   {
     names: ['Demonic Consultation'],
     resolve(game) {
-      exileLibrary(game);
+      resolveDemonicConsultation(game);
     },
   },
   {

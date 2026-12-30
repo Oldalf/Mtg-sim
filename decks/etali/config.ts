@@ -8,7 +8,7 @@ export const CFG: Config = {
   combat_safety: 10,
   tutor_etali_copiers: 1,
   birgi_face: 2,
-  keep_clone_for_dualcaster: 1,
+  keep_clone_for_dualcaster: 0,
   primer_mulligan: 0, // tested 2026-12-19: worse in goldfish and pod (PLAN.md)
 };
 
