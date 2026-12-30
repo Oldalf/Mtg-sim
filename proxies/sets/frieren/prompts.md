@@ -398,67 +398,55 @@ Tall portrait 3:4. A small wooden drum decorated with green leaves and ribbons s
 
 ## 7. Lands (almost no people, so these are the easiest)
 
-- [ ] **cavern_of_souls**
+- [x] **cavern_of_souls**
 
 ```
 Tall portrait 3:4. A vast cave filled with floating soul lights in many colours, reflected in a still underground lake. A narrow stone path leads to a far opening with a peaceful field of flowers under stars. No people.
 ```
 
-- [ ] **gloomlake_verge**
+- [x] **gloomlake_verge**
 
 ```
 Tall portrait 3:4. A dark lake at the edge of a gloomy forest, half deep blue water and half black marsh, with one crooked wooden pier. Fog and faint moonlight. No people.
 ```
 
-- [ ] **prismatic_vista**
+- [x] **prismatic_vista**
 
 ```
 Tall portrait 3:4. A wide mountain valley under a huge rainbow after rain, with forest, river, snow, desert and marsh all visible in the distance. Clear bright air. No people.
 ```
 
-- [ ] **exotic_orchard**
+- [x] **exotic_orchard**
 
 ```
 Tall portrait 3:4. An orchard of strange fruit trees with fruit in five glowing colours, on a green hillside. Soft evening sun, stone wall in front. No people.
 ```
 
-- [ ] **gemstone_caverns**
-
-```
-Tall portrait 3:4. A deep cave where every wall is covered in huge blue-violet crystals that swallow magic, glowing from inside. A mage's staff lies on the ground, its gem gone dark. The shadow of a sleeping dragon in the distance. No people.
-```
-
-- [ ] **holdout_settlement**
+- [x] **holdout_settlement**
 
 ```
 Tall portrait 3:4. A small fortified village with wooden walls and watchtowers in a snowy northern valley. Warm lights in the windows, smoke from chimneys, blue dusk. No people.
 ```
 
-- [ ] **underground_sea**
+- [x] **underground_sea**
 
 ```
 Tall portrait 3:4. An endless dark sea inside a gigantic cavern, with one glowing hole in the roof high above sending a beam of light onto the water. Small empty boat. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **watery_grave**
+- [x] **watery_grave**
 
 ```
 Tall portrait 3:4. A flooded graveyard with leaning stone crosses reflected in dark blue water, pale blue flowers floating on the surface. Moonlight and mist. No people.
 ```
 
-- [ ] **underground_river**
+- [x] **underground_river**
 
 ```
 Tall portrait 3:4. A fast dark river runs through a tall underground canyon, lit by glowing blue moss on the walls. No people.
 ```
 
-- [ ] **polluted_delta**
-
-```
-Tall portrait 3:4. A wide river delta seen from above, its channels running black and violet through grey marshland. Heavy sunset sky. No people.
-```
-
-- [ ] **flooded_strand**
+- [x] **flooded_strand**
 
 ```
 Tall portrait 3:4. A cold northern beach at high tide with the wrecks of old wooden ships half sunk in gentle waves, at the very first sunrise of the new year. Clean sand, bright cool golden light. No people.
@@ -560,7 +548,7 @@ Tall portrait 3:4. The same kind of stepping stone path crosses a black, murky s
 Tall portrait 3:4. A walled garden of pale white trees with glowing red fruit, small ghostly lights drifting between the branches. Purple twilight. No people.
 ```
 
-## 8. Optional: basic lands (normal art saves attempts)
+## 8. Basic lands
 
 - [ ] **island**
 
@@ -669,4 +657,16 @@ Tall portrait 3:4. Three hooded demon cultists with curved horns, large and clos
 
 ```
 Tall portrait 3:4. A large old stone well stands in a dead village square, close to the viewer, as thick, oily black rain pours down, runs over the stones and drips from the rim in long strands. A faint violet glow shines up from inside the well onto the falling drops. Muted grey-green colours, heavy low clouds, uneven hand-painted brushwork, few details in the background. No people. The well and its glow in the upper half of the picture. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **gemstone_caverns**
+
+```
+Tall portrait 3:4. Frieren's staff, a long red staff with a golden crescent head, stands upright, stuck in a crack in the rock in the middle of a deep cave. The round gem in its head has gone completely dark. Huge blue-violet crystals that swallow magic cover the walls around it and glow from inside. The shadow of a sleeping dragon far behind. No people. The whole head of the staff in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **polluted_delta**
+
+```
+Tall portrait 3:4. A wide river delta seen from high above, thick black water with glowing violet streaks spreading through every channel and staining the pale grey marsh around it. Dead white trees along the banks, violet mist. Blood-orange sunset reflected in the black water. No people. The blackest, most glowing channels in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```

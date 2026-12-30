@@ -121,5 +121,26 @@
   },
   "Springleaf Drum": {
     "flavorText": "Another village, another festival. They stayed a week."
+  },
+  "Flooded Strand": {
+    "flavorText": "This year, she got out of bed to see the sunrise."
+  },
+  "Exotic Orchard": {
+    "flavorText": "Frieren tasted every one. Fern waited to see what happened."
+  },
+  "Holdout Settlement": {
+    "flavorText": "One warm inn, one long winter. They have waited out worse."
+  },
+  "Watery Grave": {
+    "flavorText": "Someone still brings flowers."
+  },
+  "Underground River": {
+    "flavorText": "The shortcut was Frieren's idea."
+  },
+  "Gloomlake Verge": {
+    "flavorText": "Stark checked the pier twice. Then he let Fern go first."
+  },
+  "Polluted Delta": {
+    "flavorText": "The demons are long gone. The water remembers."
   }
 }
