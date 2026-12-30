@@ -209,6 +209,7 @@ import {
   isOurGraveyardExiledByOpponent,
   opponentTakingOurSearches,
   spellTaxOf,
+  isDearerThanOurLandsAllow,
 } from './stax-effects';
 import { resolveLandSearch } from './land-search';
 import { isTutor } from './cedh-measures';
@@ -375,6 +376,10 @@ export abstract class GameCore<S = unknown> {
   turnBlueAndBlackAnswersAreStopped = -1;
   /** The turn the opponents can't cast noncreature spells (Ranger-Captain of Eos sacrificed), or -1. */
   turnOpponentsCantCastNoncreatureSpells = -1;
+  /** The turn an opponent's Silence, or its Ranger-Captain of Eos (noncreature spells), stops our spells, or -1
+   *  (engine/pod/pod-line-stoppers.ts). */
+  turnWeCantCastSpells = -1;
+  turnWeCantCastNoncreatureSpells = -1;
   /** The turn our spells can't be countered (Veil of Summer), or -1. */
   turnOurSpellsCantBeCountered = -1;
   /** Which step of our turn we are in (see enterStep). Before the first turn it is the first thing a turn does. */
@@ -3965,15 +3970,20 @@ export abstract class GameCore<S = unknown> {
   mayCastFromOutsideHand(): boolean {
     return !this.mayFaceStax || !isCastingOnlyFromHand(this);
   }
-  /** Do the stax pieces let us cast this spell, costing this much, from this zone now? Not from outside our hand under
-   *  an opponent's Drannith Magistrate, nor with no mana spent while a Vexing Bauble would counter it, nor a tutor
+  /** Do the stax pieces (and an opponent's Silence) let us cast this spell, costing this much, from this zone now? Not
+   *  from outside our hand under an opponent's Drannith Magistrate, nor with no mana spent while a Vexing Bauble or an
+   *  opponent's Lavinia would counter it, nor a noncreature spell dearer than our land count under Lavinia, nor a tutor
    *  while an opponent's Opposition Agent would take what it finds: the AI keeps the card instead. */
   isSpellAllowedByStax(
     card: CardDef,
     cost: Cost,
     isFromHand: boolean,
   ): boolean {
+    if (this.turnWeCantCastSpells === this.turn) return false;
+    if (this.turnWeCantCastNoncreatureSpells === this.turn && !card.isCreature)
+      return false;
     if (!this.mayFaceStax) return true;
+    if (isDearerThanOurLandsAllow(this, card)) return false;
     if (!isFromHand && isCastingOnlyFromHand(this)) return false;
     if (isTutor(card) && this.isSearchTakenByOpponent()) return false;
     return (
@@ -4098,6 +4108,10 @@ export abstract class GameCore<S = unknown> {
   inArena(): boolean {
     return false;
   }
+  /** The colours the opponents' lands could make (Exotic Orchard), or null in a goldfish game, which has none: any. */
+  coloursOfOpponentsLands(): Set<string> | null {
+    return null;
+  }
   /** Is this a pod game, the real one or a planner's copy of it (Game)? */
   isPodGame(): boolean {
     return false;
@@ -4193,9 +4207,11 @@ export abstract class GameCore<S = unknown> {
       this.manaSpentOnSpellBeingCast = null;
     }
   }
-  /** Can we cast spells? Not after an epic spell (epic.ts). */
+  /** Can we cast spells? Not after an epic spell (epic.ts), nor in a turn an opponent's Silence stops us. */
   canCastSpells(): boolean {
-    return this.epicSpells.length === 0;
+    return (
+      this.epicSpells.length === 0 && this.turnWeCantCastSpells !== this.turn
+    );
   }
   /** Are all lands creatures (Nature's Revolt, Natural Affinity)? */
   areAllLandsCreatures(): boolean {

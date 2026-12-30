@@ -9,6 +9,7 @@ import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
 import { winOnOpponentsTurn } from '../game/instant-speed';
 import { THASSAS_ORACLE } from '../game/oracle-combo-deck';
+import { applyLineStopper, useLineStopper } from './pod-line-stoppers';
 import { PodTable } from './pod-table';
 
 /** One answer an opponent used against a win attempt. */
@@ -69,7 +70,7 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
   const answersStanding = () =>
     used.filter((usedAnswer) => !usedAnswer.shield).length;
   // (when that is not enough: a Pact of Negation nobody can pay for next turn, since the game is lost otherwise)
-  for (const isLastResort of [false, true])
+  for (const isLastResort of [false, true]) {
     for (const opponent of table.opponentsOf[player]) {
       if (
         !table.isAlive[opponent] ||
@@ -85,6 +86,13 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       ))
         used.push({ owner: opponent, ...response });
     }
+    for (const opponent of table.livingOpponents(player)) {
+      if (opponent === silencedOpponent || answersStanding() >= answersNeeded)
+        continue;
+      const stopper = useLineStopper(table.games[opponent], game, attempt);
+      if (stopper) used.push({ owner: opponent, ...stopper });
+    }
+  }
   for (const answer of used) {
     table.stats.answers[answer.owner]++;
     if (answer.shield) {
@@ -143,8 +151,12 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
 
   table.stats.stopped[player]++;
   const stopper = standing[0];
-  game.podLose(stopper.target, stopper.how, stopper.answer);
-  game.podWinStopped();
+  if (stopper.how === 'silenced' || stopper.how === 'graveyard to library')
+    applyLineStopper(table, game, stopper.owner, stopper);
+  else {
+    game.podLose(stopper.target, stopper.how, stopper.answer);
+    game.podWinStopped();
+  }
   table.sayAs(
     stopper.owner,
     `stops the win: ${stopper.card} on ${stopper.target}. ${table.playerName(player)} plays on.`,

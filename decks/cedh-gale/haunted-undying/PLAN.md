@@ -35,6 +35,19 @@ An even share is 25%. Newest numbers: see Pass 3. This table is from before the 
 - The pod's opponents answer the final win, seldom a tutor in the middle of a line. A real table would stop more of the long lines, so the short ones (Ritual + Tutor) are worth more than the numbers say.
 - Not in the search: Lim-Dûl's Vault, a bargained Beseech the Mirror, Baral cast in the line, creatures cast to be sacrificed. Snapcaster Mage, Merchant Scroll, Yawgmoth's Will and Relic of Legends are not in the list.
 
+## Is the win rate real? (2026-12-29)
+Pontus doubts that a homebrew beats the meta decks. A top deck wins about 29% of its decided tournament games (Kinnan, cedhstats.org); no numbers were found for Gale. Seven pods, 500 games each:
+
+| Version | All its pods | brigid, kefka, sisay | kefka, bluefarm, etali | witherbloom, etali, sisay | witherbloom, bluefarm, brigid |
+|---|---|---|---|---|---|
+| Before | 39.5% | 37.6% | 29.6% | 49.4% | 41.4% |
+| Missing rules added | 37.5% | 34.0% | 28.2% | 48.4% | 39.2% |
+
+- The rules that were missing all helped Gale, by about 2 points together: Endurance, Lavinia, Silence and Ranger-Captain against another player's win, and Mindbreak Trap was never free.
+- Everyone holding mana from round 3 or 2 stops more wins, but the games get longer and Gale tries again: it won no less (+0.5 and +1.4 points, measured in a build with a bug that milled every player, so only the direction counts). Not adopted.
+- What is left: the pods with Witherbloom are soft, and Gale has the best AI at the table. Its search finds wins a person would miss, so it tries to win in about 47% of games by round 5, Blue Farm in 24%. Without the search it won 23.8 instead of 29.6% against kefka, bluefarm, etali.
+- Not fixed: with Consultation and Reanimate for Oracle, the line casts Consultation first; a countered Reanimate then decks us. Reanimate first, Consultation in response to the trigger, costs the same. Wishclaw Talisman never helps the opponent who gets it.
+
 ## More mana (2026-12-23)
 After the engine fixes of the same day (Vexing Bauble no longer counters the library exiler we paid for, the combo's two spells are paid together, mana held for a counterspell may pay for a win, Pact of Negation costs {3}{U}{U} at the next upkeep), go_unprotected_turn 2 for all the Gale decks. 2,000 games each, pod vs bluefarm, etali, brigid:
 
@@ -66,7 +79,7 @@ The last three card steps are each within the noise; the whole is not.
 - The other cause was a missing piece with no tutor in hand, so cheap tutors came in for the weakest cards: transmute (Shred Memory finds Oracle, Tainted Pact or Demonic Tutor; Dizzy Spell finds Demonic Consultation) and wizardcycling (Step Through finds Oracle or Spellseeker).
 - No gain (1,000 games): Vexing Bauble (35.4 / 30.1%), Bauble and Defense Grid (34.9 / 30.0%), both against 36.0 / 29.9%; go_unprotected_turn 3 (42.4 / 34.1% against 42.3 / 34.2%).
 - Energy Tap stays; it was not tested on its own.
-- Open: in pod B 38% of the win attempts are still stopped, mostly by free counterspells on the exiler. The line search does not know transmute, Beseech, Wishclaw or Lim-Dûl's Vault. Exotic Orchard makes any colour in the engine (a simplification).
+- Open: in pod B 38% of the win attempts are still stopped, mostly by free counterspells on the exiler. The line search does not know transmute, Beseech, Wishclaw or Lim-Dûl's Vault.
 - Engine bug, not fixed here (every deck has it): a fetched land enters untapped even when it should be tapped (Undercity Sewers, Sunken Hollow; `crackFetchLand` in `engine/game/land-play.ts`). With a trial fix this list won 43.2 / 34.5%, without it 43.3 / 34.1% (same 1,000 seeds).
 
 ## Lands and mulligans (2026-12-25)

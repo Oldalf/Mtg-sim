@@ -5,6 +5,7 @@
  *   Tax Collector: on entering, the opponents' spells cost {1} more until our next turn.
  *   Drannith Magistrate: the opponents cast spells only from their hands (no commander, escape or exile casts).
  *   Vexing Bauble: a spell cast with no mana spent is countered, anyone's.
+ *   Lavinia, Azorius Renegade: the opponents' noncreature spells cost at most their land count, and some mana.
  *   Opposition Agent: the opponents exile the cards they find in their libraries, and we may play them.
  *   Collector Ouphe: activated abilities of artifacts can't be activated, anyone's (their mana abilities).
  *   Dauthi Voidwalker: a card that would go to an opponent's graveyard is exiled instead.
@@ -42,6 +43,10 @@ export const STAX: CardRules[] = [
     names: ['Vexing Bauble'],
     // CHECK WHEN ANOTHER DECK PLAYS IT: its {1}, sacrifice: draw is never used.
     countersSpellsCastWithoutMana: true,
+  },
+  {
+    names: ['Lavinia, Azorius Renegade'],
+    opponentsNeedLandsAndManaForSpells: true,
   },
   {
     names: ['Opposition Agent'],

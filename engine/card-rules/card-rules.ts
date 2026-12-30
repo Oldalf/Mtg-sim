@@ -664,6 +664,9 @@ export interface CardRules {
   opponentsCastOnlyFromHand?: boolean;
   /** Stax: every spell cast with no mana spent is countered, ours too (Vexing Bauble). */
   countersSpellsCastWithoutMana?: boolean;
+  /** Stax: the opponents can't cast noncreature spells with mana value greater than their land count, and a spell they
+   *  cast with no mana spent is countered (Lavinia, Azorius Renegade). */
+  opponentsNeedLandsAndManaForSpells?: boolean;
   /** Stax: the opponents exile the cards they find in their libraries, and we may play them (Opposition Agent). */
   takesOpponentsSearches?: boolean;
   /** Stax: activated abilities of artifacts can't be activated, anyone's (Collector Ouphe). */
@@ -1131,6 +1134,7 @@ export function isStaxPiece(card: CardDef): boolean {
     (rules.spellTax !== undefined ||
       rules.opponentsCastOnlyFromHand !== undefined ||
       rules.countersSpellsCastWithoutMana !== undefined ||
+      rules.opponentsNeedLandsAndManaForSpells !== undefined ||
       rules.takesOpponentsSearches !== undefined ||
       rules.stopsArtifactAbilities !== undefined ||
       rules.exilesOpponentsCardsGoingToGraveyard !== undefined)

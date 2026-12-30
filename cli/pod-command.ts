@@ -58,6 +58,7 @@ import { runAnswerCardTests } from '../engine/pod/pod-answer-cards.test';
 import { runEdgarRemovalTests } from '../engine/pod/pod-edgar-removal.test';
 import { runOpponentCastTests } from '../engine/pod/pod-opponent-cast.test';
 import { runStaxTests } from '../engine/pod/pod-stax.test';
+import { runLineStopperTests } from '../engine/pod/pod-line-stoppers.test';
 import { runLibraryDigTests } from '../engine/card-rules/library-digs.test';
 import {
   runPodLogTests,
@@ -120,6 +121,7 @@ export async function runPodCommand(
     const areForcedAttacksRight = runForcedAttackTests(decks);
     const areOpponentCastTriggersRight = runOpponentCastTests(decks);
     const areStaxPiecesRight = runStaxTests(decks);
+    const areLineStoppersRight = runLineStopperTests(decks);
     const areLibraryDigsRight = runLibraryDigTests(decks);
     const areBlinkAnswersRight = runBlinkAnswerTests(decks);
     const isGemstoneCavernsRight = runGemstoneCavernsTests(decks);
@@ -171,6 +173,7 @@ export async function runPodCommand(
     process.exit(
       podTestsPassed &&
         arePodCardsRight &&
+        areLineStoppersRight &&
         areInstantSpeedWinsRight &&
         areExtraTurnSpellsRight &&
         isMnemonicBetrayalRight &&

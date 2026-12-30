@@ -30,15 +30,36 @@ export function isCastingOnlyFromHand(game: GameCore): boolean {
     );
 }
 
-/** Is a spell cast with no mana spent countered now (Vexing Bauble, anyone's)? */
+/** Is a spell cast with no mana spent countered now (Vexing Bauble, anyone's; Lavinia, an opponent's)? */
 export function areSpellsWithoutManaCountered(game: GameCore): boolean {
   return game
     .staxPermanents()
     .some(
-      ({ permanent }) =>
-        rulesOf(permanent.card)?.countersSpellsCastWithoutMana === true,
+      ({ controller, permanent }) =>
+        rulesOf(permanent.card)?.countersSpellsCastWithoutMana === true ||
+        (controller !== game && hasLaviniasRules(permanent.card)),
     );
 }
+
+/** Does an opponent's Lavinia stop this noncreature spell: its mana value is greater than our land count? */
+export function isDearerThanOurLandsAllow(
+  game: GameCore,
+  spell: CardDef,
+): boolean {
+  return (
+    !spell.isCreature &&
+    spell.manaValue > game.landsOnBattlefield().length &&
+    game
+      .staxPermanents()
+      .some(
+        ({ controller, permanent }) =>
+          controller !== game && hasLaviniasRules(permanent.card),
+      )
+  );
+}
+
+const hasLaviniasRules = (card: CardDef): boolean =>
+  rulesOf(card)?.opponentsNeedLandsAndManaForSpells === true;
 
 /** The opponent's permanent that takes the cards we find in our library (Opposition Agent), or null. */
 export function opponentTakingOurSearches(

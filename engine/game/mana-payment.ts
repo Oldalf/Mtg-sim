@@ -186,7 +186,8 @@ function manaSourceKindAtAnyLife(
   // four mana of the chosen colour, spent only on spells of that colour: played as four colourless (not a rock, which
   // the planners would cast as early ramp)
   if (permanent.card.name === 'Throne of Eldraine') return 'C4';
-  if (permanent.card.rock) return permanent.card.rock;
+  if (permanent.card.rock && !rulesOf(permanent.card)?.manaSourceKind)
+    return permanent.card.rock;
   const manaForCreatureAbilities = rulesOf(
     permanent.card,
   )?.manaForCreatureAbilities;
