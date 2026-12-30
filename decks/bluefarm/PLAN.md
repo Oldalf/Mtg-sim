@@ -5,7 +5,7 @@ A cEDH turbo / midrange deck (bracket 5), Kinnan's player's deck from 2026-12-16
 ## Files
 
 - `decklist.txt`: the list as given. `primer.md`: Tremnek's primer, trimmed (no changelog, results or exclusions).
-- `cards.ts`: names, VALUE, HOLD, the tutors and counterspells. `game.ts`: the tutor targets. `candidates.ts`: what the AI may do now. `ad-nauseam.ts`, `intuition*.ts`: one play each. `cleanup-hand.ts`: the hand kept after a big draw.
+- `cards.ts`: names, VALUE, HOLD, the tutors and counterspells. `game.ts`: the tutor targets. `candidates.ts`: what the AI may do now. `ad-nauseam.ts`, `intuition*.ts`: one play each. `cleanup-hand.ts`: the hand kept after a big draw. `draw-engine-line.ts`: when to cast Necropotence and Necrodominance, and with which rituals. `end-step-win.ts`: how much life to pay them, and the win with Borne Upon a Wind in our end step. `winning-hand.ts`: the hand kept that wins next turn.
 - `tests/bluefarm.test.ts`: Tymna, the tutor targets, the Oracle win.
 - The combo is the engine's: `engine/game/oracle-combo-deck.ts` (shared with Kefka) and `engine/game/breach-loop.ts`. So is the search for this turn's winning line (since 2026-12-28, shared with Kefka: `win-line-deck.ts`, `win-line.ts`, `bargained-beseech.ts` and `upkeep-tutor.ts` in `engine/game/`); Intuition's moves in it are `intuition-line.ts`. Tymna: `engine/card-rules/attack-triggers.ts`; Kraum: `engine/card-rules/opponent-spell-triggers.ts`.
 
@@ -25,6 +25,7 @@ Turbo first (rituals, fast mana, tutors, one-card wins), a midrange draw-engine 
 - Commanders first, then the combo whenever a copy of the game wins with it, then tutors (85 while a piece is missing), then the hand by VALUE.
 - Tutors: a missing piece of the line with fewer pieces missing (Breach line on a tie), else a counterspell if none is held, else the best card.
 - Ad Nauseam only with 2 mana spare; Wheel of Fortune from a hand of 2 or fewer; Mox Diamond only with a land to discard; Gamble from a hand of 5 or more; Diabolic Intent never sacrifices a commander.
+- Necropotence and Necrodominance (paid for with rituals): with mana left for Borne Upon a Wind and no win in hand, pay down to 8 life and win in the same end step, or keep a hand that wins next turn. Otherwise only to refill a hand with at most one spell.
 
 ## First results (2026-12-16)
 
@@ -143,12 +144,54 @@ Intuition was cast only with Breach in hand or out. Now it is a move of the line
 
 - Not adopted: tutoring for it only with four mana sources out (+2.0), or also with other tutors in hand (no change).
 
+## Casting order and mulligans in pods: nothing to gain (2026-12-30)
+
+It wins 29.5% over its four cEDH pods (an even share is 25%), second to Gale's 37.5%. In 52 logged games it spends less mana on turn 2 than Gale, Sisay and Brigid (1.6 against 2.4 to 2.5), casts Rhystic Study late (round 4, all decks) and keeps hands without fast mana. Changing that does not help. 500 games a pod, the same seeds:
+
+| Change | All four | etali, brigid, sisay | gale, kefka, etali | gale, witherbloom, brigid | witherbloom, kefka, sisay |
+|---|---|---|---|---|---|
+| none | 29.5% | 25.4 | 33.2 | 25.6 | 33.8 |
+| Rhystic Study before the commanders | 29.4% | 25.6 | 33.2 | 24.6 | 34.0 |
+| and Mystic Remora, Esper Sentinel, Smothering Tithe | 29.2% | 25.6 | 32.2 | 24.8 | 34.2 |
+| only Smothering Tithe before the commanders | 29.6% | 26.0 | 32.8 | 25.4 | 34.2 |
+| Wheel of Fortune from a hand of 4 or fewer | 29.6% | 25.4 | 33.2 | 25.6 | 34.0 |
+| mulligan as Gale: 3 mana sources and a plan (tutor, draw engine, win piece) | 29.9% | 26.2 | 32.0 | 27.8 | 33.4 |
+| mulligan: 2 to 5 lands and a plan | 29.2% | 24.8 | 31.8 | 26.4 | 34.0 |
+| mulligan: 3 mana on turn 2 and a plan, or 4 mana | 27.9% | 24.8 | 30.4 | 24.8 | 31.8 |
+| the same, stricter at six cards and down to four | 27.9% | 25.4 | 31.0 | 24.4 | 31.0 |
+
+- None adopted. The changes are within the noise (about 1.5 points over the four pods), except perhaps the last two, which lose a little.
+- The Wheel of Fortune change rarely came up, so that row says little.
+- Some turns it does nothing with mana open are deliberate (mana held for Intuition or Ad Nauseam at the end of the opponents' turns). Others were a bug: Necrodominance and Dark Ritual sat in hand for three turns (below).
+
+## Necropotence and Necrodominance (2026-12-30)
+
+Three faults: Necrodominance had no VALUE, so it was never cast with a ritual; the hand discarded to after the draw often could not win; and the cards drawn were never used in the same end step. Pontus: turbo decks (RogSi) draw about 30 cards with it in the end step and win right there. That play is now in, with rituals, Simian Spirit Guide and Rain of Filth for the mana and Borne Upon a Wind to cast the line.
+
+The card and Dark Ritual given on turn 3, 1,200 games each (300 in each of four pods, noise about 1.4 points):
+
+| Play | Necropotence | Necrodominance |
+|---|---|---|
+| before | 30.4% | 26.1% |
+| keep a hand that wins next turn | 33.2% | 28.7 to 28.9% |
+| only to refill an empty hand | 35.4% | 35.6% |
+| always the big draw, down to 8 life | 31.5% | 29.8% |
+| always the big draw, down to 15 life | 32.4% | 27.8% |
+| big draw only with no win in hand, down to 8 life (in the deck) | 34.4% | 32.5% |
+| never cast | 36.2% | 35.6 to 37.2% |
+
+Normal pods, 6,000 games each (1,500 in each of four pods, noise about 0.6): before 29.4%, refill only 30.4%, always the big draw 30.4%, big draw only with no win in hand **30.6%**.
+
+- With the card forced on turn 3, not casting it still scores highest. Likely reasons, not proven: the life paid matters against three attacking decks, and the draw often passes the turn before it wins. The AI may still play the big hand worse than a person.
+- Shared fixes: a land drawn in the end step was played there (against the rules); Simian Spirit Guide never gave mana in a winning line (also Kefka's).
+- Not modelled: Valley Floodcaller in Borne Upon a Wind's place.
+
 ## Not modelled (held, or played by type and cost)
 
-- Held: Rain of Filth, Silence (cast only before a pod win), Borne Upon a Wind, Sevinne's Reclamation (cast only to return Breach in a winning line: win-line.ts), Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
+- Held: Rain of Filth (cast only in a winning line), Borne Upon a Wind (cast only to win in our end step: end-step-win.ts), Silence (cast before a pod win, or defensively), Sevinne's Reclamation (cast only to return Breach in a winning line: win-line.ts), Flare of Duplication, Mockingbird (cast only by the Oracle combo to copy a spent Thassa's Oracle: oracle-combo-deck.ts), Mnemonic Betrayal (cast by the engine in a pod for a value piece or an opponent's Breach fuel: mnemonic-betrayal.ts), Final Fortune and Last Chance (cast by the engine only when the extra turn wins on every copy: engine/game/extra-turns.ts), Deflecting Swat, Snapback (the pod casts the counters and bounce as answers where answers.ts has them).
 - Gleaming Splendor and Faerie Mastermind as a win line (Pontus 2026-12-21 and 2026-12-22): loop their activations only when the loop draws every opponent out. Smothering Tithe and Splendor alone can't (about 3 free activations a turn, about 40 needed per library), so today they are only activated with mana left in an opponent's end step.
 - By type: Gleaming Splendor, Rograkh (a free body), Birgi's Harnfel.
 
 ## Open
 
-- Speed (step 13 task 3, closed by Pontus 2026-12-17; goldfish T6 33.9% -> 41.1%): left for later, Valley Floodcaller and Final Fortune in the end-step window, Rain of Filth late.
+- Speed (step 13 task 3, closed by Pontus 2026-12-17; goldfish T6 33.9% -> 41.1%): left for later, Valley Floodcaller in the end-step window.

@@ -13,6 +13,7 @@ export const INTUITION = 'Intuition';
 export const SEVINNES_RECLAMATION = "Sevinne's Reclamation";
 /** Exiles what would go to our graveyard: never cast while the Breach line is live (candidates.ts). */
 export const NECRODOMINANCE = 'Necrodominance';
+export const NECROPOTENCE = 'Necropotence';
 export const BESEECH_THE_MIRROR = 'Beseech the Mirror';
 export const WISHCLAW_TALISMAN = 'Wishclaw Talisman';
 
@@ -29,6 +30,7 @@ export const TUTORS = [
   INTUITION,
 ];
 
+export const RAIN_OF_FILTH = 'Rain of Filth';
 export const JESKAS_WILL = "Jeska's Will";
 
 /** The tutors whose card we can cast the same turn (win-line.ts). */
@@ -93,7 +95,8 @@ export const VALUE: Record<string, number> = {
   'Mystic Remora': 78,
   'Esper Sentinel': 74,
   'Smothering Tithe': 80,
-  Necropotence: 76,
+  [NECROPOTENCE]: 76,
+  [NECRODOMINANCE]: 76,
   'Birgi, God of Storytelling': 66,
   'Lotho, Corrupt Shirriff': 66,
   'Tataru Taru': 60,
@@ -117,7 +120,7 @@ export const HOLD = new Set<string>([
   // copies: nothing to copy in a goldfish game
   'Mockingbird',
   // not modelled for this deck yet (PLAN.md task 10): late-game rituals, protection before a win, recursion, piles
-  'Rain of Filth',
+  RAIN_OF_FILTH,
   'Silence',
   'Borne Upon a Wind',
   SEVINNES_RECLAMATION,

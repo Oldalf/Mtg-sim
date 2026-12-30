@@ -2,12 +2,15 @@
 import * as C from '../../../engine/cards/cards';
 import { creaturesDealtCombatDamageTriggers } from '../../../engine/card-rules/card-rules';
 import { playGoldfishCombat } from '../../../engine/game/goldfish-combat';
-import { playOpponentsEndStep } from '../../../engine/game/instant-speed';
+import {
+  playOpponentsEndStep,
+  playOurEndStep,
+} from '../../../engine/game/instant-speed';
 import { Permanent } from '../../../engine/game/game-types';
 import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
-import { TUTORS, TYMNA } from '../cards';
+import { KRAUM, TUTORS, TYMNA } from '../cards';
 import { BlueFarmGame } from '../game';
 import { playIntuitionLineMove } from '../intuition-line';
 import { castIntuitionFor } from '../intuition-piles';
@@ -592,15 +595,18 @@ export function runBlueFarmTests(): boolean {
   }
   // ---- Necrodominance and Intuition (engine rules: life-loss.ts, mana-spells-and-tutors.ts)
   {
-    // (both pieces held: it doesn't dig for one)
+    // (tapped out: a small draw)
     const game = board(
       ['Necrodominance'],
       ['Island', 'Island', "Thassa's Oracle", 'Demonic Consultation'],
+      ['Swamp'],
     );
+    game.battlefield[0].tapped = true;
+    const lifeBefore = game.myLife;
     game.toGraveyard(C.get('Dark Ritual'));
     game.endStep();
     check(
-      'Necrodominance: a card bound for our graveyard is exiled; at the end step life pays for a hand of five; hand size five',
+      'Necrodominance: a card bound for our graveyard is exiled; tapped out it pays down to 28 life; hand size five',
       [
         game.graveyard.length,
         game.exile.map((card) => card.name),
@@ -608,7 +614,7 @@ export function runBlueFarmTests(): boolean {
         game.myLife,
         game.maximumHandSize(),
       ],
-      [0, ['Dark Ritual'], 5, 39, 5],
+      [0, ['Dark Ritual'], 4 + lifeBefore - 28, 28, 5],
     );
   }
   {
@@ -697,15 +703,109 @@ export function runBlueFarmTests(): boolean {
     );
   }
   {
-    const digging = board(['Necropotence'], ["Thassa's Oracle"]);
-    const complete = board(
-      ['Necropotence'],
-      ["Thassa's Oracle", 'Demonic Consultation'],
-    );
+    const withManaForBorne = board(['Necropotence']);
+    const tappedOut = board(['Necropotence'], [], ['Swamp']);
+    const afterTheBigDraw = board(['Necropotence'], ['Island']);
+    afterTheBigDraw.myLife = 20;
     check(
-      'Necropotence digs down to 22 life while a piece is missing, else it only fills the hand',
-      [digging.lifeToPayForNecropotence(), complete.lifeToPayForNecropotence()],
-      [18, 5],
+      'Necropotence pays most of our life with mana left for Borne Upon a Wind, about ten tapped out, later it only fills the hand',
+      [
+        withManaForBorne.lifeToPayForNecropotence(),
+        tappedOut.lifeToPayForNecropotence(),
+        afterTheBigDraw.lifeToPayForNecropotence(),
+      ],
+      [32, 12, 6],
+    );
+  }
+  {
+    const drawEngineAfterMain = (lands: string[], hand: string[]) => {
+      const game = board([], hand, lands);
+      game.develop();
+      return game.battlefield
+        .map((permanent) => permanent.card.name)
+        .filter((name) => name.startsWith('Necro'));
+    };
+    check(
+      'Dark Ritual, or Simian Spirit Guide and Cabal Ritual, pay for Necrodominance and Necropotence from one land',
+      [
+        drawEngineAfterMain(['Badlands'], ['Necrodominance', 'Dark Ritual']),
+        drawEngineAfterMain(
+          ['Badlands'],
+          ['Necropotence', 'Cabal Ritual', 'Simian Spirit Guide'],
+        ),
+      ],
+      [['Necrodominance'], ['Necropotence']],
+    );
+    const goodHand = [
+      'Necropotence',
+      'Dark Ritual',
+      'Intuition',
+      'Rhystic Study',
+      'Force of Will',
+    ];
+    check(
+      'Necropotence stays in hand while Intuition is a slower win and the hand is good',
+      drawEngineAfterMain(['Badlands', 'Tundra', 'Scrubland'], goodHand),
+      [],
+    );
+  }
+  {
+    const game = board(
+      ['Necropotence'],
+      [
+        'Borne Upon a Wind',
+        'Dark Ritual',
+        'Lotus Petal',
+        'Chrome Mox',
+        'Force of Will',
+        "Thassa's Oracle",
+        'Demonic Consultation',
+      ],
+      ['Underground Sea', 'Island', 'Island', 'Badlands'],
+    );
+    game.landDropsUsed = 0;
+    game.hand.push(C.get('Island'));
+    game.turn = 3;
+    check(
+      'The win in our end step: Borne Upon a Wind, then the line with the cards just drawn; no land is played there',
+      [
+        playOurEndStep(game),
+        game.wonTheGameBy,
+        game.landsOnBattlefield().length,
+      ],
+      [true, 'Oracle', 4],
+    );
+  }
+  {
+    const game = board(
+      ['Sol Ring', 'Arcane Signet', KRAUM, 'Necrodominance'],
+      [
+        'Imperial Seal',
+        'Bloodstained Mire',
+        'Mox Diamond',
+        "Thassa's Oracle",
+        'Chrome Mox',
+        'Cabal Ritual',
+        'Rite of Flame',
+        'City of Brass',
+        'Diabolic Intent',
+        'Underworld Breach',
+      ],
+      ['Underground Sea', 'Cavern of Souls', 'Ancient Tomb'],
+      ['Demonic Consultation', ...repeatName('Forest', 40)],
+    );
+    const breachPiecesMissing = game.breachLoopPiecesMissing().length;
+    game.discardToMaximumHandSize();
+    const handKept = game.hand.map((card) => card.name);
+    check(
+      'The hand kept wins next turn: the Oracle and Diabolic Intent; under Necrodominance the Breach line is dead',
+      [
+        handKept.length,
+        handKept.includes("Thassa's Oracle"),
+        handKept.includes('Diabolic Intent'),
+        breachPiecesMissing,
+      ],
+      [5, true, true, 3],
     );
   }
   {

@@ -3,17 +3,20 @@ import {
   HOLD,
   INTUITION,
   NECRODOMINANCE,
+  NECROPOTENCE,
   PROTECTION_FIRST,
   TUTORS,
   WISHCLAW_TALISMAN,
 } from './cards';
 import { AD_NAUSEAM, isAdNauseamWorthCastingNow } from './ad-nauseam';
+import { drawEngineCandidates, isRefillWorthCasting } from './draw-engine-line';
+import { castBorneWith, manaBeforeBorneThatWins } from './end-step-win';
+import { handThatWinsNextTurn } from './winning-hand';
 import type { BlueFarmGame } from './game';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { RITUALS } from '../../engine/cards/card-facts';
 import { bargainedBeseechCandidates } from '../../engine/game/bargained-beseech';
 import { winLineCandidates } from '../../engine/game/win-line';
-import { BORNE_UPON_A_WIND } from '../../engine/game/instant-speed';
 import { Candidate } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import {
@@ -32,8 +35,6 @@ const HAND_SIZE_FOR_GAMBLE = 5;
 /** Wheel of Fortune refills a hand this small or smaller (Wheel counted): the primer casts it late, as a payoff. */
 const HAND_SIZE_FOR_WHEEL = 2;
 const BORNE_FOR_THE_WIN_SCORE = 100;
-/** Thassa's Oracle and the cheapest exiler (Demonic Consultation): {U}{U} and {B}. */
-const END_STEP_WIN_MANA = 3;
 
 type AddCandidate = (
   score: number,
@@ -67,6 +68,7 @@ export function buildCandidates(
   candidates.push(
     ...winLineCandidates(game),
     ...bargainedBeseechCandidates(game),
+    ...drawEngineCandidates(game),
   );
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -162,8 +164,8 @@ function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
       // (only with Breach to escape the two cards binned: game.ts intuitionPile)
       return game.hasBreach() && game.breachLoopPiecesMissing().length > 0;
     case NECRODOMINANCE:
-      // (it exiles what would go to our graveyard: the Breach loop can't escape anything)
-      return !game.hasBreach();
+    case NECROPOTENCE:
+      return isRefillWorthCasting(game, card);
     case 'Mox Diamond':
       // (it discards a land as it enters, or goes to the graveyard)
       return game.hand.some((other) => other.land !== null);
@@ -172,37 +174,38 @@ function isWorthCastingNow(game: BlueFarmGame, card: CardDef): boolean {
   }
 }
 
-/** Our own end step (engine/game/instant-speed.ts: playOurEndStep), after Necropotence's cards came: with
- *  sorceries at flash speed (Borne Upon a Wind resolved), the win lines; else Borne Upon a Wind, when it and a win
- *  line can both be paid for. */
+/** Our own end step (engine/game/instant-speed.ts: playOurEndStep), after a draw engine's cards came: Borne Upon a Wind
+ *  when a win line can follow it (end-step-win.ts), then that line. */
 function buildOurEndStepCandidates(game: BlueFarmGame): Candidate[] {
-  const comboCandidates = oracleComboCandidates(game);
-  if (game.sorceriesHaveFlashThisTurn)
-    return [...comboCandidates, ...withProtectionFirst(game, comboCandidates)];
-  const borne = game.hand.find((card) => card.name === BORNE_UPON_A_WIND);
-  if (!borne) return [];
-  const borneCost = game.effectiveCost(borne);
-  const canPayBorneAndAWin = comboCandidates.some((combo) =>
-    game.canPay(combo.cost.plus(borneCost), true),
-  );
-  if (!canPayBorneAndAWin) return [];
+  if (game.sorceriesHaveFlashThisTurn) {
+    const comboCandidates = oracleComboCandidates(game);
+    return [
+      ...comboCandidates,
+      ...withProtectionFirst(game, comboCandidates),
+      ...winLineCandidates(game),
+    ];
+  }
+  game.winningHandForExtraTurn = winningHandForFinalFortune(game);
+  const manaCards = manaBeforeBorneThatWins(game);
+  if (!manaCards) return [];
   return [
     {
       score: BORNE_FOR_THE_WIN_SCORE,
-      cost: borneCost,
+      cost: new Cost(),
       isInstantOrSorcery: true,
-      action: () => game.castInstantOrSorcery(borne),
+      isPaidInItsAction: true,
+      action: () => castBorneWith(game, manaCards),
     },
   ];
 }
 
-/** Can Borne Upon a Wind and a win line both be paid for with what we have open (the end-step win after
- *  Necropotence)? */
-export function isEndStepWinInReach(game: BlueFarmGame): boolean {
-  const borne = game.hand.find((card) => card.name === BORNE_UPON_A_WIND);
-  if (!borne) return false;
-  const borneCost = game.effectiveCost(borne);
-  return game.canPay(borneCost.plus(new Cost(END_STEP_WIN_MANA)), true);
+/** Final Fortune after a big draw: the hand its extra turn would win with. */
+function winningHandForFinalFortune(game: BlueFarmGame): CardDef[] | null {
+  const maximumHandSize = game.maximumHandSize();
+  return game.hand.length > maximumHandSize &&
+    game.hand.some((card) => card.name === 'Final Fortune')
+    ? handThatWinsNextTurn(game, maximumHandSize)
+    : null;
 }
 
 function tutorScore(game: BlueFarmGame): number {

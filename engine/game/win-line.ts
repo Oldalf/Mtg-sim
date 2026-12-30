@@ -14,6 +14,7 @@ import {
 } from './bargained-beseech';
 import type { WinLineDeckGame } from './win-line-deck';
 import { CardDef, Cost } from '../cards/cards';
+import { rulesOf } from '../card-rules/card-rules';
 import { RITUALS } from '../cards/card-facts';
 import { castWithBreachEscape, UNDERWORLD_BREACH } from './alternative-casts';
 import { sacrificeDiamondForMana } from './breach-loop';
@@ -291,7 +292,9 @@ function playMove(game: WinLineDeckGame, move: WinLineMove): boolean {
     case 'tutor':
     case 'cast': {
       const card = game.hand.find((other) => other.name === move.card);
-      if (!card || !game.canPay(game.effectiveCost(card), true)) return false;
+      if (!card) return false;
+      if (isExiledForMana(card)) return castForMana(game, card);
+      if (!game.canPay(game.effectiveCost(card), true)) return false;
       if (move.kind === 'tutor')
         setManaAsideForTheWin(game, card, move.target!);
       const cast = () =>
@@ -303,6 +306,19 @@ function playMove(game: WinLineDeckGame, move: WinLineMove): boolean {
       return move.kind === 'cast' ? cast() : tutorFor(game, move, cast);
     }
   }
+}
+
+/** Simian Spirit Guide: "Exile this card from your hand: add {R}". */
+const isExiledForMana = (card: CardDef) =>
+  !!rulesOf(card)?.handAbilities?.some((ability) => ability.name === 'mana');
+
+/** A ritual cast from hand, or a Spirit Guide exiled for its mana. */
+export function castForMana(game: WinLineDeckGame, card: CardDef): boolean {
+  if (isExiledForMana(card)) return game.activateFromHand(card, 'mana');
+  return (
+    game.canPay(game.effectiveCost(card), true) &&
+    game.castInstantOrSorcery(card)
+  );
 }
 
 /** The mana for the tutor and for the win with the card it finds. */
