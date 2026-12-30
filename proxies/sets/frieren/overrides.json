@@ -54,6 +54,15 @@
   "Fellwar Stone": {
     "flavorText": "The hero never drew the sword. He saved the world anyway."
   },
+  "Command Tower": {
+    "flavorText": "Every mage in the north looks up at it. Few are ever let in."
+  },
+  "Marsh Flats": {
+    "flavorText": "Someone was remembered here once. Only the stone still knows who."
+  },
+  "Otawara, Soaring City": {
+    "name": "Äußerst, the Magic City"
+  },
   "Mana Confluence": {
     "flavorText": "Once every fifty years. To an elf, that is soon."
   },

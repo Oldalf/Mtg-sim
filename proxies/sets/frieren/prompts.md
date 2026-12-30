@@ -7,6 +7,8 @@ the prompt to copy it as the file name.
 - Start every prompt by typing `@dampad_skymningsanime` by hand and picking it from the list, so it turns bold. Then paste the
   prompt after it. If the name is pasted, it may be read as plain text, without the style.
 - If the shape comes out landscape: start a new chat and paste again.
+- "Attach" above a prompt is the screenshot or manga panel to add in the same message. If the picture and the prompt disagree,
+  the picture is right: change the prompt.
 - Accept small flaws. The card is only 63 mm wide.
 - Clearwater Pathway and Sink into Stupor have two sides, with one picture each: the front ends with `_1`, the back with `_2`.
 
@@ -452,105 +454,119 @@ Tall portrait 3:4. A fast dark river runs through a tall underground canyon, lit
 Tall portrait 3:4. A cold northern beach at high tide with the wrecks of old wooden ships half sunk in gentle waves, at the very first sunrise of the new year. Clean sand, bright cool golden light. No people.
 ```
 
-- [ ] **scalding_tarn**
+- [x] **scalding_tarn**
 
 ```
 Tall portrait 3:4. A steaming mountain lake surrounded by red volcanic rock, with glowing orange cracks under the blue water. Evening sky. No people.
 ```
 
-- [ ] **misty_rainforest**
+- [x] **misty_rainforest**
 
 ```
 Tall portrait 3:4. A deep green forest of giant ancient trees in thick morning mist, with a small clear stream and hanging moss. No people.
 ```
 
-- [ ] **marsh_flats**
+- [x] **marsh_flats**
 
 ```
 Tall portrait 3:4. A flat pale marsh with white reeds and dark still pools reaching to the horizon under a huge cloudy sky. A lonely stone marker. No people.
 ```
 
-- [ ] **verdant_catacombs**
+- [x] **verdant_catacombs**
 
 ```
 Tall portrait 3:4. Old stone catacombs overgrown with bright green roots, ferns and small flowers, daylight falling through a broken ceiling. No people.
 ```
 
-- [ ] **bloodstained_mire**
+- [x] **bloodstained_mire**
 
 ```
 Tall portrait 3:4. A dark red swamp at sunset with rusted swords and broken shields sinking into the mud, thin smoke in the distance. No people.
 ```
 
-- [ ] **command_tower**
-
-```
-Tall portrait 3:4. The tall white tower of the mages' association rises above the large medieval city of Äußerst, its top glowing with blue light. Dramatic clouds, golden evening sun. No people.
-```
-
 - [ ] **mana_confluence**
 
+Attach: Season 1, episode 1: the later meteor scene, where Himmel and Heiter are old.
+
 ```
-Tall portrait 3:4. Five great meteors in white, blue, violet, red and green streak across a night sky full of falling stars, and their light flows together in one bright lake in the valley below. No people.
+Tall portrait 3:4. A great meteor shower fills a clear, deep blue night sky: dozens of long, thin, straight streaks of light, all falling in the same direction, mostly white and pale blue, a few with a soft tint of violet, rose, green or gold. On a high, open hilltop four old friends stand side by side with their backs to us and look up, small against the sky: a very old, short, bald man with a long white beard and a cape, a young elf girl with long white pigtails who has not aged at all, a tall elderly priest in a dark robe, and a short, broad dwarf with a horned helmet. Quiet, wide and nostalgic, a last journey together. The four friends just above the middle of the picture, dark grass slope below them. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **city_of_brass**
 
+Attach: Denken from season 1, and a manga panel of the golden city.
+
 ```
-Tall portrait 3:4. Far away on a dark plain, a whole walled city gleams in solid gold, silent and lifeless under a pale sky. In front, an old mage in a black robe walks towards it on a lonely road, very small and seen from behind.
+Tall portrait 3:4. Denken, a stern old mage with swept-back grey hair, a grey beard, a monocle and a long dark coat, no hat, stands on a hilltop road and looks out over his home city, which magic has turned entirely into solid gold. He is seen from the waist up, in three-quarter view from the side, his face visible and quietly sad. Behind him the whole city fills the picture: half-timbered houses, tiled roofs, church towers, city walls, trees and grass, all the same smooth, shining metallic gold, with sharp reflections and no other colour. The gold starts at the edge of the road, where green grass turns to metal. Cold pale grey-blue sky, silent and still. His head and the towers in the upper half, some empty sky above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **otawara_soaring_city**
 
+Attach: Season 1, episode 18: the wide shot of the whole city.
+
 ```
-Tall portrait 3:4. An enormous ancient stone bridge with towers and small houses built on it spans a bottomless canyon, so high that it seems to float above the clouds. Waterfalls pour off the cliffs. Clear blue sky, morning sun. No people.
+Tall portrait 3:4. The magic city of Äußerst exactly as in the attached picture, seen from high up in the air: a walled island city in a wide turquoise lake, small grey-roofed houses inside the pale stone walls, and on the hill a columned hall with domes and a tall, tapering white tower. A long stone bridge runs from the gate over the water towards us. Green hills on the far shore, bright morning light, a few thin clouds drifting past below us. No people. The white tower and the whole walled city in the upper half with some empty sky above, only the bridge and blue water below them. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **morphic_pool**
 
+Attach: Season 1, episodes 24-26: the deepest room of the King's Tomb.
+
 ```
-Tall portrait 3:4. A round pool of shimmering liquid like a living mirror in the deepest chamber of an ancient royal tomb, its surface shifting between blue, silver and black. The reflections show things that are not in the room. No people.
+Tall portrait 3:4. Frieren and a perfect magical copy of her stand face to face, some distance apart, in the vast deepest hall of the King's Tomb from the attached picture. The copy has the same white pigtails, clothes and staff, but empty eyes and no expression. The smooth floor between them is like still, dark water and mirrors them both. Cold blue and silver light, tense and silent. Both figures in the upper half of the picture, some empty space above, only the mirroring floor below them. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **emergence_zone**
 
+Attach: Season 1, episode 21: Frieren breaks Serie's barrier.
+
 ```
-Tall portrait 3:4. A gigantic transparent magic dome over a wild forest cracks open at the top, a beam of light bursting out through the hole and rain pouring in through the glowing cracks. No people.
+Tall portrait 3:4. The great transparent barrier over the forest and lake of the first mage exam breaks open, as in the attached picture. A single beam of light shoots up from the forest and through the barrier, and rain pours in through the glowing cracks. No people. The hole in the barrier in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **city_of_traitors**
 
+Attach: Season 1, episode 7: the three demon envoys in the city.
+
 ```
-Tall portrait 3:4. A walled medieval city at night under a fading magic barrier, its gate standing open from the inside. The long shadow of a horned figure falls across the empty street, one red lit window. Cold mist. No people.
+Tall portrait 3:4. Three demons who pretend to come in peace walk calmly through the main street of Graf Granat's walled city, just like in the attached picture: Lügner, a tall noble with ash-blonde hair, two horns and a dark gold-trimmed overcoat, in front, and the two younger horned demons Linie and Draht behind him. City guards along the street watch them with suspicion. Grey daylight, half-timbered houses, uneasy silence. The faces of the three demons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **ancient_tomb**
 
+Attach: Season 1, episode 23: the entrance of the King's Tomb.
+
 ```
-Tall portrait 3:4. The huge stone entrance of an ancient king's tomb in a cliff, half buried in moss and roots, with two worn statues beside the door and pale light deep inside. No people.
+Tall portrait 3:4. The huge stone entrance to the ruins of the King's Tomb exactly as in the attached picture, ancient and weathered, with moss and roots over the stones and darkness inside. Quiet daylight. No people. The entrance in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **clearwater_pathway_1** (front)
 
 ```
-Tall portrait 3:4. A path of stepping stones crosses a crystal clear shallow lake towards distant blue mountains. Bright calm morning. No people.
+Tall portrait 3:4. Frieren, a small elf with white pigtails and a white coat, Fern, a young mage with long purple hair and a black coat, and Stark, a young warrior with red hair and a red coat, walk along a path beside a crystal clear mountain stream, small and seen from behind. Distant blue mountains, bright calm morning, wide open landscape. The three travellers and the mountains in the upper half of the picture, clear shallow water below. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **clearwater_pathway_2** (back: Murkwater Pathway)
 
+Attach: Season 1, episode 13: Sein stuck in the swamp.
+
 ```
-Tall portrait 3:4. The same kind of stepping stone path crosses a black, murky swamp towards dark dead trees. Violet mist, dim moonlight, faint ripples in the water. No people.
+Tall portrait 3:4. Sein, the priest from the attached picture, is stuck up to his chest in a dark, murky swamp in the middle of a forest path and looks tired and resigned, as if this is just his luck. Old twisted trees, thin mist, dim greenish light, slightly comic mood. Sein in the upper half of the picture, some empty space above, only dark water and ripples below. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **forbidden_orchard**
 
+Attach: Season 1, episode 5: Himmel's phantom in the fog.
+
 ```
-Tall portrait 3:4. A walled garden of pale white trees with glowing red fruit, small ghostly lights drifting between the branches. Purple twilight. No people.
+Tall portrait 3:4. Himmel, a young hero with short blue hair and a white cape, stands among old pale trees in thick white fog and smiles gently at us, just like in the attached picture. He is only a phantom: slightly see-through, his edges fading into the fog. Quiet, beautiful and wrong. Cold white and violet light. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 ## 8. Basic lands
 
 - [ ] **island**
+
+Attach: Season 2, episode 9: the lake with the island, if you find a good wide shot.
 
 ```
 Tall portrait 3:4. A small green island with an old stone monastery in the middle of a calm blue lake under big summer clouds. No people. Fill the whole image with scenery, including the bottom.
@@ -559,51 +575,61 @@ Tall portrait 3:4. A small green island with an old stone monastery in the middl
 - [ ] **snow_covered_island**
 
 ```
-Tall portrait 3:4. A small snowy island with one pine tree in a dark icy sea, northern lights above. No people. Fill the whole image with scenery, including the bottom.
+Tall portrait 3:4. A small island with a few snow-covered pine trees in a dark, half-frozen lake at the foot of the high mountains of the northern lands. Soft snowfall, pale grey winter light, silent. No people. Fill the whole image with scenery, including the bottom.
 ```
 
 - [ ] **swamp**
 
 ```
-Tall portrait 3:4. A quiet dark swamp with twisted trees and glowing fireflies over black water at night. No people. Fill the whole image with scenery, including the bottom.
+Tall portrait 3:4. A quiet, dark swamp deep in an old forest, with twisted mossy trees, still black water and thin evening mist. No people. Fill the whole image with scenery, including the bottom.
 ```
 
 - [ ] **snow_covered_swamp**
 
 ```
-Tall portrait 3:4. A frozen swamp with bare black trees, thin ice and falling snow, dim violet sky. No people. Fill the whole image with scenery, including the bottom.
+Tall portrait 3:4. A frozen swamp in the northern lands with bare black trees, thin ice and falling snow, dim grey-blue sky. No people. Fill the whole image with scenery, including the bottom.
 ```
 
 ## 9. Optional: the five spares
 
 - [ ] **praetors_grasp**
 
+Attach: Season 1, episodes 8-9: Lügner fighting with blood magic.
+
 ```
-Tall portrait 3:4. A long pale clawed hand reaches out of a dark portal and closes around a glowing spellbook on a pedestal. Black and sickly green light. No people.
+Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two horns and a dark gold-trimmed overcoat, reaches one hand towards us, and long ribbons of dark red blood magic shoot out from it and close around a glowing spellbook. Night, ruined hall, cold moonlight. His face and hand in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **grim_monolith**
 
+Attach: Manga: the Goddess's stone monument.
+
 ```
-Tall portrait 3:4. A tall black stone monolith covered in faint glowing runes stands alone on a barren plain under a dark sky. No people.
+Tall portrait 3:4. The ancient stone monument of the Goddess exactly as in the attached picture, standing alone in a silent landscape, its old carved letters glowing faintly. Dark clouds, cold light. No people. The monument in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **snap**
 
+Attach: Season 1, episodes 24-26: a stone golem from one of the escape bottles.
+
 ```
-Tall portrait 3:4. Frieren snaps her fingers, and a charging stone monster vanishes into a puff of blue light. Forest clearing, light and slightly comic mood. Main subject in the upper middle, some empty space above.
+Tall portrait 3:4. A big stone golem has just burst out of a small broken glass bottle and carries a surprised young mage out of a dungeon under its arm, just like in the second mage exam. Glass shards and blue sparks in the air, dust, slightly comic mood. The golem's head and the mage in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **toxic_deluge**
 
+Attach: Season 1, episode 15: the village under the sleeping curse.
+
 ```
-Tall portrait 3:4. A tidal wave of violet and green poison crashes through an empty ruined city. Dark sky, glowing mist. No people.
+Tall portrait 3:4. A thick violet curse mist rolls like a slow wave through a small medieval village in the hills and swallows the houses one by one. Dropped baskets and tools in the empty street. Dim, unnatural light. No people. The crest of the mist and the rooftops in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```
 
 - [ ] **snuff_out**
 
+Attach: Season 1, episodes 9-10: Aura's scales.
+
 ```
-Tall portrait 3:4. A pale hand pinches out the flame of a single candle, and the smoke forms a fading ghostly face. Almost completely dark room.
+Tall portrait 3:4. Close-up of the golden scales of the demon Aura, held up by her pale hand. One of the two glowing soul flames has just gone out and only a thin thread of smoke is left, while the other burns strong and bright. Dark night, almost everything in black shadow. The scales in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
 ## 10. Redo: these have a picture, but need a better one
@@ -669,4 +695,12 @@ Tall portrait 3:4. Frieren's staff, a long red staff with a golden crescent head
 
 ```
 Tall portrait 3:4. A wide river delta seen from high above, thick black water with glowing violet streaks spreading through every channel and staining the pale grey marsh around it. Dead white trees along the banks, violet mist. Blood-orange sunset reflected in the black water. No people. The blackest, most glowing channels in the upper half of the picture. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **command_tower**
+
+Attach: season 1, episode 18: the wide shot of the city, cut down to the tower and the hall.
+
+```
+Tall portrait 3:4. The tall white tower of Äußerst from the attached picture, seen from below and up close: slender and tapering, with long vertical ridges and a pointed top, rising behind a columned stone hall with a grey-blue dome. Keep the shape of the tower and the hall exactly as in the attached picture. Wide stone steps lead up towards them. Golden evening sun, large calm clouds. No people. The whole tower in the upper half of the picture with a wide band of empty sky above its top, the steps below. Full scene painted all the way to the bottom edge.
 ```
