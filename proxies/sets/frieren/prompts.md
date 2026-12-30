@@ -536,7 +536,7 @@ Tall portrait 3:4. Himmel, a young hero with short blue hair and a white cape, s
 
 ## 8. Basic lands
 
-- [ ] **island**
+- [x] **island**
 
 Attach: Season 2, episode 9: the lake with the island, if you find a good wide shot.
 
@@ -544,19 +544,19 @@ Attach: Season 2, episode 9: the lake with the island, if you find a good wide s
 Tall portrait 3:4. A small green island with an old stone monastery in the middle of a calm blue lake under big summer clouds. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **snow_covered_island**
+- [x] **snow_covered_island**
 
 ```
 Tall portrait 3:4. A small island with a few snow-covered pine trees in a dark, half-frozen lake at the foot of the high mountains of the northern lands. Soft snowfall, pale grey winter light, silent. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **swamp**
+- [x] **swamp**
 
 ```
 Tall portrait 3:4. A quiet, dark swamp deep in an old forest, with twisted mossy trees, still black water and thin evening mist. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-- [ ] **snow_covered_swamp**
+- [x] **snow_covered_swamp**
 
 ```
 Tall portrait 3:4. A frozen swamp in the northern lands with bare black trees, thin ice and falling snow, dim grey-blue sky. No people. Fill the whole image with scenery, including the bottom.
@@ -564,7 +564,7 @@ Tall portrait 3:4. A frozen swamp in the northern lands with bare black trees, t
 
 ## 9. Optional: the five spares
 
-- [ ] **praetors_grasp**
+- [x] **praetors_grasp**
 
 Attach: Season 1, episodes 8-9: Lügner fighting with blood magic.
 
