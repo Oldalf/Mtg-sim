@@ -6,7 +6,8 @@
  * Kraum: engine/card-rules/opponent-spell-triggers.ts).
  *
  * Files: cards.ts (names, values), game.ts (this file), candidates.ts (what the AI may do now),
- * ad-nauseam.ts, intuition.ts (intuition-piles.ts, intuition-line.ts), cleanup-hand.ts (one play each). The search for
+ * ad-nauseam.ts, intuition.ts (intuition-piles.ts, intuition-line.ts), draw-engine-line.ts and end-step-win.ts
+ * (Necropotence, Necrodominance), winning-hand.ts, cleanup-hand.ts (one play each). The search for
  * this turn's winning line is the engine's (engine/game/win-line-deck.ts).
  *
  * How the deck wins (primer.md): Underworld Breach + Lion's Eye Diamond + Brain Freeze, finished with Thassa's
@@ -18,7 +19,7 @@ import {
   FAST_MANA,
   INTUITION,
   JESKAS_WILL,
-  TUTORS,
+  RAIN_OF_FILTH,
   TUTORS_TO_HAND,
   VALUE,
 } from './cards';
@@ -27,8 +28,10 @@ import {
   buildOpponentsEndStepCandidates,
   manaHeldForAdNauseam,
 } from './ad-nauseam';
-import { buildCandidates, isEndStepWinInReach } from './candidates';
+import { buildCandidates } from './candidates';
 import { cardsToDiscardAtCleanup } from './cleanup-hand';
+import { isBigDrawComing, lifeToPayForDrawEngine } from './end-step-win';
+import { handThatWinsNextTurn } from './winning-hand';
 import {
   intuitionBeforeOurTurnCandidates,
   manaHeldForIntuition,
@@ -51,6 +54,7 @@ import { Candidate, Permanent } from '../../engine/game/game-types';
 import { firstMin } from '../../engine/util/lists';
 import { firstMax } from '../../engine/util/lists';
 import {
+  BREACH_LOOP_PIECES,
   COMBO_PIECE_DISCARD_VALUE,
   LIONS_EYE_DIAMOND,
 } from '../../engine/game/oracle-combo-deck';
@@ -58,14 +62,13 @@ import { castUpkeepTutorForTheWin } from '../../engine/game/upkeep-tutor';
 import { WinLineDeckGame } from '../../engine/game/win-line-deck';
 import type { WinLineMove } from '../../engine/game/win-line';
 
-/** Necropotence digs for a missing piece down to this much life (4,000 goldfish games: 26 and 15 win less). */
-const LIFE_KEPT_FROM_NECROPOTENCE = 22;
-/** Necropotence going for the end-step win keeps this much life. */
-const LIFE_KEPT_FOR_THE_END_STEP_WIN = 10;
 /** Ad Nauseam and Intuition are discarded after everything but the combo pieces (Kefka makes us discard every round). */
 const ONE_CARD_WIN_DISCARD_VALUE = 90;
 /** The planner's score for Intuition held, as for a piece of the Oracle combo (oracle-combo-deck.ts). */
 const INTUITION_HELD_VALUE = 60;
+
+/** Borne Upon a Wind and Thassa's Oracle. */
+const BLUE_MANA_FOR_THE_WIN = 3;
 
 /** Rhystic Study and a small Esper Sentinel, not Mystic Remora's {4}. */
 const MOST_PAID_TO_STOP_A_DRAW = 2;
@@ -75,19 +78,16 @@ export class BlueFarmGame extends WinLineDeckGame {
   override colors = ['U', 'B', 'R', 'W'];
   readonly values = VALUE;
   readonly counterspellNames = COUNTERSPELLS;
-  override readonly necropotenceDig = {
-    lifeKept: LIFE_KEPT_FROM_NECROPOTENCE,
-    fastManaNames: FAST_MANA,
-    isTutorForAPiece: (card: CardDef) => TUTORS.includes(card.name),
-  };
 
   readonly winLineCards = {
     tutorsToHand: TUTORS_TO_HAND,
-    manaCards: [...FAST_MANA, JESKAS_WILL],
+    manaCards: [...FAST_MANA, JESKAS_WILL, RAIN_OF_FILTH],
   };
 
   /** The Intuition found for the end of the opponents' turns (intuition.ts). */
   rememberedIntuition: RememberedIntuition | null = null;
+  /** The hand an extra turn (Final Fortune at our end step) wins with, for the copies that try it. */
+  winningHandForExtraTurn: CardDef[] | null = null;
   /** The pile of the Intuition being cast for a win, or null: intuitionPile chooses. */
   plannedIntuition: PlannedIntuition | null = null;
   /** Cavern of Souls names Human, the type most of our creatures have (seven, Tymna among them; Pontus 2026-12-20). */
@@ -120,6 +120,11 @@ export class BlueFarmGame extends WinLineDeckGame {
   }
 
   // ================================================================ choices
+  /** Blue for Borne Upon a Wind and Thassa's Oracle first: Rain of Filth's own mana is black. */
+  override colourFromLandsUnderRainOfFilth(): 'B' | 'U' {
+    return this.pool.U < BLUE_MANA_FOR_THE_WIN ? 'U' : 'B';
+  }
+
   /** Intuition while both lines miss more than our tutors can find (it is a win by itself); the primer: a missing
    *  piece of the line closer to done (the Breach line on a tie, it is the centrepiece);
    *  protection when both lines are done or out of reach and we hold no counterspell; else the card we want most. */
@@ -260,10 +265,15 @@ export class BlueFarmGame extends WinLineDeckGame {
       : null;
   }
 
-  /** One hand that can win (cleanup-hand.ts), not the cards worth most one by one. */
+  /** The hand that wins next turn (winning-hand.ts); else one that can win later (cleanup-hand.ts), not the cards worth
+   *  most one by one. */
   override discardToMaximumHandSize(): void {
     const maximumHandSize = this.maximumHandSize();
     if (this.hand.length <= maximumHandSize) return;
+    const winningHand = this.inRollout
+      ? this.winningHandForExtraTurn
+      : handThatWinsNextTurn(this, maximumHandSize);
+    if (winningHand) return this.discardAllBut(winningHand, maximumHandSize);
     for (const card of cardsToDiscardAtCleanup(this, maximumHandSize))
       this.discardCard(card);
   }
@@ -279,20 +289,27 @@ export class BlueFarmGame extends WinLineDeckGame {
       : null;
   }
 
-  /** Necropotence and Necrodominance: with Borne Upon a Wind and the mana for the win open (the end-step win: the
-   *  cards come in our end step), most of our life, down to 10, for the best chance at Thassa's Oracle and an
-   *  exiler; else the engine's dig for a missing piece (necropotenceDig). */
+  /** Discards down to the maximum hand size: these cards stay, and the best others while there is room (the Breach
+   *  line's pieces last: the hand kept wins with its own line). */
+  private discardAllBut(kept: CardDef[], maximumHandSize: number): void {
+    const valueToKeep = (card: CardDef) =>
+      BREACH_LOOP_PIECES.includes(card.name) ? 0 : this.discardValue(card);
+    const others = this.hand
+      .filter((card) => !kept.includes(card))
+      .sort((first, second) => valueToKeep(second) - valueToKeep(first));
+    for (const card of others.slice(maximumHandSize - kept.length))
+      this.discardCard(card);
+  }
+
+  /** Under Necrodominance the Breach line is dead: nothing reaches our graveyard, so no piece of it helps. */
+  override breachLoopPiecesMissing(): string[] {
+    return this.isGraveyardReplacedByExile()
+      ? [...BREACH_LOOP_PIECES]
+      : super.breachLoopPiecesMissing();
+  }
+
   override lifeToPayForNecropotence(fullHand?: number): number {
-    const lifeToDig = super.lifeToPayForNecropotence(fullHand);
-    if (!this.config.our_end_step || !isEndStepWinInReach(this))
-      return lifeToDig;
-    return Math.max(
-      lifeToDig,
-      Math.min(
-        this.myLife - LIFE_KEPT_FOR_THE_END_STEP_WIN,
-        this.library.length,
-      ),
-    );
+    return lifeToPayForDrawEngine(this, fullHand);
   }
 
   override opponentsEndStepCandidates(): Candidate[] {
@@ -302,9 +319,10 @@ export class BlueFarmGame extends WinLineDeckGame {
     ];
   }
 
-  /** Mana kept untapped on our turn: the pod's hold for answers, plus Ad Nauseam's or Intuition's for the opponents' end
+  /** Mana kept untapped on our turn: all of it for the win after a big draw; else the pod's hold for answers, plus Ad Nauseam's or Intuition's for the opponents' end
    *  step. */
   override podReserve(): number {
+    if (isBigDrawComing(this)) return this.openMana();
     return (
       super.podReserve() +
       Math.max(manaHeldForAdNauseam(this), manaHeldForIntuition(this))

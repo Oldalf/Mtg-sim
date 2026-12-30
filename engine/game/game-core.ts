@@ -3211,6 +3211,8 @@ export abstract class GameCore<S = unknown> {
   /** A land drawn after that (an attack trigger, a draw spell) is played too, while the land drop is unused. Called
    *  before each choice of a main phase; a deck that plans its land drop replaces it. */
   playLandDrawnLater(): void {
+    // (a land is played only in a main phase, not in the windows of the end steps)
+    if (this.isInOurEndStep || this.isInOpponentsTurn) return;
     while (playBestLand(this));
   }
 
