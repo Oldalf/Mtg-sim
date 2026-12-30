@@ -67,6 +67,9 @@
   "Emergence Zone": {
     "flavorText": "No mage could break the barrier. Then it was in Frieren's way."
   },
+  "Tainted Pact": {
+    "flavorText": "It cried for its mother. Demons have no mothers, only a word that makes humans stop."
+  },
   "City of Traitors": {
     "flavorText": "They came to talk of peace. Demons only learned words to lie."
   },
@@ -107,6 +110,9 @@
   },
   "Rhystic Study": {
     "flavorText": "Others count the years. She counts the books left to read."
+  },
+  "Force of Negation": {
+    "flavorText": ""
   },
   "Force of Will": {
     "flavorText": "She has had a thousand years to practice staying calm."

@@ -48,12 +48,6 @@ Tall portrait 3:4. Frieren holds out one open hand and calmly stops a huge black
 Tall portrait 3:4. Serie, an ancient elf mage with very long golden hair, golden eyes, pointed ears and a long red cape lined with white fur over white clothes, sits on a stone throne and gazes down as if she already knows the future. Streams of water and starlight circle her. Vast silent hall, pale gold light. Main subject in the upper middle, some empty space above.
 ```
 
-- [x] **tainted_pact**
-
-```
-Tall portrait 3:4. A small demon girl, not Frieren, with short messy dark violet hair, violet eyes, two little horns and a ragged dark cloak stands in a village house at night and smiles sweetly up at the viewer. An old man's hand reaches in from the left edge and she holds it with both hands, close to her face. Behind her, her shadow on the wall is a huge clawed, horned monster with glowing violet eyes. Cool blue moonlight, one warm candle, clean anime shading. Full scene painted all the way to the bottom edge, with her cloak and the wooden floor.
-```
-
 - [x] **spellseeker**
 
 ```
@@ -711,4 +705,12 @@ Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensi
 
 ```
 Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, holds her staff out in front of her and blocks an attack with defensive magic: a wall of many small, see-through, pale blue hexagons, exactly like the defensive magic in the show. A swarm of sharp, dark red spears of blood magic comes flying from the right and shatters against the hexagons into small red drops and blue sparks. Her face is calm and focused. Dark forest at night, cold moonlight, blue against red. No fire and no beam from her staff. Her face, the staff and the hexagons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **tainted_pact**
+
+Attach: season 1, around episode 7: the demon child in the village, from Frieren's flashback.
+
+```
+Tall portrait 3:4. The demon child from the attached picture, with exactly the same face, hair, horns and clothes, stands alone and very still in the middle of a quiet village street at dusk and looks straight at us. She looks like an ordinary child with natural proportions, but her face is calm and completely empty, with no smile and no feeling in her eyes. Behind her, a few villagers stand at a distance in front of their houses and hesitate, unsure what to do. Cold blue evening light, one warm window, long soft shadows, uneasy silence. No monsters, no blood, no weapons. Her face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
