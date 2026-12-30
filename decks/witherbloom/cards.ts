@@ -37,14 +37,18 @@ export const SEARCH_SPELLS = new Set([
   'Lively Dirge',
 ]);
 
+export const LOTUS_PETAL = 'Lotus Petal';
+export const MOX_DIAMOND = 'Mox Diamond';
+export const CULLING_THE_WEAK = 'Culling the Weak';
+
 /** How much the AI wants each card on the battlefield (the rest: 40 for a creature, 30 otherwise). Mana first, then
  *  the engines and the pieces of the loops. */
 export const VALUE: Record<string, number> = {
   'Sol Ring': 100,
   'Chrome Mox': 90,
-  'Mox Diamond': 90,
+  [MOX_DIAMOND]: 90,
   'Mana Vault': 80,
-  'Lotus Petal': 55,
+  [LOTUS_PETAL]: 55,
   'Birds of Paradise': 90,
   'Elvish Mystic': 88,
   'Fyndhorn Elves': 88,

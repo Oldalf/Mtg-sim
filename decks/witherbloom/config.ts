@@ -5,6 +5,8 @@ export const CFG: Config = {
   ...BASE_CONFIG,
   max_turn: 10, // cEDH: games are short
   win_dead: 3,
+  tries_each_land: true, // a mana creature on turn 1 (engine/game/land-for-this-turn.ts)
+  opponents_end_step: true, // Sprout Swarm's endless Saprolings (saproling-line.ts)
 };
 
 export const SETTING_DESCRIPTIONS: Record<string, string> = {

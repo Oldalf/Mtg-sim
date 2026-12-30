@@ -9,6 +9,7 @@ import {
   GREEN_SUNS_ZENITH,
   HOLD,
   LAST_MARCH_OF_THE_ENTS,
+  MOX_DIAMOND,
   NATURES_RHYTHM,
   OPPOSITION_AGENT,
   RAZAKETH,
@@ -29,6 +30,7 @@ import {
   get as getCard,
 } from '../../engine/cards/cards';
 import { Candidate } from '../../engine/game/game-types';
+import { addSaprolingAttack, needsEveryCreature } from './saproling-line';
 import { RITUALS } from '../../engine/cards/card-facts';
 
 import {
@@ -85,7 +87,7 @@ const LEAST_CARDS_FROM_LAST_MARCH = 3;
 
 export function buildCandidates(
   game: WitherbloomGame,
-  _main2: boolean,
+  main2: boolean,
 ): Candidate[] {
   const candidates: Candidate[] = [];
   const add: AddCandidate = (score, cost, isInstantOrSorcery, action, rock) =>
@@ -100,6 +102,7 @@ export function buildCandidates(
     );
   if (!game.inRollout && winningLine(game))
     add(WIN_SCORE, new Cost(), false, () => goForTheWin(game));
+  addSaprolingAttack(game, main2, add);
   addRazakethTutor(game, add);
   const seenNames = new Set<string>();
   for (const card of game.hand.slice()) {
@@ -203,6 +206,12 @@ function addHandCardCandidate(
   }
   // the engine adds a ritual only when it pays for a play (GameCore.ritualCandidates)
   if (RITUALS.has(card.name)) return;
+  // nothing to discard: it would go to the graveyard
+  if (
+    card.name === MOX_DIAMOND &&
+    game.hand.every((handCard) => handCard.land === null)
+  )
+    return;
   if (card.isInstantOrSorcery) {
     add(30, cost, true, cast);
     return;
@@ -232,7 +241,7 @@ function isInLibrary(game: WitherbloomGame, name: string): boolean {
  *  library. */
 function addRazakethTutor(game: WitherbloomGame, add: AddCandidate): void {
   const razaketh = game.findPermanent(RAZAKETH);
-  if (!razaketh || winningLine(game)) return;
+  if (!razaketh || winningLine(game) || needsEveryCreature(game)) return;
   if (game.myLife - RAZAKETH_LIFE_COST < LIFE_KEPT_AFTER_RAZAKETH) return;
   if (!missingLoopPieces(game).some((name) => isInLibrary(game, name))) return;
   const fodder = game.creatureToSacrificeFor(razaketh);

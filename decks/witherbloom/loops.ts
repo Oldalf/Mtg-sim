@@ -9,15 +9,17 @@
  *   swarm      Witherbloom and Sprout Swarm in hand: the same, with a Saproling a round.
  *
  * The drain: Sephiroth (the sacrifice drains one opponent and gains 1 life: neutral), or Marionette Apprentice (an
- * opponent loses 1 for the creature and 1 for the Treasure spent, so two for each life paid: our life must be at least
- * half of the biggest opponent's).
+ * opponent loses 1 for the creature and 1 for the Treasure spent, so two for each life paid: our life must be more
+ * than half of the biggest opponent's).
  */
 import { ComboLine, linesByFewestMissing } from '../../engine/game/combo-line';
 import {
   CHATTERFANG,
   CORPSE_DANCE,
+  CULLING_THE_WEAK,
   ENTOMB,
   HOARDING_BROODLORD,
+  LOTUS_PETAL,
   MARIONETTE_APPRENTICE,
   RAZAKETH,
   SAW_IN_HALF,
@@ -30,7 +32,7 @@ import type { WitherbloomGame } from './game';
 import {
   LoopLine,
   WinPlan,
-  biggestOpponentLife,
+  doesMarionetteWin,
   isFound,
   isInHand,
   isInLibrary,
@@ -38,15 +40,13 @@ import {
   isStillReachable,
 } from './pieces';
 import { spellLine } from './spell-lines';
+import { isUntappedGreenCreature } from './saproling-line';
 import * as C from '../../engine/cards/cards';
 import { Cost } from '../../engine/cards/cards';
 import { buybackCostOf } from '../../engine/game/casting';
 
 /** A Treasure pays for one mana, so a round of the dance or swarm may cost that much. */
 const MANA_A_TREASURE_PAYS = 1;
-
-/** Marionette Apprentice's drain for each life paid (the creature, then the Treasure). */
-const MARIONETTE_DRAINS_PER_LIFE = 2;
 
 /** The creatures the loops need: never sacrificed as fodder. */
 export const LOOP_CREATURES = new Set([
@@ -63,7 +63,7 @@ export function drainOnBattlefield(game: WitherbloomGame): string | null {
   if (isOut(game, SEPHIROTH)) return SEPHIROTH;
   if (
     isOut(game, MARIONETTE_APPRENTICE) &&
-    game.myLife * MARIONETTE_DRAINS_PER_LIFE >= biggestOpponentLife(game)
+    doesMarionetteWin(game, game.myLife)
   )
     return MARIONETTE_APPRENTICE;
   return null;
@@ -78,7 +78,12 @@ function roundCost(game: WitherbloomGame, spellName: string): Cost {
 /** Does a round of this spell cost at most a Treasure, and can we pay its first one now? */
 function isRoundSelfPaying(game: WitherbloomGame, spellName: string): boolean {
   const cost = roundCost(game, spellName);
-  return cost.manaValue <= MANA_A_TREASURE_PAYS && game.canPay(cost, true);
+  if (cost.manaValue > MANA_A_TREASURE_PAYS) return false;
+  return (
+    game.canPay(cost, true) ||
+    (spellName === SPROUT_SWARM &&
+      game.creatures().some(isUntappedGreenCreature))
+  );
 }
 
 /** Soultrader asks 1 life for each Treasure; Razaketh 2 life for each search. */
@@ -115,10 +120,7 @@ function drainToCast(
     }
     const lifeLeft = game.myLife - lifeCost;
     if (lifeLeft < 1) continue;
-    if (
-      drain === MARIONETTE_APPRENTICE &&
-      lifeLeft * MARIONETTE_DRAINS_PER_LIFE < biggestOpponentLife(game)
-    )
+    if (drain === MARIONETTE_APPRENTICE && !doesMarionetteWin(game, lifeLeft))
       continue;
     return { drain, lifeCost, usesRazaketh };
   }
@@ -142,8 +144,11 @@ function lineWithPiecesOut(game: WitherbloomGame): LoopLine | null {
   return null;
 }
 
+/** What pays for Soultrader when we have no mana for it: Lotus Petal's {B} casts Culling the Weak on a Saproling. */
+const SOULTRADER_FAST_MANA = [LOTUS_PETAL, CULLING_THE_WEAK];
+
 /** Razaketh with Witherbloom's endless Saprolings and no Soultrader: find Soultrader (or cast it from hand) with the
- *  mana we have, then the drain with its Treasures. */
+ *  mana we have or the fast mana Razaketh finds, then the drain with its Treasures. */
 function razakethFindsSoultrader(game: WitherbloomGame): WinPlan | null {
   if (
     !isOut(game, RAZAKETH) ||
@@ -152,22 +157,26 @@ function razakethFindsSoultrader(game: WitherbloomGame): WinPlan | null {
     !isRoundSelfPaying(game, SPROUT_SWARM)
   )
     return null;
-  const soultraderInHand = isInHand(game, WARREN_SOULTRADER);
-  if (!soultraderInHand && !isInLibrary(game, WARREN_SOULTRADER)) return null;
-  if (!game.canPay(C.get(WARREN_SOULTRADER).cost, true)) return null;
-  const soultraderLife = soultraderInHand ? 0 : LIFE_A_RAZAKETH_SEARCH_COSTS;
-  const found = drainToCast(game, soultraderLife, true);
+  const fastMana = game.canPay(C.get(WARREN_SOULTRADER).cost)
+    ? []
+    : SOULTRADER_FAST_MANA;
+  const toSearchFor = [WARREN_SOULTRADER, ...fastMana].filter(
+    (name) => !isInHand(game, name),
+  );
+  if (!toSearchFor.every((name) => isInLibrary(game, name))) return null;
+  const searchLife = toSearchFor.length * LIFE_A_RAZAKETH_SEARCH_COSTS;
+  const found = drainToCast(game, searchLife, true);
   if (!found) return null;
   return {
     line: 'razaketh',
     drain: found.drain,
-    castDuringWin: [WARREN_SOULTRADER, found.drain],
+    castDuringWin: [...fastMana, WARREN_SOULTRADER, found.drain],
     lifeCost: found.lifeCost,
   };
 }
 
 /** The rituals that pay for the first Corpse Dance cast from hand in the Broodlord loop. */
-const LOOP_RITUALS = ['Culling the Weak', 'Dark Ritual', 'Cabal Ritual'];
+const LOOP_RITUALS = [CULLING_THE_WEAK, 'Dark Ritual', 'Cabal Ritual'];
 /** The creatures the Broodlord loop needs out: Witherbloom, Broodlord and two more (affinity makes Saw in Half and
  *  Corpse Dance cost {B}, which the convoke of Broodlord's copies pays). */
 const CREATURES_FOR_THE_BROODLORD_LOOP = 4;

@@ -16,6 +16,8 @@ export const SHARED_SETTING_DESCRIPTIONS: Record<string, string> = {
     'The chance we play first and skip the first draw (0.25 = 1 in 4, as in a 4-player pod). In a pod the seat decides.',
   opponents_end_step:
     "On: at the end of the opponents' turns (the turn just before ours) the deck casts instants with the mana left from its turn, and sorceries when something gives them flash (Wizards of Thay, Leyline of Anticipation, Emergence Zone, Borne Upon a Wind, Quicken). Leyline of Anticipation then starts on the battlefield from the opening hand. Only decks with this setting.",
+  tries_each_land:
+    "On: the deck tries each land it could play (and what a fetch land finds, and a shock land's 2 life) and plays the one that lets it cast the most this turn. Off: it scores the lands without trying them. Only decks with this setting.",
   wins_on_opponents_turns:
     "A pod only. On: the deck may win in the end step of any opponent, or in response to an opponent's win attempt, with the mana left from its turn and a card that gives its spells flash (Borne Upon a Wind, Emergence Zone). Only decks with this setting.",
   search_budget:

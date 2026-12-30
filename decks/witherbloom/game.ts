@@ -6,6 +6,7 @@
  *   game.ts        this file: WitherbloomGame and its choices (what to search for, what to entomb, the win attempt)
  *   candidates.ts  everything the AI may do now, with a score each
  *   loops.ts       the win: three infinite lines of Warren Soultrader and a drain
+ *   saproling-line.ts  the win with Witherbloom and Sprout Swarm alone
  *
  * The rules of the cards are the engine's (engine/card-rules/). The win, combat and values come from the engine's
  * CreatureDeckGame.
@@ -36,10 +37,11 @@ import {
   missingLoopPieces,
 } from './loops';
 import { LoopLine } from './pieces';
+import { endStepSaprolings } from './saproling-line';
 import { MULLIGAN } from './mulligan';
 import { MulliganRule } from '../../engine/game/mulligan';
 import * as C from '../../engine/cards/cards';
-import { CardDef } from '../../engine/cards/cards';
+import { CardDef, Cost } from '../../engine/cards/cards';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
 import { CreatureDeckGame } from '../../engine/game/creature-deck';
 import { firstMax, firstMin } from '../../engine/util/lists';
@@ -50,6 +52,9 @@ const MISSING_PIECE_BONUS = 100;
  *  creature search can't find: below any missing creature piece. */
 /** How much a search wants Hoarding Broodlord when it would win as it enters: above any missing piece. */
 const BROODLORD_WINS_BONUS = 150;
+/** How much we want mana for a search or the commander, next to the permanents' VALUE. */
+const SEARCH_WANT = 75;
+const COMMANDER_WANT = 95;
 /** How much more a search or a missing piece is worth keeping in hand than its value says. */
 const KEEP_BONUS = 100;
 const TUTOR_CREATURE_BONUS: Record<string, number> = {
@@ -95,7 +100,23 @@ export class WitherbloomGame extends CreatureDeckGame {
 
   /** Tainted Pact keeps the first piece the best line still needs. */
   override keepsCardFromTaintedPact(card: CardDef): boolean {
-    return this.searchBonus(card) > 0;
+    return card.name === SPROUT_SWARM || this.searchBonus(card) > 0;
+  }
+
+  override opponentsEndStepCandidates(): Candidate[] {
+    return endStepSaprolings(this);
+  }
+
+  /** What we want mana for this turn: the commander, the searches and the permanents, not the cards held back. */
+  override landWant(card: CardDef): [number, Cost] {
+    const want = HOLD.has(card.name)
+      ? 0
+      : SEARCH_SPELLS.has(card.name)
+        ? SEARCH_WANT
+        : card.name === WITHERBLOOM
+          ? COMMANDER_WANT
+          : this.battlefieldValue(card);
+    return [want, this.effectiveCost(card)];
   }
 
   // ================================================================ what to discard
@@ -167,6 +188,11 @@ export class WitherbloomGame extends CreatureDeckGame {
       broodlordLoop(this, { sawMayBeFound: true })
     )
       return sawInHalf;
+    // two cards short of a loop: Sprout Swarm wins with Witherbloom alone (saproling-line.ts)
+    const sproutSwarm = this.library.find(
+      (card) => card.name === SPROUT_SWARM && allowed(card),
+    );
+    if (sproutSwarm && missingLoopPieces(this).length >= 2) return sproutSwarm;
     const wanted = this.library.filter(
       (card) => allowed(card) && this.searchBonus(card) > 0,
     );
@@ -240,6 +266,7 @@ export class WitherbloomGame extends CreatureDeckGame {
       squirrels: this.loopLine === 'squirrels' ? 1 : 0,
       dance: this.loopLine === 'dance' ? 1 : 0,
       swarm: this.loopLine === 'swarm' ? 1 : 0,
+      saprolings: this.loopLine === 'saprolings' ? 1 : 0,
       razaketh: this.loopLine === 'razaketh' ? 1 : 0,
       broodlord: this.loopLine === 'broodlord' ? 1 : 0,
       entomb: this.loopLine === 'entomb' ? 1 : 0,
