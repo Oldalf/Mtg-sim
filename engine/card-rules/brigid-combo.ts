@@ -1,5 +1,5 @@
 /**
- * Brigid, Clachan's Heart and the cards of her combo (cEDH, step 13 C6, Brigid's deck): Brigid flips and taps for one
+ * Brigid, Clachan's Heart and the cards of her combo (cEDH, Brigid's deck): Brigid flips and taps for one
  * mana for each other creature; Staff of Domination, Umbral Mantle, Emiel's blink with Village Bell-Ringer or Hyrax
  * Tower Scout untap her; Walking Ballista pings the opponents out; Finale of Devastation fetches it.
  *

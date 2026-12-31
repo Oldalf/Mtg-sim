@@ -1,5 +1,5 @@
 /**
- * The deck calls of the API (PLAN.md task 3): the decks, their list files and one decklist read as sections.
+ * The deck calls of the API: the decks, their list files and one decklist read as sections.
  */
 import * as fs from 'fs';
 import * as path from 'path';

@@ -1,6 +1,6 @@
 /**
- * Checks of the black mana cards (U3, Edgar): Urborg, Cabal Coffers and Master of Dark Rites; Black Market (U3,
- * Thantis).
+ * Checks of the black mana cards (Edgar): Urborg, Cabal Coffers and Master of Dark Rites; Black Market
+ * (Thantis).
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';

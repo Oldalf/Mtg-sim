@@ -1,6 +1,6 @@
 /**
  * Checks of Haru-Onna's and Kiri-Onna's "whenever you cast a Spirit or Arcane spell, you may return this creature to
- * its owner's hand" (U3, Aesi). The goldfish deck says no; these checks say yes by hand. Run: npm run pod -- --test
+ * its owner's hand" (Aesi). The goldfish deck says no; these checks say yes by hand. Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Deck } from '../run/runner';

@@ -1,5 +1,5 @@
 /**
- * Checks of the alternative costs (task 4 of step 13, Etali): World War Hulk's free red or green creature spell and
+ * Checks of the alternative costs (Etali): World War Hulk's free red or green creature spell and
  * Hunting Velociraptor's prowl for Dinosaur spells.
  * Run: npm run pod -- --test
  */

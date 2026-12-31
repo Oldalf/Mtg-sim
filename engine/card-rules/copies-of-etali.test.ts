@@ -1,5 +1,5 @@
 /**
- * Checks of the cards that copy Etali (task 4 of step 13): Chandra, Flameshaper's +1 and +2, and Cursed Mirror; and
+ * Checks of the cards that copy Etali: Chandra, Flameshaper's +1 and +2, and Cursed Mirror; and
  * Etali's back face, Etali, Primal Sickness.
  * Run: npm run pod -- --test
  */

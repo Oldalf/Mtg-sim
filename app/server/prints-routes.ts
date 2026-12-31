@@ -1,5 +1,5 @@
 /**
- * The print calls of the API (PLAN.md U4, B5): a card's prints from Scryfall, the prints a deck's lists name, and
+ * The print calls of the API: a card's prints from Scryfall, the prints a deck's lists name, and
  * setting a card's print. A deck has one print per card, shared by all its lists: it is written on every line that
  * names the card, in every list of the deck except lists/cuts/. Nothing else in a line or a file changes.
  */

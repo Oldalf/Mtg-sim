@@ -1,5 +1,5 @@
 /**
- * Checks of the monarch (U1b step 5a, rule 724): Grave Venerations and Regal Behemoth make us the monarch, the
+ * Checks of the monarch (rule 724): Grave Venerations and Regal Behemoth make us the monarch, the
  * monarch draws as its end step begins, and in a pod combat damage to the monarch takes it and a monarch who leaves
  * passes it to the active player.
  * Run: npm run pod -- --test

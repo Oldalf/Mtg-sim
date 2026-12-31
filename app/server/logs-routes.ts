@@ -1,5 +1,5 @@
 /**
- * The game log calls of the API (PLAN.md task 5): the runs of this session, their games, one game as a GameLog, and the
+ * The game log calls of the API: the runs of this session, their games, one game as a GameLog, and the
  * real Archidekt logs of a deck.
  */
 import * as fs from 'fs';

@@ -1,5 +1,5 @@
 /**
- * The cEDH measures (step 13 C3): what a game holds at its win and at the end of each of our turns. They only read
+ * The cEDH measures: what a game holds at its win and at the end of each of our turns. They only read
  * the game (payments are tested, never made), and are recorded only when the runner turns them on: a --diag run of a
  * deck with `cedhMeasures` (Deck in engine/run/runner.ts). The --diag rows they give: see cedhMetrics in
  * engine/tools/diag-metrics.ts.

@@ -1,5 +1,5 @@
 /**
- * Checks of the tutor and value cards of PLAN task 7 (Etali, Sisay): Imperial Recruiter, Cream of the Crop, Hellkite
+ * Checks of the tutor and value cards (Etali, Sisay): Imperial Recruiter, Cream of the Crop, Hellkite
  * Courser, Geosurge, _____ Goblin, Wan Shi Tong and Touch the Spirit Realm (as an answer in a pod) and Colossal Skyturtle's channel.
  * Run: npm run pod -- --test
  */

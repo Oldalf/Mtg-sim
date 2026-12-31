@@ -12,7 +12,7 @@
  *
  * How the deck wins (primer.md): Underworld Breach + Lion's Eye Diamond + Brain Freeze, finished with Thassa's
  * Oracle or by milling the opponents (the centrepiece); Thassa's Oracle + Demonic Consultation / Tainted Pact. The
- * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md task 10 says what is done.
+ * tutors go for the line with fewer pieces missing, the Breach line on a tie. PLAN.md says what is done.
  */
 import {
   COUNTERSPELLS,

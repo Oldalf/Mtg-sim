@@ -52,7 +52,7 @@ function board(
 export function runMikeTests(): boolean {
   const { check, haveAllPassed } = printEachCheck();
 
-  // ---- the engine's rules of Mike's cards (U1b step 5a, "Others")
+  // ---- the engine's rules of Mike's cards ("Others")
   const knowledgeGame = board(['Body of Knowledge'], repeatName('Opt', 3));
   knowledgeGame.mayHaveStaticEffects = true;
   check(

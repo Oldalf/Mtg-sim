@@ -1,5 +1,5 @@
 /**
- * Cards that dig into the top of the library or search it for a creature or land, added for Brigid's deck (task 7):
+ * Cards that dig into the top of the library or search it for a creature or land, added for Brigid's deck:
  * Duskwatch Recruiter, Beastrider Vanguard and Water Tribe Rallier look at the top cards and take one to hand;
  * Weathered Wayfarer fetches a land when an opponent has more; Invasion of Ikoria puts a creature onto the battlefield;
  * Archivist of Oghma draws when an opponent searches (a pod).

@@ -1,5 +1,5 @@
 /**
- * The list-editing calls of the API (PLAN.md U4, B4): a list as text, a check of text being edited, and saving.
+ * The list-editing calls of the API: a list as text, a check of text being edited, and saving.
  * The file is text and stays text: nothing sorts, regroups or rewrites a line, the text is saved as it is sent.
  */
 import * as fs from 'fs';

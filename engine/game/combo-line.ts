@@ -1,5 +1,5 @@
 /**
- * A combo line as data (ROADMAP step 14.3): its pieces in the order the deck builds it, and what each one out is worth
+ * A combo line as data: its pieces in the order the deck builds it, and what each one out is worth
  * to the planner. Shared code answers what a tutor should find next (nextPieceToFind) and how far the board is set up
  * (lineSetupValue), and, among several lines, which are closest (linesByFewestMissing). The planner's look-ahead games
  * don't play the combo, so without the setup value a piece is only its own card to them. The deck says which lines it

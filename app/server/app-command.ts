@@ -1,5 +1,5 @@
 /**
- * `npm run app`: starts the app's server and prints its address (PLAN.md, roadmap step 4). It does not open the browser.
+ * `npm run app`: starts the app's server and prints its address. It does not open the browser.
  *
  *   npm run app                  build the simulator and the page, start the server
  *   npm run app -- --port 5000   another port than 4173

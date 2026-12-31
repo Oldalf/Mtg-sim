@@ -1,5 +1,5 @@
 /**
- * Checks of the run calls (PLAN.md task 4) through a real server on a free port: a small goldfish run and a small pod
+ * Checks of the run calls through a real server on a free port: a small goldfish run and a small pod
  * run play to the end and give their report and run folder; a second start during a run gets 409; a run can be
  * stopped; wrong requests get 400. The run folders the tests write are removed afterwards.
  */

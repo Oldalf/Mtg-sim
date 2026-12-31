@@ -1,5 +1,5 @@
 /**
- * Checks of the cEDH measures (step 13 C3): engine/game/cedh-measures.ts and cedhMetrics in
+ * Checks of the cEDH measures: engine/game/cedh-measures.ts and cedhMetrics in
  * engine/tools/diag-metrics.ts.
  * Run: npm run pod -- --test
  */

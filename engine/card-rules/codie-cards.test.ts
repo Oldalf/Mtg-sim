@@ -1,5 +1,5 @@
 /**
- * Checks of Codie's cards made engine rules in U3: Splendid Reclamation, Bala Ged Recovery's spell side and Field of
+ * Checks of Codie's cards that are engine rules: Splendid Reclamation, Bala Ged Recovery's spell side and Field of
  * the Dead. Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -69,5 +69,5 @@ export function runCodieCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  return report("Codie's cards (U3)");
+  return report("Codie's cards");
 }

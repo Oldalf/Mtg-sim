@@ -1,5 +1,5 @@
 /**
- * Checks of activated and loyalty abilities (U1b step 5a, rules 602 and 606; engine/game/activated-abilities.ts):
+ * Checks of activated and loyalty abilities (rules 602 and 606; engine/game/activated-abilities.ts):
  * a planeswalker enters with its loyalty, uses one loyalty ability a turn, can't pay more loyalty than it has, and
  * goes to the graveyard at 0; Druid Class levels up in order, Khalni Heart Expedition needs three quest counters,
  * Expedition Map taps and is sacrificed for a land to hand; a Food costs {1} less with Sam, Shire Terrace can't pay its own {1}, and Peregrin Took's added Food enters untapped.

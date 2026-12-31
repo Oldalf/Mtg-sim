@@ -1,5 +1,5 @@
 /**
- * Checks of the searches added for Sisay (cEDH, step 13 C2c): Sisay's power and ability, the X searches, Neoform,
+ * Checks of the searches added for Sisay (cEDH): Sisay's power and ability, the X searches, Neoform,
  * the tutors to hand or to the top, Summoner's Pact's upkeep cost, Ranger-Captain of Eos and Formidable Speaker.
  * Run: npm run pod -- --test
  */
@@ -313,5 +313,5 @@ export function runTutorsOntoBattlefieldTests(
     );
   }
 
-  return report('tutors onto the battlefield (Sisay, C2c)');
+  return report('tutors onto the battlefield (Sisay)');
 }

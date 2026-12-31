@@ -1,5 +1,5 @@
 /**
- * Creatures and enchantments that find, dig or draw (PLAN task 7, Etali and Sisay): Imperial Recruiter, Cream of the
+ * Creatures and enchantments that find, dig or draw (Etali and Sisay): Imperial Recruiter, Cream of the
  * Crop, Hellkite Courser, Geosurge, _____ Goblin and Wan Shi Tong, Librarian. Which card a search takes and which
  * card stays on top is the deck's choice (tutorTarget through doTutor, cardValue).
  */

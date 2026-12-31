@@ -1,5 +1,5 @@
 /**
- * Checks of the print calls and the decklist lines that carry a print (PLAN.md U4, B5). Nothing here reaches
+ * Checks of the print calls and the decklist lines that carry a print. Nothing here reaches
  * Scryfall: the cache gets two made-up prints of Sol Ring for the test and its old entry is put back afterwards, and
  * no list file is written (the only write path tried is the one that must refuse and write nothing).
  */

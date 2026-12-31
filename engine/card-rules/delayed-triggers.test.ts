@@ -1,5 +1,5 @@
 /**
- * Checks of the delayed triggers (U1b step 5a, rule 603.7): Avacyn, Angel of Horror returns our nontoken creature
+ * Checks of the delayed triggers (rule 603.7): Avacyn, Angel of Horror returns our nontoken creature
  * cards at the beginning of the next end step, ours or a goldfish opponent's; one that dies during the end step waits
  * for the next one.
  * Run: npm run pod -- --test

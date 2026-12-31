@@ -1,7 +1,6 @@
 /**
- * Checks of the cards whose abilities and special casts the decks used to code (U1c tasks 5 to 7b): the Moonfolk,
- * offering, adventures, casting from the top, the lands and creatures with activated abilities, and the last ones
- * (task 7b): sacrifice spells, Pippin, Gale's Guildmage and Monument and the counters on our own spells.
+ * Checks of the cards whose abilities and special casts the decks used to code: the Moonfolk,
+ * offering, adventures, casting from the top, the lands and creatures with activated abilities, sacrifice spells, Pippin, Gale's Guildmage and Monument and the counters on our own spells.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -271,7 +270,7 @@ export function runActivatedAbilityCardTests(
   }
 
   {
-    // Meren's cards (U1c task 6)
+    // Meren's cards
     const game = newGame(allDecks);
     putLands(game, 'Forest', 2);
     const shaman = putOnBattlefield(game, 'Fauna Shaman');

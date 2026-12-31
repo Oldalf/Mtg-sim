@@ -1,5 +1,5 @@
 /**
- * Checks the body of POST /api/runs (PLAN.md task 4) before a run starts: the decks, their list files, the game
+ * Checks the body of POST /api/runs before a run starts: the decks, their list files, the game
  * count and the settings. A wrong request is refused with a 400 answer that says what is wrong.
  */
 import { DECKS } from '../../decks/index';

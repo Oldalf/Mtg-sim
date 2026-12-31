@@ -1,5 +1,5 @@
 /**
- * Mana creatures that need more than a line in card-facts.ts (MANA_CREATURES), added for Kinnan (cEDH, step 13 C6): the
+ * Mana creatures that need more than a line in card-facts.ts (MANA_CREATURES), added for Kinnan (cEDH): the
  * Elf and creature counters (Priest of Titania, Circle of Dreams Druid), Fanatic of Rhonas, Incubation Druid, Armored
  * Scrapgorger, Sanctum Weaver, Devoted Druid, Rok-Tahk, the three that tap another permanent as a cost (Jaspera
  * Sentinel, Saruli Caretaker, Gene Pollinator) and Pili-Pala, whose mana ability untaps it (it is not tapped for mana:

@@ -1,5 +1,5 @@
 /**
- * Kefka, Court Mage (cEDH, step 13 C6): each player discards a card, then we draw a card for each card type among the
+ * Kefka, Court Mage (cEDH): each player discards a card, then we draw a card for each card type among the
  * cards discarded. The opponents' discards are real in a pod (GameCore.opponentDiscards). A goldfish opponent has no
  * hand to look at, so it discards a card of a random type from a plain table (GOLDFISH_DISCARDS), drawn with the
  * game's rng: the same seed plays the same game.

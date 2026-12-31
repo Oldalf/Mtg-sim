@@ -1,5 +1,5 @@
 /**
- * Tokens in the log (PLAN.md step 6, D2): a creature token is known by its name and face, so Edgar's three kinds of
+ * Tokens in the log: a creature token is known by its name and face, so Edgar's three kinds of
  * Vampire stay apart in the log and on the replayed board, and each gets its own art.
  */
 import { CardDef, makeArtifactToken, makeToken } from '../cards/cards';

@@ -1,5 +1,5 @@
 /**
- * Checks of the cEDH lands and mana of PLAN.md task 8: the lands that enter untapped with two or more opponents,
+ * Checks of the cEDH lands and mana: the lands that enter untapped with two or more opponents,
  * Copperline Gorge, the horizon lands (1 life for their mana, cracked for a card), Dryad Arbor's summoning sickness,
  * Shifting Woodland, Talon Gates of Madara's {C}, Talisman of Impulse and Elves of Deep Shadow (1 damage each).
  * Run: npm run pod -- --test
@@ -176,5 +176,5 @@ export function runLandAndManaTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  return report('lands and mana (task 8)');
+  return report('lands and mana');
 }

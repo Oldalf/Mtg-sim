@@ -1,5 +1,5 @@
 /**
- * Checks of the deck calls (PLAN.md task 3) through a real server on a free port:
+ * Checks of the deck calls through a real server on a free port:
  * every deck and every list answers, no old or cut lists are listed, and paths that leave the deck folder are refused.
  */
 import type { AddressInfo } from 'net';

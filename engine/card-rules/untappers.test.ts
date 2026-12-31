@@ -1,5 +1,5 @@
 /**
- * Checks of the untaps, haste and Mount Doom added for Sisay (cEDH, step 13 C2d): engine/card-rules/untappers.ts.
+ * Checks of the untaps, haste and Mount Doom added for Sisay (cEDH): engine/card-rules/untappers.ts.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -251,5 +251,5 @@ export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  return report('untaps, haste and Mount Doom (Sisay, C2d)');
+  return report('untaps, haste and Mount Doom (Sisay)');
 }

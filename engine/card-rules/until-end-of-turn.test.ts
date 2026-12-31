@@ -1,5 +1,5 @@
 /**
- * Checks of the until-end-of-turn effects (U1b step 5a): Craterhoof Behemoth, Become the Avalanche, Pyrewood
+ * Checks of the until-end-of-turn effects: Craterhoof Behemoth, Become the Avalanche, Pyrewood
  * Gearhulk, Zopandrel, Goreclaw's attack and Sozin's Comet; Life // Death and Yawgmoth's Will. Each effect is on the creatures there when it happens, and
  * cleanup ends it.
  * Run: npm run pod -- --test

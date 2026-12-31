@@ -1,5 +1,5 @@
 /**
- * Checks of the cards added for Brigid's deck (task 7): the digs of Duskwatch Recruiter, Beastrider Vanguard and
+ * Checks of the cards added for Brigid's deck: the digs of Duskwatch Recruiter, Beastrider Vanguard and
  * Water Tribe Rallier, Weathered Wayfarer's land, Invasion of Ikoria and Archivist of Oghma (a pod).
  * Run: npm run pod -- --test
  */

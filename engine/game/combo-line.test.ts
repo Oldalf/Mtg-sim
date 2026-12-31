@@ -1,5 +1,5 @@
 /**
- * Checks of the shared combo line (combo-line.ts, ROADMAP step 14.3): the next piece a tutor should find, and how far
+ * Checks of the shared combo line (combo-line.ts): the next piece a tutor should find, and how far
  * the board is set up. Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -84,5 +84,5 @@ export function runComboLineTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  return report('combo lines (step 14.3)');
+  return report('combo lines');
 }

@@ -1,5 +1,5 @@
 /**
- * Checks of the mana sources added for Sisay (cEDH, step 13 C2b): fetch lands, the lands with a cost or a count, the
+ * Checks of the mana sources added for Sisay (cEDH): fetch lands, the lands with a cost or a count, the
  * fast mana, the mana creatures and what other permanents add or grant, and the Treasure makers.
  * Run: npm run pod -- --test
  */
@@ -650,5 +650,5 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  return report('mana sources (Sisay, C2b)');
+  return report('mana sources (Sisay)');
 }

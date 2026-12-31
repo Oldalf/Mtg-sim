@@ -1,9 +1,9 @@
 /**
- * Checks of the card rules two or three decks used to code each (U1b step 3): Syr Konrad, Bontu's Monument,
+ * Checks of the card rules two or three decks used to code each: Syr Konrad, Bontu's Monument,
  * Garruk's Uprising, Whip of Erebos, Explore, Growth Spiral, Buried Alive, Breach the Multiverse in a goldfish game,
- * Morbid Opportunist, Windfall, Jeska's Will and Meren's end step; and of the cards one deck coded and others play
- * (step 4): Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala; and prepared
- * creatures (step 5a).
+ * Morbid Opportunist, Windfall, Jeska's Will and Meren's end step; and of the cards one deck coded and others play:
+ * Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala; and prepared
+ * creatures.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -251,7 +251,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // prepared (U1b step 5a): the spell on the back is cast as a copy, paid, and unprepares the creature
+    // prepared: the spell on the back is cast as a copy, paid, and unprepares the creature
     const game = newGame(allDecks, ['Forest']);
     const firstYear = game.enter(C.get('Studious First-Year'));
     game.pool.G = 2;
@@ -300,7 +300,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // lands as creatures (U1b step 5a): a land creature that entered this turn taps for mana only with haste
+    // lands as creatures: a land creature that entered this turn taps for mana only with haste
     const game = newGame(allDecks);
     const forest = putOnBattlefield(game, 'Forest');
     forest.sick = true; // it entered this turn
@@ -347,7 +347,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Meren's cards (U1b step 5a): an edict, a stolen creature exiled at the next end step, persist, Decode's void
+    // Meren's cards: an edict, a stolen creature exiled at the next end step, persist, Decode's void
     const game = newGame(allDecks);
     putOnBattlefield(game, 'Llanowar Elves');
     putOnBattlefield(game, 'Grave Titan');
@@ -447,7 +447,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 1: Mike's cards as engine rules
+    // Mike's cards as engine rules
     const game = newGame(allDecks, ['Brainstorm', 'Opt', 'Ponder', 'Island']);
     for (let i = 0; i < 6; i++) putOnBattlefield(game, 'Island');
     const conundrum = putOnBattlefield(game, 'Living Conundrum');
@@ -477,7 +477,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 3: Edgar's cards as engine rules
+    // Edgar's cards as engine rules
     const game = newGame(allDecks);
     putOnBattlefield(game, 'Legion Lieutenant');
     putOnBattlefield(game, 'Stromkirk Captain');
@@ -496,7 +496,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 4: Aesi's cards as engine rules
+    // Aesi's cards as engine rules
     const game = newGame(allDecks, ['Forest', 'Island']);
     for (let i = 0; i < 7; i++) putOnBattlefield(game, 'Forest');
     const saga = game.enter(C.get("Azusa's Many Journeys"));
