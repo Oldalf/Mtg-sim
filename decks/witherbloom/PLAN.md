@@ -81,7 +81,7 @@ In the seven cEDH pods (each deck in four, every pair twice) it won least, 9.9%.
 Goldfish, 3,000 games, win by T5/T6/T8/T10: 12.0/26.1/49.1/65.5 -> 19.1/38.4/63.9/77.8%, average win turn 7.14 -> 6.79.
 
 - **saprolings** (`saproling-line.ts`, primer line 4): Witherbloom and Sprout Swarm alone. In the end step before our turn the rounds pay for themselves, and the Saprolings attack on our turn. Not into an opponent's Rhystic Study or Mystic Remora. Two or more cards short of a loop, a tutor finds Sprout Swarm.
-- Lands (`tries_each_land`, `engine/game/land-for-this-turn.ts`): a mana creature in hand on turn 1 stayed there in 46 of 110 games (tapped lands, shock lands not paid for), now in 22, most of them for good reasons.
+- Lands (`tries_each_land`, `engine/game/land-for-this-turn.ts`): a mana creature in hand on turn 1 stayed there in 46 of 110 games (tapped lands, shock lands not paid for), now in 22, most of them for good reasons. Since 2026-12-31 it is judged by the deck's own candidates, and the colours still needed count more (12.5 -> 12.8%, noise).
 - Razaketh + Witherbloom + Sprout Swarm win with no spare mana (Lotus Petal and Culling the Weak pay for Soultrader), and Razaketh no longer sacrifices the creatures the line needs.
 - Rules: Marionette Apprentice needs more than half of the biggest opponent's life (we lost first at exactly half); Dryad Arbor is summoning sick when played as a land (engine). Mox Diamond is not cast without a land to discard.
 - Not adopted, no change: a search for a mana creature early, Necropotence valued higher.
