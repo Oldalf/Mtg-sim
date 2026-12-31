@@ -53,11 +53,9 @@ import {
   castWanShiTongInResponseToSearch,
   buildEndStepCandidates,
 } from './candidates';
-import {
-  doesChatterfangStartTheTreasures,
-  mayHaveLoop,
-  type Round,
-} from './loops';
+import { mayHaveLoop } from './loops';
+import type { Round } from './loops/find-round';
+import { doesChatterfangStartTheTreasures } from './loops/treasures';
 import { CardDef, Cost } from '../../engine/cards/cards';
 import { rulesOf } from '../../engine/card-rules/card-rules';
 import { Candidate, Permanent, WinAttempt } from '../../engine/game/game-types';
@@ -263,7 +261,7 @@ export class SisayGame extends CreatureDeckGame {
   }
   /** While Katilda's counter rounds are looked for: her 'counters' is a loop ability (loops.ts). */
   isLookingForCounters = false;
-  /** Did the loops make endless +1/+1 counters this game (Katilda: the combat win, C2k)? */
+  /** Did the loops make endless +1/+1 counters this game (Katilda: the combat win)? */
   madeEndlessCounters = false;
   /** While the Deadpool draw-out is played: Deadpool exchanges text boxes with Sisay as he enters. */
   isDeadpoolExchangingWithSisay = false;
