@@ -19,6 +19,7 @@ import {
 import { cuts, rank } from '../engine/tools/ranking';
 import { createGoldfishRunFolder } from '../engine/game-log/logged-runs';
 import { Args } from './args';
+import type { KillTurnReport } from '../shared/report-types';
 import { LogSession } from './log-session';
 
 /** The deck's settings, plus --turns, as the "default" to compare against; and with --set applied on top of that. */
@@ -65,61 +66,22 @@ export async function runDeckCommand(
     );
     return;
   }
-  const { games, workers } = args;
-  const maxTurn = defaultConfig.max_turn as number;
   // the normal table, list comparisons and --diag are logged; the many small runs of --rank, --cut and --hands are not
   const isLogged = !args.noLog && !args.hands && !args.rank && !args.cutCards;
-  const logSession = new LogSession(isLogged);
-  /** Plays a list's games; with the log on, every game goes to a new run folder in session-logs/. */
-  const simulateLogged = async (
-    listFile: string,
-    config: Config,
-    what: 'kills' | 'diag',
-    labelSuffix = '',
-  ) => {
-    const runFolder = logSession.startRun(() =>
-      createGoldfishRunFolder(deck, listFile, games, config, what, labelSuffix),
-    );
-    const result = await Runner.simulate(
-      deck,
-      listFile,
-      games,
-      config,
-      workers,
-      what,
-      7,
-      runFolder,
-    );
-    logSession.finishRun(runFolder, result.logRows);
-    return result;
+  const run: DeckRun = {
+    args,
+    deck,
+    listFiles,
+    defaultConfig,
+    configWithSettings,
+    logSession: new LogSession(isLogged),
+    startTime,
   };
-  /** The kill-turn table of a list played with the given settings. */
-  const killTable = async (
-    listFile: string,
-    config: Config,
-    labelSuffix = '',
-  ) =>
-    table(
-      (await simulateLogged(listFile, config, 'kills', labelSuffix)).kills!,
-      maxTurn,
-    );
-
+  const { games, workers } = args;
   if (args.hands) {
     await printHandReport(args, deck, firstList, configWithSettings);
   } else if (args.diag) {
-    const rowsPerList: Runner.DiagRow[][] = [];
-    for (const listFile of listFiles)
-      rowsPerList.push(
-        (await simulateLogged(listFile, configWithSettings, 'diag')).diag!,
-      );
-    const report = buildDiagReport(
-      deck,
-      listFiles.map((listFile) => path.basename(listFile)),
-      rowsPerList,
-      games,
-    );
-    logSession.saveReport(report);
-    printDiag(report);
+    await printDiagReport(run);
   } else if (args.rank) {
     await rank(deck, firstList, games, configWithSettings, workers);
   } else if (args.cutCards) {
@@ -132,59 +94,151 @@ export async function runDeckCommand(
       configWithSettings,
       workers,
     );
-  } else if (listFiles.length === 1 && args.settings.length) {
-    // one list, default settings against the --set ones
-    const defaultTable = await killTable(firstList, defaultConfig, '-default');
-    const settingsTable = await killTable(
-      firstList,
-      configWithSettings,
-      '-changed',
-    );
-    const report = buildKillTurnReport(
-      ['default', args.settings.join(' ')],
-      [defaultTable, settingsTable],
-      defaultConfig,
-      games,
-      deck.metrics,
-      deck.compareTurns,
-    );
-    logSession.saveReport(report);
-    printCompare(report);
-  } else if (listFiles.length === 1) {
-    const table = await killTable(firstList, configWithSettings);
-    const listName = path.relative(deck.dir, firstList) || firstList;
-    logSession.saveReport(
-      buildKillTurnReport(
-        [listName],
-        [table],
-        defaultConfig,
-        games,
-        deck.metrics,
-        deck.compareTurns,
-      ),
-    );
-    printSingle(listName, table, defaultConfig, games, deck.metrics);
+  } else if (listFiles.length > 1) {
+    await compareLists(run);
+  } else if (args.settings.length) {
+    await compareSettings(run);
   } else {
-    const tables: Table[] = [];
-    for (const listFile of listFiles) {
-      tables.push(await killTable(listFile, configWithSettings));
-      console.log(
-        `  done: ${path.basename(listFile)} (${((Date.now() - startTime) / 1000).toFixed(0)}s)`,
-      );
-    }
-    const report = buildKillTurnReport(
-      listFiles,
-      tables,
-      defaultConfig,
-      games,
-      deck.metrics,
-      deck.compareTurns,
-    );
-    logSession.saveReport(report);
-    printCompare(report);
+    await printOneList(run);
   }
-  logSession.printGamesWorthALook();
-  console.log(`\n(${((Date.now() - startTime) / 1000).toFixed(0)}s)`);
+  run.logSession.printGamesWorthALook();
+  console.log(`\n(${secondsSince(startTime)}s)`);
+}
+
+/** What one `sim` command plays, and where its games are logged. */
+interface DeckRun {
+  args: Args;
+  deck: Runner.Deck;
+  listFiles: string[];
+  defaultConfig: Config;
+  /** The default settings with the --set ones on top. */
+  configWithSettings: Config;
+  logSession: LogSession;
+  startTime: number;
+}
+
+const secondsSince = (startTime: number) =>
+  ((Date.now() - startTime) / 1000).toFixed(0);
+
+/** Plays a list's games; with the log on, every game goes to a new run folder in session-logs/. */
+async function simulateLogged(
+  run: DeckRun,
+  listFile: string,
+  config: Config,
+  what: 'kills' | 'diag',
+  labelSuffix = '',
+): Promise<Runner.JobResult> {
+  const { args, deck, logSession } = run;
+  const runFolder = logSession.startRun(() =>
+    createGoldfishRunFolder(
+      deck,
+      listFile,
+      args.games,
+      config,
+      what,
+      labelSuffix,
+    ),
+  );
+  const result = await Runner.simulate(
+    deck,
+    listFile,
+    args.games,
+    config,
+    args.workers,
+    what,
+    7,
+    runFolder,
+  );
+  logSession.finishRun(runFolder, result.logRows);
+  return result;
+}
+
+/** The kill-turn table of a list played with the given settings. */
+async function killTable(
+  run: DeckRun,
+  listFile: string,
+  config: Config,
+  labelSuffix = '',
+): Promise<Table> {
+  const result = await simulateLogged(
+    run,
+    listFile,
+    config,
+    'kills',
+    labelSuffix,
+  );
+  return table(result.kills!, run.defaultConfig.max_turn as number);
+}
+
+/** The report of one or more kill-turn tables, saved with the logs. */
+function saveKillTurnReport(
+  run: DeckRun,
+  labels: string[],
+  tables: Table[],
+): KillTurnReport {
+  const report = buildKillTurnReport(
+    labels,
+    tables,
+    run.defaultConfig,
+    run.args.games,
+    run.deck.metrics,
+    run.deck.compareTurns,
+  );
+  run.logSession.saveReport(report);
+  return report;
+}
+
+/** --diag: the deck's own measures for each list. */
+async function printDiagReport(run: DeckRun): Promise<void> {
+  const rowsPerList: Runner.DiagRow[][] = [];
+  for (const listFile of run.listFiles) {
+    const result = await simulateLogged(
+      run,
+      listFile,
+      run.configWithSettings,
+      'diag',
+    );
+    rowsPerList.push(result.diag!);
+  }
+  const report = buildDiagReport(
+    run.deck,
+    run.listFiles.map((listFile) => path.basename(listFile)),
+    rowsPerList,
+    run.args.games,
+  );
+  run.logSession.saveReport(report);
+  printDiag(report);
+}
+
+/** One list with the default settings, against the same list with the --set ones. */
+async function compareSettings(run: DeckRun): Promise<void> {
+  const [listFile] = run.listFiles;
+  const tables = [
+    await killTable(run, listFile, run.defaultConfig, '-default'),
+    await killTable(run, listFile, run.configWithSettings, '-changed'),
+  ];
+  const labels = ['default', run.args.settings.join(' ')];
+  printCompare(saveKillTurnReport(run, labels, tables));
+}
+
+async function printOneList(run: DeckRun): Promise<void> {
+  const { deck, defaultConfig } = run;
+  const [listFile] = run.listFiles;
+  const killTurns = await killTable(run, listFile, run.configWithSettings);
+  const listName = path.relative(deck.dir, listFile) || listFile;
+  saveKillTurnReport(run, [listName], [killTurns]);
+  printSingle(listName, killTurns, defaultConfig, run.args.games, deck.metrics);
+}
+
+async function compareLists(run: DeckRun): Promise<void> {
+  const tables: Table[] = [];
+  for (const listFile of run.listFiles) {
+    tables.push(await killTable(run, listFile, run.configWithSettings));
+    console.log(
+      `  done: ${path.basename(listFile)} (${secondsSince(run.startTime)}s)`,
+    );
+  }
+  printCompare(saveKillTurnReport(run, run.listFiles, tables));
 }
 
 /** --hands: how opening hands of seven and of six do. */

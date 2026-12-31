@@ -30,15 +30,15 @@ export function fightOpponent(
 
   const commanderKey = (attacker: Fighter) =>
     `${defenderPlayer}|${attackerPlayer}|${attacker.name}`;
+  const commanderDamageSoFar = (attacker: Fighter) =>
+    table.commanderDamage.get(commanderKey(attacker)) ?? 0;
   const isLethal = (unblocked: Fighter[]) =>
     !table.fogActive &&
-    (unblocked.reduce((total, fighter) => total + fighter.power, 0) >=
-      defenderLife ||
+    (totalPower(unblocked) >= defenderLife ||
       unblocked.some(
         (fighter) =>
           fighter.commander &&
-          (table.commanderDamage.get(commanderKey(fighter)) ?? 0) +
-            fighter.power >=
+          commanderDamageSoFar(fighter) + fighter.power >=
             COMMANDER_DAMAGE_TO_KILL,
       ));
   // the trigger is on the stack once attackers are declared: before blocks and before any removal
@@ -69,39 +69,13 @@ export function fightOpponent(
     isLethal,
     chumpLife,
   );
-  const rows: FightRow[] = attackers.map((attacker, index) => {
-    const blocker = blocksByAttacker[index];
-    const outcome =
-      blocker && !table.fogActive
-        ? duel(attacker, blocker)
-        : { attackerDies: false, blockerDies: false };
-    return {
-      attacker,
-      blocker,
-      attackerDies: outcome.attackerDies,
-      blockerDies: outcome.blockerDies,
-    };
-  });
+  const rows = fightRows(table, attackers, blocksByAttacker);
   const unblocked = rows
     .filter((row) => row.blocker === null)
     .map((row) => row.attacker);
-  // trample: what the blocker doesn't soak up goes through
-  const trampleDamage = rows.reduce(
-    (total, row) =>
-      total +
-      (row.blocker && row.attacker.trample
-        ? Math.max(
-            0,
-            row.attacker.power -
-              (row.attacker.deathtouch ? 1 : row.blocker.toughness),
-          )
-        : 0),
-    0,
-  );
   let damage = table.fogActive
     ? 0
-    : unblocked.reduce((total, fighter) => total + fighter.power, 0) +
-      trampleDamage;
+    : totalPower(unblocked) + trampleDamage(rows);
   let isKill = isLethal(unblocked);
   if (!apply) return { rows, damage: damage, kills: isKill };
 
@@ -140,6 +114,69 @@ export function fightOpponent(
     };
   }
 
+  blockersFight(table, defenderPlayer, rows);
+  if (damage > 0)
+    for (const attacker of unblocked)
+      if (attacker.commander)
+        table.commanderDamage.set(
+          commanderKey(attacker),
+          commanderDamageSoFar(attacker) + attacker.power,
+        );
+  if (isKill && damage < defenderLife)
+    table.commanderKilled.add(defenderPlayer);
+  // combat damage to the initiative's holder takes it
+  if (damage > 0 && defender.hasInitiative) attackingGame.takeInitiative();
+  // and the monarch's
+  if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
+  return { rows, damage: damage, kills: isKill };
+}
+
+const totalPower = (fighters: Fighter[]): number =>
+  fighters.reduce((total, fighter) => total + fighter.power, 0);
+
+/** Each attacker with its blocker (null: unblocked), and which of the two dies. */
+function fightRows(
+  table: PodTable,
+  attackers: Fighter[],
+  blocksByAttacker: (Fighter | null)[],
+): FightRow[] {
+  return attackers.map((attacker, index) => {
+    const blocker = blocksByAttacker[index];
+    const outcome =
+      blocker && !table.fogActive
+        ? duel(attacker, blocker)
+        : { attackerDies: false, blockerDies: false };
+    return {
+      attacker,
+      blocker,
+      attackerDies: outcome.attackerDies,
+      blockerDies: outcome.blockerDies,
+    };
+  });
+}
+
+/** Trample: the damage the blockers don't soak up. */
+function trampleDamage(rows: FightRow[]): number {
+  return rows.reduce(
+    (total, row) =>
+      total +
+      (row.blocker && row.attacker.trample
+        ? Math.max(
+            0,
+            row.attacker.power -
+              (row.attacker.deathtouch ? 1 : row.blocker.toughness),
+          )
+        : 0),
+    0,
+  );
+}
+
+/** The blocks as the log shows them; the blockers that die leave the battlefield (the attacker's game buries its own). */
+function blockersFight(
+  table: PodTable,
+  defenderPlayer: number,
+  rows: FightRow[],
+): void {
   for (const row of rows) {
     if (!row.blocker) continue;
     const outcome =
@@ -156,23 +193,9 @@ export function fightOpponent(
       'note',
       [row.blocker.name, row.attacker.name],
     );
-    if (row.blockerDies) defender.dies(row.blocker.permanent);
+    if (row.blockerDies)
+      table.games[defenderPlayer].dies(row.blocker.permanent);
   }
-  if (damage > 0)
-    for (const attacker of unblocked)
-      if (attacker.commander)
-        table.commanderDamage.set(
-          commanderKey(attacker),
-          (table.commanderDamage.get(commanderKey(attacker)) ?? 0) +
-            attacker.power,
-        );
-  if (isKill && damage < defenderLife)
-    table.commanderKilled.add(defenderPlayer);
-  // combat damage to the initiative's holder takes it
-  if (damage > 0 && defender.hasInitiative) attackingGame.takeInitiative();
-  // and the monarch's
-  if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
-  return { rows, damage: damage, kills: isKill };
 }
 
 /** What the defender's own deck does about the damage: 'fog' (prevent it), 'bounce' (return the attackers) or 'none'. */
@@ -214,10 +237,7 @@ function removeAttackersWithInstants(
       chumpLife,
     );
     const unblocked = attackers.filter((_, index) => !blocks[index]);
-    const damage = unblocked.reduce(
-      (total, fighter) => total + fighter.power,
-      0,
-    );
+    const damage = totalPower(unblocked);
     const hitIsDangerous =
       isLethal(unblocked) || (damage > 0 && defenderLife - damage <= chumpLife);
     if (!hitIsDangerous) break;
