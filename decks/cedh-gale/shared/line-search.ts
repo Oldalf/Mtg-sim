@@ -527,6 +527,33 @@ function resolveSpell(
           state.graveyardSizeAtStart >= THRESHOLD ? 5 : 3,
         ),
       );
+    case 'Energy Tap':
+      return state.creatures
+        .filter(
+          (creature) =>
+            !creature.isTapped && wasThereAlready(creature, stateAtCast),
+        )
+        .map((creature) => ({
+          state: addMana(
+            tapCreature(state, creature),
+            'colourless',
+            manaValueOf(creature.name),
+          ),
+          choices: [{ kind: 'tap', card: creature.name, creature }],
+        }));
+    case 'Reanimate':
+    case 'Unearth':
+    case 'Persist':
+      return reanimate(state, name, stateAtCast);
+    case 'Saw in Half':
+      return sawInHalf(state, stateAtCast);
+    default:
+      return resolveTutorOrDraw(state, name);
+  }
+}
+
+function resolveTutorOrDraw(state: LineState, name: LineCardName): Outcome[] {
+  switch (name) {
     case 'Entomb':
       return findInLibrary(state, () => true, 'graveyard');
     case 'Vampiric Tutor':
@@ -557,26 +584,6 @@ function resolveSpell(
         'hand',
       );
     }
-    case 'Energy Tap':
-      return state.creatures
-        .filter(
-          (creature) =>
-            !creature.isTapped && wasThereAlready(creature, stateAtCast),
-        )
-        .map((creature) => ({
-          state: addMana(
-            tapCreature(state, creature),
-            'colourless',
-            manaValueOf(creature.name),
-          ),
-          choices: [{ kind: 'tap', card: creature.name, creature }],
-        }));
-    case 'Reanimate':
-    case 'Unearth':
-    case 'Persist':
-      return reanimate(state, name, stateAtCast);
-    case 'Saw in Half':
-      return sawInHalf(state, stateAtCast);
     default:
       return state.pile ? drawOffThePile(state, name) : drawTopCard(state);
   }

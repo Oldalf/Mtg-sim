@@ -37,51 +37,7 @@ export function playGoldfishCombat(game: GameCore): void {
     ? candidates.filter((permanent) => permanent !== fog)
     : candidates;
   pool.sort((first, second) => game.power(second) - game.power(first));
-  const untappedOthers = (attacking: Set<Permanent>) =>
-    game
-      .creatures()
-      .filter((permanent) => !permanent.tapped && !attacking.has(permanent))
-      .length;
-  const connecting = (attackers: Permanent[]) => {
-    const fly = attackers.filter((permanent) => game.evasive(permanent)),
-      ground = attackers.filter((permanent) => !game.evasive(permanent));
-    const blocked = Math.floor(ground.length / 2);
-    // opponents block the biggest ground attackers
-    const permanents = ground
-      .slice()
-      .sort((first, second) => game.power(second) - game.power(first))
-      .slice(blocked);
-    return [...fly, ...permanents];
-  };
-  const deal = (attackers: Permanent[]) =>
-    connecting(attackers).reduce(
-      (total, permanent) => total + game.power(permanent),
-      0,
-    );
-  const crackback = (attackers: Permanent[], damage: number) => {
-    if (fog) return 0;
-    const home = untappedOthers(new Set(attackers));
-    return Math.round(damage * Math.max(0, 1 - home / 3));
-  };
-  const safety = (game.config.combat_safety as number) ?? 10;
-  let best: Permanent[] = [],
-    bestDmg = 0;
-  for (let attackerCount = 1; attackerCount <= pool.length; attackerCount++) {
-    const attackers = pool.slice(0, attackerCount);
-    const damage = deal(attackers);
-    if (game.winsWith(damage)) {
-      best = attackers;
-      bestDmg = damage;
-      break;
-    } // a winning attack: always take it
-    if (
-      game.myLife - crackback(attackers, damage) > safety &&
-      damage > bestDmg
-    ) {
-      best = attackers;
-      bestDmg = damage;
-    }
-  }
+  const best = chooseGoldfishAttackers(game, pool, fog);
   if (!best.length) return;
   game.attacked = true;
   for (const otherPermanent of best) {
@@ -95,10 +51,89 @@ export function playGoldfishCombat(game: GameCore): void {
   const all = [...best, ...joined].filter((permanent) =>
     game.battlefield.includes(permanent),
   );
-  let damage = deal(all);
-  const total = damage;
+  const total = connectingDamage(game, all);
+  dealGoldfishCombatDamage(game, all, total);
+  game.onCombatDamage(connectingAttackers(game, all), total);
+  game.pendingCrackback += crackbackDamage(game, best, total, fog);
+  if (fog) game.fogUsed = true;
+  game.sayEvent(
+    'attack',
+    `attack with ${all.length} creature(s): ${total} damage, ${game.describeOpponentLife()}` +
+      (fog
+        ? ` (${fog.card.name} stays home)`
+        : `, crackback ${crackbackDamage(game, best, total, fog)}`),
+  );
+}
+
+/** The biggest attack that keeps us above combat_safety life, or the first that wins. `pool` is biggest first. */
+function chooseGoldfishAttackers(
+  game: GameCore,
+  pool: Permanent[],
+  fog: Permanent | null,
+): Permanent[] {
+  const safety = (game.config.combat_safety as number) ?? 10;
+  let best: Permanent[] = [];
+  let bestDamage = 0;
+  for (let attackerCount = 1; attackerCount <= pool.length; attackerCount++) {
+    const attackers = pool.slice(0, attackerCount);
+    const damage = connectingDamage(game, attackers);
+    if (game.winsWith(damage)) return attackers;
+    if (
+      game.myLife - crackbackDamage(game, attackers, damage, fog) > safety &&
+      damage > bestDamage
+    ) {
+      best = attackers;
+      bestDamage = damage;
+    }
+  }
+  return best;
+}
+
+/** The attackers that get through: the opponents block the biggest half of those they can block. */
+function connectingAttackers(
+  game: GameCore,
+  attackers: Permanent[],
+): Permanent[] {
+  const evasive = attackers.filter((permanent) => game.evasive(permanent));
+  const ground = attackers.filter((permanent) => !game.evasive(permanent));
+  const blockedCount = Math.floor(ground.length / 2);
+  const unblocked = ground
+    .slice()
+    .sort((first, second) => game.power(second) - game.power(first))
+    .slice(blockedCount);
+  return [...evasive, ...unblocked];
+}
+
+const connectingDamage = (game: GameCore, attackers: Permanent[]): number =>
+  connectingAttackers(game, attackers).reduce(
+    (total, permanent) => total + game.power(permanent),
+    0,
+  );
+
+/** What the opponents deal back: a third less for each untapped creature kept home, nothing with a fog creature. */
+function crackbackDamage(
+  game: GameCore,
+  attackers: Permanent[],
+  damage: number,
+  fog: Permanent | null,
+): number {
+  if (fog) return 0;
+  const attacking = new Set(attackers);
+  const creaturesHome = game
+    .creatures()
+    .filter((permanent) => !permanent.tapped && !attacking.has(permanent));
+  return Math.round(damage * Math.max(0, 1 - creaturesHome.length / 3));
+}
+
+/** The opponent closest to dead first, the rest to the next one. */
+function dealGoldfishCombatDamage(
+  game: GameCore,
+  attackers: Permanent[],
+  total: number,
+): void {
+  let damage = total;
   if (wantsEachOpponentHit(game))
-    damage -= spreadOverOpponents(game, connecting(all));
+    damage -= spreadOverOpponents(game, connectingAttackers(game, attackers));
   while (damage > 0) {
     const targetIndex = game.chooseTargetOpponent();
     if (targetIndex === null) break;
@@ -106,16 +141,6 @@ export function playGoldfishCombat(game: GameCore): void {
     game.dealCombatDamageToOpponent(targetIndex, hit);
     damage -= hit;
   }
-  game.onCombatDamage(connecting(all), total);
-  game.pendingCrackback += crackback(best, total);
-  if (fog) game.fogUsed = true;
-  game.sayEvent(
-    'attack',
-    `attack with ${all.length} creature(s): ${total} damage, ${game.describeOpponentLife()}` +
-      (fog
-        ? ` (${fog.card.name} stays home)`
-        : `, crackback ${crackback(best, total)}`),
-  );
 }
 
 /** Is a permanent of ours better off with each opponent dealt combat damage (Tymna the Weaver)? */

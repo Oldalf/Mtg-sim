@@ -7,7 +7,7 @@ import * as C from '../cards/cards';
 import { CardDef } from '../cards/cards';
 import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
-import type { WinAttempt } from '../game/game-types';
+import type { Permanent, WinAttempt } from '../game/game-types';
 import { winOnOpponentsTurn } from '../game/instant-speed';
 import { THASSAS_ORACLE } from '../game/oracle-combo-deck';
 import { applyLineStopper, useLineStopper } from './pod-line-stoppers';
@@ -331,48 +331,76 @@ export function counterSpell(
     )
       continue;
 
-    if (!possibleCounters.length) {
-      // a permanent's counter ability (Diversion Unit, Soratami Savant): not a spell, so it can't be countered back
-      const source = boardCounters[0];
-      if (!opponentGame.useBoardCounter(source, spell)) continue;
-      table.stats.answers[opponent]++;
-      table.stats.countered[caster]++;
-      table.sayAs(
+    if (possibleCounters.length)
+      return castCounterspell(
+        table,
         opponent,
-        `counters ${spell.name} with ${source.card.name}'s ability`,
-        'answer',
-        [spell.name, source.card.name],
+        caster,
+        blueOnlyCounter ?? possibleCounters[0],
+        spell,
       );
+    if (counterWithPermanent(table, opponent, caster, boardCounters[0], spell))
       return true;
-    }
-    const counter = blueOnlyCounter ?? possibleCounters[0];
-    opponentGame.podCast(counter);
-    table.stats.answers[opponent]++;
-    const backupCounter = hasSplitSecond(opponentGame, counter)
-      ? undefined
-      : counterspellsAgainst(game, counter)[0];
-    if (backupCounter) {
-      game.podCast(backupCounter);
-      game.weCounteredSpell(backupCounter, counter);
-      table.sayAs(
-        opponent,
-        `${counter.name} on ${spell.name}; ${table.playerName(caster)} counters it with ${backupCounter.name}`,
-        'answer',
-        [counter.name, spell.name, backupCounter.name],
-      );
-      return false;
-    }
-    table.stats.countered[caster]++;
-    opponentGame.weCounteredSpell(counter, spell);
-    table.sayAs(
-      opponent,
-      `counters ${spell.name} with ${counter.name}`,
-      'answer',
-      [spell.name, counter.name],
-    );
-    return true;
   }
   return false;
+}
+
+/** A permanent's counter ability (Diversion Unit, Soratami Savant): not a spell, so it can't be countered back. False
+ *  if it could not be used. */
+function counterWithPermanent(
+  table: PodTable,
+  opponent: number,
+  caster: number,
+  source: Permanent,
+  spell: CardDef,
+): boolean {
+  if (!table.games[opponent].useBoardCounter(source, spell)) return false;
+  table.stats.answers[opponent]++;
+  table.stats.countered[caster]++;
+  table.sayAs(
+    opponent,
+    `counters ${spell.name} with ${source.card.name}'s ability`,
+    'answer',
+    [spell.name, source.card.name],
+  );
+  return true;
+}
+
+/** The opponent casts its counterspell, and the caster may counter that one. Was the spell countered? */
+function castCounterspell(
+  table: PodTable,
+  opponent: number,
+  caster: number,
+  counter: CardDef,
+  spell: CardDef,
+): boolean {
+  const casterGame = table.games[caster];
+  const opponentGame = table.games[opponent];
+  opponentGame.podCast(counter);
+  table.stats.answers[opponent]++;
+  const backupCounter = hasSplitSecond(opponentGame, counter)
+    ? undefined
+    : counterspellsAgainst(casterGame, counter)[0];
+  if (backupCounter) {
+    casterGame.podCast(backupCounter);
+    casterGame.weCounteredSpell(backupCounter, counter);
+    table.sayAs(
+      opponent,
+      `${counter.name} on ${spell.name}; ${table.playerName(caster)} counters it with ${backupCounter.name}`,
+      'answer',
+      [counter.name, spell.name, backupCounter.name],
+    );
+    return false;
+  }
+  table.stats.countered[caster]++;
+  opponentGame.weCounteredSpell(counter, spell);
+  table.sayAs(
+    opponent,
+    `counters ${spell.name} with ${counter.name}`,
+    'answer',
+    [spell.name, counter.name],
+  );
+  return true;
 }
 
 /** A deck found a kill without counter backup: should it go for it now? (the deck's pod policy) */

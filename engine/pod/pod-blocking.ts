@@ -1,6 +1,6 @@
 /**
  * The shared combat rules of a pod game: who may block whom, who dies in a fight, and which blocks a defender
- * chooses. Pure functions of the creatures involved, so they are easy to test (see pod.test.ts).
+ * chooses. Pure functions of the creatures involved, so they are easy to test (see pod-blocking.test.ts).
  */
 import { Fighter } from '../game/game-types';
 
@@ -71,45 +71,98 @@ export function assignBlocks(
   isLethal: (unblocked: Fighter[]) => boolean,
   chumpLife = 10,
 ): (Fighter | null)[] {
-  const blockerFor: (Fighter | null)[] = attackers.map(() => null);
-  const freeBlockers = blockers.slice();
+  const blocks = new BlockAssignment(attackers, blockers);
+  blockThoseThatMustBeBlocked(blocks);
+  makeSafeBlocks(blocks);
+  makeTrades(blocks);
 
-  /** Block attacker number `index` with `blocker`. A menace attacker takes a second blocker too (the cheapest other
-   *  one): false if there is none. */
-  const assign = (index: number, blocker: Fighter): boolean => {
-    const attacker = attackers[index];
-    if (attacker.menace) {
-      const others = freeBlockers.filter(
-        (other) => other !== blocker && canBlock(other, attacker),
+  const isDying = () => isLethal(blocks.unblockedAttackers());
+  if (isDying())
+    chump(
+      blocks,
+      () => true,
+      () => !isDying(),
+    );
+
+  const isLow = () => life - blocks.unblockedDamage() <= chumpLife;
+  if (!isDying() && isLow()) chump(blocks, isCheap, () => !isLow());
+
+  chumpHugeAttackers(blocks);
+  return blocks.blockerFor;
+}
+
+const isCheap = (fighter: Fighter) => fighter.value <= CHEAP_BLOCKER_VALUE;
+
+/** Who blocks whom so far, and the creatures still free to block. */
+class BlockAssignment {
+  /** For each attacker the creature that blocks it (null = unblocked). */
+  readonly blockerFor: (Fighter | null)[];
+  readonly freeBlockers: Fighter[];
+  /** The indexes of the attackers. */
+  readonly biggestAttackerFirst: number[];
+
+  constructor(
+    readonly attackers: Fighter[],
+    blockers: Fighter[],
+  ) {
+    this.blockerFor = attackers.map(() => null);
+    this.freeBlockers = blockers.slice();
+    this.biggestAttackerFirst = attackers
+      .map((_, index) => index)
+      .sort(
+        (first, second) => attackers[second].power - attackers[first].power,
       );
-      if (!others.length) return false;
-      freeBlockers.splice(freeBlockers.indexOf(cheapestOf(others)), 1);
-    }
-    blockerFor[index] = blocker;
-    freeBlockers.splice(freeBlockers.indexOf(blocker), 1);
-    return true;
-  };
-
-  const biggestAttackerFirst = attackers
-    .map((_, index) => index)
-    .sort((first, second) => attackers[second].power - attackers[first].power);
-  const unblockedAttackers = () => attackers.filter((_, i) => !blockerFor[i]);
-  const unblockedDamage = () =>
-    unblockedAttackers().reduce((total, fighter) => total + fighter.power, 0);
-
-  // 0. attackers that must be blocked if able take the cheapest blocker that can
-  for (const index of biggestAttackerFirst) {
-    const attacker = attackers[index];
-    if (!attacker.mustBeBlocked) continue;
-    const able = freeBlockers.filter((fighter) => canBlock(fighter, attacker));
-    if (able.length) assign(index, cheapestOf(able));
   }
 
-  // 1. safe blocks
-  for (const index of biggestAttackerFirst) {
-    if (blockerFor[index]) continue;
-    const attacker = attackers[index];
-    const safe = freeBlockers.filter(
+  /** Block attacker number `index` with `blocker`. A menace attacker takes a second blocker too (the cheapest other
+   *  one): nothing happens if there is none. */
+  assign(index: number, blocker: Fighter): void {
+    const attacker = this.attackers[index];
+    if (attacker.menace) {
+      const others = this.freeBlockers.filter(
+        (other) => other !== blocker && canBlock(other, attacker),
+      );
+      if (!others.length) return;
+      this.removeFreeBlocker(cheapestOf(others));
+    }
+    this.blockerFor[index] = blocker;
+    this.removeFreeBlocker(blocker);
+  }
+
+  private removeFreeBlocker(blocker: Fighter): void {
+    this.freeBlockers.splice(this.freeBlockers.indexOf(blocker), 1);
+  }
+
+  unblockedAttackers(): Fighter[] {
+    return this.attackers.filter((_, index) => !this.blockerFor[index]);
+  }
+
+  unblockedDamage(): number {
+    return this.unblockedAttackers().reduce(
+      (total, fighter) => total + fighter.power,
+      0,
+    );
+  }
+}
+
+/** Attackers that must be blocked if able take the cheapest blocker that can. */
+function blockThoseThatMustBeBlocked(blocks: BlockAssignment): void {
+  for (const index of blocks.biggestAttackerFirst) {
+    const attacker = blocks.attackers[index];
+    if (!attacker.mustBeBlocked) continue;
+    const able = blocks.freeBlockers.filter((fighter) =>
+      canBlock(fighter, attacker),
+    );
+    if (able.length) blocks.assign(index, cheapestOf(able));
+  }
+}
+
+/** Rule 1: blocks the blocker survives. */
+function makeSafeBlocks(blocks: BlockAssignment): void {
+  for (const index of blocks.biggestAttackerFirst) {
+    if (blocks.blockerFor[index]) continue;
+    const attacker = blocks.attackers[index];
+    const safe = blocks.freeBlockers.filter(
       (fighter) =>
         canBlock(fighter, attacker) && survivesBlock(fighter, attacker),
     );
@@ -117,57 +170,56 @@ export function assignBlocks(
     const killers = safe.filter(
       (fighter) => duel(attacker, fighter).attackerDies,
     );
-    assign(index, cheapestOf(killers.length ? killers : safe));
+    blocks.assign(index, cheapestOf(killers.length ? killers : safe));
   }
+}
 
-  // 2. trades
-  for (const index of biggestAttackerFirst) {
-    if (blockerFor[index]) continue;
-    const attacker = attackers[index];
-    const trades = freeBlockers.filter(
+/** Rule 2: both die, and ours is worth less. */
+function makeTrades(blocks: BlockAssignment): void {
+  for (const index of blocks.biggestAttackerFirst) {
+    if (blocks.blockerFor[index]) continue;
+    const attacker = blocks.attackers[index];
+    const trades = blocks.freeBlockers.filter(
       (fighter) =>
         canBlock(fighter, attacker) &&
         duel(attacker, fighter).attackerDies &&
         fighter.value < attacker.value,
     );
-    if (trades.length) assign(index, cheapestOf(trades));
+    if (trades.length) blocks.assign(index, cheapestOf(trades));
   }
+}
 
-  /** Chump the biggest attackers with the cheapest allowed blockers until `enough()`. */
-  const chump = (
-    isAllowed: (fighter: Fighter) => boolean,
-    enough: () => boolean,
-  ) => {
-    for (const index of biggestAttackerFirst) {
-      if (enough()) return;
-      if (blockerFor[index] || attackers[index].power <= 0) continue;
-      const candidates = freeBlockers.filter(
-        (fighter) => isAllowed(fighter) && canBlock(fighter, attackers[index]),
-      );
-      if (candidates.length) assign(index, cheapestOf(candidates));
-    }
-  };
-
-  // 3. the rest of the damage is lethal: chump with anything
-  if (isLethal(unblockedAttackers()))
-    chump(
-      () => true,
-      () => !isLethal(unblockedAttackers()),
-    );
-
-  // 4. the damage leaves us low: chump with cheap creatures only
-  const isCheap = (fighter: Fighter) => fighter.value <= CHEAP_BLOCKER_VALUE;
-  if (!isLethal(unblockedAttackers()) && life - unblockedDamage() <= chumpLife)
-    chump(isCheap, () => life - unblockedDamage() > chumpLife);
-
-  // huge attackers are always chumped by a cheap creature if there is one
-  for (const index of biggestAttackerFirst) {
-    if (blockerFor[index] || attackers[index].power < HUGE_ATTACKER_POWER)
+/** Rules 3 and 4: chump the biggest attackers with the cheapest allowed blockers until it is enough. */
+function chump(
+  blocks: BlockAssignment,
+  isAllowed: (fighter: Fighter) => boolean,
+  isEnough: () => boolean,
+): void {
+  for (const index of blocks.biggestAttackerFirst) {
+    if (isEnough()) return;
+    if (blocks.blockerFor[index] || blocks.attackers[index].power <= 0)
       continue;
-    const candidates = freeBlockers.filter(
-      (fighter) => isCheap(fighter) && canBlock(fighter, attackers[index]),
-    );
-    if (candidates.length) assign(index, cheapestOf(candidates));
+    chumpAttacker(blocks, index, isAllowed);
   }
-  return blockerFor;
+}
+
+/** Huge attackers are always chumped by a cheap creature if there is one. */
+function chumpHugeAttackers(blocks: BlockAssignment): void {
+  for (const index of blocks.biggestAttackerFirst) {
+    if (blocks.blockerFor[index]) continue;
+    if (blocks.attackers[index].power < HUGE_ATTACKER_POWER) continue;
+    chumpAttacker(blocks, index, isCheap);
+  }
+}
+
+function chumpAttacker(
+  blocks: BlockAssignment,
+  index: number,
+  isAllowed: (fighter: Fighter) => boolean,
+): void {
+  const candidates = blocks.freeBlockers.filter(
+    (fighter) =>
+      isAllowed(fighter) && canBlock(fighter, blocks.attackers[index]),
+  );
+  if (candidates.length) blocks.assign(index, cheapestOf(candidates));
 }

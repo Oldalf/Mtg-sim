@@ -241,6 +241,7 @@ function isOfCreatureType(card: CardDef, creatureType: string): boolean {
   );
 }
 
+/** Casts the wipe if an opponent's board is big enough and ours loses little by it. */
 function castBoardWipe(
   table: PodTable,
   player: number,
@@ -251,60 +252,21 @@ function castBoardWipe(
   // Kindred Dominance: the creatures of the type we name live
   const typeSpared =
     answer.wipe === 'other-types' ? game.chosenCreatureType(card) : null;
-  const isSpared = (creatureCard: CardDef) =>
+  const isSpared: IsSpared = (creatureCard) =>
     typeSpared !== null && isOfCreatureType(creatureCard, typeSpared);
-  // the power on a player's board that the wipe would take (all of it, unless a type is spared)
-  const powerHit = (owner: number) => {
-    const ownerGame = table.games[owner];
-    return ownerGame
-      .creatures()
-      .filter((creature) => !isSpared(creature.card))
-      .reduce((total, creature) => total + ownerGame.power(creature), 0);
-  };
-  const ownPower = powerHit(player);
-  const topOpponentPower = Math.max(
-    0,
-    ...table.livingOpponents(player).map(powerHit),
-  );
-  const wipeAtPower = (game.config.wipe_at as number) ?? DEFAULT_WIPE_AT_POWER;
-  if (!(topOpponentPower >= wipeAtPower && ownPower * 2 <= topOpponentPower))
-    return;
+  if (!isWipeWorthIt(table, player, isSpared)) return;
 
-  const everyCreature = [player, ...table.livingOpponents(player)].flatMap(
-    (owner) =>
-      table.games[owner].creatures().map((creature) => ({
-        owner,
-        creature,
-        power: table.games[owner].power(creature),
-        toughness: table.games[owner].toughness(creature),
-      })),
-  );
-  let lifeToPay = 0;
-  if (card.name === 'Toxic Deluge') {
-    lifeToPay = Math.max(
-      0,
-      ...everyCreature
-        .filter((creature) => creature.owner !== player)
-        .map((creature) => creature.toughness),
-    );
-    if (game.myLife - lifeToPay <= TOXIC_DELUGE_SAFE_LIFE) return;
-  }
-  const ownCreatures = everyCreature.filter(
-    (creature) => creature.owner === player,
-  );
-  // a "bigger" wipe kills everything bigger than our smallest creature (or than anything, if we have none)
-  const powerFloor = Math.min(
-    ...(ownCreatures.length ? ownCreatures : everyCreature).map(
-      (creature) => creature.power,
-    ),
-  );
-  const dying = everyCreature.filter((creature) =>
-    answer.wipe === 'power3'
-      ? creature.power >= 3
-      : answer.wipe === 'bigger'
-        ? creature.power > powerFloor
-        : !isSpared(creature.creature.card),
-  );
+  const everyCreature = creaturesOnTheTable(table, player);
+  const lifeToPay =
+    card.name === 'Toxic Deluge'
+      ? lifeForToxicDeluge(player, everyCreature)
+      : 0;
+  if (
+    card.name === 'Toxic Deluge' &&
+    game.myLife - lifeToPay <= TOXIC_DELUGE_SAFE_LIFE
+  )
+    return;
+  const dying = creaturesHitByWipe(player, answer, everyCreature, isSpared);
   if (
     !dying.some((creature) => creature.owner !== player) ||
     !game.podCast(card)
@@ -322,21 +284,103 @@ function castBoardWipe(
   );
   // (Toxic Deluge shrinks: indestructible does not help)
   const destroys = !bounces && card.name !== 'Toxic Deluge';
+  removeWipedCreatures(table, dying, bounces, destroys);
+}
+
+type IsSpared = (creatureCard: CardDef) => boolean;
+
+/** A creature a wipe may hit, with its size before the wipe. */
+interface WipeTarget {
+  owner: number;
+  creature: Permanent;
+  power: number;
+  toughness: number;
+}
+
+/** Is the biggest opposing board big enough, and ours at most half of it? */
+function isWipeWorthIt(
+  table: PodTable,
+  player: number,
+  isSpared: IsSpared,
+): boolean {
+  // the power on a player's board that the wipe would take (all of it, unless a type is spared)
+  const powerHit = (owner: number) => {
+    const ownerGame = table.games[owner];
+    return ownerGame
+      .creatures()
+      .filter((creature) => !isSpared(creature.card))
+      .reduce((total, creature) => total + ownerGame.power(creature), 0);
+  };
+  const ownPower = powerHit(player);
+  const topOpponentPower = Math.max(
+    0,
+    ...table.livingOpponents(player).map(powerHit),
+  );
+  const wipeAtPower =
+    (table.games[player].config.wipe_at as number) ?? DEFAULT_WIPE_AT_POWER;
+  return topOpponentPower >= wipeAtPower && ownPower * 2 <= topOpponentPower;
+}
+
+const creaturesOnTheTable = (table: PodTable, player: number): WipeTarget[] =>
+  [player, ...table.livingOpponents(player)].flatMap((owner) =>
+    table.games[owner].creatures().map((creature) => ({
+      owner,
+      creature,
+      power: table.games[owner].power(creature),
+      toughness: table.games[owner].toughness(creature),
+    })),
+  );
+
+/** Enough to kill every creature of the opponents. */
+const lifeForToxicDeluge = (
+  player: number,
+  everyCreature: WipeTarget[],
+): number =>
+  Math.max(
+    0,
+    ...everyCreature
+      .filter((creature) => creature.owner !== player)
+      .map((creature) => creature.toughness),
+  );
+
+function creaturesHitByWipe(
+  player: number,
+  answer: Answer,
+  everyCreature: WipeTarget[],
+  isSpared: IsSpared,
+): WipeTarget[] {
+  if (answer.wipe === 'power3')
+    return everyCreature.filter((creature) => creature.power >= 3);
+  if (answer.wipe !== 'bigger')
+    return everyCreature.filter(({ creature }) => !isSpared(creature.card));
+  // a "bigger" wipe kills everything bigger than our smallest creature (or than anything, if we have none)
+  const ownCreatures = everyCreature.filter(({ owner }) => owner === player);
+  const powerFloor = Math.min(
+    ...(ownCreatures.length ? ownCreatures : everyCreature).map(
+      (creature) => creature.power,
+    ),
+  );
+  return everyCreature.filter((creature) => creature.power > powerFloor);
+}
+
+/** Each owner may save some of its creatures first; the others leave the battlefield. */
+function removeWipedCreatures(
+  table: PodTable,
+  dying: WipeTarget[],
+  bounces: boolean,
+  destroys: boolean,
+): void {
   const survivors = new Set<Permanent>();
   for (const [owner, ownerGame] of table.games.entries()) {
     const ownDying = dying
-      .filter((creature) => creature.owner === owner)
-      .map((creature) => creature.creature);
+      .filter((target) => target.owner === owner)
+      .map((target) => target.creature);
     for (const survivor of ownerGame.podAnswerWipe(ownDying, destroys))
       survivors.add(survivor);
   }
-  for (const creature of dying.filter(
-    (creature) => !survivors.has(creature.creature),
-  ))
-    table.games[creature.owner].podRemove(
-      creature.creature,
-      bounces ? 'bounce' : 'destroy',
-    );
+  for (const { owner, creature } of dying)
+    if (!survivors.has(creature))
+      table.games[owner].podRemove(creature, bounces ? 'bounce' : 'destroy');
 }
 
 // ================================================================ whom to attack

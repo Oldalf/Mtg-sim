@@ -226,17 +226,14 @@ export function runJob(deck: Deck, job: Job): JobResult {
       killTurns,
       error,
     });
-    gamesAsJson.push(
-      JSON.stringify(
-        goldfishGameLog(
-          seed,
-          deck.name,
-          decklist.commanders,
-          decklist.library.length,
-          game?.log ?? [],
-        ),
-      ),
+    const gameLog = goldfishGameLog(
+      seed,
+      deck.name,
+      decklist.commanders,
+      decklist.library.length,
+      game?.log ?? [],
     );
+    gamesAsJson.push(JSON.stringify(gameLog));
   };
 
   for (const seed of job.seeds) {
@@ -252,22 +249,7 @@ export function runJob(deck: Deck, job: Job): JobResult {
       game = newGame(deck, decklist, seed, job.config, mode, isLogged);
       game.recordsCedhMeasures = job.what === 'diag' && !!deck.cedhMeasures;
       const killTurns = game.play();
-      const [anyKillTurn] = killTurns;
-      if (job.what === 'diag')
-        result.diag!.push({
-          win: anyKillTurn,
-          killMisses: game.killMisses,
-          killChanceFails: game.killChanceFails,
-          ...game.cedhDiag(),
-          ...game.diag(),
-        });
-      else if (job.what === 'seen4') {
-        if (game.seen4 !== null)
-          result.seen4!.push([anyKillTurn, [...game.seen4]]);
-      } else {
-        result.kills!.push(killTurns);
-        if (game.killMisses > 0) result.killMissSeeds!.push(seed);
-      }
+      addGameResult(result, job.what, seed, game, killTurns);
       keepLog(seed, game, killTurns);
     } catch (error) {
       // a simulator bug in one game must not kill the whole run
@@ -279,6 +261,31 @@ export function runJob(deck: Deck, job: Job): JobResult {
   }
   if (isLogged) writeGamesFile(logFolder, job.jobNumber!, gamesAsJson);
   return result;
+}
+
+/** Adds what the job asks for of a finished game. */
+function addGameResult(
+  result: JobResult,
+  what: Job['what'],
+  seed: number,
+  game: Game<unknown>,
+  killTurns: KillTurns,
+): void {
+  const [anyKillTurn] = killTurns;
+  if (what === 'diag')
+    result.diag!.push({
+      win: anyKillTurn,
+      killMisses: game.killMisses,
+      killChanceFails: game.killChanceFails,
+      ...game.cedhDiag(),
+      ...game.diag(),
+    });
+  else if (what === 'seen4') {
+    if (game.seen4 !== null) result.seen4!.push([anyKillTurn, [...game.seen4]]);
+  } else {
+    result.kills!.push(killTurns);
+    if (game.killMisses > 0) result.killMissSeeds!.push(seed);
+  }
 }
 
 /** --hands: the opening hand is the first 7 cards (no mulligan); size 6 puts the least useful card on the bottom. */

@@ -16,6 +16,7 @@ import { MANA_ABILITY, ManaPool, Permanent } from './game-types';
 import { isSourceOfClass } from './search-mana';
 import { areArtifactAbilitiesStopped } from './stax-effects';
 import { rulesOf } from '../card-rules/card-rules';
+import type { CardRules } from '../card-rules/card-rule-types';
 import {
   couldOtherOrderHelp,
   canMake,
@@ -162,25 +163,8 @@ function manaSourceKindAtAnyLife(
     return game.isKeepingExpendableManaBack ? null : 'C';
   if (permanent.card === FOOD && isStandingForFoodPair(game, permanent))
     return 'A';
-  if (permanent.land !== null) {
-    // a land that is a creature (Dryad Arbor, Nature's Revolt...) can't tap the turn it entered, unless it has haste
-    if (
-      permanent.sick &&
-      !ignoreSick &&
-      (permanent.card.isCreature ||
-        (game.areOurLandsCreatures() && !game.doOurLandsHaveHaste()) ||
-        permanent.untilEndOfTurn?.isCreature)
-    )
-      return null;
-    // Energybending: every land is also an Island and a Swamp, so it taps for either colour
-    if (
-      game.isEnergybendingActive &&
-      !ignoreEnergybending &&
-      permanent.land.mana
-    )
-      return 'A';
-    return withBlackOfASwamp(game, landManaKind(game, permanent));
-  }
+  if (permanent.land !== null)
+    return landSourceKind(game, permanent, ignoreSick, ignoreEnergybending);
   if (permanent.card.name === "Sarevok's Tome" && game.hasInitiative)
     return 'C2';
   // four mana of the chosen colour, spent only on spells of that colour: played as four colourless (not a rock, which
@@ -198,26 +182,8 @@ function manaSourceKindAtAnyLife(
   )
     return manaForCreatureAbilities;
   const itsRules = rulesOf(permanent.card);
-  const kindFromItsRule = itsRules?.manaSourceKind;
-  if (kindFromItsRule) {
-    // a creature can't tap for mana the turn it came under our control
-    if (
-      permanent.isCreature &&
-      permanent.sick &&
-      !ignoreSick &&
-      !itsRules.hasManaAbilityWithoutTap
-    )
-      return null;
-    if (
-      itsRules.manaAbilityUsesEachTurn !== undefined &&
-      permanent.timesUsedThisTurn(MANA_ABILITY) >=
-        itsRules.manaAbilityUsesEachTurn
-    )
-      return null;
-    // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
-    if (itsRules.manaAbilityCostsGreen && game.pool.G < 1) return null;
-    return kindFromItsRule(game, permanent);
-  }
+  if (itsRules?.manaSourceKind)
+    return sourceKindByItsRule(game, permanent, itsRules, ignoreSick);
   if (
     permanent.card.name === 'Curious Homunculus' &&
     !permanent.transformed &&
@@ -230,6 +196,53 @@ function manaSourceKindAtAnyLife(
   if (permanent.isCreature && game.mayHaveStaticEffects)
     return grantedManaKind(game, permanent, ignoreSick);
   return null;
+}
+
+function landSourceKind(
+  game: GameCore,
+  land: Permanent,
+  ignoreSick: boolean,
+  ignoreEnergybending: boolean,
+): string | null {
+  // a land that is a creature (Dryad Arbor, Nature's Revolt...) can't tap the turn it entered, unless it has haste
+  if (
+    land.sick &&
+    !ignoreSick &&
+    (land.card.isCreature ||
+      (game.areOurLandsCreatures() && !game.doOurLandsHaveHaste()) ||
+      land.untilEndOfTurn?.isCreature)
+  )
+    return null;
+  // Energybending: every land is also an Island and a Swamp, so it taps for either colour
+  if (game.isEnergybendingActive && !ignoreEnergybending && land.land!.mana)
+    return 'A';
+  return withBlackOfASwamp(game, landManaKind(game, land));
+}
+
+/** The kind the card's own rule gives, if its mana ability can be used now. */
+function sourceKindByItsRule(
+  game: GameCore,
+  permanent: Permanent,
+  itsRules: CardRules,
+  ignoreSick: boolean,
+): string | null {
+  // a creature can't tap for mana the turn it came under our control
+  if (
+    permanent.isCreature &&
+    permanent.sick &&
+    !ignoreSick &&
+    !itsRules.hasManaAbilityWithoutTap
+  )
+    return null;
+  if (
+    itsRules.manaAbilityUsesEachTurn !== undefined &&
+    permanent.timesUsedThisTurn(MANA_ABILITY) >=
+      itsRules.manaAbilityUsesEachTurn
+  )
+    return null;
+  // Selvala: her {G} must be in the pool first (feedingGreenSource taps for it)
+  if (itsRules.manaAbilityCostsGreen && game.pool.G < 1) return null;
+  return itsRules.manaSourceKind!(game, permanent);
 }
 
 /** "Tap two untapped Foods: add one mana of any color" (The Cabbage Merchant). A payment taps one source at a time,
@@ -555,6 +568,17 @@ export function tapForMana(
     addManaOfAnyColours(game, manaNetted + 1, short, true);
     return;
   }
+  if (sourceKind !== null) addManaOfKind(game, sourceKind, short);
+  addLandTypeBonus(game, permanent);
+}
+
+/** Adds what a source of this kind makes (the kinds: see GameCore.manaSourceKind). */
+function addManaOfKind(
+  game: GameCore,
+  sourceKind: string,
+  short: string,
+): void {
+  const pool = game.pool;
   if (sourceKind === 'U') pool.U += 1;
   else if (sourceKind === 'B') pool.B += 1;
   else if (sourceKind === 'G') pool.G += 1;
@@ -587,20 +611,17 @@ export function tapForMana(
         ? 'U'
         : game.manaColoursToAdd(1)[0];
     pool[colour as keyof ManaPool] += 2;
-  } else if (sourceKind !== null && /^C\d+$/.test(sourceKind))
+  } else if (/^C\d+$/.test(sourceKind))
     pool.C += parseInt(sourceKind.slice(1), 10);
-  else if (sourceKind !== null && /^A\d+$/.test(sourceKind))
+  else if (/^A\d+$/.test(sourceKind))
     addManaOfAnyColours(game, parseInt(sourceKind.slice(1), 10), short);
-  else if (
-    sourceKind !== null &&
-    Facts.parseColourCombinationKind(sourceKind)
-  ) {
+  else if (Facts.parseColourCombinationKind(sourceKind)) {
     const { colours, count } = Facts.parseColourCombinationKind(sourceKind)!;
     addManaOfColourCombination(game, count, colours, short);
-  } else if (sourceKind !== null && sourceKind.startsWith('+'))
+  } else if (sourceKind.startsWith('+'))
     for (const manaType of sourceKind.slice(1))
       pool[manaType as keyof ManaPool] += 1;
-  else if (sourceKind !== null && sourceKind.includes('/')) {
+  else if (sourceKind.includes('/')) {
     // a two- or three-colour land ("G/W", "W/U/B"): the colour we're short of if it makes it, else its first colour
     const colour =
       sourceKind.includes(short) && COLOURS.includes(short)
@@ -610,22 +631,30 @@ export function tapForMana(
           : sourceKind[0];
     pool[colour as keyof ManaPool] += 1;
   } else if (sourceKind === 'S') pool.S += 1;
-  else if (sourceKind !== null && Facts.isFilterKind(sourceKind)) {
-    // it is fed a mana from the pool: colourless first, never the colour we are short of if another will do
-    const [firstColour, secondColour] = Facts.FILTER_COLOURS[sourceKind];
-    const feedOrder =
-      short === secondColour
-        ? (['C', firstColour, secondColour] as const)
-        : (['C', secondColour, firstColour] as const);
-    for (const manaType of feedOrder)
-      if (pool[manaType as keyof ManaPool] > 0) {
-        pool[manaType as keyof ManaPool] -= 1;
-        break;
-      }
-    pool[firstColour as keyof ManaPool] += 1;
-    pool[secondColour as keyof ManaPool] += 1;
-  }
-  addLandTypeBonus(game, permanent);
+  else if (Facts.isFilterKind(sourceKind))
+    addManaOfFilter(game, sourceKind, short);
+}
+
+/** A filter land or rock is fed a mana from the pool: colourless first, never the colour we are short of if another
+ *  will do. */
+function addManaOfFilter(
+  game: GameCore,
+  sourceKind: string,
+  short: string,
+): void {
+  const pool = game.pool;
+  const [firstColour, secondColour] = Facts.FILTER_COLOURS[sourceKind];
+  const feedOrder =
+    short === secondColour
+      ? (['C', firstColour, secondColour] as const)
+      : (['C', secondColour, firstColour] as const);
+  for (const manaType of feedOrder)
+    if (pool[manaType as keyof ManaPool] > 0) {
+      pool[manaType as keyof ManaPool] -= 1;
+      break;
+    }
+  pool[firstColour as keyof ManaPool] += 1;
+  pool[secondColour as keyof ManaPool] += 1;
 }
 
 /** "Add N mana in any combination of colors" (Selvala): the colour we are short of first, then what the cost being

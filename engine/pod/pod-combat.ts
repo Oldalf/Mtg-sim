@@ -28,17 +28,14 @@ export function fightOpponent(
   const defender = table.games[defenderPlayer];
   const defenderLife = attackingGame.life[slot];
 
-  const commanderKey = (attacker: Fighter) =>
-    `${defenderPlayer}|${attackerPlayer}|${attacker.name}`;
-  const commanderDamageSoFar = (attacker: Fighter) =>
-    table.commanderDamage.get(commanderKey(attacker)) ?? 0;
   const isLethal = (unblocked: Fighter[]) =>
     !table.fogActive &&
     (totalPower(unblocked) >= defenderLife ||
       unblocked.some(
         (fighter) =>
           fighter.commander &&
-          commanderDamageSoFar(fighter) + fighter.power >=
+          commanderDamageSoFar(table, attackerPlayer, defenderPlayer, fighter) +
+            fighter.power >=
             COMMANDER_DAMAGE_TO_KILL,
       ));
   // the trigger is on the stack once attackers are declared: before blocks and before any removal
@@ -70,15 +67,37 @@ export function fightOpponent(
     chumpLife,
   );
   const rows = fightRows(table, attackers, blocksByAttacker);
-  const unblocked = rows
-    .filter((row) => row.blocker === null)
-    .map((row) => row.attacker);
-  let damage = table.fogActive
+  const unblocked = unblockedIn(rows);
+  const damage = table.fogActive
     ? 0
     : totalPower(unblocked) + trampleDamage(rows);
-  let isKill = isLethal(unblocked);
-  if (!apply) return { rows, damage: damage, kills: isKill };
+  const isKill = isLethal(unblocked);
+  if (!apply) return { rows, damage, kills: isKill };
+  return carryOutFight(
+    table,
+    attackingGame,
+    defenderPlayer,
+    defenderLife,
+    rows,
+    damage,
+    isKill,
+  );
+}
 
+/** The blocks are made: the defender's last answer (a fog, a bounce), then the damage. */
+function carryOutFight(
+  table: PodTable,
+  attackingGame: Game<unknown>,
+  defenderPlayer: number,
+  defenderLife: number,
+  rows: FightRow[],
+  expectedDamage: number,
+  isExpectedKill: boolean,
+): FightResult {
+  const attackerPlayer = table.playerOf(attackingGame);
+  const defender = table.games[defenderPlayer];
+  let damage = expectedDamage;
+  let isKill = isExpectedKill;
   for (const row of rows)
     if (row.blocker) table.creaturesThatBlocked.add(row.blocker.permanent);
   attackingGame.onOurCreaturesFightOrBecomeBlocked(
@@ -102,26 +121,17 @@ export function fightOpponent(
       'answer',
     );
     table.stats.removals[defenderPlayer]++;
-    return {
-      rows: rows.map((row) => ({
-        ...row,
-        attackerDies: false,
-        blockerDies: false,
-      })),
-      damage: 0,
-      kills: false,
-      bounced: true,
-    };
+    return bouncedAttack(rows);
   }
 
   blockersFight(table, defenderPlayer, rows);
   if (damage > 0)
-    for (const attacker of unblocked)
-      if (attacker.commander)
-        table.commanderDamage.set(
-          commanderKey(attacker),
-          commanderDamageSoFar(attacker) + attacker.power,
-        );
+    countCommanderDamage(
+      table,
+      attackerPlayer,
+      defenderPlayer,
+      unblockedIn(rows),
+    );
   if (isKill && damage < defenderLife)
     table.commanderKilled.add(defenderPlayer);
   // combat damage to the initiative's holder takes it
@@ -129,6 +139,55 @@ export function fightOpponent(
   // and the monarch's
   if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
   return { rows, damage: damage, kills: isKill };
+}
+
+const unblockedIn = (rows: FightRow[]): Fighter[] =>
+  rows.filter((row) => row.blocker === null).map((row) => row.attacker);
+
+const commanderDamageKey = (
+  attackerPlayer: number,
+  defenderPlayer: number,
+  commander: Fighter,
+) => `${defenderPlayer}|${attackerPlayer}|${commander.name}`;
+
+const commanderDamageSoFar = (
+  table: PodTable,
+  attackerPlayer: number,
+  defenderPlayer: number,
+  commander: Fighter,
+): number =>
+  table.commanderDamage.get(
+    commanderDamageKey(attackerPlayer, defenderPlayer, commander),
+  ) ?? 0;
+
+/** Adds the damage of the unblocked commanders to what each has dealt this player so far. */
+function countCommanderDamage(
+  table: PodTable,
+  attackerPlayer: number,
+  defenderPlayer: number,
+  unblocked: Fighter[],
+): void {
+  for (const attacker of unblocked)
+    if (attacker.commander)
+      table.commanderDamage.set(
+        commanderDamageKey(attackerPlayer, defenderPlayer, attacker),
+        commanderDamageSoFar(table, attackerPlayer, defenderPlayer, attacker) +
+          attacker.power,
+      );
+}
+
+/** The result when the attackers were returned to hand: no damage, and nothing dies. */
+function bouncedAttack(rows: FightRow[]): FightResult {
+  return {
+    rows: rows.map((row) => ({
+      ...row,
+      attackerDies: false,
+      blockerDies: false,
+    })),
+    damage: 0,
+    kills: false,
+    bounced: true,
+  };
 }
 
 const totalPower = (fighters: Fighter[]): number =>

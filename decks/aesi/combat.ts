@@ -35,42 +35,9 @@ export function attackAsAesi(game: AesiGame): void {
     (total, permanent) => total + game.power(permanent),
     0,
   );
-  // lands that are 2/2 creatures (Nature's Revolt, Natural Affinity, Sylvan Awakening): untapped ones that
-  // aren't summoning sick (Awakening gives haste)
-  const landAttackers = game.areOurLandsCreatures()
-    ? game
-        .landsOnBattlefield()
-        .filter(
-          (permanent) =>
-            !permanent.tapped &&
-            (!permanent.sick || game.doOurLandsHaveHaste()),
-        )
-    : [];
+  const landAttackers = landsThatCanAttack(game);
   if (game.inArena()) {
-    // a pod: real blockers decide. Land creatures are 2/2; the Druid Class land is as big as our land count
-    const anotherPermanent = druidLandSize
-      ? (landAttackers[0] ??
-        game.landsOnBattlefield().find((permanent) => !permanent.tapped) ??
-        null)
-      : null;
-    const pool = [
-      ...ready,
-      ...landAttackers,
-      ...(anotherPermanent && !landAttackers.includes(anotherPermanent)
-        ? [anotherPermanent]
-        : []),
-    ];
-    const size = (permanent: Permanent) =>
-      permanent === anotherPermanent ? druidLandSize : 2;
-    if (pool.length)
-      game.arenaCombat(
-        pool,
-        (permanent) =>
-          permanent.land !== null ? size(permanent) : game.power(permanent),
-        (permanent) =>
-          permanent.land !== null ? size(permanent) : game.toughness(permanent),
-      );
-    game.checkKill();
+    attackInPodAsAesi(game, ready, landAttackers, druidLandSize);
     return;
   }
   const attackPowers = [
@@ -94,6 +61,57 @@ export function attackAsAesi(game: AesiGame): void {
   for (const attacker of attackers) attacker.tapped = true;
   const siege = game.findPermanent(INVASION_OF_ZENDIKAR);
   if (siege && !isAllIn) damage -= game.attackSiege(siege, flyers);
+  dealToOpponents(game, damage);
+  game.say(
+    `attack with ${attackers.length} creature(s)${druidLandSize && attackers.length > flyers.length ? ' + the Druid Class land' : ''}: ` +
+      `${damage} damage, ${game.describeOpponentLife()}`,
+  );
+  game.checkKill();
+}
+
+/** Lands that are 2/2 creatures (Nature's Revolt, Natural Affinity, Sylvan Awakening): untapped ones that aren't
+ *  summoning sick (Awakening gives haste). */
+function landsThatCanAttack(game: AesiGame): Permanent[] {
+  if (!game.areOurLandsCreatures()) return [];
+  return game
+    .landsOnBattlefield()
+    .filter(
+      (permanent) =>
+        !permanent.tapped && (!permanent.sick || game.doOurLandsHaveHaste()),
+    );
+}
+
+/** A pod: real blockers decide. Land creatures are 2/2; the Druid Class land is as big as our land count. */
+function attackInPodAsAesi(
+  game: AesiGame,
+  ready: Permanent[],
+  landAttackers: Permanent[],
+  druidLandSize: number,
+): void {
+  const druidLand = druidLandSize
+    ? (landAttackers[0] ??
+      game.landsOnBattlefield().find((permanent) => !permanent.tapped) ??
+      null)
+    : null;
+  const pool = [...ready, ...landAttackers];
+  if (druidLand && !landAttackers.includes(druidLand)) pool.push(druidLand);
+  const landSize = (land: Permanent) =>
+    land === druidLand ? druidLandSize : 2;
+  if (pool.length)
+    game.arenaCombat(
+      pool,
+      (permanent) =>
+        permanent.land !== null ? landSize(permanent) : game.power(permanent),
+      (permanent) =>
+        permanent.land !== null
+          ? landSize(permanent)
+          : game.toughness(permanent),
+    );
+  game.checkKill();
+}
+
+/** The opponent closest to dead first, the rest to the next one. */
+function dealToOpponents(game: AesiGame, damage: number): void {
   let left = damage;
   while (left > 0) {
     const target = game.chooseTargetOpponent();
@@ -102,11 +120,6 @@ export function attackAsAesi(game: AesiGame): void {
     game.damageOpponent(target, damageToOpponent);
     left -= damageToOpponent;
   }
-  game.say(
-    `attack with ${attackers.length} creature(s)${druidLandSize && attackers.length > flyers.length ? ' + the Druid Class land' : ''}: ` +
-      `${damage} damage, ${game.describeOpponentLife()}`,
-  );
-  game.checkKill();
 }
 
 /** Flyers attack Invasion of Zendikar first, the smallest ones until its defense is gone (the opponent

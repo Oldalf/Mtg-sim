@@ -371,6 +371,50 @@ export class SearchMana {
     keepTypedLandsBack: boolean,
     mayUseTreasures: boolean,
   ): boolean {
+    const bestClass = this.chooseLandToTap(
+      shortOf,
+      poolAfterPaying,
+      skipFilters,
+      keepTypedLandsBack,
+    );
+    if (bestClass < 0) {
+      if (!mayUseTreasures || this.treasures === 0) return false;
+      this.treasures -= 1;
+      this.tapLand(TREASURE_SOURCE, shortOf);
+      taps.push(TREASURE_SOURCE);
+      colours.push(colourChosen(TREASURE_SOURCE, shortOf, false));
+      return true;
+    }
+    const landClass = this.landClasses[bestClass];
+    if (landClass.kind === 'F') {
+      // fed with a mana the payment doesn't need; if there is none, tap something else for it first (never with
+      // instant-only mana: the filter's {1} is an ability)
+      if (ordinaryManaIn(poolAfterPaying) === 0)
+        return this.tapAnotherLand(
+          'any',
+          poolAfterPaying,
+          true,
+          taps,
+          colours,
+          keepTypedLandsBack,
+          mayUseTreasures,
+        );
+      this.feedFilterSource(poolAfterPaying, shortOf);
+    }
+    this.untappedLands[bestClass] -= 1;
+    this.tapLand(landClass, shortOf);
+    taps.push(landClass);
+    colours.push(colourChosen(landClass, shortOf, this.isEnergybent));
+    return true;
+  }
+
+  /** The class of the best untapped land that makes what we are short of, or -1. */
+  private chooseLandToTap(
+    shortOf: 'U' | 'B' | 'any',
+    poolAfterPaying: Pool,
+    skipFilters: boolean,
+    keepTypedLandsBack: boolean,
+  ): number {
     // For a generic cost, an Island or a Swamp from the colour we have more of (a tie: the Swamp), so the
     // scarcer colour stays for the costs still to come.
     let blueSupply = poolAfterPaying.U;
@@ -413,35 +457,7 @@ export class SearchMana {
         bestClass = index;
       }
     }
-    if (bestClass < 0) {
-      if (!mayUseTreasures || this.treasures === 0) return false;
-      this.treasures -= 1;
-      this.tapLand(TREASURE_SOURCE, shortOf);
-      taps.push(TREASURE_SOURCE);
-      colours.push(colourChosen(TREASURE_SOURCE, shortOf, false));
-      return true;
-    }
-    const landClass = this.landClasses[bestClass];
-    if (landClass.kind === 'F') {
-      // fed with a mana the payment doesn't need; if there is none, tap something else for it first (never with
-      // instant-only mana: the filter's {1} is an ability)
-      if (ordinaryManaIn(poolAfterPaying) === 0)
-        return this.tapAnotherLand(
-          'any',
-          poolAfterPaying,
-          true,
-          taps,
-          colours,
-          keepTypedLandsBack,
-          mayUseTreasures,
-        );
-      this.feedFilterSource(poolAfterPaying, shortOf);
-    }
-    this.untappedLands[bestClass] -= 1;
-    this.tapLand(landClass, shortOf);
-    taps.push(landClass);
-    colours.push(colourChosen(landClass, shortOf, this.isEnergybent));
-    return true;
+    return bestClass;
   }
 
   /** The mana a filter source eats from the pool: colourless first, never the colour we are short of if another will
