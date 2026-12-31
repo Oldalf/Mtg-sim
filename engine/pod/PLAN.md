@@ -1,4 +1,4 @@
-# Pod simulation: plan
+# Pods: the plan and its results
 
 Goal (Pontus, 2026-11-11): simulate several decks playing **against each other** in one pod, each following its own game plan: attack when it can, block when it can, and try to stop an incoming win. Use it to judge whether a group of decks makes a balanced, fun pod and whether each deck fits its bracket.
 
