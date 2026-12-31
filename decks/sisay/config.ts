@@ -5,6 +5,7 @@ export const CFG: Config = {
   ...BASE_CONFIG,
   max_turn: 10, // cEDH: games are short
   win_dead: 3,
+  tries_each_land: true, // engine/game/land-for-this-turn.ts
   combat_safety: 10,
   blockers_per_opponent: 1, // each opponent blocks one attacker sent at it (Pontus, 2026-12-07)
   opponents_end_step: true, // Sisay is activated at the end of the opponents' turns

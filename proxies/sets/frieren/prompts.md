@@ -573,12 +573,6 @@ Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair p
 Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [x] **preordain**
-
-```
-Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
 - [x] **lotus_petal**
 
 ```
@@ -633,7 +627,7 @@ Attach: a clear screenshot of Sense, best from season 1, episodes 24-26, where h
 Tall portrait 3:4. Sense, the first-class mage from the attached picture, with exactly the same face, hair and clothes, stands calmly in a huge dark dungeon hall with her hands folded. Her extremely long light-brown hair has come alive and fills the whole picture like the arms of a giant kraken: many thick, smooth, curling strands of hair rise up around her, high above her head and out to both sides, sharp at the tips. The strands have snatched things out of the air and hold them up: a mage's wooden staff, an open spellbook, and a glowing ball of blue magic. Broken stone floor, deep teal shadows, cold blue light from the magic. Her face is quiet and polite, as if this is nothing special. No sea monster and no other people. Her face and the biggest strands of hair in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge, with her hair flowing over the floor.
 ```
 
-- [ ] **flusterstorm**
+- [x] **flusterstorm**
 
 Attach: the serious version from Gemini (forehead to forehead, long blue dress and dark trousers).
 
@@ -641,7 +635,7 @@ Attach: the serious version from Gemini (forehead to forehead, long blue dress a
 Tall portrait 3:4. Redraw the attached picture with the same two girls, ages, bodies, clothes, pose, rain, scrolls and forest. Change only their faces, so it is a playful quarrel between best friends and not a real fight. The grey-haired girl looks away with closed eyes, puffed-out cheeks and a stubborn pout. The orange-haired girl leans her forehead against her with a cheeky, teasing grin, one eye closed, and sticks out the tip of her tongue. Light blush on both, relaxed eyebrows, no shouting. Orange hair in two short pigtails. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **baral_chief_of_compliance**
+- [x] **baral_chief_of_compliance**
 
 Attach: a clear screenshot of Fern, best one where she smiles a little.
 
@@ -649,7 +643,7 @@ Attach: a clear screenshot of Fern, best one where she smiles a little.
 Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, exactly as in the attached picture, stands in an old dungeon treasure room, seen from the waist up, large in the foreground and turned slightly to the side. She holds her wooden staff and looks back over her shoulder with a small, warm, quiet smile. Behind her, smaller and a little out of focus, Frieren, a small elf with white pigtails and a white coat, kneels in front of an open chest, beaming with joy, her arms full of useless old magic junk: scrolls, bottles and strange little tools. Warm golden lantern light on both of them, dark stone walls around. No magic circles, no glowing symbols, no monsters. Both faces in the upper half of the picture, a wide band of empty dark wall above their heads. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **mana_confluence**
+- [x] **mana_confluence**
 
 Attach: the current picture, `art/mana_confluence.webp`.
 
@@ -657,7 +651,7 @@ Attach: the current picture, `art/mana_confluence.webp`.
 Tall portrait 3:4. Keep this picture exactly as it is, with the same sky, meteors, lake, four people and colours, but move the horizon, the lake and the four people much higher up. The four people stand just above the middle of the picture, with their feet no lower than the middle. Below them there is only dark grass with small flowers, all the way to the bottom edge. The meteors fill the sky above them.
 ```
 
-- [ ] **force_of_negation**
+- [x] **force_of_negation**
 
 Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensive magic.
 
@@ -665,12 +659,34 @@ Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensi
 Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, holds her staff out in front of her and blocks an attack with defensive magic: a wall of many small, see-through, pale blue hexagons, exactly like the defensive magic in the show. A swarm of sharp, dark red spears of blood magic comes flying from the right and shatters against the hexagons into small red drops and blue sparks. Her face is calm and focused. Dark forest at night, cold moonlight, blue against red. No fire and no beam from her staff. Her face, the staff and the hexagons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **tainted_pact**
+- [x] **tainted_pact**
 
 Attach: season 1, around episode 7: the demon child in the village, from Frieren's flashback.
 
 ```
 Tall portrait 3:4. The demon child from the attached picture, with exactly the same face, hair, horns and clothes, stands alone and very still in the middle of a quiet village street at dusk and looks straight at us. She looks like an ordinary child with natural proportions, but her face is calm and completely empty, with no smile and no feeling in her eyes. Behind her, a few villagers stand at a distance in front of their houses and hesitate, unsure what to do. Cold blue evening light, one warm window, long soft shadows, uneasy silence. No monsters, no blood, no weapons. Her face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **preordain**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/preordain.webp`.
+2. A clear screenshot of the Hero of the South, from the front or slightly from the side, so the moustache shows well.
+
+If the moustache is still wrong: crop the screenshot to just his face, attach it and reply "copy this moustache exactly, change
+nothing else". Show Claude the screenshot too, to compare it with the new card.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, night sky, constellations, campfire light and composition. The man is the Hero of the South from the second attached picture: give him exactly the same moustache as there, with the same shape, length, thickness and colour, and also the same face, hair and clothes. The moustache is clearly visible and the most striking thing about his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **snuff_out**
+
+Attach: the current picture, `art/snuff_out.webp`.
+
+```
+Tall portrait 3:4. Redraw the attached picture in the same style, with the same golden scales, night sky and dark armour in the background, but without the woman's face and body: only her pale hand and black sleeve reach in from the left edge and hold up the scales. Make the scales smaller, so that the hand, the beam, both bowls and the flame all fit between one fifth and one half of the picture's height, measured from the top. The left bowl is empty with a thin thread of smoke, the right bowl holds a bright violet soul flame. Only dark night sky above, only dark shadows below. Full scene painted all the way to the bottom edge.
 ```
 
 ## 10. Optional: the five spares
@@ -683,7 +699,7 @@ Attach: Season 1, episodes 8-9: Lügner fighting with blood magic.
 Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two horns and a dark gold-trimmed overcoat, reaches one hand towards us, and long ribbons of dark red blood magic shoot out from it and close around a glowing spellbook. Night, ruined hall, cold moonlight. His face and hand in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **grim_monolith**
+- [x] **grim_monolith**
 
 Attach: Manga: the Goddess's stone monument.
 
@@ -691,7 +707,7 @@ Attach: Manga: the Goddess's stone monument.
 Tall portrait 3:4. The ancient stone monument of the Goddess exactly as in the attached picture, standing alone in a silent landscape, its old carved letters glowing faintly. Dark clouds, cold light. No people. The monument in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **snap**
+- [x] **snap**
 
 Attach: Season 1, episodes 24-26: a stone golem from one of the escape bottles.
 
@@ -699,18 +715,10 @@ Attach: Season 1, episodes 24-26: a stone golem from one of the escape bottles.
 Tall portrait 3:4. A big stone golem has just burst out of a small broken glass bottle and carries a surprised young mage out of a dungeon under its arm, just like in the second mage exam. Glass shards and blue sparks in the air, dust, slightly comic mood. The golem's head and the mage in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **toxic_deluge**
+- [x] **toxic_deluge**
 
 Attach: Season 1, episode 15: the village under the sleeping curse.
 
 ```
 Tall portrait 3:4. A thick violet curse mist rolls like a slow wave through a small medieval village in the hills and swallows the houses one by one. Dropped baskets and tools in the empty street. Dim, unnatural light. No people. The crest of the mist and the rooftops in the upper half of the picture. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **snuff_out**
-
-Attach: Season 1, episodes 9-10: Aura's scales.
-
-```
-Tall portrait 3:4. Close-up of the golden scales of the demon Aura, held up by her pale hand. One of the two glowing soul flames has just gone out and only a thin thread of smoke is left, while the other burns strong and bright. Dark night, almost everything in black shadow. The scales in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```

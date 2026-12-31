@@ -68,3 +68,7 @@ Engine (rules fixes, every deck): Silence, Grand Abolisher (and the other lock c
 ## Open
 
 The fixing-up pass: the tutors of Ranger of Eos / Recruiter of the Guard, the other untappers, waiting for protection against open blue mana.
+
+## Lands tried on copies (2026-12-31)
+
+`tries_each_land` (`engine/game/land-for-this-turn.ts`): the deck plays the land that lets it cast the most this turn, and pays 2 life for a shock land when that helps. Its four cEDH pods, 4,000 games: 26.6 -> 27.9%.

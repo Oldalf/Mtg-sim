@@ -18,9 +18,11 @@ export interface LandChoice {
   paysLife: boolean;
 }
 
-/** Spells worth less than this to the deck (GameCore.landWant) don't call for mana this turn. */
-const LEAST_WANT = 50;
-const COLOUR_SCORE = 2;
+/** Plays the deck scores lower than this (its candidates) don't call for mana this turn. */
+const LEAST_SCORE = 50;
+/** A colour the land makes: one that a card in hand (or the commander) still needs from our lands, and any other. */
+const NEEDED_COLOUR_SCORE = 2;
+const OTHER_COLOUR_SCORE = 0.5;
 const ENTERS_TAPPED_SCORE = 1.5;
 /** A land that makes two or more mana. */
 const TWO_MANA_SCORE = 3;
@@ -75,36 +77,30 @@ function playChoice(game: GameCore, choice: LandChoice): void {
   }
 }
 
-/** The worth of the spells we could cast after this choice, the one we want most first. */
+/** The worth of the plays the deck would make after this choice (its own candidates), the one it wants most first. */
 function valueCastAfter(game: GameCore, choice: LandChoice): number {
   const copy = game.copyForSearch();
   playChoice(copy, choice);
-  const wanted = [...copy.hand, ...copy.command]
-    .filter((card) => card.land === null)
-    .map((card) => {
-      const [want, cost] = copy.landWant(card);
-      return {
-        want,
-        isInstantOrSorcery: card.isInstantOrSorcery,
-        cost: copy.command.includes(card)
-          ? copy.commanderCost(card, cost)
-          : cost,
-      };
-    })
-    .filter(({ want }) => want >= LEAST_WANT)
-    .sort((first, second) => second.want - first.want);
+  const wanted = copy
+    .candidates(false)
+    .filter(({ score }) => score >= LEAST_SCORE)
+    .sort((first, second) => second.score - first.score);
   let value = 0;
-  for (const { want, cost, isInstantOrSorcery } of wanted)
-    if (copy.pay(cost, isInstantOrSorcery)) value += want;
+  for (const { score, cost, isInstantOrSorcery } of wanted)
+    if (copy.pay(cost, isInstantOrSorcery)) value += score;
   return value;
 }
 
 /** How good the land is on later turns: our colours it makes, two mana, and no tempo lost by entering tapped now. */
 function valueForLater(game: GameCore, choice: LandChoice): number {
   const land = choice.fetched ?? choice.land;
-  let value =
-    COLOUR_SCORE *
-    game.colors.filter((colour) => landMakes(land, colour)).length;
+  let value = 0;
+  for (const colour of game.colors)
+    if (landMakes(land, colour))
+      value +=
+        game.colourShortfall(colour) > 0
+          ? NEEDED_COLOUR_SCORE
+          : OTHER_COLOUR_SCORE;
   if (/^C[2-9]$/.test(land.land?.mana ?? '')) value += TWO_MANA_SCORE;
   if (land.name === 'City of Traitors') value += CITY_OF_TRAITORS_SCORE;
   const isTapped =
