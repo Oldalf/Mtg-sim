@@ -5,6 +5,7 @@ export const CFG: Config = {
   ...BASE_CONFIG,
   max_turn: 10, // cEDH: games are short
   win_dead: 3,
+  tries_each_land: true, // engine/game/land-for-this-turn.ts
   combat_safety: 10,
 };
 

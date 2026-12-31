@@ -261,3 +261,7 @@ The mixed list is 10 to 12 points faster than Swaney-new by turns 6 and 7 (real)
 - C3: the cEDH measures as shared `diagMetrics`; C4: the interactive goldfish (answers at a fixed rate): C4a, C4b and C4c done (2026-12-09, `winAttempt()`: the loop's creatures, those cast this turn as spells, every piece's activations; settings `goldfish_answers_start` and `goldfish_answers_per_cycle`); C4c: the pool is the playgroup's interaction; at its rate (2 + 0.3 a cycle) the classic wins by turn 8 in 86.6% (89.6 without answers), the new list 72.8% (76.0); the table is in the root PLAN.md.
 - **Still too slow** (Pontus, 2026-12-09, after C2m): both lists win far later than his own goldfish games (they never went past turn 6 without protection, or turn 7 holding it); classic 58.4% by turn 6, the new list 28.4%. To look into after C4.
 - Traced games against Pontus's play, when he has logs.
+
+## Lands tried on copies (2026-12-31)
+
+`tries_each_land` (`engine/game/land-for-this-turn.ts`): the deck plays the land that lets it cast the most this turn, and pays 2 life for a shock land when that helps. Its four cEDH pods, 4,000 games: 24.5 -> 25.9%.

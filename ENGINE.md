@@ -125,7 +125,7 @@ A large method body lives in a topic file as a plain function that takes the gam
 |---|---|
 | `mana-payment.ts` | What a mana source makes (`manaSourceKind`), what the pool is short of, which source to tap, tapping (`tap`), paying (`pay`), and the taps and untaps a kill search planned |
 | `untap-lands.ts` | Which tapped lands an untap effect untaps (`untapLands`) |
-| `land-for-this-turn.ts` | With `tries_each_land: true` in a deck's config (Witherbloom): which land to play, by trying each one on copies of the game (what a fetch land finds, a shock land's 2 life); the one that casts the most this turn wins, weighed by `landWant` |
+| `land-for-this-turn.ts` | With `tries_each_land: true` in a deck's config (Witherbloom, Brigid, Sisay): which land to play, by trying each one on copies of the game (what a fetch land finds, a shock land's 2 life); the one that lets the deck make the most of its own plays (`candidates`) this turn wins, then the one that makes the colours still needed. Measured in the cEDH pods (4,000 games a deck, 2026-12-31): Brigid 26.6 -> 27.9%, Sisay 24.5 -> 25.9%; no gain for Etali (20.3 -> 20.5), Blue Farm (30.4 -> 30.3) and Kefka (24.0 -> 23.9), which keep the scores of `land-play.ts` |
 | `land-play.ts` | Whether a land enters tapped (`entersTapped`), which land to play and playing it (`playLand`, Evolving Wilds, bounce lands) |
 | `planner.ts` | What to do next: the deck's candidates in order (rituals that help, a rock first), `develop`, and the turn planner with its rollouts |
 | `kill-line.ts` | `checkKill` (the kill search at each step of the turn) and playing a found line on a copy |
