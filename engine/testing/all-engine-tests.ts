@@ -1,15 +1,13 @@
 /** Every test of the engine (`npm run pod -- --test`), in the order they run. A new test file is added to ENGINE_TESTS. */
 import type { Deck } from '../run/runner';
-import { runPodTests } from '../pod/pod.test';
+import { runPodBlockingTests } from '../pod/pod-blocking.test';
 import { runProtectionTests } from '../pod/pod-protection.test';
 import { runInstantSpeedWinTests } from '../pod/pod-instant-speed-wins.test';
 import { runStolenRemovalTests } from '../pod/pod-stolen-removal.test';
 import { runMnemonicBetrayalTests } from '../pod/pod-mnemonic-betrayal.test';
 import { runOpponentDrawTests } from '../pod/pod-opponent-draws.test';
 import { runImposterMechTests } from '../pod/pod-imposter-mech.test';
-import { runEldraziTests } from '../pod/pod-eldrazi.test';
 import { runControlExchangeTests } from '../pod/pod-exchange.test';
-import { runPodCardTests } from '../pod/pod-cards.test';
 import { runForcedAttackTests } from '../pod/pod-forced-attacks.test';
 import { runDungeonTests } from '../game/dungeons.test';
 import { runBlinkTests } from '../game/blink.test';
@@ -50,7 +48,6 @@ import { runBlinkAnswerTests } from '../pod/pod-blink-answer.test';
 import { runGemstoneCavernsTests } from '../pod/pod-gemstone-caverns.test';
 import { runAnswerCardTests } from '../pod/pod-answer-cards.test';
 import { runEdgarRemovalTests } from '../pod/pod-edgar-removal.test';
-import { runOpponentCastTests } from '../pod/pod-opponent-cast.test';
 import { runStaxTests } from '../pod/pod-stax.test';
 import { runLineStopperTests } from '../pod/pod-line-stoppers.test';
 import { runLibraryDigTests } from '../card-rules/library-digs.test';
@@ -64,13 +61,12 @@ import {
 type EngineTest = (allDecks: Record<string, Deck>) => boolean;
 
 const ENGINE_TESTS: EngineTest[] = [
-  runPodTests,
+  runPodBlockingTests,
   runPodLogTests,
   runPlayerCounterTests,
   runPaymentLogTests,
   runControlExchangeTests,
   runForcedAttackTests,
-  runOpponentCastTests,
   runStaxTests,
   runLineStopperTests,
   runLibraryDigTests,
@@ -113,14 +109,12 @@ const ENGINE_TESTS: EngineTest[] = [
   runCedhMeasureTests,
   runCedhSpellTests,
   runPodRankTests,
-  runEldraziTests,
   runProtectionTests,
   runInstantSpeedWinTests,
   runStolenRemovalTests,
   runMnemonicBetrayalTests,
   runOpponentDrawTests,
   runImposterMechTests,
-  runPodCardTests,
 ];
 
 /** Runs every test, also after one has failed. */

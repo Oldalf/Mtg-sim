@@ -1,5 +1,5 @@
 /**
- * Checks of the cEDH answer cards of PLAN task 6 on a hand-built table: Deflecting Swat and Redirect Lightning change
+ * Checks of the cEDH answer cards on a hand-built table: Deflecting Swat and Redirect Lightning change
  * a removal's target (it is wasted), Snapback is cast by pitching a blue card, Cyclonic Rift bounces a permanent and
  * Eldrazi Confluence kills a creature of toughness 9 or less, Cavern of Souls makes a creature spell of the type named
  * uncounterable, Swat turns a counterspell aimed at our win when it is the only answer standing, and Praetor's Grasp

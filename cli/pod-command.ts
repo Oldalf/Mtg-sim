@@ -13,6 +13,7 @@ import { addMissingCards } from '../engine/cards/scryfall';
 import { createPodRunFolder } from '../engine/game-log/logged-runs';
 import { Deck } from '../engine/run/runner';
 import { runAllEngineTests } from '../engine/testing/all-engine-tests';
+import { runAllDeckPodTests } from '../decks/pod-tests/all-pod-tests';
 import { Args, wantsEcoMode } from './args';
 import { loadDecklist } from '../engine/cards/cards';
 import {
@@ -54,7 +55,10 @@ export async function runPodCommand(
   decks: Record<string, Deck>,
 ): Promise<void> {
   const { deckSettings, threat, policy } = parsePodSettings(args.settings);
-  if (args.test) process.exit(runAllEngineTests(decks) ? 0 : 1);
+  if (args.test) {
+    const results = [runAllEngineTests(decks), runAllDeckPodTests(decks)];
+    process.exit(results.every((hasPassed) => hasPassed) ? 0 : 1);
+  }
   if (args.rankMerge) {
     const rankings = args.lists.map(readCounts);
     for (const [index, counts] of rankings.entries())

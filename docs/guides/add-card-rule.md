@@ -47,7 +47,7 @@ game.activateAbility(mastermind, 'each player draws');
 check('Faerie Mastermind draws us a card', game.hand.length - handBefore, 1);
 ```
 
-The helpers are in `engine/testing/`. A new test file is added to `ENGINE_TESTS` in `engine/testing/all-engine-tests.ts`. Run `npm run pod -- --test`.
+The helpers are in `engine/testing/`. A new test file is added to `ENGINE_TESTS` in `engine/testing/all-engine-tests.ts`. A test that needs a real deck goes in `decks/pod-tests/` instead. Run `npm run pod -- --test`.
 
 ## 4. See what changed
 

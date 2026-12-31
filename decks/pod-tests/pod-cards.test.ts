@@ -1,25 +1,25 @@
 /**
- * Checks of the cards wired into the pod in step 11 (T4), on a hand-built table: the counter abilities of Diversion
+ * Checks of the cards a pod adds something to, on a hand-built table: the counter abilities of Diversion
  * Unit and Soratami Savant, Shire Shirriff's exile, Vindictive Lich's three modes, Insidious Fungus's destroy mode,
  * Bushwhack's fight, Crypt Incursion on an opponent's graveyard, Wash Out and Soratami Mirror-Mage's bounce; Massacre
- * Wurm and D'Ghor Bloodletter (T6: -X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
+ * Wurm and D'Ghor Bloodletter (-X/-X until end of turn, the Wurm's drain, the Bloodletter's modes and Meren loop);
  * the other players' half of Blood Artist, Carmen, Lavaleaper, Gauntlet of Power, Ob Nixilis, Unshackled,
- * Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz (U1b step 5b); Siren Stormtamer's "targets
- * you" half (U3).
+ * Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz; Siren Stormtamer's "targets
+ * you" half.
  * Run: npm run pod -- --test
  */
-import * as C from '../cards/cards';
-import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
-import { TREASURE } from '../cards/tokens';
-import { resolveLandSearch } from '../game/land-search';
-import { Deck } from '../run/runner';
-import { podSpec, seatPlayers } from './pod';
-import type { MerenGame } from '../../decks/meren/game';
-import type { MikeGame } from '../../decks/mike/game';
-import type { AesiGame } from '../../decks/aesi/game';
-import { bounceWithMirrorMage } from '../../decks/aesi/candidates';
-import { putOnBattlefield } from '../testing/test-games';
+import * as C from '../../engine/cards/cards';
+import { Game } from '../../engine/game/game';
+import { Permanent } from '../../engine/game/game-types';
+import { TREASURE } from '../../engine/cards/tokens';
+import { resolveLandSearch } from '../../engine/game/land-search';
+import { Deck } from '../../engine/run/runner';
+import { podSpec, seatPlayers } from '../../engine/pod/pod';
+import type { MerenGame } from '../meren/game';
+import type { MikeGame } from '../mike/game';
+import type { AesiGame } from '../aesi/game';
+import { bounceWithMirrorMage } from '../aesi/candidates';
+import { putOnBattlefield } from '../../engine/testing/test-games';
 
 const MIKE = 0;
 const MEREN = 1;
@@ -396,7 +396,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
   {
-    // the other players' half (U1b step 5b): Blood Artist sees Mike's creature die; Mike's Treasure sacrifice is no
+    // the other players' half: Blood Artist sees Mike's creature die; Mike's Treasure sacrifice is no
     // creature dying for Syr Konrad, but Carmen sees the sacrifice
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
@@ -421,7 +421,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Meren's Lavaleaper and Gauntlet of Power do their part for Mike too (U1b step 5b)
+    // Meren's Lavaleaper and Gauntlet of Power do their part for Mike too
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -443,7 +443,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
 
   {
     // Ob Nixilis, Unshackled: Mike's Cultivate takes two lands in one search, so he sacrifices one creature and loses
-    // 10 life once (U1b step 5b)
+    // 10 life once
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -462,7 +462,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Meren's Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz against Mike (U1b step 5b)
+    // Meren's Sangromancer, Archfiend of Despair, Selvala and Bloodletter of Aclazotz against Mike
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -503,7 +503,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Neyith, Rhythm of the Wild, Archon of Cruelty and Glissa (U1b step 5c)
+    // Neyith, Rhythm of the Wild, Archon of Cruelty and Glissa
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -534,7 +534,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Siren Stormtamer's "targets you" half (U3): it counters a spell or ability aimed at Mike that would kill him
+    // Siren Stormtamer's "targets you" half: it counters a spell or ability aimed at Mike that would kill him
     const boltMike = (
       mikeLife: number,
       mikeCards: string[],
@@ -597,7 +597,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Taborax, Will of the Abzan and Burning-Rune Demon (U1b step 5c)
+    // Taborax, Will of the Abzan and Burning-Rune Demon
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -627,7 +627,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Helga's big creatures (U1b step 5c)
+    // Helga's big creatures
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -673,7 +673,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // The Scarab God, Teval's Judgment, Flow State, Pensive Professor (U1b step 5c)
+    // The Scarab God, Teval's Judgment, Flow State, Pensive Professor
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -710,7 +710,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Caged Sun, Jet Medallion, Doubling Season, Crackle with Power, Terastodon, Ripples of Undeath (U1b step 5d)
+    // Caged Sun, Jet Medallion, Doubling Season, Crackle with Power, Terastodon, Ripples of Undeath
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const mike = table.games[MIKE];
@@ -786,7 +786,7 @@ export function runPodCardTests(allDecks: Record<string, Deck>): boolean {
   }
   const isGood = wrong.length === 0;
   console.log(
-    `${isGood ? 'OK ' : 'BAD'} pod cards (step 11, T4): ${wrong.length} wrong of ${checks.length}`,
+    `${isGood ? 'OK ' : 'BAD'} pod cards: ${wrong.length} wrong of ${checks.length}`,
   );
   return isGood;
 }

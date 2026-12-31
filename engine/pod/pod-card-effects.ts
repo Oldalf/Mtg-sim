@@ -510,7 +510,7 @@ export function greatestManaValueInExile(table: PodTable): number {
   );
 }
 
-// ================================================================ effects on one opponent (step 11, T4)
+// ================================================================ effects on one opponent
 
 /** Opponent `slot` of a player sacrifices its least valuable creature (Vindictive Lich). Returns its name, or null. */
 export function makeOneOpponentSacrifice(

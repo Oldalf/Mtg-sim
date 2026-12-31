@@ -51,6 +51,8 @@ Bigger decks split `game.ts` by topic (`combat.ts`, `loops.ts`, `drawing.ts`). E
 - `gale-haunted-undying`: Gale, Waterdeep Prodigy with Haunted One, a Dimir Thassa's Oracle build (cEDH, Pontus's own, pod-only). A line search finds the winning turn: Gale casts the same tutor twice, and Spellseeker comes back with undying. Run `npm run pod -- gale-haunted-undying ...` (rules: `decks/cedh-gale/haunted-undying/PLAN.md`). Six other Gale builds are archived in `decks/cedh-gale/`.
 - `azula`: Fire Lord Azula, Grixis spells and combos (bracket 4, Friend 3's deck, pod-only). Run `npm run pod -- azula ...` (rules: `decks/azula/PLAN.md`).
 
-Which decks have a regress baseline: `ls regress_baseline`. The pod-only decks have none, so check a change to them with a fixed-seed pod run.
+Which decks have a regress baseline: `ls regress_baseline`. The others are checked by the fixed-seed pod runs in `verify`.
+
+`pod-tests/` holds the tests that need decks at a pod table (`npm run pod -- --test` runs them after the engine's).
 
 `cedh-gale/` holds several builds of one deck. Only `haunted-undying` is in use; see its [README](cedh-gale/README.md).

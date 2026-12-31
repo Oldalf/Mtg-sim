@@ -1,5 +1,5 @@
 /**
- * Checks of Edgar's removal in a pod (U3), on a hand-built table where Edgar acts against Meren: Feed the Swarm
+ * Checks of Edgar's removal in a pod, on a hand-built table where Edgar acts against Meren: Feed the Swarm
  * (life equal to the mana value), New Blood (a steal, tapping a Vampire), Kindred Dominance (Vampires live) and Saw in
  * Half (the owner gets two half-size copies). Run: npm run pod -- --test
  */
