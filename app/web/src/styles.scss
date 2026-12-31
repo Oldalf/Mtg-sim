@@ -2,7 +2,7 @@
 // Angular Material's mat.theme() defines the CSS variables (--mat-sys-*) that its
 // components and our own styles use: https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
-// The fonts (Roboto, Material Symbols) ship with the page, so it works without the network
+// The fonts (Roboto, Material Symbols) ship with the page, so it works without the network.
 // They are in the "styles" list of angular.json.
 
 html {
