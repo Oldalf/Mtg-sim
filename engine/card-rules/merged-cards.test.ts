@@ -8,44 +8,17 @@
  */
 import * as C from '../cards/cards';
 import { STOLEN_CREATURE } from '../cards/tokens';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
-import { Permanent } from '../game/game-types';
 import { permanentSpellCastTriggers } from './card-rules';
-
-export function newGame(
-  allDecks: Record<string, Deck>,
-  library: string[] = [],
-) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    [...library, ...new Array(40).fill('Island')],
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-export type TestGame = ReturnType<typeof newGame>;
-
-export function putOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land, false);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 /** The life each opponent has lost since the game began. */
 const lifeLost = (game: TestGame, startingLife: number[]): number[] =>
   game.life.map((life, slot) => startingLife[slot] - life);
 
 export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -549,21 +522,5 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} merged card rules: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('merged card rules');
 }

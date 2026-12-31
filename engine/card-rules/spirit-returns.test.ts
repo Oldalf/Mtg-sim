@@ -4,16 +4,15 @@
  */
 import * as C from '../cards/cards';
 import { Deck } from '../run/runner';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const names = (cards: { name: string }[]) => cards.map((card) => card.name);
 const battlefieldNames = (game: ReturnType<typeof newGame>) =>
   game.battlefield.map((permanent) => permanent.card.name);
 
 export function runSpiritReturnTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   /** A game with these permanents out that answers "return it" with wantsToReturn. */
   function gameWith(permanentNames: string[], wantsToReturn: boolean) {
@@ -63,21 +62,5 @@ export function runSpiritReturnTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Haru-Onna and Kiri-Onna return to hand: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('Haru-Onna and Kiri-Onna return to hand');
 }

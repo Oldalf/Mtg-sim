@@ -7,7 +7,8 @@ import * as C from '../cards/cards';
 import type { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { BANISHING_KNACK, RETURN_NONLAND_PERMANENT } from './banishing-knack';
-import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 /** Our turn, with an Island to cast Banishing Knack from hand on this creature. */
 function castKnackOn(game: TestGame, creature: Permanent): void {
@@ -20,9 +21,7 @@ function castKnackOn(game: TestGame, creature: Permanent): void {
 export function runBanishingKnackTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -96,18 +95,5 @@ export function runBanishingKnackTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected);
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Banishing Knack: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const [label, actual, expected] of wrong)
-    console.log(`      ${label}: ${actual}, expected ${expected}`);
-  return isGood;
+  return report('Banishing Knack');
 }

@@ -36,6 +36,7 @@ import {
   abilityNamed,
   abilityOfPermanent,
 } from '../../../engine/game/activated-abilities';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const repeatName = (cardName: string, count: number) =>
@@ -70,14 +71,7 @@ function board(
 const cards = (names: string[]) => names.map((name) => C.get(name));
 
 export function runSisayTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board([SISAY]);
@@ -1186,5 +1180,5 @@ export function runSisayTests(): boolean {
     );
   }
 
-  return allPassed;
+  return haveAllPassed();
 }

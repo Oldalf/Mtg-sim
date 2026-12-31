@@ -11,6 +11,7 @@ import { Deck } from '../run/runner';
 import type { MerenGame } from '../../decks/meren/game';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
 
 const MEREN = 1;
 const GALE = 2;
@@ -61,9 +62,7 @@ function newTable(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const spell = C.get('Eternal Witness');
 
   {
@@ -218,21 +217,5 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} triggers on an opponent's spell: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report("triggers on an opponent's spell");
 }

@@ -10,6 +10,7 @@ import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from './game-types';
 import { SearchMana } from './search-mana';
+import { collectChecks } from '../testing/checks';
 
 function newGame(allDecks: Record<string, Deck>, lands: string[]) {
   const deck = allDecks.goldfish;
@@ -31,9 +32,7 @@ const countOf = (game: ReturnType<typeof newGame>, card: C.CardDef): number =>
   game.battlefield.filter((permanent) => permanent.card === card).length;
 
 export function runTreasureTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks, ['Island']);
@@ -108,21 +107,5 @@ export function runTreasureTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Treasures and Eldrazi Spawn: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('Treasures and Eldrazi Spawn');
 }

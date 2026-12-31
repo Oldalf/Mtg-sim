@@ -22,6 +22,7 @@ import {
 } from '../../../engine/game/activated-abilities';
 import { ROOT } from '../../../engine/cards/cards';
 import * as path from 'path';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const FLIP = 'look at the top five';
 const repeatName = (cardName: string, count: number) =>
@@ -68,14 +69,7 @@ const poolTotal = (game: KinnanGame) =>
   Object.values(game.pool).reduce((sum, n) => sum + n, 0);
 
 export function runKinnanTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const withKinnan = board([KINNAN, 'Llanowar Elves', 'Sol Ring', 'Forest']);
@@ -392,5 +386,5 @@ export function runKinnanTests(): boolean {
     );
   }
 
-  return allPassed;
+  return haveAllPassed();
 }

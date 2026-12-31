@@ -4,6 +4,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { GaleGame } from '../game';
 import { castSelfCounter } from '../candidates';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 /** A game on turn 5 whose library is these cards. */
 function gameWithLibrary(libraryNames: string[]): GaleGame {
@@ -15,14 +16,7 @@ function gameWithLibrary(libraryNames: string[]): GaleGame {
 }
 
 export function runNewCardTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expected: unknown) => {
-    const isGood = JSON.stringify(got) === JSON.stringify(expected);
-    console.log(
-      `${isGood ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`,
-    );
-    allPassed = allPassed && isGood;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   const scrollGame = gameWithLibrary([
     ...(new Array(30).fill('Island') as string[]),
@@ -100,5 +94,5 @@ export function runNewCardTests(): boolean {
     [isCountered, poolBefore, sculptGame.pool.C],
     [true, 0, 1],
   );
-  return allPassed;
+  return haveAllPassed();
 }

@@ -7,6 +7,7 @@ import { DEMONIC_TUTOR, GALE } from '../../shared/cards';
 import { LineCardName, LineState } from '../../shared/line-cards';
 import { searchWinningLine } from '../../shared/line-search';
 import { GaleDoomsdayMillGame } from '../game';
+import { printEachCheck } from '../../../../engine/testing/checks';
 
 const ORACLE = "Thassa's Oracle";
 
@@ -99,14 +100,7 @@ function wordsOfLine(position: Partial<LineState>): string[] | null {
 }
 
 export function runGaleDoomsdayMillTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   // ---- the search
   {
     const withOpt = wordsOfLine({ hand: ['Doomsday', 'Opt', ORACLE] });
@@ -353,5 +347,5 @@ export function runGaleDoomsdayMillTests(): boolean {
       ['Island', 'Demonic Consultation'],
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

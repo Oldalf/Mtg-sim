@@ -15,6 +15,7 @@ import { goldfishGameLog } from '../game-log/game-log';
 import { MoveRecorder } from '../game-log/game-log-moves';
 import { PlayableExileTerms } from './playable-exile';
 import { Permanent } from './game-types';
+import { collectChecks } from '../testing/checks';
 
 const LIBRARY = ['Island', 'Counterspell', 'Brainstorm', 'Ponder', 'Swamp'];
 
@@ -68,9 +69,7 @@ const playableNames = (game: ReturnType<typeof newGame>) =>
   game.entriesPlayableFromExile().map((entry) => entry.card.name);
 
 export function runPlayableExileTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks, true);
@@ -430,21 +429,5 @@ export function runPlayableExileTests(allDecks: Record<string, Deck>): boolean {
     check('a candidate plays its card', namesOf(game.graveyard), ['Ponder']);
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} playable exile: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('playable exile');
 }

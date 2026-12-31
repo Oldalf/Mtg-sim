@@ -41,6 +41,7 @@ import {
   RIONYA,
   SQUEE,
 } from '../cards';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -95,14 +96,7 @@ const namesOnBattlefield = (game: EtaliGame) =>
   game.battlefield.map((permanent) => permanent.card.name);
 
 export function runEtaliTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   // ---------------------------------------------------------------- Etali's enter trigger
   {
@@ -1653,5 +1647,5 @@ export function runEtaliTests(): boolean {
       [false, true],
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

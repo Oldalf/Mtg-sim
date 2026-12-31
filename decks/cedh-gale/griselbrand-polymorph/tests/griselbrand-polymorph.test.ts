@@ -8,6 +8,7 @@ import { Rng } from '../../../../engine/util/rng';
 import { GRISELBRAND_CONFIG } from '../config';
 import { GaleGriselbrandPolymorphGame } from '../game';
 import { DRAW_SCORE } from '../lines';
+import { printEachCheck } from '../../../../engine/testing/checks';
 
 const GALE = 'Gale, Waterdeep Prodigy';
 const LINE_SCORE = 96;
@@ -66,14 +67,7 @@ const winOf = (game: GaleGriselbrandPolymorphGame) =>
 const names = (cards: C.CardDef[]) => cards.map((card) => card.name);
 
 export function runGaleGriselbrandPolymorphTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const winPieces = ["Thassa's Oracle", 'Demonic Consultation'];
 
   {
@@ -291,5 +285,5 @@ export function runGaleGriselbrandPolymorphTests(): boolean {
       [true, true],
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

@@ -7,6 +7,7 @@ import { GALE_CONFIG } from '../../shared/config';
 import { GALE } from '../../shared/cards';
 import { playArchaeomancerLoop } from '../archaeomancer-loop';
 import { GaleHauntedReanimatorGame } from '../game';
+import { printEachCheck } from '../../../../engine/testing/checks';
 
 const LANDS = ['Underground Sea', 'Island', 'Swamp', 'Watery Grave'];
 
@@ -36,14 +37,7 @@ function board(
 }
 
 export function runHauntedReanimatorTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board(
@@ -159,7 +153,7 @@ export function runHauntedReanimatorTests(): boolean {
   runBeseechTests(check);
   runPileTests(check);
   runDevelopmentTests(check);
-  return allPassed;
+  return haveAllPassed();
 }
 
 type Check = (label: string, got: unknown, expect: unknown) => void;

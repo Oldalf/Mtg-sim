@@ -10,22 +10,15 @@ import { dareWeCastAnswer } from '../game/pod-answers';
 import { rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { fetchLand } from '../game/land-search';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const MEREN = 1;
 const GALE = 2;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** A table in Meren's turn, every player looking for stax (as pod.ts sets it when a deck has a piece). */
 function newTable(allDecks: Record<string, Deck>): PodTable {
@@ -40,9 +33,7 @@ function newTable(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runStaxTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const solRing = C.get('Sol Ring');
   const genericOf = (game: Game<unknown>) =>
     game.effectiveCost(solRing).manaValue;
@@ -216,21 +207,5 @@ export function runStaxTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} stax pieces: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('stax pieces');
 }

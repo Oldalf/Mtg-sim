@@ -17,6 +17,7 @@ import {
   playOn,
 } from '../etali-line';
 import { EtaliGame } from '../game';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 /** Turn `turn` of a game with these permanents on the battlefield (lands untapped) and this hand. */
 function earlyBoard(
@@ -49,14 +50,7 @@ const kinds = (line: LinePlay[] | null) =>
   line?.map((play) => `${play.kind} ${play.cardName}`) ?? null;
 
 export function runEtaliLineTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     // the primer's turn-2 keep: Forest, Mountain, Sol Ring, Treasonous Ogre
@@ -199,5 +193,5 @@ export function runEtaliLineTests(): boolean {
       expected,
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

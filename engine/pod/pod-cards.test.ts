@@ -19,20 +19,12 @@ import type { MerenGame } from '../../decks/meren/game';
 import type { MikeGame } from '../../decks/mike/game';
 import type { AesiGame } from '../../decks/aesi/game';
 import { bounceWithMirrorMage } from '../../decks/aesi/candidates';
+import { putOnBattlefield } from '../testing/test-games';
 
 const MIKE = 0;
 const MEREN = 1;
 const SAM_AND_FRODO = 2;
 const AESI = 3;
-
-/** Puts a card onto a player's battlefield, untapped and ready. */
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 const names = (permanents: Permanent[]) =>
   permanents.map((permanent) => permanent.card.name).sort();

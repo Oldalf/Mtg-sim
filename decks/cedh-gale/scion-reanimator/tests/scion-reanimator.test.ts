@@ -4,6 +4,7 @@ import { Permanent } from '../../../../engine/game/game-types';
 import { Rng } from '../../../../engine/util/rng';
 import { GALE_CONFIG } from '../../shared/config';
 import { GaleScionReanimatorGame } from '../game';
+import { printEachCheck } from '../../../../engine/testing/checks';
 
 function board(
   hand: string[],
@@ -46,14 +47,7 @@ const bestScore = (game: GaleScionReanimatorGame, name: string) =>
   );
 
 export function runGaleScionReanimatorTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board([]);
@@ -133,5 +127,5 @@ export function runGaleScionReanimatorTests(): boolean {
     win[0].action();
     check("Consultation then Thassa's Oracle wins", game.hasWon(), true);
   }
-  return allPassed;
+  return haveAllPassed();
 }

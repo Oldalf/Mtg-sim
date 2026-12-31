@@ -3,22 +3,14 @@
  * an enter trigger, which runs for us, and Sisay casts it only when there is one. Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
-import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const SISAY = 0;
 const OPPONENT = 1;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** Sisay with Imposter Mech in hand and two Islands; the opponent's battlefield is empty. */
 function tableWithMech(allDecks: Record<string, Deck>): PodTable {
@@ -41,9 +33,7 @@ function tableWithMech(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runImposterMechTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = tableWithMech(allDecks);
@@ -70,21 +60,5 @@ export function runImposterMechTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Imposter Mech in a pod: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('Imposter Mech in a pod');
 }

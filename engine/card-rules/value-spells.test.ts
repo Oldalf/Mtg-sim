@@ -7,7 +7,8 @@ import { Game } from '../game/game';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from '../pod/pod';
 import type { PodTable } from '../pod/pod-table';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const MEREN = 1;
 const GALE = 2;
@@ -23,9 +24,7 @@ function newTable(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runValueSpellTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const fillLibrary = (game: Game<unknown>) =>
     (game.library = new Array(20).fill(C.get('Island')));
 
@@ -128,21 +127,7 @@ export function runValueSpellTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} draw and value spells (Stinging Study, Last March, Culling Ritual, Wandering Archaic): ${wrong.length} wrong of ${checks.length}`,
+  return report(
+    'draw and value spells (Stinging Study, Last March, Culling Ritual, Wandering Archaic)',
   );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
 }

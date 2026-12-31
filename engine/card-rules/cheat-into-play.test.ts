@@ -9,7 +9,7 @@ import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from '../pod/pod';
 import { Cost } from '../cards/cards';
 import { rulesOf } from './card-rules';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const GALE = 'Gale, Waterdeep Prodigy';
 

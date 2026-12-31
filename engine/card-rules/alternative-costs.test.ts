@@ -4,41 +4,16 @@
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
-import { Permanent } from '../game/game-types';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const ETALI = 'Etali, Primal Conqueror';
-
-function newGame(allDecks: Record<string, Deck>) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    new Array(40).fill('Island'),
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-
-function putOnBattlefield(
-  game: ReturnType<typeof newGame>,
-  cardName: string,
-): Permanent {
-  const permanent = new Permanent(C.get(cardName));
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 export function runAlternativeCostTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const etali = C.get(ETALI);
 
   {
@@ -79,21 +54,5 @@ export function runAlternativeCostTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} alternative costs: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('alternative costs');
 }

@@ -5,37 +5,14 @@
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { podSpec, seatPlayers } from '../pod/pod';
-
-function newGame(allDecks: Record<string, Deck>) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    new Array(40).fill('Island'),
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-type TestGame = ReturnType<typeof newGame>;
-
-function putOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 export function runMonarchTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -103,21 +80,5 @@ export function runMonarchTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} the monarch: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('the monarch');
 }

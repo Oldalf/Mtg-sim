@@ -8,24 +8,17 @@
 import { isOurSpellUncounterable, rulesOf } from '../card-rules/card-rules';
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
-import { Game } from '../game/game';
 import { Permanent } from '../game/game-types';
 import { tapCavernOfSoulsFor } from '../game/spell-only-mana';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { hitWithRemoval } from './pod-interaction';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const SISAY = 0;
 const GALE = 1;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** A table where Sisay holds `sisayHand` on `sisayLands` and Gale is the one to act. */
 function newTable(
@@ -64,9 +57,7 @@ function isRemovedBy(
 const namesOf = (cards: C.CardDef[]) => cards.map((card) => card.name);
 
 export function runAnswerCardTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = newTable(allDecks, ['Deflecting Swat'], []);
@@ -234,21 +225,7 @@ export function runAnswerCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} cEDH answer cards (Swat, Redirect Lightning, Snapback, Rift, Confluence, Cavern): ${wrong.length} wrong of ${checks.length}`,
+  return report(
+    'cEDH answer cards (Swat, Redirect Lightning, Snapback, Rift, Confluence, Cavern)',
   );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
 }

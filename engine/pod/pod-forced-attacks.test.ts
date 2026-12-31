@@ -9,6 +9,7 @@ import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
 
 const MIKE = 0;
 const MEREN = 1;
@@ -53,9 +54,7 @@ function newTable(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runForcedAttackTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   check(
     "Ulamog's Crusher attacks each combat (its own text)",
@@ -175,21 +174,5 @@ export function runForcedAttackTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} forced attacks and goad: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('forced attacks and goad');
 }

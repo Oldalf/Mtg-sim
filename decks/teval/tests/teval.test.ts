@@ -11,6 +11,7 @@ import {
   castPermanentFromGraveyardByPermission,
   permanentCardsCastableFromGraveyard,
 } from '../../../engine/game/graveyard-casting';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -47,14 +48,7 @@ const zombieTokens = (game: TevalGame) =>
   ).length;
 
 export function runTevalTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board([TEVAL], [], ['Eternal Witness']);
@@ -165,5 +159,5 @@ export function runTevalTests(): boolean {
       true,
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

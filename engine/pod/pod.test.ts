@@ -7,6 +7,7 @@ import { Rng } from '../util/rng';
 import { CFG as MIKE_CFG } from '../../decks/mike/config';
 import { MikeGame } from '../../decks/mike/game';
 import { VNWXT, LABORATORY_MANIAC, JACE } from '../../decks/mike/cards';
+import { printEachCheck } from '../testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -58,14 +59,7 @@ function makeFighter(
 }
 
 export function runPodTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   /** Who blocks each attacker (null = nobody), at this life. */
   const blocks = (attackers: Fighter[], blk: Fighter[], life = 40) =>
     assignBlocks(
@@ -588,5 +582,5 @@ export function runPodTests(): boolean {
     [game.milled, game.died],
     [false, false],
   );
-  return allPassed;
+  return haveAllPassed();
 }

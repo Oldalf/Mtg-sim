@@ -4,21 +4,14 @@
  */
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const ETALI_SEAT = 0;
 const ETALI = 'Etali, Primal Conqueror';
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** Etali's turn: each opponent's library has `topCards[seat - 1]` on top, the opponents' boards are emptied and
  *  `opponentCreatures` put on them. */
@@ -53,9 +46,7 @@ const namesOnBattlefield = (game: Game<unknown>) =>
   game.battlefield.map((permanent) => permanent.card.name);
 
 export function runStolenRemovalTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = tableBeforeEtaliEnters(
@@ -88,21 +79,5 @@ export function runStolenRemovalTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} stolen removal in a pod: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('stolen removal in a pod');
 }

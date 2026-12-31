@@ -5,6 +5,7 @@
  */
 import { Cost } from '../cards/cards';
 import { LandClass, SearchMana, UNTAP } from './search-mana';
+import { collectChecks } from '../testing/checks';
 
 const ISLAND: LandClass = {
   kind: 'U',
@@ -43,9 +44,7 @@ const pay = (mana: SearchMana, cost: Cost) =>
   mana.spendMana(cost, false, false);
 
 export function runSearchManaTests(): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     // High Tide resolved with 2 Islands untapped: each makes {U}{U}
@@ -196,21 +195,5 @@ export function runSearchManaTests(): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} the mana of a search: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('the mana of a search');
 }

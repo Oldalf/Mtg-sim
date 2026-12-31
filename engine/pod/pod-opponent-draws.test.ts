@@ -3,23 +3,15 @@
  * card, Faerie Mastermind and Gleaming Splendor on an opponent's second card each turn, and Gleaming Splendor's
  * ability aimed at the opponent whose next card is its second. Run: npm run pod -- --test
  */
-import * as C from '../cards/cards';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const BLUE_FARM = 0;
 const DRAWER = 1;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** Blue Farm with Smothering Tithe, Faerie Mastermind and Gleaming Splendor (and three Tundras); no one has drawn
  *  this turn. */
@@ -54,9 +46,7 @@ const treasures = (game: Game<unknown>) =>
     .length;
 
 export function runOpponentDrawTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = tableWithDrawTriggers(allDecks);
@@ -105,21 +95,5 @@ export function runOpponentDrawTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} opponent draws in a pod: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('opponent draws in a pod');
 }

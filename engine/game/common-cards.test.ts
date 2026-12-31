@@ -19,6 +19,7 @@ import {
   THUNDERCLAP_DRAKE,
   activateThunderclapDrake,
 } from './spell-copies';
+import { collectChecks } from '../testing/checks';
 
 function newGame(allDecks: Record<string, Deck>, library: string[] = []) {
   const deck = allDecks.goldfish;
@@ -47,9 +48,7 @@ const untappedLands = (game: ReturnType<typeof newGame>): number =>
   game.landsOnBattlefield().filter((land) => !land.tapped).length;
 
 export function runCommonCardTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -263,21 +262,5 @@ export function runCommonCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} common card rules: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('common card rules');
 }

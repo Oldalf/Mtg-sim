@@ -7,6 +7,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { ArdynGame } from '../game';
 import { ARDYN, BLOODLETTER, VILIS, isDemon } from '../cards';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -39,14 +40,7 @@ function board(
 }
 
 export function runArdynTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   check(
     'a Demon by its type line (engine hasCreatureType)',
@@ -159,5 +153,5 @@ export function runArdynTests(): boolean {
       4,
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

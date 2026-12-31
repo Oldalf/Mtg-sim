@@ -4,9 +4,10 @@
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
+import { putOnBattlefield } from '../testing/test-games';
 import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
-import { Permanent } from '../game/game-types';
+import { collectChecks } from '../testing/checks';
 
 const ETALI = 'Etali, Primal Conqueror';
 /** Put on top of the library: the nonland card Etali's enter trigger exiles and casts for free. */
@@ -26,25 +27,13 @@ function newGame(allDecks: Record<string, Deck>) {
   return game;
 }
 
-function putOnBattlefield(
-  game: ReturnType<typeof newGame>,
-  cardName: string,
-): Permanent {
-  const permanent = new Permanent(C.get(cardName));
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
-
 const countOnBattlefield = (
   game: ReturnType<typeof newGame>,
   cardName: string,
 ) => game.battlefield.filter((permanent) => permanent.name === cardName).length;
 
 export function runCopiesOfEtaliTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -124,21 +113,5 @@ export function runCopiesOfEtaliTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} copies of Etali: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('copies of Etali');
 }
