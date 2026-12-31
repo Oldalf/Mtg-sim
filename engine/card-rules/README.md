@@ -13,7 +13,7 @@ The goal (Pontus, 2026-11-25): the engine knows what every card does, the deck o
 
 ## The hooks
 
-`CardRules` in `card-rules.ts` is the full list, with a comment on each. The notes here add which card needed it and who runs it.
+`CardRules` in `card-rule-types.ts` is the full list, with a comment on each. The notes here add which card needed it and who runs it.
 
 - `resolve` (an instant or sorcery resolves)
 - `onEnter`

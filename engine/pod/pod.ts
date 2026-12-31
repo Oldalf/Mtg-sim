@@ -1,5 +1,5 @@
 /**
- * Pod simulation: several decks play against each other (see POD_PLAN.md).
+ * Pod simulation: several decks play against each other (see engine/pod/PLAN.md).
  *
  * Each player keeps its own Game (its hand, battlefield, mana and AI). The pod owns the shared truth: who is alive,
  * each player's life, library and poison, and the turn order (see pod-table.ts). Before a player's turn the pod

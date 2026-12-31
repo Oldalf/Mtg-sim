@@ -15,7 +15,7 @@ Read the card's text in `data/cards.json`. Do not trust your memory of it.
 
 ## 2. Write the rule
 
-Pick the topic file that fits, and the hook in `CardRules` (`card-rules.ts`) for the moment the card acts. This is a whole rule, from `graveyard-returns.ts`:
+Pick the topic file that fits, and the hook in `CardRules` (`card-rule-types.ts`) for the moment the card acts. This is a whole rule, from `graveyard-returns.ts`:
 
 ```ts
 {
@@ -39,7 +39,7 @@ Pick the topic file that fits, and the hook in `CardRules` (`card-rules.ts`) for
 Add checks to the topic's `.test.ts` file:
 
 ```ts
-const game = newGoldfishGame(allDecks);
+const game = newGame(allDecks);
 const mastermind = putOnBattlefield(game, 'Faerie Mastermind');
 game.pool.U = 4;
 const handBefore = game.hand.length;

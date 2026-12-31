@@ -63,7 +63,7 @@ Every file starts with a comment that says what is in it.
   - The engine knows nothing of the web: no `http`, no HTML, no printing for the server.
   - Keep these working, without `console.log`, when changing them.
   - Runs: `simulate` (runner) and `simulatePod` (pod) with a `RunControl` (`onProgress`, `stopSignal`; the worker loop is `runJobsInWorkers` in `run/worker-pool.ts`), `createGoldfishRunFolder` / `createPodRunFolder` (`game-log/logged-runs.ts`, shared with `cli/log-session.ts`; `createReportRunFolder` there too, for a run that keeps only its report), `finishLoggedRun`, the power-save numbers (`run/power-save.ts`).
-  - Reports as data: `buildKillTurnReport`, `buildDiagReport`, `buildHandsReport` (`tools/report.ts`), `buildRankReport` and `writeCutVariants` (`tools/ranking.ts`), `buildPodReport` (`pod/pod-report.ts`), with the shapes of `app/api-types.ts`.
+  - Reports as data: `buildKillTurnReport`, `buildDiagReport`, `buildHandsReport` (`tools/report.ts`), `buildRankReport` and `writeCutVariants` (`tools/ranking.ts`), `buildPodReport` (`pod/pod-report.ts`), with the shapes of `shared/report-types.ts`.
   - Logs: `listRuns`, `readRunInfo`, `readIndex`, `readGame`, `clearSessionLogs` (`game-log/game-log-files.ts`), `describeGameResult` (`game-log/game-log-run.ts`), `readArchidektLog`.
   - Decks and cards: `DECKS`, `loadDecklist`, the card data, `cards/card-images.ts` (the image store).
   - The worker threads start from the bundle itself, so the server must stay in the `dist/sim.js` bundle (`npm run app` runs `dist/sim.js app`).
