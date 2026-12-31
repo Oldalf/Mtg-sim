@@ -550,7 +550,130 @@ Tall portrait 3:4. A quiet, dark swamp deep in an old forest, with twisted mossy
 Tall portrait 3:4. A frozen swamp in the northern lands with bare black trees, thin ice and falling snow, dim grey-blue sky. No people. Fill the whole image with scenery, including the bottom.
 ```
 
-## 9. Optional: the five spares
+## 9. Redo: these have a picture, but need a better one
+
+The new picture replaces the old one in `art`. For side characters (Methode, Lawine, Kanne, Edel, the Hero of the South), attach a
+screenshot from the anime and add "Draw them with exactly the same face, hair and outfit as in the attached picture."
+
+- [x] **entomb**
+
+```
+Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **an_offer_you_cant_refuse**
+
+```
+Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **mental_misstep**
+
+```
+Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **preordain**
+
+```
+Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **lotus_petal**
+
+```
+Tall portrait 3:4. A weathered stone statue of a young hero with a cloak and a sword, seen from the waist up, made entirely of the same grey mossy stone: hair, face and clothes, no colour on any part of it. A single glowing pale blue flower petal comes to rest in its open palm. Blue flowers in the foreground, soft moonlight, very simple and quiet. The whole head and the hand with the petal in the upper half of the picture, a wide band of empty night sky above the head. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **cabal_ritual**
+
+```
+Tall portrait 3:4. Three hooded demon cultists with curved horns, large and close, stand side by side on a high altar, seen from the waist up with raised hands. Red light from a huge blood-red moon behind them, and a column of black fire rises between them. Open ruined temple at night, crimson and black, no purple. Hoods, horns and hands in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **rain_of_filth**
+
+```
+Tall portrait 3:4. A large old stone well stands in a dead village square, close to the viewer, as thick, oily black rain pours down, runs over the stones and drips from the rim in long strands. A faint violet glow shines up from inside the well onto the falling drops. Muted grey-green colours, heavy low clouds, uneven hand-painted brushwork, few details in the background. No people. The well and its glow in the upper half of the picture. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **gemstone_caverns**
+
+```
+Tall portrait 3:4. Frieren's staff, a long red staff with a golden crescent head, stands upright, stuck in a crack in the rock in the middle of a deep cave. The round gem in its head has gone completely dark. Huge blue-violet crystals that swallow magic cover the walls around it and glow from inside. The shadow of a sleeping dragon far behind. No people. The whole head of the staff in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **polluted_delta**
+
+```
+Tall portrait 3:4. A wide river delta seen from high above, thick black water with glowing violet streaks spreading through every channel and staining the pale grey marsh around it. Dead white trees along the banks, violet mist. Blood-orange sunset reflected in the black water. No people. The blackest, most glowing channels in the upper half of the picture. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **command_tower**
+
+Attach: season 1, episode 18: the wide shot of the city, cut down to the tower and the hall.
+
+```
+Tall portrait 3:4. The tall white tower of Äußerst from the attached picture, seen from below and up close: slender and tapering, with long vertical ridges and a pointed top, rising behind a columned stone hall with a grey-blue dome. Keep the shape of the tower and the hall exactly as in the attached picture. Wide stone steps lead up towards them. Golden evening sun, large calm clouds. No people. The whole tower in the upper half of the picture with a wide band of empty sky above its top, the steps below. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **otawara_soaring_city**
+
+Attach: Season 1, episode 18: the wide shot of the whole city.
+
+```
+Tall portrait 3:4. The magic city of Äußerst exactly as in the attached picture, seen from high up in the air: a walled island city in a wide turquoise lake, small grey-roofed houses inside the pale stone walls, and on the hill a columned hall with domes and a tall, tapering white tower. A long stone bridge runs from the gate over the water towards us. Green hills on the far shore, bright morning light, a few thin clouds drifting past below us. No people. The white tower and the whole walled city in the upper half with some empty sky above, only the bridge and blue water below them. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **hullbreaker_horror**
+
+Attach: a clear screenshot of Sense, best from season 1, episodes 24-26, where her hair fights.
+
+```
+Tall portrait 3:4. Sense, the first-class mage from the attached picture, with exactly the same face, hair and clothes, stands calmly in a huge dark dungeon hall with her hands folded. Her extremely long light-brown hair has come alive and fills the whole picture like the arms of a giant kraken: many thick, smooth, curling strands of hair rise up around her, high above her head and out to both sides, sharp at the tips. The strands have snatched things out of the air and hold them up: a mage's wooden staff, an open spellbook, and a glowing ball of blue magic. Broken stone floor, deep teal shadows, cold blue light from the magic. Her face is quiet and polite, as if this is nothing special. No sea monster and no other people. Her face and the biggest strands of hair in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge, with her hair flowing over the floor.
+```
+
+- [ ] **flusterstorm**
+
+Attach: the serious version from Gemini (forehead to forehead, long blue dress and dark trousers).
+
+```
+Tall portrait 3:4. Redraw the attached picture with the same two girls, ages, bodies, clothes, pose, rain, scrolls and forest. Change only their faces, so it is a playful quarrel between best friends and not a real fight. The grey-haired girl looks away with closed eyes, puffed-out cheeks and a stubborn pout. The orange-haired girl leans her forehead against her with a cheeky, teasing grin, one eye closed, and sticks out the tip of her tongue. Light blush on both, relaxed eyebrows, no shouting. Orange hair in two short pigtails. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **baral_chief_of_compliance**
+
+Attach: a clear screenshot of Fern, best one where she smiles a little.
+
+```
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, exactly as in the attached picture, stands in an old dungeon treasure room, seen from the waist up, large in the foreground and turned slightly to the side. She holds her wooden staff and looks back over her shoulder with a small, warm, quiet smile. Behind her, smaller and a little out of focus, Frieren, a small elf with white pigtails and a white coat, kneels in front of an open chest, beaming with joy, her arms full of useless old magic junk: scrolls, bottles and strange little tools. Warm golden lantern light on both of them, dark stone walls around. No magic circles, no glowing symbols, no monsters. Both faces in the upper half of the picture, a wide band of empty dark wall above their heads. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **mana_confluence**
+
+Attach: the current picture, `art/mana_confluence.webp`.
+
+```
+Tall portrait 3:4. Keep this picture exactly as it is, with the same sky, meteors, lake, four people and colours, but move the horizon, the lake and the four people much higher up. The four people stand just above the middle of the picture, with their feet no lower than the middle. Below them there is only dark grass with small flowers, all the way to the bottom edge. The meteors fill the sky above them.
+```
+
+- [ ] **force_of_negation**
+
+Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensive magic.
+
+```
+Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, holds her staff out in front of her and blocks an attack with defensive magic: a wall of many small, see-through, pale blue hexagons, exactly like the defensive magic in the show. A swarm of sharp, dark red spears of blood magic comes flying from the right and shatters against the hexagons into small red drops and blue sparks. Her face is calm and focused. Dark forest at night, cold moonlight, blue against red. No fire and no beam from her staff. Her face, the staff and the hexagons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **tainted_pact**
+
+Attach: season 1, around episode 7: the demon child in the village, from Frieren's flashback.
+
+```
+Tall portrait 3:4. The demon child from the attached picture, with exactly the same face, hair, horns and clothes, stands alone and very still in the middle of a quiet village street at dusk and looks straight at us. She looks like an ordinary child with natural proportions, but her face is calm and completely empty, with no smile and no feeling in her eyes. Behind her, a few villagers stand at a distance in front of their houses and hesitate, unsure what to do. Cold blue evening light, one warm window, long soft shadows, uneasy silence. No monsters, no blood, no weapons. Her face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+## 10. Optional: the five spares
 
 - [x] **praetors_grasp**
 
@@ -590,127 +713,4 @@ Attach: Season 1, episodes 9-10: Aura's scales.
 
 ```
 Tall portrait 3:4. Close-up of the golden scales of the demon Aura, held up by her pale hand. One of the two glowing soul flames has just gone out and only a thin thread of smoke is left, while the other burns strong and bright. Dark night, almost everything in black shadow. The scales in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-## 10. Redo: these have a picture, but need a better one
-
-The new picture replaces the old one in `art`. For side characters (Methode, Lawine, Kanne, Edel, the Hero of the South), attach a
-screenshot from the anime and add "Draw them with exactly the same face, hair and outfit as in the attached picture."
-
-- [x] **entomb**
-
-```
-Tall portrait 3:4. Frieren kneels beside a closed stone coffin that rests on the grass, one hand on its lid among white and blue flowers, tears running down her face. Behind her stand her two old friends: Heiter, an elderly human priest with short grey hair, glasses and black robes, gently lays a hand on her head, and Eisen, a dwarf with a long beard and a horned helmet, bows his head. Old hillside graveyard, soft rain clouds opening, one warm beam of light on the three of them. Tender, sad mood. Faces and flowers in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [x] **an_offer_you_cant_refuse**
-
-```
-Tall portrait 3:4. Methode, a tall adult mage with long wavy dirty-blonde hair parted in the middle and a dark indigo jacket with black fur trim, hugs Frieren from behind and happily pats her on the head. Frieren, a small elf with white pigtails, ignores it completely: she holds up an old open grimoire with a picture of a cracked egg on its cover and reads it with sparkling eyes. Snowy pine forest, soft daylight, warm comic mood. Both faces and the book in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **flusterstorm**
-
-Attach: the serious version from Gemini (forehead to forehead, long blue dress and dark trousers).
-
-```
-Tall portrait 3:4. Redraw the attached picture with the same two girls, ages, bodies, clothes, pose, rain, scrolls and forest. Change only their faces, so it is a playful quarrel between best friends and not a real fight. The grey-haired girl looks away with closed eyes, puffed-out cheeks and a stubborn pout. The orange-haired girl leans her forehead against her with a cheeky, teasing grin, one eye closed, and sticks out the tip of her tongue. Light blush on both, relaxed eyebrows, no shouting. Orange hair in two short pigtails. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **mental_misstep**
-
-```
-Tall portrait 3:4. Edel, a young mage with a strawberry-blonde bob, hazel eyes and a white buttoned dress, holds one hand to her temple, teeth clenched, one eye shut, as her glowing hypnosis circle cracks and falls apart like glass. Opposite her, in profile, a woman with extremely long light-brown hair and a dark robe looks straight at her with a calm, blank face. Carefully drawn, natural anime faces of the same size, facing each other. Violet and blue shards, dark dungeon hall. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **preordain**
-
-```
-Tall portrait 3:4. Waist-up view of the Hero of the South, a dignified middle-aged swordsman with neatly combed hair and a large, long moustache with curled tips, clearly visible, the most striking thing about his face. Two sword hilts at his sides. He looks calmly up at a night sky where the stars connect into a glowing map of a road that ends in darkness. Hilltop, tall grass, warm campfire light on his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **lotus_petal**
-
-```
-Tall portrait 3:4. A weathered stone statue of a young hero with a cloak and a sword, seen from the waist up, made entirely of the same grey mossy stone: hair, face and clothes, no colour on any part of it. A single glowing pale blue flower petal comes to rest in its open palm. Blue flowers in the foreground, soft moonlight, very simple and quiet. The whole head and the hand with the petal in the upper half of the picture, a wide band of empty night sky above the head. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **cabal_ritual**
-
-```
-Tall portrait 3:4. Three hooded demon cultists with curved horns, large and close, stand side by side on a high altar, seen from the waist up with raised hands. Red light from a huge blood-red moon behind them, and a column of black fire rises between them. Open ruined temple at night, crimson and black, no purple. Hoods, horns and hands in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **rain_of_filth**
-
-```
-Tall portrait 3:4. A large old stone well stands in a dead village square, close to the viewer, as thick, oily black rain pours down, runs over the stones and drips from the rim in long strands. A faint violet glow shines up from inside the well onto the falling drops. Muted grey-green colours, heavy low clouds, uneven hand-painted brushwork, few details in the background. No people. The well and its glow in the upper half of the picture. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **gemstone_caverns**
-
-```
-Tall portrait 3:4. Frieren's staff, a long red staff with a golden crescent head, stands upright, stuck in a crack in the rock in the middle of a deep cave. The round gem in its head has gone completely dark. Huge blue-violet crystals that swallow magic cover the walls around it and glow from inside. The shadow of a sleeping dragon far behind. No people. The whole head of the staff in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **polluted_delta**
-
-```
-Tall portrait 3:4. A wide river delta seen from high above, thick black water with glowing violet streaks spreading through every channel and staining the pale grey marsh around it. Dead white trees along the banks, violet mist. Blood-orange sunset reflected in the black water. No people. The blackest, most glowing channels in the upper half of the picture. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **command_tower**
-
-Attach: season 1, episode 18: the wide shot of the city, cut down to the tower and the hall.
-
-```
-Tall portrait 3:4. The tall white tower of Äußerst from the attached picture, seen from below and up close: slender and tapering, with long vertical ridges and a pointed top, rising behind a columned stone hall with a grey-blue dome. Keep the shape of the tower and the hall exactly as in the attached picture. Wide stone steps lead up towards them. Golden evening sun, large calm clouds. No people. The whole tower in the upper half of the picture with a wide band of empty sky above its top, the steps below. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **otawara_soaring_city**
-
-Attach: Season 1, episode 18: the wide shot of the whole city.
-
-```
-Tall portrait 3:4. The magic city of Äußerst exactly as in the attached picture, seen from high up in the air: a walled island city in a wide turquoise lake, small grey-roofed houses inside the pale stone walls, and on the hill a columned hall with domes and a tall, tapering white tower. A long stone bridge runs from the gate over the water towards us. Green hills on the far shore, bright morning light, a few thin clouds drifting past below us. No people. The white tower and the whole walled city in the upper half with some empty sky above, only the bridge and blue water below them. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **baral_chief_of_compliance**
-
-Attach: a clear screenshot of Fern.
-
-```
-Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, stands straight and looks at us with a stern, slightly disapproving face, her staff held upright beside her. Behind her, a long row of small glowing white magic circles hangs ready in the air. Old stone hall of the mages' association, cold morning light through tall windows. Her face and the magic circles in the upper half of the picture, a wide band of empty space above the head. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **hullbreaker_horror**
-
-Attach: both screenshots, the one where the kraken holds Frieren and the one with the small boat on the lake.
-
-```
-Tall portrait 3:4. A gigantic kraken rises out of a wide blue lake, and one of its long, thick, dark red tentacles has caught Frieren by her boots and lifts her high into the air. She hangs upside down with her arms and her two long white pigtails dangling, fully dressed in her white coat with gold trim, striped shirt and dark leggings, and looks completely calm and a little bored. Draw her exactly as in the first attached picture. Far below her floats the tiny wooden boat from the second attached picture, with Fern, a purple-haired young mage in a black coat, Stark, a red-haired young warrior in a red coat, and the ferryman, all staring up in shock. The kraken's huge dark head and glowing eyes loom behind her, so she looks very small. Pink and lilac evening sky, water drops in the air, deep blue water, slightly comic mood. Frieren and the kraken's eyes in the upper half of the picture, the boat just above the middle, some empty sky above. Full scene painted all the way to the bottom edge, only blue water and tentacles at the bottom.
-```
-
-- [ ] **mana_confluence**
-
-Attach: the current picture, `art/mana_confluence.webp`.
-
-```
-Tall portrait 3:4. Keep this picture exactly as it is, with the same sky, meteors, lake, four people and colours, but move the horizon, the lake and the four people much higher up. The four people stand just above the middle of the picture, with their feet no lower than the middle. Below them there is only dark grass with small flowers, all the way to the bottom edge. The meteors fill the sky above them.
-```
-
-- [ ] **force_of_negation**
-
-Attach: season 1, episodes 8-9: Fern blocking Lügner's blood magic with defensive magic.
-
-```
-Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, holds her staff out in front of her and blocks an attack with defensive magic: a wall of many small, see-through, pale blue hexagons, exactly like the defensive magic in the show. A swarm of sharp, dark red spears of blood magic comes flying from the right and shatters against the hexagons into small red drops and blue sparks. Her face is calm and focused. Dark forest at night, cold moonlight, blue against red. No fire and no beam from her staff. Her face, the staff and the hexagons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
-- [ ] **tainted_pact**
-
-Attach: season 1, around episode 7: the demon child in the village, from Frieren's flashback.
-
-```
-Tall portrait 3:4. The demon child from the attached picture, with exactly the same face, hair, horns and clothes, stands alone and very still in the middle of a quiet village street at dusk and looks straight at us. She looks like an ordinary child with natural proportions, but her face is calm and completely empty, with no smile and no feeling in her eyes. Behind her, a few villagers stand at a distance in front of their houses and hesitate, unsure what to do. Cold blue evening light, one warm window, long soft shadows, uneasy silence. No monsters, no blood, no weapons. Her face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
