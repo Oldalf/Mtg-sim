@@ -14,7 +14,6 @@ import { returnSpentOracleCandidates } from '../oracle-again';
 import { stubTable } from '../../../../engine/pod/stub-table';
 import * as fs from 'fs';
 import * as path from 'path';
-import { printEachCheck } from '../../../../engine/testing/checks';
 
 function board(
   hand: string[],
@@ -40,7 +39,14 @@ function board(
 }
 
 export function runGaleOracleAlgorithmTests(): boolean {
-  const { check, haveAllPassed } = printEachCheck();
+  let allPassed = true;
+  const check = (label: string, got: unknown, expect: unknown) => {
+    const good = JSON.stringify(got) === JSON.stringify(expect);
+    console.log(
+      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
+    );
+    if (!good) allPassed = false;
+  };
 
   {
     const game = board([], ['Dark Ritual', 'Demonic Consultation', 'Ponder']);
@@ -576,5 +582,5 @@ export function runGaleOracleAlgorithmTests(): boolean {
       [0, 0],
     );
   }
-  return haveAllPassed();
+  return allPassed;
 }

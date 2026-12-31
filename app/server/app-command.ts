@@ -65,7 +65,7 @@ export async function runAppCommand(argv: string[]): Promise<void> {
       runsPassed;
     process.exit(testsPassed ? 0 : 1);
   }
-  // every run of this session stays on disk until the app starts again (PLAN.md decision 6)
+  // every run of this session stays on disk until the app starts again
   clearSessionLogs();
   await startServer(options.port);
   const url = `http://127.0.0.1:${options.port}/`;

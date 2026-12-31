@@ -1,5 +1,5 @@
 /**
- * The run calls of the API: start a run, follow it, stop it. One run at a time (decision 4); the
+ * The run calls of the API: start a run, follow it, stop it. One run at a time; the
  * last run is kept so the page can read its report. Every run is logged to session-logs/, as on the command line.
  */
 import * as path from 'path';
