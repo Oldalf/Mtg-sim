@@ -67,8 +67,17 @@
   "Emergence Zone": {
     "flavorText": "No mage could break the barrier. Then it was in Frieren's way."
   },
+  "Toxic Deluge": {
+    "flavorText": "The whole village fell asleep. Nobody noticed it was a curse."
+  },
+  "Snuff Out": {
+    "flavorText": "The scales only ask whose soul is heavier."
+  },
+  "Grim Monolith": {
+    "flavorText": "The Goddess left her words in stone, for anyone patient enough to read them."
+  },
   "Tainted Pact": {
-    "flavorText": "It cried for its mother. Demons have no mothers, only a word that makes humans stop."
+    "flavorText": "\"Mom, again?\"\n\"It stops you from killing us. A wonderful, magical word...\""
   },
   "City of Traitors": {
     "flavorText": "They came to talk of peace. Demons only learned words to lie."
