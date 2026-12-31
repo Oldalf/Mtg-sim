@@ -14,7 +14,7 @@ What a survey of the code found on 2026-12-31, before new developers joined. Abo
 | A new engine test had to be added in three places in `cli/pod-command.ts` | One list, `ENGINE_TESTS` in `engine/testing/all-engine-tests.ts` |
 | The engine imported its report types from `app/` | They are in `shared/`; `app/api-types.ts` passes them on |
 | `buildArena` was one function of 330 lines | Six functions by topic |
-| `runPodCommand`, `fightOpponent`, `runDeckCommand` and `answerWin` were 138 to 181 lines | Split into named steps |
+| `runPodCommand`, `runDeckCommand` and `answerWin` were 138 to 181 lines; `fightOpponent` was 158 | Split into named steps. `fightOpponent` is still 114 (row 2) |
 | The 600 lines that describe the card hooks were inside `card-rules.ts` | `card-rule-types.ts` |
 
 ## Left, and worth doing
@@ -22,7 +22,7 @@ What a survey of the code found on 2026-12-31, before new developers joined. Abo
 | # | Smell | Where | What to do | Risk |
 |---|---|---|---|---|
 | 1 | A class with about 700 members in 4,867 lines | `engine/game/game-core.ts` | See below | High: every deck uses it |
-| 2 | 26 functions of 81 to 121 lines | Most in `candidates.ts` of Meren, Sam & Frodo, Aesi, Codie; `kill-moves.ts` of Gale; `pod-attacks.ts`, `pod-blocking.ts`, `analyze.ts`, `args.ts` | Split into named steps, one file at a time. `cardCalls` in `pod-arena.ts` is a flat list and can stay | Low where a deck has a baseline |
+| 2 | 26 functions of 81 to 121 lines | Most in `candidates.ts` of Meren, Sam & Frodo, Aesi, Codie; `kill-moves.ts` of Gale; `pod-combat.ts`, `pod-attacks.ts`, `pod-blocking.ts`, `analyze.ts`, `args.ts` | Split into named steps, one file at a time. `cardCalls` in `pod-arena.ts` is a flat list and can stay | Low where a deck has a baseline |
 | 3 | A search of 1,403 lines in one file | `decks/sisay/loops.ts` | Split by step: finding rounds, searching, playing the loop | Medium |
 | 4 | Six archived decks, about 7,000 lines, that no command runs. They are type-checked, so an engine change must still fix them | `decks/cedh-gale/` | The owner decides: delete them (git keeps them) or keep. `floodcaller-mill` builds on `oracle-algorithm`, so those two go together | Low |
 | 5 | Twelve decks have no regress baseline, so `verify` does not notice when their results move | `regress_baseline/` | A second fixed-seed pod run in `verify` with those decks | Low |
