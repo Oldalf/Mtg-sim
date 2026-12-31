@@ -24,7 +24,7 @@ import type {
   AnalyzedTurn,
   AnalyzeReport,
   KillCheckResult,
-} from '../../app/api-types';
+} from '../../shared/report-types';
 import * as C from '../cards/cards';
 import { Config, describeKillStep } from '../game/game-types';
 import { Game } from '../game/game';

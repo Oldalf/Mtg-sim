@@ -4,7 +4,7 @@
  * runs as the worker; sim.ts sends it the job.
  */
 import { Worker } from 'worker_threads';
-import type { AnalyzeReport } from '../../app/api-types';
+import type { AnalyzeReport } from '../../shared/report-types';
 import type { Deck } from './runner';
 import { analyzeRealLog } from '../tools/analyze';
 import type { RunControl } from './worker-pool';

@@ -15,7 +15,7 @@ import * as C from '../cards/cards';
 import { run as analyze } from './analyze';
 import { Deck, simulate } from '../run/runner';
 import type { RunControl } from '../run/worker-pool';
-import type { RegressReport } from '../../app/api-types';
+import type { RegressReport } from '../../shared/report-types';
 
 const SEEDS = 600;
 const AI_RUNS = 20;

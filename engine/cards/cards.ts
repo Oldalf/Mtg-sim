@@ -19,7 +19,7 @@ import {
 } from './card-facts';
 import { readLandFromText } from './land-text';
 import type { TokenFace } from '../../shared/game-log-types';
-import type { CardPrintRef } from '../../app/api-types';
+import type { CardPrintRef } from '../../shared/card-types';
 
 /** Repo root: dist/sim.js lives one folder below it. */
 export const ROOT = path.resolve(__dirname, '..');

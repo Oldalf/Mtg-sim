@@ -10,7 +10,7 @@ import type {
   PodCardCounts,
   PodRankReport,
   PodRankRow,
-} from '../../app/api-types';
+} from '../../shared/report-types';
 
 /** Games with and without a card seen by turn 4, and the first deck's wins in each. */
 export type CardCounts = PodCardCounts;

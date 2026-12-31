@@ -7,6 +7,8 @@ Types and small functions that run both in Node and in the browser. No Node modu
 | `game-log-types.ts` | A game's log: events and card moves |
 | `game-log-board.ts` | Rebuilds the table at any point of a log |
 | `game-log-lines.ts` | Reads log lines: who plays, in which seat |
+| `report-types.ts` | The reports a run ends with |
+| `card-types.ts` | Card prints, and what a card data update found |
 | `run-types.ts` | A run, its settings and its results |
 | `pod-types.ts` | What goes into and comes out of a pod game |
 

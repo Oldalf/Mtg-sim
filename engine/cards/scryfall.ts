@@ -18,7 +18,7 @@ import { pipeline } from 'stream/promises';
 import type { ReadableStream as WebReadableStream } from 'stream/web';
 import * as zlib from 'zlib';
 import * as C from './cards';
-import type { CardDataResult } from '../../app/api-types';
+import type { CardDataResult } from '../../shared/card-types';
 
 const BULK_FOLDER = path.join(C.ROOT, 'data', 'scryfall');
 const CARDS_FILE = path.join(BULK_FOLDER, 'oracle-cards.jsonl.gz');
