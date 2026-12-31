@@ -43,7 +43,7 @@ Leave `game-core.ts` for when you need it. It is long, and best used by searchin
 
 1. Make a branch from `main`.
 2. Change the code. While editing, run `npm run verify -- --quick`.
-3. Run `npm run format`, then `npm run verify`. It must end with VERIFY OK.
+3. Run `npm run format`, then `npm run verify`. It must end with VERIFY OK. GitHub repeats the tests on the pull request, but not the checks that results stay the same: those take minutes, so only you run them.
 4. Open a pull request. Say what changed and why, and which decks' results moved.
 
 Small steps are easier to review: one topic per pull request, and never a refactor and a rule change together.

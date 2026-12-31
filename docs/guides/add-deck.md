@@ -71,7 +71,7 @@ A deck is registered in one place: `decks/index.ts` imports its `deck` object an
 
 `npm run verify` asks the simulator for the deck names (`node dist/sim.js --list-decks`), so nothing to add there. Two things stay by hand:
 
-1. `scripts/verify.mjs`: `POD_DECKS` only if Pontus wants the deck in the fixed-seed pod run (that changes `regress_baseline/pod.txt`: re-record it on purpose, and say so in the commit).
+1. `scripts/verify.mjs`: a deck without a regress baseline must be in one of the `POD_RUNS`, or nothing notices when its results move. Changing a pod's decks changes its saved report: add a new pod, or re-record on purpose and say so in the commit.
 2. `decks/README.md`: one line under "The decks" (commander, colours, archetype, bracket, how it wins, `npm run sim -- <name>`).
 
 The app reads `DECKS`: check that the deck shows on the Decks page.
