@@ -22,12 +22,6 @@ Tall portrait 3:4. Frieren floats in the night sky, seen from slightly below, ho
 
 - [x] **haunted_one** (done)
 
-- [x] **demonic_consultation**
-
-```
-Tall portrait 3:4. Aura, a demon sorceress with braided pink-purple hair, two curved horns and full dark ceremonial robes, holds up golden scales with two glowing soul flames, one side sinking. Empty suits of armour stand in the shadows behind her. Violet and gold light. Main subject in the upper middle, some empty space above.
-```
-
 - [x] **griselbrand**
 
 ```
@@ -76,12 +70,6 @@ Tall portrait 3:4. Frieren sits cross-legged on a tall pile of books in a sunlit
 
 ```
 Tall portrait 3:4. A huge, graceful, translucent fish made of blue magic light glides through a dark underwater ruin, trailing glowing ribbons. Sunken pillars, beams of light from the surface, deep teal water.
-```
-
-- [x] **brain_freeze**
-
-```
-Tall portrait 3:4. Lawine, a young human mage, not Frieren, with small round human ears, waist-length grey hair worn loose, a ruffled blue dress and a blue capelet, sweeps out her hand and seals a hooded rival mage in a towering crystal of ice, glowing runes frozen in the air around his head. Snowy forest, pale blue light. Main subject in the upper middle, some empty space above.
 ```
 
 - [x] **mnemonic_betrayal**
@@ -298,12 +286,6 @@ Tall portrait 3:4. A fallen headless suit of armour rises slowly to its knees as
 
 ```
 Tall portrait 3:4. Frieren walks slowly down a ruined street at night, her eyes cold and merciless in the shadow of her hair, while horned demons on both sides crumble into streams of black dust and red light that swirl around her staff. Stormy red sky. Main subject in the upper middle, some empty space above.
-```
-
-- [x] **borne_upon_a_wind**
-
-```
-Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, flies fast above the clouds with her staff in her hand. Bright blue sky, wind trails, feeling of freedom. Main subject in the upper middle, some empty space above.
 ```
 
 ## 6. Mana
@@ -681,7 +663,7 @@ nothing else". Show Claude the screenshot too, to compare it with the new card.
 Tall portrait 3:4. Redraw the first attached picture with the same pose, night sky, constellations, campfire light and composition. The man is the Hero of the South from the second attached picture: give him exactly the same moustache as there, with the same shape, length, thickness and colour, and also the same face, hair and clothes. The moustache is clearly visible and the most striking thing about his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **snuff_out**
+- [x] **snuff_out**
 
 Attach: the current picture, `art/snuff_out.webp`.
 
@@ -689,15 +671,54 @@ Attach: the current picture, `art/snuff_out.webp`.
 Tall portrait 3:4. Redraw the attached picture in the same style, with the same golden scales, night sky and dark armour in the background, but without the woman's face and body: only her pale hand and black sleeve reach in from the left edge and hold up the scales. Make the scales smaller, so that the hand, the beam, both bowls and the flame all fit between one fifth and one half of the picture's height, measured from the top. The left bowl is empty with a thin thread of smoke, the right bowl holds a bright violet soul flame. Only dark night sky above, only dark shadows below. Full scene painted all the way to the bottom edge.
 ```
 
+- [ ] **demonic_consultation**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/demonic_consultation.webp`.
+2. A clear screenshot of Aura where her whole outfit shows (season 1, episodes 9-10).
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, golden scales, soul flames, suits of armour, light and composition. The woman is Aura from the second attached picture: give her exactly the same face, hair, horns and clothes as there. Change nothing else. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **borne_upon_a_wind**
+
+Attach: the current picture, `art/borne_upon_a_wind.webp`.
+
+```
+Tall portrait 3:4. Redraw the attached picture exactly as it is, with the same girl, face, hair, clothes, pose, sky and clouds. Change only one thing: the red wraps on her staff are now purple. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **praetors_grasp**
+
+First compare with a screenshot of Lügner (season 1, episodes 8-9). Here he has long hair and a blue coat, on Vampiric Tutor and City of
+Traitors shorter hair and a black coat. If this card is the right one, keep it and tick this: then the other two are the ones to redo.
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/praetors_grasp.webp`.
+2. The screenshot of Lügner.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, blood magic, spellbook, ruined hall, moonlight and composition. The man is Lügner from the second attached picture: give him exactly the same face, horns, hair length, hair colour and clothes as there. Change nothing else. Full scene painted all the way to the bottom edge.
+```
+
+- [ ] **brain_freeze**
+
+First compare with a screenshot of Lawine (season 1, episodes 18-20). Here she has a short, frilly dress, on Flusterstorm a long, plain
+one. If this card is the right one, keep it and tick this: then Flusterstorm is the one to redo.
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/Brain_Freeze.webp`.
+2. The screenshot of Lawine, with her whole outfit.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, ice, frozen mage, runes, snowy forest and composition. The girl is Lawine from the second attached picture: give her exactly the same face, hair and clothes as there. Change nothing else. Full scene painted all the way to the bottom edge.
+```
+
 ## 10. Optional: the five spares
-
-- [x] **praetors_grasp**
-
-Attach: Season 1, episodes 8-9: Lügner fighting with blood magic.
-
-```
-Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two horns and a dark gold-trimmed overcoat, reaches one hand towards us, and long ribbons of dark red blood magic shoot out from it and close around a glowing spellbook. Night, ruined hall, cold moonlight. His face and hand in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
 
 - [x] **grim_monolith**
 

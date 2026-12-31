@@ -73,7 +73,7 @@ const SIDE_ICON_SHAPE =
   'M3 7.45 Q5.2 4.2 7.7 4.2 A3.25 3.25 0 0 1 7.7 10.7 Q5.2 10.7 3 7.45 Z';
 /** How far the type bar moves down on a card without a text box: to where the box would end */
 const TYPE_BAR_SHIFT_MM = 26.6;
-const OUTLINE_COLOR = 'rgb(12 11 16 / 0.45)';
+const OUTLINE_COLOR = 'rgb(12 11 16 / 0.75)';
 
 /** Shows which side this is, as on real cards: one black triangle on the front, two white ones on the back. */
 function drawSideIcon(sideNumber: number | null, bar: string, edge: string) {
@@ -108,7 +108,7 @@ function drawFrame(side: CardSide, cardIndex: number) {
   /** A coloured shape with light from above and an outline */
   const drawShiny = (shape: string, paint: string, outline: string) =>
     `<path d="${shape}" fill="${paint}"/>
-    <path d="${shape}" fill="${shine}" stroke="${outline}" stroke-width="0.2" stroke-linejoin="round"/>`;
+    <path d="${shape}" fill="${shine}" stroke="${outline}" stroke-width="0.3" stroke-linejoin="round"/>`;
   const crown = isLegendary
     ? drawShiny(CROWN_SHAPE, `url(#crown-${cardIndex})`, OUTLINE_COLOR)
     : '';
@@ -229,7 +229,9 @@ body { background: #fff; -webkit-print-color-adjust: exact; }
 .type { left: 5.4mm; right: 5.4mm; top: 51mm; height: 5.6mm; font-size: 3.05mm; display: flex; align-items: center; }
 .without-text .type { top: ${51 + TYPE_BAR_SHIFT_MM}mm; }
 .without-text .shade { background: linear-gradient(transparent 80%, rgb(0 0 0 / 0.5)); }
-.one-line { flex: 1; min-width: 0; overflow: hidden; line-height: 1.5; }
+.one-line { flex: 1; min-width: 0; overflow-x: clip; }
+/* Trimmed to the height of the capitals, so centring puts the letters themselves in the middle of the bar */
+.one-line, .power { text-box: trim-both cap alphabetic; }
 .cost { display: flex; gap: 0.3mm; }
 .cost .symbol { width: 3.3mm; height: 3.3mm; border-radius: 50%; box-shadow: -0.15mm 0.25mm 0 #000; }
 .subtitle { left: 10mm; right: 10mm; top: 10.85mm; height: 2.8mm; line-height: 2.8mm; font: italic 2.15mm/2.8mm 'Card rules'; text-align: center; }
@@ -242,7 +244,7 @@ body { background: #fff; -webkit-print-color-adjust: exact; }
 .reminder { font-size: 0.82em; }
 .text .rule + .flavor { margin-top: 0.8em; }
 .text .symbol { height: 0.82em; width: 0.82em; margin: 0 0.05em; vertical-align: -0.08em; }
-.power { left: 50mm; width: 8.8mm; top: 80.2mm; height: 4.8mm; line-height: 4.7mm; font-size: 3.4mm; text-align: center; }
+.power { left: 50mm; width: 8.8mm; top: 82.6mm; transform: translateY(-50%); font-size: 3.4mm; text-align: center; }
 .note { left: 5mm; top: 84mm; font: 1.5mm 'Card rules'; opacity: 0.75; }
 .two-sided .note { left: 34mm; }
 .other-side { left: 4.7mm; top: 83.7mm; padding: 0 1mm; border: 0.25mm solid; border-radius: 0.6mm; background: #0c0b10; font: 1.9mm/2.5mm 'Card title'; white-space: nowrap; }
