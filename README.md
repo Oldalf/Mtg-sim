@@ -9,8 +9,8 @@ Written in TypeScript and run with Node.js (it was ported from Python in Novembe
 Install [Node.js](https://nodejs.org) 26 (the version is in `.nvmrc`, so `fnm use` / `nvm use` picks it; the app's page needs at least 22.22.3), then once in this folder:
 
 ```
-npm install
-npm install --prefix app/web                         # the app's page (Angular)
+npm ci
+npm ci --prefix app/web                              # the app's page (Angular)
 ```
 
 ## Commands

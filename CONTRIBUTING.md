@@ -7,8 +7,8 @@ For people. Your coding agent reads [AGENTS.md](AGENTS.md), which has the coding
 You need Git and Node.js 26 (the version is in `.nvmrc`).
 
 ```
-npm install
-npm install --prefix app/web
+npm ci
+npm ci --prefix app/web
 npm run sim -- helga -n 200 --no-log     # plays 200 games and prints a table
 npm run app                              # the web app
 ```
