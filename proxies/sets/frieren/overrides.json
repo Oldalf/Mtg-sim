@@ -174,7 +174,7 @@
     "flavorText": "Nothing has grown here since the demons passed through."
   },
   "Arcane Signet": {
-    "flavorText": "Proof of a mage's rank. Frieren keeps forgetting hers."
+    "flavorText": "Proof of a mage's rank. Hers is so old that nobody recognizes it."
   },
   "Dimir Signet": {
     "flavorText": "It opens only for those who already know what it hides."
@@ -214,5 +214,23 @@
   },
   "Valley Floodcaller": {
     "name": "Kanne, Third-Class Mage"
+  },
+  "Misty Rainforest": {
+    "flavorText": "These trees were saplings the last time she passed."
+  },
+  "Scalding Tarn": {
+    "flavorText": "Stark offered to test the water. He regretted it."
+  },
+  "Verdant Catacombs": {
+    "flavorText": "Give it a few centuries, and even the dead get a garden."
+  },
+  "Energy Tap": {
+    "flavorText": "It had slept for an age. It never noticed what was missing."
+  },
+  "Misdirection": {
+    "flavorText": "A perfect hit. Land watched it from a comfortable distance."
+  },
+  "Talisman of Dominance": {
+    "flavorText": "All power has a price. This one collects at once."
   }
 }
