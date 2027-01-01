@@ -8,7 +8,6 @@
  *   npm run verify -- --quick      for the edit-test loop: regress on seeds 1-100 only and no pod run; run the
  *                                  plain verify before a commit
  *   npm run verify -- --jobs N     how many checks run at once (default 4, 2 with --eco, 1 with --super-eco)
- *   npm run verify -- --tests      no regress checks and no pod runs: what GitHub runs on a pull request
  *   npm run verify -- --record-pod save the pod reports as the new baselines (after a change that is meant to alter them)
  *
  * The checks: the type-check, the formatting, and for every deck `--regress check` (must print IDENTICAL) and
@@ -87,7 +86,6 @@ const CHECKS_AT_ONCE = { '--super-eco': 1, '--eco': 2 };
 const isRecordingPod = options.includes('--record-pod');
 const isFullRun = options.includes('--full');
 const isQuickRun = options.includes('--quick') && !isFullRun;
-const isTestsOnlyRun = options.includes('--tests');
 const verifyStartTime = Date.now();
 /** How many checks run at once: --jobs N, else 4 (2 with --eco, 1 with --super-eco), never more than the cores. */
 const jobsOption = options.indexOf('--jobs');
@@ -383,10 +381,9 @@ const {
 
 const changedFiles = filesChangedSinceMain();
 const neededSimulations = chooseSimulationChecks(changedFiles);
-const { decksToTest, needsPodTests, needsAppTests } = neededSimulations;
-const decksToRegress = isTestsOnlyRun ? [] : neededSimulations.decksToRegress;
-const podRuns =
-  isTestsOnlyRun || isQuickRun ? [] : neededSimulations.podRunsNeeded;
+const { decksToRegress, decksToTest, needsPodTests, needsAppTests } =
+  neededSimulations;
+const podRuns = isQuickRun ? [] : neededSimulations.podRunsNeeded;
 const runsPageChecks = needsPageChecks(changedFiles);
 const skipped = [
   ...DECKS_WITH_BASELINE.filter(
@@ -410,10 +407,6 @@ if (isQuickRun)
   console.log(
     `Quick: regress on seeds 1-${QUICK_REGRESS_SEEDS} only` +
       ', no pod runs. Run the plain verify before a commit.\n',
-  );
-if (isTestsOnlyRun)
-  console.log(
-    'Tests only: no regress checks and no pod runs, so changed results go unnoticed.\n',
   );
 
 /** One check that is a single command: its label, the command, and what makes it good. */
@@ -498,7 +491,7 @@ saveTimes(await runChecks(checks, checksAtOnce));
 const totalSeconds = Math.round((Date.now() - verifyStartTime) / 1000);
 console.log(
   failedChecks === 0
-    ? `\nVERIFY OK (${isQuickRun ? 'quick, ' : ''}${isTestsOnlyRun ? 'tests only, ' : ''}${totalSeconds}s)`
+    ? `\nVERIFY OK (${isQuickRun ? 'quick, ' : ''}${totalSeconds}s)`
     : `\nVERIFY BAD (${failedChecks} failed, ${totalSeconds}s)`,
 );
 process.exit(failedChecks === 0 ? 0 : 1);

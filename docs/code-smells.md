@@ -18,7 +18,6 @@ What a survey of the code found on 2026-12-31, before new developers joined. Abo
 | The 600 lines that describe the card hooks were inside `card-rules.ts` | `card-rule-types.ts` |
 | `decks/sisay/loops.ts` was 1,403 lines | `decks/sisay/loops/`, a file per step |
 | Twelve decks have no regress baseline, so `verify` did not notice when their results moved | Three more fixed-seed pod runs in `verify` |
-| Nothing checked a pull request by itself | `.github/workflows/check.yml`: types, formatting, tests and the page. Regress stays local: it takes minutes |
 | Comments that pointed to finished tasks ("PLAN.md task 4", "U1b step 5a") | Removed, the reason kept |
 | Engine tests imported whole decks | They are in `decks/pod-tests/`; the engine imports no deck |
 
@@ -29,6 +28,7 @@ What a survey of the code found on 2026-12-31, before new developers joined. Abo
 | 1 | A class with about 700 members in 4,867 lines | `engine/game/game-core.ts` | Nothing now, see below | High: every deck uses it |
 | 2 | Six archived decks, about 7,000 lines | `decks/cedh-gale/` | Leave them alone: no command runs them, and the type-check skips them. They will probably be deleted soon, with their lines in `tsconfig.json` (git keeps them) | None |
 | 3 | Test functions of hundreds of lines | Most `*.test.ts` | Split by topic when you work in one | None |
+| 4 | Nothing checks a pull request by itself | No CI | Later: a GitHub Action with the type-check, the formatting and the tests. There are no Actions minutes or runners now (2027-01-01) | Low |
 
 ### `game-core.ts`
 

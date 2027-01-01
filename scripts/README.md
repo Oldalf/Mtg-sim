@@ -15,7 +15,6 @@ It ends with VERIFY OK or VERIFY BAD. It runs the type-check, the formatting, ea
 | `--quick` | While editing: fewer seeds, no pod runs |
 | (none) | Before a commit: only the checks your changed files can affect |
 | `--full` | Everything. Needed when the work is already committed on `main` |
-| `--tests` | No regress checks and no pod runs. GitHub runs this, with `--full`, on a pull request (`.github/workflows/check.yml`) |
 | `--eco`, `--super-eco` | Slower, and keeps the machine usable |
 
 DIFFERENT in a regress check means results changed. After a refactor that is a bug in the refactor. After a rule change, check that only the decks playing the card differ, then ask before `--regress record`.
