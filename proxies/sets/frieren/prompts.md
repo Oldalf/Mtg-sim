@@ -22,12 +22,6 @@ Tall portrait 3:4. Frieren floats in the night sky, seen from slightly below, ho
 
 - [x] **haunted_one** (done)
 
-- [x] **demonic_consultation**
-
-```
-Tall portrait 3:4. Aura, a demon sorceress with braided pink-purple hair, two curved horns and full dark ceremonial robes, holds up golden scales with two glowing soul flames, one side sinking. Empty suits of armour stand in the shadows behind her. Violet and gold light. Main subject in the upper middle, some empty space above.
-```
-
 - [x] **griselbrand**
 
 ```
@@ -102,12 +96,6 @@ Tall portrait 3:4. Richter, a mage with short neat dark brown hair and a maroon 
 Tall portrait 3:4. Three armoured horned demons step out of thick white fog between snowy pine trees and draw heavy black bows, arrowheads burning with orange fire. Seen from slightly below, embers in the cold air. Main subject in the upper middle, some empty space above.
 ```
 
-- [x] **valley_floodcaller**
-
-```
-Tall portrait 3:4. Kanne, a small cheerful young mage with short orange hair in pigtails, a white and green outfit and a tall staff with three crystal prongs, raises her staff in pouring rain. A great wave curls up from the river behind her in the shape of a magic circle. Green valley, sparkling water. Main subject in the upper middle, some empty space above.
-```
-
 ## 3. Tutors
 
 - [x] **demonic_tutor**
@@ -120,12 +108,6 @@ Tall portrait 3:4. Qual, a huge ancient demon with a blocky jaw, narrow eyes, pa
 
 ```
 Tall portrait 3:4. Flamme, a great human mage with long orange hair in a heavy braid and a flowing white dress, sits wounded but unbeaten on a broken wall and looks sternly down at a young elf girl with white twin tails, who listens in silence. Burnt elf village at night, black dust of slain demons drifting away, red embers. Main subject in the upper middle, some empty space above.
-```
-
-- [x] **vampiric_tutor**
-
-```
-Tall portrait 3:4. Lügner, a demon noble with shoulder-length ash-blonde hair, two kinked horns, a frilled white cravat and a dark gold-trimmed overcoat, reads a crimson book beside a tall window while ribbons of dark red blood magic curl around his raised hand. Full red moon outside, candlelight, deep red and black. Main subject in the upper middle, some empty space above.
 ```
 
 - [x] **imperial_seal**
@@ -298,12 +280,6 @@ Tall portrait 3:4. A fallen headless suit of armour rises slowly to its knees as
 
 ```
 Tall portrait 3:4. Frieren walks slowly down a ruined street at night, her eyes cold and merciless in the shadow of her hair, while horned demons on both sides crumble into streams of black dust and red light that swirl around her staff. Stormy red sky. Main subject in the upper middle, some empty space above.
-```
-
-- [x] **borne_upon_a_wind**
-
-```
-Tall portrait 3:4. Fern, a calm young mage with long straight purple hair and a long black coat over a modest white dress, flies fast above the clouds with her staff in her hand. Bright blue sky, wind trails, feeling of freedom. Main subject in the upper middle, some empty space above.
 ```
 
 ## 6. Mana
@@ -484,14 +460,6 @@ Attach: Season 1, episode 21: Frieren breaks Serie's barrier.
 Tall portrait 3:4. The great transparent barrier over the forest and lake of the first mage exam breaks open, as in the attached picture. A single beam of light shoots up from the forest and through the barrier, and rain pours in through the glowing cracks. No people. The hole in the barrier in the upper half of the picture. Full scene painted all the way to the bottom edge.
 ```
 
-- [x] **city_of_traitors**
-
-Attach: Season 1, episode 7: the three demon envoys in the city.
-
-```
-Tall portrait 3:4. Three demons who pretend to come in peace walk calmly through the main street of Graf Granat's walled city, just like in the attached picture: Lügner, a tall noble with ash-blonde hair, two horns and a dark gold-trimmed overcoat, in front, and the two younger horned demons Linie and Draht behind him. City guards along the street watch them with suspicion. Grey daylight, half-timbered houses, uneasy silence. The faces of the three demons in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
 - [x] **ancient_tomb**
 
 Attach: Season 1, episode 23: the entrance of the King's Tomb.
@@ -627,14 +595,6 @@ Attach: a clear screenshot of Sense, best from season 1, episodes 24-26, where h
 Tall portrait 3:4. Sense, the first-class mage from the attached picture, with exactly the same face, hair and clothes, stands calmly in a huge dark dungeon hall with her hands folded. Her extremely long light-brown hair has come alive and fills the whole picture like the arms of a giant kraken: many thick, smooth, curling strands of hair rise up around her, high above her head and out to both sides, sharp at the tips. The strands have snatched things out of the air and hold them up: a mage's wooden staff, an open spellbook, and a glowing ball of blue magic. Broken stone floor, deep teal shadows, cold blue light from the magic. Her face is quiet and polite, as if this is nothing special. No sea monster and no other people. Her face and the biggest strands of hair in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge, with her hair flowing over the floor.
 ```
 
-- [x] **flusterstorm**
-
-Attach: the serious version from Gemini (forehead to forehead, long blue dress and dark trousers).
-
-```
-Tall portrait 3:4. Redraw the attached picture with the same two girls, ages, bodies, clothes, pose, rain, scrolls and forest. Change only their faces, so it is a playful quarrel between best friends and not a real fight. The grey-haired girl looks away with closed eyes, puffed-out cheeks and a stubborn pout. The orange-haired girl leans her forehead against her with a cheeky, teasing grin, one eye closed, and sticks out the tip of her tongue. Light blush on both, relaxed eyebrows, no shouting. Orange hair in two short pigtails. Both faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
-```
-
 - [x] **baral_chief_of_compliance**
 
 Attach: a clear screenshot of Fern, best one where she smiles a little.
@@ -681,12 +641,75 @@ nothing else". Show Claude the screenshot too, to compare it with the new card.
 Tall portrait 3:4. Redraw the first attached picture with the same pose, night sky, constellations, campfire light and composition. The man is the Hero of the South from the second attached picture: give him exactly the same moustache as there, with the same shape, length, thickness and colour, and also the same face, hair and clothes. The moustache is clearly visible and the most striking thing about his face. His face in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
 ```
 
-- [ ] **snuff_out**
+- [x] **snuff_out**
 
 Attach: the current picture, `art/snuff_out.webp`.
 
 ```
 Tall portrait 3:4. Redraw the attached picture in the same style, with the same golden scales, night sky and dark armour in the background, but without the woman's face and body: only her pale hand and black sleeve reach in from the left edge and hold up the scales. Make the scales smaller, so that the hand, the beam, both bowls and the flame all fit between one fifth and one half of the picture's height, measured from the top. The left bowl is empty with a thin thread of smoke, the right bowl holds a bright violet soul flame. Only dark night sky above, only dark shadows below. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **borne_upon_a_wind**
+
+Attach: the current picture, `art/borne_upon_a_wind.webp`.
+
+```
+Tall portrait 3:4. Redraw the attached picture exactly as it is, with the same girl, face, hair, clothes, pose, sky and clouds. Change only one thing: the red wraps on her staff are now purple. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **demonic_consultation**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/demonic_consultation.webp`.
+2. The anime picture of Aura from the front with the scales.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, soul flames, suits of armour, evening sky and composition. The woman is Aura from the second attached picture: give her exactly the same face, hair, horns and clothes as there, with the metal necklace, the black top with white lines, the long black gloves and the dark pink overskirt, and no robe or cloak. The golden scales also look like the ones in the second picture. Keep the colours of her hair and clothes natural, without the blue night tint. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **vampiric_tutor**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/vampiric_tutor.webp`.
+2. The full-body picture of Lügner.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, crimson book, blood magic, window, red moon, candles and composition. The man is Lügner from the second attached picture: give him exactly the same face, horns, long ash-blonde hair, navy blue coat with gold edges, white frilled cravat with a green brooch, black waistcoat and light grey trousers as there. Change nothing else. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **city_of_traitors**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/city_of_traitors.webp`.
+2. The full-body picture of Lügner.
+
+Linie and Draht haven't been checked against the show. With a screenshot of them, attach it as a third picture and add "The two
+younger demons look exactly as in the third attached picture."
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same street, houses, guards, two younger demons, grey daylight and composition. The tall man in front is Lügner from the second attached picture: give him exactly the same face, horns, long ash-blonde hair, navy blue coat with gold edges, white frilled cravat with a green brooch, black waistcoat and light grey trousers as there, with white boots. Change nothing else. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **flusterstorm**
+
+Attach: the anime picture of Kanne and Lawine pushing against each other, with Frieren between them.
+
+```
+Tall portrait 3:4. Redraw the scene in the attached picture as a tall picture, with exactly the same faces, hair and clothes: two young mages who are best friends quarrel in the rain. Kanne, with short orange hair, on the left and Lawine, with long grey braided hair and a blue dress, on the right, lean towards each other, palms pressed together, teeth clenched, soaking wet. Show them from the waist up. Between them, small and further back, Frieren stands with closed eyes and waits patiently. Loose scrolls and leaves whirl around them in the wind. Green forest, a small patch of blue sky, comic mood. All three faces in the upper half of the picture, some empty space above. Full scene painted all the way to the bottom edge.
+```
+
+- [x] **valley_floodcaller**
+
+Attach two pictures, in this order:
+
+1. The current picture, `art/Valley_Floodcaller.webp`.
+2. A picture of Kanne from the anime where her outfit shows, best a full-body one.
+
+```
+Tall portrait 3:4. Redraw the first attached picture with the same pose, happy face, great wave, magic circle, rain, green valley and composition. The girl is Kanne from the second attached picture: give her exactly the same hair and clothes as there, with the short white top with puffy sleeves and the green shorts with a white belt. Her long staff has a jewel and three crystal prongs at the top, and the whole top of the staff is inside the picture. Change nothing else. Full scene painted all the way to the bottom edge.
 ```
 
 ## 10. Optional: the five spares
