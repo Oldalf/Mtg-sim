@@ -12,6 +12,7 @@ import {
   isOurSpellUncounterable,
   rulesOf,
 } from '../../../engine/card-rules/card-rules';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -51,14 +52,7 @@ const poolTotal = (game: WitherbloomGame) =>
   Object.values(game.pool).reduce((sum, amount) => sum + amount, 0);
 
 export function runWitherbloomTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const threeCreatures = board({
@@ -1070,5 +1064,5 @@ export function runWitherbloomTests(): boolean {
     );
   }
 
-  return allPassed;
+  return haveAllPassed();
 }

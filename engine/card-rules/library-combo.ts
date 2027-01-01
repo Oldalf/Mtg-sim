@@ -1,5 +1,5 @@
 /**
- * The library combo of Kefka's deck (cEDH, step 13 C6): Demonic Consultation or Tainted Pact exiles our library,
+ * The library combo of Kefka's deck (cEDH): Demonic Consultation or Tainted Pact exiles our library,
  * then Thassa's Oracle wins (devotion to blue is at least the cards left in the library). Gamble and Mystical Tutor
  * find the pieces. Win line 2: Underworld Breach (escape for the graveyard) and Brain Freeze (storm, mill three).
  *

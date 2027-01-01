@@ -6,7 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import type { CardPrint, CardPrintRef } from '../../app/api-types';
+import type { CardPrint, CardPrintRef } from '../../shared/card-types';
 import { waitForTurn } from './card-images';
 import * as C from './cards';
 

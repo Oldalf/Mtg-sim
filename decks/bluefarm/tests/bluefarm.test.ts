@@ -14,6 +14,7 @@ import { KRAUM, TUTORS, TYMNA } from '../cards';
 import { BlueFarmGame } from '../game';
 import { playIntuitionLineMove } from '../intuition-line';
 import { castIntuitionFor } from '../intuition-piles';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -41,14 +42,7 @@ function board(
 /** A stub pod table: this game is the real game of a pod, the win is allowed, and every other call of the table does
  *  nothing (calls are given by name to override). */
 export function runBlueFarmTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   // ---- Tymna the Weaver (engine/card-rules/attack-triggers.ts)
   {
@@ -832,5 +826,5 @@ export function runBlueFarmTests(): boolean {
       [7, true, true, true, true],
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

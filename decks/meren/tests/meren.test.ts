@@ -22,6 +22,7 @@ import {
 } from '../../../engine/game/sacrifice-outlets';
 import { castFromAdventure } from '../../../engine/game/adventures';
 import { JUNJI } from '../junji';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -54,14 +55,7 @@ function board(
 }
 
 export function runMerenTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   // Gray Merchant: each opponent loses devotion to black (its own BB + Meren's B = 3), we gain the total
   let game = board(['Meren of Clan Nel Toth'], ['Gray Merchant of Asphodel']);
@@ -214,7 +208,7 @@ export function runMerenTests(): boolean {
   game.damageOpponent(0, 1);
   check('100 damage spread over three opponents is a win', game.hasWon(), true);
 
-  console.log(allPassed ? 'ALL OK' : 'SOME FAILED');
+  console.log(haveAllPassed() ? 'ALL OK' : 'SOME FAILED');
   // ---- lands with conditions (the shared engine: Game.entersTapped, pain lands, Tainted Wood)
   const tapped = (name: string, lands: string[], hand: string[] = []) => {
     const testGame = board([], [name, ...hand], [], lands);
@@ -516,7 +510,7 @@ export function runMerenTests(): boolean {
     [1, null],
   );
 
-  return allPassed;
+  return haveAllPassed();
 }
 
 type Check = (label: string, got: unknown, expect: unknown) => void;

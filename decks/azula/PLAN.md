@@ -54,7 +54,7 @@ Bracket 4. The combos (Commander Spellbook, "Agni Kai"); all ten count as a win:
 
 ## Next task B7: Azula plays its combos like a pilot (Opus 5.5; the bigger plan, parked: not scheduled until Pontus says so)
 
-Written 2026-11-16 for a fresh session: everything needed is here or in the files named. Read `CLAUDE.md` (rule 0 names, KISS, Prettier), `ENGINE.md` ("Rules for changing the engine", "Copies and magecraft", "Firebending"), the sections above in this file (what the deck models and what it does not, the ten combos and Pontus's two conditions). Work straight on `main`, one commit at the end (or one per part if a part is big), as every task here.
+Written 2026-11-16 for a fresh session: everything needed is here or in the files named. Read `AGENTS.md` (rule 0 names, KISS, Prettier), `engine/README.md` ("Rules for changing the engine", "Copies and magecraft", "Firebending"), the sections above in this file (what the deck models and what it does not, the ten combos and Pontus's two conditions). Work straight on `main`, one commit at the end (or one per part if a part is big), as every task here.
 
 **Why.** Pontus (2026-11-16): "5.7% seems way too low given how this deck is built, I can see it being very powerful." The numbers B6 left (eco, same seeds as the commands below):
 

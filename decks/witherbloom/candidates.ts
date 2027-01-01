@@ -140,6 +140,34 @@ function isCastOnlyInAPod(game: WitherbloomGame, card: CardDef): boolean {
   );
 }
 
+/** Tutors. Returns false if the card is not one. */
+function addTutorCandidate(
+  game: WitherbloomGame,
+  card: CardDef,
+  add: AddCandidate,
+  cost: Cost,
+  cast: () => boolean,
+): boolean {
+  if (card.name in X_SEARCHES) {
+    addXSearch(game, card, add);
+    return true;
+  }
+  if (card.name === TAINTED_PACT) {
+    if (missingLoopPieces(game).some((name) => isInLibrary(game, name)))
+      add(TUTOR_SCORE, cost, true, cast);
+    return true;
+  }
+  if (card.name === PRAETORS_GRASP) {
+    add(TUTOR_SCORE, cost, true, cast);
+    return true;
+  }
+  if (TUTORS_TO_HAND.has(card.name)) {
+    add(TUTOR_SCORE, tutorCost(game, card), true, cast);
+    return true;
+  }
+  return false;
+}
+
 /** A card in hand, or in the graveyard under Yawgmoth's Will (`castFromGraveyard`). */
 function addHandCardCandidate(
   game: WitherbloomGame,
@@ -158,23 +186,7 @@ function addHandCardCandidate(
     addYawgmothsWill(game, card, add);
     return;
   }
-  if (card.name in X_SEARCHES) {
-    addXSearch(game, card, add);
-    return;
-  }
-  if (card.name === TAINTED_PACT) {
-    if (missingLoopPieces(game).some((name) => isInLibrary(game, name)))
-      add(TUTOR_SCORE, cost, true, cast);
-    return;
-  }
-  if (card.name === PRAETORS_GRASP) {
-    add(TUTOR_SCORE, cost, true, cast);
-    return;
-  }
-  if (TUTORS_TO_HAND.has(card.name)) {
-    add(TUTOR_SCORE, tutorCost(game, card), true, cast);
-    return;
-  }
+  if (addTutorCandidate(game, card, add, cost, cast)) return;
   if (card.name === NOXIOUS_REVIVAL) {
     if (lostLoopPiece(game)) add(NOXIOUS_REVIVAL_SCORE, cost, true, cast);
     return;

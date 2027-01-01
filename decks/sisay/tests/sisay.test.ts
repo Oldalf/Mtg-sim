@@ -36,6 +36,7 @@ import {
   abilityNamed,
   abilityOfPermanent,
 } from '../../../engine/game/activated-abilities';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const repeatName = (cardName: string, count: number) =>
@@ -70,14 +71,7 @@ function board(
 const cards = (names: string[]) => names.map((name) => C.get(name));
 
 export function runSisayTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board([SISAY]);
@@ -160,7 +154,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- C2f: the early turns
+  // ---------------------------------------------------------------- the early turns
   {
     // Sisay 4/4 (Kinnan green and blue), Selvala in the library. With hold_wubrg 1: WUBRG kept only when it can be
     // paid, and not with Tyvar out; by default (0) never
@@ -343,7 +337,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- C2g: the Deadpool draw-out
+  // ---------------------------------------------------------------- the Deadpool draw-out
   const LAVINIA = 'Lavinia, Azorius Renegade';
   const DEADPOOL_SACRIFICE = 'each other player draws';
   {
@@ -416,7 +410,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- C2h: the kill turn
+  // ---------------------------------------------------------------- the kill turn
   const SHANG_CHI = 'Shang-Chi, Master of Kung Fu';
   {
     // Pontus's game 1, turn 2: Sol Ring paid with Tundra left no white for Sisay
@@ -467,7 +461,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- the new list's pieces (C2i)
+  // ---------------------------------------------------------------- the new list's pieces
   const countNamed = (game: SisayGame, name: string) =>
     game.battlefield.filter((permanent) => permanent.card.name === name).length;
   /** A Squirrel token, not summoning sick. */
@@ -629,7 +623,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- more untappers (C2j)
+  // ---------------------------------------------------------------- more untappers
   const BADGERMOLE_CUB = 'Badgermole Cub';
   const KATILDA = 'Katilda, Dawnhart Prime';
   const SHANG_CHI_NAME = 'Shang-Chi, Master of Kung Fu';
@@ -752,7 +746,7 @@ export function runSisayTests(): boolean {
     );
   }
 
-  // ---------------------------------------------------------------- combat (C2k)
+  // ---------------------------------------------------------------- combat
   /** Squirrels with this many +1/+1 counters, ready to attack, and the opponents after the goldfish combat. */
   const lifeAfterAttack = (squirrels: number, counters: number) => {
     const game = board([], [], [], { combat_safety: -1000 }); // (no crackback worry)
@@ -842,7 +836,7 @@ export function runSisayTests(): boolean {
   }
 
   {
-    // C2m: Pike is a third untapper (no Derevi, Emiel, Deadpool or Cauldron: the new list)
+    // Pike is a third untapper (no Derevi, Emiel, Deadpool or Cauldron: the new list)
     const PIKE = 'Fleet Captain Christopher Pike';
     const withPike = loopBoard([
       SISAY,
@@ -1186,5 +1180,5 @@ export function runSisayTests(): boolean {
     );
   }
 
-  return allPassed;
+  return haveAllPassed();
 }

@@ -138,6 +138,58 @@ function addAbilityMoves(
   state: KillSearchState,
   moves: KillSearchState[],
 ): void {
+  addGuildmageMoves(state, moves);
+  if (state.hasKonrad) {
+    const next = state.copy();
+    if (next.spendMana(COST_KONRAD_MILL)) {
+      next.recordOpponentStep('konact');
+      moves.push(
+        labelled(next, {
+          kind: 'ability',
+          ability: 'konradMill',
+          text: 'Syr Konrad {1}{B}: each player mills 1',
+        }),
+      );
+    }
+  }
+  if (state.hasMonument) addMonumentMoves(state, moves);
+  if (
+    state.hasThunderclapDrake &&
+    state.commanderCasts > 0 &&
+    state.pendingSpellCopies === 0
+  ) {
+    const next = state.copy();
+    if (next.spendMana(COST_THUNDERCLAP_DRAKE)) {
+      next.sacrificeThunderclapDrake();
+      moves.push(
+        labelled(next, {
+          kind: 'ability',
+          ability: 'thunderclapDrake',
+          text: `sacrifice Thunderclap Drake {2}{U}: the next spell is copied ${next.pendingSpellCopies} time(s)`,
+        }),
+      );
+    }
+  }
+  if (state.mindskinnerCanAttack) {
+    const next = state.copy();
+    next.mindskinnerCanAttack = false;
+    if (next.biggestLibraryOpponent() !== null) {
+      next.recordOpponentStep('damageBiggestLibrary', 10);
+      moves.push(
+        labelled(next, {
+          kind: 'attack',
+          card: 'The Mindskinner',
+          text: 'attack with The Mindskinner (each opponent mills 10)',
+        }),
+      );
+    }
+  }
+}
+
+function addGuildmageMoves(
+  state: KillSearchState,
+  moves: KillSearchState[],
+): void {
   if (state.hasGuildmage && state.guildmageActivations < 2) {
     const next = state.copy();
     if (next.spendMana(COST_GUILDMAGE_DRAIN)) {
@@ -170,77 +222,37 @@ function addAbilityMoves(
       );
     }
   }
-  if (state.hasKonrad) {
+}
+
+function addMonumentMoves(
+  state: KillSearchState,
+  moves: KillSearchState[],
+): void {
+  if (state.monumentCanExhaust) {
     const next = state.copy();
-    if (next.spendMana(COST_KONRAD_MILL)) {
-      next.recordOpponentStep('konact');
+    if (next.spendMana(COST_MONUMENT_EXHAUST)) {
+      next.hasMonument = next.monumentCanExhaust = false;
+      next.millEach('graveyardSize');
       moves.push(
         labelled(next, {
           kind: 'ability',
-          ability: 'konradMill',
-          text: 'Syr Konrad {1}{B}: each player mills 1',
+          ability: 'monumentExhaust',
+          text: 'Riverchurn Monument exhaust {2}{U}{U}: mill = graveyard size',
         }),
       );
     }
   }
-  if (state.hasMonument) {
-    if (state.monumentCanExhaust) {
-      const next = state.copy();
-      if (next.spendMana(COST_MONUMENT_EXHAUST)) {
-        next.hasMonument = next.monumentCanExhaust = false;
-        next.millEach('graveyardSize');
-        moves.push(
-          labelled(next, {
-            kind: 'ability',
-            ability: 'monumentExhaust',
-            text: 'Riverchurn Monument exhaust {2}{U}{U}: mill = graveyard size',
-          }),
-        );
-      }
-    }
-    const next = state.copy();
-    if (next.spendMana(COST_MONUMENT)) {
-      next.hasMonument = false;
-      next.millEach(2);
-      moves.push(
-        labelled(next, {
-          kind: 'ability',
-          ability: 'monumentMill',
-          text: 'Riverchurn Monument {1}: each opponent mills 2',
-        }),
-      );
-    }
-  }
-  if (
-    state.hasThunderclapDrake &&
-    state.commanderCasts > 0 &&
-    state.pendingSpellCopies === 0
-  ) {
-    const next = state.copy();
-    if (next.spendMana(COST_THUNDERCLAP_DRAKE)) {
-      next.sacrificeThunderclapDrake();
-      moves.push(
-        labelled(next, {
-          kind: 'ability',
-          ability: 'thunderclapDrake',
-          text: `sacrifice Thunderclap Drake {2}{U}: the next spell is copied ${next.pendingSpellCopies} time(s)`,
-        }),
-      );
-    }
-  }
-  if (state.mindskinnerCanAttack) {
-    const next = state.copy();
-    next.mindskinnerCanAttack = false;
-    if (next.biggestLibraryOpponent() !== null) {
-      next.recordOpponentStep('damageBiggestLibrary', 10);
-      moves.push(
-        labelled(next, {
-          kind: 'attack',
-          card: 'The Mindskinner',
-          text: 'attack with The Mindskinner (each opponent mills 10)',
-        }),
-      );
-    }
+  const next = state.copy();
+  if (next.spendMana(COST_MONUMENT)) {
+    next.hasMonument = false;
+    next.millEach(2);
+    moves.push(
+      labelled(next, {
+        kind: 'ability',
+        ability: 'monumentMill',
+        text: 'Riverchurn Monument {1}: each opponent mills 2',
+      }),
+    );
   }
 }
 
@@ -557,62 +569,78 @@ function selfCounterMoves(state: KillSearchState): KillSearchState[] {
           );
           afterFirst.resolveSpell(firstName, firstVariant as string);
         }
-        // e.g. a graveyard Windfall discarded the counterspell
-        if (
-          !afterFirst.hand.includes(counterName) ||
-          !afterFirst.payForSpell(counterCard)
-        )
-          continue;
-        afterFirst.hand = remove1(afterFirst.hand, counterName);
-        for (const [secondName, secondVariant, secondCost] of galeOptions(
+        addCounterMoves(
           afterFirst,
-          true,
-        )) {
-          const hasUntapOrTreasures =
-            counterName === "An Offer You Can't Refuse" ||
-            counterName === 'Unwind' ||
-            counterName === 'Rewind';
-          if (firstName === null && secondName === null && !hasUntapOrTreasures)
-            continue;
-          const next = afterFirst.copy();
-          if (secondName !== null) {
-            if (!next.payForSpell(C.get(secondName), secondCost, true))
-              continue;
-            next.graveyardSpells = remove1(next.graveyardSpells, secondName);
-            next.resolveSpell(secondName, secondVariant as string);
-          }
-          if (counterName === "An Offer You Can't Refuse") {
-            next.mana.addTreasures(2);
-          } else if (counterName === 'Unwind') next.untapLands(3);
-          else if (counterName === 'Rewind') next.untapLands(4);
-          next.graveyardSpells = addSorted(
-            next.graveyardSpells,
-            targetCard.isInstantOrSorcery
-              ? [counterName, targetName]
-              : [counterName],
-          );
-          moves.push(
-            labelled(next, {
-              kind: 'selfCounter',
-              card: targetName,
-              counter: counterName,
-              galeRecast:
-                firstName !== null ? [firstName, firstVariant!] : undefined,
-              counterRecast:
-                secondName !== null ? [secondName, secondVariant!] : undefined,
-              text: describeSelfCounter(
-                targetName,
-                counterName,
-                [firstName, firstVariant],
-                [secondName, secondVariant],
-              ),
-            }),
-          );
-        }
+          targetCard,
+          counterCard,
+          [firstName, firstVariant],
+          moves,
+        );
       }
     }
   }
   return moves;
+}
+
+/** The target is on the stack and Gale's first recast is done: counter the target, with each recast Gale can make off
+ *  the counterspell. */
+function addCounterMoves(
+  afterFirst: KillSearchState,
+  targetCard: CardDef,
+  counterCard: CardDef,
+  [firstName, firstVariant]: [string | null, string | null],
+  moves: KillSearchState[],
+): void {
+  const targetName = targetCard.name;
+  const counterName = counterCard.name;
+  // e.g. a graveyard Windfall discarded the counterspell
+  if (
+    !afterFirst.hand.includes(counterName) ||
+    !afterFirst.payForSpell(counterCard)
+  )
+    return;
+  afterFirst.hand = remove1(afterFirst.hand, counterName);
+  for (const [secondName, secondVariant, secondCost] of galeOptions(
+    afterFirst,
+    true,
+  )) {
+    const hasUntapOrTreasures =
+      counterName === "An Offer You Can't Refuse" ||
+      counterName === 'Unwind' ||
+      counterName === 'Rewind';
+    if (firstName === null && secondName === null && !hasUntapOrTreasures)
+      continue;
+    const next = afterFirst.copy();
+    if (secondName !== null) {
+      if (!next.payForSpell(C.get(secondName), secondCost, true)) continue;
+      next.graveyardSpells = remove1(next.graveyardSpells, secondName);
+      next.resolveSpell(secondName, secondVariant as string);
+    }
+    if (counterName === "An Offer You Can't Refuse") {
+      next.mana.addTreasures(2);
+    } else if (counterName === 'Unwind') next.untapLands(3);
+    else if (counterName === 'Rewind') next.untapLands(4);
+    next.graveyardSpells = addSorted(
+      next.graveyardSpells,
+      targetCard.isInstantOrSorcery ? [counterName, targetName] : [counterName],
+    );
+    moves.push(
+      labelled(next, {
+        kind: 'selfCounter',
+        card: targetName,
+        counter: counterName,
+        galeRecast: firstName !== null ? [firstName, firstVariant!] : undefined,
+        counterRecast:
+          secondName !== null ? [secondName, secondVariant!] : undefined,
+        text: describeSelfCounter(
+          targetName,
+          counterName,
+          [firstName, firstVariant],
+          [secondName, secondVariant],
+        ),
+      }),
+    );
+  }
 }
 
 /** The text of a self-counter step for the printed kill line. */

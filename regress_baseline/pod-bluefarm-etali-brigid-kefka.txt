@@ -1,0 +1,27 @@
+100 pod games, 4 players, at most 17 rounds. An even pod would give each deck 25%.
+Noise: about +/-10 points on a win rate.
+
+deck           wins  avg turn  10%-90% turn  declared  standing  out first    seat 1  seat 2  seat 3  seat 4
+bluefarm      27.0%      5.15           3-8    100.0%      0.0%      10.0%     20.0%   30.0%   45.8%   11.5%
+etali         12.0%      5.42           4-8      0.0%    100.0%       2.0%     18.2%   12.0%   12.5%    6.9%
+brigid        33.0%      5.12           3-8      0.0%    100.0%       4.0%     48.1%   42.9%   14.3%   23.5%
+kefka         28.0%      5.89          4-10     92.9%      7.1%       5.0%     25.8%   17.6%   41.7%   25.0%
+
+Won by the end of round (share of all games):
+deck              4      5      6      7      8      9     10     11     12     14
+bluefarm      12.0%  19.0%  21.0%  22.0%  25.0%  25.0%  27.0%  27.0%  27.0%  27.0%
+etali          5.0%   9.0%   9.0%  10.0%  11.0%  11.0%  11.0%  12.0%  12.0%  12.0%
+brigid        16.0%  24.0%  28.0%  28.0%  31.0%  31.0%  31.0%  33.0%  33.0%  33.0%
+kefka          8.0%  16.0%  21.0%  21.0%  23.0%  25.0%  27.0%  28.0%  28.0%  28.0%
+
+No winner by round 17: 0.0%. Average game length: 5.38 rounds.
+
+Interaction, per game:
+deck          win attempts   stopped  turns waited  spells countered  removal taken  shielded  answers used  removal / wipes cast
+bluefarm              0.38     28.9%          0.00              0.03           0.03      0.00          0.27                  0.15
+etali                 0.15     26.7%          0.00              0.18           0.07      0.00          0.06                  0.07
+brigid                0.37     16.2%          0.00              0.09           0.27      0.01          0.08                  0.01
+kefka                 0.36     27.8%          0.00              0.04           0.09      0.00          0.37                  0.20
+
+How each deck went out (share of its games): bluefarm: life 51.0%, its own doing 2.0%; etali: life 39.0%; brigid: life 18.0%, commander 2.0%; kefka: life 44.0%, its own doing 3.0%.
+"declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left; "out first" = the first one out, in a round before the game ended.

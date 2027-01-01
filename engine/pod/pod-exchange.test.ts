@@ -4,8 +4,8 @@
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
+import { putOnBattlefield } from '../testing/test-games';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { boardAt } from '../../shared/game-log-board';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
@@ -14,14 +14,6 @@ const MIKE = 0;
 const MEREN = 1;
 const STORMDRAKE = 'Volatile Stormdrake';
 const PRIMORDIAL = 'Sepulchral Primordial';
-
-/** Puts a card onto a player's battlefield, ready to attack. */
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const permanent = new Permanent(C.get(cardName));
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 const namesOnBattlefield = (game: Game<unknown>) =>
   game.battlefield.map((permanent) => permanent.card.name).sort();

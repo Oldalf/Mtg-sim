@@ -1,7 +1,6 @@
 /**
- * Checks of the cards whose abilities and special casts the decks used to code (U1c tasks 5 to 7b): the Moonfolk,
- * offering, adventures, casting from the top, the lands and creatures with activated abilities, and the last ones
- * (task 7b): sacrifice spells, Pippin, Gale's Guildmage and Monument and the counters on our own spells.
+ * Checks of the cards whose abilities and special casts the decks used to code: the Moonfolk,
+ * offering, adventures, casting from the top, the lands and creatures with activated abilities, sacrifice spells, Pippin, Gale's Guildmage and Monument and the counters on our own spells.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
@@ -19,7 +18,8 @@ import {
 } from '../game/alternative-casts';
 import { rulesOf } from './card-rules';
 import { RETURN_LANDS } from './moonfolk';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 type TestGame = ReturnType<typeof newGame>;
 
@@ -44,9 +44,7 @@ function newGameWithTopCards(
 export function runActivatedAbilityCardTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -272,7 +270,7 @@ export function runActivatedAbilityCardTests(
   }
 
   {
-    // Meren's cards (U1c task 6)
+    // Meren's cards
     const game = newGame(allDecks);
     putLands(game, 'Forest', 2);
     const shaman = putOnBattlefield(game, 'Fauna Shaman');
@@ -833,21 +831,5 @@ export function runActivatedAbilityCardTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} activated ability card rules: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('activated ability card rules');
 }

@@ -1,51 +1,24 @@
 /**
- * Checks of the card rules two or three decks used to code each (U1b step 3): Syr Konrad, Bontu's Monument,
+ * Checks of the card rules two or three decks used to code each: Syr Konrad, Bontu's Monument,
  * Garruk's Uprising, Whip of Erebos, Explore, Growth Spiral, Buried Alive, Breach the Multiverse in a goldfish game,
- * Morbid Opportunist, Windfall, Jeska's Will and Meren's end step; and of the cards one deck coded and others play
- * (step 4): Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala; and prepared
- * creatures (step 5a).
+ * Morbid Opportunist, Windfall, Jeska's Will and Meren's end step; and of the cards one deck coded and others play:
+ * Pensive Professor, the scry lands, Grow from the Ashes, Crop Rotation and Selvala; and prepared
+ * creatures.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { STOLEN_CREATURE } from '../cards/tokens';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
-import { Permanent } from '../game/game-types';
 import { permanentSpellCastTriggers } from './card-rules';
-
-export function newGame(
-  allDecks: Record<string, Deck>,
-  library: string[] = [],
-) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    [...library, ...new Array(40).fill('Island')],
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-export type TestGame = ReturnType<typeof newGame>;
-
-export function putOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land, false);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 /** The life each opponent has lost since the game began. */
 const lifeLost = (game: TestGame, startingLife: number[]): number[] =>
   game.life.map((life, slot) => startingLife[slot] - life);
 
 export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -278,7 +251,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // prepared (U1b step 5a): the spell on the back is cast as a copy, paid, and unprepares the creature
+    // prepared: the spell on the back is cast as a copy, paid, and unprepares the creature
     const game = newGame(allDecks, ['Forest']);
     const firstYear = game.enter(C.get('Studious First-Year'));
     game.pool.G = 2;
@@ -327,7 +300,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // lands as creatures (U1b step 5a): a land creature that entered this turn taps for mana only with haste
+    // lands as creatures: a land creature that entered this turn taps for mana only with haste
     const game = newGame(allDecks);
     const forest = putOnBattlefield(game, 'Forest');
     forest.sick = true; // it entered this turn
@@ -374,7 +347,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // Meren's cards (U1b step 5a): an edict, a stolen creature exiled at the next end step, persist, Decode's void
+    // Meren's cards: an edict, a stolen creature exiled at the next end step, persist, Decode's void
     const game = newGame(allDecks);
     putOnBattlefield(game, 'Llanowar Elves');
     putOnBattlefield(game, 'Grave Titan');
@@ -474,7 +447,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 1: Mike's cards as engine rules
+    // Mike's cards as engine rules
     const game = newGame(allDecks, ['Brainstorm', 'Opt', 'Ponder', 'Island']);
     for (let i = 0; i < 6; i++) putOnBattlefield(game, 'Island');
     const conundrum = putOnBattlefield(game, 'Living Conundrum');
@@ -504,7 +477,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 3: Edgar's cards as engine rules
+    // Edgar's cards as engine rules
     const game = newGame(allDecks);
     putOnBattlefield(game, 'Legion Lieutenant');
     putOnBattlefield(game, 'Stromkirk Captain');
@@ -523,7 +496,7 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
   }
 
   {
-    // U1c task 4: Aesi's cards as engine rules
+    // Aesi's cards as engine rules
     const game = newGame(allDecks, ['Forest', 'Island']);
     for (let i = 0; i < 7; i++) putOnBattlefield(game, 'Forest');
     const saga = game.enter(C.get("Azusa's Many Journeys"));
@@ -549,21 +522,5 @@ export function runMergedCardTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} merged card rules: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('merged card rules');
 }

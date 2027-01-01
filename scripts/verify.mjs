@@ -8,16 +8,17 @@
  *   npm run verify -- --quick      for the edit-test loop: regress on seeds 1-100 only and no pod run; run the
  *                                  plain verify before a commit
  *   npm run verify -- --jobs N     how many checks run at once (default 4, 2 with --eco, 1 with --super-eco)
- *   npm run verify -- --record-pod save the pod report as the new baseline (after a change that is meant to alter it)
+ *   npm run verify -- --tests      no regress checks and no pod runs: what GitHub runs on a pull request
+ *   npm run verify -- --record-pod save the pod reports as the new baselines (after a change that is meant to alter them)
  *
  * The checks: the type-check, the formatting, and for every deck `--regress check` (must print IDENTICAL) and
- * `--test` (no BAD line); then the pod tests, the app's tests, and a pod run with fixed seeds whose report must equal the saved one
- * (regress_baseline/pod.txt), because `--regress` does not cover pod games.
+ * `--test` (no BAD line); then the pod tests, the app's tests, and pod runs with fixed seeds whose reports must equal the saved ones
+ * (regress_baseline/pod*.txt), because `--regress` covers neither pod games nor the decks without a baseline of their own.
  *
  * The simulations are the slow part, so they run only where the change can alter results: it looks at the files
  * changed since the branch left main (committed, uncommitted and new). A change to the shared simulator (engine/,
  * cli/, sim.ts, the card data, ...) checks every deck; a change inside decks/<name>/ checks that deck's regress and
- * --test (and the pod run if it plays in it); the pod and app tests run for any simulator or deck change (the app's
+ * --test (and the pod run it plays in); the pod and app tests run for any simulator or deck change (the app's
  * also for app/); a change elsewhere (the docs) runs only the type-check and the formatting. The page's own build
  * and tests (`ng build`, `ng test` in app/web/) run when the page, app/api-types.ts or shared/ changed.
  * A deck whose regress runs gets `--test --no-kill-misses`: regress checks its 600 games for kill misses instead of
@@ -36,14 +37,34 @@ const PROJECT_FOLDER = path.resolve(
   '..',
 );
 const BUNDLE = path.join('dist', 'sim.js');
-const POD_BASELINE_FILE = path.join('regress_baseline', 'pod.txt');
 /** Each check's seconds in the last run that ran it (for the order: slowest first). Not in git. */
 const TIMES_FILE = path.join(PROJECT_FOLDER, 'dist', 'verify-times.json');
 /** verify --quick: the regress checks play only these seeds. */
 const QUICK_REGRESS_SEEDS = 100;
-/** The decks in the fixed-seed pod run (its report is regress_baseline/pod.txt: change it only on purpose). */
-const POD_DECKS = ['gale', 'meren', 'samfrodo', 'aesi', 'edgar'];
-const POD_ARGUMENTS = ['pod', ...POD_DECKS, '-n', '200', '--no-log'];
+/** The fixed-seed pod runs, each with its saved report (change it only on purpose). The first has decks with a regress
+ *  baseline; the others hold every deck without one, so a change in their results is noticed too. */
+const POD_RUNS = [
+  {
+    decks: ['gale', 'meren', 'samfrodo', 'aesi', 'edgar'],
+    games: 200,
+    baselineFile: 'regress_baseline/pod.txt',
+  },
+  {
+    decks: ['bluefarm', 'etali', 'brigid', 'kefka'],
+    games: 100,
+    baselineFile: 'regress_baseline/pod-bluefarm-etali-brigid-kefka.txt',
+  },
+  {
+    decks: ['gale-haunted-undying', 'kinnan', 'helga', 'ardyn'],
+    games: 100,
+    baselineFile: 'regress_baseline/pod-haunted-undying-kinnan-helga-ardyn.txt',
+  },
+  {
+    decks: ['teval', 'thantis', 'dnd', 'azula'],
+    games: 100,
+    baselineFile: 'regress_baseline/pod-teval-thantis-dnd-azula.txt',
+  },
+];
 /** Files and folders outside the deck folders that can change the results of every deck. */
 const SHARED_SIMULATOR_PATHS = [
   'engine/',
@@ -66,6 +87,7 @@ const CHECKS_AT_ONCE = { '--super-eco': 1, '--eco': 2 };
 const isRecordingPod = options.includes('--record-pod');
 const isFullRun = options.includes('--full');
 const isQuickRun = options.includes('--quick') && !isFullRun;
+const isTestsOnlyRun = options.includes('--tests');
 const verifyStartTime = Date.now();
 /** How many checks run at once: --jobs N, else 4 (2 with --eco, 1 with --super-eco), never more than the cores. */
 const jobsOption = options.indexOf('--jobs');
@@ -206,13 +228,13 @@ function isSharedSimulatorFile(file) {
   return file.startsWith('decks/') && !isInADeckFolder && file.endsWith('.ts');
 }
 
-/** The simulations the change needs: the decks whose regress check and --test it needs, the pod run, and the
+/** The simulations the change needs: the decks whose regress check and --test it needs, the pod runs, and the
  *  pod and app tests. */
 function chooseSimulationChecks(changedFiles) {
   const everything = {
     decksToRegress: DECKS_WITH_BASELINE,
     decksToTest: DECKS_WITH_TESTS,
-    needsPodRun: true,
+    podRunsNeeded: POD_RUNS,
     needsPodTests: true,
     needsAppTests: true,
   };
@@ -228,10 +250,12 @@ function chooseSimulationChecks(changedFiles) {
   return {
     decksToRegress: DECKS_WITH_BASELINE.filter(isDeckChanged),
     decksToTest: DECKS_WITH_TESTS.filter(isDeckChanged),
-    needsPodRun:
-      isRecordingPod ||
-      changedFiles.includes(POD_BASELINE_FILE.replace(/\\/g, '/')) ||
-      POD_DECKS.some(isDeckChanged),
+    podRunsNeeded: POD_RUNS.filter(
+      ({ decks, baselineFile }) =>
+        isRecordingPod ||
+        changedFiles.includes(baselineFile) ||
+        decks.some(isDeckChanged),
+    ),
     // the pod tests and the app's (its deck list, runs and logs) play several decks
     needsPodTests: isAnyDeckChanged,
     needsAppTests:
@@ -251,34 +275,38 @@ function podReportOf(output) {
     .trim();
 }
 
-async function checkPodRun() {
+async function checkPodRun({ decks, games, baselineFile }) {
   const podRun = await runSimulatorAsync([
-    ...POD_ARGUMENTS,
+    'pod',
+    ...decks,
+    '-n',
+    String(games),
+    '--no-log',
     ...powerSaveOptions,
   ]);
   const podReport = podReportOf(podRun.output);
-  const baselineFile = path.join(PROJECT_FOLDER, POD_BASELINE_FILE);
+  const baselinePath = path.join(PROJECT_FOLDER, baselineFile);
   if (isRecordingPod) {
-    fs.writeFileSync(baselineFile, podReport + '\n', 'utf-8');
+    fs.writeFileSync(baselinePath, podReport + '\n', 'utf-8');
     return [
       {
-        label: `recorded the pod report to ${POD_BASELINE_FILE}`,
+        label: `recorded the pod report to ${baselineFile}`,
         isGood: true,
         commandRun: podRun,
       },
     ];
   }
-  if (!fs.existsSync(baselineFile))
+  if (!fs.existsSync(baselinePath))
     return [
       {
-        label: `pod: no baseline yet (npm run verify -- --record-pod)`,
+        label: `pod: no ${baselineFile} yet (npm run verify -- --record-pod)`,
         isGood: false,
       },
     ];
-  const savedReport = fs.readFileSync(baselineFile, 'utf-8').trim();
+  const savedReport = fs.readFileSync(baselinePath, 'utf-8').trim();
   return [
     {
-      label: `pod: 200 games with fixed seeds give the saved report (${POD_BASELINE_FILE})`,
+      label: `pod: ${games} games with fixed seeds give the saved report (${baselineFile})`,
       isGood:
         podRun.exitCode === 0 &&
         podReport === savedReport.replace(/\r\n/g, '\n'),
@@ -354,25 +382,24 @@ const {
 } = listDecks();
 
 const changedFiles = filesChangedSinceMain();
-const {
-  decksToRegress,
-  decksToTest,
-  needsPodTests,
-  needsAppTests,
-  needsPodRun: podRunNeeded,
-} = chooseSimulationChecks(changedFiles);
-const needsPodRun = podRunNeeded && !isQuickRun;
+const neededSimulations = chooseSimulationChecks(changedFiles);
+const { decksToTest, needsPodTests, needsAppTests } = neededSimulations;
+const decksToRegress = isTestsOnlyRun ? [] : neededSimulations.decksToRegress;
+const podRuns =
+  isTestsOnlyRun || isQuickRun ? [] : neededSimulations.podRunsNeeded;
 const runsPageChecks = needsPageChecks(changedFiles);
 const skipped = [
-  ...DECKS_WITH_BASELINE.filter((deck) => !decksToRegress.includes(deck)).map(
-    (deck) => `${deck} --regress`,
-  ),
+  ...DECKS_WITH_BASELINE.filter(
+    (deck) => !neededSimulations.decksToRegress.includes(deck),
+  ).map((deck) => `${deck} --regress`),
   ...DECKS_WITH_TESTS.filter((deck) => !decksToTest.includes(deck)).map(
     (deck) => `${deck} --test`,
   ),
   ...(needsPodTests ? [] : ['pod --test']),
   ...(needsAppTests ? [] : ['app --test']),
-  ...(podRunNeeded ? [] : ['the pod run']),
+  ...POD_RUNS.filter(
+    (podRun) => !neededSimulations.podRunsNeeded.includes(podRun),
+  ).map(({ decks }) => `the pod run of ${decks.join(', ')}`),
   ...(runsPageChecks ? [] : ['the page build and tests']),
 ];
 if (skipped.length)
@@ -382,8 +409,11 @@ if (skipped.length)
 if (isQuickRun)
   console.log(
     `Quick: regress on seeds 1-${QUICK_REGRESS_SEEDS} only` +
-      (podRunNeeded ? ', no pod run' : '') +
-      '. Run the plain verify before a commit.\n',
+      ', no pod runs. Run the plain verify before a commit.\n',
+  );
+if (isTestsOnlyRun)
+  console.log(
+    'Tests only: no regress checks and no pod runs, so changed results go unnoticed.\n',
   );
 
 /** One check that is a single command: its label, the command, and what makes it good. */
@@ -456,7 +486,11 @@ if (needsAppTests)
       hasNoBadLine,
     ),
   );
-if (needsPodRun) checks.push({ key: 'pod run', run: checkPodRun });
+for (const podRun of podRuns)
+  checks.push({
+    key: `pod run ${podRun.baselineFile}`,
+    run: () => checkPodRun(podRun),
+  });
 if (runsPageChecks) checks.push({ key: 'page', run: checkPage });
 
 saveTimes(await runChecks(checks, checksAtOnce));
@@ -464,7 +498,7 @@ saveTimes(await runChecks(checks, checksAtOnce));
 const totalSeconds = Math.round((Date.now() - verifyStartTime) / 1000);
 console.log(
   failedChecks === 0
-    ? `\nVERIFY OK (${isQuickRun ? 'quick, ' : ''}${totalSeconds}s)`
+    ? `\nVERIFY OK (${isQuickRun ? 'quick, ' : ''}${isTestsOnlyRun ? 'tests only, ' : ''}${totalSeconds}s)`
     : `\nVERIFY BAD (${failedChecks} failed, ${totalSeconds}s)`,
 );
 process.exit(failedChecks === 0 ? 0 : 1);

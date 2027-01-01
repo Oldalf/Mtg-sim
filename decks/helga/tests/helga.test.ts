@@ -10,6 +10,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { HelgaGame } from '../game';
 import { HELGA } from '../cards';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -40,14 +41,7 @@ function board(
 }
 
 export function runHelgaTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   {
     const game = board([HELGA], ["Ulamog's Crusher"]);
@@ -121,5 +115,5 @@ export function runHelgaTests(): boolean {
     game.castPermanent(C.get('Kozilek, Butcher of Truth'));
     check('Kozilek, Butcher of Truth: cast, draw four', game.hand.length, 4);
   }
-  return allPassed;
+  return haveAllPassed();
 }

@@ -1,5 +1,5 @@
 /**
- * The interactive goldfish (cEDH, step 13 C4): the goldfish opponents hold answers, the playgroup's interaction, and
+ * The interactive goldfish (cEDH): the goldfish opponents hold answers, the playgroup's interaction, and
  * cast them at our
  * win attempt. The table is dealt `goldfish_answers_start` answers (the opening hands) and draws
  * `goldfish_answers_per_cycle` more at each cycle of their turns (a fraction adds up: 0.5 is one every other cycle).

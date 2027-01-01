@@ -1,11 +1,11 @@
 /**
- * Untaps, haste and Mount Doom, added for Sisay (cEDH, step 13 C2d): Ioreth of the Healing House, Formidable
+ * Untaps, haste and Mount Doom, added for Sisay (cEDH): Ioreth of the Healing House, Formidable
  * Speaker's untap, Fleet Captain Christopher Pike's untap, Marvin (the activated abilities of our other creatures), Tyvar and Shang-Chi ("as though they had
  * haste": GameCore.mayActivateAsThoughHaste), Samut (haste), Derevi's untap, Emiel's blink, Teferi, Who Slows the
  * Sunset's +1, and Mount Doom's damage.
  *
  * What an untap untaps: the permanents the deck passes as `chosen` to activateAbility, else the deck's choice
- * GameCore.permanentsToUntap (a trigger, Derevi's, always asks it). The deck's loops (decks/sisay/loops.ts) use the
+ * GameCore.permanentsToUntap (a trigger, Derevi's, always asks it). The deck's loops (decks/sisay/loops/) use the
  * abilities' names: 'untap ...' for an untap, 'blink' for Emiel's, 'damage' for Mount Doom's.
  */
 import type { GameCore } from '../game/game-core';

@@ -1022,7 +1022,7 @@ export abstract class Game<S = unknown> extends GameCore<S> {
   podTargets(answer: Answer): Target[] {
     return removalTargets(this, answer);
   }
-  /** How dangerous we look to the others (step 4): board power, nonland permanents, mana, cards in hand, damage dealt so far,
+  /** How dangerous we look to the others: board power, nonland permanents, mana, cards in hand, damage dealt so far,
    *  and the deck's own "close to winning" (podClose, worth config.threat_close, default 25). */
   threat(): number {
     let threatScore = this.hand.length / 2 + this.damageDealt / 10;

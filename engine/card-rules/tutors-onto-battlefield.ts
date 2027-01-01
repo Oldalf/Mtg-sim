@@ -1,6 +1,6 @@
 /**
  * Searches that put a permanent onto the battlefield or a card into hand or on top of the library, added for Sisay
- * (cEDH, step 13 C2c): Sisay's own ability, Green Sun's Zenith, Chord of Calling, Nature's Rhythm, Neoform, Eladamri's
+ * (cEDH): Sisay's own ability, Green Sun's Zenith, Chord of Calling, Nature's Rhythm, Neoform, Eladamri's
  * Call, Enlightened Tutor, Imperial Seal, Summoner's Pact, Ranger-Captain of Eos and Formidable Speaker. Which card a
  * search takes is the deck's choice: `cardToPutOntoBattlefieldFromLibrary` for one that goes onto the battlefield,
  * `tutorTarget` (through doTutor) for one that goes to hand or on top.

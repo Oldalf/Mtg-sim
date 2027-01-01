@@ -1,22 +1,17 @@
 /**
- * Checks of the cEDH measures (step 13 C3): engine/game/cedh-measures.ts and cedhMetrics in
+ * Checks of the cEDH measures: engine/game/cedh-measures.ts and cedhMetrics in
  * engine/tools/diag-metrics.ts.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Deck, DiagRow } from '../run/runner';
 import { cedhMetrics } from '../tools/diag-metrics';
-import {
-  newGame,
-  putOnBattlefield,
-  TestGame,
-} from '../card-rules/merged-cards.test';
 import { isTutor, protectionWeCouldCast } from './cedh-measures';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 export function runCedhMeasureTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const gameWith = (hand: string[], lands: string[]): TestGame => {
     const game = newGame(allDecks);
     for (const name of hand) game.putCard(C.get(name), 'hand');
@@ -104,21 +99,5 @@ export function runCedhMeasureTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} cEDH measures (C3): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('cEDH measures (C3)');
 }

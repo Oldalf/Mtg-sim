@@ -1,5 +1,5 @@
 /**
- * `npm run app`: starts the app's server and prints its address (PLAN.md, roadmap step 4). It does not open the browser.
+ * `npm run app`: starts the app's server and prints its address. It does not open the browser.
  *
  *   npm run app                  build the simulator and the page, start the server
  *   npm run app -- --port 5000   another port than 4173
@@ -65,7 +65,7 @@ export async function runAppCommand(argv: string[]): Promise<void> {
       runsPassed;
     process.exit(testsPassed ? 0 : 1);
   }
-  // every run of this session stays on disk until the app starts again (PLAN.md decision 6)
+  // every run of this session stays on disk until the app starts again
   clearSessionLogs();
   await startServer(options.port);
   const url = `http://127.0.0.1:${options.port}/`;

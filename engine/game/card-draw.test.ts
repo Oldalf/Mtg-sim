@@ -21,8 +21,9 @@ import {
   sacrificeToGreaterGood,
 } from './card-draw';
 import { triggersOfCreatureEntering } from './creature-enter-triggers';
-import { Permanent } from './game-types';
 import { rulesOf } from '../card-rules/card-rules';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 function newGame(allDecks: Record<string, Deck>) {
   const deck = allDecks.goldfish;
@@ -35,14 +36,6 @@ function newGame(allDecks: Record<string, Deck>) {
   );
 }
 type TestGame = ReturnType<typeof newGame>;
-
-function putOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 const putLands = (game: TestGame, count: number) => {
   for (let i = 0; i < count; i++) putOnBattlefield(game, 'Swamp');
 };
@@ -50,9 +43,7 @@ const countOnBattlefield = (game: TestGame, card: C.CardDef) =>
   game.battlefield.filter((permanent) => permanent.card === card).length;
 
 export function runCardDrawTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -314,21 +305,5 @@ export function runCardDrawTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} card draw rules: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('card draw rules');
 }

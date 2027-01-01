@@ -514,7 +514,7 @@ export interface Arena {
     card: CardDef,
     source: string,
   ): void;
-  /** How much we'd rather attack opponent `slot` (the pod's threat rule, step 4). */
+  /** How much we'd rather attack opponent `slot` (the pod's threat rule). */
   prefer(game: Game<unknown>, slot: number): number;
   /** Must this creature of ours attack this combat if able ("attacks each combat if able", Thantis, goad)? */
   mustAttack(game: Game<unknown>, creature: Permanent): boolean;

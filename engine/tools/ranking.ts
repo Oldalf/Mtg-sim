@@ -5,7 +5,7 @@ import * as C from '../cards/cards';
 import { Config } from '../game/game-types';
 import { buildKillTurnReport, printCompare, table } from './report';
 import { Deck, simulate, WinTurnAndCards } from '../run/runner';
-import type { RankReport, RankRow } from '../../app/api-types';
+import type { RankReport, RankRow } from '../../shared/report-types';
 
 const signed = (x: number, decimals: number) =>
   (x >= 0 ? '+' : '') + x.toFixed(decimals);

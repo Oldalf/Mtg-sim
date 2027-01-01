@@ -80,7 +80,7 @@ export const VALUE: Record<string, number> = {
   'The Cabbage Merchant': 70,
   'Tataru Taru': 55,
   'Ragavan, Nimble Pilferer': 62,
-  // the legends of the combo (their rules come with C2d): wanted out, below the mana
+  // the legends of the combo: wanted out, below the mana
   'Derevi, Empyrial Tactician': 75,
   'Emiel the Blessed': 70,
   'Ioreth of the Healing House': 75,
@@ -110,7 +110,7 @@ export const COUNTERSPELLS = [
  *  draws with free spells. Permanents that work while they are out (Ranger-Captain of Eos is sacrificed), and spells
  *  cast from hand. */
 export const RANGER_CAPTAIN = 'Ranger-Captain of Eos';
-/** The new list's pieces (C2i): Squirrel Treasures and Deathrite's drain. */
+/** The new list's pieces: Squirrel Treasures and Deathrite's drain. */
 export const DEATHRITE = 'Deathrite Shaman';
 export const CHATTERFANG = 'Chatterfang, Squirrel General';
 export const WARREN_SOULTRADER = 'Warren Soultrader';

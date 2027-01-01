@@ -1,0 +1,27 @@
+100 pod games, 4 players, at most 17 rounds. An even pod would give each deck 25%.
+Noise: about +/-10 points on a win rate.
+
+deck           wins  avg turn  10%-90% turn  declared  standing  out first    seat 1  seat 2  seat 3  seat 4
+teval         45.0%      9.36          8-11      4.4%     95.6%      13.0%     40.0%   60.0%   29.2%   46.2%
+thantis       19.0%      8.95          7-12      0.0%    100.0%      16.0%     13.6%   20.0%   20.8%   20.7%
+dnd           30.0%      9.10          8-11      0.0%    100.0%      16.0%     40.7%   25.0%   28.6%   23.5%
+azula          6.0%      8.50           8-9      0.0%    100.0%      54.0%      3.2%    5.9%    4.2%   10.7%
+
+Won by the end of round (share of all games):
+deck              4      5      6      7      8      9     10     11     12     14
+teval          0.0%   0.0%   0.0%   1.0%  10.0%  27.0%  38.0%  43.0%  45.0%  45.0%
+thantis        0.0%   0.0%   0.0%   2.0%   9.0%  14.0%  16.0%  17.0%  19.0%  19.0%
+dnd            0.0%   0.0%   0.0%   1.0%  12.0%  20.0%  27.0%  28.0%  29.0%  30.0%
+azula          0.0%   0.0%   0.0%   0.0%   3.0%   6.0%   6.0%   6.0%   6.0%   6.0%
+
+No winner by round 17: 0.0%. Average game length: 9.15 rounds.
+
+Interaction, per game:
+deck          win attempts   stopped  turns waited  spells countered  removal taken  shielded  answers used  removal / wipes cast
+teval                 0.00         -          0.00              0.04           1.15      0.00          0.01                  0.07
+thantis               0.00         -          0.00              0.18           0.62      0.00          0.00                  0.30
+dnd                   0.00         -          0.00              0.02           0.31      0.00          0.00                  0.25
+azula                 0.04     25.0%          0.00              0.00           0.17      0.03          0.24                  0.44
+
+How each deck went out (share of its games): teval: life 54.0%, its own doing 1.0%; thantis: life 77.0%, commander 2.0%; dnd: life 69.0%, its own doing 1.0%; azula: life 92.0%, its own doing 2.0%.
+"declared" = the deck's own win (a combo, a kill line, its win rule) with others still alive; "standing" = it was the last one left; "out first" = the first one out, in a round before the game ended.

@@ -2,7 +2,7 @@
  * Spells cast for another cost than their mana cost (GameCore.effectiveCost takes the cheaper; additional costs such
  * as the commander tax still apply): World War Hulk's free red or green creature spell (a turn-long effect on
  * GameCore: isNextRedOrGreenCreatureSpellFree) and Hunting Velociraptor's prowl for Dinosaur spells (the hook
- * alternativeCost). Added for Etali (task 4 of step 13).
+ * alternativeCost). Added for Etali.
  */
 import { Cost, hasCreatureType } from '../cards/cards';
 import type { CardRules } from './card-rules';

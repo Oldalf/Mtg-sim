@@ -6,22 +6,15 @@
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { hitWithRemoval, useRemovalAfterTurn } from './pod-interaction';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const DND = 0;
 const GALE = 1;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string) {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** A table where DnD has eight open lands and Gale is the one to act. */
 function newTable(allDecks: Record<string, Deck>): PodTable {
@@ -42,9 +35,7 @@ const creatureNames = (game: Game<unknown>) =>
   game.creatures().map((creature) => creature.card.name);
 
 export function runBlinkAnswerTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = newTable(allDecks);
@@ -115,21 +106,5 @@ export function runBlinkAnswerTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} blink in answer to removal and wipes: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('blink in answer to removal and wipes');
 }

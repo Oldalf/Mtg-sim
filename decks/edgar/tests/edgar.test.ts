@@ -15,6 +15,7 @@ import {
   skullclampToken,
   sacrificeTurnWins,
 } from '../actions';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -47,14 +48,7 @@ function board(
 }
 
 export function runEdgarTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const permanentNamed = (game: EdgarGame, name: string) =>
     game.findPermanent(name)!;
   const tokensOf = (game: EdgarGame, card: C.CardDef) =>
@@ -540,5 +534,5 @@ export function runEdgarTests(): boolean {
     [false, false],
   );
 
-  return allPassed;
+  return haveAllPassed();
 }

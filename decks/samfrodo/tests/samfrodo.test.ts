@@ -17,6 +17,7 @@ import {
 } from '../cards';
 import { playCombat } from '../combat';
 import { finishWithMasterDrain } from '../drain-finish';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 /** The combat step as the turn plays it: its beginning-of-combat triggers (Sam's Food), then our combat. */
 function playCombatStep(game: SamFrodoGame): void {
@@ -61,14 +62,7 @@ function board(
 }
 
 export function runSamFrodoTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const count = (game: SamFrodoGame, card: C.CardDef) =>
     game.battlefield.filter((permanent) => permanent.card === card).length;
 
@@ -317,7 +311,7 @@ export function runSamFrodoTests(): boolean {
   game.life = [0, -2, 0];
   check('All three dead is a win', game.hasWon(), true);
 
-  console.log(allPassed ? 'ALL OK' : 'SOME FAILED');
+  console.log(haveAllPassed() ? 'ALL OK' : 'SOME FAILED');
   // ---- lands with conditions (the shared engine: Game.entersTapped, pain lands)
   const tapped = (name: string, lands: string[], hand: string[] = []) =>
     board([], [name, ...hand], [], lands).entersTapped(C.get(name));
@@ -432,5 +426,5 @@ export function runSamFrodoTests(): boolean {
     ['Sol Ring'],
   );
 
-  return allPassed;
+  return haveAllPassed();
 }

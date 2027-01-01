@@ -1,5 +1,5 @@
 /**
- * Interaction cards, as a pod uses them (see POD_PLAN.md, step 3). A card is a card in every deck, so this is one shared table.
+ * Interaction cards, as a pod uses them (see engine/pod/PLAN.md). A card is a card in every deck, so this is one shared table.
  *
  * - counter: an instant that counters a spell on the stack (`spells` says which spells it may target).
  * - removal: takes one permanent (or `count` of them) off the battlefield (or steals it: `how` "steal"). `instant`

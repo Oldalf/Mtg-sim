@@ -1,6 +1,6 @@
 # The app's page
 
-The page of `npm run app` (roadmap step 4): an Angular 22 project with Angular Material. Read `CLAUDE.md` here and in the project folder first.
+The page of `npm run app` (roadmap step 4): an Angular 22 project with Angular Material. Read `AGENTS.md` here and in the project folder first.
 
 - `npm run app:dev` in the project folder: the server plus `ng serve` (live reload, `/api` sent to the server by `proxy.conf.json`).
 - `npx ng build` here: builds the page into `../../dist/web/`, which the server serves.

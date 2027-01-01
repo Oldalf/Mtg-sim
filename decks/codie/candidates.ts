@@ -149,6 +149,38 @@ function isLandRamp(name: string): boolean {
   return !!search && !search.toHand;
 }
 
+/** A hand with one of these is not thrown away for a new one. */
+const COMBO_PIECES_AND_TUTORS = [
+  REITERATE,
+  JESKAS_WILL,
+  MANA_GEYSER,
+  BRASS_BOUNTY,
+  DEMONIC_TUTOR,
+  PROFANE_TUTOR,
+  AD_NAUSEAM,
+  TEFERIS_PROTECTION,
+  LIM_DUL_VAULT,
+  ...FINISHERS,
+];
+
+function addLandRampCandidate(
+  game: CodieGame,
+  card: CardDef,
+  add: AddCandidate,
+): void {
+  const landsOnBattlefield = game.landsOnBattlefield().length;
+  if (!game.library.some((candidate) => candidate.land !== null)) return;
+  if (LAND_SEARCH[card.name].landsToSacrifice && landsOnBattlefield < 3) return;
+  if (card.name === 'Hour of Promise' && landsOnBattlefield < 5) return;
+  const score = game.developmentValue(card);
+  add(
+    landsOnBattlefield >= 9 ? score - 40 : score,
+    game.effectiveCost(card),
+    true,
+    () => game.castInstantOrSorcery(card),
+  );
+}
+
 /** One card in hand: land fetchers, cantrips, tutors and Windfall; the cards only the solver uses are skipped. */
 function addCardInHandCandidate(
   game: CodieGame,
@@ -159,13 +191,8 @@ function addCardInHandCandidate(
   const cost = game.effectiveCost(card);
   const score = game.developmentValue(card);
   const cast = () => game.castInstantOrSorcery(card);
-  const fetcher = isLandRamp(name) ? LAND_SEARCH[name] : null;
-  if (fetcher) {
-    const landsOnBattlefield = game.landsOnBattlefield().length;
-    if (!game.library.some((candidate) => candidate.land !== null)) return;
-    if (fetcher.landsToSacrifice && landsOnBattlefield < 3) return;
-    if (name === 'Hour of Promise' && landsOnBattlefield < 5) return;
-    add(landsOnBattlefield >= 9 ? score - 40 : score, cost, true, cast);
+  if (isLandRamp(name)) {
+    addLandRampCandidate(game, card, add);
     return;
   }
   switch (name) {
@@ -183,18 +210,7 @@ function addCardInHandCandidate(
     case 'Windfall': {
       // a mid-game mulligan: only when no combo piece or tutor is in hand (discarding a good hand is a loss)
       const hasComboPiece = game.hand.some((candidate) =>
-        [
-          REITERATE,
-          JESKAS_WILL,
-          MANA_GEYSER,
-          BRASS_BOUNTY,
-          DEMONIC_TUTOR,
-          PROFANE_TUTOR,
-          AD_NAUSEAM,
-          TEFERIS_PROTECTION,
-          LIM_DUL_VAULT,
-          ...FINISHERS,
-        ].includes(candidate.name),
+        COMBO_PIECES_AND_TUTORS.includes(candidate.name),
       );
       if (!hasComboPiece || game.hand.length <= 2)
         add(score + 20, cost, true, cast);

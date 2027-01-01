@@ -1,6 +1,7 @@
 /**
  * Builds the Arena: the object that every deck's Game uses to reach the other players of a pod (attack them, ask
- * whether they counter a spell, make them sacrifice...). Each method hands the question to the pod rules.
+ * whether they counter a spell, make them sacrifice...). Each method hands the question to the pod rules. They are grouped
+ * by topic: one function below per group.
  */
 import { Arena } from '../game/game-types';
 import { CardDef, coloursOf } from '../cards/cards';
@@ -58,41 +59,55 @@ import { coloursOfOpponentsLands } from './pod-land-colours';
 import { PodTable } from './pod-table';
 
 export function buildArena(table: PodTable): Arena {
-  // Everything that happens outside the player's own turn goes through runOffTurn, so the other decks' triggers count.
+  return {
+    ...viewOfOtherPlayers(table),
+    ...combatCalls(table),
+    ...answerCalls(table),
+    ...announcements(table),
+    ...permanentCalls(table),
+    ...cardCalls(table),
+  };
+}
+
+/** The game of the opponent in this slot, as `game` (or a copy of it) numbers its opponents. */
+function opponentIn(
+  table: PodTable,
+  game: Game<unknown>,
+  slot: number,
+): Game<unknown> {
+  return table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]];
+}
+
+/** Tells each living opponent of `game` what it did. actorSlot: the slot `game` has among that opponent's opponents. */
+function announceToOpponents(
+  table: PodTable,
+  game: Game<unknown>,
+  tell: (opponentGame: Game<unknown>, actorSlot: number) => void,
+): void {
+  table.runOffTurn(() => {
+    const actor = table.playerOf(game);
+    for (const opponent of table.livingOpponents(actor))
+      tell(table.games[opponent], table.opponentsOf[opponent].indexOf(actor));
+  });
+}
+
+// Everything that happens outside the player's own turn goes through runOffTurn, so the other decks' triggers count.
+
+/** What a game may see of the table. These calls change nothing. */
+function viewOfOtherPlayers(table: PodTable) {
   return {
     real: (game) => table.games.includes(game),
     board: (game, slot) => {
-      const opponent =
-        table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]];
+      const opponent = opponentIn(table, game, slot);
       return opponent.creatures().map((creature) => opponent.power(creature));
     },
-    handSize: (game, slot) =>
-      table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]].hand
-        .length,
+    handSize: (game, slot) => opponentIn(table, game, slot).hand.length,
     landCount: (game, slot) =>
-      table.games[
-        table.opponentsOf[table.playerOrCopyOf(game)][slot]
-      ].landsOnBattlefield().length,
+      opponentIn(table, game, slot).landsOnBattlefield().length,
     tappedLands: (game, slot) =>
-      table.games[table.opponentsOf[table.playerOrCopyOf(game)][slot]]
+      opponentIn(table, game, slot)
         .landsOnBattlefield()
         .filter((land) => land.tapped).length,
-    fight: (game, slot, attackers, apply) => {
-      const fight = () => fightOpponent(table, game, slot, attackers, apply);
-      return apply ? table.runOffTurn(fight) : fight();
-    },
-    edict: (game, nontokenOnly, greatestPower) =>
-      table.runOffTurn(() =>
-        makeOpponentsSacrifice(table, game, nontokenOnly, greatestPower),
-      ),
-    annihilate: (game, slot, count, sourceName) =>
-      table.runOffTurn(() =>
-        makeDefenderSacrifice(table, game, slot, count, sourceName),
-      ),
-    snipe: (game, answer, sourceName, minimumValue = 0) =>
-      table.runOffTurn(() =>
-        snipeBestTarget(table, game, answer, sourceName, minimumValue),
-      ),
     hasRemovalTarget: (game, answer, minimumValue = 0) =>
       bestRemovalTarget(
         table,
@@ -100,55 +115,7 @@ export function buildArena(table: PodTable): Arena {
         answer,
         minimumValue,
       ) !== null,
-    bounceAllCreatures: (game, sourceName) =>
-      table.runOffTurn(() =>
-        bounceEveryOpponentsCreatures(table, game, sourceName),
-      ),
-    counterTargetingPlayer: (game, slot, sourceName, lifeLoss) => {
-      // most targets can't counter anything: no off-turn window for them (it would sync the views and change games)
-      const target = table.opponentsOf[table.playerOf(game)][slot];
-      if (!table.games[target].podCanShieldPlayer()) return false;
-      return table.runOffTurn(() =>
-        counterTargetingPlayer(table, game, slot, sourceName, lifeLoss),
-      );
-    },
-    answerWin: (game) => answerWinBeforeItsEffects(table, game),
-    counter: (game, spell) =>
-      table.runOffTurn(() => counterSpell(table, game, spell)),
-    takeInitiative: (game) => table.takeInitiative(table.playerOf(game)),
-    becomeMonarch: (game) => table.becomeMonarch(table.playerOf(game)),
     isTurnOf: (game) => table.currentPlayer === table.playerOrCopyOf(game),
-    announceCast: (game, spell) =>
-      table.runOffTurn(() => {
-        const caster = table.playerOf(game);
-        for (const opponent of table.livingOpponents(caster))
-          table.games[opponent].onOpponentCast(
-            spell,
-            game,
-            table.opponentsOf[opponent].indexOf(caster),
-          );
-      }),
-    announceDeath: (game, permanent) => {
-      // a Treasure or a Food dying is no creature dying
-      if (!permanent.card.isCreature) return;
-      table.runOffTurn(() => {
-        const dyingPlayer = table.playerOf(game);
-        for (const opponent of table.livingOpponents(dyingPlayer))
-          table.games[opponent].onOtherPlayersCreatureDies(
-            permanent,
-            table.opponentsOf[opponent].indexOf(dyingPlayer),
-          );
-      });
-    },
-    announceSacrifice: (game, permanent) =>
-      table.runOffTurn(() => {
-        const sacrificer = table.playerOf(game);
-        for (const opponent of table.livingOpponents(sacrificer))
-          table.games[opponent].onOtherPlayerSacrifices(
-            permanent,
-            table.opponentsOf[opponent].indexOf(sacrificer),
-          );
-      }),
     permanentsAffectingOtherPlayers: (game) =>
       permanentsOfOtherPlayers(table, game, affectsOtherPlayers),
     creaturesOfOtherPlayers: (game) =>
@@ -173,6 +140,185 @@ export function buildArena(table: PodTable): Arena {
           : [],
       );
     },
+    opponentControls: (game, cardName) =>
+      table
+        .livingOpponents(table.playerOrCopyOf(game))
+        .some((opponent) =>
+          table.games[opponent].battlefield.some(
+            (permanent) => permanent.card.name === cardName,
+          ),
+        ),
+    isInExile: (game, slot, card) => isInExileOf(table, game, slot, card),
+    greatestManaValueInExile: () => greatestManaValueInExile(table),
+    creaturesShrinkWouldKill: (game, amount) =>
+      creaturesShrinkWouldKill(table, game, amount),
+    creatureCardsInGraveyard: (game, slot) =>
+      creatureCardsInGraveyard(table, game, slot),
+    creatureCardsOfGraveyard: (game, slot) =>
+      creatureCardsOfGraveyard(table, game, slot),
+    cardsOfGraveyard: (game, slot) => cardsOfGraveyard(table, game, slot),
+    cardsDrawnThisTurnBy: (game, slot) =>
+      table.cardsDrawnThisTurn[
+        table.opponentsOf[table.playerOrCopyOf(game)][slot]
+      ] ?? 0,
+    countPermanentsOfColour: (game, slot, colour) =>
+      opponentIn(table, game, slot).battlefield.filter((permanent) =>
+        coloursOf(permanent.card).includes(colour),
+      ).length,
+  } satisfies Partial<Arena>;
+}
+
+/** Attacks, and what decides who may or must attack. */
+function combatCalls(table: PodTable) {
+  return {
+    fight: (game, slot, attackers, apply) => {
+      const fight = () => fightOpponent(table, game, slot, attackers, apply);
+      return apply ? table.runOffTurn(fight) : fight();
+    },
+    prefer: (game, slot) => attackPreference(table, game, slot),
+    mustAttack: (_game, creature) => table.mustAttack(creature),
+    forbiddenAttackSlots: (game, creature) =>
+      table.forbiddenAttackSlots(table.playerOf(game), creature),
+    goaderSlots: (game, creature) =>
+      table.goaderSlots(table.playerOf(game), creature),
+    goadCreatures: (game, slot) => {
+      const goader = table.playerOf(game);
+      const opponent = table.opponentsOf[goader][slot];
+      for (const creature of table.games[opponent].creatures())
+        table.goad(goader, creature);
+      table.sayAs(
+        goader,
+        `goads ${table.playerName(opponent)}'s creatures`,
+        'note',
+      );
+    },
+    goadBestCreature: (game) =>
+      table.runOffTurn(() => goadBestCreature(table, game)),
+    weakenBestCreature: (game, powerLoss) =>
+      table.runOffTurn(() => weakenBestCreature(table, game, powerLoss)),
+    stopBestCreatureAttackingUs: (game) =>
+      table.runOffTurn(() => stopBestCreatureAttackingUs(table, game)),
+    annihilate: (game, slot, count, sourceName) =>
+      table.runOffTurn(() =>
+        makeDefenderSacrifice(table, game, slot, count, sourceName),
+      ),
+    takeInitiative: (game) => table.takeInitiative(table.playerOf(game)),
+    becomeMonarch: (game) => table.becomeMonarch(table.playerOf(game)),
+  } satisfies Partial<Arena>;
+}
+
+/** A spell or a win that the others may answer. */
+function answerCalls(table: PodTable) {
+  return {
+    go: (game) => shouldGoForKill(table, game),
+    answerWin: (game) => answerWinBeforeItsEffects(table, game),
+    counter: (game, spell) =>
+      table.runOffTurn(() => counterSpell(table, game, spell)),
+    counterTargetingPlayer: (game, slot, sourceName, lifeLoss) => {
+      // most targets can't counter anything: no off-turn window for them (it would sync the views and change games)
+      const target = table.opponentsOf[table.playerOf(game)][slot];
+      if (!table.games[target].podCanShieldPlayer()) return false;
+      return table.runOffTurn(() =>
+        counterTargetingPlayer(table, game, slot, sourceName, lifeLoss),
+      );
+    },
+  } satisfies Partial<Arena>;
+}
+
+/** Something happened in one game that the others' cards may trigger on. */
+function announcements(table: PodTable) {
+  return {
+    announceCast: (game, spell) =>
+      announceToOpponents(table, game, (opponentGame, actorSlot) =>
+        opponentGame.onOpponentCast(spell, game, actorSlot),
+      ),
+    announceDeath: (game, permanent) => {
+      // a Treasure or a Food dying is no creature dying
+      if (!permanent.card.isCreature) return;
+      announceToOpponents(table, game, (opponentGame, actorSlot) =>
+        opponentGame.onOtherPlayersCreatureDies(permanent, actorSlot),
+      );
+    },
+    announceSacrifice: (game, permanent) =>
+      announceToOpponents(table, game, (opponentGame, actorSlot) =>
+        opponentGame.onOtherPlayerSacrifices(permanent, actorSlot),
+      ),
+    announceDiscards: (game, count) =>
+      announceToOpponents(table, game, (opponentGame) =>
+        opponentGame.onOpponentDiscards(count),
+      ),
+    announceCreatureEnters: (game, permanent) =>
+      announceToOpponents(table, game, (opponentGame) =>
+        opponentGame.onOtherPlayersCreatureEnters(permanent, game),
+      ),
+    announceLibrarySearch: (game) =>
+      announceToOpponents(table, game, (opponentGame, actorSlot) =>
+        opponentGame.onOpponentSearchesLibrary(actorSlot),
+      ),
+    announceCardDrawn: (game) =>
+      table.runOffTurn(() => {
+        const drawer = table.playerOf(game);
+        table.cardsDrawnThisTurn[drawer] =
+          (table.cardsDrawnThisTurn[drawer] ?? 0) + 1;
+        const drawNumber = table.cardsDrawnThisTurn[drawer];
+        for (const opponent of table.livingOpponents(drawer))
+          table.games[opponent].onOpponentDrawsCard(
+            table.opponentsOf[opponent].indexOf(drawer),
+            drawNumber,
+          );
+      }),
+  } satisfies Partial<Arena>;
+}
+
+/** What a card does to the other players' permanents. */
+function permanentCalls(table: PodTable) {
+  return {
+    edict: (game, nontokenOnly, greatestPower) =>
+      table.runOffTurn(() =>
+        makeOpponentsSacrifice(table, game, nontokenOnly, greatestPower),
+      ),
+    snipe: (game, answer, sourceName, minimumValue = 0) =>
+      table.runOffTurn(() =>
+        snipeBestTarget(table, game, answer, sourceName, minimumValue),
+      ),
+    bounceAllCreatures: (game, sourceName) =>
+      table.runOffTurn(() =>
+        bounceEveryOpponentsCreatures(table, game, sourceName),
+      ),
+    bounceColour: (game, colour, sourceName) =>
+      table.runOffTurn(() =>
+        bounceEveryPermanentOfColour(table, game, colour, sourceName),
+      ),
+    damagePermanents: (game, count, damage, sourceName) =>
+      table.runOffTurn(() =>
+        damagePermanents(table, game, count, damage, sourceName),
+      ),
+    destroyTappedCreatures: (game) =>
+      table.runOffTurn(() => destroyTappedCreatures(table, game)),
+    destroySmallPermanents: (game, maximumManaValue) =>
+      table.runOffTurn(() =>
+        destroySmallPermanents(table, game, maximumManaValue),
+      ),
+    shrinkCreatures: (game, amount, includeOwn, except, sourceName) =>
+      table.runOffTurn(() =>
+        shrinkCreatures(table, game, amount, includeOwn, except, sourceName),
+      ),
+    sacrificeOneOpponentsCreature: (game, slot, sourceName) =>
+      table.runOffTurn(() =>
+        makeOneOpponentSacrifice(table, game, slot, sourceName),
+      ),
+    fightBestCreature: (game, fighter, sourceName) =>
+      table.runOffTurn(() =>
+        fightBestCreature(table, game, fighter, sourceName),
+      ),
+    stormdrakeExchange: (game, stormdrake) =>
+      table.runOffTurn(() => exchangeForStormdrake(table, game, stormdrake)),
+  } satisfies Partial<Arena>;
+}
+
+/** What a card does to the other players' hands, libraries, graveyards and exile. */
+function cardCalls(table: PodTable) {
+  return {
     takeFromLibrary: (game, slot, card, source) =>
       table.runOffTurn(() => {
         const owner =
@@ -204,42 +350,6 @@ export function buildArena(table: PodTable): Arena {
           source,
         });
       }),
-    announceDiscards: (game, count) =>
-      table.runOffTurn(() => {
-        for (const opponent of table.livingOpponents(table.playerOf(game)))
-          table.games[opponent].onOpponentDiscards(count);
-      }),
-    announceCreatureEnters: (game, permanent) =>
-      table.runOffTurn(() => {
-        for (const opponent of table.livingOpponents(table.playerOf(game)))
-          table.games[opponent].onOtherPlayersCreatureEnters(permanent, game);
-      }),
-    announceLibrarySearch: (game) =>
-      table.runOffTurn(() => {
-        const searcher = table.playerOf(game);
-        for (const opponent of table.livingOpponents(searcher))
-          table.games[opponent].onOpponentSearchesLibrary(
-            table.opponentsOf[opponent].indexOf(searcher),
-          );
-      }),
-    damagePermanents: (game, count, damage, sourceName) =>
-      table.runOffTurn(() =>
-        damagePermanents(table, game, count, damage, sourceName),
-      ),
-    opponentControls: (game, cardName) =>
-      table
-        .livingOpponents(table.playerOrCopyOf(game))
-        .some((opponent) =>
-          table.games[opponent].battlefield.some(
-            (permanent) => permanent.card.name === cardName,
-          ),
-        ),
-    destroyTappedCreatures: (game) =>
-      table.runOffTurn(() => destroyTappedCreatures(table, game)),
-    destroySmallPermanents: (game, maximumManaValue) =>
-      table.runOffTurn(() =>
-        destroySmallPermanents(table, game, maximumManaValue),
-      ),
     eachOpponentPutsPermanentFromHand: (game, sourceName) =>
       table.runOffTurn(() =>
         eachOpponentPutsPermanentFromHand(table, game, sourceName),
@@ -252,47 +362,11 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() => exileTopCards(table, game, slot, count)),
     exileUntilNonland: (game, slot) =>
       table.runOffTurn(() => exileUntilNonland(table, game, slot)),
-    isInExile: (game, slot, card) => isInExileOf(table, game, slot, card),
     takeFromExile: (game, slot, card) =>
       takeCardFromExileOf(table, game, slot, card),
-    greatestManaValueInExile: () => greatestManaValueInExile(table),
-    prefer: (game, slot) => attackPreference(table, game, slot),
-    mustAttack: (_game, creature) => table.mustAttack(creature),
-    goaderSlots: (game, creature) =>
-      table.goaderSlots(table.playerOf(game), creature),
-    goadCreatures: (game, slot) => {
-      const goader = table.playerOf(game);
-      const opponent = table.opponentsOf[goader][slot];
-      for (const creature of table.games[opponent].creatures())
-        table.goad(goader, creature);
-      table.sayAs(
-        goader,
-        `goads ${table.playerName(opponent)}'s creatures`,
-        'note',
-      );
-    },
-    goadBestCreature: (game) =>
-      table.runOffTurn(() => goadBestCreature(table, game)),
-    shrinkCreatures: (game, amount, includeOwn, except, sourceName) =>
-      table.runOffTurn(() =>
-        shrinkCreatures(table, game, amount, includeOwn, except, sourceName),
-      ),
-    creaturesShrinkWouldKill: (game, amount) =>
-      creaturesShrinkWouldKill(table, game, amount),
-    weakenBestCreature: (game, powerLoss) =>
-      table.runOffTurn(() => weakenBestCreature(table, game, powerLoss)),
-    stopBestCreatureAttackingUs: (game) =>
-      table.runOffTurn(() => stopBestCreatureAttackingUs(table, game)),
-    forbiddenAttackSlots: (game, creature) =>
-      table.forbiddenAttackSlots(table.playerOf(game), creature),
-    go: (game) => shouldGoForKill(table, game),
     wheel: (game, cardsInOwnHand) =>
       table.runOffTurn(() =>
         everyOpponentDiscardsAndDraws(table, game, cardsInOwnHand),
-      ),
-    sacrificeOneOpponentsCreature: (game, slot, sourceName) =>
-      table.runOffTurn(() =>
-        makeOneOpponentSacrifice(table, game, slot, sourceName),
       ),
     discardOneOpponentsCards: (game, slot, count, sourceName) =>
       table.runOffTurn(() =>
@@ -312,15 +386,6 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         everyOpponentShufflesHandAndGraveyardAndDraws(table, game, count),
       ),
-    fightBestCreature: (game, fighter, sourceName) =>
-      table.runOffTurn(() =>
-        fightBestCreature(table, game, fighter, sourceName),
-      ),
-    creatureCardsInGraveyard: (game, slot) =>
-      creatureCardsInGraveyard(table, game, slot),
-    creatureCardsOfGraveyard: (game, slot) =>
-      creatureCardsOfGraveyard(table, game, slot),
-    cardsOfGraveyard: (game, slot) => cardsOfGraveyard(table, game, slot),
     millOpponent: (game, slot, count) =>
       table.runOffTurn(() => millOpponent(table, game, slot, count)),
     takeCreatureCardFromGraveyard: (game, slot, card) =>
@@ -331,22 +396,6 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         exileCreaturesFromGraveyard(table, game, slot, sourceName),
       ),
-    announceCardDrawn: (game) =>
-      table.runOffTurn(() => {
-        const drawer = table.playerOf(game);
-        table.cardsDrawnThisTurn[drawer] =
-          (table.cardsDrawnThisTurn[drawer] ?? 0) + 1;
-        const drawNumber = table.cardsDrawnThisTurn[drawer];
-        for (const opponent of table.livingOpponents(drawer))
-          table.games[opponent].onOpponentDrawsCard(
-            table.opponentsOf[opponent].indexOf(drawer),
-            drawNumber,
-          );
-      }),
-    cardsDrawnThisTurnBy: (game, slot) =>
-      table.cardsDrawnThisTurn[
-        table.opponentsOf[table.playerOrCopyOf(game)][slot]
-      ] ?? 0,
     opponentDraws: (game, slot, count) =>
       table.runOffTurn(() =>
         table.games[table.opponentsOf[table.playerOf(game)][slot]].draw(count),
@@ -368,24 +417,12 @@ export function buildArena(table: PodTable): Arena {
       table.runOffTurn(() =>
         returnExiledCardToGraveyard(table, game, slot, card),
       ),
-    countPermanentsOfColour: (game, slot, colour) =>
-      table.games[
-        table.opponentsOf[table.playerOrCopyOf(game)][slot]
-      ].battlefield.filter((permanent) =>
-        coloursOf(permanent.card).includes(colour),
-      ).length,
-    bounceColour: (game, colour, sourceName) =>
-      table.runOffTurn(() =>
-        bounceEveryPermanentOfColour(table, game, colour, sourceName),
-      ),
-    stormdrakeExchange: (game, stormdrake) =>
-      table.runOffTurn(() => exchangeForStormdrake(table, game, stormdrake)),
     eachDraws: (game, cardCount) =>
       table.runOffTurn(() => {
         for (const opponent of table.livingOpponents(table.playerOf(game)))
           table.games[opponent].draw(cardCount);
       }),
-  };
+  } satisfies Partial<Arena>;
 }
 
 /** Windfall: each opponent discards its hand and draws as many cards as the biggest hand had (at least ours). */

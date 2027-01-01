@@ -5,22 +5,15 @@
  */
 import * as C from '../cards/cards';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { playTurn, podSpec, seatPlayers } from './pod';
 import { silenceTheLeaderInUpkeep } from './pod-line-stoppers';
 import { PodTable } from './pod-table';
 import { answerWin } from './pod-win-answers';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const KEFKA = 0;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** Kefka's turn, every hand and battlefield empty. */
 function emptyTable(allDecks: Record<string, Deck>): PodTable {
@@ -62,9 +55,7 @@ function tableWithOracleWin(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runLineStopperTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const handNames = (game: Game<unknown>) => game.hand.map((card) => card.name);
 
   {
@@ -233,17 +224,5 @@ export function runLineStopperTests(allDecks: Record<string, Deck>): boolean {
     check('turns without plays mill no opponent', librarySizes(), before);
   }
 
-  const wrong = checks.filter(
-    ([, actual, expected]) =>
-      JSON.stringify(actual) !== JSON.stringify(expected),
-  );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} line stoppers, Lavinia, Mindbreak Trap and Exotic Orchard: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const [label, actual, expected] of wrong)
-    console.log(
-      `      ${label}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`,
-    );
-  return isGood;
+  return report('line stoppers, Lavinia, Mindbreak Trap and Exotic Orchard');
 }

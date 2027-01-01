@@ -2,7 +2,7 @@
  * The game logs of one `sim` or `pod` command. Starting the first logged run clears session-logs/ (the logs of the
  * last command); a command that plays several lists keeps a run folder for each.
  */
-import type { RunReport } from '../app/api-types';
+import type { RunReport } from '../shared/report-types';
 import * as C from '../engine/cards/cards';
 import {
   GameIndexRow,

@@ -10,6 +10,7 @@ import { Deck } from '../run/runner';
 import { blink, resolveBlinkSpell } from './blink';
 import { Permanent } from './game-types';
 import { enterTriggerCount } from './trigger-doublers';
+import { collectChecks } from '../testing/checks';
 
 /** The blink spells as in Scryfall's data (DnD's list isn't in data/cards.json yet). */
 const EPHEMERATE = new C.CardDef('Ephemerate', {
@@ -49,9 +50,7 @@ function putOnBattlefield(
 }
 
 export function runBlinkTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -181,21 +180,5 @@ export function runBlinkTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} blink: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('blink');
 }

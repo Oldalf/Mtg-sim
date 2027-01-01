@@ -120,6 +120,29 @@ function addCardInHandCandidate(
     case 'Harmonize':
       add(58, cost, false, () => game.castInstantOrSorcery(card));
       return;
+  }
+  if (addSpellForBoardCandidate(game, card, add, hasSanguineBond)) return;
+  if (name === 'Sanguine Bond') score = 88;
+  if (name === 'Cauldron Familiar' && game.isOnBattlefield("Witch's Oven"))
+    score = 80;
+  if (
+    name === "Witch's Oven" &&
+    (game.hand.some((candidate) => candidate.name === 'Cauldron Familiar') ||
+      game.isOnBattlefield('Cauldron Familiar'))
+  )
+    score = Math.max(score, 75);
+  add(score, cost, false, () => game.castPermanent(card));
+}
+
+/** Cards whose worth depends on the board or the graveyards. Returns false if the card is not one of them. */
+function addSpellForBoardCandidate(
+  game: SamFrodoGame,
+  card: CardDef,
+  add: AddCandidate,
+  hasSanguineBond: boolean,
+): boolean {
+  const cost = game.effectiveCost(card);
+  switch (card.name) {
     case 'Farmer Cotton': {
       let xValue = 0;
       while (xValue < 12 && game.canPay(card.cost.withGeneric(xValue + 1)))
@@ -131,7 +154,7 @@ function addCardInHandCandidate(
           false,
           () => game.castPermanentWithX(card, xValue),
         );
-      return;
+      return true;
     }
     case 'Deadly Dispute': {
       // sacrifice the spare token whose death drains most (the worst one on a tie); not a Treasure that may pay for it
@@ -146,7 +169,7 @@ function addCardInHandCandidate(
           castSacrificeDrawSpell(game, card, [toSacrifice]),
         );
       }
-      return;
+      return true;
     }
     case 'Second Harvest': {
       const tokenCount = game.battlefield.filter(
@@ -156,7 +179,7 @@ function addCardInHandCandidate(
         add(Math.min(96, 30 + 6 * tokenCount), cost, true, () =>
           game.castInstantOrSorcery(card),
         );
-      return;
+      return true;
     }
     case 'Crypt Incursion': {
       const creaturesInGraveyard =
@@ -174,19 +197,11 @@ function addCardInHandCandidate(
           true,
           () => game.castInstantOrSorcery(card),
         );
-      return;
+      return true;
     }
+    default:
+      return false;
   }
-  if (name === 'Sanguine Bond') score = 88;
-  if (name === 'Cauldron Familiar' && game.isOnBattlefield("Witch's Oven"))
-    score = 80;
-  if (
-    name === "Witch's Oven" &&
-    (game.hand.some((candidate) => candidate.name === 'Cauldron Familiar') ||
-      game.isOnBattlefield('Cauldron Familiar'))
-  )
-    score = Math.max(score, 75);
-  add(score, cost, false, () => game.castPermanent(card));
 }
 
 /** The abilities of permanents on the battlefield, cracking a Clue, and eating a Food. */

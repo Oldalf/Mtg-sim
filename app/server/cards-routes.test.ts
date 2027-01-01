@@ -1,5 +1,5 @@
 /**
- * Checks of the card image calls (PLAN.md task 7) through a real server on a free port: a known card's image is
+ * Checks of the card image calls through a real server on a free port: a known card's image is
  * fetched from Scryfall the first time and served from disk the second time (with the network switched off), a
  * token gets its Scryfall token card or art crop, an unknown card is 404, and a failed fetch is 404 and is not tried
  * again at once. Needs the network once, for the one image (it is kept on disk like every other).

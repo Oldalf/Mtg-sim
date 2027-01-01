@@ -10,14 +10,13 @@ import {
   DRAMATIC_REVERSAL,
   ISOCHRON_SCEPTER,
 } from './isochron-scepter';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 export function runIsochronScepterTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -85,18 +84,5 @@ export function runIsochronScepterTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected);
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Isochron Scepter and Dramatic Reversal: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const [label, actual, expected] of wrong)
-    console.log(`      ${label}: ${actual}, expected ${expected}`);
-  return isGood;
+  return report('Isochron Scepter and Dramatic Reversal');
 }

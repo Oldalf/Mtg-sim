@@ -1,16 +1,17 @@
 /**
- * Checks of the shared combo line (combo-line.ts, ROADMAP step 14.3): the next piece a tutor should find, and how far
+ * Checks of the shared combo line (combo-line.ts): the next piece a tutor should find, and how far
  * the board is set up. Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Deck } from '../run/runner';
-import { newGame, putOnBattlefield } from '../card-rules/merged-cards.test';
 import {
   ComboLine,
   canStillAssembleLine,
   lineSetupValue,
   nextPieceToFind,
 } from './combo-line';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const SOULTRADER = 'Warren Soultrader';
 const CHATTERFANG = 'Chatterfang, Squirrel General';
@@ -31,9 +32,7 @@ const LINE: ComboLine = {
 };
 
 export function runComboLineTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const library = [SOULTRADER, CHATTERFANG, LILIANA, 'Llanowar Elves'];
 
   {
@@ -85,21 +84,5 @@ export function runComboLineTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} combo lines (step 14.3): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('combo lines');
 }

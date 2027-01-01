@@ -146,8 +146,8 @@ function addNonCreatureCandidate(
   merenOut: boolean,
   sacrificeOrder: Permanent[],
 ): void {
-  if (addRampAndDrawCandidate(game, card, add, merenOut, sacrificeOrder))
-    return;
+  if (addRampAndDrawCandidate(game, card, add, merenOut)) return;
+  if (addSacrificeForValueCandidate(game, card, add)) return;
   if (addReanimationCandidate(game, card, add, sacrificeOrder)) return;
   if (card.isInstantOrSorcery)
     add(30, game.effectiveCost(card), true, () =>
@@ -157,15 +157,30 @@ function addNonCreatureCandidate(
     add(40, game.effectiveCost(card), false, () => game.castPermanent(card));
 }
 
+/** Card engines that are worth the same in every game. */
+const CARD_ENGINE_SCORES: Record<string, number> = {
+  'Vampiric Rites': 55,
+  'Grist, the Hunger Tide': 70,
+  [SKULLCLAMP]: 70,
+  [MOLDERVINE_RECLAMATION]: 55,
+  [GREATER_GOOD]: 52,
+  [EVOLUTIONARY_LEAP]: 55,
+};
+
 /** Mana, card draw, drain and tutor spells. Returns false if the card is not one of them. */
 function addRampAndDrawCandidate(
   game: MerenGame,
   card: CardDef,
   add: AddCandidate,
   merenOut: boolean,
-  sacrificeOrder: Permanent[],
 ): boolean {
   const cost = game.effectiveCost(card);
+  if (card.name in CARD_ENGINE_SCORES) {
+    add(CARD_ENGINE_SCORES[card.name], cost, false, () =>
+      game.castPermanent(card),
+    );
+    return true;
+  }
   switch (card.name) {
     case 'Sol Ring':
       add(100, cost, false, () => game.castPermanent(card), card);
@@ -174,12 +189,6 @@ function addRampAndDrawCandidate(
       add(game.myLife > 20 ? 66 : 10, cost, false, () =>
         game.castPermanent(card),
       );
-      return true;
-    case 'Vampiric Rites':
-      add(55, cost, false, () => game.castPermanent(card));
-      return true;
-    case 'Grist, the Hunger Tide':
-      add(70, cost, false, () => game.castPermanent(card));
       return true;
     case 'Dark Ritual':
     case 'Songs of the Damned':
@@ -197,55 +206,6 @@ function addRampAndDrawCandidate(
         game.castInstantOrSorcery(card),
       );
       return true;
-    case 'Village Rites': {
-      const toSacrifice = game.expendableCreatures()[0];
-      if (toSacrifice)
-        add(52, cost, true, () =>
-          game.castInstantOrSorceryChoosing(card, toSacrifice),
-        );
-      return true;
-    }
-    case 'Deadly Dispute':
-    case 'Costly Plunder': {
-      const toSacrifice = game.chooseSacrificeForDraw(true);
-      if (toSacrifice)
-        add(54, cost, true, () =>
-          castSacrificeDrawSpell(game, card, [toSacrifice]),
-        );
-      return true;
-    }
-    case 'Plumb the Forbidden': {
-      const toSacrifice = game.choosePlumbSacrifices();
-      if (toSacrifice.length)
-        add(52, cost, true, () =>
-          castSacrificeDrawSpell(game, card, toSacrifice),
-        );
-      return true;
-    }
-    case SKULLCLAMP:
-      add(70, cost, false, () => game.castPermanent(card));
-      return true;
-    case MOLDERVINE_RECLAMATION:
-      add(55, cost, false, () => game.castPermanent(card));
-      return true;
-    case GREATER_GOOD:
-      add(52, cost, false, () => game.castPermanent(card));
-      return true;
-    case EVOLUTIONARY_LEAP:
-      add(55, cost, false, () => game.castPermanent(card));
-      return true;
-    case PROMISE_OF_ACLAZOTZ: {
-      // Foul Rebirth first (a 4/3 flyer for a creature Meren can return), then the enchantment from exile
-      const toSacrifice = game
-        .expendableCreatures()
-        .find((permanent) => !isDemon(permanent.card));
-      if (toSacrifice)
-        add(58, game.effectiveCost(card, FOUL_REBIRTH_COST), true, () =>
-          castFoulRebirth(game, card, toSacrifice),
-        );
-      add(35, cost, false, () => game.castPermanent(card));
-      return true;
-    }
     case 'Breach the Multiverse':
       add(88, cost, false, () => game.castInstantOrSorcery(card));
       return true;
@@ -275,6 +235,56 @@ function addRampAndDrawCandidate(
         ),
       );
       return true;
+    default:
+      return false;
+  }
+}
+
+/** Cards that sacrifice a creature for cards or a body. Returns false if the card is not one of them. */
+function addSacrificeForValueCandidate(
+  game: MerenGame,
+  card: CardDef,
+  add: AddCandidate,
+): boolean {
+  const cost = game.effectiveCost(card);
+  switch (card.name) {
+    case 'Village Rites': {
+      const toSacrifice = game.expendableCreatures()[0];
+      if (toSacrifice)
+        add(52, cost, true, () =>
+          game.castInstantOrSorceryChoosing(card, toSacrifice),
+        );
+      return true;
+    }
+    case 'Deadly Dispute':
+    case 'Costly Plunder': {
+      const toSacrifice = game.chooseSacrificeForDraw(true);
+      if (toSacrifice)
+        add(54, cost, true, () =>
+          castSacrificeDrawSpell(game, card, [toSacrifice]),
+        );
+      return true;
+    }
+    case 'Plumb the Forbidden': {
+      const toSacrifice = game.choosePlumbSacrifices();
+      if (toSacrifice.length)
+        add(52, cost, true, () =>
+          castSacrificeDrawSpell(game, card, toSacrifice),
+        );
+      return true;
+    }
+    case PROMISE_OF_ACLAZOTZ: {
+      // Foul Rebirth first (a 4/3 flyer for a creature Meren can return), then the enchantment from exile
+      const toSacrifice = game
+        .expendableCreatures()
+        .find((permanent) => !isDemon(permanent.card));
+      if (toSacrifice)
+        add(58, game.effectiveCost(card, FOUL_REBIRTH_COST), true, () =>
+          castFoulRebirth(game, card, toSacrifice),
+        );
+      add(35, cost, false, () => game.castPermanent(card));
+      return true;
+    }
     default:
       return false;
   }
@@ -359,105 +369,138 @@ function addPermanentAbilityCandidates(
   sacrificeOrder: Permanent[],
 ): void {
   for (const permanent of game.battlefield) {
-    const name = permanent.card.name;
-    const isReady = !permanent.tapped && !permanent.sick;
-    if (name === 'Priest of Forgotten Gods' && isReady) {
-      const expendable = game.expendableCreatures([permanent]);
-      if (expendable.length >= 2)
-        add(78, new Cost(), false, () =>
-          game.activateAbility(
-            permanent,
-            'sacrifice two',
-            expendable.slice(0, 2),
-          ),
-        );
-    } else if (name === 'Fauna Shaman' && isReady) {
-      if (game.hand.some((card) => card.isCreature))
-        add(58, new Cost(0, 0, 0, [], 0, 0, 1), false, () =>
-          game.activateAbility(permanent, 'tutor'),
-        );
-    } else if (
-      name === 'Liliana the Repentant' &&
-      !permanent.hasUsedExhaustAbility
-    ) {
-      const best = game.bestCreatureInGraveyard();
-      if (best && game.battlefieldValue(best) >= 60)
-        add(70, Cost.parse('{5}{B}'), false, () =>
-          game.activateAbility(permanent, 'return a creature'),
-        );
-    } else if (
-      name === 'Grist, the Hunger Tide' &&
-      permanent.loyaltyAbilityTurn !== game.turn
+    addCreatureAndPlaneswalkerAbility(game, permanent, add);
+    addSacrificeAbility(game, permanent, add, sacrificeOrder);
+    if (main2) addMain2Ability(game, permanent, add, sacrificeOrder);
+  }
+}
+
+/** Tap, loyalty and exhaust abilities, and the spells of prepared creatures. */
+function addCreatureAndPlaneswalkerAbility(
+  game: MerenGame,
+  permanent: Permanent,
+  add: AddCandidate,
+): void {
+  const name = permanent.card.name;
+  const isReady = !permanent.tapped && !permanent.sick;
+  if (name === 'Priest of Forgotten Gods' && isReady) {
+    const expendable = game.expendableCreatures([permanent]);
+    if (expendable.length >= 2)
+      add(78, new Cost(), false, () =>
+        game.activateAbility(
+          permanent,
+          'sacrifice two',
+          expendable.slice(0, 2),
+        ),
+      );
+  } else if (name === 'Fauna Shaman' && isReady) {
+    if (game.hand.some((card) => card.isCreature))
+      add(58, new Cost(0, 0, 0, [], 0, 0, 1), false, () =>
+        game.activateAbility(permanent, 'tutor'),
+      );
+  } else if (
+    name === 'Liliana the Repentant' &&
+    !permanent.hasUsedExhaustAbility
+  ) {
+    const best = game.bestCreatureInGraveyard();
+    if (best && game.battlefieldValue(best) >= 60)
+      add(70, Cost.parse('{5}{B}'), false, () =>
+        game.activateAbility(permanent, 'return a creature'),
+      );
+  } else if (
+    name === 'Grist, the Hunger Tide' &&
+    permanent.loyaltyAbilityTurn !== game.turn
+  )
+    add(64, new Cost(), false, () => useGrist(game, permanent));
+  else if (name === 'Studious First-Year' && permanent.isPrepared)
+    add(72, Cost.parse('{1}{G}'), false, () =>
+      game.castPreparedSpell(permanent),
+    );
+  else if (name === 'Grave Researcher' && permanent.isPrepared) {
+    const best = game.bestCreatureInGraveyard();
+    if (
+      best &&
+      game.battlefieldValue(best) >= 60 &&
+      best.manaValue < game.myLife - 10
     )
-      add(64, new Cost(), false, () => useGrist(game, permanent));
-    else if (name === 'Studious First-Year' && permanent.isPrepared)
-      add(72, Cost.parse('{1}{G}'), false, () =>
+      add(74, Cost.parse('{B}'), false, () =>
         game.castPreparedSpell(permanent),
       );
-    else if (name === 'Grave Researcher' && permanent.isPrepared) {
-      const best = game.bestCreatureInGraveyard();
-      if (
-        best &&
-        game.battlefieldValue(best) >= 60 &&
-        best.manaValue < game.myLife - 10
-      )
-        add(74, Cost.parse('{B}'), false, () =>
-          game.castPreparedSpell(permanent),
-        );
-    } else if (main2 && name === 'Wight of the Reliquary' && isReady) {
-      // {T}, sacrifice another creature: a land onto the battlefield tapped (and Meren's experience)
-      const toSacrifice = game.expendableCreatures([permanent])[0];
-      if (toSacrifice && game.library.some((card) => card.land !== null))
-        add(48, new Cost(), false, () =>
-          game.activateAbility(permanent, 'land', [toSacrifice]),
-        );
-    } else if (name === SKULLCLAMP) {
-      // equip {1} to a 1-toughness creature we don't mind losing: it dies and we draw two
-      const target = sacrificeOrder.find(
-        (creature) =>
-          game.toughness(creature) <= 1 && game.sacrificeCost(creature) <= 25,
+  }
+}
+
+/** Abilities that turn a creature into cards or a better creature, in either main phase. */
+function addSacrificeAbility(
+  game: MerenGame,
+  permanent: Permanent,
+  add: AddCandidate,
+  sacrificeOrder: Permanent[],
+): void {
+  const name = permanent.card.name;
+  const isReady = !permanent.tapped && !permanent.sick;
+  if (name === SKULLCLAMP) {
+    // equip {1} to a 1-toughness creature we don't mind losing: it dies and we draw two
+    const target = sacrificeOrder.find(
+      (creature) =>
+        game.toughness(creature) <= 1 && game.sacrificeCost(creature) <= 25,
+    );
+    if (target) add(75, new Cost(1), false, () => clampCreature(game, target));
+  } else if (name === GREATER_GOOD) {
+    const toSacrifice = game.chooseGreaterGoodSacrifice();
+    if (toSacrifice)
+      add(56, new Cost(), false, () =>
+        sacrificeToGreaterGood(game, toSacrifice),
       );
-      if (target)
-        add(75, new Cost(1), false, () => clampCreature(game, target));
-    } else if (name === GREATER_GOOD) {
-      const toSacrifice = game.chooseGreaterGoodSacrifice();
-      if (toSacrifice)
-        add(56, new Cost(), false, () =>
-          sacrificeToGreaterGood(game, toSacrifice),
-        );
-    } else if (main2 && name === AYARA && isReady) {
-      const toSacrifice = game.expendableCreatures([permanent])[0];
-      if (toSacrifice)
-        add(50, new Cost(), false, () =>
-          sacrificeToAyara(game, permanent, toSacrifice),
-        );
-    } else if (main2 && name === 'Grim Backwoods' && !permanent.tapped) {
-      const toSacrifice = game.expendableCreatures()[0];
-      if (toSacrifice)
-        add(44, Cost.parse('{2}{B}{G}'), false, () =>
-          game.activateAbility(permanent, 'draw', [toSacrifice]),
-        );
-    } else if (name === FIEND_ARTISAN && isReady)
-      addFiendArtisanCandidate(game, permanent, add);
-    else if (name === SIDISI_REGENT && isReady)
-      addSidisiCandidate(game, permanent, add);
-    else if (main2 && name === 'Sakura-Tribe Elder')
+  } else if (name === FIEND_ARTISAN && isReady)
+    addFiendArtisanCandidate(game, permanent, add);
+  else if (name === SIDISI_REGENT && isReady)
+    addSidisiCandidate(game, permanent, add);
+}
+
+/** Abilities that wait for the second main phase, when combat no longer needs the creature or the mana. */
+function addMain2Ability(
+  game: MerenGame,
+  permanent: Permanent,
+  add: AddCandidate,
+  sacrificeOrder: Permanent[],
+): void {
+  const name = permanent.card.name;
+  const isReady = !permanent.tapped && !permanent.sick;
+  if (name === 'Wight of the Reliquary' && isReady) {
+    // {T}, sacrifice another creature: a land onto the battlefield tapped (and Meren's experience)
+    const toSacrifice = game.expendableCreatures([permanent])[0];
+    if (toSacrifice && game.library.some((card) => card.land !== null))
+      add(48, new Cost(), false, () =>
+        game.activateAbility(permanent, 'land', [toSacrifice]),
+      );
+  } else if (name === AYARA && isReady) {
+    const toSacrifice = game.expendableCreatures([permanent])[0];
+    if (toSacrifice)
       add(50, new Cost(), false, () =>
-        game.activateAbility(permanent, 'basic land'),
+        sacrificeToAyara(game, permanent, toSacrifice),
       );
-    else if (main2 && name === 'Insidious Fungus')
-      add(35, new Cost(2), false, () =>
-        game.activateAbility(permanent, 'destroy or draw'),
+  } else if (name === 'Grim Backwoods' && !permanent.tapped) {
+    const toSacrifice = game.expendableCreatures()[0];
+    if (toSacrifice)
+      add(44, Cost.parse('{2}{B}{G}'), false, () =>
+        game.activateAbility(permanent, 'draw', [toSacrifice]),
       );
-    else if (main2 && name === 'Vampiric Rites') {
-      const token = sacrificeOrder.find(
-        (candidate) => candidate.token && !game.isStolen(candidate),
+  } else if (name === 'Sakura-Tribe Elder')
+    add(50, new Cost(), false, () =>
+      game.activateAbility(permanent, 'basic land'),
+    );
+  else if (name === 'Insidious Fungus')
+    add(35, new Cost(2), false, () =>
+      game.activateAbility(permanent, 'destroy or draw'),
+    );
+  else if (name === 'Vampiric Rites') {
+    const token = sacrificeOrder.find(
+      (candidate) => candidate.token && !game.isStolen(candidate),
+    );
+    if (token)
+      add(30, Cost.parse('{1}{B}'), false, () =>
+        game.activateAbility(permanent, 'draw', [token]),
       );
-      if (token)
-        add(30, Cost.parse('{1}{B}'), false, () =>
-          game.activateAbility(permanent, 'draw', [token]),
-        );
-    }
   }
 }
 

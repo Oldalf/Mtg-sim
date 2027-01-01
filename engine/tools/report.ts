@@ -11,7 +11,7 @@ import type {
   HandsReport,
   KillTurnReport,
   OpeningHandCard,
-} from '../../app/api-types';
+} from '../../shared/report-types';
 
 export type { Table };
 

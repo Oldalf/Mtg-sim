@@ -1,6 +1,6 @@
 # Roadmap
 
-Decided 2026-11-12 (Pontus). Deck work (new decks, cuts, logs, refinements, pod steps) is ongoing and is not part of the roadmap. It lives in each deck's `PLAN.md` and in `POD_PLAN.md`. The goal of the roadmap is to make that ongoing work easier.
+Decided 2026-11-12 (Pontus). Deck work (new decks, cuts, logs, refinements, pod steps) is ongoing and is not part of the roadmap. It lives in each deck's `PLAN.md` and in `engine/pod/PLAN.md`. The goal of the roadmap is to make that ongoing work easier.
 
 ## Where the project is going (Pontus, 2026-11-15)
 
@@ -8,7 +8,7 @@ A heavy engine and light decks. The engine runs the turns and owns the rules of 
 
 ## Done
 
-Steps 1 to 14 are done (2026-11-12 to 2026-12-22): the coding standards, Scryfall data, game logs, the app and its viewer, mana as it really is, the friends' decks, Gale's kill search, the engine split, the heavier engine with every card's rules in `engine/card-rules/`, the cEDH decks and their pods, and the combo lines in the engine (`COMBO_LINES.md`). Their text is in git: `ROADMAP.md` at commit `547a586`.
+Steps 1 to 14 are done (2026-11-12 to 2026-12-22): the coding standards, Scryfall data, game logs, the app and its viewer, mana as it really is, the friends' decks, Gale's kill search, the engine split, the heavier engine with every card's rules in `engine/card-rules/`, the cEDH decks and their pods, and the combo lines in the engine (`docs/combo-lines.md`). Their text is in git: `ROADMAP.md` at commit `547a586`.
 
 ## Next
 

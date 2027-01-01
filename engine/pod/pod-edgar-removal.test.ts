@@ -1,27 +1,20 @@
 /**
- * Checks of Edgar's removal in a pod (U3), on a hand-built table where Edgar acts against Meren: Feed the Swarm
+ * Checks of Edgar's removal in a pod, on a hand-built table where Edgar acts against Meren: Feed the Swarm
  * (life equal to the mana value), New Blood (a steal, tapping a Vampire), Kindred Dominance (Vampires live) and Saw in
  * Half (the owner gets two half-size copies). Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
 import { Deck } from '../run/runner';
 import { podSpec, seatPlayers } from './pod';
 import { hitWithRemoval, useRemovalAfterTurn } from './pod-interaction';
 import { PodTable } from './pod-table';
+import { collectChecks } from '../testing/checks';
+import { putOnBattlefield } from '../testing/test-games';
 
 const EDGAR = 0;
 const MEREN = 1;
-
-function putOnBattlefield(game: Game<unknown>, cardName: string) {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 /** A table where Edgar has this many Swamps and the card in hand, removal for any target, and is the one to act. */
 function newTable(
@@ -48,9 +41,7 @@ const graveyardNames = (game: Game<unknown>) =>
   game.graveyard.map((card) => card.name);
 
 export function runEdgarRemovalTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const table = newTable(allDecks, 2, 'Feed the Swarm');
@@ -153,21 +144,5 @@ export function runEdgarRemovalTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} Edgar's removal in a pod: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report("Edgar's removal in a pod");
 }

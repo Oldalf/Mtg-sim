@@ -1,4 +1,4 @@
-# Pod simulation: plan
+# Pods: the plan and its results
 
 Goal (Pontus, 2026-11-11): simulate several decks playing **against each other** in one pod, each following its own game plan: attack when it can, block when it can, and try to stop an incoming win. Use it to judge whether a group of decks makes a balanced, fun pod and whether each deck fits its bracket.
 
@@ -159,7 +159,7 @@ Step 0 is small. Step 1 gives the first pod numbers (a race). Step 2 makes creat
 
 ## The cards wired in step 11 (T4, 2026-11-18)
 
-Each has a check in `engine/pod/pod-cards.test.ts` (run by `npm run pod -- --test`).
+Each has a check in `decks/pod-tests/pod-cards.test.ts` (run by `npm run pod -- --test`).
 
 - **Counter abilities on the battlefield** (`BOARD_COUNTERS` in `engine/game/answers.ts`): Diversion Unit ({U}, sacrifice it: an instant or sorcery), Soratami Savant ({3}, a land back to hand: any spell). The pod uses them after the counterspells in hand, when a spell is cast and against a declared win. They count as hard counters, as "unless its controller pays" counterspells in hand do; the caster can't counter an ability back.
 - **New Arena actions** (`engine/pod/pod-interaction.ts`): one opponent sacrifices a creature or discards, our creature fights the best creature it kills, an opponent's graveyard loses its creature cards, every permanent of a colour returns to hand (`coloursOf` in `engine/cards/cards.ts` reads a card's colours, a token's from its face). Their read-only questions (an opponent's board, hand, graveyard, colours) also work from a planner copy (`PodTable.playerOrCopyOf`); anything that changes another player happens only in the real game.

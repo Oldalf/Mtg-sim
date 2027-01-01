@@ -28,16 +28,13 @@ export function fightOpponent(
   const defender = table.games[defenderPlayer];
   const defenderLife = attackingGame.life[slot];
 
-  const commanderKey = (attacker: Fighter) =>
-    `${defenderPlayer}|${attackerPlayer}|${attacker.name}`;
   const isLethal = (unblocked: Fighter[]) =>
     !table.fogActive &&
-    (unblocked.reduce((total, fighter) => total + fighter.power, 0) >=
-      defenderLife ||
+    (totalPower(unblocked) >= defenderLife ||
       unblocked.some(
         (fighter) =>
           fighter.commander &&
-          (table.commanderDamage.get(commanderKey(fighter)) ?? 0) +
+          commanderDamageSoFar(table, attackerPlayer, defenderPlayer, fighter) +
             fighter.power >=
             COMMANDER_DAMAGE_TO_KILL,
       ));
@@ -69,42 +66,38 @@ export function fightOpponent(
     isLethal,
     chumpLife,
   );
-  const rows: FightRow[] = attackers.map((attacker, index) => {
-    const blocker = blocksByAttacker[index];
-    const outcome =
-      blocker && !table.fogActive
-        ? duel(attacker, blocker)
-        : { attackerDies: false, blockerDies: false };
-    return {
-      attacker,
-      blocker,
-      attackerDies: outcome.attackerDies,
-      blockerDies: outcome.blockerDies,
-    };
-  });
-  const unblocked = rows
-    .filter((row) => row.blocker === null)
-    .map((row) => row.attacker);
-  // trample: what the blocker doesn't soak up goes through
-  const trampleDamage = rows.reduce(
-    (total, row) =>
-      total +
-      (row.blocker && row.attacker.trample
-        ? Math.max(
-            0,
-            row.attacker.power -
-              (row.attacker.deathtouch ? 1 : row.blocker.toughness),
-          )
-        : 0),
-    0,
-  );
-  let damage = table.fogActive
+  const rows = fightRows(table, attackers, blocksByAttacker);
+  const unblocked = unblockedIn(rows);
+  const damage = table.fogActive
     ? 0
-    : unblocked.reduce((total, fighter) => total + fighter.power, 0) +
-      trampleDamage;
-  let isKill = isLethal(unblocked);
-  if (!apply) return { rows, damage: damage, kills: isKill };
+    : totalPower(unblocked) + trampleDamage(rows);
+  const isKill = isLethal(unblocked);
+  if (!apply) return { rows, damage, kills: isKill };
+  return carryOutFight(
+    table,
+    attackingGame,
+    defenderPlayer,
+    defenderLife,
+    rows,
+    damage,
+    isKill,
+  );
+}
 
+/** The blocks are made: the defender's last answer (a fog, a bounce), then the damage. */
+function carryOutFight(
+  table: PodTable,
+  attackingGame: Game<unknown>,
+  defenderPlayer: number,
+  defenderLife: number,
+  rows: FightRow[],
+  expectedDamage: number,
+  isExpectedKill: boolean,
+): FightResult {
+  const attackerPlayer = table.playerOf(attackingGame);
+  const defender = table.games[defenderPlayer];
+  let damage = expectedDamage;
+  let isKill = isExpectedKill;
   for (const row of rows)
     if (row.blocker) table.creaturesThatBlocked.add(row.blocker.permanent);
   attackingGame.onOurCreaturesFightOrBecomeBlocked(
@@ -128,18 +121,121 @@ export function fightOpponent(
       'answer',
     );
     table.stats.removals[defenderPlayer]++;
-    return {
-      rows: rows.map((row) => ({
-        ...row,
-        attackerDies: false,
-        blockerDies: false,
-      })),
-      damage: 0,
-      kills: false,
-      bounced: true,
-    };
+    return bouncedAttack(rows);
   }
 
+  blockersFight(table, defenderPlayer, rows);
+  if (damage > 0)
+    countCommanderDamage(
+      table,
+      attackerPlayer,
+      defenderPlayer,
+      unblockedIn(rows),
+    );
+  if (isKill && damage < defenderLife)
+    table.commanderKilled.add(defenderPlayer);
+  // combat damage to the initiative's holder takes it
+  if (damage > 0 && defender.hasInitiative) attackingGame.takeInitiative();
+  // and the monarch's
+  if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
+  return { rows, damage: damage, kills: isKill };
+}
+
+const unblockedIn = (rows: FightRow[]): Fighter[] =>
+  rows.filter((row) => row.blocker === null).map((row) => row.attacker);
+
+const commanderDamageKey = (
+  attackerPlayer: number,
+  defenderPlayer: number,
+  commander: Fighter,
+) => `${defenderPlayer}|${attackerPlayer}|${commander.name}`;
+
+const commanderDamageSoFar = (
+  table: PodTable,
+  attackerPlayer: number,
+  defenderPlayer: number,
+  commander: Fighter,
+): number =>
+  table.commanderDamage.get(
+    commanderDamageKey(attackerPlayer, defenderPlayer, commander),
+  ) ?? 0;
+
+/** Adds the damage of the unblocked commanders to what each has dealt this player so far. */
+function countCommanderDamage(
+  table: PodTable,
+  attackerPlayer: number,
+  defenderPlayer: number,
+  unblocked: Fighter[],
+): void {
+  for (const attacker of unblocked)
+    if (attacker.commander)
+      table.commanderDamage.set(
+        commanderDamageKey(attackerPlayer, defenderPlayer, attacker),
+        commanderDamageSoFar(table, attackerPlayer, defenderPlayer, attacker) +
+          attacker.power,
+      );
+}
+
+/** The result when the attackers were returned to hand: no damage, and nothing dies. */
+function bouncedAttack(rows: FightRow[]): FightResult {
+  return {
+    rows: rows.map((row) => ({
+      ...row,
+      attackerDies: false,
+      blockerDies: false,
+    })),
+    damage: 0,
+    kills: false,
+    bounced: true,
+  };
+}
+
+const totalPower = (fighters: Fighter[]): number =>
+  fighters.reduce((total, fighter) => total + fighter.power, 0);
+
+/** Each attacker with its blocker (null: unblocked), and which of the two dies. */
+function fightRows(
+  table: PodTable,
+  attackers: Fighter[],
+  blocksByAttacker: (Fighter | null)[],
+): FightRow[] {
+  return attackers.map((attacker, index) => {
+    const blocker = blocksByAttacker[index];
+    const outcome =
+      blocker && !table.fogActive
+        ? duel(attacker, blocker)
+        : { attackerDies: false, blockerDies: false };
+    return {
+      attacker,
+      blocker,
+      attackerDies: outcome.attackerDies,
+      blockerDies: outcome.blockerDies,
+    };
+  });
+}
+
+/** Trample: the damage the blockers don't soak up. */
+function trampleDamage(rows: FightRow[]): number {
+  return rows.reduce(
+    (total, row) =>
+      total +
+      (row.blocker && row.attacker.trample
+        ? Math.max(
+            0,
+            row.attacker.power -
+              (row.attacker.deathtouch ? 1 : row.blocker.toughness),
+          )
+        : 0),
+    0,
+  );
+}
+
+/** The blocks as the log shows them; the blockers that die leave the battlefield (the attacker's game buries its own). */
+function blockersFight(
+  table: PodTable,
+  defenderPlayer: number,
+  rows: FightRow[],
+): void {
   for (const row of rows) {
     if (!row.blocker) continue;
     const outcome =
@@ -156,23 +252,9 @@ export function fightOpponent(
       'note',
       [row.blocker.name, row.attacker.name],
     );
-    if (row.blockerDies) defender.dies(row.blocker.permanent);
+    if (row.blockerDies)
+      table.games[defenderPlayer].dies(row.blocker.permanent);
   }
-  if (damage > 0)
-    for (const attacker of unblocked)
-      if (attacker.commander)
-        table.commanderDamage.set(
-          commanderKey(attacker),
-          (table.commanderDamage.get(commanderKey(attacker)) ?? 0) +
-            attacker.power,
-        );
-  if (isKill && damage < defenderLife)
-    table.commanderKilled.add(defenderPlayer);
-  // combat damage to the initiative's holder takes it
-  if (damage > 0 && defender.hasInitiative) attackingGame.takeInitiative();
-  // and the monarch's
-  if (damage > 0 && defender.isMonarch) attackingGame.becomeMonarch();
-  return { rows, damage: damage, kills: isKill };
 }
 
 /** What the defender's own deck does about the damage: 'fog' (prevent it), 'bounce' (return the attackers) or 'none'. */
@@ -214,10 +296,7 @@ function removeAttackersWithInstants(
       chumpLife,
     );
     const unblocked = attackers.filter((_, index) => !blocks[index]);
-    const damage = unblocked.reduce(
-      (total, fighter) => total + fighter.power,
-      0,
-    );
+    const damage = totalPower(unblocked);
     const hitIsDangerous =
       isLethal(unblocked) || (damage > 0 && defenderLife - damage <= chumpLife);
     if (!hitIsDangerous) break;

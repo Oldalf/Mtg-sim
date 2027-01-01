@@ -207,13 +207,14 @@ export function spellCandidates(
   isEarly: boolean,
 ): void {
   if (rampSpellCandidates(game, spell, add, isEarly)) return;
+  if (landDropSpellCandidates(game, spell, add)) return;
   if (otherSpellCandidates(game, spell, add, main2, isEarly)) return;
   add(game.battlefieldValue(spell), game.effectiveCost(spell), true, () =>
     game.castInstantOrSorcery(spell),
   );
 }
 
-/** Spells that fetch lands or give extra land drops. Returns false if this is not one of them. */
+/** Spells that put lands from the library onto the battlefield. Returns false if this is not one of them. */
 function rampSpellCandidates(
   game: AesiGame,
   spell: CardDef,
@@ -225,7 +226,6 @@ function rampSpellCandidates(
   const basicsInLibrary = game.library.filter(
     (card) => card.land?.basic,
   ).length;
-  const landsInHand = game.landsInHand().length;
   const rampScore = isEarly ? 86 : 42;
   const cast = () => game.castInstantOrSorcery(spell);
   switch (name) {
@@ -272,6 +272,21 @@ function rampSpellCandidates(
       else if (basicsInLibrary) add(rampScore - 2, cost, true, cast);
       return true;
     }
+    default:
+      return false;
+  }
+}
+
+/** Extra land drops, and cheap spells that find a land. Returns false if this is not one of them. */
+function landDropSpellCandidates(
+  game: AesiGame,
+  spell: CardDef,
+  add: AddCandidate,
+): boolean {
+  const cost = game.effectiveCost(spell);
+  const landsInHand = game.landsInHand().length;
+  const cast = () => game.castInstantOrSorcery(spell);
+  switch (spell.name) {
     case 'Growth Spiral':
       add(76, cost, true, cast);
       return true;
@@ -294,8 +309,9 @@ function rampSpellCandidates(
     case 'Seismic Sense':
       add(56, cost, true, cast);
       return true;
-    case 'Bushwhack':
-      if (basicsInLibrary && landsInHand === 0 && game.canDrop())
+    case 'Bushwhack': {
+      const hasBasicInLibrary = game.library.some((card) => card.land?.basic);
+      if (hasBasicInLibrary && landsInHand === 0 && game.canDrop())
         add(50, cost, true, () =>
           game.castInstantOrSorcery(spell, false, null, 'basic'),
         );
@@ -308,6 +324,7 @@ function rampSpellCandidates(
           );
       }
       return true;
+    }
     default:
       return false;
   }

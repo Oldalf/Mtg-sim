@@ -7,6 +7,7 @@ import * as C from '../cards/cards';
 import { CardDef } from '../cards/cards';
 import { hasSplitSecond } from '../card-rules/card-rules';
 import { Game } from '../game/game';
+import type { Permanent, WinAttempt } from '../game/game-types';
 import { winOnOpponentsTurn } from '../game/instant-speed';
 import { THASSAS_ORACLE } from '../game/oracle-combo-deck';
 import { applyLineStopper, useLineStopper } from './pod-line-stoppers';
@@ -65,6 +66,25 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
     table.winnerOnAnotherTurn = responder;
     return false; // (the turn ends here: pod.ts gives the game to the responder)
   }
+  const used = collectAnswers(table, game, attempt, silencedOpponent);
+  countAnswers(table, player, used);
+  const unshielded = used.filter((usedAnswer) => !usedAnswer.shield);
+  const notCountered = counterBack(table, game, attempt.backup, unshielded);
+  const standing = turnAnswersAway(table, game, notCountered);
+  if (!standing.length) return false;
+
+  stopTheWin(table, game, standing[0]);
+  return true;
+}
+
+/** The answers the opponents use, until enough of them stand to beat the winner's backup. */
+function collectAnswers(
+  table: PodTable,
+  game: Game<unknown>,
+  attempt: WinAttempt,
+  silencedOpponent: number,
+): UsedAnswer[] {
+  const player = table.playerOf(game);
   const answersNeeded = attempt.backup + 1; // the winner may hold counterspells as backup
   const used: UsedAnswer[] = [];
   const answersStanding = () =>
@@ -93,6 +113,15 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       if (stopper) used.push({ owner: opponent, ...stopper });
     }
   }
+  return used;
+}
+
+/** Counts the answers for the report, and logs those the winner's own permanents countered. */
+function countAnswers(
+  table: PodTable,
+  player: number,
+  used: UsedAnswer[],
+): void {
   for (const answer of used) {
     table.stats.answers[answer.owner]++;
     if (answer.shield) {
@@ -105,7 +134,16 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       );
     }
   }
-  const unshielded = used.filter((usedAnswer) => !usedAnswer.shield);
+}
+
+/** The winner counters answers with its own backup. Returns the answers that are left. */
+function counterBack(
+  table: PodTable,
+  game: Game<unknown>,
+  backup: number,
+  unshielded: UsedAnswer[],
+): UsedAnswer[] {
+  const player = table.playerOf(game);
   // the winner answers back with its own counterspells (a counter ability is not a spell, and a split second spell
   // can't be responded to: neither can be countered)
   const counterable = unshielded.filter(
@@ -114,7 +152,7 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       !hasSplitSecond(table.games[usedAnswer.owner], C.get(usedAnswer.card)),
   );
   const counteredBack = game.podBurnCounters(
-    counterable.slice(0, attempt.backup).map((usedAnswer) => usedAnswer.card),
+    counterable.slice(0, backup).map((usedAnswer) => usedAnswer.card),
   );
   for (let index = 0; index < counteredBack.length; index++)
     table.sayAs(
@@ -124,16 +162,24 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       [counterable[index].card, counteredBack[index]],
     );
   const countered = new Set(counterable.slice(0, counteredBack.length));
-  const notCountered = unshielded.filter(
-    (usedAnswer) => !countered.has(usedAnswer),
-  );
+  return unshielded.filter((usedAnswer) => !countered.has(usedAnswer));
+}
+
+/** The winner turns counterspells away (gives them another target) if it can do so with all of them. Returns the
+ *  answers that still stand. */
+function turnAnswersAway(
+  table: PodTable,
+  game: Game<unknown>,
+  notCountered: UsedAnswer[],
+): UsedAnswer[] {
+  const player = table.playerOf(game);
   const mayTurn =
     notCountered.length > 0 &&
     notCountered.every((usedAnswer) => !usedAnswer.isAbility) &&
     game.podCanTurnEveryCounterspell(
       notCountered.map((usedAnswer) => usedAnswer.answer),
     );
-  const standing: typeof notCountered = [];
+  const standing: UsedAnswer[] = [];
   for (const usedAnswer of notCountered) {
     const turnedBy = mayTurn
       ? game.podTurnCounterspell(usedAnswer.answer)
@@ -147,10 +193,17 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
       );
     else standing.push(usedAnswer);
   }
-  if (!standing.length) return false;
+  return standing;
+}
 
+/** The win is stopped: the winner loses what the answer hit and plays on. */
+function stopTheWin(
+  table: PodTable,
+  game: Game<unknown>,
+  stopper: UsedAnswer,
+): void {
+  const player = table.playerOf(game);
   table.stats.stopped[player]++;
-  const stopper = standing[0];
   if (stopper.how === 'silenced' || stopper.how === 'graveyard to library')
     applyLineStopper(table, game, stopper.owner, stopper);
   else {
@@ -163,7 +216,6 @@ export function answerWin(table: PodTable, game: Game<unknown>): boolean {
     'answer',
     [stopper.card, stopper.target],
   );
-  return true;
 }
 
 /** The first opponent who wins at instant speed with the attempt still on the stack: its own spells resolve first. (An
@@ -279,48 +331,76 @@ export function counterSpell(
     )
       continue;
 
-    if (!possibleCounters.length) {
-      // a permanent's counter ability (Diversion Unit, Soratami Savant): not a spell, so it can't be countered back
-      const source = boardCounters[0];
-      if (!opponentGame.useBoardCounter(source, spell)) continue;
-      table.stats.answers[opponent]++;
-      table.stats.countered[caster]++;
-      table.sayAs(
+    if (possibleCounters.length)
+      return castCounterspell(
+        table,
         opponent,
-        `counters ${spell.name} with ${source.card.name}'s ability`,
-        'answer',
-        [spell.name, source.card.name],
+        caster,
+        blueOnlyCounter ?? possibleCounters[0],
+        spell,
       );
+    if (counterWithPermanent(table, opponent, caster, boardCounters[0], spell))
       return true;
-    }
-    const counter = blueOnlyCounter ?? possibleCounters[0];
-    opponentGame.podCast(counter);
-    table.stats.answers[opponent]++;
-    const backupCounter = hasSplitSecond(opponentGame, counter)
-      ? undefined
-      : counterspellsAgainst(game, counter)[0];
-    if (backupCounter) {
-      game.podCast(backupCounter);
-      game.weCounteredSpell(backupCounter, counter);
-      table.sayAs(
-        opponent,
-        `${counter.name} on ${spell.name}; ${table.playerName(caster)} counters it with ${backupCounter.name}`,
-        'answer',
-        [counter.name, spell.name, backupCounter.name],
-      );
-      return false;
-    }
-    table.stats.countered[caster]++;
-    opponentGame.weCounteredSpell(counter, spell);
-    table.sayAs(
-      opponent,
-      `counters ${spell.name} with ${counter.name}`,
-      'answer',
-      [spell.name, counter.name],
-    );
-    return true;
   }
   return false;
+}
+
+/** A permanent's counter ability (Diversion Unit, Soratami Savant): not a spell, so it can't be countered back. False
+ *  if it could not be used. */
+function counterWithPermanent(
+  table: PodTable,
+  opponent: number,
+  caster: number,
+  source: Permanent,
+  spell: CardDef,
+): boolean {
+  if (!table.games[opponent].useBoardCounter(source, spell)) return false;
+  table.stats.answers[opponent]++;
+  table.stats.countered[caster]++;
+  table.sayAs(
+    opponent,
+    `counters ${spell.name} with ${source.card.name}'s ability`,
+    'answer',
+    [spell.name, source.card.name],
+  );
+  return true;
+}
+
+/** The opponent casts its counterspell, and the caster may counter that one. Was the spell countered? */
+function castCounterspell(
+  table: PodTable,
+  opponent: number,
+  caster: number,
+  counter: CardDef,
+  spell: CardDef,
+): boolean {
+  const casterGame = table.games[caster];
+  const opponentGame = table.games[opponent];
+  opponentGame.podCast(counter);
+  table.stats.answers[opponent]++;
+  const backupCounter = hasSplitSecond(opponentGame, counter)
+    ? undefined
+    : counterspellsAgainst(casterGame, counter)[0];
+  if (backupCounter) {
+    casterGame.podCast(backupCounter);
+    casterGame.weCounteredSpell(backupCounter, counter);
+    table.sayAs(
+      opponent,
+      `${counter.name} on ${spell.name}; ${table.playerName(caster)} counters it with ${backupCounter.name}`,
+      'answer',
+      [counter.name, spell.name, backupCounter.name],
+    );
+    return false;
+  }
+  table.stats.countered[caster]++;
+  opponentGame.weCounteredSpell(counter, spell);
+  table.sayAs(
+    opponent,
+    `counters ${spell.name} with ${counter.name}`,
+    'answer',
+    [spell.name, counter.name],
+  );
+  return true;
 }
 
 /** A deck found a kill without counter backup: should it go for it now? (the deck's pod policy) */

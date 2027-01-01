@@ -48,20 +48,7 @@ export function castAndResolveInstantOrSorcery(
   const cost = game.effectiveCost(card, baseWithBuyback, fromGraveyard);
   if (!game.isSpellAllowedByStax(card, cost, fromZone === 'hand')) return false;
   const additionalCost = rulesOf(card)?.additionalCost;
-  if (additionalCost) {
-    // the additional cost (a discard) is paid only when the mana is there too
-    if (!additionalCost.canPay(game, card) || !game.canPay(cost, true))
-      return false;
-    if (!additionalCost.isPaidAfterMana) additionalCost.pay(game, card);
-  }
-  const isManaPaid =
-    additionalCost?.isPaidAfterMana &&
-    !canPayWithoutCreaturesSacrificedForMana(game, () =>
-      additionalCost.canPay(game, card),
-    )
-      ? game.withoutExpendableMana(() => game.pay(cost, true))
-      : game.pay(cost, true);
-  if (!isManaPaid) return false;
+  if (!payManaAndAdditionalCost(game, card, cost)) return false;
   game.tapConvokedCreatures(card, costWithoutConvoke, cost);
   // an X spell resolves, and is copied, with its X as its mode (the log line keeps the chosen mode only)
   const modeWithX =
@@ -106,6 +93,42 @@ export function castAndResolveInstantOrSorcery(
     game.runAfterSpellResolves();
     return true;
   }
+  putAwayAfterResolving(game, card, fromZone);
+  game.runAfterSpellResolves();
+  return true;
+}
+
+/** Pays the mana, and before it the additional cost, unless that one is paid after the mana (by the caller). False
+ *  when either can't be paid. */
+function payManaAndAdditionalCost(
+  game: GameCore,
+  card: CardDef,
+  cost: Cost,
+): boolean {
+  const additionalCost = rulesOf(card)?.additionalCost;
+  if (!additionalCost) return game.pay(cost, true);
+  // the additional cost (a discard) is paid only when the mana is there too
+  if (!additionalCost.canPay(game, card) || !game.canPay(cost, true))
+    return false;
+  if (!additionalCost.isPaidAfterMana) {
+    additionalCost.pay(game, card);
+    return game.pay(cost, true);
+  }
+  const needsCreaturesThatMakeMana = !canPayWithoutCreaturesSacrificedForMana(
+    game,
+    () => additionalCost.canPay(game, card),
+  );
+  return needsCreaturesThatMakeMana
+    ? game.withoutExpendableMana(() => game.pay(cost, true))
+    : game.pay(cost, true);
+}
+
+/** Exile with rebound, from the graveyard, or when the card exiles itself; otherwise the graveyard. */
+function putAwayAfterResolving(
+  game: GameCore,
+  card: CardDef,
+  fromZone: InstantOrSorceryZone,
+): void {
   if (fromZone === 'hand' && card.keywords.has('rebound')) {
     // rebound: exiled as it resolves, cast again for free at our next upkeep
     game.putCard(card, 'exile');
@@ -118,8 +141,6 @@ export function castAndResolveInstantOrSorcery(
         : 'graveyard',
     );
   shuffleBackIntoLibrary(game, card);
-  game.runAfterSpellResolves();
-  return true;
 }
 
 /** The buyback cost printed on the card ("Buyback {2}"), or null. */

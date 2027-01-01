@@ -1,11 +1,10 @@
 /**
- * Checks of the until-end-of-turn effects (U1b step 5a): Craterhoof Behemoth, Become the Avalanche, Pyrewood
+ * Checks of the until-end-of-turn effects: Craterhoof Behemoth, Become the Avalanche, Pyrewood
  * Gearhulk, Zopandrel, Goreclaw's attack and Sozin's Comet; Life // Death and Yawgmoth's Will. Each effect is on the creatures there when it happens, and
  * cleanup ends it.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { addFirebendingMana } from '../game/firebending';
@@ -13,35 +12,8 @@ import {
   cardsCastableFromGraveyardThisTurn,
   landsPlayableFromGraveyard,
 } from '../game/graveyard-casting';
-
-function newGame(allDecks: Record<string, Deck>) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    new Array(40).fill('Island'),
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-type TestGame = ReturnType<typeof newGame>;
-
-function putOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const permanent = new Permanent(C.get(cardName));
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
-
-function putLandOnBattlefield(game: TestGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 /** Puts the card in hand and casts it. */
 function castFromHand(game: TestGame, cardName: string): boolean {
@@ -58,9 +30,7 @@ const powerAndToughness = (game: TestGame, permanent: Permanent) => [
 export function runUntilEndOfTurnTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -165,10 +135,10 @@ export function runUntilEndOfTurnTests(
 
   {
     const game = newGame(allDecks);
-    const forest = putLandOnBattlefield(game, 'Forest');
-    putLandOnBattlefield(game, 'Forest');
-    const cradle = putLandOnBattlefield(game, "Gaea's Cradle");
-    const newSwamp = putLandOnBattlefield(game, 'Swamp');
+    const forest = putOnBattlefield(game, 'Forest');
+    putOnBattlefield(game, 'Forest');
+    const cradle = putOnBattlefield(game, "Gaea's Cradle");
+    const newSwamp = putOnBattlefield(game, 'Swamp');
     newSwamp.sick = true;
     const isCast = castFromHand(game, 'Life');
     const landCreatures = game.creatures().length;
@@ -192,7 +162,7 @@ export function runUntilEndOfTurnTests(
 
   {
     const game = newGame(allDecks);
-    for (let i = 0; i < 2; i++) putLandOnBattlefield(game, 'Swamp');
+    for (let i = 0; i < 2; i++) putOnBattlefield(game, 'Swamp');
     game.graveyard.push(C.get('Craterhoof Behemoth'));
     const lifeAndDeath = C.get('Life');
     game.hand.push(lifeAndDeath);
@@ -211,7 +181,7 @@ export function runUntilEndOfTurnTests(
 
   {
     const game = newGame(allDecks);
-    for (let i = 0; i < 4; i++) putLandOnBattlefield(game, 'Swamp');
+    for (let i = 0; i < 4; i++) putOnBattlefield(game, 'Swamp');
     const ritual = C.get('Dark Ritual');
     game.graveyard.push(ritual, C.get('Forest'));
     const isCast = castFromHand(game, "Yawgmoth's Will");
@@ -247,21 +217,5 @@ export function runUntilEndOfTurnTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} until-end-of-turn effects: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('until-end-of-turn effects');
 }

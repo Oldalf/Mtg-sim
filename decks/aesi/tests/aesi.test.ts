@@ -27,6 +27,7 @@ import {
   SKYCLAVE,
   TOK,
 } from '../cards';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -60,14 +61,7 @@ function board(
 }
 
 export function runAesiTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const army = (game: AesiGame) =>
     game.battlefield.some(
       (permanent) =>
@@ -908,5 +902,5 @@ export function runAesiTests(): boolean {
   game.endTurn();
   check('Graceful Adept: no discard to seven', game.hand.length, 9);
 
-  return allPassed;
+  return haveAllPassed();
 }

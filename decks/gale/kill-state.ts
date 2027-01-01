@@ -362,7 +362,6 @@ export class KillSearchState {
 
   /** Resolve opponent events (a flat [kind, i, n, kind, i, n, ...] stack, last event first). One long loop on purpose:
    *  the kill search runs it millions of times, so it works on local copies of the fields and avoids helper calls. */
-  /** Resolve opponent events (a flat [kind, i, n, kind, i, n, ...] stack, last event first). */
   resolveOpponentEvents(events: number[]): void {
     const life = this.opponentLife,
       lib = this.opponentLibrary,

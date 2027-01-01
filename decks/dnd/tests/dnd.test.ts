@@ -7,6 +7,7 @@ import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
 import { DndGame } from '../game';
 import { buildCandidates } from '../candidates';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -71,14 +72,7 @@ const namesOnBattlefield = (game: DndGame, cardName: string): number =>
     .length;
 
 export function runDndTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   // ---------------------------------------------------------------- enter triggers
   {
@@ -684,5 +678,5 @@ export function runDndTests(): boolean {
     );
   }
 
-  return allPassed;
+  return haveAllPassed();
 }

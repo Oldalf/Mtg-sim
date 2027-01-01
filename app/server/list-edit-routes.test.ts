@@ -1,5 +1,5 @@
 /**
- * Checks of the list-editing calls (PLAN.md U4, B4) through a real server on a free port: a list as text, the check
+ * Checks of the list-editing calls through a real server on a free port: a list as text, the check
  * of edited text, and saving (a new list, replacing one, the lists that need a confirm, names that are refused).
  * The one list the test writes is removed afterwards.
  */

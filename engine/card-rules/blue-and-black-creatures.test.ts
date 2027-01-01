@@ -14,16 +14,15 @@ import { Game } from '../game/game';
 import { podSpec, seatPlayers } from '../pod/pod';
 import { rulesOf } from './card-rules';
 import { drawWithGriselbrandAsOftenAsChosen } from './black-creatures';
-import { newGame, putOnBattlefield } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const names = (cards: C.CardDef[]) => cards.map((card) => card.name);
 
 export function runBlueAndBlackCreatureTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks, ['Time Warp', 'Mana Drain']);
@@ -321,21 +320,5 @@ export function runBlueAndBlackCreatureTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} blue and black creatures: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('blue and black creatures');
 }

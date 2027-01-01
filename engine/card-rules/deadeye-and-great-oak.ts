@@ -1,5 +1,5 @@
 /**
- * Deadeye Navigator and Great Oak Guardian (Kinnan's win, ROADMAP step 14): Deadeye pairs with Great Oak Guardian,
+ * Deadeye Navigator and Great Oak Guardian (Kinnan's win): Deadeye pairs with Great Oak Guardian,
  * and each has "{1}{U}: exile this creature, then return it". Blinking Great Oak untaps every creature we control (its
  * enter trigger, untappers.ts) and gives them +2/+2, so the creature mana sources pay for the next blink. Biomancer's
  * Familiar takes {2} off the blink ({U} left).

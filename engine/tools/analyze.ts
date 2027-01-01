@@ -24,7 +24,7 @@ import type {
   AnalyzedTurn,
   AnalyzeReport,
   KillCheckResult,
-} from '../../app/api-types';
+} from '../../shared/report-types';
 import * as C from '../cards/cards';
 import { Config, describeKillStep } from '../game/game-types';
 import { Game } from '../game/game';
@@ -157,6 +157,18 @@ function analyzeLog(
   return { turns, board, firstKillTurn };
 }
 
+/** What was found so far in a turn of the log, and what is needed to check its next moment. */
+interface TurnCheck {
+  board: Board;
+  turn: number;
+  config: Config;
+  budget: number;
+  lines: string[];
+  checks: KillCheckResult[];
+  /** A kill was available at the start of the turn or in the middle of it. */
+  foundKill: boolean;
+}
+
 /** One turn of the log. foundKill: a kill was available at the start of the turn or in the middle of it. */
 function analyzeTurn(
   board: Board,
@@ -168,8 +180,16 @@ function analyzeTurn(
 ): { analyzedTurn: AnalyzedTurn; foundKill: boolean } {
   const lines: string[] = [];
   const checks: KillCheckResult[] = [];
+  const turnCheck: TurnCheck = {
+    board,
+    turn,
+    config,
+    budget,
+    lines,
+    checks,
+    foundKill: false,
+  };
   let startChecked = false;
-  let foundKill = false;
   for (const {
     event: [, card, action],
     eventIndex,
@@ -179,91 +199,89 @@ function analyzeTurn(
     const isUntap = action === 'untapped';
     if (!startChecked && !(isDraw || isUntap)) {
       startChecked = true;
-      lines.push('  Start of turn (after your draw):');
-      const boardLines = describeBoard(board);
-      lines.push(boardLines.join('\n'));
-      // the log need not record every untap, so after turn 1 this is the turn before's copy of its next turn
-      // (everything untapped, and the turn's count right: the opponents' tapped lands, their libraries)
-      const check =
-        turn > 1
-          ? checkForKill(board.toGame(turn - 1, config), true, budget)
-          : checkForKill(board.toGame(turn, config), false, budget);
-      if (check.killLevel) {
-        lines.push(
-          `  >>> KILL AVAILABLE at the start of turn ${turn}${backupText(check.killLevel)}${check.note}:`,
-          ...killLineText(check.line!),
-        );
-        foundKill = true;
-      } else lines.push('    no kill with these cards' + check.note);
-      checks.push(
-        checkResult('start', eventIndex, check, boardLines, undefined),
-      );
+      checkStartOfTurn(turnCheck, eventIndex);
     }
     if (!applyEvent(board, deck, turn, card, action, move, config, lines))
       continue;
     // mid-turn check after casts / resolutions (not after every tap)
     if (
       startChecked &&
-      !foundKill &&
+      !turnCheck.foundKill &&
       move &&
       ['battlefield', 'graveyard', 'exile', 'hand'].includes(move[2])
-    ) {
-      const check = checkForKill(board.toGame(turn, config), false, budget);
-      if (check.killLevel) {
-        foundKill = true;
-        const boardLines = describeBoard(board);
-        const floatingMana = describeFloatingMana(board);
-        lines.push(
-          `  >>> KILL AVAILABLE mid-turn ${turn}, right after: ${card} ${action}${backupText(check.killLevel)}${check.note}`,
-          boardLines.join('\n'),
-          '      ' + floatingMana + ' + your untapped permanents:',
-          ...killLineText(check.line!),
-        );
-        checks.push({
-          ...checkResult(
-            'mid',
-            eventIndex,
-            check,
-            boardLines,
-            `${card} ${action}`,
-          ),
-          floatingMana,
-        });
-      } else if (check.note) {
-        lines.push(`  (after ${card} ${action}: no kill${check.note})`);
-        checks.push(
-          checkResult(
-            'mid',
-            eventIndex,
-            check,
-            describeBoard(board),
-            `${card} ${action}`,
-          ),
-        );
-      }
-    }
+    )
+      checkAfterEvent(turnCheck, eventIndex, `${card} ${action}`);
   }
   if (!startChecked) lines.push('  (only draws this turn)');
-  lines.push('  End of turn:');
-  const endBoardLines = describeBoard(board);
-  lines.push(endBoardLines.join('\n'));
-  if (!foundKill) {
-    const check = checkForKill(board.toGame(turn, config), true, budget);
-    if (check.killLevel) {
-      lines.push(
-        `  >>> with these cards you have a kill next turn even before drawing${backupText(check.killLevel)}${check.note}:`,
-        ...killLineText(check.line!),
-      );
-    } else lines.push('    no kill next turn without new cards' + check.note);
-    const lastEventIndex = turnEvents[turnEvents.length - 1].eventIndex;
-    checks.push(
-      checkResult('end', lastEventIndex, check, endBoardLines, undefined),
-    );
-  }
+  checkEndOfTurn(turnCheck, turnEvents[turnEvents.length - 1].eventIndex);
   return {
     analyzedTurn: { turn, onlyDraws: !startChecked, checks, lines },
-    foundKill,
+    foundKill: turnCheck.foundKill,
   };
+}
+
+function checkStartOfTurn(turnCheck: TurnCheck, eventIndex: number): void {
+  const { board, turn, config, budget, lines, checks } = turnCheck;
+  lines.push('  Start of turn (after your draw):');
+  const boardLines = describeBoard(board);
+  lines.push(boardLines.join('\n'));
+  // the log need not record every untap, so after turn 1 this is the turn before's copy of its next turn
+  // (everything untapped, and the turn's count right: the opponents' tapped lands, their libraries)
+  const check =
+    turn > 1
+      ? checkForKill(board.toGame(turn - 1, config), true, budget)
+      : checkForKill(board.toGame(turn, config), false, budget);
+  if (check.killLevel) {
+    lines.push(
+      `  >>> KILL AVAILABLE at the start of turn ${turn}${backupText(check.killLevel)}${check.note}:`,
+      ...killLineText(check.line!),
+    );
+    turnCheck.foundKill = true;
+  } else lines.push('    no kill with these cards' + check.note);
+  checks.push(checkResult('start', eventIndex, check, boardLines, undefined));
+}
+
+function checkAfterEvent(
+  turnCheck: TurnCheck,
+  eventIndex: number,
+  eventText: string,
+): void {
+  const { board, turn, config, budget, lines, checks } = turnCheck;
+  const check = checkForKill(board.toGame(turn, config), false, budget);
+  if (!check.killLevel && !check.note) return;
+  const boardLines = describeBoard(board);
+  const result = checkResult('mid', eventIndex, check, boardLines, eventText);
+  if (!check.killLevel) {
+    lines.push(`  (after ${eventText}: no kill${check.note})`);
+    checks.push(result);
+    return;
+  }
+  turnCheck.foundKill = true;
+  const floatingMana = describeFloatingMana(board);
+  lines.push(
+    `  >>> KILL AVAILABLE mid-turn ${turn}, right after: ${eventText}${backupText(check.killLevel)}${check.note}`,
+    boardLines.join('\n'),
+    '      ' + floatingMana + ' + your untapped permanents:',
+    ...killLineText(check.line!),
+  );
+  checks.push({ ...result, floatingMana });
+}
+
+/** The board at the end of the turn and, if the turn had no kill, whether the next one does. */
+function checkEndOfTurn(turnCheck: TurnCheck, lastEventIndex: number): void {
+  const { board, turn, config, budget, lines, checks } = turnCheck;
+  lines.push('  End of turn:');
+  const boardLines = describeBoard(board);
+  lines.push(boardLines.join('\n'));
+  if (turnCheck.foundKill) return;
+  const check = checkForKill(board.toGame(turn, config), true, budget);
+  if (check.killLevel)
+    lines.push(
+      `  >>> with these cards you have a kill next turn even before drawing${backupText(check.killLevel)}${check.note}:`,
+      ...killLineText(check.line!),
+    );
+  else lines.push('    no kill next turn without new cards' + check.note);
+  checks.push(checkResult('end', lastEventIndex, check, boardLines, undefined));
 }
 
 function checkResult(

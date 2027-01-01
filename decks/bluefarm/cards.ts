@@ -119,7 +119,7 @@ export const HOLD = new Set<string>([
   'Flare of Duplication',
   // copies: nothing to copy in a goldfish game
   'Mockingbird',
-  // not modelled for this deck yet (PLAN.md task 10): late-game rituals, protection before a win, recursion, piles
+  // not modelled for this deck yet (PLAN.md): late-game rituals, protection before a win, recursion, piles
   RAIN_OF_FILTH,
   'Silence',
   'Borne Upon a Wind',

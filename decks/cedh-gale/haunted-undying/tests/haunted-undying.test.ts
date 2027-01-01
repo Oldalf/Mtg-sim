@@ -10,6 +10,7 @@ import { GALE } from '../../shared/cards';
 import { GALE_CONFIG } from '../../shared/config';
 import { winningLineCandidates } from '../../shared/line-player';
 import { GaleHauntedUndyingGame } from '../game';
+import { printEachCheck } from '../../../../engine/testing/checks';
 
 const LINE_LIBRARY = [
   "Thassa's Oracle",
@@ -58,14 +59,7 @@ function playTurn(game: GaleHauntedUndyingGame): boolean {
 }
 
 export function runHauntedUndyingTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const sea = 'Underground Sea';
   const seas = (count: number) => new Array(count).fill(sea);
 
@@ -113,7 +107,7 @@ export function runHauntedUndyingTests(): boolean {
   runScholarLoopTests(check);
   runMillAndFlashTests(check);
   runGriselbrandTests(check);
-  return allPassed;
+  return haveAllPassed();
 }
 
 type Check = (label: string, got: unknown, expect: unknown) => void;

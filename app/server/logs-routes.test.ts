@@ -1,5 +1,5 @@
 /**
- * Checks of the game log calls (PLAN.md task 5) through a real server on a free port: a small goldfish run and a small
+ * Checks of the game log calls through a real server on a free port: a small goldfish run and a small
  * pod run are written with the engine's functions, then listed and read through the API; wrong names are refused; and
  * every real log of every deck loads. The run folders the test writes are removed afterwards.
  */

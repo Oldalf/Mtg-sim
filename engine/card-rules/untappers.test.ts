@@ -1,19 +1,18 @@
 /**
- * Checks of the untaps, haste and Mount Doom added for Sisay (cEDH, step 13 C2d): engine/card-rules/untappers.ts.
+ * Checks of the untaps, haste and Mount Doom added for Sisay (cEDH): engine/card-rules/untappers.ts.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Deck } from '../run/runner';
-import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 const KINNAN = 'Kinnan, Bonder Prodigy';
 const SELVALA = 'Selvala, Heart of the Wilds';
 const IORETH = 'Ioreth of the Healing House';
 
 export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const fiveColourGame = (): TestGame => {
     const game = newGame(allDecks);
     game.colors = ['W', 'U', 'B', 'R', 'G'];
@@ -252,21 +251,5 @@ export function runUntapperTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} untaps, haste and Mount Doom (Sisay, C2d): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('untaps, haste and Mount Doom (Sisay)');
 }

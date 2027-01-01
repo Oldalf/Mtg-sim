@@ -42,7 +42,7 @@ export const routes: Routes = [
       import('./pages/games/games').then((module) => module.Games),
   },
   {
-    // a real Archidekt log in the game viewer (task 13)
+    // a real Archidekt log in the game viewer
     path: 'games/real/:deck/:file',
     title: 'Real game',
     loadComponent: loadGameViewer,
@@ -71,7 +71,7 @@ export const routes: Routes = [
       import('./pages/card-data/card-data').then((module) => module.CardData),
   },
   {
-    // every shared piece on one page, to see the look (task 6)
+    // every shared piece on one page, to see the look
     path: 'pieces',
     title: 'Shared pieces',
     loadComponent: () =>

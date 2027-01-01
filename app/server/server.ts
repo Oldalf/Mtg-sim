@@ -1,5 +1,5 @@
 /**
- * The app's web server (PLAN.md, roadmap step 4): Node's own `http` module, listening on 127.0.0.1 only.
+ * The app's web server: Node's own `http` module, listening on 127.0.0.1 only.
  * It answers the API calls of the route table below with JSON, and every other path with a file of the built page.
  */
 import * as fs from 'fs';

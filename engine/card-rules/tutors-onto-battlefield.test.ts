@@ -1,12 +1,13 @@
 /**
- * Checks of the searches added for Sisay (cEDH, step 13 C2c): Sisay's power and ability, the X searches, Neoform,
+ * Checks of the searches added for Sisay (cEDH): Sisay's power and ability, the X searches, Neoform,
  * the tutors to hand or to the top, Summoner's Pact's upkeep cost, Ranger-Captain of Eos and Formidable Speaker.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { Deck } from '../run/runner';
-import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
 import { payCostsDueAtUpkeep } from './tutors-onto-battlefield';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 const FIVE_COLOURS = ['W', 'U', 'B', 'R', 'G'];
 const BASICS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
@@ -15,9 +16,7 @@ const KINNAN = 'Kinnan, Bonder Prodigy';
 export function runTutorsOntoBattlefieldTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   /** A five-colour game with these lands untapped and these cards on top of a library of Islands. */
   const gameWith = (lands: string[], library: string[] = []): TestGame => {
     const game = newGame(allDecks, library);
@@ -314,21 +313,5 @@ export function runTutorsOntoBattlefieldTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} tutors onto the battlefield (Sisay, C2c): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('tutors onto the battlefield (Sisay)');
 }

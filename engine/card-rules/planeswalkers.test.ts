@@ -1,41 +1,18 @@
 /**
- * Checks of activated and loyalty abilities (U1b step 5a, rules 602 and 606; engine/game/activated-abilities.ts):
+ * Checks of activated and loyalty abilities (rules 602 and 606; engine/game/activated-abilities.ts):
  * a planeswalker enters with its loyalty, uses one loyalty ability a turn, can't pay more loyalty than it has, and
  * goes to the graveyard at 0; Druid Class levels up in order, Khalni Heart Expedition needs three quest counters,
  * Expedition Map taps and is sacrificed for a land to hand; a Food costs {1} less with Sam, Shire Terrace can't pay its own {1}, and Peregrin Took's added Food enters untapped.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
-import { Rng } from '../util/rng';
 import { Deck } from '../run/runner';
 import { Permanent } from '../game/game-types';
 import { FLYING_VAMPIRE, FOOD, HALFLING, TREASURE } from '../cards/tokens';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const DELLIAN_FEL = 'Professor Dellian Fel';
-
-function newGame(allDecks: Record<string, Deck>) {
-  const deck = allDecks.goldfish;
-  const game = new deck.Game(
-    [],
-    new Array(40).fill('Island'),
-    new Rng(1),
-    { ...deck.config },
-    false,
-  );
-  game.mayHaveStaticEffects = true;
-  return game;
-}
-
-function putOnBattlefield(
-  game: ReturnType<typeof newGame>,
-  cardName: string,
-): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
-}
 
 function putPlaneswalkerOnBattlefield(
   game: ReturnType<typeof newGame>,
@@ -46,9 +23,7 @@ function putPlaneswalkerOnBattlefield(
 }
 
 export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks);
@@ -415,21 +390,5 @@ export function runPlaneswalkerTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} planeswalkers and activated abilities: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('planeswalkers and activated abilities');
 }

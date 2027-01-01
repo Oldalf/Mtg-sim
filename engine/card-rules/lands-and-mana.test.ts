@@ -1,5 +1,5 @@
 /**
- * Checks of the cEDH lands and mana of PLAN.md task 8: the lands that enter untapped with two or more opponents,
+ * Checks of the cEDH lands and mana: the lands that enter untapped with two or more opponents,
  * Copperline Gorge, the horizon lands (1 life for their mana, cracked for a card), Dryad Arbor's summoning sickness,
  * Shifting Woodland, Talon Gates of Madara's {C}, Talisman of Impulse and Elves of Deep Shadow (1 damage each).
  * Run: npm run pod -- --test
@@ -9,14 +9,13 @@ import { Cost } from '../cards/cards';
 import { Deck } from '../run/runner';
 import { playLandCard } from '../game/land-play';
 import { playOpponentsEndStep } from '../game/instant-speed';
-import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 const FIVE_COLOURS = ['W', 'U', 'B', 'R', 'G'];
 
 export function runLandAndManaTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const fiveColourGame = (): TestGame => {
     const game = newGame(allDecks);
     game.colors = FIVE_COLOURS.slice();
@@ -177,21 +176,5 @@ export function runLandAndManaTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} lands and mana (task 8): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('lands and mana');
 }

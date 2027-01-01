@@ -9,7 +9,8 @@ import { Deck } from '../run/runner';
 import { castExtraTurnSpellIfItWins } from '../game/extra-turns';
 import { playTurn } from '../game/turn';
 import { Rng } from '../util/rng';
-import { putOnBattlefield, TestGame } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { TestGame, putOnBattlefield } from '../testing/test-games';
 
 /** A game of Kefka's deck (it plays Final Fortune) on an empty board: the goldfish deck has no win check. */
 function newKefkaGame(allDecks: Record<string, Deck>): TestGame {
@@ -28,9 +29,7 @@ function newKefkaGame(allDecks: Record<string, Deck>): TestGame {
 export function runExtraTurnSpellTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newKefkaGame(allDecks);
@@ -84,21 +83,5 @@ export function runExtraTurnSpellTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} extra-turn spells: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('extra-turn spells');
 }

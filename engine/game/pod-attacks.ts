@@ -308,76 +308,118 @@ export function attackInPod(
   toughnessOf?: (permanent: Permanent) => number,
 ): void {
   const power = powerOf ?? ((permanent: Permanent) => game.power(permanent));
-  let best: {
-    slot: number;
-    attackers: Permanent[];
-    score: number;
-    damage: number;
-  } | null = null;
-  const stay = game.homeGuard(pool, power);
-  for (const guard of stay) if (game.mustAttack(guard)) stay.delete(guard);
-  for (const candidates of stay.size
-    ? [pool, pool.filter((permanent) => !stay.has(permanent))]
-    : [pool]) {
-    for (let i = 0; i < game.life.length; i++) {
-      if (!game.isOpponentAlive(i)) continue;
-      const plan = game.planAttack(
-        i,
-        allowedAttackers(game, candidates, i),
-        powerOf,
-        toughnessOf,
-      );
-      // the whole team only for a kill; otherwise the guards stay home
-      if (candidates === pool && stay.size && plan.score < 1000) continue;
-      if (!plan.attackers.length || plan.score <= 0) continue;
-      const score = plan.score + game.arena!.prefer(game, i);
-      if (best === null || score > best.score)
-        best = { slot: i, ...plan, score: score };
-    }
-    if (best) break;
-  }
+  const guards = game.homeGuard(pool, power);
+  for (const guard of guards) if (game.mustAttack(guard)) guards.delete(guard);
+  const best = chooseMainAttack(game, pool, guards, powerOf, toughnessOf);
   if (!best && !pool.some((creature) => game.mustAttack(creature))) return;
-  // the creatures that weren't sent may attack other opponents (the guards stay home)
   const groups: AttackGroup[] = best ? [best] : [];
-  const plannedAttackers = best ? best.attackers : [];
-  const keepsGuardsHome = best === null || best.score < 1000;
-  let rest = pool.filter(
-    (permanent) =>
-      !plannedAttackers.includes(permanent) &&
-      !(stay.has(permanent) && keepsGuardsHome),
+  addAttacksOnOtherOpponents(
+    game,
+    groups,
+    best,
+    pool,
+    guards,
+    powerOf,
+    toughnessOf,
   );
-  while (rest.length && groups.length < 3) {
-    let next: {
-      slot: number;
-      attackers: Permanent[];
-      score: number;
-      damage: number;
-    } | null = null;
-    for (let i = 0; i < game.life.length; i++) {
-      if (!game.isOpponentAlive(i) || groups.some((x) => x.slot === i))
-        continue;
-      const plan = game.planAttack(
-        i,
-        allowedAttackers(game, rest, i),
-        powerOf,
-        toughnessOf,
-      );
-      if (!plan.attackers.length || plan.score <= 0) continue;
-      const score = plan.score + game.arena!.prefer(game, i);
-      if (next === null || score > next.score)
-        next = { slot: i, ...plan, score: score };
-    }
-    if (!next) break;
-    groups.push(next);
-    rest = rest.filter((permanent) => !next!.attackers.includes(permanent));
-  }
   if (wantsEachOpponentHit(game))
     spreadOverUnhitOpponents(game, groups, powerOf, toughnessOf);
   addForcedAttackers(game, groups, pool, powerOf, toughnessOf);
   if (!groups.length) return;
   game.attacked = true;
-  const sent = groups.flatMap((x) => x.attackers);
-  for (const permanent of sent)
+  const sent = groups.flatMap((group) => group.attackers);
+  tapAttackers(game, sent);
+  addFirebendingMana(game, sent);
+  declareAttacking(sent);
+  const joined = game.onAttack(sent);
+  declareAttacking(joined);
+  strikeWithGroups(game, groups, joined, powerOf, toughnessOf);
+}
+
+/** An attack the planner scored: the higher, the better. */
+type ScoredAttack = AttackGroup & { score: number };
+
+/** An attack with this score kills its opponent (see GameCore.planAttack). */
+const KILL_SCORE = 1000;
+const MOST_ATTACK_GROUPS = 3;
+
+/** The best attack on one opponent: with the whole team only for a kill, otherwise the guards stay home. */
+function chooseMainAttack(
+  game: Game<unknown>,
+  pool: Permanent[],
+  guards: Set<Permanent>,
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): ScoredAttack | null {
+  if (!guards.size)
+    return bestAttack(game, pool, [], -Infinity, powerOf, toughnessOf);
+  const withoutGuards = pool.filter((permanent) => !guards.has(permanent));
+  return (
+    bestAttack(game, pool, [], KILL_SCORE, powerOf, toughnessOf) ??
+    bestAttack(game, withoutGuards, [], -Infinity, powerOf, toughnessOf)
+  );
+}
+
+/** The best plan with these creatures against an opponent no group attacks yet; null when none is worth it. */
+function bestAttack(
+  game: Game<unknown>,
+  candidates: Permanent[],
+  groups: AttackGroup[],
+  leastPlanScore: number,
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): ScoredAttack | null {
+  let best: ScoredAttack | null = null;
+  for (let slot = 0; slot < game.life.length; slot++) {
+    if (!game.isOpponentAlive(slot)) continue;
+    if (groups.some((group) => group.slot === slot)) continue;
+    const plan = game.planAttack(
+      slot,
+      allowedAttackers(game, candidates, slot),
+      powerOf,
+      toughnessOf,
+    );
+    if (plan.score < leastPlanScore) continue;
+    if (!plan.attackers.length || plan.score <= 0) continue;
+    const score = plan.score + game.arena!.prefer(game, slot);
+    if (best === null || score > best.score) best = { slot, ...plan, score };
+  }
+  return best;
+}
+
+/** The creatures the main attack doesn't need may attack other opponents. The guards stay home, unless it kills. */
+function addAttacksOnOtherOpponents(
+  game: Game<unknown>,
+  groups: AttackGroup[],
+  mainAttack: ScoredAttack | null,
+  pool: Permanent[],
+  guards: Set<Permanent>,
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): void {
+  const keepsGuardsHome = !mainAttack || mainAttack.score < KILL_SCORE;
+  let unused = pool.filter(
+    (permanent) =>
+      !mainAttack?.attackers.includes(permanent) &&
+      !(guards.has(permanent) && keepsGuardsHome),
+  );
+  while (unused.length && groups.length < MOST_ATTACK_GROUPS) {
+    const next = bestAttack(
+      game,
+      unused,
+      groups,
+      -Infinity,
+      powerOf,
+      toughnessOf,
+    );
+    if (!next) return;
+    groups.push(next);
+    unused = unused.filter((permanent) => !next.attackers.includes(permanent));
+  }
+}
+
+function tapAttackers(game: Game<unknown>, attackers: Permanent[]): void {
+  for (const permanent of attackers)
     if (
       !game.hasOwnKeyword(permanent, 'vigilance') &&
       !game.ourCreaturesHave('vigilance')
@@ -385,31 +427,42 @@ export function attackInPod(
       permanent.tapped = true;
       game.becameTapped(permanent);
     }
-  addFirebendingMana(game, sent);
-  declareAttacking(sent);
-  const joined = game.onAttack(sent);
-  declareAttacking(joined);
+}
+
+/** Each group strikes its opponent; creatures that joined the attack go with the first group. */
+function strikeWithGroups(
+  game: Game<unknown>,
+  groups: AttackGroup[],
+  joined: Permanent[],
+  powerOf?: (permanent: Permanent) => number,
+  toughnessOf?: (permanent: Permanent) => number,
+): void {
   const connected: Permanent[] = [];
-  let total = 0;
+  let totalDamage = 0;
   groups.forEach((group, groupIndex) => {
-    const all = [
+    const attackers = [
       ...group.attackers,
       ...(groupIndex === 0 ? joined : []),
     ].filter((permanent) => game.battlefield.includes(permanent));
-    if (!all.length || !game.isOpponentAlive(group.slot)) return;
-    const strikeResult = game.strike(group.slot, all, powerOf, toughnessOf);
+    if (!attackers.length || !game.isOpponentAlive(group.slot)) return;
+    const strikeResult = game.strike(
+      group.slot,
+      attackers,
+      powerOf,
+      toughnessOf,
+    );
     connected.push(...strikeResult.connected);
     for (const attacker of strikeResult.connected)
       attacker.opponentHitInCombat = group.slot;
-    total += strikeResult.damage;
+    totalDamage += strikeResult.damage;
     game.sayEvent(
       'attack',
-      `attack ${game.opponentName(group.slot)} with ${all.length} creature(s): ${strikeResult.damage} damage (${game.opponentName(group.slot)} ${game.life[group.slot]})`,
+      `attack ${game.opponentName(group.slot)} with ${attackers.length} creature(s): ${strikeResult.damage} damage (${game.opponentName(group.slot)} ${game.life[group.slot]})`,
     );
   });
   game.onCombatDamage(
     connected.filter((permanent) => game.battlefield.includes(permanent)),
-    total,
+    totalDamage,
   );
 }
 

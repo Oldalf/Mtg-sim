@@ -2,13 +2,13 @@
  * Checks of Helga's annihilator and the removal her Eldrazi and Terastodon do, on a hand-built pod table.
  * Run: npm run pod -- --test
  */
-import * as C from '../cards/cards';
-import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
-import { Deck } from '../run/runner';
-import { HelgaGame } from '../../decks/helga/game';
-import { permanentSpellCastTriggers } from '../card-rules/card-rules';
-import { podSpec, seatPlayers } from './pod';
+import * as C from '../../engine/cards/cards';
+import { Game } from '../../engine/game/game';
+import { Permanent } from '../../engine/game/game-types';
+import { Deck } from '../../engine/run/runner';
+import { HelgaGame } from '../helga/game';
+import { permanentSpellCastTriggers } from '../../engine/card-rules/card-rules';
+import { podSpec, seatPlayers } from '../../engine/pod/pod';
 
 const HELGA_SEAT = 0;
 const MEREN_SEAT = 1;

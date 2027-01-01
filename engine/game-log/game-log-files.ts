@@ -19,7 +19,7 @@ import * as path from 'path';
 import * as zlib from 'zlib';
 import * as C from '../cards/cards';
 import { GameLog } from './game-log';
-import type { RunReport } from '../../app/api-types';
+import type { RunReport } from '../../shared/report-types';
 import type { GameIndexRow, RunInfo } from '../../shared/run-types';
 
 export type { GameIndexRow, RunInfo };

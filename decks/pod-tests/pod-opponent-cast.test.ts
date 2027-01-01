@@ -3,14 +3,15 @@
  * opponent casts (not on its own controller's), Rhystic Study draws unless the caster pays {1}, and a spell an
  * opponent of a player with neither card casts changes nothing. Run: npm run pod -- --test
  */
-import { rulesOf } from '../card-rules/card-rules';
-import * as C from '../cards/cards';
-import { Game } from '../game/game';
-import { Permanent } from '../game/game-types';
-import { Deck } from '../run/runner';
-import type { MerenGame } from '../../decks/meren/game';
-import { podSpec, seatPlayers } from './pod';
-import { PodTable } from './pod-table';
+import { rulesOf } from '../../engine/card-rules/card-rules';
+import * as C from '../../engine/cards/cards';
+import { Game } from '../../engine/game/game';
+import { Permanent } from '../../engine/game/game-types';
+import { Deck } from '../../engine/run/runner';
+import type { MerenGame } from '../meren/game';
+import { podSpec, seatPlayers } from '../../engine/pod/pod';
+import { PodTable } from '../../engine/pod/pod-table';
+import { collectChecks } from '../../engine/testing/checks';
 
 const MEREN = 1;
 const GALE = 2;
@@ -61,9 +62,7 @@ function newTable(allDecks: Record<string, Deck>): PodTable {
 }
 
 export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const spell = C.get('Eternal Witness');
 
   {
@@ -146,7 +145,7 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     check('Saw in Half grows the Mauler', mauler.counters, 1);
   }
   {
-    // the cEDH draw engines (task 5a): each opponent's first noncreature spell, a second spell, every noncreature
+    // the cEDH draw engines: each opponent's first noncreature spell, a second spell, every noncreature
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const gale = table.games[GALE];
@@ -170,7 +169,7 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     );
   }
   {
-    // Kraum, Ludevic's Opus: each opponent's second spell of the turn draws (task 10)
+    // Kraum, Ludevic's Opus: each opponent's second spell of the turn draws
     const table = newTable(allDecks);
     const meren = table.games[MEREN];
     const gale = table.games[GALE];
@@ -218,21 +217,5 @@ export function runOpponentCastTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]) => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} triggers on an opponent's spell: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report("triggers on an opponent's spell");
 }

@@ -40,8 +40,8 @@ export interface Args {
   regress: string | null; // --regress record | check
 }
 
-export function parseArgs(argv: string[], deckNames: string[]): Args {
-  const args: Args = {
+function defaultArgs(): Args {
+  return {
     deck: '',
     lists: [],
     games: 5000,
@@ -79,6 +79,10 @@ export function parseArgs(argv: string[], deckNames: string[]): Args {
     hands: false,
     regress: null,
   };
+}
+
+export function parseArgs(argv: string[], deckNames: string[]): Args {
+  const args = defaultArgs();
   const positional: string[] = [];
   for (let index = 0; index < argv.length; index++) {
     const option = argv[index];

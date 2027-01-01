@@ -7,6 +7,7 @@ import { Rng } from '../../../engine/util/rng';
 import { findComboWin, goOffWithCombo } from '../combos';
 import { CFG } from '../config';
 import { AzulaGame } from '../game';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -51,14 +52,7 @@ function attackWithAzula(game: AzulaGame): void {
 }
 
 export function runAzulaTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
   // ---------------------------------------------------------------- engine: firebending, copies, magecraft
   {
@@ -449,5 +443,5 @@ export function runAzulaTests(): boolean {
       'Prismari + Reiterate',
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

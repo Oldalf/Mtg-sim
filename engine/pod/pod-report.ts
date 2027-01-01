@@ -1,5 +1,5 @@
 /** The report of a batch of pod games: built as data (`buildPodReport`), printed by `printPod`. */
-import type { PodDeckReport, PodReport } from '../../app/api-types';
+import type { PodDeckReport, PodReport } from '../../shared/report-types';
 import { PodGame, PodSpec } from '../../shared/pod-types';
 
 const sum = (numbers: number[]) =>

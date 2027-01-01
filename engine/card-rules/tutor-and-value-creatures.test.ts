@@ -1,23 +1,22 @@
 /**
- * Checks of the tutor and value cards of PLAN task 7 (Etali, Sisay): Imperial Recruiter, Cream of the Crop, Hellkite
+ * Checks of the tutor and value cards (Etali, Sisay): Imperial Recruiter, Cream of the Crop, Hellkite
  * Courser, Geosurge, _____ Goblin, Wan Shi Tong and Touch the Spirit Realm (as an answer in a pod) and Colossal Skyturtle's channel.
  * Run: npm run pod -- --test
  */
 import * as C from '../cards/cards';
 import { ANSWERS } from '../game/answers';
 import { Deck } from '../run/runner';
-import { newGame, putOnBattlefield } from './merged-cards.test';
 import { podSpec, seatPlayers } from '../pod/pod';
 import { opponentSearchTriggers } from './card-rules';
+import { collectChecks } from '../testing/checks';
+import { newGame, putOnBattlefield } from '../testing/test-games';
 
 const COMMANDER = 'Etali, Primal Conqueror';
 
 export function runTutorAndValueCreatureTests(
   allDecks: Record<string, Deck>,
 ): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
 
   {
     const game = newGame(allDecks, ['Apex Altisaur', 'Birds of Paradise']);
@@ -161,21 +160,5 @@ export function runTutorAndValueCreatureTests(
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} tutor and value creatures: ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('tutor and value creatures');
 }

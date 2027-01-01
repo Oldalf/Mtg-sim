@@ -1,8 +1,8 @@
 /**
- * The card calls (PLAN.md task 7): one card's image, served from data/scryfall/images/ and fetched from Scryfall
+ * The card calls: one card's image, served from data/scryfall/images/ and fetched from Scryfall
  * the first time, the update of all the images the decklists need (the app's refresh button), and the facts of the
- * cards of a game (task 13: a game log has card names only). A token has no card data: its picture comes from
- * data/token-art.json (step 6, D4): the whole token card for a name, the art crop for a creature token's face.
+ * cards of a game (a game log has card names only). A token has no card data: its picture comes from
+ * data/token-art.json: the whole token card for a name, the art crop for a creature token's face.
  */
 import type {
   CardFactsAnswer,

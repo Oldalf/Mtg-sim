@@ -3,11 +3,11 @@ import { firstValueFrom, interval, switchMap, type Subscription } from 'rxjs';
 import type { RunRequest, RunState } from '../../../../api-types';
 import { ApiService } from './api';
 
-/** How often the page asks the server how a run is going (PLAN.md decision 5). */
+/** How often the page asks the server how a run is going. */
 const POLL_MILLISECONDS = 1000;
 
 /**
- * The server's one run (PLAN.md decision 4): starts it, follows it while it runs and stops it. The Simulate and Pod
+ * The server's one run: starts it, follows it while it runs and stops it. The Simulate and Pod
  * pages both show it; it lives as long as the page, so a run keeps being followed when the user goes elsewhere.
  */
 @Injectable({ providedIn: 'root' })

@@ -1,5 +1,5 @@
 /**
- * Checks of the mana sources added for Sisay (cEDH, step 13 C2b): fetch lands, the lands with a cost or a count, the
+ * Checks of the mana sources added for Sisay (cEDH): fetch lands, the lands with a cost or a count, the
  * fast mana, the mana creatures and what other permanents add or grant, and the Treasure makers.
  * Run: npm run pod -- --test
  */
@@ -9,14 +9,13 @@ import { HUMAN_SOLDIER, TREASURE } from '../cards/tokens';
 import { playGoldfishOpponentsTurns } from '../game/turn';
 import { Deck } from '../run/runner';
 import { enterTriggerOfCommonCard, rulesOf } from './card-rules';
-import { newGame, putOnBattlefield, TestGame } from './merged-cards.test';
+import { collectChecks } from '../testing/checks';
+import { TestGame, newGame, putOnBattlefield } from '../testing/test-games';
 
 const FIVE_COLOURS = ['W', 'U', 'B', 'R', 'G'];
 
 export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
-  const checks: [string, unknown, unknown][] = [];
-  const check = (label: string, actual: unknown, expected: unknown) =>
-    checks.push([label, actual, expected]);
+  const { check, report } = collectChecks();
   const fiveColourGame = (library: string[] = []): TestGame => {
     const game = newGame(allDecks, library);
     game.colors = FIVE_COLOURS.slice();
@@ -651,21 +650,5 @@ export function runManaSourceTests(allDecks: Record<string, Deck>): boolean {
     );
   }
 
-  const wrong = checks
-    .map(([label, actual, expected]): [string, string, string] => [
-      label,
-      JSON.stringify(actual),
-      JSON.stringify(expected),
-    ])
-    .filter(([, actual, expected]) => actual !== expected)
-    .map(
-      ([label, actual, expected]) =>
-        `${label}: ${actual}, expected ${expected}`,
-    );
-  const isGood = wrong.length === 0;
-  console.log(
-    `${isGood ? 'OK ' : 'BAD'} mana sources (Sisay, C2b): ${wrong.length} wrong of ${checks.length}`,
-  );
-  for (const difference of wrong) console.log(`      ${difference}`);
-  return isGood;
+  return report('mana sources (Sisay)');
 }

@@ -1,5 +1,5 @@
 /**
- * Pod simulation: several decks play against each other (see POD_PLAN.md).
+ * Pod simulation: several decks play against each other (see engine/pod/PLAN.md).
  *
  * Each player keeps its own Game (its hand, battlefield, mana and AI). The pod owns the shared truth: who is alive,
  * each player's life, library and poison, and the turn order (see pod-table.ts). Before a player's turn the pod
@@ -117,17 +117,7 @@ export function playTurn(table: PodTable, player: number): PodGame | null {
   }
 
   table.cardsDrawnThisTurn = table.games.map(() => 0);
-  // "each upkeep" triggers of the other decks (e.g. Ophiomancer)
-  table.runOffTurn(() => {
-    for (const [other, otherGame] of table.games.entries())
-      if (other !== player && table.isAlive[other]) {
-        otherGame.startOfOtherPlayersTurn();
-        otherGame.opponentUpkeep(table.opponentsOf[other].indexOf(player));
-      }
-    // (before prepareTurn: runOffTurn between it and takeTurn would mill a card from each opponent)
-    table.refreshThreats();
-    silenceTheLeaderInUpkeep(table, player);
-  });
+  runUpkeepOfTheOthers(table, player);
   table.prepareTurn(player);
   table.winnerOnAnotherTurn = null;
   const waitsBefore = game.podWaits;
@@ -157,6 +147,32 @@ export function playTurn(table: PodTable, player: number): PodGame | null {
   if (left.length === 0) return table.result(null, round, 'nobody left');
   if (table.answersEnabled && table.isAlive[player])
     table.runOffTurn(() => useRemovalAfterTurn(table, player));
+  const finishedInEndStep = runEndStepOfTheOthers(table, player);
+  if (finishedInEndStep) return finishedInEndStep;
+  playNextPlayersWindow(table, player);
+  endThisTurnsEffects(table, player);
+  return null;
+}
+
+/** "Each upkeep" triggers of the other decks (e.g. Ophiomancer), and a Silence on the leader. */
+function runUpkeepOfTheOthers(table: PodTable, player: number): void {
+  table.runOffTurn(() => {
+    for (const [other, otherGame] of table.games.entries())
+      if (other !== player && table.isAlive[other]) {
+        otherGame.startOfOtherPlayersTurn();
+        otherGame.opponentUpkeep(table.opponentsOf[other].indexOf(player));
+      }
+    // (before prepareTurn: runOffTurn between it and takeTurn would mill a card from each opponent)
+    table.refreshThreats();
+    silenceTheLeaderInUpkeep(table, player);
+  });
+}
+
+/** What the others do in the end step of this turn. Returns the finished game if that ended it. */
+function runEndStepOfTheOthers(
+  table: PodTable,
+  player: number,
+): PodGame | null {
   // blinks the others made in this turn end with it (blink.ts)
   table.runOffTurn(() => {
     for (const [other, otherGame] of table.games.entries())
@@ -172,9 +188,8 @@ export function playTurn(table: PodTable, player: number): PodGame | null {
       if (other !== player && table.isAlive[other]) otherGame.opponentEndStep();
   });
   table.eliminateLosers();
-  const leftAfterEndStep = table.livingPlayers();
-  if (leftAfterEndStep.length === 1)
-    return lastStandingWins(table, leftAfterEndStep[0]);
+  const left = table.livingPlayers();
+  if (left.length === 1) return lastStandingWins(table, left[0]);
   // a win in this end step, with the mana left from the winner's own turn (only decks with wins_on_opponents_turns on)
   for (const other of table.opponentsOf[player])
     if (
@@ -183,8 +198,12 @@ export function playTurn(table: PodTable, player: number): PodGame | null {
     )
       return winsOnAnotherTurn(table, other);
   table.eliminateLosers();
-  // the next player's window at the end of this turn: instant speed with the mana left from its own turn
-  // (engine/game/instant-speed.ts; only decks with opponents_end_step on use it)
+  return null;
+}
+
+/** The next player's window at the end of this turn: instant speed with the mana left from its own turn
+ *  (engine/game/instant-speed.ts; only decks with opponents_end_step on use it). */
+function playNextPlayersWindow(table: PodTable, player: number): void {
   const nextPlayer = table.opponentsOf[player].find(
     (other) => table.isAlive[other],
   );
@@ -193,16 +212,18 @@ export function playTurn(table: PodTable, player: number): PodGame | null {
     playsInOpponentsEndStep(table.games[nextPlayer])
   )
     table.runOffTurn(() => playOpponentsEndStep(table.games[nextPlayer]));
-  // this turn's cleanup ends the until-end-of-turn effects on the others' permanents too
+}
+
+/** This turn's cleanup ends the until-end-of-turn effects on the others' permanents too. */
+function endThisTurnsEffects(table: PodTable, player: number): void {
   for (const [other, otherGame] of table.games.entries())
     if (other !== player) otherGame.endUntilEndOfTurnEffects();
-  for (const otherGame of table.games) {
+  for (const game of table.games) {
     // ("this turn", also when cast in the turn that ends now)
-    otherGame.sorceriesHaveFlashThisTurn = false;
-    otherGame.turnWeCantCastSpells = -1;
-    otherGame.turnWeCantCastNoncreatureSpells = -1;
+    game.sorceriesHaveFlashThisTurn = false;
+    game.turnWeCantCastSpells = -1;
+    game.turnWeCantCastNoncreatureSpells = -1;
   }
-  return null;
 }
 
 function winsOnAnotherTurn(table: PodTable, winner: number): PodGame {

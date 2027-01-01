@@ -2,7 +2,6 @@
 import { firstMainPhaseTriggers } from '../../../engine/card-rules/card-rules';
 import { UNTAP_BY_RETURNING } from '../../../engine/card-rules/untappers';
 import * as C from '../../../engine/cards/cards';
-import { Permanent } from '../../../engine/game/game-types';
 import { stubTable } from '../../../engine/pod/stub-table';
 import { Rng } from '../../../engine/util/rng';
 import { CFG } from '../config';
@@ -25,31 +24,25 @@ import {
   endlessManaLoop,
   CREATURE_EMIEL_BLINKS,
 } from '../../../engine/card-rules/brigid-combo';
+import { printEachCheck } from '../../../engine/testing/checks';
+import { putOnBattlefield } from '../../../engine/testing/test-games';
 
 /** A game on turn 6 with these lands (untapped). */
 function emptyBoard(lands: string[] = [], library: string[] = []): BrigidGame {
   const game = new BrigidGame([], library, new Rng(1), { ...CFG });
   game.startTurn();
   game.turn = 6;
-  for (const landName of lands) put(game, landName);
+  for (const landName of lands) putOnBattlefield(game, landName);
   return game;
-}
-
-/** Puts a card onto the battlefield, ready to tap (not summoning sick). */
-function put(game: BrigidGame, cardName: string): Permanent {
-  const card = C.get(cardName);
-  const permanent = new Permanent(card, card.land);
-  permanent.sick = false;
-  game.putOntoBattlefield(permanent);
-  return permanent;
 }
 
 /** Flipped Brigid and these other creatures. */
 function comboBoard(otherNames: string[], extraNames: string[] = []) {
   const game = emptyBoard();
-  const brigid = put(game, BRIGID);
+  const brigid = putOnBattlefield(game, BRIGID);
   brigid.transformed = true;
-  for (const name of [...otherNames, ...extraNames]) put(game, name);
+  for (const name of [...otherNames, ...extraNames])
+    putOnBattlefield(game, name);
   return { game, brigid };
 }
 
@@ -60,19 +53,12 @@ const repeat = (name: string, count: number) =>
   new Array<string>(count).fill(name);
 
 export function runBrigidTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    if (!good) allPassed = false;
-  };
+  const { check, haveAllPassed } = printEachCheck();
   const loopName = (game: BrigidGame) => endlessManaLoop(game)?.name ?? null;
 
   {
     const game = emptyBoard(['Forest']);
-    const brigid = put(game, BRIGID);
+    const brigid = putOnBattlefield(game, BRIGID);
     firstMainPhaseTriggers(game);
     check(
       'Brigid flips at the first main phase for {G}',
@@ -82,7 +68,7 @@ export function runBrigidTests(): boolean {
   }
   {
     const game = emptyBoard(['Plains']);
-    const brigid = put(game, BRIGID);
+    const brigid = putOnBattlefield(game, BRIGID);
     firstMainPhaseTriggers(game);
     check('Brigid does not flip without {G}', brigid.transformed, false);
   }
@@ -179,7 +165,7 @@ export function runBrigidTests(): boolean {
   {
     // the untaps themselves, paid for real
     const { game, brigid } = comboBoard([]);
-    const staff = put(game, STAFF_OF_DOMINATION);
+    const staff = putOnBattlefield(game, STAFF_OF_DOMINATION);
     game.pool.G = 20;
     brigid.tapped = true;
     staff.tapped = true;
@@ -193,7 +179,7 @@ export function runBrigidTests(): boolean {
   }
   {
     const { game, brigid } = comboBoard([]);
-    const mantle = put(game, UMBRAL_MANTLE);
+    const mantle = putOnBattlefield(game, UMBRAL_MANTLE);
     game.activateAbility(mantle, 'equip');
     game.pool.G = 20;
     brigid.tapped = true;
@@ -206,8 +192,8 @@ export function runBrigidTests(): boolean {
   }
   {
     const { game, brigid } = comboBoard([]);
-    const emiel = put(game, EMIEL);
-    const scout = put(game, HYRAX_TOWER_SCOUT);
+    const emiel = putOnBattlefield(game, EMIEL);
+    const scout = putOnBattlefield(game, HYRAX_TOWER_SCOUT);
     game.pool.G = 20;
     brigid.tapped = true;
     game.activateAbility(emiel, 'blink', [scout]);
@@ -219,8 +205,8 @@ export function runBrigidTests(): boolean {
   }
   {
     const { game, brigid } = comboBoard([]);
-    const emiel = put(game, EMIEL);
-    const bellRinger = put(game, VILLAGE_BELL_RINGER);
+    const emiel = putOnBattlefield(game, EMIEL);
+    const bellRinger = putOnBattlefield(game, VILLAGE_BELL_RINGER);
     game.pool.G = 20;
     brigid.tapped = true;
     emiel.tapped = true;
@@ -259,7 +245,7 @@ export function runBrigidTests(): boolean {
     const game = emptyBoard(repeat('Forest', 12), [WALKING_BALLISTA]);
     const finale = C.get(FINALE_OF_DEVASTATION);
     game.hand = [finale];
-    const elves = put(game, 'Llanowar Elves');
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
     game.castInstantOrSorceryWithX(finale, 10);
     const ballista = game.findPermanent(WALKING_BALLISTA);
     check(
@@ -277,7 +263,7 @@ export function runBrigidTests(): boolean {
     const game = emptyBoard(repeat('Forest', 12), [WALKING_BALLISTA]);
     const finale = C.get(FINALE_OF_DEVASTATION);
     game.hand = [finale];
-    const elves = put(game, 'Llanowar Elves');
+    const elves = putOnBattlefield(game, 'Llanowar Elves');
     game.castInstantOrSorceryWithX(finale, 2);
     check(
       'Finale of Devastation at X = 2: no bonus for our creatures',
@@ -287,7 +273,7 @@ export function runBrigidTests(): boolean {
   }
   {
     const { game } = comboBoard(bodies(5), [STAFF_OF_DOMINATION]);
-    put(game, WALKING_BALLISTA);
+    putOnBattlefield(game, WALKING_BALLISTA);
     const step = nextComboStep(game);
     const didWin = step ? step() : false;
     check(
@@ -327,7 +313,7 @@ export function runBrigidTests(): boolean {
       wanted(1),
       [UMBRAL_MANTLE],
     );
-    put(game, EMIEL);
+    putOnBattlefield(game, EMIEL);
     check(
       'tutors: Emiel is out, a creature he can blink is wanted first',
       [
@@ -337,7 +323,7 @@ export function runBrigidTests(): boolean {
       ],
       [[CREATURE_EMIEL_BLINKS.name], HYRAX_TOWER_SCOUT],
     );
-    put(game, HYRAX_TOWER_SCOUT);
+    putOnBattlefield(game, HYRAX_TOWER_SCOUT);
     check('tutors: an untapper is out, Walking Ballista is wanted', wanted(2), [
       WALKING_BALLISTA,
     ]);
@@ -368,7 +354,7 @@ export function runBrigidTests(): boolean {
       game.battlefield = game.battlefield.filter(
         (permanent) => permanent.card.name !== STAFF_OF_DOMINATION,
       );
-      put(game, UMBRAL_MANTLE);
+      putOnBattlefield(game, UMBRAL_MANTLE);
       game.activateAbility(game.findPermanent(UMBRAL_MANTLE)!, 'equip');
       game.hand = handNames.map((name) => C.get(name));
       game.pool.G = 60;
@@ -422,7 +408,7 @@ export function runBrigidTests(): boolean {
       EMIEL,
       WALKING_BALLISTA,
     ]);
-    put(finaleGame, HYRAX_TOWER_SCOUT);
+    putOnBattlefield(finaleGame, HYRAX_TOWER_SCOUT);
     finaleGame.hand = [C.get(FINALE_OF_DEVASTATION)];
     const finale = finaleGame
       .candidates(false)
@@ -464,7 +450,7 @@ export function runBrigidTests(): boolean {
         'Llanowar Elves',
         HYRAX_TOWER_SCOUT,
       ]);
-      put(game, EMIEL);
+      putOnBattlefield(game, EMIEL);
       game.hand = [C.get("Nature's Rhythm")];
       return game.candidates(false).some((candidate) => candidate.score === 72);
     };
@@ -477,9 +463,9 @@ export function runBrigidTests(): boolean {
   {
     // Quirion Ranger: return a Forest (a tapped one first), untap Brigid; once each turn
     const { game, brigid } = comboBoard([]);
-    const ranger = put(game, 'Quirion Ranger');
-    put(game, 'Forest');
-    const tappedForest = put(game, 'Forest');
+    const ranger = putOnBattlefield(game, 'Quirion Ranger');
+    putOnBattlefield(game, 'Forest');
+    const tappedForest = putOnBattlefield(game, 'Forest');
     tappedForest.tapped = true;
     brigid.tapped = true;
     const first = game.activateAbility(ranger, UNTAP_BY_RETURNING, [brigid]);
@@ -513,5 +499,5 @@ export function runBrigidTests(): boolean {
       [180, 80],
     );
   }
-  return allPassed;
+  return haveAllPassed();
 }

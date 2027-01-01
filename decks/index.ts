@@ -26,7 +26,8 @@ import { deck as goldfish } from './goldfish/index';
 
 // Archived (2026-12-23, Pontus: Griselbrand decks don't suit Gale), not registered: decks/cedh-gale/scion-reanimator,
 // decks/cedh-gale/griselbrand-polymorph. Archived (2026-12-29, Pontus plays Haunted Undying): decks/cedh-gale/
-// oracle-algorithm, floodcaller-mill, haunted-reanimator, doomsday-mill. Re-register them here to run them again.
+// oracle-algorithm, floodcaller-mill, haunted-reanimator, doomsday-mill. They are not
+// kept up to date (tsconfig.json skips them) and will probably be deleted.
 export const DECKS: Record<string, Deck> = {
   gale,
   meren,

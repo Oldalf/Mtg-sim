@@ -17,6 +17,7 @@ import {
   LIVING_CONUNDRUM,
   ORMOS_ARCHIVE_KEEPER,
 } from '../cards';
+import { printEachCheck } from '../../../engine/testing/checks';
 
 const repeatName = (cardName: string, count: number) =>
   new Array(count).fill(cardName) as string[];
@@ -49,16 +50,9 @@ function board(
 }
 
 export function runMikeTests(): boolean {
-  let allPassed = true;
-  const check = (label: string, got: unknown, expect: unknown) => {
-    const good = JSON.stringify(got) === JSON.stringify(expect);
-    console.log(
-      `${good ? 'OK ' : 'BAD'} ${label}: got ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`,
-    );
-    allPassed = allPassed && good;
-  };
+  const { check, haveAllPassed } = printEachCheck();
 
-  // ---- the engine's rules of Mike's cards (U1b step 5a, "Others")
+  // ---- the engine's rules of Mike's cards ("Others")
   const knowledgeGame = board(['Body of Knowledge'], repeatName('Opt', 3));
   knowledgeGame.mayHaveStaticEffects = true;
   check(
@@ -427,5 +421,5 @@ export function runMikeTests(): boolean {
     4,
   );
 
-  return allPassed;
+  return haveAllPassed();
 }
