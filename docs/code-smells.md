@@ -27,7 +27,7 @@ What a survey of the code found on 2026-12-31, before new developers joined. Abo
 | # | Smell | Where | What to do | Risk |
 |---|---|---|---|---|
 | 1 | A class with about 700 members in 4,867 lines | `engine/game/game-core.ts` | Nothing now, see below | High: every deck uses it |
-| 2 | Six archived decks, about 7,000 lines, that no command runs. They are type-checked, so an engine change must still fix them | `decks/cedh-gale/` | The owner decides: delete them (git keeps them) or keep. `floodcaller-mill` builds on `oracle-algorithm`, so those two go together | Low |
+| 2 | Six archived decks, about 7,000 lines | `decks/cedh-gale/` | Leave them alone: no command runs them, and the type-check skips them. They will probably be deleted soon, with their lines in `tsconfig.json` (git keeps them) | None |
 | 3 | Test functions of hundreds of lines | Most `*.test.ts` | Split by topic when you work in one | None |
 
 ### `game-core.ts`

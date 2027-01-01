@@ -21,5 +21,14 @@
     "app/api-types.ts",
     "app/server/**/*.ts",
     "proxies/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "decks/cedh-gale/doomsday-mill",
+    "decks/cedh-gale/floodcaller-mill",
+    "decks/cedh-gale/griselbrand-polymorph",
+    "decks/cedh-gale/haunted-reanimator",
+    "decks/cedh-gale/oracle-algorithm",
+    "decks/cedh-gale/scion-reanimator"
   ]
 }
